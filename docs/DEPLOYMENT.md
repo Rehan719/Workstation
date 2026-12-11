@@ -1126,6 +1126,18 @@ the longest prompt the run's set sends and of its reply, counted from the set as
 `agentic_core/api/care_reviewer.py`), so it moves when the set or the register moves; E-M41's second part measures each
 reviewer's figure and writes it down when it lands. This guide types no figure.
 
+## The Owner's local preview (W3400, P6.21): a command on the laptop, never a setting
+
+`python -m agentic_core.preview on` shows the Owner, on their own laptop only, every built feature held from the public
+(the children's, guardian and recording screens included, with made-up people only) under a PREVIEW banner. It is not a
+setting and no deployment can turn it on: the Owner types a word at an interactive terminal, and it lasts as long as
+that window. It refuses to start on any machine this guide configures (`ENVIRONMENT` production, a container, CI, the
+release machine's role, data root or page origins, its host over SSH or Remote Desktop, a cloud machine) and wherever `AUTH_ENABLED`, self-serve sign-up, real money or the
+external-provider switch is on, or an outside sign-in provider is named; it reads those switches and sets none. It
+serves this machine's loopback address only, uses its own store of made-up people (`PREVIEW_STORE`, else
+`.workstation_preview` in the home folder), refuses every outside connection and program start, and releases nothing.
+Nothing here changes for a deploy.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes

@@ -1942,7 +1942,7 @@ async def qep_circle_recording(request: _Request1777, user: dict | None = Depend
     Refused before a byte is read unless it opens for this account; read bounded."""
     who = _circle_who(user if isinstance(user, dict) else None)
     if not _circle.recordings_open(who):
-        raise HTTPException(status_code=409, detail=_circle.RECORDINGS_HELD)
+        raise HTTPException(status_code=409, detail=_circle._recordings_held())     # W3400 - preview's own sentence
     said_len = request.headers.get("content-length")
     if said_len and said_len.isdigit() and int(said_len) > _circle.RECORDING_CAP:
         raise HTTPException(status_code=413, detail="the recording is larger than the cap; nothing was kept")

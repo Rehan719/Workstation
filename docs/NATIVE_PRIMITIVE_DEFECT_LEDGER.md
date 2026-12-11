@@ -361,9 +361,10 @@ the Owner's to decide, and the interceptor's behaviour is as it was.
 - **`RecirculationPreflight`'s self-healing call** (`agentic_core/governance/uci_interceptor.py`: the avatar
   recirculation path's pre-flight, renamed from the UCI interceptor in W588; its one live importer is
   `agentic_core/avatars/core/recirculation_orchestrator.py`, which the heartbeat runs when its recirculation loop is
-  switched on) — constructs the simulated `Reconfigulator` (`agentic_core/change_control/reconfigulator.py`: `generate_patch` returns a fixed diff string and
-  `test_patch` passes any patch with an id; nothing calls either from the interceptor since W533 removed its registry
-  step) and, when an intercepted action raises, returns `Regulator.repair()`'s answer in place of the action's output
+  switched on) — constructed the simulated `Reconfigulator` (`agentic_core/change_control/reconfigulator.py`: `generate_patch` returns a fixed diff string and
+  `test_patch` passes any patch with an id; nothing called either from the interceptor since W533 removed its registry
+  step; W3400, MQ22, removed the import and the construction, guard test_w3400_mq22) and, when an intercepted action
+  raises, returns `Regulator.repair()`'s answer in place of the action's output
   (`agentic_core/change_control/regulator.py`: each of the four tiers returns the fault it was handed with a
   `repair_status` of fixed, reconciled, excised or recovered, and repairs nothing). So a failed action intercepted there
   reads, to its caller, as a repaired fault. ATS and the service desk never reach either class (`agentic_core/ops/fence.py`,

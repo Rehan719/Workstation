@@ -5,7 +5,9 @@ from typing import Dict, Any, List, Optional, Callable
 from agentic_core.ueg.logger import VSBUEGLogger
 
 # vΩ∞-CONVERGED Canonical Components
-from agentic_core.change_control.reconfigulator import Reconfigulator as ReconfigulatorV140
+#  W3400 (MQ22, the found row placed on 6 Dec) - the simulated Reconfigulator is no longer imported or constructed
+#  here: nothing in this pre-flight has called it since W533 removed its registry step. The Regulator's repair call is
+#  unchanged and stays the Owner's decision (FU-2208, slot OWNER).
 from agentic_core.change_control.regulator import Regulator as RegulatorV140
 from agentic_core.genetic_immune.immune_system import ImmuneSystem
 from agentic_core.mjm.recursive_meta_learner import MJMRecursiveLearner
@@ -38,7 +40,6 @@ class RecirculationPreflight:
     def __init__(self, node_id: str = "MASTER_UCI_001", ueg_logger: Optional[Any] = None):
         self.node_id = node_id
         self.ueg = ueg_logger or VSBUEGLogger()
-        self.reconfigulator = ReconfigulatorV140(self.ueg)
         self.regulator = RegulatorV140(self.ueg)
         self.layers = EnrichedArchitecturalLayerManager(self.ueg)
         self.immune = ImmuneSystem(validator=self.regulator, ueg=self.ueg)

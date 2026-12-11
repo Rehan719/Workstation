@@ -614,3 +614,20 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   ruling of 4 December (G6); and moved seven to the item that builds each (FU-2163 to P6.16; FU-2164 to P6.18; FU-2297
   to P10.5; FU-2298 to P10.6; FU-2310 to P13.5; FU-2406 to P15.5; FU-2424 to P4.1). Two rows were registered: the street
   address (FU-2475, yours) and the immune reflex's held fixes (FU-2476, P7.6, a round's).
+
+---
+
+## Seeing everything users could see: the Owner's local preview (W3400)
+
+From the repository folder on your laptop, with the backend's virtual environment active:
+
+    (cd apps/workstation-superapp && npm run build)   # once, and after each update: preview shows the built pages
+    python -m agentic_core.preview check     # says READY, or each reason it would refuse
+    python -m agentic_core.preview on        # type PREVIEW when asked; then open http://localhost:8050
+
+Every built feature held from the public is shown, the children's and guardian screens with a made-up child, each
+page under a PREVIEW banner whose buttons switch between you, an adult learner, the made-up child and the public.
+Nothing is released or approved, nothing leaves the laptop, and it writes only to its own folder of made-up people.
+Close the window or press Ctrl+C to turn it off; your normal backend is unchanged. It refuses to start while sign-in,
+sign-up, real money or outside AI is on, or over SSH or Remote Desktop, in a container or on a cloud machine,
+and says which. Type the address yourself: preview refuses a link from another site, and keeps no offline copy.

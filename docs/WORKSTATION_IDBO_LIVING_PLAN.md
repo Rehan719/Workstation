@@ -374,43 +374,43 @@ every register change (add · close · drop · reslot · route · done · render
     P5.13 1/17 · P5.14 1/7 · P5.15 2/25 · P5.17 7/41 · P5.18 0/21 · P5.19 1/4 · P5.20 2/16 · P6.1 0/2 ·
     P6.2 0/1 · P6.3 0/6 · P6.4 1/4 · P6.5 0/0 · P6.6 0/3 · P6.7 0/0 · P6.8 0/0 · P6.9 0/2 · P6.10 0/0 ·
     P6.11 0/0 · P6.12 0/0 · P6.13 0/0 · P6.14 0/0 · P6.15 0/0 · P6.16 1/4 · P6.17 0/0 · P6.18 1/6 · P6.19 0/1 ·
-    P6.20 0/2 · P7.1 0/1 · P7.2 1/2 · P7.3 0/1 · P7.4 0/1 · P7.5 0/1 · P7.6 1/6 · P7.7 1/2 · P7.8 1/2 ·
-    P7.9 0/1 · P7.10 0/0 · P7.11 0/0 · P7.12 0/1 · P7.13 0/0 · P7.14 0/0 · P7.15 0/0 · P8.1 0/1 · P8.2 0/1 ·
-    P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 · P8.7 1/1 · P8.8 0/0 · P8.9 1/1 · P8.10 2/2 · P8.11 0/0 ·
-    P8.12 0/0 · P8.13 0/0 · P8.14 0/0 · P8.15 0/0 · P8.16 0/0 · P8.17 0/0 · P9.1 1/5 · P9.2 0/1 · P9.3 0/2 ·
-    P9.4 1/2 · P9.5 2/3 · P9.6 0/0 · P9.7 3/4 · P9.8 0/0 · P9.9 0/0 · P9.10 0/0 · P9.11 0/0 · P9.12 0/0 ·
-    P9.13 0/0 · P9.14 0/0 · P9.15 0/0 · P10.1 1/5 · P10.2 0/2 · P10.3 0/1 · P10.4 0/1 · P10.5 1/2 · P10.6 1/3 ·
-    P10.7 0/0 · P10.8 0/0 · P10.9 0/0 · P10.10 0/0 · P10.11 0/0 · P10.12 0/0 · P10.13 0/0 · P10.14 0/0 ·
-    P10.15 0/0 · P10.16 0/0 · P10.17 0/0 · P10.18 0/0 · P10.19 0/0 · P10.20 0/0 · P10.21 0/0 · P10.22 0/0 ·
-    P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 ·
-    P11.10 0/0 · P11.11 0/0 · P11.12 0/0 · P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.16 0/0 · P11.17 0/0 ·
-    P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.1 0/0 · P12.2 0/0 · P12.3 0/0 · P12.4 0/0 ·
-    P12.5 0/0 · P12.6 0/0 · P12.7 0/0 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P13.2 0/0 · P13.3 0/0 ·
-    P13.5 3/3 · P13.10 0/0 · P13.11 0/0 · P13.12 0/0 · P14.3 2/2 · P14.4 1/1 · P14.5 2/2 · P14.6 1/1 ·
-    P14.7 1/1 · P14.8 1/1 · P14.9 1/1 · P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 1/1 · P14.14 1/1 ·
-    P14.16 1/1 · P15.1 1/1 · P15.2 1/1 · P15.3 1/1 · P15.4 1/1 · P15.5 2/2 · P15.6 1/1 · P15.7 1/1 ·
-    P15.8 1/1 · P15.9 1/1 · P15.10 1/1 · P15.11 1/1 · P15.12 1/1 · P15.13 1/1 · P15.14 1/1 · P15.15 1/1 ·
-    P15.16 1/1 · P15.17 1/1 · P15.18 1/1 · P15.19 1/1 · P16.1 1/1 · P16.2 1/1 · P16.3 1/1 · P16.4 1/1 ·
-    P16.5 1/1 · P16.6 1/1 · P16.7 1/1 · P16.8 1/1 · P16.9 1/1 · P16.10 1/1 · P16.11 1/1 · P16.12 1/1 ·
-    P16.13 1/1 · P16.14 1/1 · P16.15 1/1 · P16.16 1/1 · P16.17 1/1 · P16.18 1/1 · P16.19 1/1 · P16.20 1/1 ·
-    P16.21 1/1 · P16.22 1/1 · P16.23 1/1 · P16.24 1/1 · P16.25 1/1 · P16.32 1/1 · P16.33 1/1 · P16.34 1/1 ·
-    P16.35 1/1 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P5.22 1/4 · P13.4 0/0 · P13.6 0/0 · P13.9 0/0 ·
-    P13.13 0/0 · P13.14 1/1 · P13.15 0/0 · P13.16 0/0 · P13.17 0/0 · P13.18 0/0 · P13.19 0/0 · P13.20 0/0 ·
-    P13.21 0/0 · P13.22 0/0 · P13.23 0/0 · P14.15 1/1 · P14.17 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 ·
-    P15.23 1/1 · P16.26 1/1 · P16.27 1/1 · P16.28 1/1 · P16.29 1/1 · P16.30 1/1 · P16.31 1/1
+    P6.20 0/2 · P6.21 1/2 · P7.1 0/1 · P7.2 1/2 · P7.3 0/1 · P7.4 0/1 · P7.5 0/1 · P7.6 1/6 · P7.7 1/2 ·
+    P7.8 1/2 · P7.9 0/1 · P7.10 0/0 · P7.11 0/0 · P7.12 0/1 · P7.13 0/0 · P7.14 0/0 · P7.15 0/0 · P8.1 0/1 ·
+    P8.2 0/2 · P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 · P8.7 1/1 · P8.8 0/0 · P8.9 1/1 · P8.10 2/2 ·
+    P8.11 0/0 · P8.12 0/0 · P8.13 0/0 · P8.14 0/0 · P8.15 0/0 · P8.16 0/0 · P8.17 0/0 · P9.1 1/5 · P9.2 0/1 ·
+    P9.3 0/2 · P9.4 1/2 · P9.5 2/3 · P9.6 0/0 · P9.7 3/4 · P9.8 0/0 · P9.9 0/0 · P9.10 0/0 · P9.11 0/0 ·
+    P9.12 0/0 · P9.13 0/0 · P9.14 0/0 · P9.15 0/0 · P10.1 1/5 · P10.2 0/2 · P10.3 0/1 · P10.4 0/1 · P10.5 1/2 ·
+    P10.6 1/3 · P10.7 0/0 · P10.8 0/0 · P10.9 0/0 · P10.10 0/0 · P10.11 0/0 · P10.12 0/0 · P10.13 0/0 ·
+    P10.14 0/0 · P10.15 0/0 · P10.16 0/0 · P10.17 0/0 · P10.18 0/0 · P10.19 0/0 · P10.20 0/0 · P10.21 0/0 ·
+    P10.22 0/0 · P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 ·
+    P11.9 0/0 · P11.10 0/0 · P11.11 0/0 · P11.12 0/0 · P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.16 0/0 ·
+    P11.17 0/0 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.1 0/0 · P12.2 0/0 · P12.3 0/0 ·
+    P12.4 0/0 · P12.5 0/0 · P12.6 0/0 · P12.7 0/0 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P13.2 0/0 ·
+    P13.3 0/0 · P13.5 3/3 · P13.10 0/0 · P13.11 0/0 · P13.12 0/0 · P14.3 2/2 · P14.4 1/1 · P14.5 2/2 ·
+    P14.6 1/1 · P14.7 1/1 · P14.8 1/1 · P14.9 1/1 · P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 1/1 ·
+    P14.14 1/1 · P14.16 1/1 · P15.1 1/1 · P15.2 1/1 · P15.3 1/1 · P15.4 1/1 · P15.5 2/2 · P15.6 1/1 ·
+    P15.7 1/1 · P15.8 1/1 · P15.9 1/1 · P15.10 1/1 · P15.11 1/1 · P15.12 1/1 · P15.13 1/1 · P15.14 1/1 ·
+    P15.15 1/1 · P15.16 1/1 · P15.17 1/1 · P15.18 1/1 · P15.19 1/1 · P16.1 1/1 · P16.2 1/1 · P16.3 1/1 ·
+    P16.4 1/1 · P16.5 1/1 · P16.6 1/1 · P16.7 1/1 · P16.8 1/1 · P16.9 1/1 · P16.10 1/1 · P16.11 1/1 ·
+    P16.12 1/1 · P16.13 1/1 · P16.14 1/1 · P16.15 1/1 · P16.16 1/1 · P16.17 1/1 · P16.18 1/1 · P16.19 1/1 ·
+    P16.20 1/1 · P16.21 1/1 · P16.22 1/1 · P16.23 1/1 · P16.24 1/1 · P16.25 1/1 · P16.32 1/1 · P16.33 1/1 ·
+    P16.34 1/1 · P16.35 1/1 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P5.22 1/4 · P13.4 0/0 · P13.6 0/0 ·
+    P13.9 0/0 · P13.13 0/0 · P13.14 1/1 · P13.15 0/0 · P13.16 0/0 · P13.17 0/0 · P13.18 0/0 · P13.19 0/0 ·
+    P13.20 0/0 · P13.21 0/0 · P13.22 0/0 · P13.23 0/0 · P14.15 1/1 · P14.17 1/1 · P15.20 1/1 · P15.21 1/1 ·
+    P15.22 1/1 · P15.23 1/1 · P16.26 1/1 · P16.27 1/1 · P16.28 1/1 · P16.29 1/1 · P16.30 1/1 · P16.31 1/1
   Highest priority in P2.40 (score · area): FU-2429 21.0 domains_ux · FU-2474 13.6 unmapped ·
     FU-2256 12.5 unmapped
-  Done: 108 of 342 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/20 · P7 0/15 · P8 0/17 · P9 0/15 · P10 0/25 · P11 4/21 · P12 0/10 · P13 2/22 · P14 2/17 · P15 0/23 · P16 0/38.
+  Done: 108 of 343 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 0/15 · P8 0/17 · P9 0/15 · P10 0/25 · P11 4/21 · P12 0/10 · P13 2/22 · P14 2/17 · P15 0/23 · P16 0/38.
   Follow-up completion weighted by priority — P2: 99.7% of its rows' priority closed (624 of 628 rows); every phase's rows: 96.7% (the retired pre-plan queue left out).
-  Follow-ups: 190 open — 166 ride a plan item (1 high), 0 unscheduled, 24 awaiting the Owner; 1739 done, 19 dropped.
+  Follow-ups: 191 open — 167 ride a plan item (1 high), 0 unscheduled, 24 awaiting the Owner; 1741 done, 19 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 108 of 342 plan entries done, 190 open rows)
-  PACE, over the last 6 round(s) that closed anything (W3101, W3102, W3200, W3201, W3300, W3401): 7.5 rows closed per round, 2.5 found, net 5.0.
-  RATE USED: 7.5 rows/round — steady (one-time intakes excluded).
+WHERE THIS IS GOING (generated — 108 of 343 plan entries done, 191 open rows)
+  PACE, over the last 6 round(s) that closed anything (W3102, W3200, W3201, W3300, W3400, W3401): 7.67 rows closed per round, 2.5 found, net 5.17.
+  RATE USED: 7.67 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: 3 open rows — not projected: only 2 of the last 6 build round(s) closed a row on P2.40 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's.
-  ALL OPEN ROWS: 190 — of which 166 ride a plan item ≈ 23 round(s) at the overall rate, and 24 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2208, FU-2217, FU-2396, FU-2412, FU-2453, FU-2475) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 234 open item(s) - 231 build ≈ 5373 round(s) at 0.043 item(s)/round, 3 owner-switch (not projected). 108 of 342 plan item(s) carry a DONE marker, across a span of 2454 round(s) (W449 to W2902) - a rate of 0.044 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 234 item(s) remain open, of which 118 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P11, P13, P14, P2, P3, P4, P5, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 113 of 231 build item(s) carry a registered row; the other 118 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  ALL OPEN ROWS: 191 — of which 167 ride a plan item ≈ 22 round(s) at the overall rate, and 24 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2208, FU-2217, FU-2396, FU-2412, FU-2453, FU-2475) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 235 open item(s) - 232 build ≈ 5396 round(s) at 0.043 item(s)/round, 3 owner-switch (not projected). 108 of 343 plan item(s) carry a DONE marker, across a span of 2454 round(s) (W449 to W2902) - a rate of 0.044 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 235 item(s) remain open, of which 118 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P11, P13, P14, P2, P3, P4, P5, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 114 of 232 build item(s) carry a registered row; the other 118 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
   BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 3r— · P2.41 1r— · P3.32 2r— · P4.1 7r— · P4.2 2r— · P4.5 5r— · P5.1 11r— · P5.9 2r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
   BIGGEST BUNDLE: P4.5 — one subsystem, 4 row(s) across 8 file(s), cut from a 10-row component, advancing P11.8, P5.1, P5.15, P7.2. It advances those items; only their own ACCEPT criteria close them.
@@ -423,7 +423,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 190 (166 scheduled, 1 high · 0 unscheduled · 24 awaiting the Owner) · done 1739 · dropped 19.
+Open 191 (167 scheduled, 1 high · 0 unscheduled · 24 awaiting the Owner) · done 1741 · dropped 19.
   P2.40 — THE FIFTEENTH TRUTH PASS
     FU-2429 [low] [p 21.0] The economy page still renders the retired ungated_bypass_logged transfer status and has no words for the new gate refusals — After W3201 a transfer whose gate is unavailable is refused with a 503 (and a cycle answers blocked_gate_unavailable or blocked_gate_unclear); EconomyOperations.tsx still has a branch for 'ungated_bypass_logged', which no transfer now returns, and shows the refusal only as a generic error. Render the refusal's own sentence and drop the dead branch. W3201's first review also retired 'allowed_action_retried' (the retry now runs inside the gate and answers the gate's own status with retried_inside_gate), so the page's branch for it is dead too. (found W3201 (the board and economy-transfer fail-opens, 2026-12-11))
     FU-2474 [medium] [p 13.6] On Windows the stores of the Owner's release records are not asked who may write them: the owner and mode checks are POSIX only, and no ACL check stands in their place — Found when PR 479's Windows CI ran W2808 review 2's guard (2026-12-11). holds.store_kept_by_the_owners_user and owner_records._kept_by_this_user refuse, on POSIX, a store (or its folder) owned by another uid or writable by a group or another user. On Windows st_uid is 0 and os.chmod sets only the read-only bit, so neither check means anything there and both stay POSIX only; the regular-file, not-a-link check is asked on every platform. The platform runs in its Linux container, so a Windows tree is a developer's checkout, not the release, but there a store another Windows user may write would still be read. ACCEPT: on Windows the reader and the writer read the store's and its folder's owner and DACL (GetSecurityInfo through ctypes, no new dependency) and refuse a store owned by another SID or granting write to any SID but the owner's, SYSTEM and Administrators (fail closed, an additional refusal only); the W2808 review 2 guard's permission legs run on Windows against a store given an Everyone:W ACE and one owned by another SID. (found W2808 review 2 (PR 479 Windows CI))
@@ -501,6 +501,8 @@ Open 190 (166 scheduled, 1 high · 0 unscheduled · 24 awaiting the Owner) · do
     FU-2163 [medium] [p 22.7] The acoustic model recitation scoring aligns a take with is not named, its licence is not read, and it is not installed on this machine — Registered by W1951 (P6.16 clause 2; the Owner's question 54). The pipeline is built and tested on made-up signals with a made-up model; on a real take it answers "not assessed" (503) until an open-licensed acoustic model, run on this machine and never an outside service, is named by the Owner, its licence read and entered in docs/SOURCES.json's row recitation-acoustic-model (now named, not read), its files fetched to the machine by the setup step where its licence forbids their being in the tree, and its runtime added in the round after the naming. Never the reference-audio publisher's content (its terms forbid use on a model). ACCEPT: the row current with what its terms permit; model.load returns the model; the guard's made-up takes still pass through it; held by test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held. (found W1951 (review-access round, P6.16 clauses 1-2; 2026-11-30), from the review-access items)
   P6.18 — AI AND QUR'AN ARABIC: THE ARABIC IS ALWAYS THE VERIFIED SOURCE; THE AI SELECTS, QUOTES AND EXPLAINS
     FU-2164 [medium] [p 0.8] The licensed Quran text dataset is not in the tree and no file of it is pinned, so every Arabic quote an AI makes is withheld until the Owner supplies the file and its pin — Found in W1956 (2026-12-04). agentic_core/ai/quran_arabic_gate.py reads the verified Quran text only from the one file the licence row tanzil-text-licence pins in its dataset_pins by its sha256 (the same pins as F01's DATASET_PINS in scripts/quran_content_scan.py, held equal by the guard), under docs/, knowledge/ or agentic_core/ (which the image copies), in Tanzil's text form (SURAH|AYAH|TEXT a line, its notice kept), while the row is current. No such file is in the tree and both pins are empty, so every Arabic run a model writes is blocked and every reference the renderer is asked for answers that no licensed dataset is pinned: the feature fails closed. Supplying the file is the Owner's (an outside party's text, taken verbatim with its notice, as the licence requires); which edition and script it is (the riwayah, the Uthmani or simple text) is for the scholar the Owner's engagement row asks for to confirm. No tester or AI supplies or edits it. ACCEPT: the Owner adds the licensed file to the tree unchanged, under docs/ or knowledge/, its sha256 entered in the row's dataset_pins and DATASET_PINS by a round that names the file in the licence row; the gate's guard then drives an exact quote of it through a route and the content scan classes the file as the dataset. (found W1956 (P6.18 clauses 1 and 2; 2026-12-04), found while building)
+  P6.21 — THE OWNER'S LOCAL PREVIEW OF EVERYTHING: EVERY BUILT HELD FEATURE SHOWN TO THE OWNER, NOTHING RELEASED
+    FU-2482 [low] [p 6.8] The preview's index page (Q01's checklist page) and the demo autopilot's preview walk are not built yet (P6.21) — W3400 built the Owner's local preview with an index answer (GET /api/v1/preview/index, holds.preview_view) and the banner's list of held features shown. Q01 (W1960 and W1928: the P6.1-P6.20 records, the regulation switch and the checklist page) is about 6 builder-days and was not folded into W3400; its checklist page is to be the preview's index page (integration I17), and the demo autopilot (W2705) is to gain a preview walk reporting, page by page, which holds were shown. ACCEPT: the checklist page lists every hold from holds.preview_view with a link to see it in preview; the autopilot's preview walk reports the holds shown per page; both guarded. (found W3400 (merged round G01): what the round left for the next)
   P7.2 — THE OUTSIDE MODEL IS NAMED BY THE OWNER'S SETTING, NEVER BY A TRACKED FILE; ONE PROVIDER UNLESS TWO NAMED
     FU-2231 [low] [p 2.5] CLAUDE_MODEL and DEFAULT_MODEL are still read as aliases of the runtime model's setting, for one release after W2002 — W2002 (P7.2) reads CLAUDE_MODEL (the Anthropic runtime model) and DEFAULT_MODEL as aliases of WS_MODEL_RUNTIME_SMALL for one release, with a deprecation line in the boot log, so a machine set up before it keeps its model. ACCEPT: a later round refuses both (model_roles.ALIASES emptied, the boot line said as a refusal), once the Owner's machines set WS_MODEL_RUNTIME_SMALL. (found W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3)
   P7.6 — NO COMPONENT APPROVES ITS OWN CHANGE, AND THE LOOP CANNOT REACH WHAT GOVERNS IT

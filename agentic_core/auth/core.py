@@ -1092,7 +1092,10 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     there is no method to judge and nothing is refused here.
     """
     if not auth_enabled():
-        return None
+        #  W3400 (P6.21) - the Owner's local preview (this process only, agentic_core/preview): the made-up person the
+        #  Owner looks as (no account is made; none for the public view). Preview off: None, as before
+        from agentic_core import preview as _pv3400
+        return _pv3400.person()
 
     if not token:
         raise HTTPException(

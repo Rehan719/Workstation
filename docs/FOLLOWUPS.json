@@ -41032,6 +41032,71 @@
       "note": "",
       "slot_source": "the Owner's ruling of 2026-12-11 (C1): P7.6, no component approves its own change",
       "tier": 2
+    },
+    {
+      "id": "FU-2480",
+      "title": "The Owner cannot see the whole product without holds: the children's, guardian and recording screens open only for review accounts with sign-in on, and nothing marks what the public will not get (P6.21)",
+      "why": "The Owner's words of 11 Dec 2026: I want to see the product without holds for all approvals and reviews so I can see what users can see. W2702 opened every built hold with sign-in off on the laptop except the rows holds.stays_held keeps back (H01, H02, H03, H24, H28), which open only for review accounts and need sign-in on, which no round may switch on. ACCEPT: an Owner-only local preview turned on at the Owner's own terminal, refusing under each unsafe switch or off the laptop, showing every built held feature with made-up people under a PREVIEW banner, releasing nothing, making no outbound call, with its own store, and off restoring today's view; test_w3400_.",
+      "source": "W3400 (merged round G01): the Owner's words of 11 Dec 2026 and the 11 Dec decisions A1-A3",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/preview/__init__.py",
+        "agentic_core/preview/guard.py",
+        "agentic_core/holds.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.21",
+      "status": "done",
+      "closed_by": "W3400",
+      "note": "",
+      "slot_source": "P6.21: the item this round charters and builds (W3400, G01)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned",
+      "close_note": "agentic_core/preview (python -m agentic_core.preview on, typed at the Owner's terminal): refuses under sign-in, an outside sign-in provider, sign-up, real money, outside AI or off the laptop; shows every built held feature (H01-H03, H24, H28 included) with made-up people under a PREVIEW banner; holds.released, the register and both lists unchanged; outbound and program starts refused; its own store; off is today. Guard test_w3400_, blinds A-T (20, all red). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2481",
+      "title": "The avatar recirculation pre-flight constructs the simulated Reconfigulator, which nothing in it calls (MQ22)",
+      "why": "Found by W2101 and placed as MQ22 on 6 Dec: agentic_core/governance/uci_interceptor.py (RecirculationPreflight) imported and constructed the simulated Reconfigulator, whose generate_patch returns a fixed string and whose test_patch passes any patch; nothing in the pre-flight has called it since W533 removed its registry step. ACCEPT: the import and the construction are gone; the Regulator's repair call stays as it is (FU-2208, the Owner's decision); test_w3400_mq22.",
+      "source": "W3400 (merged round G01): MQ22, the found row of the 6 Dec replan",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/governance/uci_interceptor.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.2",
+      "status": "done",
+      "closed_by": "W3400",
+      "note": "",
+      "slot_source": "P8.2: the fence item whose round found it (W2101)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned",
+      "close_note": "agentic_core/governance/uci_interceptor.py no longer imports or constructs the simulated Reconfigulator; the Regulator's repair call is unchanged (FU-2208, the Owner's). Guard test_w3400_mq22, blind L. Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2482",
+      "title": "The preview's index page (Q01's checklist page) and the demo autopilot's preview walk are not built yet (P6.21)",
+      "why": "W3400 built the Owner's local preview with an index answer (GET /api/v1/preview/index, holds.preview_view) and the banner's list of held features shown. Q01 (W1960 and W1928: the P6.1-P6.20 records, the regulation switch and the checklist page) is about 6 builder-days and was not folded into W3400; its checklist page is to be the preview's index page (integration I17), and the demo autopilot (W2705) is to gain a preview walk reporting, page by page, which holds were shown. ACCEPT: the checklist page lists every hold from holds.preview_view with a link to see it in preview; the autopilot's preview walk reports the holds shown per page; both guarded.",
+      "source": "W3400 (merged round G01): what the round left for the next",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/holds.py",
+        "agentic_core/preview/web.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.21: the preview's own remaining work",
+      "tier": 2
     }
   ],
   "routes": [

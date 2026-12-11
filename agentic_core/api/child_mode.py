@@ -25,8 +25,15 @@ def _refused(exc: Exception, code: int = 403):
     return HTTPException(status_code=code, detail=str(exc))
 
 
+def _preview(user) -> bool:
+    """W3400 (P6.21) - the Owner's local preview looks as one of its made-up people (this process only): the child's
+    and the guardian's screens are shown with the made-up child, never an account. Preview off: False."""
+    from agentic_core import preview as _pv3400
+    return _pv3400.is_preview_person(user)
+
+
 def _child(user) -> dict:
-    if not auth_enabled():
+    if not auth_enabled() and not _preview(user):
         raise HTTPException(status_code=404, detail="With sign-in off there is no child account.")
     if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -39,7 +46,7 @@ def _child(user) -> dict:
 
 
 def _guardian(user) -> dict:
-    if not auth_enabled():
+    if not auth_enabled() and not _preview(user):
         raise HTTPException(status_code=404, detail="With sign-in off there is no child account.")
     if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -92,6 +99,9 @@ async def child_recording(request: Request, user: dict | None = Depends(get_curr
     """Recitation scoring in child mode: the recording is read here, on this machine, and not kept unless the
     guardian switched keeping on."""
     acct = _child(user if isinstance(user, dict) else None)
+    if _preview(user):                      # W3400 - in preview the recording stays in the tab: not one byte is read
+        from agentic_core import preview as _pv3400
+        raise HTTPException(status_code=409, detail=_pv3400.RECORDING_STAYS)
     size = 0
     async for part in request.stream():
         size += len(part)
