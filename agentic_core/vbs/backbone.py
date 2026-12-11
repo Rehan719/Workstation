@@ -8,10 +8,22 @@ from enum import Enum
 logger = logging.getLogger(__name__)
 
 class ProtocolType(Enum):
+    """Names only (W3300, AP-01): the backbone registry speaks none of these protocols. Nothing here implements MCP,
+    A2A, ACP or ANP; an answer that lists them says so (protocol_answer)."""
     MCP = "Model Context Protocol"
     A2A = "Agent-to-Agent"
     ACP = "Agent Communication Protocol"
     ANP = "Agent Network Protocol"
+
+def protocol_answer() -> Dict[str, Any]:
+    """W3300 (AP-01) - the protocols an answer may name, as they are: none implemented, the four names marked not
+    built. (Was a bare list of the four names, which implied support for protocols the platform does not speak.)
+    AP-02 will compute `implemented` from the compatibility register (only its `built` rows)."""
+    return {"implemented": [],
+            "named_not_implemented": [p.name for p in ProtocolType],
+            "status": {p.name: "not built" for p in ProtocolType},
+            "note": "the backbone registry speaks none of these"}
+
 
 class MycelialBackbone:
     """ARTICLE III.A: VSB (Virtual Systems Bridge) — Mycelial resilience layer.
@@ -52,8 +64,8 @@ class MycelialBackbone:
 
     async def route_message(self, source: str, target: str, payload: Dict[str, Any], protocol: ProtocolType) -> Dict[str, Any]:
         """UNREACHED (W440: zero callers) and NOT wire-ready — §4.5 archetype: the payload is
-        ignored, an unregistered target still returns status "DELIVERED" (a constant), and the
-        latency is a simulated sleep. Fix delivery semantics before ever wiring this."""
+        ignored and the latency is a simulated sleep. Fix delivery semantics before ever wiring this.
+        W3300 (AP-01): it answered status "DELIVERED" (a constant) without a transport; it now answers "NOT_SENT"."""
         start_time = time.perf_counter()
 
         if target in self.failures:
@@ -70,7 +82,9 @@ class MycelialBackbone:
         logger.info(f"VSB: Message routed via {protocol.value} in {elapsed:.2f}ms")
 
         return {
-            "status": "DELIVERED",
+            "status": "NOT_SENT",
+            "sent": False,
+            "reason": "no transport: simulated; the backbone speaks none of the protocols it names",
             "latency_ms": elapsed,
             "protocol": protocol.name,
             "target": target
@@ -107,5 +121,5 @@ class MycelialBackbone:
             "failure_rate_basis": (f"failed links / {nodes} registered nodes" if nodes else
                                    "no nodes registered — nothing measured"),
             "scope": "in-memory, this server process since start",
-            "protocol_stack": [p.name for p in ProtocolType],
+            "protocol_stack": protocol_answer(),
         }

@@ -271,6 +271,9 @@ PROCESS_MEMORY = {
                                                                               "introspection; no person's words"),
     "agentic_core/ai/ceo/memory_v01.py:meeting_log": _pm(True, "per owner and per scope (W1713: each entry carries "
                                                                "its owner and scope; capped per scope)"),
+    "agentic_core/ai/gateway.py:_LIVE_TOKENS": _pm(False, "W2909 - the opaque tokens of the orchestrator runs the "
+                                                          "gateway admitted, each held only while its run is; no "
+                                                          "person's words"),
     "agentic_core/ai/gateway.py:gateway": _pm(False, "the gateway's configuration cache; no person's words"),
     "agentic_core/ai/improvement_engine.py:improvement_engine": _pm(False, _PLATFORM),
     "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),
@@ -325,6 +328,9 @@ PROCESS_MEMORY = {
     "agentic_core/avatars/api.py:_sessions": _pm(True, "per account: an avatar session's turns, read only by its "
                                                        "owner (W1075); emptied by a restart"),
     "agentic_core/biomimicry/geospheric/drad.py:drad_instance": _pm(False, _PLATFORM),
+    #  W3100 review 2 - the event loops with a spool sweep pending (at most one each, gone when it runs): no request's data
+    "agentic_core/body_cap.py:_sweep_pending": _pm(False, "the event loops with one garbage collection pending after a "
+                                                          "cut upload (W3100); loop objects only, no person's data"),
     "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path"),
     "agentic_core/economy/governance.py:_LEDGER_UNAVAILABLE_SAID": _pm(False, _COUNTS),
     "agentic_core/economy/living_vsbs.py:_FINISHED_VISITS": _pm(False, "per entity: visit markers"),
@@ -551,6 +557,10 @@ def _erase_uploads(name, acct):
             return 0
         kept = [r for r in rows if r not in gone]
         for r in gone:
+            if r.get("file_id") and r.get("stored_name"):           # W3100 - stored as <uuid><ext>
+                f = ia.stored_path(r)
+                if f is not None and f.exists():
+                    f.unlink()
             for f in pathlib.Path(m.upload_dir).glob(f"{r.get('file_id')}_*"):
                 if r.get("file_id") and f.name.startswith(f"{r['file_id']}_"):
                     f.unlink()

@@ -38,6 +38,8 @@ Stores (all under data_path, the platform store conventions):
     agent_messages/{timestamp}_{sender_id}.json
     agent_registry/{agent_id}.json                (sign-in off, and before W1703)
     agent_registry/{agent_id}@{account key}.json  (W1703: an account's own, sign-in on)
+        a registration carries its registrant's account id (W3101: owner_account_id, from auth/owner_ids.py) and is
+        removed by being RETIRED in place (retired_at, retired_by): the record is kept, never deleted
     handoffs/{timestamp}_{from_agent}.json
     agent_hub_retention.json, beside them         (W1703: what each sweep removed, per owner)
 """
@@ -213,6 +215,33 @@ def _may_read(user, owner: str | None, made_at=None) -> bool:
         made_at = made_at / 1e9                     # the index keeps a file's last write in nanoseconds
     from agentic_core.auth import owner_ids as _oi
     return _oi.may_name(user, owner, made_at)
+
+
+#  W3101 (FN3) - WHO MAY DEREGISTER AN AGENT IS DECIDED BY THE ACCOUNT ID, NEVER THE NAME. The removal compared the
+#  record's registered_by with the caller's name (user_can_access over a name, no time) and then unlinked the file, so
+#  an account given a name removed before the names' history was kept (W1711) could remove the earlier person's agent
+#  wherever a route handed it that file. The rule is now auth/owner_ids.py's (W2703, W2707): a registration bound to
+#  its registrant's account id (owner_account_id, stamped at registration) is that account's; one made before W3101 is
+#  read by the migration's rule over its registered_by and the time it states (registered_at; else its file's last
+#  write), never the time of the request. An administrator reaches every one; a record stamped 'local' is an
+#  administrator's. Removal RETIRES the record in place (retired_at, retired_by), as the platform retires a specialist
+#  (entity_specialists.retire): nothing is deleted.
+def _registrant_may(user, rec, path=None) -> bool:
+    """W3101 - may this caller remove (retire) this registration: its registrant's account, by the account id, or an
+    administrator. With sign-in off, the one person's install: every registration is theirs."""
+    if not auth_enabled():
+        return True
+    if not isinstance(rec, dict) or not isinstance(user, dict):    # review 1 - no person on the call reaches none
+        return False
+    from agentic_core.auth import owner_ids as _oi
+    probe = {"owner_id": _owner_for_access(rec), "registered_at": rec.get("registered_at"), **_oi.carried_keys(rec)}
+    return _oi.may_reach(user, probe, path=path)
+
+
+def _retired(rec) -> bool:
+    """W3101 - a registration removed by its registrant or an administrator: kept, marked retired, listed to no one,
+    answered as no registration, and opened again by its own account's next registration of the id."""
+    return isinstance(rec, dict) and bool(rec.get("retired_at"))
 
 
 #  W1694 review 1 - A STREAM IS READ BY THE ACCOUNT THAT OPENED IT, AS THAT ACCOUNT STANDS. The queue keeps who
@@ -654,8 +683,11 @@ def _is_own(rec, user) -> bool:
     #  review 2 of W2707 - and its registrant's account made it (an earlier account's, under a name since given to
     #  someone new, is not theirs: owner_ids.is_mine over the name and when it was first registered)
     from agentic_core.auth import owner_ids as _oi
+    #  W3101 review 1 - and a registration bound to an account id is that account's alone (the binding is read here
+    #  too, so listing, the heartbeat, a refresh and the file chosen agree with the removal)
     return owner == user.get("username") and _oi.is_mine(user, {"owner_id": owner,
-                                                                  "created_at": rec.get("registered_at")})
+                                                                  "created_at": rec.get("registered_at"),
+                                                                  **_oi.carried_keys(rec)})
 
 
 def _registration_path(agent_id: str, user) -> Path:
@@ -689,6 +721,15 @@ def _registration_path(agent_id: str, user) -> Path:
     except StoreUnavailable:
         return mine
     return plain if _is_own(rec, user) else mine
+
+
+def _registrations_of_path(path: Path) -> dict:
+    """W3101 review 1 - one registration file read tolerantly ({} when it cannot be read)."""
+    try:
+        rec = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return rec if isinstance(rec, dict) else {}
 
 
 def _registrations_of(agent_id: str) -> list:
@@ -756,7 +797,7 @@ async def post_message(req: PostMessageRequest,
                 rec = read_json_strict(reg_path, None, expect=dict)          # W472 — a registration it cannot read whole is left alone
                 #  W1694 - only the caller's own registration is touched: a sender_id is a label any caller may write,
                 #  and another person's registration is theirs to change
-                if isinstance(rec, dict) and _is_own(rec, user):
+                if isinstance(rec, dict) and _is_own(rec, user) and not _retired(rec):    # W3101
                     rec["last_active"] = msg.timestamp
                     atomic_write_json(reg_path, rec)
         except (OSError, TimeoutError, StoreUnavailable):
@@ -908,9 +949,24 @@ async def register_agent(req: RegisterAgentRequest,
                 raise HTTPException(status_code=409, detail=(
                     f"Agent id '{req.agent_id}' changed while it was being registered, and nothing was written: "
                     "register it again."))
-            if prev.get("registered_at"):
+            if prev.get("registered_at") and not _retired(prev):
                 record.registered_at = prev["registered_at"]   # a refresh, not a rebirth
-        atomic_write_json(reg_path, record.model_dump())
+        kept = record.model_dump()
+        #  W3101 - the registration carries its registrant's account id (the owner check reads it, never the name): a
+        #  refresh keeps the binding it has; a new registration, or one opened again after it was retired, is bound to
+        #  the signed-in account. A retired registration opened again keeps the record it was, whole, under
+        #  retired_before (nothing is deleted). Nothing is added with sign-in off; the answer is the model's as before.
+        from agentic_core.auth import owner_ids as _oi
+        if isinstance(prev, dict) and not _retired(prev) and _oi.ENTITY_ACCOUNT in prev:
+            kept.update(_oi.carried_keys(prev))
+        elif auth_enabled() and _hub_owner(principal) is not None:
+            kept.update(_oi.binding(principal, user))
+        if _retired(prev):
+            kept["retired_before"] = list(prev.get("retired_before") or []) + [
+                {k: v for k, v in prev.items() if k != "retired_before"}]
+        elif isinstance(prev, dict) and prev.get("retired_before"):
+            kept["retired_before"] = prev["retired_before"]
+        atomic_write_json(reg_path, kept)
 
     system_msg = HubMessage(
         sender_id="hub-system",
@@ -942,8 +998,9 @@ async def list_agents(user: dict | None = Depends(get_current_user)) -> dict:
         roster = []
     registered = []
     for r in _load_all_agents():
-        if not isinstance(r, dict) or not _may_read(user, _owner_for_access(r), r.get("registered_at")):
-            continue          # W1694 - another person's registration is not listed (the roster is PLATFORM_WIDE)
+        if not isinstance(r, dict) or _retired(r) or not _registrant_may(user, r):
+            continue          # W1694 - another person's registration is not listed (the roster is PLATFORM_WIDE);
+            #                   W3101 - nor a retired one, anyone's; review 1 - read by the account id it is bound to
         try:
             registered.append(AgentRecord(**r).model_dump())
         except Exception:
@@ -964,7 +1021,8 @@ async def deregister_agent(agent_id: str,
                                "An administrator's choice of whose registration of the id to remove, when more than "
                                "one account holds it (W1703). A person's own is removed whatever it names.")),
                            user: dict | None = Depends(get_current_user)) -> dict:
-    """Remove an agent from the registry (registrant or admin only under auth).
+    """Remove an agent from the registry (registrant or admin only under auth): W3101 - by the registrant's account
+    id, and the registration is RETIRED in place (kept, never deleted); a retired one is answered as no registration.
     W1703 (FU-2018) - with sign-in on, a person removes their own registration of the id, and an id they hold none of
     is answered as one no one holds, in the same words, whoever else holds it. An administrator removes their own, or
     else the one registration of the id another account holds; when several accounts hold it, `registered_by` says
@@ -972,9 +1030,12 @@ async def deregister_agent(agent_id: str,
     principal = _require_hub_user(user, "deregister an agent")
     _safe_id(agent_id, "agent_id")
     reg_path = _registration_path(agent_id, user)              # W1703 - the caller's own
-    if auth_enabled() and _may_read(user, None) and (registered_by is not None or not reg_path.exists()):
-        held = [(p, r) for p, r in _registrations_of(agent_id)
-                if registered_by is None or (isinstance(r, dict) and str(r.get("registered_by")) == registered_by)]
+    #  W3101 review 1 - an administrator's own registration of the id that is retired is as none: another account's
+    #  live one is then found as before (it was 404 while the retired file stood)
+    if auth_enabled() and _may_read(user, None) and (registered_by is not None or not reg_path.exists()
+                                                     or _retired(_registrations_of_path(reg_path))):
+        held = [(p, r) for p, r in _registrations_of(agent_id) if not _retired(r) and (     # W3101 - retired: none
+                registered_by is None or (isinstance(r, dict) and str(r.get("registered_by")) == registered_by))]
         if len(held) > 1:
             raise HTTPException(status_code=409, detail=(
                 f"Agent id '{agent_id}' is registered by {len(held)} accounts ("
@@ -991,9 +1052,18 @@ async def deregister_agent(agent_id: str,
         rec = read_json_strict(reg_path, None, expect=dict) or {"agent_id": agent_id}   # W472 — an unreadable registration is not deleted
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}; the registration was not removed")
-    if auth_enabled() and not user_can_access(user, _owner_for_access(rec)):
+    #  W3101 (FN3) - the registrant's account, by its id (never the name alone), or an administrator; another account's
+    #  registration, and a retired one, are answered exactly as an id no one holds
+    if _retired(rec) or not _registrant_may(user, rec, reg_path):
         raise HTTPException(status_code=404, detail=f"Agent '{agent_id}' is not registered.")
-    reg_path.unlink(missing_ok=True)
+    with store_lock(reg_path):
+        try:
+            now = read_json_strict(reg_path, None, expect=dict)
+        except StoreUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}; the registration was not removed")
+        if not isinstance(now, dict) or _retired(now) or not _registrant_may(user, now, reg_path):
+            raise HTTPException(status_code=404, detail=f"Agent '{agent_id}' is not registered.")
+        atomic_write_json(reg_path, {**now, "retired_at": _iso_now(), "retired_by": principal})    # kept, never deleted
     await _broadcast({"event": "agent_left", "data": rec}, _owner_for_access(rec))   # W1694
     return {"status": "deregistered", "agent_id": agent_id, "by": principal}
 

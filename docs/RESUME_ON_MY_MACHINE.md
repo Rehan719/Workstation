@@ -564,6 +564,124 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     decided feature by feature (an unsigned item on one feature not blocking another). Recommended: not now: the
     current rule (any unsigned item blocks public release) stands; revisit at the first public release. Default if
     you say nothing: the current all-or-nothing rule. Needed by: at release.
+  - Deciding OD-M0 (FU-2394, W3024), from the MCP mandate (Phase 14): Add Phase 14 for MCP, now with everything built
+    before the audit as the Owner's rulings of 6 December (about 17:45 and 18:05) apply it: the core and phases B-F
+    built and tested locally, every activation off. Recommended: yes, as designed and as those rulings apply it; the
+    other model's 75-day programme is not adopted. Default if you say nothing: as chartered (W3024 charters Phase 14
+    on it). Needed by: before the read-only server round (MCP-A03, about mid-December).
+  - Deciding OD-M2 (FU-2395, W3024), from the MCP mandate (Phase 14): Let the Owner's own AI desktop app read the
+    Workstation through MCP, on the Owner's own machine only (platform facts and the Owner's entities' facts; never
+    people's words, religion, care, children's or legal material). Recommended: admit it when the Owner wants to use
+    it, by recording the dated permission row mcp_host_owner_machine and then making a grant at the Owner's own
+    terminal. Default if you say nothing: not admitted: built and tested, it refuses to start. Needed by: any time;
+    the Owner's dated row.
+  - Deciding OD-M3 (FU-2396, W3024), from the MCP mandate (Phase 14): Record the protocol test runs: about 20 minutes
+    on the Owner's own machine at sitting (2), after round B04; the official MCP package is installed into a throwaway
+    folder outside the project and run locally; folder paths, user name and machine name are replaced by placeholders
+    before anything is saved. Recommended: do it at sitting (2), about Monday 4 January. Default if you say nothing:
+    not recorded: the plan says not recorded (the Owner's step) and never claims it passed. Needed by: before the last
+    round before the audit (M48, early January).
+  - Deciding OD-M5 (FU-2397, W3024), from the MCP mandate (Phase 14): Entities sharing tools with each other through
+    federation agreements. Recommended: the mechanism is built before the audit (MCP-C01) and none is made; each
+    agreement needs both owners' decisions, with the Owner's HQ12 answer as precedent. Default if you say nothing:
+    none made. Needed by: with HQ12.
+  - Deciding OD-M6 (FU-2398, W3024), from the MCP mandate (Phase 14): Remote MCP (over the internet, with sign-in).
+    Recommended: built before the audit with its listener off; switched on only after sign-in is on in a deployment
+    (the Owner's switch) and a penetration test before any public audience. Default if you say nothing: off. Needed
+    by: at the redeploy.
+  - Deciding OD-M7 (FU-2399, W3024), from the MCP mandate (Phase 14): Named connectors (for example a code host, an
+    office suite or a mail service). Recommended: each is an outside engagement (an account and its terms) that waits
+    for the Owner: after completion, one at a time, chosen by the Owner; until then the connector kit works against
+    local reference servers only. Default if you say nothing: none made. Needed by: after completion.
+  - Deciding OD-M8 (FU-2400, W3024), from the MCP mandate (Phase 14): Listing the Workstation in the public MCP
+    registry. Recommended: an outward communication: only after completion and the Owner's go; the entry is prepared
+    and never sent. Default if you say nothing: not listed. Needed by: after completion.
+  - Deciding OD-M9 (FU-2401, W3024), from the MCP mandate (Phase 14): An AI suggesting an MCP server or tool.
+    Recommended: recorded as a suggestion only: admitting a server is always the Owner's dated row, and approving a
+    call always a person's decision, never a machine's. Default if you say nothing: as recommended. Needed by: no
+    date.
+  - Deciding OD-O0 (FU-2402, W3024), from the continual-update mandate (Phase 15): Adopt Phase 15 as the
+    continual-update process, all of it built before the audit. Recommended: yes, as amended: eight rounds plus one
+    fix, about 80 builder-days, as the Owner's 17:50 and 18:05 rulings asked. Default if you say nothing: as designed
+    (W3024 charters Phase 15 on it). Needed by: before the first lifecycle round (OS-01a, about Wednesday 16
+    December).
+  - Deciding OD-O1 (FU-2403, W3024), from the continual-update mandate (Phase 15): Only a person approves a high-risk
+    change. Recommended: a reviewing model's approval, and the platform-health rule's verdict, on a high-risk or
+    critical change are recorded only as recommendations; the Board ratifies only a person's approval (the fix W3000).
+    Default if you say nothing: as recommended. Needed by: w3000.
+  - Deciding OD-O5 (FU-2404, W3024), from the continual-update mandate (Phase 15): The Owner's search and watch
+    sittings. Recommended: two sittings (OD-R6), then the watch monthly and before any redeploy; a project counts as
+    stale after 18 months with no release (a named setting). Default if you say nothing: as recommended. Needed by:
+    about Monday 21 December.
+  - Deciding OD-O6 (FU-2405, W3024), from the continual-update mandate (Phase 15): Confirm the corrections to the
+    other model's directive. Recommended: recitation scoring stays as the Owner ruled (P6.16, P6.18); choices are made
+    by comparison against what is in use, never by a weighted score; the merging and training mechanisms are built
+    (18:05) and outside-model output is never used as training data. Default if you say nothing: as recommended.
+    Needed by: no date.
+  - Deciding OD-O7 (FU-2406, W3024), from the continual-update mandate (Phase 15): Two declared packages are installed
+    but used by no code; two others the check named come in with other packages and must stay. Recommended: removing
+    the two is the Owner's word; until then each is a row only. Default if you say nothing: rows only. Needed by: no
+    date.
+  - Deciding OD-O8 (FU-2407, W3024), from the continual-update mandate (Phase 15): A loop's verified mark on work a
+    person commissioned. Recommended: held as verified by the loop, waiting for a person to accept it: no machine
+    closes a person's work. Default if you say nothing: held for a person. Needed by: w3000.
+  - Deciding OD-R0 (FU-2408, W3024), from the build-before-audit re-plan (Phases 14 and 15): Whether build work
+    includes the assurance scripts and registers that do not need the audit (V08a-V13) and every MCP phase's code with
+    its switch off. Recommended: yes, as the re-plan classifies them. Default if you say nothing: as classified.
+    Needed by: now (V11 may start about Monday 14 December).
+  - Deciding OD-R1 (FU-2409, W3024), from the build-before-audit re-plan (Phases 14 and 15): MCP's official library
+    (this carries OD-M1). Recommended: switch to the official MCP library in round B01, before the audit, so its
+    changes are tested before the audit and not after. Default if you say nothing: yes. Needed by: before B01 (about
+    Thursday 17 December).
+  - Deciding OD-R2 (FU-2410, W3024), from the build-before-audit re-plan (Phases 14 and 15): Which MCP protocol
+    revision (this carries OD-M4). Recommended: move to the 15 December revision before the audit if it is published
+    by about Monday 21 December; otherwise build on the July 2026 revision and record not published. Default if you
+    say nothing: as recommended. Needed by: about Monday 21 December.
+  - Deciding OD-R3 (FU-2411, W3024), from the build-before-audit re-plan (Phases 14 and 15): How remote AI apps sign
+    in. Recommended: with a token the platform issues, only for apps the Owner lists in advance; the sign-in pages
+    exist only while the Owner has remote access switched on. Default if you say nothing: as recommended. Needed by:
+    before B03 (about Tuesday 22 December).
+  - Deciding OD-R6 (FU-2412, W3024), from the build-before-audit re-plan (Phases 14 and 15): Two sittings: (1) about
+    Monday 21 - Wednesday 23 December, about 1.5 hours: the Python dependency check, the capability search for every
+    lead the library, agent and service rounds need, and fetching pinned agent programs and layout files with their
+    checksums; (2) about Monday 4 January, about 1 hour: the capability watch and the MCP protocol test recordings.
+    Recommended: both, as described; no AI can type the record of either sitting. Default if you say nothing: each
+    recorded not recorded: the Owner's step, if not done; a library, agent or service round cannot start before
+    sitting (1) writes its lead row. Needed by: (1) about Monday 21 December; (2) about Monday 4 January.
+  - Deciding OD-B2 (FU-2413, W3024), from the business migration mandate (Phase 16): May the Owner's own real business
+    records be imported on the Owner's single-person install before completion. Recommended: not before completion:
+    made-up data only until the Owner switches sign-in on and records the Owner's word; then the Owner's own install
+    may take the Owner's own records, like the sole-trader pack. Default if you say nothing: made-up data only. Needed
+    by: after completion.
+  - Deciding OD-B3 (FU-2414, W3024), from the business migration mandate (Phase 16): Should the platform itself pull
+    records from other systems (databases, web services, file servers). Recommended: build it switched off (one
+    protected switch), tested only against stand-ins on this machine; switching it on is new outbound access and the
+    Owner's decision after completion. Default if you say nothing: built, off. Needed by: after completion.
+  - Deciding OD-B5 (FU-2415, W3024), from the business migration mandate (Phase 16): A database for large imports.
+    Recommended: no: imports go into the existing file stores in batches; a measured need reopens it (P4.4, OD-N3).
+    Default if you say nothing: not built. Needed by: no date.
+  - Deciding OD-B8 (FU-2416, W3024), from the business migration mandate (Phase 16): Is migration a priced service,
+    and is it the main way customers arrive. Recommended: not priced until release; estimated and actual effort
+    recorded side by side, never a price or a free promise; the commercial positioning is the Owner's. Default if you
+    say nothing: not priced. Needed by: at release.
+  - Deciding OD-B9 (FU-2417, W3024), from the business migration mandate (Phase 16): Which kinds of database the
+    platform can read. Recommended: sQLite, PostgreSQL and MySQL or MariaDB built (permissive driver licences, each in
+    its own environment, licences read at sitting (1)); SQL Server, Oracle and MongoDB recorded as candidates only.
+    Default if you say nothing: as recommended. Needed by: the Owner's sitting (1), about Monday 21 December.
+  - Deciding OD-B10 (FU-2418, W3024), from the business migration mandate (Phase 16): A downloadable migration program
+    for customers' own computers. Recommended: not before completion: it needs a code-signing certificate (a purchase,
+    which the 23:00 ruling leaves the Owner's), and an unsigned program should not be offered; customers upload files
+    meanwhile. Default if you say nothing: not built. Needed by: after completion.
+  - Deciding OD-B11 (FU-2419, W3024), from the business migration mandate (Phase 16): The Owner's optional live check
+    of the database and file-server readers. Recommended: about 30 minutes at the Owner's own machine: local test
+    databases and a local file server with test data; nothing leaves the machine; folder paths and names scrubbed.
+    Default if you say nothing: not recorded: the Owner's step. Needed by: about Friday 8 - Sunday 10 January (before
+    M48).
+  - Deciding OD-B12 (FU-2420, W3024), from the business migration mandate (Phase 16): What must be true before a real
+    customer's records are imported (a list of conditions, not a question). Recommended: sign-in on; FU-2185 and
+    FU-2088 confirmed closed; a signed controller-processor contract and the data protection impact assessment read by
+    the solicitor; a professional's review for finance; the Owner's dated record. Default if you say nothing: as
+    listed. Needed by: after completion.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

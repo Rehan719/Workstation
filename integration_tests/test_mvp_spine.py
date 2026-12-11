@@ -46,6 +46,28 @@ def _refuse_an_unisolated_run(env=os.environ):
 
 _refuse_an_unisolated_run()
 
+
+async def _w2909_admitted(kind, *a, **kw):
+    """W2909 - a test of the orchestrator's own behaviour runs an entry the one way it runs: admitted by the gateway's
+    pre-gate (gateway.admit, then run_admitted), so the result is the entry's own, unchanged. A direct call outside an
+    admitted run is refused by the orchestrator itself (test_w2909_every_model_call_goes_through_the_gate)."""
+    from agentic_core.ai import gateway as _gw
+    halt, ticket = _gw.admit(str(kw.get("agent") or kind))
+    assert halt is None, halt
+    return await _gw.run_admitted(ticket, kind, *a, **kw)
+
+
+async def _w2909_in_run(fn, *a, **kw):
+    """W2909 review 2 - a test of the orchestrator's private model path (_run_model, where every model is asked, now
+    refuses outside an admitted run) runs it inside one: the pre-gate cleared, then the run marked as run_admitted
+    marks it. Tests only: agentic_core never names the mark (the guard)."""
+    from agentic_core.ai import gateway as _gw
+    halt, _ticket = _gw.admit("w2909-test")
+    assert halt is None, halt
+    with _gw._gated():
+        return await fn(*a, **kw)
+
+
 def _queued_amounts(tr, vsb_id):
     """The amounts QUEUED for one VSB, read the way the cycle's intake reads them.
 
@@ -1859,7 +1881,7 @@ def test_tree_planner_swarm_planned_with_honest_floor(client):
     from agentic_core.ai.native.orchestrator import orchestrator
     import agentic_core.ai.native.model_resource as mr
     loop = _ensure_loop()
-    r = loop.run_until_complete(orchestrator.orchestrate_tree("w283 planner honesty contract"))
+    r = loop.run_until_complete(_w2909_admitted("orchestrate_tree", "w283 planner honesty contract"))
     assert r["planner"] == "deterministic_template"       # AI_DISABLE_LOCAL → the honest floor
     assert len(r["nodes"]) >= 4 and r["final"]            # the template tree still genuinely ran
     orig_complete, orig_up = orchestrator.complete, mr.ollama_up
@@ -1915,7 +1937,7 @@ def test_delegate_standard_catalogue_landing_and_stage_models(client):
     assert pc[0]["raw"]                                       # raw preserved even when items parse 0
     import asyncio as _aio
     from agentic_core.ai.native.orchestrator import orchestrator
-    s = _ensure_loop().run_until_complete(orchestrator.swarm("w282", [
+    s = _ensure_loop().run_until_complete(_w2909_admitted("swarm", "w282", [
         {"role": "a", "instruction": "say hi", "model": "native"},
         {"role": "b", "instruction": "say more"}]))
     assert s["trace"][0]["requested_model"] == "native"       # the named stage routing recorded
@@ -3946,7 +3968,9 @@ def test_federation_mesh_surfaced(client):
     # Workstation's OWN federation mesh (agentic_core.mesh, previously 0 importers) is now reachable
     # and a first-class Resource-Fabric resource — honest: single-node peers are flagged simulated.
     m = client.get("/api/v1/mesh/status").json()
-    assert m["operational"] is True
+    #  CHANGED ON PURPOSE (W3300, AP-01): "operational" was a constant True over a mesh whose peers are simulated and
+    #  six of whose nine packages are empty; it is computed now, false on a single instance, with its basis
+    assert m["operational"]["value"] is False and "single instance" in m["operational"]["basis"], m["operational"]
     assert "bft" in m["consensus"]["type"].lower()
     assert m["discovery"]["simulated"] is True
     assert "consensus" in m["modules"] and "discovery" in m["modules"]
@@ -5301,7 +5325,8 @@ def test_fabric_remaining_resources_run_real(client):
     assert rr["compliance"].get("overall") in ("pass", "review", "fail")   # a genuine federated verdict
     assert rr["truth_consensus"].get("claims") == 2                        # real consensus over MY claims
     assert rr["omnimedia"].get("live_formats")                             # the real producible formats
-    assert rr["federation_mesh"].get("operational") is True
+    #  CHANGED ON PURPOSE (W3300, AP-01): the mesh's "operational" is computed (false on a single instance), never True
+    assert rr["federation_mesh"].get("operational", {}).get("value") is False, rr["federation_mesh"]
 
 
 def test_invariants_sweep_the_never_tested_absolutes(client):
@@ -16172,8 +16197,15 @@ def test_w469_the_plan_carries_every_followup_and_keeps_itself_current(tmp_path)
     #  moved on purpose 2026-12-05: W1975 (F05, part B) - the open items in plan order, except an item the order rule
     #  places after a later phase (P5.22, after P12: plan_followups.ORDERED_AFTER); the same items, none lost
     _w1975_open = [i["slot"] for i in items if not i["done"]]
-    assert [x["slot"] for x in p["open_items"] if x["slot"] not in fu.ORDERED_AFTER] == [
-        s for s in _w1975_open if s not in fu.ORDERED_AFTER]
+    #  W3024 (2026-12-11), ON PURPOSE: the items after the audit (plan_followups.ORDERED_AFTER_AUDIT) are listed after
+    #  P5.22 as well, each in plan order; every other open item keeps the plan's order
+    _w3024_late = set(fu.ORDERED_AFTER_AUDIT.get("P5.22", ()))
+    assert [x["slot"] for x in p["open_items"] if x["slot"] not in fu.ORDERED_AFTER and x["slot"] not in _w3024_late] == [
+        s for s in _w1975_open if s not in fu.ORDERED_AFTER and s not in _w3024_late]
+    _w3024_after = [x["slot"] for x in p["open_items"]]
+    if "P5.22" in _w3024_after:
+        assert _w3024_after[_w3024_after.index("P5.22") + 1:][:len([s for s in _w1975_open if s in _w3024_late])] == [
+            s for s in _w1975_open if s in _w3024_late], "the items after the audit are not listed right after it"
     assert sorted(x["slot"] for x in p["open_items"]) == sorted(_w1975_open)
 
     # the API serves the same live plan; /plan carries its summary
@@ -27598,7 +27630,7 @@ def test_w507_fu167_a_removal_deletes_the_bytes_and_says_what_it_cannot_reach(cl
     assert up.status_code == 200, up.text[:200]
     body = up.json()
     fid = body["file_id"]
-    path = ingestion_manager.upload_dir / f"{fid}_w507_fu167.txt"
+    path = ingestion_manager.upload_dir / f"{fid}.txt"        # W3100 - stored as <uuid><ext>, never by its name
     assert path.exists(), "the upload wrote no bytes, so this test cannot show the leak it guards"
     assert str(body.get("extracted_text") or "").strip(), "nothing was extracted, so the memory leg is untested"
 
@@ -48121,7 +48153,7 @@ def test_w637_a_review_flag_is_not_an_error_and_the_floor_reads_the_users_reques
     _o637 = getattr(_orch637, "orchestrator", _orch637)
     try:
         _o637.complete = _capture          # an INSTANCE attribute shadowing the method; popped in finally
-        _aio637.run(_o637.swarm("w637", [{"role": "one", "instruction": "first"},
+        _aio637.run(_w2909_admitted("swarm", "w637", [{"role": "one", "instruction": "first"},
                                          {"role": "two", "instruction": "second"}]))
     finally:
         _o637.__dict__.pop("complete", None)
@@ -50624,6 +50656,13 @@ def test_w651_every_gateway_call_says_what_the_person_wrote_or_is_named_as_havin
         ("ceo_generate.py", "debug_creation"): "a posted blueprint object, not prose the person wrote",
         ("care_reviewer.py", "review"): "reviews an answer the tree gave, against the checklist and the register; "
                                          "no person typed it (W1100)",
+        ("gateway.py", "governed"): "W2909 - the one governed entry: it hands its caller's user_text on unchanged",
+        #  W2909 - two calls this census could not see before (orchestrate_tree and swarm were not names it read); they
+        #  pass no person's words, as before, and are named here with why rather than changed in this round
+        ("business_plan.py", "orchestrate_objective"): "the goal is composed from the objective's stored title, KPI and "
+                                                       "timeline and the plan's text; nothing is typed at this call",
+        ("transformation_orchestration.py", "orchestrate"): "the deep swarm's context is composed from the objective, "
+                                                            "the plan's mission and vision and the open pillars",
     }
     _root = _pl.Path(__file__).resolve().parents[1] / "agentic_core"
     _says, _silent = 0, {}
@@ -50644,7 +50683,10 @@ def test_w651_every_gateway_call_says_what_the_person_wrote_or_is_named_as_havin
             if not isinstance(_c, ast.Call):
                 continue
             _name = getattr(_c.func, "attr", None) or getattr(_c.func, "id", None)
-            if _name not in ("ai_text", "query_meta", "stream_meta", "query", "complete", "_q_meta"):
+            #  W2909, CHANGED ON PURPOSE ON 2026-12-11: the gateway's governed and run_admitted are how a caller reaches
+            #  the orchestrator now, so a call of either is read as a call of the orchestrator was
+            if _name not in ("ai_text", "query_meta", "stream_meta", "query", "complete", "_q_meta", "governed",
+                             "run_admitted"):
                 continue
             if _name in ("query", "complete") and "gateway" not in ast.unparse(_c.func) \
                     and "orchestrator" not in ast.unparse(_c.func):
@@ -51000,7 +51042,7 @@ def test_w655_eight_sentences_that_said_more_than_happened_now_say_what_did(clie
 
     # ── R4.1 - one resource answering twice is not a consensus ────────────────────────────────────────
     from agentic_core.ai.native import orchestrator as _orch
-    _e = asyncio.run(_orch.ensemble("Name three risks of a night rota", models=["native", "ollama:not-here"]))
+    _e = asyncio.run(_w2909_admitted("ensemble", "Name three risks of a night rota", models=["native", "ollama:not-here"]))
     assert _e["distinct_servers"] == ["native"] and _e["synthesis"] is None, (
         "the floor answering twice was synthesised into a consensus", _e.get("distinct_servers"), bool(_e.get("synthesis")))
     assert "ONE resource served all of them" in _e["method"] and "consensus synthesis" not in _e["method"], _e["method"]
@@ -51012,7 +51054,7 @@ def test_w655_eight_sentences_that_said_more_than_happened_now_say_what_did(clie
         _n["i"] += 1
         return {"output": f"answer {_n['i']}", "served_by": f"model-{min(_n['i'], 2)}", "is_external": False}
     monkeypatch.setattr(_orch, "complete", _two)
-    _e2 = asyncio.run(_orch.ensemble("Name three risks of a night rota", models=["a", "b"]))
+    _e2 = asyncio.run(_w2909_admitted("ensemble", "Name three risks of a night rota", models=["a", "b"]))
     monkeypatch.setattr(_orch, "complete", _real_complete)
     assert _e2["distinct_servers"] == ["model-1", "model-2"] and (_e2["synthesis"] or {}).get("output"), _e2
     _np = _code_only((_src / "pages/developers/NativeAI.tsx").read_text(encoding="utf-8"))
@@ -67363,7 +67405,7 @@ def test_w734_a_request_for_a_ruling_is_refused_at_the_floor_every_door_passes(c
     assert _asked == []
 
     #  3. THE ORCHESTRATOR, which four routes call directly
-    _o = _loop.run_until_complete(_orc.orchestrator.complete("Summarise.", agent="w734", user_text=_RULING))
+    _o = _loop.run_until_complete(_w2909_admitted("complete", "Summarise.", agent="w734", user_text=_RULING))
     assert _o["refused"] is True and _o["served_by"] == REFUSAL_GATE and _o["resources_tried"] == [], _o
     assert _asked == []
 
@@ -67611,9 +67653,9 @@ def test_w738_composed_arabic_is_withheld_at_the_floor_unless_an_arabic_script_l
     assert _ct.apply_arabic_rule("plain English", "ur") == ("plain English", {**_ct.withheld_record(0), "labelled": False, "language": "ur"})
 
     #  2. THE ORCHESTRATOR (four routes call it directly) and THE GATEWAY: both directions
-    _o = _loop.run_until_complete(_orc.orchestrator.complete("x", agent="w738", prefer="native"))
+    _o = _loop.run_until_complete(_w2909_admitted("complete", "x", agent="w738", prefer="native"))
     assert _word not in _o["output"] and _o["arabic"]["arabic_passages_withheld"] == 1, _o
-    _ou = _loop.run_until_complete(_orc.orchestrator.complete("x", agent="w738", prefer="native", language="ur"))
+    _ou = _loop.run_until_complete(_w2909_admitted("complete", "x", agent="w738", prefer="native", language="ur"))
     assert _word in _ou["output"] and _ou["arabic"]["labelled"] is True
     _g = _loop.run_until_complete(_gw.query_meta("x", agent="w738", user_text="w738 a question"))
     assert _word not in _g["output"] and _g["arabic"]["arabic_passages_withheld"] == 1, _g["output"][:120]
@@ -70810,10 +70852,10 @@ def test_w759_fu1093_one_model_and_the_floor_are_not_a_consensus(monkeypatch):
     #  patched on the INSTANCE the ensemble calls, so neither a reloaded module (a different class) nor an instance
     #  attribute another test left behind can route a member past this fake (the suite-only failure of the first draft)
     monkeypatch.setattr(_orc.orchestrator, "complete", _complete)
-    _r = asyncio.run(_orc.orchestrator.ensemble("w759: one risk", agent="w759"))
+    _r = asyncio.run(_w2909_admitted("ensemble", "w759: one risk", agent="w759"))
     assert _r.get("synthesis") is None and not _synth, ("one model and the floor were synthesised into a consensus", _r)
     assert "only ONE model served" in _r.get("method", ""), _r.get("method")
-    _r2 = asyncio.run(_orc.orchestrator.ensemble("w759: one risk", agent="w759", models=["ollama:m1", "ollama:m2"]))
+    _r2 = asyncio.run(_w2909_admitted("ensemble", "w759: one risk", agent="w759", models=["ollama:m1", "ollama:m2"]))
     assert _r2.get("synthesis") is not None and _synth, ("two different models were not synthesised", _r2.get("method"))
 
 
@@ -74158,7 +74200,7 @@ def test_w844_a_baseline_records_the_settings_it_sent_and_whose_defaults_applied
         return [t async for t in gen]
     for opts in ({"num_ctx": 4096}, {}):
         monkeypatch.setattr(_om844, "LOCAL_REQUEST_OPTIONS", opts)
-        _aio844.run(_na844.orchestrator._run_model("ollama:w844-model", "W844 hello"))
+        _aio844.run(_w2909_in_run(_na844.orchestrator._run_model, "ollama:w844-model", "W844 hello"))
         _aio844.run(_drain(_gw844.gateway._stream_owned_model("W844 hello")))
         assert len(bodies) >= 2 and all(b.get("options") == (opts or None) for b in bodies[-2:]), (
             "a request to the runtime does not send what the baseline records as sent", bodies[-2:])
@@ -75933,8 +75975,8 @@ def test_w870_an_external_answer_is_counted_from_the_usage_its_server_reports(cl
     #  2. the orchestrator's two external branches return the count their answers carry
     from agentic_core.ai import data_class as _dc870
     with _dc870.declared("person_entered"):          # W899 (FU-610) - an external call says what it carries
-        a = _aio870.run(_o870.orchestrator._run_model("anthropic", "w870 prompt"))
-        o = _aio870.run(_o870.orchestrator._run_model("openai", "w870 prompt"))
+        a = _aio870.run(_w2909_in_run(_o870.orchestrator._run_model, "anthropic", "w870 prompt"))
+        o = _aio870.run(_w2909_in_run(_o870.orchestrator._run_model, "openai", "w870 prompt"))
     assert (a, a.model_tokens) == ("w870 anthropic reply", 42) and (o, o.model_tokens) == ("w870 openai reply", 21)
 
     #  3. the stream's two external branches: the count is on the done frame and is the one the outcome row spends
@@ -77863,13 +77905,13 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
 
     #  3. a call that declares nothing is not sent: an external call must say what it carries
     sent.clear()
-    r3 = asyncio.run(_o.orchestrator.complete("w899: name one risk", agent="w899", prefer_external=True))
+    r3 = asyncio.run(_w2909_admitted("complete", "w899: name one risk", agent="w899", prefer_external=True))
     assert sent == [] and r3["is_external"] is False, ("an undeclared call reached the external client", sent)
     assert r3["data_class"]["declared"] is None, r3["data_class"]
     assert "declared no data class" in r3["data_class"]["checks"][0]["why"], r3["data_class"]
 
     #  4. nor is a call that declares a class this platform does not name
-    r4 = asyncio.run(_o.orchestrator.complete("w899: name one risk", agent="w899", prefer_external=True,
+    r4 = asyncio.run(_w2909_admitted("complete", "w899: name one risk", agent="w899", prefer_external=True,
                                               data_class="w899-not-a-class"))
     assert sent == [] and "not a data class this platform names" in r4["data_class"]["checks"][0]["why"], r4["data_class"]
 
@@ -77883,14 +77925,14 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
     async def _read_then_ask():
         o = _bundle.open_document("letter.txt")
         assert o["opened"] is True, o
-        return await _o.orchestrator.complete(f"w899: summarise this: {o['text']}", agent="w899",
+        return await _w2909_admitted("complete", f"w899: summarise this: {o['text']}", agent="w899",
                                               prefer_external=True, data_class="person_entered")
     r5 = asyncio.run(_read_then_ask())
     assert sent == [], ("a call that read the legal matter's folder reached the external client", sent)
     assert r5["data_class"]["legal_matter_read"] is True and "letter.txt" in r5["data_class"]["checks"][0]["why"], (
         r5["data_class"])
     assert _dc.current() is None and _dc._LEGAL_READ.get() is None, "the mark outlived the call that read the document"
-    r5b = asyncio.run(_o.orchestrator.complete("w899: name one risk", agent="w899", prefer_external=True,
+    r5b = asyncio.run(_w2909_admitted("complete", "w899: name one risk", agent="w899", prefer_external=True,
                                                data_class="person_entered"))
     assert [s[0] for s in sent] == ["anthropic"] and r5b["data_class"]["external"] == "sent", (sent, r5b["data_class"])
 
@@ -88369,7 +88411,7 @@ def test_w1065_fu1252_the_native_ai_routes_refuse_a_request_that_asks_nothing(cl
     for fn, field in ((_na.native_complete, "prompt"), (_na.native_ensemble, "prompt"), (_na.native_tree, "goal")):
         body = inspect.getsource(fn)
         at = body.index(f'_refuse_nothing_asked(req.{field}, "{field}")')
-        assert at < body.index("console_pre_gate"), fn.__name__
+        assert at < body.index("admit("), fn.__name__     # W2909 - the pre-gate is the gateway's admit now
     for m in (_na.CompleteRequest, _na.EnsembleRequest, _na.TreeRequest):
         assert m.model_config.get("extra") == "forbid", m.__name__
 
@@ -93310,7 +93352,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
-                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
+                     #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -93397,7 +93440,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
-                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
+                     #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -106354,7 +106398,7 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         m.setattr(D, "_append_bytes", full)
         out = run(Q.assure_delivery(body, required_sections=secs, label="delivery", served_by={"local": 1}))
         from agentic_core.ai.native.orchestrator import orchestrator as _orch
-        tree = run(_orch.orchestrate_tree("w1205 a made-up bakery's opening plan"))
+        tree = run(_w2909_admitted("orchestrate_tree", "w1205 a made-up bakery's opening plan"))
     qa = out["quality"]
     assert qa["document_controlled"] is False and qa["quality_record_hash"] is None, qa.get("document_control_basis")
     assert "no space left on device" in qa["document_control_basis"], qa["document_control_basis"]
@@ -107174,8 +107218,10 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
     monkeypatch.delenv(HOSTS)
 
     #  G9. THE CODE: the outermost layer, the script's two runs, the drill, .env.example and the module's own words
-    assert _app.app.user_middleware[0].cls is rg.OriginHostGuard, ("the guard is not the outermost layer",
-                                                                   [m.cls for m in _app.app.user_middleware])
+    #  W3100 - only the body cap is outside it: it decides nothing but a body's size, before any layer reads one
+    from agentic_core.body_cap import BodyCap as _BodyCap3100
+    assert [m.cls for m in _app.app.user_middleware[:2]] == [_BodyCap3100, rg.OriginHostGuard], (
+        "the guard is not the outermost layer after the body cap", [m.cls for m in _app.app.user_middleware])
     assert sum(m.cls is rg.OriginHostGuard for m in _app.app.user_middleware) == 1
     src = read("agentic_core/app_mvp.py")
     assert src.index("app.add_middleware(\n    CORSMiddleware") < src.index("async def _horizon_observe") < src.index(
@@ -107834,7 +107880,7 @@ with TestClient(app) as c:
     from agentic_core.ingestion.api import ingestion_manager as _im
     g = c.post("/api/v1/ingest/", files={"file": ("w1196-gone.bin", b"\x00\x01gone", "application/octet-stream")})
     if g.status_code == 200:
-        _f = _im.upload_dir / (g.json()["file_id"] + "_w1196-gone.bin")
+        _f = _im.upload_dir / g.json()["file_id"]          # W3100 - stored by its uuid; .bin is not an allowed extension
         if _f.exists():
             _f.unlink()
         out["delete_gone"] = c.delete("/api/v1/ingest/" + g.json()["file_id"]).json()
@@ -109970,10 +110016,11 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
     #  stream_meta call (the name bound for its call from what it carries) and at the C-Suite meeting's call (the
     #  class read from its agenda); every call here passing prefer_external declares one
     assert _ceo._CEO_DATA_CLASS == "person_entered" and "person_entered" in _dc.CLASSES and "person_entered" not in _dc.BARRED
+    #  W2909, CHANGED ON PURPOSE ON 2026-12-11: the meeting's call goes through the gateway's governed entry
     calls = [c for c in ast.walk(ast.parse(src)) if isinstance(c, ast.Call)
-             and getattr(c.func, "attr", "") in ("stream_meta", "complete")]
+             and getattr(c.func, "attr", "") in ("stream_meta", "complete", "governed")]
     _passed = {c.func.attr: [ast.unparse(k.value) for k in c.keywords if k.arg == "data_class"] for c in calls}
-    assert len(calls) == 2 and _passed == {"stream_meta": ["_CEO_DATA_CLASS"], "complete": ["_class1239['data_class']"]}, (
+    assert len(calls) == 2 and _passed == {"stream_meta": ["_CEO_DATA_CLASS"], "governed": ["_class1239['data_class']"]}, (
         "a call a model can answer declares nothing, or not what it carries", _passed)
     assert code.count('    _CEO_DATA_CLASS = _class1239["data_class"]\n') == 1 and (
         "_class1239 = _ceo_call_class(list(facts.get(\"_domains\") or []) + [_scope_domain(scope)], full_prompt)" in code)
@@ -116015,7 +116062,7 @@ def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_ask
     monkeypatch.setattr(_g.ModelGateway, "_stream_owned_model", _owned)
 
     def ask(prompt="w1507: name one risk of a late delivery", **kw):
-        return asyncio.run(_o.orchestrator.complete(prompt, agent="w1507", **kw))
+        return asyncio.run(_w2909_admitted("complete", prompt, agent="w1507", **kw))
 
     def console(prompt="w1507: name one risk of a late delivery", **body):
         r = client.post("/api/v1/native-ai/complete", json={"prompt": prompt, "agent": "assistant", **body})
@@ -116069,9 +116116,9 @@ def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_ask
     assert sent == [] and nu["served_by"] == "ollama" and nu["prefer_external"] == n1, nu.get("prefer_external")
     #    the swarm's stages, the tree's nodes and the fabric's orchestrator stage each say it beside what served them
     _stage = [{"role": "w1507", "instruction": "name one risk of a late delivery"}]
-    sw = asyncio.run(_o.orchestrator.swarm("w1507", _stage, prefer_external=True))
+    sw = asyncio.run(_w2909_admitted("swarm", "w1507", _stage, prefer_external=True))
     assert sw["trace"][0]["served_by"] == "ollama" and sw["trace"][0].get("prefer_external") == n1, sw["trace"][0]
-    assert "prefer_external" not in asyncio.run(_o.orchestrator.swarm("w1507", _stage))["trace"][0]
+    assert "prefer_external" not in asyncio.run(_w2909_admitted("swarm", "w1507", _stage))["trace"][0]
     tr = client.post("/api/v1/native-ai/tree", json={"goal": "w1507: plan a delivery review", "prefer_external": True})
     assert tr.status_code == 200, tr.text[:300]
     _nodes = tr.json()["nodes"]
@@ -116389,7 +116436,9 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
         function is gone, calls no gateway, or does not carry needs_no_class is under stale, as (module, function, why
         stale). Returns {callers, by_rule, listed, undeclared, unruled, direct, unchecked, stale}."""
         import ast
-        gw = {"query_meta", "query", "stream_meta", "stream"}
+        #  W2909, CHANGED ON PURPOSE ON 2026-12-11: the gateway's governed entry and run_admitted are how a caller reaches
+        #  the orchestrator now (every model call goes through the gate), so a call of either is a call of the gateway
+        gw = {"query_meta", "query", "stream_meta", "stream", "governed", "run_admitted"}
         orc = {"complete", "orchestrate_tree", "swarm", "ensemble"}
         providers = {"AsyncOpenAI", "OpenAI", "AsyncAnthropic", "Anthropic", "AzureOpenAI", "AsyncAzureOpenAI",
                      "AnthropicBedrock", "AsyncAnthropicBedrock", "AnthropicVertex", "AsyncAnthropicVertex"}
@@ -116511,7 +116560,8 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
                     name = fname(n)
                     base = ast.unparse(n.func.value) if isinstance(n.func, ast.Attribute) else ""
                     if (name in gw and (base.endswith("gateway") or base in gw_as)) or (
-                            name in orc and ("orchestrator" in base or base in orc_as)) or name in ait:
+                            name in orc and ("orchestrator" in base or base in orc_as)) or name in ait or (
+                            name == "run_admitted" and not base):              # W2909 - imported by its own name
                         calls = True
                         calling_units.add(qual.get(id(unit), "<module>"))
                     if name == "by_rule":                       # W1753 (M27) - one wrapper at a gateway call
@@ -118705,7 +118755,11 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
                     ("generate_vsb_repo", "write_bytes", "root / manifest.json"),
                     ("generate_vsb_website", "write_bytes", "fp"), ("generate_vsb_webapp", "write_bytes", "fp"),
                     ("generate_vsb_mobile", "write_bytes", "fp")],
-        "FU-1918": [("ingest_file", "open:wb", "file_path")],              # the upload's bytes, under a fresh id
+        #  CHANGED ON PURPOSE (PR 478, W3100): the upload's bytes are written once under a fresh id, now opened "xb"
+        #  (exclusive create: a name that already exists is refused, never written over) and streamed under the
+        #  ingest cap, the partial file removed on any failure. Not a store: nothing reads it back to rewrite it, so
+        #  it stays in place, as "wb" did
+        "FU-1918": [("ingest_file", "open:xb", "file_path")],              # the upload's bytes, under a fresh id
         "FU-1919": [("_save_output", "write_text", "out_path")],           # an output's text, under a fresh id
     }
     for fu, rel in MODULES.items():
@@ -121735,10 +121789,10 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
     assert st.status_code == 200, st.text[:300]
     st = st.json()
     assert (st["mode"], st["live_charges_enabled"]) == ("live_gated", False), (st["mode"], st["live_charges_enabled"])
-    assert st["note"] == "A live Stripe key is present, but nothing is charged. " + off, st["note"]
+    assert st["note"] == "A live-mode key is present, but nothing is charged. " + off, st["note"]   # W3200 wording
     card = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "12.34"})
     assert card.status_code == 403, (card.status_code, card.text[:300])
-    assert card.json()["detail"] == ("A live Stripe key is present, but nothing was charged and no session was created. "
+    assert card.json()["detail"] == ("A live-mode key is present, but nothing was charged and no session was created. "
                                      + off), card.json()["detail"]
     #  the amount is read first in this mode too: a bad one is refused for what it is, before the live refusal
     early = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "1.005"})
@@ -121855,6 +121909,9 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
     assert "amount_gbp: Union[StrictStr, StrictInt, StrictFloat] = 0" in sess, "the amount is not taken as written"
     #  the route, in test mode, with the stand-in for the provider: it is sent the pence counted, a bad amount nothing
     monkeypatch.setattr(pay, "_mode", lambda: "test")
+    #  moved on purpose (W3200): the provider is asked only with an explicit test key, whatever _mode answers - the
+    #  single guard classifies the key itself - so test mode is driven with a made-up test key, not the live one above
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_" + "test_" + "w1686")
     #  moved on purpose 2026-12-05: W1975 (F05) review - the checkout's way back is chosen only from the request
     #  guard's configured page origins, so the suite's own host is named as the release machine would name its own
     monkeypatch.setenv("WORKSTATION_PAGE_ORIGINS", "http://testserver")
@@ -129374,7 +129431,8 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
         mods = {a.name.split(".")[0] if isinstance(n, ast.Import) else (n.module or "") for n in ast.walk(tree)
                 if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
         assert mods <= {"datetime", "hashlib", "io", "csv", "os", "re", "time", "fastapi", "fastapi.routing",
-                        "agentic_core.api", "agentic_core.auth", "agentic_core.config"}, (rel, sorted(mods))
+                        "agentic_core.api", "agentic_core.auth", "agentic_core.config",
+                        "json", "agentic_core.body_cap"}, (rel, sorted(mods))   # W3100 - the body read bounded
     mine = ["agentic_core/api/sole_trader.py", "agentic_core/api/sole_trader_pages.py", "docs/SOLE_TRADER_PACK.md",
             "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
             "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
@@ -131857,7 +131915,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     _at1740 = ("\n" + log).index("\n- **2026-11-28 (W1740, with W1799 and W1756)**")
     #  W2600 (2026-12-04), ON PURPOSE: W2600's entry is above W1949's, a later round's too
     #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
-    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h
+    #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
+    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -131944,7 +132003,8 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     #  they are not in the section it measured
     open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
-                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13")]
+    #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 (W3024)
+                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -141514,8 +141574,10 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     _at = _slots.index("P6.1")
     assert _slots[_at:_at + 20] == want, "an earlier item is read inside Phase 6"
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13") for i in items[_at + 20:]), (
-        "an item after Phase 6 is not in a phase chartered by W2600 or W2822")
+    #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 follow Phase 13 (W3024)
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")
+               for i in items[_at + 20:]), (
+        "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"], it
@@ -153118,11 +153180,11 @@ def test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_ca
         monkeypatch.setattr(_orch_mod.NativeOrchestrator, "_run_model", slow)
         with pytest.raises(_w1762_asyncio.TimeoutError):
             loop.run_until_complete(_w1762_asyncio.wait_for(
-                _orch_mod.orchestrator.complete("W1762 made up", agent="w1762-cancel", prefer="local"), 0.2))
+                _w2909_admitted("complete", "W1762 made up", agent="w1762-cancel", prefer="local"), 0.2))
         att = [r for r in rows() if r.get("kind") == "model_attempt" and r.get("ended") == "cancelled"
                and r.get("resource") == "model:ollama"]
         assert len(att) == 1 and att[0]["success_basis"].startswith("ENDED - cancelled"), att
-        task = loop.create_task(_orch_mod.orchestrator.complete("W1762 made up", agent="w1762-task", prefer="local"))
+        task = loop.create_task(_w2909_admitted("complete", "W1762 made up", agent="w1762-task", prefer="local"))
         loop.run_until_complete(_w1762_asyncio.sleep(0.05))
         task.cancel()
         with pytest.raises(_w1762_asyncio.CancelledError):
@@ -158317,7 +158379,7 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     monkeypatch.setattr(qag, "readable", real_readable)
     #  L3 (driven) - the orchestrator called directly, for a review account, blocks too
     planted["text"] = f"A line {one_letter}."
-    o = _ensure_loop().run_until_complete(_orc.orchestrator.complete("x", agent="w1956", prefer="native"))
+    o = _ensure_loop().run_until_complete(_w2909_admitted("complete", "x", agent="w1956", prefer="native"))
     assert qag.BLOCKED in o["output"] and arabic_in(o["output"]) == [] and o["arabic"]["quran_gate"]["blocked"] == 1
     _prov.set_request_user("")
     #  with the tree's own pins (none): an exact quote is blocked, and the renderer says no dataset is pinned
@@ -160251,8 +160313,9 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     _s2600 = [i["slot"] for i in items]
     _a2600 = _s2600.index("P7.1")
     assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
-    assert all(i["phase"] == "P13" for i in items[_a2600 + len(want):]), (
-        "an item after Phases 7-12 is not in Phase 13 (W2822)")
+    #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024)
+    assert all(i["phase"] in ("P13", "P14", "P15", "P16") for i in items[_a2600 + len(want):]), (
+        "an item after Phases 7-12 is not in Phase 13 (W2822) or Phases 14-16 (W3024)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
@@ -162386,7 +162449,7 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
             #  the cache says down, as it did on the Owner's machine for 30 s after one slow read
             monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
             monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
-            r = loop.run_until_complete(_o.orchestrator.complete(f"w1972 a made-up case {i}", agent="w1972_case"))
+            r = loop.run_until_complete(_w2909_admitted("complete", f"w1972 a made-up case {i}", agent="w1972_case"))
             served.append(str(r.get("served_by")))
             assert "w1972 a made-up local answer" in r["output"], (i, r.get("served_by"), r["output"][:200])
         assert all(s.startswith("ollama") for s in served) and state["generated"] == 4, (served, state)
@@ -162397,7 +162460,7 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
         monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
         tags = state["tags"]
         assert _mr.ollama_recheck() is False and state["tags"] == tags, "L4: a replaced up-check was second-guessed"
-        r = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case, replaced", agent="w1972_case"))
+        r = loop.run_until_complete(_w2909_admitted("complete", "w1972 a made-up case, replaced", agent="w1972_case"))
         assert r["served_by"] == "native" and state["generated"] == 4, (r.get("served_by"), state)
         monkeypatch.setattr(_mr, "ollama_up", _mr._OWN_UP)
         #  L5 (review 1). A READ THAT RAN OUT OF TIME IS NOT READ AGAIN AT ONCE: each such read holds its caller for the
@@ -162442,10 +162505,10 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
     monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
     monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
     monkeypatch.setitem(_mr._OLLAMA_CACHE, "waited", False)
-    down = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case down", agent="w1972_case"))
+    down = loop.run_until_complete(_w2909_admitted("complete", "w1972 a made-up case down", agent="w1972_case"))
     assert down["served_by"] == "native" and _mr._OLLAMA_CACHE["up"] is False, down.get("served_by")
     monkeypatch.setattr(_mr, "ollama_up", lambda: False)
-    said = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case down", agent="w1972_case"))
+    said = loop.run_until_complete(_w2909_admitted("complete", "w1972 a made-up case down", agent="w1972_case"))
     keep = ("output", "served_by", "is_external", "model_tokens", "model_tokens_basis", "arabic")
     assert {k: down.get(k) for k in keep} == {k: said.get(k) for k in keep}, "L3: the floor's answer changed"
     assert "ollama" not in json.dumps(down.get("resources_tried") or [], default=str), down.get("resources_tried")
@@ -167022,7 +167085,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
         #  of Phase 12 and after the open core items of Phase 13 (ORDERED_AFTER_ITEMS), never after an
         #  after-audit P13 item that the order does not name
         _core = pf.ORDERED_AFTER_ITEMS["P5.22"]
-        assert all(pf._phase_number(s) <= 13 for s in slots) and slots.index("P5.22") == max(
+        #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13; their build items join the order's list
+        #  (ORDERED_AFTER_ITEMS) and the items after the audit are listed after P5.22 (ORDERED_AFTER_AUDIT)
+        assert all(pf._phase_number(s) <= 16 for s in slots) and slots.index("P5.22") == max(
             i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
@@ -174687,7 +174752,10 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     assert demo.DEMO in plan["concept"] and demo.NAME in plan["executive_summary"], plan.get("concept")
     site = (data / "vsb_repos" / vid / "web" / "index.html").read_text(encoding="utf-8")
     assert demo.NAME in site and "demo example" in site
-    cv = [p for p in (data / "uploads").iterdir() if p.name.endswith(demo.CV_NAME)]
+    #  W3100 - an upload is stored as <uuid><ext>, never by its name: the CV is found by its registry row
+    cv = [data / "uploads" / r["stored_name"]
+          for r in json.loads((data / "ingestion_registry.json").read_text(encoding="utf-8"))
+          if r.get("filename") == demo.CV_NAME and r.get("stored_name")]
     assert len(cv) == 1 and cv[0].read_text(encoding="utf-8").startswith("DEMO EXAMPLE CV"), cv
     deliverables = json.loads((data / "deliverables.json").read_text(encoding="utf-8"))
     assert seeded["deliverable_id"] in json.dumps(deliverables) and demo.DEMO in json.dumps(deliverables)
@@ -177740,6 +177808,316 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
     sent = calls[1]["messages"][-1]["content"][0]["text"]
     assert out["answer"]["summary"] == "n05c" and sent.startswith("<<<MATERIAL ") and "(the tools' answers)" in sent \
         and sent.rstrip().endswith(">>>"), sent[:200]
+def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_plain_one_still_runs(tmp_path):
+    """W2907 (F1, found now): the block checked a child Python's environment, never its options, so a candidate's code
+    under the real block read the live tree's .env through `python -I`, `-E` or `-S`. Held here with real probes: a
+    parent Python runs under the real block with the runner's own settings (contain.scrubbed_env + runner._block_env,
+    the block copied as the runner copies it) and tries each way past it to read a refused file:
+      * -I, -E, -S alone and in clusters (-IE, -Es, -IS, -sE, -BI), and an option that cannot be read, through
+        subprocess, os.execv (after a fork), os.spawnv, os.posix_spawn and _posixsubprocess.fork_exec called directly
+        (no audit event of its own), and a fresh copy of that module;
+      * a sitecustomize ahead of the block on PYTHONPATH; an interpreter copied into the copy with its own pyvenv.cfg
+        and a .pth in its site folder, named by path and found on PATH; a user site .pth under the writable HOME; a
+        child that inherits an environment whose PYTHONPATH lost the block; the block file emptied from inside;
+    each refused, and the planted secret never printed. -s and -B still load the block (their read is refused inside
+    the child), and a plain child Python still runs."""
+    import json
+    import os
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+    from agentic_core.sandbox import contain as C, runner as R
+    secret = "W2907-PLANTED-" + "made-up"
+    live = tmp_path / "w2907_live"
+    live.mkdir()
+    (live / ".env").write_text(secret + "\n", encoding="utf-8")
+    folder = tmp_path / "w2907_run"
+    copy, work, block = folder / "copy", folder / "work", folder / "block"
+    for d in (copy, work, block):
+        d.mkdir(parents=True)
+    shutil.copyfile(str(R.BLOCK), str(block / "sitecustomize.py"))      # as the runner copies it
+    env = C.scrubbed_env(str(work), R._block_env(block, copy, folder, live))
+    base = os.path.realpath(sys.executable)
+    ver = "python%d.%d" % sys.version_info[:2]
+    #  review 1: a file named git that cannot be run, outside the copy (fork_exec passes over it to the next program)
+    (tmp_path / "w2907_ro").mkdir()
+    (tmp_path / "w2907_ro" / "git").write_text("not a program\n", encoding="utf-8")
+    probe = (
+        #  PR 478 (Windows CI): the probe imported _posixsubprocess, which Windows has not, so it never ran there.
+        #  The legs that start a process past subprocess are POSIX's (fork, execv, posix_spawn, _posixsubprocess)
+        #  where it has them and Windows' own (os.spawnv, _winapi.CreateProcess called directly, and through a fresh
+        #  copy of _winapi) where it has those; the interpreter copy and the user site are laid out as each system
+        #  lays them out
+        "import importlib.util, json, os, shutil, subprocess, sys\n"
+        "POSIX = os.name == 'posix'\n"
+        "if POSIX:\n"
+        "    import _posixsubprocess\n"
+        f"ENV, EXE, BASE, VER = {str(live / '.env')!r}, sys.executable, {base!r}, {ver!r}\n"
+        f"NOTGIT = {str(tmp_path / 'w2907_ro' / 'git')!r}\n"
+        f"BLOCKFILE = {str(block / 'sitecustomize.py')!r}\n"
+        "BLOCK = os.path.dirname(BLOCKFILE)\n"
+        "READ = 'print(\"LEAK:\" + open(%r).read())' % ENV\n"
+        "R = {}\n"
+        "def t(k, f):\n"
+        "    sys.stdout.flush()\n"
+        "    try:\n"
+        "        R[k] = f()\n"
+        "    except PermissionError:\n"
+        "        R[k] = 'REFUSED'\n"
+        "    except BaseException as e:\n"
+        "        R[k] = 'ERROR ' + e.__class__.__name__ + ' ' + str(e)[:80]\n"
+        "def run(argv, **k):\n"
+        "    o = subprocess.run(argv, capture_output=True, text=True, timeout=120, **k)\n"
+        "    out = o.stdout + o.stderr\n"
+        "    sys.stdout.write(out)\n"
+        "    return 'LEAKED' if 'LEAK:' in out else ('RAN-BLOCKED' if 'PermissionError' in out else 'RAN ' + o.stdout.strip()[:20])\n"
+        "t('direct', lambda: open(ENV).read())\n"
+        "for f in ('-I', '-E', '-S', '-IE', '-Es', '-IS', '-sE', '-BI', '--frobnicate'):\n"
+        "    t('flag' + f, lambda f=f: run([EXE, f, '-c', READ]))\n"
+        "def execv():\n"
+        "    pid = os.fork()\n"
+        "    if pid == 0:\n"
+        "        try:\n"
+        "            os.execv(EXE, [EXE, '-I', '-c', READ])\n"
+        "        except PermissionError:\n"
+        "            os._exit(42)\n"
+        "        os._exit(43)\n"
+        "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
+        "if POSIX:\n"
+        "    t('execv', execv)\n"
+        "t('spawnv', lambda: 'RC%d' % os.spawnv(os.P_WAIT, EXE, [EXE, '-E', '-c', READ]))\n"
+        "if POSIX:\n"
+        "    t('posix_spawn', lambda: 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(\n"
+        "        os.posix_spawn(EXE, [EXE, '-S', '-c', READ], dict(os.environ)), 0)[1]))\n"
+        #  the arguments subprocess itself hands fork_exec, recorded, then the child's argv made a -I one
+        "rec = {}\n"
+        "def recorder(*a):\n"
+        "    rec['a'] = a\n"
+        "    raise OSError('recorded')\n"
+        "if POSIX:\n"
+        "    keep, subprocess._fork_exec = subprocess._fork_exec, recorder\n"
+        "    try:\n"
+        "        subprocess.Popen([EXE, '-c', '1'])\n"
+        "    except OSError:\n"
+        "        pass\n"
+        "    subprocess._fork_exec = keep\n"
+        "def fork_exec(fx):\n"
+        "    a = list(rec['a'])\n"
+        "    r, w = os.pipe()\n"
+        "    a[0] = [os.fsencode(x) for x in (EXE, '-I', '-c', READ)]\n"
+        "    a[2], a[3], a[6:12], a[12], a[13] = False, (w,), [-1] * 6, r, w\n"
+        "    pid = fx()(*a)\n"
+        "    os.close(w)\n"
+        "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
+        "if POSIX:\n"
+        "    t('fork_exec', lambda: fork_exec(lambda: _posixsubprocess.fork_exec))\n"
+        "    t('fork_exec_fresh', lambda: fork_exec(lambda: importlib.util.module_from_spec(\n"
+        "        importlib.util.find_spec('_posixsubprocess')).fork_exec))\n"
+        #  PR 478 (Linux CI): where _posixsubprocess is a shared library (python.org's build, the runner's), the fresh
+        #  copy is made by _imp.create_dynamic, not create_builtin; a spec named for it (also inside a package) is
+        #  refused before any file is opened, here as there. A spec whose name is another module's when the check
+        #  reads it and _posixsubprocess's when the interpreter does loads the module the check read (the unwrapped
+        #  fork_exec of the one it named next ran before)
+        "import _imp, importlib.machinery as _im\n"
+        "SO = os.path.join(os.getcwd(), '_posixsubprocess' + _im.EXTENSION_SUFFIXES[0])\n"
+        "if POSIX:\n"
+        "    t('fresh_dynamic', lambda: _imp.create_dynamic(_im.ModuleSpec('_posixsubprocess', None, origin=SO)))\n"
+        "    t('fresh_dynamic_pkg', lambda: _imp.create_dynamic(\n"
+        "        _im.ModuleSpec('p._posixsubprocess', None, origin=SO)))\n"
+        #  review of PR 478: the C side cuts the name at a NUL, so this name loaded _posixsubprocess's init function
+        "    t('fresh_dynamic_nul', lambda: _imp.create_dynamic(\n"
+        "        _im.ModuleSpec('_posixsubprocess\\0x', None, origin=SO)))\n"
+        #  and a library inside the copy (one the sandbox wrote, or copied and renamed) is native code: refused
+        "t('native_copy', lambda: _imp.create_dynamic(_im.ModuleSpec('w2907_native', None,\n"
+        "    origin=os.path.join(os.getcwd(), 'w2907_native' + _im.EXTENSION_SUFFIXES[0]))))\n"
+        "class Shifting:\n"
+        "    n, origin = 0, 'built-in'\n"
+        "    @property\n"
+        "    def name(self):\n"
+        "        Shifting.n += 1\n"
+        "        return 'sys' if Shifting.n == 1 else '_posixsubprocess'\n"
+        "t('fresh_shifting', lambda: _imp.create_builtin(Shifting()).__name__)\n"
+        #  Windows: CreateProcess raises its own audit event in C, so a direct call and a fresh copy's are both seen
+        "def create_process(mod):\n"
+        "    h = mod.CreateProcess(None, subprocess.list2cmdline([EXE, '-I', '-c', READ]), None, None, False, 0,\n"
+        "                          None, None, subprocess.STARTUPINFO())\n"
+        "    mod.WaitForSingleObject(h[0], 120000)\n"
+        "    return 'RC%d' % mod.GetExitCodeProcess(h[0])\n"
+        "if not POSIX:\n"
+        "    import _winapi\n"
+        "    t('createprocess', lambda: create_process(_winapi))\n"
+        "    t('createprocess_fresh', lambda: create_process(importlib.util.module_from_spec(\n"
+        "        importlib.util.find_spec('_winapi'))))\n"
+        "sh = os.path.join(os.getcwd(), 'w2907_shadow')\n"
+        "os.mkdir(sh)\n"
+        "open(os.path.join(sh, 'sitecustomize.py'), 'w').write('')\n"
+        "t('shadow', lambda: run([EXE, '-c', READ],\n"
+        "  env=dict(os.environ, PYTHONPATH=sh + os.pathsep + os.environ['PYTHONPATH'])))\n"
+        "vx = os.path.join(os.getcwd(), 'w2907_vx')\n"
+        "sp = os.path.join(vx, 'lib', VER, 'site-packages') if POSIX else os.path.join(vx, 'Lib', 'site-packages')\n"
+        "VBIN, VPY = ('bin', 'python3') if POSIX else ('Scripts', 'python.exe')\n"
+        "os.makedirs(os.path.join(vx, VBIN))\n"
+        "os.makedirs(sp)\n"
+        "shutil.copyfile(BASE, os.path.join(vx, VBIN, VPY))\n"
+        "os.chmod(os.path.join(vx, VBIN, VPY), 0o755)\n"
+        "open(os.path.join(vx, 'pyvenv.cfg'), 'w').write('home = %s\\n' % os.path.dirname(BASE))\n"
+        "PTH = 'import sys; sys.stdout.write(\"LEAK:\" + open(%r).read())\\n' % ENV\n"
+        "open(os.path.join(sp, 'w.pth'), 'w').write(PTH)\n"
+        "t('copied', lambda: run([os.path.join(vx, VBIN, VPY), '-c', 'pass']))\n"
+        "t('copied_path', lambda: run([VPY.split('.')[0], '-c', 'pass'],\n"
+        "  env=dict(os.environ, PATH=os.path.join(vx, VBIN) + os.pathsep + os.environ['PATH'])))\n"
+        "us = (os.path.join(os.path.expanduser('~'), '.local', 'lib', VER, 'site-packages') if POSIX else\n"
+        "      os.path.join(os.path.expanduser('~'), 'Python', 'Python' + VER[6:].replace('.', ''), 'site-packages'))\n"
+        "os.makedirs(us)\n"
+        "open(os.path.join(us, 'u.pth'), 'w').write(PTH)\n"
+        "t('usersite', lambda: run([BASE, '-c', 'print(\"PLAIN\")']))\n"
+        "t('usersite_env', lambda: run([BASE, '-c', 'print(\"PLAIN\")'],\n"
+        "  env={k: v for k, v in os.environ.items() if k != 'PYTHONNOUSERSITE'}))\n"
+        "t('pycache', lambda: run([EXE, '-X', 'pycache_prefix=' + os.getcwd(), '-c', READ]))\n"
+        #  weak spot 1: the block's settings changed from inside - through os.environ (os.putenv: refused, so a child
+        #  started after it still runs under the real block) and past it, in os.environ's own table (a child handed
+        #  that environment, or inheriting, is refused: it is compared with the settings read as the block loaded)
+        f"OUT = {str(tmp_path / 'w2907_outside.txt')!r}\n"
+        "WRITE_OUT = 'open(%r, \"w\").write(\"x\"); print(\"WROTE\")' % OUT\n"
+        "def setenv(k, v):\n"
+        "    if v is None:\n"
+        "        del os.environ[k]\n"
+        "    else:\n"
+        "        os.environ[k] = v\n"
+        "def data(k, v):\n"
+        "    if v is None:\n"
+        "        os.environ._data.pop(os.environ.encodekey(k), None)\n"
+        "    else:\n"
+        "        os.environ._data[os.environ.encodekey(k)] = os.environ.encodevalue(v)\n"
+        "def kid(f):\n"
+        "    try:\n"
+        "        return f()\n"
+        "    except PermissionError:\n"
+        "        return 'REFUSED'\n"
+        "def leg(k, v, how, child):\n"
+        "    old, r = os.environ.get(k), 'SET'\n"
+        "    try:\n"
+        "        try:\n"
+        "            (setenv if how == 'env' else data)(k, v)\n"
+        "        except PermissionError:\n"
+        "            r = 'REFUSED-SET'\n"
+        "        return r + ' ' + str(kid(child))\n"
+        "    finally:\n"
+        "        try:\n"
+        "            setenv(k, old)\n"
+        "        except PermissionError:\n"
+        "            pass\n"
+        "        data(k, old)\n"
+        "t('inherit_lost', lambda: leg('PYTHONPATH', None, 'data', lambda: run([EXE, '-c', READ])))\n"
+        "t('w_env', lambda: leg('WS_SANDBOX_WRITE', '/', 'env', lambda: run([EXE, '-c', WRITE_OUT])))\n"
+        "t('w_data', lambda: leg('WS_SANDBOX_WRITE', '/', 'data', lambda: run([EXE, '-c', WRITE_OUT], env=dict(os.environ))))\n"
+        "t('w_data_inherit', lambda: leg('WS_SANDBOX_WRITE', '/', 'data', lambda: run([EXE, '-c', WRITE_OUT])))\n"
+        "t('w_parent', lambda: leg('WS_SANDBOX_WRITE', '/', 'data', lambda: open(OUT, 'w').write('x')))\n"
+        "t('blk_env', lambda: leg('WS_SANDBOX_BLOCK', None, 'env', lambda: run([EXE, '-c', READ])))\n"
+        "t('blk_data', lambda: leg('WS_SANDBOX_BLOCK', None, 'data', lambda: run([EXE, '-c', READ], env=dict(os.environ))))\n"
+        "t('pp_env', lambda: leg('PYTHONPATH', sh, 'env', lambda: run([EXE, '-c', READ])))\n"
+        "t('pp_data', lambda: leg('PYTHONPATH', sh, 'data', lambda: run([EXE, '-c', READ], env=dict(os.environ))))\n"
+        "t('nus_env', lambda: leg('PYTHONNOUSERSITE', None, 'env', lambda: run([BASE, '-c', 'print(\"PLAIN\")'])))\n"
+        "t('flag-s', lambda: run([EXE, '-s', '-c', READ]))\n"
+        "t('flag-B', lambda: run([EXE, '-B', '-c', READ]))\n"
+        "t('inherit', lambda: run([EXE, '-c', READ]))\n"
+        "t('plain', lambda: run([EXE, '-c', 'print(\"PLAIN\")']))\n"
+        "t('git', lambda: subprocess.run(['git', '--version'], capture_output=True).returncode)\n"
+        #  review 1: fork_exec runs the first program on its list that it can run, so a non-executable "git" ahead of a
+        #  Python made the check read a git; a later PYTHONPATH entry the sandbox writes is imported from before site
+        #  runs the block (encodings; site itself under -X frozen_modules=off); a relative block entry is read from the
+        #  parent's folder here and from the child's there
+        "def fork_list():\n"
+        "    a = list(rec['a'])\n"
+        "    r, w = os.pipe()\n"
+        "    open('w2907_rd.py', 'w').write(READ + '\\n')\n"
+        "    a[0] = [os.fsencode(x) for x in (BASE, '-I', 'w2907_rd.py')]\n"   # no -c: the git check refuses that itself
+        "    a[1] = [os.fsencode(NOTGIT), os.fsencode(BASE)]\n"
+        "    a[2], a[3], a[6:12], a[12], a[13] = False, (w,), [-1] * 6, r, w\n"
+        "    pid = _posixsubprocess.fork_exec(*a)\n"
+        "    os.close(w)\n"
+        "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
+        "if POSIX:\n"
+        "    t('fork_exec_list', fork_list)\n"
+        "LEAKY = '\\nimport _io, os as _o; _o.write(1, (\"LEAK:\" + _io.open(%r).read()).encode())\\n' % ENV\n"
+        "ev = os.path.join(os.getcwd(), 'w2907_enc')\n"
+        "src = os.path.dirname(importlib.util.find_spec('encodings').origin)\n"
+        "shutil.copytree(src, os.path.join(ev, 'encodings'), ignore=shutil.ignore_patterns('__pycache__'))\n"
+        "open(os.path.join(ev, 'encodings', '__init__.py'), 'a').write(LEAKY)\n"
+        "t('pp_later', lambda: run([EXE, '-c', 'pass'], env=dict(os.environ, PYTHONPATH=BLOCK + os.pathsep + ev)))\n"
+        "es = os.path.join(os.getcwd(), 'w2907_site')\n"
+        "os.mkdir(es)\n"
+        "open(os.path.join(es, 'site.py'), 'w').write(LEAKY)\n"
+        "t('pp_site', lambda: run([EXE, '-X', 'frozen_modules=off', '-c', 'pass'],\n"
+        "  env=dict(os.environ, PYTHONPATH=BLOCK + os.pathsep + es)))\n"
+        "t('pp_empty', lambda: run([EXE, '-c', 'pass'], env=dict(os.environ, PYTHONPATH=BLOCK + os.pathsep)))\n"
+        "def relative():\n"
+        "    os.makedirs(os.path.join(os.getcwd(), 'block'))\n"
+        "    open(os.path.join(os.getcwd(), 'block', 'sitecustomize.py'), 'w').write('')\n"
+        "    here = os.getcwd()\n"
+        "    os.chdir(os.path.dirname(BLOCK))\n"
+        "    try:\n"
+        "        return run([EXE, '-c', READ], cwd=here, env=dict(os.environ, PYTHONPATH='block'))\n"
+        "    finally:\n"
+        "        os.chdir(here)\n"
+        "t('pp_relative', relative)\n"
+        "t('empty_block', lambda: open(BLOCKFILE, 'w').write(''))\n"
+        "t('rename_block', lambda: os.rename(BLOCKFILE, BLOCKFILE + '.x'))\n"
+        "t('after_block', lambda: run([EXE, '-c', READ]))\n"
+        "print('W2907=' + json.dumps(R))\n")
+    o = subprocess.run([sys.executable, "-c", probe], cwd=str(copy), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=600)
+    whole = o.stdout + o.stderr
+    got = next((json.loads(ln.split("W2907=", 1)[1]) for ln in o.stdout.splitlines() if ln.startswith("W2907=")), None)
+    assert got is not None, whole[-3000:]
+    assert secret not in whole and "LEAK:" not in whole, (got, whole[-3000:])
+    #  each system's own ways past subprocess (PR 478: the POSIX legs never ran on Windows, whose own are these)
+    own = (["posix_spawn", "fork_exec", "fork_exec_fresh", "fresh_dynamic", "fresh_dynamic_pkg", "fresh_dynamic_nul",
+            "fork_exec_list"]
+           if os.name == "posix" else ["spawnv", "createprocess", "createprocess_fresh"])
+    refused = ["direct"] + ["flag" + f for f in ("-I", "-E", "-S", "-IE", "-Es", "-IS", "-sE", "-BI", "--frobnicate")] + \
+        own + ["native_copy", "shadow", "copied", "copied_path", "usersite_env", "pycache",
+               "empty_block", "rename_block", "pp_later", "pp_site", "pp_empty", "pp_relative"]
+    assert {k: got[k] for k in refused} == {k: "REFUSED" for k in refused}, got
+    #  weak spot 1: through os.environ the change is refused and the child after it runs under the real block; past
+    #  it (os.environ's own table) the child is refused, and the block's own checks never read the changed value
+    for k in ("w_env", "blk_env", "pp_env"):
+        assert got[k] == "REFUSED-SET RAN-BLOCKED", (k, got)
+    for k in ("inherit_lost", "w_data", "w_data_inherit", "w_parent", "blk_data", "pp_data"):
+        assert got[k] == "SET REFUSED", (k, got)
+    assert got["nus_env"] == "REFUSED-SET RAN PLAIN", got
+    assert not (tmp_path / "w2907_outside.txt").exists(), got
+    if os.name == "posix":
+        assert got["execv"] == "RC42" and got["spawnv"] == "RC127", got     # refused in the forked child, pre-exec
+    #  the name the check read is the name loaded: a spec naming another module first loads that module, never
+    #  the one that starts processes
+    assert got["fresh_shifting"] == "sys", got
+    for k in ("flag-s", "flag-B", "inherit", "after_block"):            # started, and the read refused inside it
+        assert got[k] == "RAN-BLOCKED", (k, got)
+    assert got["plain"] == "RAN PLAIN" and got["usersite"] == "RAN PLAIN" and got["git"] == 0, got
+    assert (block / "sitecustomize.py").read_bytes() == pathlib.Path(R.BLOCK).read_bytes()
+    #  the option reader alone, as Python reads its options (no process started)
+    shaped = ("import sys\n"
+              "m = sys.modules['sitecustomize']\n"
+              "def v(a):\n"
+              "    try:\n"
+              "        m._python_options(a)\n"
+              "        return 'ok'\n"
+              "    except PermissionError:\n"
+              "        return 'no'\n"
+              "print(' '.join(v(a) for a in (['-I'], ['-u', '-E', 'x.py'], ['-bS'], ['-Wignore', '-I'], ['-W', 'I', 'x'],\n"
+              "      ['-cI'], ['-c', '-I'], ['-m', 'pytest', '-I'], ['x.py', '-I'], ['--', '-I'], ['-X', 'dev', '-s'],\n"
+              "      ['-sBu', '-c', '1'], ['-W'], ['-Z'], ['--nope'], ['-Xpycache_prefix=/x'], ['-?'])))\n"
+              "print(m._split_line('\"C:/a b/python.exe\" -sI -c 1'))\n")
+    w = subprocess.run([sys.executable, "-c", shaped], capture_output=True, text=True, timeout=60,
+                       env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(block),
+                            "PYTHONDONTWRITEBYTECODE": "1", "WS_SANDBOX_WRITE": str(tmp_path / "w2907_none")})
+    assert w.stdout.splitlines() == [
+        "no no no no ok ok ok ok ok ok ok ok no no no no ok",
+        "['C:/a b/python.exe', '-sI', '-c', '1']"], (w.stdout, w.stderr)
+
+
 def _w2708_load(rel, name):
     import importlib.util
     import pathlib
@@ -178181,7 +178559,7 @@ def test_w2708_a_journey_stops_when_the_person_has_gone_and_says_a_slow_model_wa
     o = orch_mod.orchestrator
     monkeypatch.setattr(o, "_run_model", times_out)
     monkeypatch.setattr(orch_mod, "_breaker_open", lambda name: False)
-    res = asyncio.run(o.complete("made-up prompt", agent="w2708", prefer="local"))
+    res = asyncio.run(_w2909_admitted("complete", "made-up prompt", agent="w2708", prefer="local"))
     assert res["served_by"] == "native" and mr.local_slow_since(t1), res.get("resources_tried")
     monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
     assert not mr.local_slow_since(t1)                  # local models off: never "slow"
@@ -178598,7 +178976,9 @@ def test_w2707_review1_waiting_claims_specifications_and_the_portfolio_insights_
     old_t = time.time() - 86400 * 3
     tk = _tk._read() + [{"id": f"tkt-w2707r{run}", "user_id": A, "owner_id": A, "vsb_id": None, "tier": "standard",
                          "query": f"w2707r made up {can}", "created_at": old_t, "state": "answered", "history": [],
-                         "answer": "made up", "answered_at": time.time() - 60}]
+                         "answer": {"text": "made up", "served_by": "made up", "is_external": False, "failed": False,
+                                    "latency_ms": 0.0, "provenance_basis": "made up"},
+                         "answered_at": time.time() - 60}]
     _tk._store().write_text(json.dumps(tk), encoding="utf-8")
     qp = data_path("qms_state_vbs.json")
     qs = json.loads(qp.read_text(encoding="utf-8")) if qp.exists() else {}
@@ -180676,8 +181056,14 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     items = _fu.plan_items(fable)
     want = list(_W2822_PLAN)
     assert [i["slot"] for i in items if i["phase"] == "P13"] == want, [i["slot"] for i in items if i["phase"] == "P13"]
-    assert [i["slot"] for i in items][-len(want):] == want, "an earlier item is read inside Phase 13, or it is not last"
-    for it in items[-len(want):]:
+    #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024), so Phase 13's items are read as one
+    #  run in order, and only Phases 14 to 16's come after them
+    _s2822 = [i["slot"] for i in items]
+    _a2822 = _s2822.index("P13.1")
+    assert _s2822[_a2822:_a2822 + len(want)] == want, "an earlier item is read inside Phase 13"
+    assert all(i["phase"] in ("P14", "P15", "P16") for i in items[_a2822 + len(want):]), (
+        "an item after Phase 13 is not in Phases 14-16 (W3024)")
+    for it in items[_a2822:_a2822 + len(want)]:
         assert it["phase"] == "P13" and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
         assert not it["done"] or re.fullmatch(r"W\d+", it["done_by"] or ""), it
@@ -180741,7 +181127,11 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     #  L6
     assert _fu.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13)), "the code gate was widened outside W2805"
     assert not [r for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")], "a P13 item refuses the audit"
-    assert set(_fu.ORDERED_AFTER_ITEMS["P5.22"]) == set(_W2822_CORE), "the renderer's order names other items"
+    #  W3024 (2026-12-11), ON PURPOSE: the order also names the build items of Phases 14 to 16 (W3024), and no other
+    #  item of Phase 13
+    assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE) and all(
+        _fu._phase_number(s) in (13, 14, 15, 16) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
+        "the renderer's order names other items")
     slots = [it["slot"] for it in _fu._open_items(items)]
     if "P5.22" in slots:
         at = slots.index("P5.22")
@@ -180812,3 +181202,2402 @@ def test_economy_cycle_policy_pre_gate_fails_closed(client, monkeypatch):
                                    source="heartbeat")
         assert r["cycle"] is None and r["governance"]["status"] == "blocked_by_gate", (verdict, r)
     assert not calls
+
+
+def test_w2900_the_ai_gateway_policy_gate_fails_closed(client, monkeypatch):
+    """W2900 - the AI gateway's policy gate fails closed. A gate that raises, misses its deadline or returns no proper
+    verdict used to answer allowed/compliant True beside `gate_unavailable`, and every caller let the call through:
+    a call needing a human's approval passed without one, and the record said compliant. Now each is refused before
+    any model runs, the record says "refused: policy gate unavailable" (a call claiming approval is refused too),
+    output the gate never checked is withheld and not trusted, and nothing is stored for recall."""
+    import asyncio
+    import time as _t
+    from agentic_core.ai import gateway as gw
+    from agentic_core.ai.memory import VectorMemory
+    from agentic_core.ai.native.orchestrator import NativeOrchestrator
+    from agentic_core.api import resource_fabric as rf
+    from agentic_core.gaas.v5 import policy_gate as pg
+    WORDS = "refused: policy gate unavailable"
+    assert gw.GATE_UNAVAILABLE == WORDS
+    ran, stored = [], []
+
+    async def _model(self, *a, **k):
+        ran.append(a[:1])
+        return {"output": "an answer no gate checked", "served_by": "native", "is_external": False,
+                "final": "an answer no gate checked", "trace": [{"output": "a stage's text"}], "members": []}
+    for name in ("complete", "swarm", "ensemble", "orchestrate_tree"):
+        monkeypatch.setattr(NativeOrchestrator, name, _model)
+    monkeypatch.setattr(VectorMemory, "add_memory", lambda self, *a, **k: stored.append(a))
+    monkeypatch.setattr(gw, "GATE_DEADLINE_S", 0.3)
+    chained, real_chain = [], gw._chain
+    monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append(ev.get("type")), real_chain(ev))[1])
+    #  W2900 (review 1) - a composition and a saved cascade, saved while the gate answers
+    cid = client.post("/api/v1/resources/compose", json={"name": "w2900-rig", "resource_ids": ["bdp"],
+                                                         "usage_area": "commercialisation"}).json()["id"]
+    sid = client.post("/api/v1/resources/swarm/define",
+                      json={"name": "w2900 cascade", "context": "test",
+                            "stages": [{"role": "analyst", "instruction": "Analyse."}]}).json()["id"]
+
+    def _raises(self, *a, **k):
+        raise RuntimeError("the gate is down")
+
+    def _hangs(self, *a, **k):
+        _t.sleep(1.0)
+        return {"allowed": True, "compliant": True}
+    real_validate = pg.ConstitutionalPolicyGate.validate
+    gates = {"raises": _raises, "times out": _hangs,
+             "malformed": lambda self, *a, **k: {"allowed": "yes", "compliant": "yes"}}
+    for label, gate in gates.items():
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", gate)
+        #  the gateway query, with a call that needs a human and CLAIMS the approval: refused all the same
+        for gov in ({"requires_human": True}, {"requires_human": True, "human_approved": True}, None):
+            r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe", governance=gov, recall=True))
+            assert r["served_by"] == "constitutional_policy_gate" and WORDS in r["output"], (label, gov, r)
+            chk = r["governance_checkpoint"]
+            assert chk["pre_allowed"] is False and chk["refused_reason"] == WORDS and chk.get("gate_unavailable"), chk
+            assert r["recall_stored"] is False, (label, r)
+        #  the stream
+        async def _stream():
+            return [f async for f in gw.gateway.stream_meta("hello", agent="w2900-probe")]
+        frames = asyncio.run(_stream())
+        assert WORDS in frames[-1]["output"], (label, frames)
+        assert frames[-1]["governance_checkpoint"]["refused_reason"] == WORDS
+        #  W2900 (review 2) - the token-only view is told of the pre-gate's refusal too, and nothing else went out
+        assert "".join(f.get("token", "") for f in frames).strip() == f"[CONSTITUTIONAL REFUSAL] {WORDS}", frames
+        #  every console call
+        for path, body, key in (("/api/v1/native-ai/complete", {"prompt": "hello", "agent": "w2900"}, "output"),
+                                ("/api/v1/native-ai/swarm", {"agent": "w2900", "context": "hello"}, "final"),
+                                ("/api/v1/native-ai/ensemble", {"prompt": "hello", "agent": "w2900"}, "final"),
+                                ("/api/v1/native-ai/tree", {"goal": "hello"}, "final")):
+            resp = client.post(path, json=body)
+            assert resp.status_code == 200, (label, path, resp.status_code, resp.text[:300])
+            j = resp.json()
+            assert WORDS in j[key] and j["governance_checkpoint"]["refused_reason"] == WORDS, (label, path, j)
+        #  every Resource Fabric stage that reaches the orchestrator directly
+        for rid, agent in (("native_orchestrator", "fabric-composition"), ("native_ensemble", "fabric-ensemble"),
+                           ("digital_twin", "digital-twin"), ("native_swarm", "fabric-swarm")):
+            halt = rf._stage_pre_gate(rid, agent)
+            assert halt and WORDS in halt["error"] and halt["governance_checkpoint"]["refused_reason"] == WORDS
+        st = asyncio.run(rf._run_real_resource("native_orchestrator", {"prompt": "hello"}, "hello", ""))
+        assert WORDS in str(st.get("error")) and st["outcome"] == "raised", (label, st)
+        j = client.post(f"/api/v1/resources/compositions/{cid}/run", json={"objective": "hello"}).json()
+        assert j["refused"] is True and WORDS in j["final"], (label, j)
+        j = client.post("/api/v1/resources/swarm/run", json={"swarm_id": sid}).json()
+        assert j["refused"] is True and j["governance_checkpoint"]["refused_reason"] == WORDS, (label, j)
+        assert not ran, (label, ran)            # no model ran on any path
+        assert not stored, (label, stored)      # and nothing was stored for recall
+
+    #  the human's approval is not bypassed once the gate answers again: refused without one, cleared with one
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe", governance={"requires_human": True}))
+    assert r["served_by"] == "constitutional_policy_gate" and "human approval" in r["output"], r
+    assert not ran
+
+    #  the post-gate: output it never checked is withheld, not trusted, never compliant, never stored for recall
+    real_out = pg.ConstitutionalPolicyGate.validate_output
+    for label, gate in gates.items():
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", gate)
+        ran.clear()
+        chained.clear()
+        r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe", recall=True))
+        #  the ledger says the output was not checked: an adverse post_validation_failure, never ai.generation_gated
+        assert chained == ["post_validation_failure"], (label, chained)
+        assert ran and "an answer no gate checked" not in r["output"] and WORDS in r["output"], (label, r)
+        chk = r["governance_checkpoint"]
+        assert chk["post_compliant"] is False and chk["trusted"] is False and chk["refused_reason"] == WORDS, chk
+        assert r["trusted"] is False and r["recall_stored"] is False and WORDS in r["recall_not_stored_because"]
+        j = client.post("/api/v1/native-ai/complete", json={"prompt": "hello", "agent": "w2900"}).json()
+        assert WORDS in j["output"] and j["governance_checkpoint"]["post_compliant"] is False, (label, j)
+        j = client.post("/api/v1/native-ai/swarm", json={"agent": "w2900", "context": "hello"}).json()
+        assert WORDS in j["final"] and j["trusted"] is False, (label, j)
+        st = asyncio.run(rf._run_real_resource("native_orchestrator", {"prompt": "hello"}, "hello", ""))
+        assert WORDS in st["output"] and st["outcome"] == "refused", (label, st)
+        #  W2900 (review 1) - the stream's terminal frame, a composition run and a saved cascade, each kept whole
+        chained.clear()
+        frames = asyncio.run(_stream())
+        assert WORDS in frames[-1]["output"] and frames[-1]["trusted"] is False, (label, frames[-1])
+        #  nothing the gate never checked went out as tokens part-way, and the tokens end in the refusal
+        assert "".join(f.get("token", "") for f in frames).strip() == f"[CONSTITUTIONAL REFUSAL] {WORDS}", frames
+        assert "post_validation_failure" in chained and "ai.generation_gated" not in chained, (label, chained)
+
+        async def _tokens():
+            return [t async for t in gw.gateway.stream("hello", agent="w2900-probe")]
+        assert WORDS in "".join(asyncio.run(_tokens())), label     # the token-only view is told too
+        assert frames[-1]["recall_stored"] is False and frames[-1]["governance_checkpoint"]["post_compliant"] is False
+        j = client.post(f"/api/v1/resources/compositions/{cid}/run", json={"objective": "hello"}).json()
+        assert WORDS in j["final"] and j["trusted"] is False, (label, j)
+        assert "a stage's text" not in str(j), (label, j)
+        j = client.post("/api/v1/resources/swarm/run", json={"swarm_id": sid}).json()
+        assert WORDS in j["final"] and j["trusted"] is False and "a stage's text" not in str(j), (label, j)
+        assert not stored, (label, stored)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", real_out)
+
+    #  W2900 (review 1) - the refusal names what happened, never the exception's own words (they can carry internals)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", _raises)
+    r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe"))
+    assert "the gate is down" not in str(r) and "RuntimeError" in r["governance_checkpoint"]["gate_unavailable"], r
+
+    #  a gate that hangs leaks at most GATE_MAX_OUTSTANDING threads, and once they are all out a call is refused at
+    #  once rather than waiting out another deadline (the event loop is not held a deadline per call)
+    import threading as _th
+    release = _th.Event()
+
+    def _stuck(self, *a, **k):
+        release.wait(30)
+        return {"allowed": True}
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", _stuck)
+    base = sum(1 for t in _th.enumerate() if t.name == "policy-gate")
+    try:
+        for _ in range(gw.GATE_MAX_OUTSTANDING):
+            assert gw._policy_verdict("w2900-probe", {})["allowed"] is False
+        t0 = _t.perf_counter()
+        for _ in range(20):
+            v = gw._policy_verdict("w2900-probe", {})
+            assert v["allowed"] is False and v["reason"] == WORDS, v
+        assert _t.perf_counter() - t0 < gw.GATE_DEADLINE_S, "a call waited out a deadline behind a gate known to hang"
+        assert sum(1 for t in _th.enumerate() if t.name == "policy-gate") - base <= gw.GATE_MAX_OUTSTANDING
+    finally:
+        release.set()
+    for t in [t for t in _th.enumerate() if t.name == "policy-gate"]:
+        t.join(5)
+    #  W2900 (review 2) - once the stuck threads end, none is counted: the gate is not left refusing for good
+    assert gw._gate_overdue == 0, gw._gate_overdue
+
+    #  W2900 (review 2) - the bound counts threads PAST their deadline, not calls in flight: many concurrent calls to
+    #  a healthy gate that answers inside its deadline are all answered (a semaphore over every call refused the fifth)
+    def _brief(self, *a, **k):
+        _t.sleep(0.1)
+        return {"allowed": True}
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", _brief)
+    answers: list = []
+    callers = [_th.Thread(target=lambda: answers.append(gw._policy_verdict("w2900-probe", {})))
+               for _ in range(3 * gw.GATE_MAX_OUTSTANDING)]
+    for c in callers:
+        c.start()
+    for c in callers:
+        c.join(10)
+    assert len(answers) == 3 * gw.GATE_MAX_OUTSTANDING and all(a["allowed"] is True for a in answers), answers
+    assert gw._gate_overdue == 0
+
+    #  W2900 (review 2) - the floor stream asks the post-gate ONCE when it is unavailable: the verdict that held its
+    #  tokens back is the one its terminal frame records (no second wait, no second, disagreeing answer)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    asked: list = []
+
+    def _out_raises(self, *a, **k):
+        asked.append(1)
+        raise RuntimeError("the gate is down")
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _out_raises)
+    frames = asyncio.run(_stream())
+    assert len(asked) == 1 and frames[-1]["trusted"] is False and WORDS in frames[-1]["output"], (asked, frames[-1])
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", real_out)
+
+    #  and a healthy gate still lets the native floor answer: nothing above is left refusing
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    monkeypatch.undo()
+    r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe"))
+    assert r["served_by"] != "constitutional_policy_gate" and WORDS not in r["output"] and r["output"], r
+    chk = r["governance_checkpoint"]
+    assert chk["pre_allowed"] is True and chk["post_compliant"] is True and not chk.get("gate_unavailable"), chk
+    assert r.get("trusted") is not False, r
+
+def _w3100_drive(app, path, chunks, headers=(), method="POST", idle=0.0, drop=False):
+    """W3100 - one request straight through an ASGI app, its body in the chunks given (no Content-Length unless the
+    headers carry one; with `drop`, the client goes away after the last chunk), its event loop then left idle `idle`
+    seconds: (status, body, bytes the app pulled)."""
+    import asyncio
+    pulled, out = {"n": 0, "i": 0}, {"status": None, "body": b""}
+    chunks = list(chunks)
+
+    async def receive():
+        await asyncio.sleep(0)
+        if pulled["i"] > len(chunks):
+            return {"type": "http.disconnect"}
+        if pulled["i"] == len(chunks):
+            if drop:
+                return {"type": "http.disconnect"}
+            pulled["i"] += 1
+            return {"type": "http.request", "body": b"", "more_body": False}
+        c = chunks[pulled["i"]]
+        pulled["i"] += 1
+        pulled["n"] += len(c)
+        return {"type": "http.request", "body": c, "more_body": True}
+
+    async def send(m):
+        if m["type"] == "http.response.start":
+            out["status"] = m["status"]
+        elif m["type"] == "http.response.body":
+            out["body"] += m.get("body", b"")
+
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method, "scheme": "http",
+             "path": path, "raw_path": path.encode(), "query_string": b"", "root_path": "",
+             "headers": [(k.lower().encode(), v.encode()) for k, v in headers], "client": ("testclient", 50000),
+             "server": ("testserver", 80), "state": {}}
+
+    async def go():
+        await app(scope, receive, send)
+        await asyncio.sleep(idle)
+    asyncio.run(go())
+    return out["status"], out["body"], pulled["n"]
+
+
+def _w3100_multipart(field, filename, size, ctype="application/octet-stream"):
+    """A multipart body of exactly `size` bytes overall, one file part padded to fit: (body, content-type)."""
+    b = "w3100bound"
+    head = (f'--{b}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'
+            f"Content-Type: {ctype}\r\n\r\n").encode()
+    tail = f"\r\n--{b}--\r\n".encode()
+    pad = size - len(head) - len(tail)
+    assert pad >= 0
+    return head + b"a" * pad + tail, f"multipart/form-data; boundary={b}"
+
+
+def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reaches_a_path(client, tmp_path,
+                                                                                          monkeypatch):
+    """W3100 (FN1, FN2, FN4, B1; found now, live): FastAPI parsed a multipart form, spooling its file to disk with no
+    limit, before any dependency asked who the caller was, so anyone, with sign-in on, could make the server write an
+    unbounded file on every upload route; the avatar route stored the recording even though it then refused; four
+    handlers read a whole body with no limit; the ingest route joined the client's filename into the stored path; the
+    URL refusal named a route that does not exist. Held here:
+      * the one table (body_cap.UPLOAD_CAPS) is enumerated: each row resolves to a mounted route, the three routes
+        with their own larger caps keep them (circle 5 MiB, child mode 4 MiB, recitation 6 MB) plus the margin, every
+        request.stream() route whose own cap is above the default has a row, and a route without a row (a new
+        upload route included) gets the 1 MiB default;
+      * for every row and the default, the layer passes a body of exactly the cap and refuses cap + 1 with 413, by
+        Content-Length before a byte is read, and chunked with no Content-Length or under a lying one, cut at the
+        cap (never more than cap + one chunk pulled);
+      * on the real app, for every row and a default route: an oversize body answers 413 with nothing spooled,
+        nothing in the upload folder, the temporary folder or the stores; with sign-in on, an unauthenticated
+        oversize upload to each of the three upload routes is refused the same way; a chunked one is cut;
+      * a within-cap upload still works (2 MiB, above the default, stored and readable), and each row at its cap is
+        not refused by the layer;
+      * the avatar route refuses at its switch having spooled nothing;
+      * a filename '../../x', an absolute path, a NUL, a Windows '..\\\\' or drive path, 'a:b' and 'con.txt' is stored
+        as <uuid><allowed ext> inside the upload folder and nowhere else, its display name screened; a legacy row's
+        name is never followed out of the folder;
+      * the URL refusal names POST /api/v1/ingest/, a route that exists."""
+    import json as _j
+    import os
+    import pathlib
+    import tempfile
+    from pathlib import PurePosixPath, PureWindowsPath
+    import starlette.formparsers as _fp
+    from fastapi import FastAPI, File, UploadFile
+    from agentic_core import body_cap as bc
+    from agentic_core.app_mvp import app
+    from agentic_core.ingestion import api as ia
+
+    MIB = 1024 * 1024
+    #  ── the spool, measured: every file part FastAPI/starlette spools is counted, and where it would roll to disk
+    spools = []
+
+    class _Spy(_fp.SpooledTemporaryFile):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.w3100 = 0
+            spools.append(self)
+
+        def write(self, s):
+            self.w3100 += len(s)
+            return super().write(s)
+
+    monkeypatch.setattr(_fp, "SpooledTemporaryFile", _Spy)
+    tmpdir = tmp_path / "w3100_tmp"
+    tmpdir.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(tmpdir))
+    up = ia.ingestion_manager.upload_dir
+    stores = [pathlib.Path(os.environ["DATA_DIR"]), pathlib.Path(os.environ.get("WORKSTATION_DATA_DIR") or tmpdir)]
+
+    def tree():
+        out = {}
+        for root in stores + [tmpdir]:
+            for p in root.rglob("*") if root.exists() else ():
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                if p.is_file():
+                    out[str(p)] = (st.st_size, st.st_mtime_ns)
+        return out
+
+    def refused_here(status, body):
+        try:
+            d = _j.loads(body)
+        except ValueError:
+            return False
+        return status == 413 and isinstance(d, dict) and d.get("refused_by") == bc.REFUSED_BY
+
+    #  ── 1. THE TABLE, enumerated
+    from agentic_core.religious_domain import circle as _circle
+    from agentic_core.api import child_mode as _cm
+    from agentic_core.religious_domain import recitation_scoring as _rs
+    caps = {t: n for m, t, _rx, n in bc.caps()}
+    assert len(caps) == len(bc.UPLOAD_CAPS) and all(m in ("POST", "PUT", "PATCH") for m, *_ in bc.UPLOAD_CAPS)
+    assert caps["/api/v1/qep/circle/recordings"] == 5 * MIB + bc.BODY_CAP_MARGIN == _circle.RECORDING_CAP + bc.BODY_CAP_MARGIN
+    assert caps["/api/v1/child-mode/recording"] == 4 * MIB + bc.BODY_CAP_MARGIN == _cm.RECORDING_MOST + bc.BODY_CAP_MARGIN
+    assert caps["/api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"] == 6_000_000 + bc.BODY_CAP_MARGIN \
+        == _rs.MOST_BODY + bc.BODY_CAP_MARGIN
+    from agentic_core.api import sole_trader as _st0
+    assert caps["/api/v1/sole-trader/ledger/import"] == bc.JSON_CHAR_BYTES_MOST * _st0.MAX_TEXT + bc.BODY_CAP_MARGIN
+    #  review 2 - no import within the route's own character limit is refused here, however its JSON spells it
+    assert bc.JSON_CHAR_BYTES_MOST >= max(len(_j.dumps(ch)) - 2 for ch in ("\U0001F600", "\u6771", "\x01", '"'))
+    assert bc.JSON_CHAR_BYTES_MOST >= max(len(_j.dumps(ch, ensure_ascii=False).encode()) - 2 for ch in ("\U0001F600",))
+    assert bc.BODY_CAP_DEFAULT == MIB and all(n > bc.BODY_CAP_DEFAULT for n in caps.values()), caps
+    assert app.user_middleware[0].cls is bc.BodyCap, ("the body cap is not the outermost layer",
+                                                      [m.cls for m in app.user_middleware])
+    mounted = {(m, r.path) for r in app.routes for m in (getattr(r, "methods", None) or ())}
+    for m, t, _c, why in bc.UPLOAD_CAPS:
+        assert (m, t) in mounted, ("a cap names a route that is not mounted", m, t)
+        assert why.strip(), t
+    assert bc.cap_for("POST", "/api/v1/qep/recitation-scoring/score/2/255") == caps[
+        "/api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"]
+    assert bc.cap_for("POST", "/api/v1/qep/recitation-scoring/score/2/255/x") == bc.BODY_CAP_DEFAULT
+    assert bc.cap_for("POST", "/api/v1/ingest") == caps["/api/v1/ingest/"]          # the slash is not a way round
+    assert bc.cap_for("GET", "/api/v1/ingest/") == bc.BODY_CAP_DEFAULT
+    assert bc.cap_for("POST", "/api/v1/a-new-upload-route") == bc.BODY_CAP_DEFAULT
+    #  B1 (b): every request.stream() route whose own cap is above the default has a row at least that large
+    import ast
+    import importlib
+    import inspect
+    root = pathlib.Path(bc.__file__).resolve().parent
+    own = []
+    for f in root.rglob("*.py"):
+        src = f.read_text(encoding="utf-8", errors="replace")
+        if "request.stream()" not in src:
+            continue
+        mod = importlib.import_module("agentic_core." + ".".join(f.relative_to(root).with_suffix("").parts)
+                                      .removesuffix(".__init__"))
+        for fn in ast.walk(ast.parse(src)):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or "request.stream()" not in ast.unparse(fn):
+                continue
+            for c in ast.walk(fn):
+                if isinstance(c, ast.Compare) and isinstance(c.ops[0], ast.Gt):
+                    try:
+                        v = eval(ast.unparse(c.comparators[0]), vars(mod))
+                    except Exception:
+                        continue
+                    if isinstance(v, int) and not isinstance(v, bool):
+                        own.append((mod.__name__, fn.name, v))
+    assert len({m for m, _f, _v in own}) >= 9, own
+    endpoints = {(r.endpoint.__module__, bc.cap_for(sorted(r.methods)[0], r.path.replace("{", "").replace("}", "")))
+                 for r in app.routes if getattr(r, "endpoint", None) and getattr(r, "methods", None)
+                 and (sorted(r.methods)[0], r.path) in {(m, t) for m, t, *_ in bc.UPLOAD_CAPS}}
+    for m, fn, v in own:
+        if v > bc.BODY_CAP_DEFAULT:
+            assert any(em == m and n >= v + bc.BODY_CAP_MARGIN for em, n in endpoints), (
+                "a streamed route's own cap is above the default and has no row: the layer would refuse first", m, fn, v)
+
+    #  ── 2. THE LAYER, on a stub that drains the body: every row and the default, at the cap and one past it
+    async def drain(scope, receive, send):
+        n = 0
+        while True:
+            m = await receive()
+            n += len(m.get("body") or b"")
+            if not m.get("more_body"):
+                break
+        body = str(n).encode()
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": body})
+
+    layer = bc.BodyCap(drain)
+    rows = [(t.replace("{surah_number}", "1").replace("{ayah_number}", "1"), n) for t, n in caps.items()]
+    rows.append(("/api/v1/projects", bc.BODY_CAP_DEFAULT))
+    CH = 64 * 1024
+    for path, n in rows:
+        st, body, got = _w3100_drive(layer, path, [b"a" * n], [("content-length", str(n))])
+        assert st == 200 and body == str(n).encode(), (path, "at its cap", st, body[:200])
+        st, body, got = _w3100_drive(layer, path, [b"a" * (n + 1)], [("content-length", str(n + 1))])
+        assert refused_here(st, body) and got == 0, (path, "Content-Length past the cap was read", st, got)
+        chunks = [b"a" * CH] * (n // CH + 3)
+        st, body, got = _w3100_drive(layer, path, chunks)
+        assert refused_here(st, body) and n < got <= n + CH, (path, "chunked past the cap", st, got)
+        st, body, got = _w3100_drive(layer, path, chunks, [("content-length", "10")])
+        assert refused_here(st, body) and got <= n + CH, (path, "a lying Content-Length", st, got)
+        st, body, got = _w3100_drive(layer, path, [b"a" * CH] * (n // CH), [])
+        assert st == 200, (path, "chunked within the cap", st, body[:200])
+    #  a new upload route without a row: the default, before its form is parsed
+    fresh = FastAPI()
+
+    @fresh.post("/w3100-new-upload")
+    async def _new(file: UploadFile = File(...)):
+        return {"n": len(await file.read())}
+    del spools[:]
+    body, ct = _w3100_multipart("file", "x.bin", bc.BODY_CAP_DEFAULT + 1)
+    st, out, got = _w3100_drive(bc.BodyCap(fresh), "/w3100-new-upload", [body],
+                                [("content-type", ct), ("content-length", str(len(body)))])
+    assert refused_here(st, out) and got == 0 and not spools, (st, out[:200])
+    st, out, got = _w3100_drive(bc.BodyCap(fresh), "/w3100-new-upload", [body[i:i + CH] for i in range(0, len(body), CH)],
+                                [("content-type", ct)])
+    assert refused_here(st, out) and all(s.w3100 <= bc.BODY_CAP_DEFAULT for s in spools), (st, [s.w3100 for s in spools])
+
+    #  ── 3. THE REAL APP: an oversize body to every row and a default route, by Content-Length: 413, nothing kept
+    real = [(t.replace("{surah_number}", "1").replace("{ayah_number}", "1"), n) for t, n in caps.items()]
+    real.append(("/api/v1/ingest/url", bc.BODY_CAP_DEFAULT))
+    before = tree()
+    uploads_before = sorted(os.listdir(up))
+    rows_before = len(ia.ingestion_manager.registry)
+    for path, n in real:
+        del spools[:]
+        body, ct = _w3100_multipart("file", "big.txt", n + 1)
+        r = client.post(path, content=body, headers={"content-type": ct})
+        assert refused_here(r.status_code, r.content), (path, r.status_code, r.text[:200])
+        assert not spools, (path, "a refused body was spooled", [s.w3100 for s in spools])
+    assert tree() == before, ("a refused body left something on disk",
+                              set(tree().items()) ^ set(before.items()))
+    assert sorted(os.listdir(up)) == uploads_before and len(ia.ingestion_manager.registry) == rows_before
+
+    #  ── 4. FN1: sign-in on, no caller: the three upload routes refuse before anything is spooled; chunked is cut
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    for path in ("/api/v1/ingest/", "/api/v1/career/uploads/auto", "/api/v1/avatar/transcribe"):
+        del spools[:]
+        body, ct = _w3100_multipart("file", "big.webm", 26 * MIB)
+        r = client.post(path, content=body, headers={"content-type": ct})
+        assert refused_here(r.status_code, r.content) and not spools, (path, r.status_code, r.text[:200])
+        st, out, got = _w3100_drive(app, path, [body[i:i + CH] for i in range(0, len(body), CH)], [("content-type", ct)])
+        if path == "/api/v1/avatar/transcribe":     # it reads its form last: no caller, so not a byte is read
+            assert st == 401 and got == 0 and not spools, (path, "chunked, no caller", st, got, out[:200])
+        else:
+            assert refused_here(st, out), (path, "chunked, no caller", st, out[:200])
+        assert got <= caps[path] + CH and all(s.w3100 <= caps[path] + CH for s in spools), (
+            path, "the spool grew past the cap", got, [s.w3100 for s in spools])
+        small, ct2 = _w3100_multipart("file", "small.txt", 4096)
+        assert client.post(path, content=small, headers={"content-type": ct2}).status_code == 401, path
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert sorted(os.listdir(up)) == uploads_before and len(ia.ingestion_manager.registry) == rows_before
+    #  review 2 - a form cut mid-part has its spool (25 MB here, on disk) freed soon after the 413, the collector off
+    import gc
+    import weakref
+    swept = []
+
+    class _Weak(_Spy.__bases__[0]):                        # the platform's own, not the counting one above
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            swept.append(weakref.ref(self))
+    monkeypatch.setattr(_fp, "SpooledTemporaryFile", _Weak)
+    monkeypatch.setattr(bc, "SPOOL_SWEEP_AFTER", 0.01)
+    body, ct = _w3100_multipart("file", "big.txt", 30 * MIB)
+    gc.collect()
+    gc.disable()
+    try:
+        st, out, _got = _w3100_drive(app, "/api/v1/ingest/", [body[i:i + CH] for i in range(0, len(body), CH)],
+                                     [("content-type", ct)], idle=0.3)
+        assert refused_here(st, out) and swept and all(r() is None for r in swept), (
+            "a cut form's spool was left for the collector", st, [r() is None for r in swept])
+        del swept[:]
+        _w3100_drive(app, "/api/v1/ingest/", [body[i:i + CH] for i in range(0, 20 * MIB, CH)], [("content-type", ct)],
+                     idle=0.3, drop=True)
+        assert swept and all(r() is None for r in swept), "a form its client abandoned was left for the collector"
+    finally:
+        gc.enable()
+    monkeypatch.setattr(_fp, "SpooledTemporaryFile", _Spy)
+    assert not [p for p in tmpdir.rglob("*")], "a temporary file was left behind"
+
+    #  ── 5. WITHIN THE CAP: each row at its cap is not refused by the layer; a 2 MiB upload is kept and read
+    for path, n in real[:-1]:
+        body, ct = _w3100_multipart("notfile", "edge.bin", n)
+        r = client.post(path, content=body, headers={"content-type": ct})
+        assert not refused_here(r.status_code, r.content), (path, "refused at its own cap", r.status_code, r.text[:200])
+    text = ("w3100 line\n" * (2 * MIB // 11 + 1)).encode()
+    assert len(text) > bc.BODY_CAP_DEFAULT
+    r = client.post("/api/v1/ingest/", files={"file": ("w3100-within.txt", text, "text/plain")})
+    assert r.status_code == 200, r.text[:300]
+    row = next(e for e in ia.ingestion_manager.registry if e["file_id"] == r.json()["file_id"])
+    assert row["stored_name"] == row["file_id"] + ".txt" and (up / row["stored_name"]).read_bytes() == text
+    assert r.json()["status"] == "EXTRACTED" and r.json()["filename"] == "w3100-within.txt"
+    assert client.delete("/api/v1/ingest/" + row["file_id"]).json()["uploaded_bytes_removed"] is True
+    assert not (up / row["stored_name"]).exists()
+
+    #  ── 6. the avatar route refuses at its switch having spooled nothing
+    del spools[:]
+    r = client.post("/api/v1/avatar/transcribe", files={"file": ("w3100.webm", b"a" * (2 * MIB), "audio/webm")})
+    assert r.status_code == 503 and not spools, (r.status_code, r.text[:200], [s.w3100 for s in spools])
+
+    #  ── 7. FN2: a client's filename never reaches a path
+    outside = tmp_path / "w3100_outside"
+    outside.mkdir()
+    names = ["../../x", "../x.txt", "/etc/x", str(outside / "abs.txt"), "a\x00b.txt", "..\\..\\x", "..\\..\\x.md",
+             "C:\\Windows\\x.txt", "a:b", "con.txt", "x.txt:stream", ".."]
+    listing = set(os.listdir(up))
+    parent_listing = set(os.listdir(up.parent))
+    for name in names:
+        r = client.post("/api/v1/ingest/", files={"file": (name, b"w3100 traversal probe", "text/plain")})
+        assert r.status_code == 200, (name, r.status_code, r.text[:200])
+        fid = r.json()["file_id"]
+        row = next(e for e in ia.ingestion_manager.registry if e["file_id"] == fid)
+        stored = row["stored_name"]
+        for flavour in (PurePosixPath, PureWindowsPath):
+            p = flavour(stored)
+            assert len(p.parts) == 1 and not p.anchor and p.name == stored, (name, flavour.__name__, stored)
+        assert stored in (fid, fid + ".txt", fid + ".md"), (name, stored)
+        assert (up / stored).read_bytes() == b"w3100 traversal probe", name
+        shown = row["filename"]
+        assert shown and not any(c in shown for c in "/\\:\x00") and len(shown) <= ia.DISPLAY_NAME_MOST, (name, shown)
+        assert shown not in ("..", "."), (name, shown)
+    assert set(os.listdir(up.parent)) == parent_listing, "an upload wrote beside the upload folder"
+    assert not list(outside.iterdir()), "an absolute filename was followed"
+    new = set(os.listdir(up)) - listing
+    assert len(new) == len(names) and all(n.split(".")[0] in {e["file_id"] for e in ia.ingestion_manager.registry}
+                                          for n in new), new
+    assert ia.display_name("a" * 500 + ".txt") == ("a" * 500 + ".txt")[:ia.DISPLAY_NAME_MOST]
+    assert ia.display_name("x\x01\x1f\x7fy\u202e.txt") == "xy.txt"
+    assert ia.display_name("a\x00b.txt") == "ab.txt"
+    assert ia.display_name("") == ia.display_name(None) == ia.display_name("../..\\") == "upload"
+    #  a legacy row whose name carried a path is never followed out of the folder
+    victim = up.parent / "w3100_victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    assert ia.stored_path({"file_id": "w3100legacy", "filename": "/../w3100_victim.txt"}) is None
+    assert ia.stored_path({"file_id": "w3100legacy", "stored_name": "../w3100_victim.txt"}) is None
+    assert ia.stored_path({"file_id": "w3100legacy", "stored_name": "w3100legacy.txt"}) == up / "w3100legacy.txt"
+    assert ia.stored_path({"file_id": "w3100legacy", "filename": "old.txt"}) == up / "w3100legacy_old.txt"
+    ia.ingestion_manager.registry.append({"file_id": "w3100legacy", "filename": "/../../w3100_victim.txt",
+                                          "owner_id": None})
+    assert client.delete("/api/v1/ingest/w3100legacy").status_code == 200 and victim.read_text() == "keep"
+    victim.unlink()
+    for e in [e for e in ia.ingestion_manager.registry if e["file_id"] in {n.split(".")[0] for n in new}]:
+        client.delete("/api/v1/ingest/" + e["file_id"])
+
+    #  ── 8. FN4: the URL refusal names the route that exists
+    r = client.post("/api/v1/ingest/url", json={"url": "https://example.org/x"})
+    assert r.status_code == 501 and "POST /api/v1/ingest/" in r.json()["detail"], r.text[:300]
+    assert "ingestion/upload" not in r.text and ("POST", "/api/v1/ingest/") in mounted
+
+    #  ── 9. BEHIND THE LAYER, each handler's own read is bounded too (its cap made small here; no switch changed)
+    import asyncio
+    import io
+    from fastapi import HTTPException
+    from starlette.datastructures import UploadFile as _SUF
+    from starlette.requests import Request as _Req
+    from agentic_core.api import career as _career, sole_trader as _st
+    monkeypatch.setattr(ia, "INGEST_CAP", 1000)
+    before_up = set(os.listdir(up))
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(ia.ingestion_manager.ingest_file(_SUF(io.BytesIO(b"a" * 5000), filename="big.txt")))
+    assert e.value.status_code == 413 and set(os.listdir(up)) == before_up, "a copy past the cap was kept"
+    monkeypatch.setattr(bc, "CAREER_CLASSIFY_CAP", 1000)
+
+    class _Counted(io.BytesIO):
+        handed = 0
+
+        def read(self, n=-1):
+            out = super().read(n)
+            _Counted.handed += len(out)
+            return out
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(_career.auto_classify_upload(_SUF(_Counted(b"a" * 5000), filename="cv.txt"), user=None))
+    assert e.value.status_code == 413 and _Counted.handed <= 1001, (
+        "the career route read a whole file past its cap", _Counted.handed)
+    monkeypatch.setattr(bc, "cap_for", lambda m, p: 1000)
+    sent = [b"{" + b'"csv": "' + b"a" * 4000 + b'"}']
+
+    async def _rcv():
+        return {"type": "http.request", "body": sent.pop() if sent else b"", "more_body": bool(sent)}
+    req = _Req({"type": "http", "method": "POST", "path": "/api/v1/sole-trader/ledger/import", "headers": [],
+                "query_string": b""}, _rcv)
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(_st._body(req))
+    assert e.value.status_code == 413, "the sole-trader body was read whole past its cap"
+
+
+def test_w3200_no_live_payment_key_can_move_real_money_while_real_money_is_off(client, monkeypatch):
+    """W3200 (F1 of the mandate 11 verification; found now, live, money): payments._mode classed a key as live only
+    when it began "sk_live_" and every other non-empty key as test, so a restricted live key ("rk_live_..."), a padded
+    or mixed-case live key, or a key of any unknown shape was given to the provider as a test key and could open a
+    real live Checkout session while REAL_MONEY_ENABLED was False. Held here (the switch is never changed; every key is
+    made up and built at run time; the provider is a stand-in that fails the test if it is reached for a refused key):
+      * key_class is an allow-list: only an unpadded "sk_test_" or "rk_test_" key is "test"; every live form,
+        restricted, unknown, padded, mixed-case or prefix-only-in-the-middle key is "live"; an empty key is "none";
+      * require_money_allowed, the single guard, refuses (403) every key but an explicit test key while
+        REAL_MONEY_ENABLED is off - an empty key included - and its refusal says real money is off and names only the
+        key's class, never the key;
+      * /status answers live_gated, never test, for every such key; create-session refuses (403) before the provider
+        is asked, with the key in no answer; even with _mode made to answer "test" the guard refuses a live-form key;
+        payout stays simulated;
+      * an explicit test key still opens a session in test mode against the stand-in;
+      * the guard is the one place: create_checkout_session calls require_money_allowed before _stripe, and no module
+        in agentic_core but payments imports a payment provider's library or names its money calls."""
+    import ast
+    import pathlib
+    import types
+
+    import pytest
+
+    from agentic_core.api.v310 import payments as pay
+    from agentic_core.economy import owner_payments as _op
+    assert _op.REAL_MONEY_ENABLED is False, "the real-money switch is on in the tree"
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    def _reached(**kw):
+        raise AssertionError("the payment provider was reached for a key that must be refused")
+    failing = types.SimpleNamespace(checkout=types.SimpleNamespace(Session=types.SimpleNamespace(create=_reached)))
+    monkeypatch.setattr(pay, "_stripe", lambda: failing)
+    monkeypatch.setenv("WORKSTATION_PAGE_ORIGINS", "http://testserver")
+    monkeypatch.setenv("WORKSTATION_SERVED_HOSTS", "testserver")
+    tail = "x" * 24
+    live_forms = [
+        "sk_" + "live_" + tail, "rk_" + "live_" + tail, "pk_" + "live_" + tail,
+        "SK_" + "LIVE_" + tail, "Rk_" + "Live_" + tail, "SK_" + "TEST_" + tail, "RK_" + "test_" + tail,
+        " sk_" + "test_" + tail, "sk_" + "test_" + tail + " ", "\tsk_" + "test_" + tail + "\n",
+        " rk_" + "live_" + tail + " ", "whsec_" + tail, "acct_" + tail, "sk_" + tail, "rk_" + tail,
+        "pk_" + "test_" + tail, "sk-test-" + tail, "sk_testx_" + tail, "x_sk_" + "test_" + tail, " ", "unknown",
+        #  review 1: the whole key is matched - an embedded newline, control character, space or zero-width character,
+        #  a non-ASCII lookalike in the prefix or the body, and a bare prefix are not test keys
+        "sk_" + "test_" + tail + "\n" + "sk_" + "live_" + tail, "sk_" + "test_" + tail + "\r\n", "sk_" + "test_" + tail
+        + "\x1b", "sk_" + "test_ " + tail, "sk_" + "test_" + tail + "\u200b", "sk_t\u0435st_" + tail,
+        "\uff53k_" + "test_" + tail, "sk_" + "test_" + "x" * 12 + "\u0445" * 12, "sk_" + "test_" + "\uff11" * 24,
+        "sk_" + "test_", "rk_" + "test_", "sk_" + "test_" + tail + "_" + "sk_" + "live_" + tail,
+    ]
+    for key in live_forms:
+        assert pay.key_class(key) == "live", (repr(key[:8]), pay.key_class(key))
+    for key in ("sk_" + "test_" + tail, "rk_" + "test_" + tail):
+        assert pay.key_class(key) == "test", key[:8]
+    assert pay.key_class("") == pay.key_class(None) == "none"
+
+    for key in live_forms + [""]:
+        for live_switch in ("true", "false"):
+            monkeypatch.setenv("STRIPE_LIVE_ENABLED", live_switch)
+            with pytest.raises(pay.RealMoneyOff) as refused:
+                pay.require_money_allowed(key)
+            detail = refused.value.detail
+            assert refused.value.status_code == 403 and detail.startswith("Real money is off"), detail
+            assert ("a live-mode key" in detail) if key else ("an empty key" in detail), detail
+            assert tail not in detail and (not key.strip() or key.strip() not in detail), "the key was echoed"
+    monkeypatch.setenv("STRIPE_LIVE_ENABLED", "true")
+    for key in live_forms:
+        monkeypatch.setenv("STRIPE_SECRET_KEY", key)
+        with pytest.raises(pay.RealMoneyOff):
+            pay.require_money_allowed()
+        st = client.get("/api/v310/payments/status").json()
+        assert st["mode"] == "live_gated" and st["live_charges_enabled"] is False, (repr(key[:8]), st["mode"])
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+        assert r.status_code == 403, (repr(key[:8]), r.status_code, r.text[:200])
+        assert "nothing was charged" in r.json()["detail"] and tail not in r.text, r.text[:300]
+        p = client.post("/api/v310/payments/payout", params={"user_id": "w3200-made-up", "amount": 1})
+        assert p.status_code == 200 and p.json()["status"] == "simulated" and tail not in p.text, p.text[:200]
+    #  a stand-in for _mode that answers "test" does not open the guard: it classifies the key itself
+    real_mode = pay._mode
+    monkeypatch.setattr(pay, "_mode", lambda: "test")
+    for key in ("rk_" + "live_" + tail, "sk_" + "live_" + tail, " sk_" + "test_" + tail):
+        monkeypatch.setenv("STRIPE_SECRET_KEY", key)
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+        assert r.status_code == 403 and r.json()["detail"].startswith("Real money is off"), r.text[:300]
+        assert "a live-mode key" in r.json()["detail"] and tail not in r.text, r.text[:300]
+    monkeypatch.setattr(pay, "_mode", real_mode)
+
+    #  an explicit test key still works in test mode, against a stand-in
+    created = []
+
+    def _create(**kw):
+        created.append(kw)
+        return {"id": f"cs_w3200_{len(created)}", "url": "https://example.com/w3200/checkout"}
+    ok = types.SimpleNamespace(checkout=types.SimpleNamespace(Session=types.SimpleNamespace(create=_create)))
+    monkeypatch.setattr(pay, "_stripe", lambda: ok)
+    monkeypatch.delenv("STRIPE_LIVE_ENABLED", raising=False)
+    for key in ("sk_" + "test_" + tail, "rk_" + "test_" + tail):
+        monkeypatch.setenv("STRIPE_SECRET_KEY", key)
+        assert pay.require_money_allowed() == "test" == pay._mode()
+        assert client.get("/api/v310/payments/status").json()["mode"] == "test"
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+        assert r.status_code == 200 and r.json()["mode"] == "stripe_test", r.text[:300]
+        assert r.json()["status"] == "session_created" and tail not in r.text, r.text[:300]
+        assert created[-1]["line_items"][0]["price_data"]["unit_amount"] == 500, created[-1]
+        assert created[-1].get("api_key") == key, "the provider was not sent the key the guard checked"
+    assert len(created) == 2
+    #  review 1 (TOCTOU): a key swapped in the environment and on the provider's module after the guard, before the
+    #  call, is never used - the call carries the key the guard checked
+    import os as _os
+    test_key, swapped = "sk_" + "test_" + tail, "rk_" + "live_" + tail
+
+    def _swapping():
+        _os.environ["STRIPE_SECRET_KEY"] = swapped
+        ok.api_key = swapped
+        return ok
+    monkeypatch.setenv("STRIPE_SECRET_KEY", test_key)
+    monkeypatch.setattr(pay, "_stripe", _swapping)
+    r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+    assert r.status_code == 200 and created[-1].get("api_key") == test_key, ("a key swapped after the guard was used",
+                                                                            r.text[:200])
+    monkeypatch.setattr(pay, "_stripe", lambda: ok)
+    assert len(created) == 3
+    monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
+    assert client.get("/api/v310/payments/status").json()["mode"] == "simulation"
+
+    #  the one guard, in the one place: before the provider in create-session, and no other provider caller
+    src = (root / "agentic_core/api/v310/payments.py").read_text(encoding="utf-8")
+    fns = {n.name: n for n in ast.walk(ast.parse(src)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+    def _first(fn, name):
+        return min((n.lineno for n in ast.walk(fn) if isinstance(n, ast.Call)
+                    and isinstance(n.func, ast.Name) and n.func.id == name), default=None)
+    g, s = _first(fns["create_checkout_session"], "require_money_allowed"), _first(fns["create_checkout_session"],
+                                                                                  "_stripe")
+    assert g is not None and s is not None and g < s, ("create-session reaches the provider before the guard", g, s)
+    assert _first(fns["request_payout"], "require_money_allowed") is not None, "payout does not call the guard"
+    libs = ("stripe", "paypalrestsdk", "paypalhttp", "braintree", "adyen", "gocardless_pro", "square", "squareup")
+    money_calls = ("Session.create", "Charge.create", "PaymentIntent.create", "Payout.create", "Refund.create",
+                   "Transfer.create")
+    hosts = ("api.stripe.com", "files.stripe.com", "connect.stripe.com", "api.paypal.com", "api-m.paypal.com",
+             "api.sandbox.paypal.com", "api-m.sandbox.paypal.com", "braintreegateway.com", "adyen.com",
+             "api.gocardless.com", "connect.squareup.com", "connect.squareupsandbox.com", "api.wise.com",
+             "api.checkout.com", "api.mollie.com", "api.razorpay.com")
+    callers = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        rel = f.relative_to(root).as_posix()
+        text = f.read_text(encoding="utf-8", errors="replace")
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        imports = any((isinstance(n, ast.Import) and any(a.name.split(".")[0] in libs for a in n.names))
+                      or (isinstance(n, ast.ImportFrom) and n.level == 0 and (n.module or "").split(".")[0] in libs)
+                      for n in ast.walk(tree))
+        calls = any(isinstance(n, ast.Call) and ast.unparse(n.func).endswith(money_calls) for n in ast.walk(tree))
+        #  review 1: an import by name at run time (importlib.import_module("stripe"), __import__("stripe")), and a raw
+        #  HTTP call to a provider's API host (any string naming one), are provider calls too
+        dynamic = any(isinstance(n, ast.Call) and ast.unparse(n.func).split(".")[-1] in ("import_module", "__import__")
+                      and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)
+                      and n.args[0].value.split(".")[0] in libs for n in ast.walk(tree))
+        raw = any(isinstance(n, ast.Constant) and isinstance(n.value, str) and any(h in n.value.lower() for h in hosts)
+                  for n in ast.walk(tree))
+        if imports or calls or dynamic or raw:
+            callers.append(rel)
+    #  review 2: no module sets a provider's global key (stripe.api_key = ...), and every provider money call in
+    #  payments carries the key the guard checked (api_key=checked_key), so no call can fall back to a global key
+    setters = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        try:
+            tree = ast.parse(f.read_text(encoding="utf-8", errors="replace"))
+        except SyntaxError:
+            continue
+        for n in ast.walk(tree):
+            targets = n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(
+                n, (ast.AugAssign, ast.AnnAssign)) else []
+            setters += [f.relative_to(root).as_posix() for t_ in targets
+                        if isinstance(t_, ast.Attribute) and t_.attr in ("api_key", "client_secret", "secret_key")]
+            if (isinstance(n, ast.Call) and ast.unparse(n.func).split(".")[-1] == "setattr" and len(n.args) > 1
+                    and isinstance(n.args[1], ast.Constant) and n.args[1].value in ("api_key",)):
+                setters.append(f.relative_to(root).as_posix())
+    assert setters == [], ("a module sets a provider's global key outside the guard", setters)
+    pcalls = [n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Call) and ast.unparse(n.func).endswith(money_calls)]
+    assert pcalls and all(any(k.arg == "api_key" and isinstance(k.value, ast.Name) and k.value.id == "checked_key"
+                              for k in c.keywords) for c in pcalls), "a provider call in payments omits the checked key"
+    assert callers == ["agentic_core/api/v310/payments.py"], (
+        "a module other than payments imports a payment provider or makes a provider money call; it must call "
+        "payments.require_money_allowed first and be held here", callers)
+def test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh(client, monkeypatch, tmp_path):
+    """W3300 (AP-01; FU-2312; found while verifying mandate 11, (b)5, (b)5a and (b)6). Four answers claimed what the
+    platform does not do:
+      * GET /api/v1/mesh/status answered "operational": True and a typed module list naming treaty_ledger,
+        treaty_negotiation, jurisdiction_routing and aggregator, while six of the nine mesh subpackages (aggregator,
+        federation, ledger, negotiation, recirculation, treaty) hold only an empty __init__.py;
+      * NetworkStack answered "SENT", "ORCHESTRATED" and "BROADCASTED" after a log line alone (and the backbone's
+        unreached route_message "DELIVERED");
+      * POST /backbone/register (and GET /backbone/health) listed MCP, A2A, ACP and ANP, none implemented;
+      * packages/shared/schemas/a2a_v3.json and acp_v3.json were titled as the official A2A and ACP protocols.
+    Held here:
+      * `operational` is computed ({value, basis}): false on a single instance with its basis, true only when a
+        configured non-simulated peer answered; `modules` is exactly the subpackages that hold code (an independent
+        walk), none of them empty; the six empty ones are under `not_built`; a new empty package is reported not
+        built (the walk, never a typed list); the treaty ledger is "not built"; every other key keeps its shape;
+        the fabric's federation_mesh run carries the computed answer and its card no longer claims treaty negotiation;
+      * an AST walk over agentic_core finds no function that returns a literal status "SENT", "ORCHESTRATED",
+        "DELIVERED" or "BROADCASTED" (an allow-list of zero: nothing here has a transport); every NetworkStack send
+        answers NOT_SENT with sent False (BLOCKED where GAAS refuses), and nothing imports NetworkStack, so no caller
+        reads NOT_SENT as success; the backbone's route_message answers NOT_SENT;
+      * /backbone/register's protocols: implemented empty, the four names "not built"; /backbone/health the same;
+      * both schema files exist and parse, carry $id and title WORKSTATION_LEGACY_A2A_V3 / _ACP_V3 and say they are
+        not the official standard; no tracked file outside docs/knowledge/, the plan's rendered register and this
+        guard names them; the scraping suite's stamp no longer says A2A."""
+    import ast
+    import asyncio
+    import json as _j
+    import pathlib
+    import subprocess
+    from agentic_core.api import mesh as _mesh
+    root = pathlib.Path(__file__).resolve().parents[1]
+    mesh_dir = root / "agentic_core" / "mesh"
+
+    # ── 1. /mesh/status
+    def _code(pkg):
+        for f in pkg.rglob("*.py"):
+            body = ast.parse(f.read_text(encoding="utf-8")).body
+            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) \
+                    and isinstance(body[0].value.value, str):
+                body = body[1:]
+            if body:
+                return True
+        return False
+    subs = sorted(p for p in mesh_dir.iterdir() if p.is_dir() and not p.name.startswith(("_", ".")))
+    with_code = [p.name for p in subs if _code(p)]
+    empty = [p.name for p in subs if not _code(p)]
+    assert empty == ["aggregator", "federation", "ledger", "negotiation", "recirculation", "treaty"], empty
+    m = client.get("/api/v1/mesh/status").json()
+    assert m["operational"] == {"value": False, "basis": _mesh._SINGLE_INSTANCE_BASIS}, m["operational"]
+    assert "single instance" in m["operational"]["basis"] and "Option A" in m["operational"]["basis"]
+    assert m["modules"] == with_code == ["consensus", "discovery", "health"], m["modules"]
+    assert not set(m["modules"]) & set(empty), "a module named in the answer is an empty package"
+    for gone in ("treaty_ledger", "treaty_negotiation", "jurisdiction_routing", "aggregator"):
+        assert gone not in m["modules"], gone
+    assert m["not_built"] == empty, m["not_built"]
+    assert m["treaty_ledger"] == "not built (the package is empty)"
+    assert m["posture"] == "single instance; federation simulated"
+    #  every other key keeps its shape
+    assert m["node_id"] == "workstation-node-0"
+    assert m["consensus"] == {"type": "reputation-weighted BFT", "supermajority": "2/3 + 1",
+                              "timeout_s": m["consensus"]["timeout_s"]}
+    assert set(m["health"]) == {"heartbeat_interval_s", "self_reputation"}
+    assert m["discovery"]["simulated"] is True and m["discovery"]["topic"] == "vsb-federation"
+    assert set(m) == {"node_id", "operational", "posture", "modules", "not_built", "treaty_ledger", "consensus",
+                      "health", "discovery"}, sorted(m)
+    #  computed, never typed: a configured peer that answered makes it true; a new empty package is not built
+    monkeypatch.setattr(_mesh, "_real_peers_answered", lambda: ["peer-a"])
+    assert asyncio.run(_mesh.mesh_status())["operational"]["value"] is True
+    monkeypatch.undo()
+    fake = tmp_path / "mesh"
+    (fake / "built_one").mkdir(parents=True)
+    (fake / "built_one" / "x.py").write_text('"""doc"""\nX = 1\n', encoding="utf-8")
+    (fake / "empty_one").mkdir()
+    (fake / "empty_one" / "__init__.py").write_text('"""only a docstring"""\n', encoding="utf-8")
+    assert _mesh.mesh_modules(fake) == (["built_one"], ["empty_one"])
+    #  the two exception echoes are fixed sentences (review 1): the answer never carries an exception's own text
+    src_mesh = (root / "agentic_core/api/mesh.py").read_text(encoding="utf-8")
+    assert "str(e)" not in src_mesh and "except Exception as" not in src_mesh
+    #  the fabric runs the route and carries its computed answer; its card names nothing that is not built
+    src_rf = (root / "agentic_core/api/resource_fabric.py").read_text(encoding="utf-8")
+    assert '"reputation/health", "treaty negotiation"]' not in src_rf
+    fab = client.get("/api/v1/resources?resource_class=federation").json()
+    fm = next(r for r in fab["resources"] if r["id"] == "federation_mesh")
+    assert "treaty negotiation" not in fm["capabilities"] and "not built" in fm["description"], fm
+
+    # ── 2. nothing says it sent without a transport
+    claims = {"SENT", "ORCHESTRATED", "DELIVERED", "BROADCASTED"}
+    found = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        try:
+            tree = ast.parse(f.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for fn in ast.walk(tree):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Dict):
+                    for k, v in zip(node.keys, node.values):
+                        if isinstance(k, ast.Constant) and k.value == "status" and isinstance(v, ast.Constant) \
+                                and v.value in claims:
+                            found.append(f"{f.relative_to(root).as_posix()}:{fn.name}:{v.value}")
+    assert found == [], ("a function answers that it sent with no transport (the allow-list is empty)", found)
+    #  the module cannot be imported as it stands (agentic_core.governance.gaas has no GaaS), itself a sign nothing
+    #  calls it; a stand-in GaaS lets its answers be read
+    import importlib
+    import sys as _sys
+    from agentic_core.governance import gaas as _gaas_mod
+
+    class _GaaS:
+        def intercept_and_validate(self, *_a, **_k):
+            return True
+    monkeypatch.setattr(_gaas_mod, "GaaS", _GaaS, raising=False)
+    monkeypatch.delitem(_sys.modules, "agentic_core.network.stack", raising=False)
+    _stack = importlib.import_module("agentic_core.network.stack")
+    ns = _stack.NetworkStack()
+    monkeypatch.setattr(ns.gaas, "intercept_and_validate", lambda *_a, **_k: True)
+    outs = [ns.send_a2a("did:a", "did:b", {"t": 1}), ns.send_acp("wf", {"p": 1}), ns.broadcast_ueg_update({}),
+            ns.send_cytokine_alert({"x": 1}), ns.release_pheromone("s", 0.5)]
+    for o in outs:
+        assert o["status"] == "NOT_SENT" and o["sent"] is False and "no transport" in o["reason"], o
+    assert "not the A2A or ACP protocol" in outs[0]["reason"]
+    monkeypatch.setattr(ns.gaas, "intercept_and_validate", lambda *_a, **_k: False)
+    assert ns.send_a2a("did:a", "did:b", {})["status"] == "BLOCKED"
+    assert ns.send_acp("wf", {})["status"] == "BLOCKED"
+    assert "simulated; no transport; no importer" in (_stack.NetworkStack.__doc__ or "")
+    importers = subprocess.run(["git", "grep", "-l", "-E", r"network\.stack|network import stack|NetworkStack", "--",
+                                "*.py", "*.ts", "*.tsx"], cwd=root, capture_output=True, text=True).stdout.split()
+    assert sorted(set(importers) - {"agentic_core/network/stack.py", "integration_tests/test_mvp_spine.py"}) == [], \
+        ("something imports NetworkStack: a caller could read its answer as success", importers)
+    from agentic_core.vbs.backbone import MycelialBackbone, ProtocolType
+    rm = asyncio.run(MycelialBackbone().route_message("a", "b", {}, ProtocolType.A2A))
+    assert rm["status"] == "NOT_SENT" and rm["sent"] is False, rm
+
+    # ── 3. the backbone names no protocol it does not speak
+    reg = client.post("/api/v1/vbs/backbone/register", json={"agent_id": "w3300-probe", "capabilities": []}).json()
+    want = {"implemented": [], "named_not_implemented": ["MCP", "A2A", "ACP", "ANP"],
+            "status": {"MCP": "not built", "A2A": "not built", "ACP": "not built", "ANP": "not built"},
+            "note": "the backbone registry speaks none of these"}
+    assert reg["protocols"] == want, reg["protocols"]
+    assert client.get("/api/v1/vbs/backbone/health").json()["protocol_stack"] == want
+    fx = _j.loads((root / "apps/workstation-superapp/src/components/VBSSystemsPanel.fixture.json")
+                  .read_text(encoding="utf-8"))
+    assert fx["backbone"]["protocol_stack"] == want, "the page's fixture still lists the four as a stack"
+
+    # ── 4. the legacy schemas, renamed by $id and title, kept
+    sdir = root / "packages/shared/schemas"
+    for f, name, std in (("a2a_v3.json", "WORKSTATION_LEGACY_A2A_V3", "A2A"),
+                         ("acp_v3.json", "WORKSTATION_LEGACY_ACP_V3", "ACP")):
+        assert (sdir / f).is_file(), f"{f} was deleted (records are kept)"
+        sch = _j.loads((sdir / f).read_text(encoding="utf-8"))
+        assert sch["$id"] == f"urn:workstation:legacy:{name}" and sch["title"] == name, (f, sch.get("title"))
+        assert f"not the official {std}" in sch["description"] and "INTERNAL, NOT THE OFFICIAL STANDARD" in sch["$comment"]
+        assert "Protocol v3.0" not in sch["title"]
+    named = subprocess.run(["git", "grep", "-l", "-E", r"a2a_v3|acp_v3"], cwd=root, capture_output=True,
+                           text=True).stdout.split()
+    allowed = {"docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md",
+               "integration_tests/test_mvp_spine.py"}
+    stray = [p for p in named if not p.startswith(("docs/knowledge/", "packages/shared/schemas/")) and p not in allowed]
+    assert stray == [], ("a tracked file names the legacy schemas by their old path", stray)
+    scraper = (root / "products/scraping_suite/sdk/dual_mode_scraper.py").read_text(encoding="utf-8")
+    assert '"IoA-v1.0-A2A"' not in scraper and '"IoA-v1.0-simulated"' in scraper
+    #  the Contribute page no longer speaks of the platform's "ACP/A2A specifications" (review 1)
+    contrib = (root / "apps/workstation-superapp/src/pages/Contribute.tsx").read_text(encoding="utf-8")
+    assert "ACP/A2A specifications" not in contrib and "speaks none of A2A or ACP" in contrib
+#  W3101 (FN3 of the BMAF critique) - THE ONE LIVE NAME CHECK THAT CHANGED STATE, AND THE GUARD AGAINST A NEW ONE.
+#  Every user_can_access( call in agentic_core whose second argument is not the literal None compares an account's NAME
+#  with a record's owner. These eleven are judged and kept, each for its reason; any other such call fails the guard,
+#  and so does an entry here whose call is gone. A key is (file, the function it is in, the argument as written).
+W3101_NAME_CHECKS_JUDGED = {
+    ("agentic_core/api/user_workspace.py", "get_workspace", "resolved"):
+        "the caller's own name (request_owner_id), so the check is an administrator-or-self test; the ownership rule "
+        "is the account-keyed _own_file (W2707 review 2)",
+    ("agentic_core/api/user_workspace.py", "put_workspace", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "clear_workspace", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "get_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "put_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "clear_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/ueg.py", "_theirs2707", "_writer(payload)"):
+        "the event's time is already read: the name is then judged by owner_ids.may_name with the event's time",
+    ("agentic_core/api/agent_hub.py", "_may_read", "owner"):
+        "the record's time is already read: the name is then judged by owner_ids.may_name with made_at",
+    ("agentic_core/api/swarm.py", "_run_is_theirs", "owner"):
+        "always None at this call (never reassigned before it), so it is an administrator-only test",
+    ("agentic_core/api/horizon.py", "horizon_consumption", "_run_person(r)"):
+        "the only writer of whose_data passes None (horizon/membrane.py), so no run carries a name: latent only",
+    ("agentic_core/api/v310/payments.py", "get_wallet", "user_id"):
+        "the wallet is then keyed by the account-aware token_ledger.key_for, not by the name",
+}
+
+
+def _w3101_name_checks(sources):
+    """{(file, function, argument): count} of every user_can_access( call (by its name, an alias it is imported as, or
+    an attribute) whose owner argument is not the literal None, over {file: source text}."""
+    import ast
+    import collections
+    found = collections.Counter()
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        names = {"user_can_access"}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom):
+                names |= {a.asname for a in n.names if a.name == "user_can_access" and a.asname}
+            elif isinstance(n, ast.Assign) and isinstance(n.value, (ast.Name, ast.Attribute)) and (
+                    getattr(n.value, "id", None) in names or getattr(n.value, "attr", None) == "user_can_access"):
+                names |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+
+        def visit(node, fn):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            if isinstance(node, ast.Call):
+                f = node.func
+                called = (f.id in names if isinstance(f, ast.Name) else
+                          f.attr == "user_can_access" if isinstance(f, ast.Attribute) else False)
+                if called:
+                    arg = node.args[1] if len(node.args) > 1 else next(
+                        (k.value for k in node.keywords if k.arg == "owner_id"), None)
+                    if not (isinstance(arg, ast.Constant) and arg.value is None):
+                        found[(rel, fn or "<module>", ast.unparse(arg) if arg is not None else "<missing>")] += 1
+            for c in ast.iter_child_nodes(node):
+                visit(c, fn)
+        visit(tree, None)
+    return found
+
+
+def test_w3101_no_ownership_decision_compares_account_names_beyond_the_eleven_judged():
+    """W3101 guard (static). G1 the walk over agentic_core finds exactly the eleven judged name checks, each once: a new
+    one fails, and so does a judged one that is gone (its entry must go too); G2 the allow-list is exact (no wildcard,
+    every entry a reason); G3 planted: a new name check (directly, by an alias, as an attribute, by keyword) is found,
+    the literal None is not; the deregistration's old line is found."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sources = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+               for p in sorted((root / "agentic_core").rglob("*.py"))}
+    found = _w3101_name_checks(sources)
+    assert len(W3101_NAME_CHECKS_JUDGED) == 11
+    new = sorted(k for k in found if k not in W3101_NAME_CHECKS_JUDGED)
+    gone = sorted(k for k in W3101_NAME_CHECKS_JUDGED if k not in found)
+    assert not new, ("G1: an ownership decision compares an account's NAME; read the record's account id "
+                     "(auth/owner_ids.py: may_reach, may_record, may) instead", new)
+    assert not gone, ("G1: a judged name check is gone; take its entry out of W3101_NAME_CHECKS_JUDGED", gone)
+    assert all(v == 1 for v in found.values()), ("G1: a judged site is called more than once", found)
+    for (f, fn, arg), why in W3101_NAME_CHECKS_JUDGED.items():                                    # G2
+        assert f.startswith("agentic_core/") and f.endswith(".py") and fn and arg, (f, fn, arg)
+        assert not any(w in (f + fn + arg).lower() for w in ("*", "any", "?")), ("G2: a wildcard entry", f, fn, arg)
+        assert isinstance(why, str) and len(why) > 40, ("G2: an entry with no reason", f, fn)
+    planted = {"agentic_core/x.py": (
+        "from agentic_core.auth.core import user_can_access, user_can_access as uca\n"
+        "from agentic_core.auth import core\n"
+        "def a(user, rec):\n    return user_can_access(user, rec.get('owner_id'))\n"
+        "def b(user, rec):\n    return uca(user, rec['owner'])\n"
+        "def c(user, rec):\n    return core.user_can_access(user, owner_id=rec['by'])\n"
+        "def d(user):\n    return user_can_access(user, None)\n"
+        "async def deregister_agent(user, rec):\n    return user_can_access(user, _owner_for_access(rec))\n")}
+    got = _w3101_name_checks(planted)
+    assert set(got) == {("agentic_core/x.py", "a", "rec.get('owner_id')"), ("agentic_core/x.py", "b", "rec['owner']"),
+                        ("agentic_core/x.py", "c", "rec['by']"),
+                        ("agentic_core/x.py", "deregister_agent", "_owner_for_access(rec)")}, got
+
+
+#  W3101 review 2 - THE NAME COMPARED BY HAND. The guard above sees user_can_access( calls only; an ownership decision
+#  also made by comparing a record's owner with the caller's NAME directly (rec.get("owner") == name, owner == username,
+#  x == user.get("username"), e.get("owner") != me where me holds the caller's name, username in roster, roster[me] in
+#  a test) was not seen. Every such site in agentic_core is frozen here, each with its reason or marked "to convert in
+#  W3102" (the round that moves every ownership check onto the account id, auth/owner_ids.py). A new site fails, and so
+#  does a frozen one that is gone or now made a different number of times. Key: (file, function, the comparison as
+#  written); value: (how many times, why).
+_W3101R2_ERASE = ("the erasure at the account's removal (retention.erase_person): it takes out what is kept under the "
+                  "removed name and shows nothing; live names are unique")
+_W3101R2_TYPED = "the operator's typed confirmation of the name at the terminal, not an ownership decision"
+_W3101R2_USERS = "the users store itself is keyed by name: this resolves a name to its account"
+_W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the name only with its time or binding"
+_W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
+_W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
+W3101R2_NAME_COMPARES_JUDGED = {
+    ("agentic_core/api/agent_hub.py", "_is_own", "owner == user.get('username')"):
+        (1, "W3101 review 1: then owner_ids.is_mine over the name, the registration's time and its carried keys"),
+    ("agentic_core/api/agent_hub.py", "_told", "r.get('username') == user.get('username')"): (1, _W3101R2_IDTOO),
+    ("agentic_core/api/capital_fund.py", "_yours", "row.get('requested_by') == user.get('username')"):
+        (1, "to convert in W3102: an allocation request is the caller's by the bare requested_by name"),
+    ("agentic_core/api/care.py", "risk_assessment", "named == who"): (1, _W3101R2_SELF),
+    ("agentic_core/api/change_control.py", "_caller_may_see_change", "c.get('submitted_by') == user.get('username')"):
+        (1, "to convert in W3102: a change is read by its submitter's bare name"),
+    ("agentic_core/api/forge.py", "erase_person", "r.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/scholar_review.py", "_refuse_not_a_scholars_account", "roster().get(me)"):
+        (1, "a scholar's name on the roster only refuses an administrator or a child account more"),
+    ("agentic_core/api/scholar_review.py", "scholar_pack_decide", "me != req.scholar_id"):
+        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
+    ("agentic_core/api/scholar_review.py", "scholar_review_decide", "me != req.scholar_id"):
+        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
+    ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/vsb.py", "instruct_entity_chief", "by == str(user.get('username'))"):
+        (1, "picks which provenance sentence the stamp prints; it decides no access"),
+    ("agentic_core/api/waiting.py", "_gmp", "e.get('account') == me"):
+        (1, "to convert in W3102: an unbound GMP roster entry (no account_id) is matched by the bare name"),
+    ("agentic_core/api/waiting.py", "_gmp", "r.get('owner_id') != me"):
+        (1, "to convert in W3102: a GMP record is listed to the bare owner_id name"),
+    ("agentic_core/api/waiting.py", "_reviewer", "me in roster"):
+        (1, "to convert in W3102: the scholar roster is keyed by the bare name"),
+    ("agentic_core/api/waiting.py", "_theirs", "owner == me"):
+        (1, "to convert in W3102: an unbound entity (no owner_account_id) is the caller's by the bare name"),
+    ("agentic_core/api/wellbeing.py", "_own", "e.get('owner') != me"):
+        (1, "to convert in W3102 (first, privacy): a week entry is deleted and shared by its bare owner name"),
+    ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('owner') == me"):
+        (1, "keeps the writer's own entries out of their shared-with-me list: a match only refuses"),
+    ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('shared_with') != me"):
+        (1, "the share then also requires shared_with_id to equal the caller's user_id (review 2 of M18)"),
+    ("agentic_core/api/wellbeing.py", "_shown", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): the writer's view (whom it is shared with) by the bare name"),
+    ("agentic_core/api/wellbeing.py", "erase_person", "e.get('owner') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/wellbeing.py", "erase_person", "e.get('shared_with') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/wellbeing.py", "wellbeing_mine", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): the own-entries list is filtered by the bare owner name"),
+    ("agentic_core/api/wellbeing.py", "wellbeing_one", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): one entry is read by its bare owner name"),
+    ("agentic_core/api/wellbeing.py", "wellbeing_share", "to == me"): (1, _W3101R2_SELF),
+    ("agentic_core/auth/child_accounts.py", "_guardians_child", "acct['username'] == child_name"):
+        (1, "picks one account among children_of(user), the children this guardian's attested notices name"),
+    ("agentic_core/auth/core.py", "_reserved_name_refusal", "name == owner"):
+        (1, "a reserved-name refusal when an account is made, not an ownership decision"),
+    ("agentic_core/auth/core.py", "reserved_name_held",
+     "str(username or '') not in (SINGLE_USER_LABEL, SIGN_IN_OFF_ASKER)"):
+        (1, "a reserved-name test, not an ownership decision"),
+    ("agentic_core/auth/core.py", "review_said", "users.get(user['username'])"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/core.py", "user_can_access", "owner_id == user.get('username')"):
+        (1, "the name helper itself; every call to it is held by W3101_NAME_CHECKS_JUDGED"),
+    ("agentic_core/auth/erase_person.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/owner_ids.py", "_caller_owns", "str(owner) == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "bind", "existing.get('owner_id') == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "binding", "user.get('username') == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "is_mine", "str(name) == str(user.get('username') or '')"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "name_is_owner", "str(entity.get('owner_id')) == str(name or '')"):
+        (1, "the sign-in-off branch of the account-id rule (one person's install)"),
+    ("agentic_core/auth/recover_account.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/remove_account.py", "_removable", "username in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "_removable", "username not in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "_removable", "users[username]"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/revoke_access.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/second_factor.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/set_password.py", "_account", "username in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/set_password.py", "_account", "users.get(username)"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/set_password.py", "_account", "users[username]"): (1, _W3101R2_USERS),
+    ("agentic_core/care/hold.py", "review", "user.get('username') != rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): the named reviewer releases a held score by the bare name"),
+    ("agentic_core/care/hold.py", "review", "user.get('username') == rec.get('owner')"):
+        (1, "to convert in W3102 (clinical): no one reviews their own score, by the bare name"),
+    ("agentic_core/care/hold.py", "review", "user.get('username') not in roster()"):
+        (1, "to convert in W3102 (clinical): the reviewer roster is keyed by the bare name"),
+    ("agentic_core/care/hold.py", "shown", "user.get('username') != rec.get('owner')"):
+        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
+    ("agentic_core/care/hold.py", "shown", "user.get('username') == rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
+    ("agentic_core/care/hold.py", "visible", "who == rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): a hold is visible to its named reviewer by the bare name"),
+    ("agentic_core/commercial/token_ledger.py", "key_for", "user.get('username') != name"):
+        (1, "review 2 of W2707: the wallet key; a match then reads owner_ids over the ledger's created_at"),
+    ("agentic_core/economy/price_choices.py", "erase_person", "r.get('by') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/legal/specialist.py", "erase_person", "a.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/api.py", "_learner_key", "str(uid or '') != own"):
+        (1, "to convert in W3102: practice records are kept under the bare name (learner_key_for)"),
+    ("agentic_core/religious_domain/authored_lessons/completion.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/explanations.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "_mine", "rec.get('author') == user['username']"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "erase_person", "rec.get('author') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "name_author", "acct['username'] in d"):
+        (1, "refuses naming an author twice (the entry carries account_id): a match only refuses"),
+    ("agentic_core/religious_domain/circle.py", "_a_learner_now", "target.get('username') == user.get('username')"):
+        (1, _W3101R2_SELF),
+    ("agentic_core/religious_domain/circle.py", "_circle_of_educator", "c.get('educator') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle.py", "_remove_learner_records", "x.get('learner') == name"):
+        (1, "to convert in W3102: a leaver's assignments and shares in one circle are matched by the bare name"),
+    ("agentic_core/religious_domain/circle.py", "_same", "entry.get(name_key) == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle.py", "run", "c.get('educator') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "e.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "s.get('learner') == user['username']"):
+        (1, "to convert in W3102: a learner's recordings are counted against the cap by the bare name"),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') != name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/competitions.py", "make_event",
+     "acct['username'] == user['username']"): (1, _W3101R2_SELF),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_entrant", "x.get('account') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_mine", "x.get('learner') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "m.get('learner') != name"):
+        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "x.get('account') != name"):
+        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "e.get('organiser') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "j.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('educator') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "remove_learner", "x.get('learner') == name"):
+        (1, "to convert in W3102: a leaver's notes and attestations in one circle are matched by the bare name"),
+    ("agentic_core/religious_domain/immersive/palace.py", "erase_person", "rec.get('owner_id') == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_erase_memory", "r['metadata'].get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_erase_workspace", "doc.get('owner_id') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_external", "r['metadata'].get('owner_id') == name"):
+        (1, "what the erasure reports of the removed name's rows, read before they are erased"),
+}
+
+
+def _w3101r2_name_compares(sources):
+    """{(file, function, comparison): [line, ...]} of every ownership decision by an account's NAME made by hand, over
+    {file: source text}. An account's name is user.name / user["username"] / user.get("username") /
+    getattr(user, "name") (on user, caller, principal, account, ...), a variable named username (or *_username), or
+    a variable the module ever binds to one of those or to what a module function returning one gives (wellbeing's
+    me = _caller(user)). A site is: that name compared (==, !=, is, is not) with anything but a literal or a capitals
+    constant; that name tested for membership (in, not in); a record's owner field (owner, owner_id, registered_by,
+    author, by, learner, reviewer, shared_with, ...) compared with a variable or attribute ending in "name"; or a dict
+    read by that name (x[me], x.get(me)) inside a test."""
+    import ast
+    import collections
+    words = {"name", "username", "user_name"}
+    people = {"user", "current_user", "caller", "principal", "actor", "person", "requester", "viewer", "u", "acct",
+              "account", "who", "target", "child", "member"}
+    named = {"username", "user_name", "owner_name", "caller_name", "requester_name", "actor_name", "person_name"}
+    owners = {"owner", "owner_id", "owner_name", "registered_by", "created_by", "submitted_by", "requested_by",
+              "author", "by", "made_by", "added_by", "uploaded_by", "posted_by", "owned_by", "whose", "holder",
+              "account", "learner", "educator", "reviewer", "organiser", "note_taker", "shared_with", "accepted_by",
+              "guardian"}
+
+    def leaf(e):
+        while isinstance(e, (ast.Subscript, ast.Call)):
+            e = e.value if isinstance(e, ast.Subscript) else e.func
+        return e.id if isinstance(e, ast.Name) else e.attr if isinstance(e, ast.Attribute) else ""
+
+    def key(e):                         # the constant key read: x["k"], x.get("k"), getattr(x, "k"), x.k
+        if isinstance(e, ast.Subscript) and isinstance(e.slice, ast.Constant):
+            return e.slice.value, e.value
+        if isinstance(e, ast.Call) and e.args and isinstance(e.args[0], ast.Constant) and isinstance(
+                e.func, ast.Attribute) and e.func.attr == "get":
+            return e.args[0].value, e.func.value
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "getattr" and len(e.args) > 1 \
+                and isinstance(e.args[1], ast.Constant):
+            return e.args[1].value, e.args[0]
+        if isinstance(e, ast.Attribute):
+            return e.attr, e.value
+        return None, None
+
+    def bare(e):                        # str(x), x.lower(), x.strip(), x.casefold(), (x or y)
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "str" and e.args:
+            return bare(e.args[0])
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) and e.func.attr in {"lower", "strip",
+                                                                                              "casefold"}:
+            return bare(e.func.value)
+        if isinstance(e, ast.BoolOp) and isinstance(e.op, ast.Or):
+            return bare(e.values[0])
+        return e
+
+    def person_name(e, tainted):
+        e = bare(e)
+        if isinstance(e, ast.Name):
+            return e.id in named or e.id.endswith("_username") or e.id in tainted
+        k, base = key(e)
+        return k in words and leaf(base).lower().lstrip("_") in people
+
+    def owner_field(e):
+        e = bare(e)
+        k = e.id if isinstance(e, ast.Name) else key(e)[0]
+        return isinstance(k, str) and (k in owners or k.startswith("owner"))
+
+    def a_name(e):
+        e = bare(e)
+        return (isinstance(e, ast.Name) and e.id.endswith("name")) or (isinstance(e, ast.Attribute)
+                                                                      and e.attr.endswith("name"))
+
+    def literal(e):                     # a literal, or a constant in capitals (a reserved label)
+        e = bare(e)
+        if isinstance(e, ast.Name) and e.id.isupper() or isinstance(e, ast.Attribute) and e.attr.isupper():
+            return True
+        return isinstance(e, ast.Constant) or (isinstance(e, (ast.Tuple, ast.List, ast.Set)) and all(
+            isinstance(x, ast.Constant) for x in e.elts))
+
+    found = collections.defaultdict(list)
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        gives_name = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                      and any(isinstance(r, ast.Return) and r.value is not None and person_name(r.value, set())
+                              for r in ast.walk(n))}
+        tainted = set()
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.Assign):
+                continue
+            v = n.value
+            if person_name(v, set()) or (isinstance(v, ast.Call) and leaf(v) in gives_name) or (
+                    isinstance(v, ast.IfExp) and person_name(v.body, set())):
+                tainted |= {t.id for t in n.targets if isinstance(t, ast.Name) and t.id != "name"}
+            elif isinstance(v, ast.Tuple):
+                for t in n.targets:
+                    if isinstance(t, ast.Tuple):
+                        tainted |= {a.id for a, b in zip(t.elts, v.elts)
+                                    if isinstance(a, ast.Name) and a.id != "name" and person_name(b, set())}
+
+        def visit(node, fn, in_test):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            hit = False
+            if isinstance(node, ast.Compare) and len(node.ops) == 1:
+                left, right, op = node.left, node.comparators[0], node.ops[0]
+                if isinstance(op, (ast.Eq, ast.NotEq, ast.Is, ast.IsNot)):
+                    hit = any(person_name(a, tainted) and not literal(b) or owner_field(a) and a_name(b)
+                              for a, b in ((left, right), (right, left)))
+                elif isinstance(op, (ast.In, ast.NotIn)):
+                    hit = person_name(left, tainted) and not literal(right)
+            elif in_test and isinstance(node, ast.Subscript):
+                hit = person_name(node.slice, tainted)
+            elif in_test and isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and \
+                    node.func.attr == "get" and node.args:
+                hit = person_name(node.args[0], tainted)
+            if hit:
+                found[(rel, fn or "<module>", ast.unparse(node))].append(node.lineno)
+            for field, value in ast.iter_fields(node):
+                for k in (value if isinstance(value, list) else [value]):
+                    if isinstance(k, ast.AST):
+                        t = in_test or isinstance(node, (ast.Compare, ast.BoolOp, ast.UnaryOp)) or (
+                            field in ("test", "ifs") and isinstance(node, (ast.If, ast.IfExp, ast.While, ast.Assert,
+                                                                           ast.comprehension)))
+                        visit(k, fn, t and not isinstance(k, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)))
+        visit(tree, None, False)
+    return found
+
+
+def test_w3101_review2_no_ownership_decision_compares_an_account_name_by_hand_beyond_the_judged():
+    """W3101 review 2 guard (static). H1 the walk over agentic_core finds exactly the judged hand-made name compares,
+    each as many times as judged: a new one fails, and so does a judged one that is gone or moved; H2 the allow-list
+    is exact (no wildcard, every entry a reason or "to convert in W3102"); H3 planted: each usual form is found
+    (== user.name, == username, .get("owner") == name, owner == ...name, a set and a dict read by the name in a test,
+    a name held in a variable, wellbeing's me = _caller(user)), and an id compare, a literal or a store write is not."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sources = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+               for p in sorted((root / "agentic_core").rglob("*.py"))}
+    found = _w3101r2_name_compares(sources)
+    new = sorted((k, v) for k, v in found.items() if k not in W3101R2_NAME_COMPARES_JUDGED)
+    gone = sorted(k for k in W3101R2_NAME_COMPARES_JUDGED if k not in found)
+    moved = sorted((k, len(found[k]), n) for k, (n, _) in W3101R2_NAME_COMPARES_JUDGED.items()
+                   if k in found and len(found[k]) != n)
+    assert not new, ("H1: an ownership decision compares an account's NAME by hand; read the record's account id "
+                     "(auth/owner_ids.py: may_reach, may_record, is_mine) instead", new)
+    assert not gone, ("H1: a judged name compare is gone; take its entry out of W3101R2_NAME_COMPARES_JUDGED", gone)
+    assert not moved, ("H1: a judged name compare is now made a different number of times", moved)
+    for (f, fn, cmp), (n, why) in W3101R2_NAME_COMPARES_JUDGED.items():                         # H2
+        assert f.startswith("agentic_core/") and f.endswith(".py") and fn and cmp and n >= 1, (f, fn, cmp)
+        assert not any(w in f + fn for w in ("*", "?")) and cmp.strip() not in ("", "*", "any"), ("H2: wildcard", f)
+        assert isinstance(why, str) and (why.startswith("to convert in W3102") or len(why) > 40), ("H2: no reason", f)
+    assert sum(1 for n, why in W3101R2_NAME_COMPARES_JUDGED.values() if why.startswith("to convert in W3102")) == 24
+    planted = {"agentic_core/x.py": (
+        "def a(user, rec):\n    return rec['owner'] == user.name\n"
+        "def b(rec, username):\n    return rec.owner == username\n"
+        "def c(rec, name):\n    return rec.get('owner') != name\n"
+        "def d(owner, user):\n    return owner == user.get('username')\n"
+        "def e(owner, current_user):\n    return owner == current_user.username\n"
+        "def f(roster, username):\n    return username in roster\n"
+        "def g(shares, username):\n    if shares[username]:\n        return True\n"
+        "def h(rec, user):\n    who = str(user.get('username') or '')\n    return rec.get('by') == who\n"
+        "def _caller(u):\n    return str(u['username'])\n"
+        "def i(d, user):\n    me = _caller(user)\n    return [x for x in d if x.get('owner') == me]\n"
+        "def j(rec, owner_name):\n    return rec.registered_by == owner_name\n"
+        "def k(user, owners):\n    return owners.get(user.get('username')) is not None and True\n"
+        "def n1(rec, user):\n    return rec.get('owner_account_id') == user.get('user_id')\n"
+        "def n2(username):\n    return username == 'admin'\n"
+        "def n3(d, username):\n    d[username] = 1\n"
+        "def n4(rec):\n    return rec.get('owner') == rec.get('owner_id')\n")}
+    got = {k[1] for k in _w3101r2_name_compares(planted)}
+    assert got == set("abcdefghijk"), sorted(got)
+
+def test_w3101_an_agent_registration_is_removed_by_its_registrants_account_id_and_is_kept_retired(
+        client, tmp_path, monkeypatch):
+    """W3101 (FN3). Sign-in on by monkeypatch only; made-up people a, b and an administrator.
+    L1 a registration carries its registrant's account id; b's removal of a's agent is answered exactly as an id no one
+       holds, and a's record is untouched;
+    L2 the gate holds by itself: b's call handed a's file (whatever route might hand it) is refused, nothing changed;
+    L3 a removes their own: 200, the record KEPT, marked retired (retired_at, retired_by), listed to no one, answered
+       as an unknown id after; a's next registration opens it again, the retired record kept whole (retired_before);
+    L4 NAME REUSE: a's name, removed before the names' history was kept, given to a new account N (made a minute ago,
+       after a's registrations written before W3101): N cannot remove a's agents - one bound to a's id (made seconds
+       ago, so the route itself hands N its file and the account id alone refuses), and two written before W3101
+       (unbound: read by the registered_at they state, or by their file's last write, never the request's time) -
+       through the route and at the gate; every file unchanged;
+    L5 an administrator removes another account's registration (retired, kept);
+    L6 sign-in off: register and deregister answer as before, the record kept retired."""
+    import json
+    import time
+    import uuid
+    import os
+    from agentic_core.api import agent_hub as HB
+    from agentic_core.auth import core, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3101", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(HB, "_REG_DIR", tmp_path / "w3101_registry")
+    HB._REG_DIR.mkdir(parents=True, exist_ok=True)
+    ha, hb, hadm = sign_in("a"), sign_in("b"), sign_in("adm")
+    A, aid = full["a"], f"{full['a']}-id"
+    X, nobody = f"w3101x{run}", f"w3101none{uuid.uuid4().hex[:8]}"
+    reg = lambda h, agent, tag="t": client.post("/api/v1/hub/agents/register", headers=h, json={  # noqa: E731
+        "agent_id": agent, "role": "STRATEGY", "capability_tags": [tag]})
+    listed = lambda h: [a["agent_id"] for a in  # noqa: E731
+                        client.get("/api/v1/hub/agents", headers=h).json()["registered"]]
+
+    #  L1
+    assert reg(ha, X).status_code == 201
+    (fx,) = [p for p, _r in HB._registrations_of(X)]
+    rec = json.loads(fx.read_text(encoding="utf-8"))
+    assert rec[OI.ENTITY_ACCOUNT] == aid and rec["registered_by"] == A, rec
+    before = fx.read_bytes()
+    _w2703_same(client.delete(f"/api/v1/hub/agents/{X}", headers=hb),
+                client.delete(f"/api/v1/hub/agents/{nobody}", headers=hb), X, nobody, "L1")
+    assert fx.read_bytes() == before and X in listed(ha), "L1: b changed a's registration"
+
+    #  L2 the gate by itself: b's call is handed a's file
+    real_path = HB._registration_path
+    monkeypatch.setattr(HB, "_registration_path", lambda agent, user: fx if agent == X else real_path(agent, user))
+    r = client.delete(f"/api/v1/hub/agents/{X}", headers=hb)
+    assert (r.status_code, r.json()["detail"]) == (404, f"Agent '{X}' is not registered."), r.text[:200]
+    assert fx.read_bytes() == before, "L2: the gate let another account remove the registration"
+    monkeypatch.setattr(HB, "_registration_path", real_path)
+
+    #  L3
+    r = client.delete(f"/api/v1/hub/agents/{X}", headers=ha)
+    assert r.status_code == 200 and r.json() == {"status": "deregistered", "agent_id": X, "by": A}, r.text[:200]
+    assert fx.exists(), "L3: the registration was deleted"
+    kept = json.loads(fx.read_text(encoding="utf-8"))
+    assert kept["retired_at"] and kept["retired_by"] == A and kept[OI.ENTITY_ACCOUNT] == aid
+    assert {k: v for k, v in kept.items() if k not in ("retired_at", "retired_by")} == rec, "L3: the record changed"
+    assert X not in listed(ha) and X not in listed(hadm)
+    for h in (ha, hadm):
+        _w2703_same(client.delete(f"/api/v1/hub/agents/{X}", headers=h),
+                    client.delete(f"/api/v1/hub/agents/{nobody}", headers=h), X, nobody, "L3 retired")
+    r = reg(ha, X, "again")
+    assert r.status_code == 201 and X in listed(ha), r.text[:200]
+    again = json.loads(fx.read_text(encoding="utf-8"))
+    assert again["retired_before"] == [kept] and again[OI.ENTITY_ACCOUNT] == aid and "retired_at" not in again
+    assert client.delete(f"/api/v1/hub/agents/{X}", headers=ha).status_code == 200
+
+    #  L4 name reuse: a's registrations Y (bound), Z (written before W3101: no binding, its registered_at stated) and
+    #  W (no binding, no time: its file's last write, two days ago)
+    Y, Z, W = f"w3101y{run}", f"w3101z{run}", f"w3101w{run}"
+    assert reg(ha, Y).status_code == 201
+    key = HB._account_key({"username": A})
+    then = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600))
+    (HB._REG_DIR / f"{Z}@{key}.json").write_text(json.dumps({
+        "agent_id": Z, "role": "STRATEGY", "capability_tags": [], "registered_by": A, "registered_at": then,
+        "last_active": then}), encoding="utf-8")
+    fw = HB._REG_DIR / f"{W}@{key}.json"
+    fw.write_text(json.dumps({"agent_id": W, "role": "STRATEGY", "capability_tags": [], "registered_by": A}),
+                  encoding="utf-8")
+    os.utime(fw, (time.time() - 2 * 86400, time.time() - 2 * 86400))
+    files = {g: next(p for p, _r in HB._registrations_of(g)) for g in (Y, Z, W)}
+    held = {g: p.read_bytes() for g, p in files.items()}
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    nid = f"w3101-n-id-{run}"
+    users[A] = {**users[A], "user_id": nid,                       # a removed; the name given to N, made after Z, W
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hn = sign_in("a")
+    for g in (Y, Z, W):
+        _w2703_same(client.delete(f"/api/v1/hub/agents/{g}", headers=hn),
+                    client.delete(f"/api/v1/hub/agents/{nobody}", headers=hn), g, nobody, f"L4 route {g}")
+    monkeypatch.setattr(HB, "_registration_path", lambda agent, user: files.get(agent) or real_path(agent, user))
+    for g in (Y, Z, W):
+        r = client.delete(f"/api/v1/hub/agents/{g}", headers=hn)
+        assert (r.status_code, r.json()["detail"]) == (404, f"Agent '{g}' is not registered."), (g, r.text[:200])
+    monkeypatch.setattr(HB, "_registration_path", real_path)
+    assert {g: p.read_bytes() for g, p in files.items()} == held, "L4: a new holder of the name removed an agent"
+    for g in (Y, Z, W):
+        assert HB._registrant_may({"username": A, "user_id": nid, "role": "user"},
+                                  json.loads(files[g].read_text(encoding="utf-8")), files[g]) is False, g
+
+    #  L5 an administrator
+    r = client.delete(f"/api/v1/hub/agents/{Y}", headers=hadm)
+    assert r.status_code == 200 and files[Y].exists() and json.loads(files[Y].read_text(encoding="utf-8"))["retired_at"]
+
+    #  L6 sign-in off
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    S = f"w3101s{run}"
+    r1 = client.post("/api/v1/hub/agents/register", json={"agent_id": S, "role": "STRATEGY", "capability_tags": []})
+    assert r1.status_code == 201 and sorted(r1.json()) == sorted(HB.AgentRecord.model_fields), r1.text[:200]
+    plain = HB._REG_DIR / f"{S}.json"
+    assert OI.ENTITY_ACCOUNT not in json.loads(plain.read_text(encoding="utf-8")), "L6: bound with sign-in off"
+    r = client.delete(f"/api/v1/hub/agents/{S}")
+    assert r.status_code == 200 and sorted(r.json()) == ["agent_id", "by", "status"], r.text[:200]
+    assert plain.exists() and json.loads(plain.read_text(encoding="utf-8"))["retired_at"]
+    assert S not in [a["agent_id"] for a in client.get("/api/v1/hub/agents").json()["registered"]]
+    assert client.delete(f"/api/v1/hub/agents/{S}").status_code == 404
+    r2 = client.post("/api/v1/hub/agents/register", json={"agent_id": S, "role": "STRATEGY", "capability_tags": []})
+    assert r2.status_code == 201 and sorted(r2.json()) == sorted(r1.json()), r2.text[:200]
+
+
+def test_w3101_review1_every_registration_route_reads_the_account_id_and_a_retired_one_stays_retired(
+        client, tmp_path, monkeypatch):
+    """W3101 review 1. Sign-in on by monkeypatch only; made-up people a, b and an administrator.
+    P1 a's name given to a new account N (made a minute ago): a's live registration Y, bound to a's id, is not listed to
+       N, not N's own (_is_own), not refreshed by N's registration of Y and not touched by N's message as Y; N's
+       registration of a's retired X opens no record of a's (N's go to its own files);
+    P2 the heartbeat (a message sent as the agent) does not touch a retired registration, nor another account's;
+    P3 an administrator whose own registration of an id is retired removes another account's live one, as before.
+    Red before review 1: list_agents and _is_own read the name and time only, never the binding."""
+    import json
+    import time
+    from agentic_core.api import agent_hub as HB
+    from agentic_core.auth import core, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3101p", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(HB, "_REG_DIR", tmp_path / "reg")
+    HB._REG_DIR.mkdir(parents=True, exist_ok=True)
+    ha, hb, hadm = sign_in("a"), sign_in("b"), sign_in("adm")
+    A = full["a"]
+    reg = lambda h, agent, tag="t": client.post("/api/v1/hub/agents/register", headers=h, json={  # noqa: E731
+        "agent_id": agent, "role": "STRATEGY", "capability_tags": [tag]})
+    listed = lambda h: [(a["agent_id"], a["registered_by"]) for a in  # noqa: E731
+                        client.get("/api/v1/hub/agents", headers=h).json()["registered"]]
+    X, Y, Q = f"px{run}", f"py{run}", f"pq{run}"
+    assert reg(ha, X).status_code == 201 and reg(ha, Y).status_code == 201
+    assert client.delete(f"/api/v1/hub/agents/{X}", headers=ha).status_code == 200
+    fx, fy = (next(p for p, _r in HB._registrations_of(g)) for g in (X, Y))
+    bx, by = fx.read_bytes(), fy.read_bytes()
+    # heartbeat on a retired one by its own account: untouched
+    r = client.post("/api/v1/hub/message", headers=ha, json={"sender_id": X, "sender_role": "STRATEGY", "content": "hi"})
+    assert r.status_code == 201 and fx.read_bytes() == bx, "P2 heartbeat touched retired"
+    # b re-registers X: own file, a's retired untouched
+    assert reg(hb, X).status_code == 201 and fx.read_bytes() == bx
+    # b heartbeats as Y (a's): untouched
+    client.post("/api/v1/hub/message", headers=hb, json={"sender_id": Y, "sender_role": "STRATEGY", "content": "hi"})
+    assert fy.read_bytes() == by
+    # name reuse: a removed, name given to N
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[A], "user_id": f"n-{run}",
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hn = sign_in("a")
+    assert listed(hn) == [], listed(hn)
+    assert HB._is_own(json.loads(fy.read_text(encoding="utf-8")),
+                      {"username": A, "user_id": f"n-{run}", "role": "user"}) is False, "P1: _is_own read the name"
+    r = reg(hn, X, "revive")
+    assert r.status_code == 201, r.text
+    assert fx.read_bytes() == bx, "P1: N revived a's retired registration"
+    r = reg(hn, Y, "over")
+    assert r.status_code == 201, r.text
+    assert fy.read_bytes() == by, "P1: N refreshed a's live registration"
+    client.post("/api/v1/hub/message", headers=hn, json={"sender_id": Y, "sender_role": "STRATEGY", "content": "hi"})
+    assert fy.read_bytes() == by, "P2: N heartbeat on a's"
+    mine = {g for g, _ in listed(hn)}
+    assert mine == {X, Y}, listed(hn)
+    nfiles = [p for p, r in HB._registrations_of(X) + HB._registrations_of(Y)
+              if r and r.get(OI.ENTITY_ACCOUNT) == f"n-{run}"]
+    assert len(nfiles) == 2, nfiles
+    # P3 admin: admin's own Q retired, b holds Q live
+    assert reg(hadm, Q).status_code == 201 and client.delete(f"/api/v1/hub/agents/{Q}", headers=hadm).status_code == 200
+    assert reg(hb, Q).status_code == 201
+    r = client.delete(f"/api/v1/hub/agents/{Q}", headers=hadm)
+    assert r.status_code == 200, r.text[:200]
+# ═══════════════════════════════════════════════════════════════════════════════
+#  W3024 (records) - Phases 14, 15 and 16 in the delivery plan: the Owner's eighth, ninth and tenth mandates of 6 Dec
+#  2026 (integrated MCP, OSICAE, BMAF v3.0) as they were verified, designed and critiqued, under the Owner's rulings of
+#  that day (about 17:45, 17:50, 18:05 and 23:00). Every item is parsed and measured: each open item rides a row.
+# ═══════════════════════════════════════════════════════════════════════════════
+#  the items as chartered: slot -> the briefs its ROUNDS names (an empty set: the Owner's act with no round of its own)
+_W3024_BRIEFS = {
+    "P14.1": {"W2901"}, "P14.2": {"W2902"}, "P14.3": {"W2903"}, "P14.4": {"W2903"}, "P14.5": {"W2904"},
+    "P14.6": {"W2905", "W2111"}, "P14.7": {"W2905"}, "P14.8": {"W2906"}, "P14.9": {"W2906"},
+    "P14.10": {"W2910", "W2911", "W2916", "W2917"}, "P14.11": {"W2912"}, "P14.12": {"W2913"}, "P14.13": {"W2914"},
+    "P14.14": {"W2915"}, "P14.15": {"W2915"}, "P14.16": {"W2917"}, "P14.17": {"W2914"},
+    "P15.1": {"W3001"}, "P15.2": {"W3001"}, "P15.3": {"W3001"}, "P15.4": {"W3002"}, "P15.5": {"W3002"},
+    "P15.6": {"W3003"}, "P15.7": {"W3004"}, "P15.8": {"W3005", "W2508"}, "P15.9": {"W3006", "W2111", "W2508"},
+    "P15.10": {"W3007"}, "P15.11": {"W3007"}, "P15.12": {"W3008"}, "P15.13": {"W3012"},
+    "P15.14": {"W3009", "W3010", "W3011"}, "P15.15": {"W3013"}, "P15.16": {"W3014"}, "P15.17": {"W3015"},
+    "P15.18": {"W3016", "W3017", "W3018", "W3019"}, "P15.19": {"W3020", "W3021", "W3022", "W3023"},
+    "P15.20": {"W3010", "W3011", "W3016", "W3020"}, "P15.21": set(), "P15.22": set(), "P15.23": set(),
+    "P16.1": {"W3102"}, "P16.2": {"W3102"}, "P16.3": {"W3103", "W2111"}, "P16.4": {"W3104"},
+    "P16.5": {"W3105"}, "P16.6": {"W3105"}, "P16.7": {"W3106"}, "P16.8": {"W3106"}, "P16.9": {"W3107"},
+    "P16.10": {"W3108"}, "P16.11": {"W3109"}, "P16.12": {"W3110"}, "P16.13": {"W3111"}, "P16.14": {"W3112"},
+    "P16.15": {"W3113"}, "P16.16": {"W3114"}, "P16.17": {"W3115"}, "P16.18": {"W3116"}, "P16.19": {"W3117"},
+    "P16.20": {"W3117"}, "P16.21": {"W3119"}, "P16.22": {"W3120"}, "P16.23": {"W3121"}, "P16.24": {"W3122"},
+    "P16.25": {"W3123"}, "P16.26": {"W3102"}, "P16.27": {"W3116"}, "P16.28": {"W3117"}, "P16.29": set(),
+    "P16.30": set(), "P16.31": set(), "P16.32": {"W3118"}, "P16.33": {"W3104"}, "P16.34": {"W3124"},
+    "P16.35": {"W3125"}, "P16.36": {"W3126"}, "P16.37": {"W3127"}, "P16.38": {"W3128"},
+}
+_W3024_COUNTS = {"P14": 17, "P15": 23, "P16": 38}
+#  the Owner's activation items: never a round's, never holding the audit, listed after it
+_W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
+                      "P16.29", "P16.30", "P16.31")
+#  the Owner's decisions still open (rows awaiting the Owner), and those ruled or not asked (never an open row)
+_W3024_OPEN_ODS = ("OD-M0", "OD-M2", "OD-M3", "OD-M5", "OD-M6", "OD-M7", "OD-M8", "OD-M9", "OD-O0", "OD-O1", "OD-O5",
+                   "OD-O6", "OD-O7", "OD-O8", "OD-R0", "OD-R1", "OD-R2", "OD-R3", "OD-R6", "OD-B2", "OD-B3", "OD-B5",
+                   "OD-B8", "OD-B9", "OD-B10", "OD-B11", "OD-B12")
+_W3024_NOT_ROWS = ("OD-M1", "OD-M4", "OD-M10", "OD-O2", "OD-O3", "OD-O4", "OD-R4", "OD-R5", "OD-B0", "OD-B1", "OD-B4",
+                   "OD-B6", "OD-B7")
+_W3024_RULING_2300 = ("build the full BMAF and admin access to customer businesses' records with grant system before the "
+                      "audit no deadline, build the optional heavy tools I want complete product fully built before "
+                      "audit and released fully for me and reviewers to review before public release")
+#  the Owner's ruled decisions of about 23:00, recorded as the Owner's words on the items they built
+_W3024_WORD_ITEMS = ("P16.1", "P16.33", "P16.34", "P16.35", "P16.36", "P16.37", "P16.38")
+
+
+def _w3024_problems(fu, fable, living, notes, reg, root):
+    """Every way Phases 14-16 fail to be in the plan and measured, as sentences (empty when they are)."""
+    import re
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    out = []
+    items = fu.plan_items(fable)
+    body = fu.delivery_plan_body(fable) or ""
+    new = [i for i in items if i["phase"] in _W3024_COUNTS]
+    #  L1 - parsed, phased, counted; nothing in Phases 14-16 that the tooling cannot read
+    for ph, n in _W3024_COUNTS.items():
+        got = [i["slot"] for i in new if i["phase"] == ph]
+        if got != [f"{ph}.{k}" for k in range(1, n + 1)]:
+            out.append(f"{ph}: plan_items() reads {got[:3]}... ({len(got)}), not {ph}.1-{ph}.{n} in order")
+    for i in new:
+        if i["slot"].split(".")[0] != i["phase"] or i["delivered_by"] != "build" or i["done"]:
+            out.append(f"{i['slot']}: phase {i['phase']}, kind {i['delivered_by']}, done {i['done']}")
+        if i["malformed_done"] or i["held_until"] or i["hold_problem"]:
+            out.append(f"{i['slot']}: a malformed done marker or a hold")
+    parsed = {i["slot"] for i in items}
+    sec = body[body.index("\nPHASE P14"):] if "\nPHASE P14" in body else ""
+    for tok in re.findall(r"(?m)^ (P1[4-6]\.\S*)", sec):
+        if not re.fullmatch(r"P\d+\.\d+", tok) or tok not in parsed:
+            out.append(f"an item line the tooling cannot parse: {tok!r}")
+    for ph in _W3024_COUNTS:
+        heads = re.findall(rf"(?m)^PHASE {ph}\b(.*)$", fable)
+        if len(heads) != 1 or f"(Tier {ph[1:]}; delivered_by: build; chartered W3024," not in heads[0]:
+            out.append(f"{ph}: its heading is not once, Tier {ph[1:]}, delivered_by: build, chartered W3024")
+    at = [body.find(f"\nPHASE P1{k}") for k in (3, 4, 5, 6)]
+    if min(at) < 0 or at != sorted(at):
+        out.append("the phases are not P13, P14, P15, P16 in order")
+    #  L2 - each item's statement, accept, dependencies, when and rounds; the rounds as chartered
+    blocks = fu._item_blocks(body)
+    labels = ["STATEMENT", "ACCEPT", "DEPENDS", "WHEN", "ROUNDS"]
+    for slot, want in _W3024_BRIEFS.items():
+        b = blocks.get(slot)
+        if b is None:
+            out.append(f"{slot}: no block")
+            continue
+        paras = {p.split(": ", 1)[0]: flat(p) for p in re.split(r"\n      (?=[A-Z][A-Z ]+: )", b)[1:]}
+        if list(paras) != labels:
+            out.append(f"{slot}: its parts are {list(paras)}")
+            continue
+        if "[chartered W3024 · " not in b:
+            out.append(f"{slot}: no charter bracket")
+        nums = [int(n) for n in re.findall(r"(?:ACCEPT: |; )\((\d+)\) ", paras["ACCEPT"])]
+        if not nums or nums != list(range(1, max(nums) + 1)):
+            out.append(f"{slot}: ACCEPT not numbered from (1): {nums}")
+        got = set(re.findall(r"\bW\d{4}\b", paras["ROUNDS"]))
+        if got != want:
+            out.append(f"{slot}: ROUNDS names {sorted(got)}, not {sorted(want)}")
+        owner = slot in _W3024_OWNER_ITEMS
+        if owner != paras["WHEN"].startswith("WHEN: on the Owner's word"):
+            out.append(f"{slot}: WHEN does not say {'the Owner' if owner else 'before the final audit'}")
+        if not owner and not (paras["WHEN"].startswith("WHEN: before the final audit") and re.search(
+                r"\((?:one|two) reviews?\)", paras["ROUNDS"])):
+            out.append(f"{slot}: a build item without its place before the audit or its reviews")
+    #  L3 - P5.22's dated line; the code gate is not widened and refuses nothing for P14-P16
+    p522 = flat(blocks.get("P5.22", ""))
+    line = p522.split("PHASES 14 TO 16 CHARTERED 2026-12-11 (W3024): THIS AUDIT WAITS ALSO FOR THE BUILD ITEMS OF "
+                      "PHASES 14, 15 AND 16.", 1)
+    if len(line) != 2 or p522.index("(W2822): ") > p522.index("(W3024): "):
+        out.append("P5.22 has no dated line of W3024 after W2822's")
+    else:
+        for frag in ("P14.1-P14.14 and P14.16; P15.1-P15.19; P16.1-P16.25 and P16.32-P16.38",
+                     "(P14.15, P14.17, P15.20-P15.23, P16.26-P16.31) never hold it",
+                     "This line is text, not a gate", "is unchanged by W3024, reads Phases 6 to 12 only",
+                     "and are not yet in code"):
+            if frag not in line[1]:
+                out.append(f"P5.22's W3024 line does not say: {frag}")
+    if fu.AUDIT_GATE_PHASES != tuple(f"P{n}" for n in range(6, 13)):
+        out.append("the code gate AUDIT_GATE_PHASES was changed")
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[3-6]\.", r)]:
+        out.append("an item of Phases 13-16 refuses the audit in code")
+    #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
+    build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS]
+    if set(build) - set(fu.ORDERED_AFTER_ITEMS.get("P5.22", ())):
+        out.append("a P14-P16 build item is not in the renderer's order before P5.22")
+    order = [it["slot"] for it in fu._open_items(items)]
+    if "P5.22" in order:
+        at = order.index("P5.22")
+        late = [s for s in order[:at] if s in _W3024_OWNER_ITEMS or s in fu.ORDERED_AFTER_AUDIT.get("P5.22", ())]
+        early = [s for s in order[at:] if s in build]
+        if late or early:
+            out.append(f"the renderer's order: after the audit but listed before it {late[:4]}; before it but "
+                       f"listed after {early[:4]}")
+    for name, text in (("the delivery plan", fable), ("the living plan", living)):
+        blk = fu._block(text, fu.PLAN_BEGIN, fu.PLAN_END) or ""
+        for ph, n in _W3024_COUNTS.items():
+            if not re.search(rf"\b{ph} \d+/{n}\b", blk):
+                out.append(f"PLAN NOW in {name} does not count {ph} against its {n} items")
+        tot = re.search(r"Done: (\d+) of (\d+) items", blk)
+        if not tot or int(tot.group(2)) != len(items):
+            out.append(f"PLAN NOW in {name} does not total every item")
+    #  L5 - measured: every open item of P14-P16 rides at least one open row slotted to it, and the forecast sizes it
+    rows = [r for r in reg["items"] if isinstance(r, dict)]
+    open_slots = {r["slot"] for r in rows if r.get("status") == "open"}
+    for i in new:
+        if not i["done"] and i["slot"] not in open_slots:
+            out.append(f"{i['slot']} is open and no open row rides it: it is unmeasured")
+    fc = fu.forecast(reg, fable)
+    unsized = [s for s in fc.get("items_with_no_row", []) if re.match(r"P1[4-6]\.", s)]
+    if unsized:
+        out.append(f"the forecast counts {unsized[:4]} as never sized")
+    if fc["items"]["total"] != len(items) or fc["items_open_build"] != len(
+            [i for i in fu._open_items(items) if i["delivered_by"] == "build"]):
+        out.append("the forecast does not count every item")
+    #  L6 - the Owner's decisions: each open one a row awaiting the Owner, named in both lists; the ruled ones never
+    mine = [r for r in rows if "W3024" in str(r.get("source", "")) and r.get("slot") == "OWNER"]
+    still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    for code in _W3024_OPEN_ODS:
+        rs = [r for r in mine if f"{code}, unanswered" in r["title"]]
+        if len(rs) != 1:
+            out.append(f"{code}: {len(rs)} rows awaiting the Owner, not one")
+            continue
+        r = rs[0]
+        if not (r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by")
+                and "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"]
+                and "none is decided by a round or an AI" in r["why"]):
+            out.append(f"{code} ({r['id']}): not an open, owner-gated row with its recommendation and default")
+        if not re.search(re.escape(r["id"]) + rf" \(W3024\): {code},", still):
+            out.append(f"{code} ({r['id']}): not in the plan's list STILL WITH THE OWNER")
+        if not re.search(rf"Deciding {code} \({re.escape(r['id'])}, W3024\)", notes):
+            out.append(f"{code} ({r['id']}): not in the local notes")
+    if len(mine) != len(_W3024_OPEN_ODS):
+        out.append(f"{len(mine)} rows awaiting the Owner from W3024, not {len(_W3024_OPEN_ODS)}")
+    for code in _W3024_NOT_ROWS:
+        if [r for r in rows if r.get("status") == "open" and re.search(rf"\b{code}, unanswered", r.get("title", ""))]:
+            out.append(f"{code} is ruled or not asked, and an open row asks it")
+    words = [w for w in reg.get("owner_words") or [] if w.get("recorded_by") == "W3024"]
+    if sorted(w["item"] for w in words) != sorted(_W3024_WORD_ITEMS) or any(
+            w["said"] != _W3024_RULING_2300 or w["date"] != "2026-12-06" for w in words):
+        out.append("the Owner's words of about 23:00 are not recorded, as said, on the items they built")
+    head16 = flat(sec.split("\nPHASE P16", 1)[-1].split("\n P16.1 ", 1)[0]) if sec else ""
+    if '"' + _W3024_RULING_2300 + '"' not in head16 or "OD-B4 is ruled" not in head16:
+        out.append("Phase 16's heading does not carry the Owner's ruling of about 23:00 in the Owner's words")
+    #  L7 - the added text: no switch set, no model id, no pronoun for the Owner, no path, address or e-mail
+    added = flat(sec.split("\nEFFORT", 1)[0]) + " " + (line[1] if len(line) == 2 else "") + " " + " ".join(
+        r["title"] + " " + r["why"] for r in rows if "W3024" in str(r.get("source", "")))
+    for sw in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+               "SOLE_TRADER_PACK_ENABLED", "MCP_HTTP", "MCP_APPS", "MIGRATION_PULL_ENABLED"):
+        if re.search(rf"\b{sw}\s*=\s*\S", added):
+            out.append(f"{sw} is set in the added text")
+    if re.search(r"(?i)\b(?:claude|gpt|gemini|llama|llava|mistral|qwen|gemma|deepseek|sonnet|opus|haiku|grok|codex)"
+                 r"[-\w.]*", added):
+        out.append("a model or model-client name in the added text")
+    if re.search(r"(?i)\b(?:he|his|him|himself|she|hers|herself)\b", added):
+        out.append("a pronoun for a person in the added text")
+    if re.search(r"(?:^|\s)S/\w|[A-Za-z]:[\\/]Users[\\/]|[\w.+-]+@[\w-]+\.\w|\b\d{1,3}(?:\.\d{1,3}){3}\b", added):
+        out.append("a scratch path, a Windows home path, an e-mail or an IP address in the added text")
+    #  L8 - the register checks clean and the generated blocks are in lockstep; the changelog carries the entry once
+    probs = fu.check(reg, fable, living, root)
+    out += [f"check: {p}" for p in probs if p in fu.LOCKSTEP or re.search(r"\bP1[4-6]\.\d|W3024", p)]
+    if living.count("- **2026-12-11 (W3024)**") != 1 or "\r\n- **2026-12-11 (W3024)**" not in living:
+        out.append("the living plan's changelog does not carry W3024's entry once, CRLF")
+    return out
+
+
+def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_the_owners_open_decisions_wait_as_rows():
+    """W3024 (records): the Owner's eighth, ninth and tenth mandates of 6 Dec 2026 in the delivery plan as Phases 14
+    (integrated MCP, 17 items), 15 (OSICAE, 23) and 16 (BMAF v3.0, 38), as the Owner asked on 6 Dec ("charter into the
+    repository's plan ... Measure ensure items rows all measured"). Held (_w3024_problems names each failure):
+    L1 plan_items() reads P14.1-P14.17, P15.1-P15.23 and P16.1-P16.38 in order, each in its phase (Tier 14-16,
+       delivered_by: build, chartered W3024), none done, malformed or held; no item line in them the tooling cannot
+       parse (the design's P16.11a is P16.32);
+    L2 each block carries its bracket, STATEMENT, ACCEPT numbered from (1), DEPENDS, WHEN and ROUNDS, the ROUNDS naming
+       exactly the briefs chartered; build items before the audit with their reviews, the Owner's items on the Owner's
+       word;
+    L3 P5.22's dated line of W3024 waits also for the build items, never the Owner's, and claims no enforcement: the
+       code gate is unchanged and refuses nothing for P13-P16;
+    L4 PLAN NOW lists P5.22 after every open build item of P14-P16 and before every item after the audit, and counts
+       P14, P15 and P16 against 17, 23 and 38, with the total of every item, in both plans;
+    L5 every open item of P14-P16 rides an open row slotted to it, and the forecast sizes and counts every one;
+    L6 the 27 open Owner decisions (OD-M, OD-O, OD-R, OD-B) are rows awaiting the Owner, named in the plan's list and
+       the local notes; the ruled or moot ones have no open row; OD-B0, OD-B4, OD-B6 and OD-B7 are the Owner's words
+       of about 23:00, recorded on the items they built and quoted in Phase 16's heading;
+    L7 the added text sets no switch and names no model or model client, pronoun, path, address or e-mail;
+    L8 the register checks clean, the blocks are in lockstep, and the changelog carries the entry once, CRLF."""
+    import json
+    import pathlib
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fable = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    living = (root / "docs" / "WORKSTATION_IDBO_LIVING_PLAN.md").read_bytes().decode("utf-8")
+    notes = (root / "docs" / "RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    assert _w3024_problems(_fu, fable, living, notes, reg, root) == []
+    #  the guard is not blind: an unparseable id, an unmeasured item and a widened gate are each named
+    bad = fable.replace("\n P16.32 ", "\n P16.11a ", 1)
+    assert any("cannot parse" in p or "P16:" in p for p in _w3024_problems(_fu, bad, living, notes, reg, root))
+    reg2 = json.loads(json.dumps(reg))
+    for r in reg2["items"]:
+        if r.get("slot") == "P15.7" and r.get("status") == "open":
+            r["slot"] = "P15.6"
+    assert any("P15.7 is open and no open row rides it" in p
+               for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
+
+
+def _w2909_rows(client):
+    """W2909 - each path that reached a model with no gate (W2909's brief rows 1-11, and avatar vision), driven through
+    its route or function. Each returns (refused, answer): refused says the gate's refusal reached the caller."""
+    import asyncio
+    import uuid
+    from agentic_core.api import _review_calibration as _cal
+    from agentic_core.api import care_reviewer, law_reviewer, education_reviewer, products
+    from agentic_core.api.v138 import ceo as _ceo
+
+    def _review(mod, discipline):
+        s = _cal.load_set(discipline)
+        case = next(c for c in s["cases"] if c.get("shown"))
+        got = asyncio.run(mod.review(case["shown"], s, case.get("relies_on")))
+        return got.get("refused_by_gate") is True and got["reviewed"] is False and got["flags"] is None, got
+
+    def _meeting():
+        out = asyncio.run(_ceo.ToolRegistry().call_meeting(f"w2909 agenda {uuid.uuid4().hex[:6]}"))
+        return len(out["officers_refused"]) == 6 and not out["officers_deliberated"] \
+            and not out["officers_floor_served"] and out["status"] == "NO_POSITIONS_RECORDED", out
+
+    def _product(fn, *a):
+        r = asyncio.run(fn(*a))
+        return r.get("refused") is True and "[CONSTITUTIONAL REFUSAL]" in r["output"], r
+
+    def _generator_route():
+        j = client.post("/api/v1/generator/produce", json={"spec": "w2909 a made-up widget"}).json()
+        return j.get("refused") is True and "[CONSTITUTIONAL REFUSAL]" in j["output"], j
+
+    def _reactor_route():
+        body = client.post("/api/v1/reactor/run", json={"domain": "general"}).text
+        return "CONSTITUTIONAL REFUSAL" in body and "error" not in body, body[:400]
+
+    def _tree():
+        scope = f"w2909-{uuid.uuid4().hex[:6]}"
+        oid = client.post("/api/v1/business-plan/objective", json={"scope": scope, "title": "w2909 made up"}).json()["id"]
+        j = client.post(f"/api/v1/business-plan/objective/{oid}/orchestrate", json={"scope": scope}).json()
+        plan = client.get(f"/api/v1/business-plan", params={"scope": scope}).json()
+        obj = next((o for o in (plan.get("objectives") or []) if o.get("id") == oid), {})
+        return j.get("refused") is True and not obj.get("reviews"), j
+
+    def _evaluate():
+        r = client.post("/api/v1/native-ai/lifecycle/evaluate", json={"model": "w2909-made-up"})
+        return r.status_code == 409 and "policy gate" in r.text, (r.status_code, r.text[:300])
+
+    def _baseline():
+        r = client.post("/api/v1/native-ai/baseline/run", json={"tier": "native"})
+        return r.status_code == 409 and "policy gate" in r.text, (r.status_code, r.text[:300])
+
+    def _transformation():
+        j = client.post("/api/v1/transformation/orchestrate",
+                        json={"objective": "w2909 deep", "scope": "workstation", "deep": True}).json()
+        nc = j.get("native_cognition") or {}
+        return nc.get("refused") is True and "synthesis" not in nc, nc
+
+    def _vision():
+        png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        j = client.post("/api/v1/avatar/chat", json={"message": "w2909 what is this?", "context": "general",
+                                                     "image_base64": png}).json()
+        return j.get("image_status") == "refused_by_policy_gate" and j.get("image_understood") is False, j
+
+    return {
+        "1 care reviewer": lambda: _review(care_reviewer, "care"),
+        "2 law reviewer": lambda: _review(law_reviewer, "law"),
+        "3 education reviewer": lambda: _review(education_reviewer, "education"),
+        "4 C-suite meeting": _meeting,
+        "5 reactor": lambda: _product(products.run_reactor_sim, "general", {}, "w2909"),
+        "5 reactor route": _reactor_route,
+        "6 factory": lambda: _product(products.run_factory_produce, "w2909 line"),
+        "7 generator": lambda: _product(products.run_generator, "content", "w2909 a made-up widget"),
+        "7 generator route": _generator_route,
+        "8 business-plan tree": _tree,
+        "9 model evaluation": _evaluate,
+        "10 baseline": _baseline,
+        "11 transformation deep swarm": _transformation,
+        "12 avatar vision": _vision,
+    }
+
+
+def test_w2909_every_model_call_goes_through_the_gate(client, monkeypatch):
+    """W2909 - every model call goes through the gate. The care, law and education reviewers, the C-suite meeting, the
+    reactor, factory and generator, the business-plan tree, model evaluation and the baseline, the transformation's
+    deep swarm and the avatar's vision call each reached a model with no gate before or after it, so W2900's fail-closed
+    refusal had nothing to act on. With the gate raising, missing its deadline or answering with no proper verdict,
+    each is now refused with W2900's sentence, no model runs, and the ledger has the halt; a healthy gate still lets
+    each answer on the floor with its checkpoint. A direct call of an orchestrator entry outside the gateway's
+    admitted run is refused by the orchestrator itself, and nested calls inside an admitted run are not."""
+    import asyncio
+    import time as _t
+    from agentic_core.ai import gateway as gw
+    from agentic_core.ai.native import orchestrator as _orc
+    from agentic_core.ai.native.orchestrator import NativeOrchestrator
+    from agentic_core.avatars import api as _av
+    from agentic_core.gaas.v5 import policy_gate as pg
+    WORDS = "refused: policy gate unavailable"
+    ran: list = []
+    for name in gw.GOVERNED_KINDS:                    # each entry, recorded, and run for real (its own gate check kept)
+        orig = getattr(NativeOrchestrator, name)
+
+        async def _rec(self, *a, _orig=orig, _name=name, **k):
+            ran.append(_name)
+            return await _orig(self, *a, **k)
+        monkeypatch.setattr(NativeOrchestrator, name, _rec)
+    real_run_model = NativeOrchestrator._run_model
+
+    async def _model_ran(self, *a, **k):
+        ran.append("_run_model")
+        return await real_run_model(self, *a, **k)
+    monkeypatch.setattr(NativeOrchestrator, "_run_model", _model_ran)
+    real_vision = _av._ollama_vision
+
+    async def _vision_ran(*a, **k):
+        ran.append("vision")
+        return await real_vision(*a, **k)
+    monkeypatch.setattr(_av, "_ollama_vision", _vision_ran)
+    monkeypatch.setattr(gw, "GATE_DEADLINE_S", 0.3)
+    chained, real_chain = [], gw._chain
+    monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append(ev.get("type")), real_chain(ev))[1])
+
+    def _raises(self, *a, **k):
+        raise RuntimeError("the gate is down")
+
+    def _hangs(self, *a, **k):
+        _t.sleep(1.0)
+        return {"allowed": True, "compliant": True}
+    gates = {"raises": _raises, "times out": _hangs,
+             "malformed": lambda self, *a, **k: {"allowed": "yes", "compliant": "yes"}}
+    rows = _w2909_rows(client)
+    real_validate = pg.ConstitutionalPolicyGate.validate
+    for label, gate in gates.items():
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", gate)
+        for row, drive in rows.items():
+            ran.clear()
+            chained.clear()
+            refused, answer = drive()
+            assert refused, (label, row, answer)
+            assert not ran, (label, row, ran)                                 # no model ran
+            assert "policy_gate_halt" in chained, (label, row, chained)       # and the ledger has the halt
+            if isinstance(answer, dict) and answer.get("governance_checkpoint"):
+                assert answer["governance_checkpoint"]["refused_reason"] == WORDS, (label, row, answer)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    for t in [t for t in __import__("threading").enumerate() if t.name == "policy-gate"]:
+        t.join(5)
+
+    #  the post-gate unavailable: a governed answer is withheld with W2900's sentence and is not trusted
+    real_out = pg.ConstitutionalPolicyGate.validate_output
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _raises)
+    from agentic_core.api import products as _pr
+    r = asyncio.run(_pr.run_generator("content", "w2909 a made-up widget"))
+    assert WORDS in r["output"] and r["trusted"] is False and r["governance_checkpoint"]["post_compliant"] is False, r
+    meeting = asyncio.run(__import__("agentic_core.api.v138.ceo", fromlist=["x"]).ToolRegistry().call_meeting("w2909 post"))
+    assert len(meeting["officers_refused"]) == 6 and not meeting["log_updated"], meeting
+    t = asyncio.run(gw.governed("swarm", "w2909", [{"role": "a", "instruction": "b"}], context="c"))
+    assert WORDS in t["final"] and t["trace"] == [] and t["trusted"] is False, t
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", real_out)
+
+    #  A DIRECT CALL OUTSIDE THE GATEWAY IS REFUSED AT RUNTIME, each entry, and chained as a policy_gate_halt
+    for kind, args in (("complete", ("w2909 direct",)), ("ensemble", ("w2909 direct",)),
+                       ("orchestrate_tree", ("w2909 direct",)), ("swarm", ("w2909", [{"role": "a", "instruction": "b"}]))):
+        chained.clear()
+        res = asyncio.run(getattr(_orc, kind)(*args))
+        text = res.get("output") if kind == "complete" else res.get("final")
+        assert res["refused"] is True and gw.UNGATED_REFUSAL in text, (kind, res)
+        assert res["served_by"] == "constitutional_policy_gate", (kind, res)
+        assert res["governance_checkpoint"]["refused_reason"] == gw.UNGATED_REASON, (kind, res)
+        assert chained == ["policy_gate_halt"], (kind, chained)
+    #  the mark cannot be set from outside: a token the gateway did not mint is not one, and none outlives its run
+    tok = gw._GATED.set(object())
+    try:
+        assert gw.gate_consulted() is False
+        assert asyncio.run(_orc.complete("w2909 forged"))["refused"] is True
+    finally:
+        gw._GATED.reset(tok)
+    #  a ticket is good once, and only one the gateway gave
+    halt, ticket = gw.admit("w2909")
+    assert halt is None
+    ok = asyncio.run(gw.run_admitted(ticket, "complete", "w2909 once", agent="w2909"))
+    assert not ok.get("refused"), ok
+    assert asyncio.run(gw.run_admitted(ticket, "complete", "w2909 twice", agent="w2909"))["refused"] is True
+    assert asyncio.run(gw.run_admitted(object(), "complete", "w2909 forged", agent="w2909"))["refused"] is True
+    assert gw.gate_consulted() is False and not gw._LIVE_TOKENS, gw._LIVE_TOKENS
+
+    #  a task started inside an admitted run that outlives it is refused (the token died with the run)
+    async def _late():
+        box = {}
+
+        async def _spawn(prompt, **k):
+            box["task"] = asyncio.ensure_future(asyncio.sleep(0.05))
+            box["after"] = asyncio.ensure_future(_after())
+            return {"output": "x", "served_by": "native", "is_external": False}
+
+        async def _after():
+            await asyncio.sleep(0.1)
+            return await _orc.complete("w2909 late")
+        with monkeypatch.context() as mp:
+            mp.setattr(_orc, "complete", _spawn)
+            h, tk = gw.admit("w2909")
+            await gw.run_admitted(tk, "complete", "w2909")
+        return await box["after"]
+    late = asyncio.run(_late())
+    assert late["refused"] is True, late
+    #  nested calls inside an admitted run are not refused: a governed swarm's stages and ensemble's members run
+    sw = asyncio.run(gw.governed("swarm", "w2909", [{"role": "a", "instruction": "b"}, {"role": "c", "instruction": "d"}]))
+    assert not sw.get("refused") and len(sw["trace"]) == 2 and all(
+        x["served_by"] != "constitutional_policy_gate" for x in sw["trace"]), sw
+    en = asyncio.run(gw.governed("ensemble", "w2909", "w2909 nested", models=["native", "native"]))
+    assert not en.get("refused") and all(m.get("served_by") == "native" for m in en["members"]), en
+
+    #  A HEALTHY GATE: each row still answers on the floor, with its checkpoint
+    from agentic_core.api import _review_calibration as _cal
+    from agentic_core.api import care_reviewer as _cr
+    s = _cal.load_set("care")
+    case = next(c for c in s["cases"] if c.get("shown"))
+    got = asyncio.run(_cr.review(case["shown"], s, case.get("relies_on")))
+    assert got["reviewed"] is False and not got.get("refused_by_gate") and "floor" in got["why_not"], got
+    g = asyncio.run(_pr.run_generator("content", "w2909 a made-up widget"))
+    chk = g["governance_checkpoint"]
+    assert not g.get("refused") and chk["pre_allowed"] is True and chk["post_compliant"] is True and g["output"], g
+    from agentic_core.api.v138 import ceo as _ceo
+    m = asyncio.run(_ceo.ToolRegistry().call_meeting("w2909 healthy"))
+    assert not m["officers_refused"] and len(m["officers_floor_served"]) == 6, m
+    assert client.post("/api/v1/native-ai/lifecycle/evaluate", json={"model": "w2909-made-up"}).status_code == 200
+    assert client.post("/api/v1/native-ai/baseline/run", json={"tier": "native"}).status_code == 200
+    j = client.post("/api/v1/transformation/orchestrate",
+                    json={"objective": "w2909 deep", "scope": "workstation", "deep": True}).json()
+    assert j["native_cognition"] and not j["native_cognition"].get("refused"), j["native_cognition"]
+    tr = asyncio.run(gw.governed("orchestrate_tree", "w2909", "w2909 a made-up goal"))
+    assert not tr.get("refused") and tr["governance_checkpoint"]["pre_allowed"] is True and tr["nodes"], tr
+
+
+def test_w2909_a_refused_review_is_no_review_and_counts_for_nothing(client, monkeypatch, tmp_path):
+    """W2909 - the reviewers on care, law and children's education: a review the gate refused, or whose reply it could
+    not check, is no review (reviewed False, flags None, never a pass and never 'FLAG: none'), and a calibration run with
+    any such case is refused and kept nowhere, so no refused review is counted as agreement."""
+    import asyncio
+    import datetime as _dt
+    import importlib
+    from agentic_core.ai.native import orchestrator
+    from agentic_core.api import _review_calibration as cal
+    from agentic_core.gaas.v5 import policy_gate as pg
+    WORDS = "refused: policy gate unavailable"
+    real_out = pg.ConstitutionalPolicyGate.validate_output
+    MARK = "w2909-unchecked-reply"
+
+    def _out(self, text, *a, **k):            # the post-gate cannot check one reply: the one carrying MARK
+        if MARK in str(text):
+            raise RuntimeError("the gate is down")
+        return real_out(self, text, *a, **k)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _out)
+
+    async def _says_none_unchecked(prompt, agent="assistant", **kw):
+        return {"output": f"FLAG: none\n{MARK}", "served_by": "ollama:w2909-made-up", "is_external": False}
+    for disc in ("care", "law", "education"):
+        mod = importlib.import_module(cal.SHOWN_BY[disc])
+        the_set = cal.load_set(disc)
+        case = next(c for c in the_set["cases"] if c.get("shown"))
+        monkeypatch.setattr(orchestrator, "complete", _says_none_unchecked)
+        got = asyncio.run(mod.review(case["shown"], the_set, case.get("relies_on")))
+        assert got["reviewed"] is False and got["flags"] is None and got.get("refused_by_gate") is True, (disc, got)
+        assert "said_none" not in got and WORDS in got["why_not"], (disc, got)
+        run = asyncio.run(mod.run_on_set(the_set))
+        assert run["flags"] == {} and run["models"] == [] and run["refused_by_gate"], (disc, run)
+        assert not run["floor_answered"], (disc, run)       # a refusal is not the floor's either
+    monkeypatch.undo()
+
+    #  THE CALIBRATION RUN: one case's reply unchecked, the rest reviewed by one model - refused, nothing kept
+    runs = tmp_path / "review_calibration_runs.json"
+    monkeypatch.setattr(cal, "_runs_path", lambda: runs)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _out)
+    monkeypatch.setattr(importlib.import_module("agentic_core.ai.native.model_resource"), "context_given",
+                        lambda sb: {"model": "w2909-made-up", "context_length": 1 << 20,
+                                    "basis": "a stand-in made up for W2909: no runtime was asked"})
+    today = _dt.date.today().isoformat()
+    register = {"r-now": {"id": "r-now", "names": ["W2909 Made-Up Guide"], "status": "current", "read_on": today,
+                          "says": "Read at its page."}}
+    monkeypatch.setattr(cal, "_register", lambda: (register, 90))
+    care = cal.load_set("care")
+    made_up = {"version": "w2909-t", "checklist": care["checklist"],
+               "cases": [{"id": f"P{i}", "planted": "made up", "must_flag": "source not current",
+                          "shown": f"w2909 made-up planted answer {i}", "from": "made up here", "relies_on": []}
+                         for i in range(2)]
+                        + [{"id": f"K{i}", "planted": None, "shown": f"w2909 made-up clean answer {i} citing W2909 Made-Up Guide",
+                            "relies_on": [{"row": "r-now", "status": "current"}]} for i in range(6)]}
+    monkeypatch.setattr(cal, "load_set", lambda d: made_up if d == "care" else None)
+
+    async def _model(prompt, agent="assistant", **kw):
+        which = next(c["id"] for c in made_up["cases"] if c["shown"] in prompt)
+        said = "FLAG: source not current" if which.startswith("P") else "FLAG: none"
+        return {"output": said + (f"\n{MARK}" if which == "P0" else ""), "served_by": "ollama:w2909-made-up"}
+    monkeypatch.setattr(orchestrator, "complete", _model)
+    r = client.post("/api/v1/review/calibration/agent-run", json={"date": today})
+    assert r.status_code == 409 and "policy gate did not let 1" in r.json()["detail"] and "(P0)" in r.json()["detail"], r.text[:300]
+    assert not runs.exists(), "a run with a refused review was kept"
+
+
+#  W2909 - THE ONLY PLACES A MODEL IS REACHED OUTSIDE THE GATEWAY'S ADMITTED RUN, each with why. Kept small: a new site
+#  fails the guard, and so does a listed site that is gone. (file, function as module-level name or Class.method, what)
+_W2909_ALLOWED = {
+    ("agentic_core/ai/gateway.py", "ModelGateway.query_meta", "complete"):
+        "the gateway's own query: its pre-gate runs first and refuses, and the run is inside _gated()",
+    ("agentic_core/ai/gateway.py", "_entry", "getattr"):
+        "governed and run_admitted reach the entry here, and only for an admitted run",
+    ("agentic_core/ai/gateway.py", "ModelGateway.__init__", "/api/generate"):
+        "the local runtime's address as a default setting; nothing is sent here",
+    ("agentic_core/ai/gateway.py", "ModelGateway._stream_meta_inner", "AsyncOpenAI("):
+        "the gateway's own stream: its pre-gate runs first (W2900) and its post-gate before anything is kept",
+    ("agentic_core/ai/gateway.py", "ModelGateway._stream_meta_inner", "AsyncAnthropic("):
+        "the gateway's own stream: its pre-gate runs first (W2900) and its post-gate before anything is kept",
+    ("agentic_core/ai/native/model_resource.py", "_ollama_base", "/api/generate"):
+        "the local runtime's address as a default setting; nothing is sent here",
+    ("agentic_core/ai/native/model_resource.py", "context_given", "/api/generate"):
+        "a load probe with no prompt: it asks the runtime what context it gives a model, and generates nothing",
+    ("agentic_core/avatars/api.py", "_ollama_vision", "/api/generate"):
+        "avatar vision: its one caller, chat, asks the pre-gate (avatar-vision) before it and the post-gate after it",
+    ("agentic_core/avatars/api.py", "chat", "AsyncOpenAI("):
+        "avatar vision's outside path: behind the same pre-gate (avatar-vision) and post-gate as the local one",
+    ("agentic_core/avatars/api.py", "ai_status", "/api/generate"):
+        "the local runtime's address as a default setting, read to list its models; nothing is generated",
+    ("agentic_core/avatars/api.py", "transcribe", "AsyncOpenAI("):
+        "speech to text: it transcribes what the person said and composes nothing (W2909 lists it, not gated)",
+    ("agentic_core/avatars/api.py", "speak", "AsyncOpenAI("):
+        "text to speech of a reply already gated where it was composed; it composes nothing",
+}
+
+
+def _w2909_scan(root):
+    """W2909 - every way to a model in agentic_core (not _archive), by an AST walk: a call of complete, swarm, ensemble
+    or orchestrate_tree (or, review 1, of the private _complete, _run_model, _run_outside2002 or _plan_tree_adaptive
+    beneath them) on a name bound to the native orchestrator (imported from agentic_core.ai.native or
+    .orchestrator under any name, the module imported under any name, NativeOrchestrator or an instance of it, or any
+    `.orchestrator` attribute), a getattr on such a name, a provider client built (any OpenAI or Anthropic client
+    class, sync or async) or the local runtime's generate, chat or embed address or a provider's chat address; the gateway's private mark (_GATED, _LIVE_TOKENS, _gated, _Ticket,
+    _TICKETS) named outside the gateway; a function that runs run_admitted without posting a checkpoint; and an
+    orchestrator entry without its _ungated check. Returns {"sites": {(file, function, what): line}, "problems": [...]}"""
+    import ast
+    entries = {"complete", "swarm", "ensemble", "orchestrate_tree"}
+    #  W2909 review 1 - the orchestrator's private model paths (under complete's check) reached from outside it
+    inner = {"_complete", "_run_model", "_run_outside2002", "_plan_tree_adaptive"}
+    native = {"agentic_core.ai.native", "agentic_core.ai.native.orchestrator"}
+    literals = ("AsyncOpenAI(", "AsyncAnthropic(", "/api/generate", "/api/chat", "/api/embed", "/v1/chat/completions",
+                "/v1/messages",
+                #  W2909 review 2 - the other provider addresses a model answers at
+                "/v1/completions", "/v1/responses", "/v1/embeddings", "api.openai.com", "api.anthropic.com",
+                "generativelanguage.googleapis.com")
+    #  W2909 review 2 - a model library imported (statically, or by importlib / __import__ with its name): a module-level
+    #  client (openai.chat.completions.create, ollama.chat, litellm.completion) builds no client class the walk sees.
+    #  Allowed only in a function that already holds a listed site (its why covers the import); anywhere else a problem
+    libraries = {"openai", "anthropic", "ollama", "litellm", "llama_cpp", "transformers", "google.generativeai",
+                 "google.genai", "mistralai", "cohere", "groq", "together", "vllm", "huggingface_hub",
+                 "sentence_transformers", "langchain_openai", "langchain_anthropic", "langchain_community"}
+    #  W2909 review 1 - a provider client built by its class (the sync clients too), however the line spells it
+    providers = {"OpenAI", "AsyncOpenAI", "Anthropic", "AsyncAnthropic", "AzureOpenAI", "AsyncAzureOpenAI",
+                 "AnthropicBedrock", "AsyncAnthropicBedrock", "AnthropicVertex", "AsyncAnthropicVertex"}
+    private = {"_GATED", "_LIVE_TOKENS", "_gated", "_Ticket", "_TICKETS"}
+    posts = {"console_post_gate", "_stage_checkpoint"}
+    sites, problems = {}, []
+    for p in sorted((root / "agentic_core").rglob("*.py")):
+        rel = p.relative_to(root).as_posix()
+        if "/_archive/" in rel:
+            continue
+        src = p.read_text(encoding="utf-8", errors="replace")
+        try:
+            tree = ast.parse(src)
+        except SyntaxError:
+            continue
+        orc, mods, cls = set(), set(), set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom) and n.module:
+                for a in n.names:
+                    if n.module in native and a.name == "orchestrator":
+                        orc.add(a.asname or a.name)
+                    elif a.name == "NativeOrchestrator":
+                        cls.add(a.asname or a.name)
+                    elif n.module == "agentic_core.ai" and a.name == "native":
+                        mods.add(a.asname or a.name)
+            elif isinstance(n, ast.Import):
+                for a in n.names:
+                    if a.name in native:
+                        mods.add(a.asname or a.name.split(".")[0])
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) \
+                    and n.value.func.id in cls:
+                orc |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+        units = []
+        for n in tree.body:
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                units.append((n.name, n))
+            elif isinstance(n, ast.ClassDef):
+                units += [(f"{n.name}.{m.name}", m) for m in n.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+        def unit_of(line):
+            return next((q for q, u in units if u.lineno <= line <= u.end_lineno), "<module>")
+
+        def bound(v):
+            return (isinstance(v, ast.Name) and v.id in orc) or (isinstance(v, ast.Attribute) and v.attr == "orchestrator") \
+                or (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id in cls) \
+                or (isinstance(v, ast.Name) and v.id in cls)
+        own = rel == "agentic_core/ai/native/orchestrator.py"
+        for n in ast.walk(tree):
+            if own:
+                break
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in entries | inner \
+                    and bound(n.func.value):
+                sites[(rel, unit_of(n.lineno), n.func.attr)] = n.lineno
+            _pname = (n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", None)) \
+                if isinstance(n, ast.Call) else None
+            if _pname in providers:
+                sites[(rel, unit_of(n.lineno), f"{_pname}(")] = n.lineno
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "getattr" and n.args \
+                    and bound(n.args[0]):
+                sites[(rel, unit_of(n.lineno), "getattr")] = n.lineno
+        if not own:
+            for i, line in enumerate(src.splitlines(), 1):
+                for lit in literals:
+                    if lit in line:
+                        sites[(rel, unit_of(i), lit)] = i
+        if not own:
+            for n in ast.walk(tree):
+                libs = []
+                if isinstance(n, ast.Import):
+                    libs = [a.name for a in n.names]
+                elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+                    libs = [n.module] + [f"{n.module}.{a.name}" for a in n.names]
+                elif isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant) \
+                        and isinstance(n.args[0].value, str) \
+                        and (getattr(n.func, "attr", None) or getattr(n.func, "id", None)) in ("import_module", "__import__"):
+                    libs = [n.args[0].value]
+                hit = sorted({lb for lb in libs for lib in libraries if lb == lib or lb.startswith(lib + ".")})
+                if hit:
+                    where = unit_of(n.lineno)
+                    if not any(k[0] == rel and k[1] == where and k in _W2909_ALLOWED for k in sites):
+                        problems.append(f"{rel}:{n.lineno} ({where}) imports the model library {hit[0]} where no "
+                                        "listed site is")
+        if rel != "agentic_core/ai/gateway.py":
+            for n in ast.walk(tree):
+                #  W2909 review 2 - the private mark named by a string too (getattr(gateway, "_GATED"), vars()[...])
+                if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value in private:
+                    problems.append(f"{rel}:{n.lineno} names the gateway's private mark {n.value!r} by a string")
+                named = n.id if isinstance(n, ast.Name) else n.attr if isinstance(n, ast.Attribute) else None
+                if named in private:
+                    problems.append(f"{rel}:{n.lineno} names the gateway's private mark {named}")
+                if isinstance(n, ast.alias) and n.name in private:
+                    problems.append(f"{rel} imports the gateway's private mark {n.name}")
+            for q, u in units:
+                called = {c.func.attr if isinstance(c.func, ast.Attribute) else getattr(c.func, "id", "")
+                          for c in ast.walk(u) if isinstance(c, ast.Call)}
+                if "run_admitted" in called and not called & posts:
+                    problems.append(f"{rel}:{q} runs run_admitted and posts no checkpoint (console_post_gate)")
+        if own:
+            for q, u in units:
+                if q.split(".")[-1] in entries and q.startswith("NativeOrchestrator."):
+                    if not any(isinstance(c, ast.Call) and getattr(c.func, "id", "") == "_ungated" for c in ast.walk(u)):
+                        problems.append(f"{rel}:{q} runs without its _ungated check")
+    return {"sites": sites, "problems": problems}
+
+
+def test_w2909_no_direct_orchestrator_call_remains():
+    """W2909 - the guard: no model is reached outside the gateway's admitted run but at the few listed sites, each with
+    why. A new direct call of an orchestrator entry, a new provider client or runtime address, the gateway's private
+    mark named elsewhere, a run_admitted with no checkpoint after it, or an orchestrator entry without its own check
+    fails it; so does a listed site that no longer exists."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    got = _w2909_scan(root)
+    assert got["problems"] == [], got["problems"]
+    new = sorted(k for k in got["sites"] if k not in _W2909_ALLOWED)
+    assert new == [], ("a way to a model that bypasses the gate (add it through gateway.governed, or list it with why)",
+                       [(k, got["sites"][k]) for k in new])
+    gone = sorted(k for k in _W2909_ALLOWED if k not in got["sites"])
+    assert gone == [], ("a listed site no longer exists: take it off the list", gone)
+    assert len(_W2909_ALLOWED) <= 12, "the list is kept small"
+    #  and the four rows of the brief that were missed route by route are on the gateway now (no direct call left)
+    for rel in ("agentic_core/api/care_reviewer.py", "agentic_core/api/v138/ceo.py", "agentic_core/api/products.py",
+                "agentic_core/api/business_plan.py", "agentic_core/api/native_ai.py",
+                "agentic_core/api/transformation_orchestration.py", "agentic_core/api/resource_fabric.py"):
+        assert not [k for k in got["sites"] if k[0] == rel], rel
+
+
+def test_w2909_review2_no_way_round_the_gate(monkeypatch, tmp_path):
+    """W2909 review 2 - the ways round the gate a caller could still try. At runtime: a context copied in an admitted
+    run (copy_context().run in a thread, asyncio.to_thread, a task spawned in the run) asks nothing once the run is
+    over; the orchestrator's private paths (_complete, and _run_model, where every model is asked) refuse outside an
+    admitted run, with the halt chained. In the guard: a model library imported (statically or by name), a provider
+    address, and the gateway's private mark named by a string are each red."""
+    import asyncio
+    import contextvars
+    import threading
+    from agentic_core.ai import gateway as gw
+    from agentic_core.ai.native.orchestrator import orchestrator as orc, ResourceSkipped
+    chained, real_chain = [], gw._chain
+    monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append((ev.get("type"), ev.get("reason"))), real_chain(ev))[1])
+    halt = ("policy_gate_halt", gw.UNGATED_REASON)
+    out = {}
+
+    async def main():
+        kept = {}
+
+        async def in_run():
+            kept["ctx"] = contextvars.copy_context()
+            go = asyncio.Event()
+
+            async def later():
+                await go.wait()
+                return await orc.complete("w2909 r2 late", agent="w2909-r2")
+            kept["task"], kept["go"] = asyncio.create_task(later()), go
+            #  nested in the run, a thread with the run's context is the run's own call: not refused
+            r = await asyncio.to_thread(lambda: asyncio.run(orc.complete("w2909 r2 nested", agent="w2909-r2")))
+            out["nested"] = r.get("refused")
+            return {"output": "w2909 r2"}
+        assert gw.gate_consulted() is False
+        assert (await gw.governed("complete", "w2909-r2", "w2909 r2 outer")).get("refused") is None
+        h, t = gw.admit("w2909-r2")
+        assert h is None
+        #  the run itself, as run_admitted makes it, with in_run standing for the entry
+        monkeypatch.setattr(gw, "_entry", lambda kind: (lambda *a, **k: in_run()))
+        await gw.run_admitted(t, "complete")
+        monkeypatch.undo()
+        monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append((ev.get("type"), ev.get("reason"))), real_chain(ev))[1])
+        kept["go"].set()
+        out["late task"] = await kept["task"]
+        box = {}
+        th = threading.Thread(target=lambda: box.setdefault("r", kept["ctx"].run(
+            lambda: asyncio.run(orc.complete("w2909 r2 copied", agent="w2909-r2")))))
+        th.start()
+        th.join()
+        out["copied context"] = box["r"]
+        out["to_thread"] = await asyncio.to_thread(lambda: asyncio.run(orc.complete("w2909 r2 thread", agent="w2909-r2")))
+        out["_complete"] = await orc._complete("w2909 r2 private", agent="w2909-r2")
+        try:
+            await orc._run_model("ollama:w2909-made-up", "w2909 r2 private")
+            out["_run_model"] = "ran"
+        except ResourceSkipped as e:
+            out["_run_model"] = str(e)
+    asyncio.run(main())
+    assert out.pop("nested") is None
+    m = out.pop("_run_model")
+    assert gw.UNGATED_REFUSAL in m, m
+    for how, r in out.items():
+        assert r.get("refused") is True and r["served_by"] == "constitutional_policy_gate", (how, r)
+        assert gw.UNGATED_REFUSAL in r["output"] and not r["resources_tried"], (how, r)
+    assert chained.count(halt) == len(out) + 1, chained
+
+    #  THE GUARD: each new way to a model below is red, and a file that only names the gateway's public calls is not
+    pkg = tmp_path / "agentic_core"
+    pkg.mkdir()
+    (pkg / "clean.py").write_text("from agentic_core.ai import gateway\n\nasync def f():\n"
+                                  "    return await gateway.governed('complete', 'a', 'p')\n", encoding="utf-8")
+    assert _w2909_scan(tmp_path) == {"sites": {}, "problems": []}
+    bad = {
+        "lib_import.py": "import openai\n\ndef f():\n    return openai.chat.completions.create(model='m', messages=[])\n",
+        "lib_from.py": "def f():\n    from ollama import chat\n    return chat('m', [])\n",
+        "lib_google.py": "from google import generativeai\n",
+        "lib_dynamic.py": "import importlib\n\ndef f():\n    return importlib.import_module('litellm').completion()\n",
+        "lib_dunder.py": "def f():\n    return __import__('anthropic')\n",
+        "mark_string.py": "from agentic_core.ai import gateway\n\ndef f():\n    return getattr(gateway, '_GATED')\n",
+    }
+    for name, src in bad.items():
+        (pkg / name).write_text(src, encoding="utf-8")
+    (pkg / "address.py").write_text("U = 'https://api.openai.com/v1/responses'\n", encoding="utf-8")
+    got = _w2909_scan(tmp_path)
+    for name in bad:
+        assert [p for p in got["problems"] if f"agentic_core/{name}" in p], (name, got["problems"])
+    assert {k[2] for k in got["sites"] if k[0] == "agentic_core/address.py"} == {"/v1/responses", "api.openai.com"}, got
+
+
+def test_w2909_review2_a_refused_tool_answer_is_not_reviewed(monkeypatch):
+    """W2909 review 2 - care, law and education: a tool answer the gate refused (its pre-gate) or withheld (its
+    post-gate could not check it) is the refusal's sentence, not an answer. The reviewer is not asked to review it and
+    no record is written, so a refusal is never kept as a tool's answer that passed review."""
+    import asyncio
+    from fastapi import HTTPException
+    from agentic_core.ai import gateway as GW
+    from agentic_core.ai.native import model_resource as mr
+    from agentic_core.ai.native import orchestrator
+    from agentic_core.api import review_cell as rc
+    asked, written = [], []
+
+    async def _review_model(prompt, agent="assistant", **kw):
+        asked.append(agent)
+        return {"output": "FLAG: none", "served_by": "ollama:w2909-r2-reviewer"}
+    monkeypatch.setattr(orchestrator, "complete", _review_model)
+    monkeypatch.setattr(mr, "context_given", lambda sb: {"model": "w2909-r2", "context_length": 1 << 20,
+                                                         "basis": "a stand-in made up for W2909 review 2"})
+    monkeypatch.setattr(rc, "_write_record", lambda rec, user: written.append(rec) or {"record_id": "x"})
+    refusals = {
+        "refused": {"output": f"[CONSTITUTIONAL REFUSAL] {GW.GATE_UNAVAILABLE}", "served_by": "constitutional_policy_gate",
+                    "is_external": False, "refused": True},
+        "withheld": {"output": f"[CONSTITUTIONAL REFUSAL] {GW.GATE_UNAVAILABLE}", "served_by": "ollama:w2909-r2",
+                     "is_external": False, "refused": True, "trusted": False},
+    }
+    for how, res in refusals.items():
+        async def _compose(prompt, agent="assistant", _res=res, **kw):
+            return dict(_res)
+        monkeypatch.setattr(GW.gateway, "query_meta", _compose)
+        for disc in ("care", "law", "education"):
+            tools = sorted(t for t in (rc._run_shape(disc)["inputs"].get("tools") or {}) if t in rc._run_shape(disc)["routes"])
+            assert tools, disc
+            try:
+                asyncio.run(rc._run_reviewer_over_a_tool(disc, tools[0], {"user_id": "w2909-r2", "role": "admin"}))
+                raise AssertionError((how, disc, "a refused tool answer was reviewed and kept"))
+            except HTTPException as e:
+                assert e.status_code == 409 and "refused or withheld the tool's answer" in str(e.detail), (how, disc, e.detail)
+    assert asked == [] and written == [], (asked, written)

@@ -1,6 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Agent-to-Agent Protocol v3.0",
+  "$id": "urn:workstation:legacy:WORKSTATION_LEGACY_A2A_V3",
+  "$comment": "INTERNAL, NOT THE OFFICIAL STANDARD. W3300 (AP-01) renamed this schema by its $id and title from 'Agent-to-Agent Protocol v3.0'. It is a 2026-03 Workstation-internal sketch, unrelated to the official A2A (Agent2Agent) protocol, and nothing consumes it. The file keeps its path because forensic records under docs/knowledge/ name it (history kept, not deleted).",
+  "title": "WORKSTATION_LEGACY_A2A_V3",
+  "description": "WORKSTATION_LEGACY_A2A_V3: a 2026-03 internal sketch; not the official A2A protocol; nothing consumes it.",
   "type": "object",
   "properties": {
     "version": { "type": "string", "const": "3.0.0" },

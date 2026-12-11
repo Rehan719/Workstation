@@ -641,10 +641,13 @@ async def evaluate_model(req: LifecycleModelRequest):
     probes = [(p["id"], p["prompt"], p["marker"]) for p in _EVAL_PROBES if not p["control"]]
     results = []
     served_target = 0
+    from agentic_core.ai import gateway as _w2909_gateway
     for pid, prompt, marker in probes:
         _p0 = _t.perf_counter()
-        r = await orchestrator.complete(prompt, agent=f"eval:{req.model}",
+        #  W2909 - through the gate: a refused or unchecked probe stops the evaluation, and nothing is saved
+        r = await _w2909_gateway.governed("complete", f"eval:{req.model}", prompt,
                                         prefer=f"ollama:{req.model}", timeout=20.0)
+        _refuse_unchecked_run(r, "evaluation")
         on_target = r.get("served_by") == f"ollama:{req.model}"
         served_target += 1 if on_target else 0
         results.append({"probe": pid, "served_by": r.get("served_by"), "on_target": on_target,
@@ -661,8 +664,9 @@ async def evaluate_model(req: LifecycleModelRequest):
     control = None
     if can_serve:
         _c = next(p for p in _EVAL_PROBES if p["control"])
-        _cr = await orchestrator.complete(_c["prompt"], agent=f"eval:{req.model}",
+        _cr = await _w2909_gateway.governed("complete", f"eval:{req.model}", _c["prompt"],
                                           prefer=f"ollama:{req.model}", timeout=20.0)
+        _refuse_unchecked_run(_cr, "evaluation")
         _on = _cr.get("served_by") == f"ollama:{req.model}"
         control = {"probe": _c["id"], "on_target": _on,
                    "marker_absent": (_c["marker"].lower() not in (_cr.get("output") or "").lower()) if _on else None,
@@ -832,15 +836,28 @@ def _case_sets(held: Dict[str, Any]) -> Dict[str, Any]:
             "heldout": {"version": held["version"], "digest": held["digest"], "cases": len(held["cases"])}}
 
 
+def _refuse_unchecked_run(r: Dict[str, Any], what: str) -> None:
+    """W2909 - a probe the gate refused, or whose reply it could not check, is no result: the run is refused with the
+    gate's own sentence (409) and nothing of it is recorded, never a 'could not serve' or a score."""
+    if isinstance(r, dict) and (r.get("refused") or r.get("trusted") is False):
+        from fastapi import HTTPException
+        _why = (r.get("governance_checkpoint") or {}).get("refused_reason") or "refused by the policy gate"
+        raise HTTPException(status_code=409, detail=(
+            f"Not run: the {what} was refused by the policy gate ({_why}); nothing was recorded."))
+
+
 async def _baseline_record(tier: str, held: Dict[str, Any], serving: Dict[str, Any]) -> Dict[str, Any]:
     import time as _t
     import uuid as _u
+    from agentic_core.ai import gateway as _w2909_gateway
     rows: List[Dict[str, Any]] = []
     for set_name, cases in (("public", _EVAL_PROBES), ("heldout", held["cases"])):
         for c in cases:
             _p0 = _t.perf_counter()
-            r = await orchestrator.complete(c["prompt"], agent=f"baseline:{tier}", prefer=tier,
+            #  W2909 - through the gate: a refused or unchecked case refuses the run, and nothing is appended
+            r = await _w2909_gateway.governed("complete", f"baseline:{tier}", c["prompt"], prefer=tier,
                                             timeout=_BASELINE_TIMEOUT_S)
+            _refuse_unchecked_run(r, "baseline")
             reply = r.get("output") or ""
             on = r.get("served_by") == tier
             present = str(c["marker"]).lower() in reply.lower()
@@ -1582,12 +1599,12 @@ async def native_ensemble(req: EnsembleRequest):
     if _help1744:
         return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, members=[], synthesis=None)
     #  W627 (FU-531) - the same constitutional pre-gate and response checkpoint /complete and /swarm carry
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
-    _halt = console_pre_gate(req.agent)
+    from agentic_core.ai.gateway import admit, run_admitted, console_post_gate, withhold_unchecked
+    _halt, _ticket2909 = admit(req.agent)                  # W2909 - the gateway admits the run, or nothing runs
     if _halt:
         return {"agent": req.agent, "members": [], "synthesis": None, "refused": True,
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
-    res = await orchestrator.ensemble(req.prompt, agent=req.agent,
+    res = await run_admitted(_ticket2909, "ensemble", req.prompt, agent=req.agent,
                                       models=req.models or None, synthesize=req.synthesize,
                                       user_text=(req.prompt or None))   # W803 (FU-983 R4[7]) - typed by the person
     #  W642 (FU-646, ledger v14 R4) - THE CHECKPOINT SCREENS WHAT THE CALLER RECEIVES. With no synthesis this
@@ -1606,6 +1623,8 @@ async def native_ensemble(req: EnsembleRequest):
         chk["post_compliant"] = None
         chk["basis"] = "no output was produced, so nothing was screened; an empty string is not a checked answer"
     res["governance_checkpoint"] = chk
+    if withhold_unchecked(res, chk, "final").get("trusted") is False:      # W2900 - nothing unchecked is handed on
+        res["synthesis"], res["members"] = None, []
     return res
 
 
@@ -1621,8 +1640,8 @@ async def native_complete(req: CompleteRequest):
         return _sp1744.reserved_help_answer(_help1744, "output", resources_tried=[], model_tokens=None,
                                             model_tokens_basis=_rtb1744)
     # W619 (FU-496) — the console reaches the orchestrator directly, so it gets the gateway's gates here
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
-    _halt = console_pre_gate(req.agent)
+    from agentic_core.ai.gateway import admit, run_admitted, console_post_gate, withhold_unchecked
+    _halt, _ticket2909 = admit(req.agent)                  # W2909 - the gateway admits the run, or nothing runs
     if _halt:
         from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS   # W741 (S18.1)
         return {"output": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}",
@@ -1640,13 +1659,13 @@ async def native_complete(req: CompleteRequest):
     #  religious-content, children's-stage and care-and-health screens over the prompt
     _cls1242c = _cur1242c(req.data_class or "person_entered", req.prompt, domain="")
     with _dc899.declared(_cls1242c["data_class"]):          # W899 (FU-610) - what the prompt carries
-        res = await orchestrator.complete(req.prompt, agent=req.agent, timeout=req.timeout,
+        res = await run_admitted(_ticket2909, "complete", req.prompt, agent=req.agent, timeout=req.timeout,
                                           prefer_external=req.prefer_external, prefer=req.model,
                                           user_text=(req.prompt or None))   # W651 (FU-675) - the console's own text
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate(req.agent, res.get("output", ""))
-    return res
+    return withhold_unchecked(res, res["governance_checkpoint"])          # W2900
 
 
 class SwarmStage(BaseModel):
@@ -1687,8 +1706,8 @@ async def native_swarm(req: SwarmRequest):
             {"role": "designer", "instruction": "Design the approach from the analysis."},
             {"role": "synthesiser", "instruction": "Synthesise the final recommendation."},
         ]
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
-    _halt = console_pre_gate(req.agent)
+    from agentic_core.ai.gateway import admit, run_admitted, console_post_gate, withhold_unchecked
+    _halt, _ticket2909 = admit(req.agent)                  # W2909 - the gateway admits the run, or nothing runs
     if _halt:
         return {"agent": req.agent, "stages": 0, "trace": [], "any_external": False, "homeostasis": None,
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
@@ -1702,11 +1721,14 @@ async def native_swarm(req: SwarmRequest):
     _cls1242c = _cur1242c("person_entered", req.context,
                           *[f"{s.get('role')}: {s.get('instruction')}" for s in stages], domain="")
     with _dc899.declared(_cls1242c["data_class"]):                    # W899 (FU-610) - what the stages carry
-        res = await orchestrator.swarm(req.agent, stages, context=req.context, prefer_external=req.prefer_external,
+        res = await run_admitted(_ticket2909, "swarm", req.agent, stages, context=req.context,
+                                 prefer_external=req.prefer_external,
                                        user_text=((req.context or "").strip() or None))
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate(req.agent, str(res.get("final") or ""))
+    if withhold_unchecked(res, res["governance_checkpoint"], "final").get("trusted") is False:   # W2900
+        res["trace"] = []
     return res
 
 
@@ -2176,8 +2198,8 @@ async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_
     if _help1744:
         return _sp1744.reserved_help_answer(_help1744, "final", goal=req.goal, nodes=[])
     #  W627 (FU-531) - gated as /complete and /swarm are; the orchestrator itself applies no policy
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
-    _halt = console_pre_gate("tree")
+    from agentic_core.ai.gateway import admit, run_admitted, console_post_gate, withhold_unchecked
+    _halt, _ticket2909 = admit("tree")                     # W2909 - the gateway admits the run, or nothing runs
     if _halt:
         return {"goal": req.goal, "nodes": [], "refused": True,
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
@@ -2189,12 +2211,14 @@ async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_
     _cls1242c = _cur1242c("person_entered", req.goal, req.context, domain="")
     with _dc899.declared(_cls1242c["data_class"]):                    # W899 (FU-610) - what the nodes carry
         from agentic_core.api.ueg import account_to_stamp
-        res = await orchestrator.orchestrate_tree(
-            req.goal, context=req.context, max_parallel=req.max_parallel,
+        res = await run_admitted(
+            _ticket2909, "orchestrate_tree", req.goal, context=req.context, max_parallel=req.max_parallel,
             prefer_external=req.prefer_external, timeout=req.timeout,
             user_text=(req.goal or None),   # W803 (FU-983 R4[7]) - the goal the person typed
             account=account_to_stamp(user if isinstance(user, dict) else None))   # W1705 - whose run it is
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate("tree", str(res.get("final") or ""))
+    if withhold_unchecked(res, res["governance_checkpoint"], "final").get("trusted") is False:   # W2900
+        res["nodes"] = []
     return res

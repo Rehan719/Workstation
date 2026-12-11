@@ -355,7 +355,21 @@ ORDERED_AFTER = {"P5.22": "P12"}
 #  after those eight as well. This is an order only: the code gate (AUDIT_GATE_PHASES) does not read them
 #  until W2805 (V05) adds them to it.
 ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11",
-                                 "P13.12")}
+                                 "P13.12")
+                        #  W3024 (2026-12-11) - Phases 14, 15 and 16 follow Phase 13, and by the Owner's rulings of
+                        #  2026-12-06 (about 17:45, 18:05 and 23:00) every build item of theirs is built before the
+                        #  audit (P5.22's dated line of W3024). So the renderer lists P5.22 after those too. An order
+                        #  only, as W2822's: the code gate (AUDIT_GATE_PHASES) reads none of them.
+                        + tuple(f"P14.{n}" for n in (*range(1, 15), 16))
+                        + tuple(f"P15.{n}" for n in range(1, 20))
+                        + tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39)))}
+#  W3024 (2026-12-11) - the items after the audit, listed after P5.22: Phase 13's scripts and documents (W2822), and
+#  Phases 14 to 16's activation items, each the Owner's word or act. Moving P5.22 after Phase 16's build items would
+#  otherwise list these before the audit. An order only: no item here holds or releases anything.
+ORDERED_AFTER_AUDIT = {"P5.22": ("P13.4", "P13.6", "P13.9", "P13.13", "P13.14", "P13.15", "P13.16", "P13.17",
+                                 "P13.18", "P13.19", "P13.20", "P13.21", "P13.22", "P13.23", "P14.15", "P14.17",
+                                 "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28", "P16.29",
+                                 "P16.30", "P16.31")}
 
 
 def _phase_number(slot: str) -> int:
@@ -379,6 +393,12 @@ def _open_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         at = max([i + 1 for i, it in enumerate(out) if _phase_number(it["slot"]) <= _phase_number(after)
                   or it["slot"] in ORDERED_AFTER_ITEMS.get(slot, ())] + [0])
         out.insert(at, moved)
+        #  W3024 - an item after the audit that the plan's order put before it is listed after it, in plan order
+        late = [it for it in out[:at] if it["slot"] in ORDERED_AFTER_AUDIT.get(slot, ())]
+        for it in late:
+            out.remove(it)
+        at = out.index(moved) + 1
+        out[at:at] = late
     return out
 
 

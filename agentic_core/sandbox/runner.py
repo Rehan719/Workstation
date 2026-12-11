@@ -534,7 +534,10 @@ def _block_env(block: pathlib.Path, copy: pathlib.Path, folder: pathlib.Path, tr
     """The settings the Python block reads (sitecustomize_block.py): where it may write, what it never reads."""
     return {"PYTHONPATH": str(block), "WS_SANDBOX_WRITE": os.pathsep.join([_real(copy), _real(folder)]),
             "WS_SANDBOX_DENY": os.pathsep.join(_denied_roots(tree)),
-            "WS_SANDBOX_READ": os.pathsep.join(_readable(tree)), "WS_SANDBOX_BLOCK": _real(block)}
+            "WS_SANDBOX_READ": os.pathsep.join(_readable(tree)), "WS_SANDBOX_BLOCK": _real(block),
+            #  W2907 (F1): no user site - its .pth files (under HOME, which the command may write) run before
+            #  sitecustomize; the block refuses a child Python that changes this
+            "PYTHONNOUSERSITE": "1"}
 
 
 #  review 1 (N05): the table's commands that would run a candidate's code with no block at all. vitest runs the

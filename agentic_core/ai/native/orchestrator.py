@@ -490,6 +490,16 @@ def derived_branches(text: str) -> list:
     return out
 
 
+def _ungated(kind: str, agent: str) -> Optional[Dict[str, Any]]:
+    """W2909 - an entry called outside a run the gateway admitted (agentic_core/ai/gateway.py: governed, or admit and
+    run_admitted) is refused here, in the entry's own shape, and chained as a policy_gate_halt. Calls nested in an
+    admitted run (a swarm's stages, an ensemble's members, a tree's nodes) inherit its mark and are not refused."""
+    from agentic_core.ai import gateway as _gw2909
+    if _gw2909.gate_consulted():
+        return None
+    return _gw2909.ungated_refusal(kind, agent)
+
+
 class NativeOrchestrator:
     """In-house-first orchestration over owned + local + (optional) external model resources."""
 
@@ -497,6 +507,9 @@ class NativeOrchestrator:
                        timeout: float = 30.0, prefer_external: bool = False,
                        prefer: str = "auto", user_text: Optional[str] = None,
                        language: Optional[str] = None, data_class: Optional[str] = None) -> Dict[str, Any]:
+        _refused2909 = _ungated("complete", agent)          # W2909 - no gate consulted, no model
+        if _refused2909 is not None:
+            return _refused2909
         #  W899 (FU-610) - `data_class` declares what the prompt carries (None keeps a declaration the caller is
         #  inside). An external resource is sent it only for a declared class that is not barred, and the reply
         #  says what was declared and what each check decided
@@ -539,6 +552,11 @@ class NativeOrchestrator:
         #  it the floor attributes nothing to the person.
         #  W734 (FU-932) - the faith ruling screen, for the routes that call the orchestrator directly (the
         #  console, products, the fabric, the C-Suite). The gateway screens before it reaches here.
+        #  W2909 review 2 - the private path refuses too: the static guard reads `._complete(` calls, and this holds
+        #  for a call it cannot read (a reflected name, a bound method handed on)
+        _refused2909r2 = _ungated("complete", agent)
+        if _refused2909r2 is not None:
+            return _refused2909r2
         from agentic_core.religious_domain.composed_text import faith_ruling_refusal
         _faith = faith_ruling_refusal(user_text, "request")
         if _faith:
@@ -643,6 +661,9 @@ class NativeOrchestrator:
         """§6 — run a prompt across MULTIPLE owned models in parallel, then synthesise a consensus. Owned
         orchestration as a composable resource. Defaults to the discovered local models (each routed by name)
         plus the native floor; every member reports which owned resource served it."""
+        _refused2909 = _ungated("ensemble", agent)          # W2909 - no gate consulted, no model
+        if _refused2909 is not None:
+            return {**_refused2909, "prompt": (prompt or "")[:200]}
         if not models:
             # W276 — default orchestration draws on the ACTIVE estate (discovered minus retired)
             from agentic_core.ai.native.model_resource import active_local_models
@@ -705,6 +726,10 @@ class NativeOrchestrator:
                 "method": method}
 
     async def _run_model(self, name: str, prompt: str) -> str:
+        #  W2909 review 2 - THE ONE PLACE A MODEL IS ASKED (the local runtime, and the outside one through
+        #  _run_outside2002) refuses outside an admitted run, whoever reached it: no model runs, the halt is chained
+        if _ungated("model", name) is not None:
+            raise ResourceSkipped(name, "refused: no policy gate was consulted for this call")
         if name == "ollama" or name.startswith("ollama:"):
             # AI_DISABLE_LOCAL=1 means NO local inference at all (deterministic deployments / the test suite),
             # even for a directly-named model route — fall through to the native floor.
@@ -975,6 +1000,9 @@ class NativeOrchestrator:
         loop via complete()). Every node reports which OWNED resource served it; never fabricated.
         W1705 - `account`: the signed-in account the run is for, as the route read it (agentic_core/api/ueg.py,
         account_to_stamp); the run's ledger event, which carries the goal, is written under it."""
+        _refused2909 = _ungated("orchestrate_tree", "tree")  # W2909 - no gate consulted, no model
+        if _refused2909 is not None:
+            return {**_refused2909, "goal": goal}
         nodes, planner = await self._plan_tree_adaptive(goal, timeout)
         by_id = {n["id"]: n for n in nodes}
         threat = self._immune_threat()
@@ -1305,6 +1333,9 @@ class NativeOrchestrator:
         """Run a bespoke agent-cascade tree: each stage = {role, instruction}. Each stage is
         completed in-house-first and feeds the next — a reconfigurable, reusable swarm resource.
         `timeout` bounds each stage's model attempt (a slow local model falls to the native floor)."""
+        _refused2909 = _ungated("swarm", agent)             # W2909 - no gate consulted, no model
+        if _refused2909 is not None:
+            return _refused2909
         trace: List[Dict[str, Any]] = []
         carry = context
         external_used = False
