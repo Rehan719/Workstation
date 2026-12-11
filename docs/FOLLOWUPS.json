@@ -37718,11 +37718,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3000",
       "note": "",
       "slot_source": "found in N05's review 2 beside the HIGH rejection it built; P4.1 as FU-2138's fix",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "a model marker's APPROVED (and REJECTED) is a recommendation at every tier: no status approved, no cca.change_approved, no decided_by cca_ai_model_marker; a person decides, and the Board ratifies only a person's approval. Guard test_w3000_ L1-L2, blinds A and D Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2284",
@@ -37736,11 +37741,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P7.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3000",
       "note": "",
       "slot_source": "found in N05's review 2 (where a model's verdict meets a decision); P7.6 as W2005's roles",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "a loop principal's failed, deferred or verified on a commission past proposed is held_for_person (verified as verified_by_loop); a person accepts or declines it; a loop principal never moves a held one; a model's resolution does not bar the need (ended_by_loop). Guard test_w3000_ L3, blinds E-H Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2285",
@@ -38356,10 +38366,15 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3102",
       "note": "",
-      "slot_source": "the isolation item W3101 (FU-2313) rode: every ownership check by account id"
+      "slot_source": "the isolation item W3101 (FU-2313) rode: every ownership check by account id",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W3102: the 24 sites W3101 review 2 marked 'to convert in W3102' decide through auth/owner_ids.py. Wellbeing (_own, _shown, wellbeing_mine, wellbeing_one): an entry carries its writer's account id (binding at the write) and is read by is_mine (the writer alone; an administrator reads none, as before). The clinical hold (visible, review, shown): the roster entry carries the engaged account's id (account_id, at engage) and the hold its reviewer's (reviewer_account_id, at keep), read through the new owner_ids.entry_is_mine (the name AND the id); no one reviews their own hold by its owner's id. Scholar decisions and the queue (scholar_review_decide, scholar_pack_decide, waiting._reviewer): the roster entry carries the scholar's account id (never shown). Waiting: _gmp reads the QA roster entry and each GMP record (binding stamped at submit) by id; _theirs gives a bare name to no one. Capital fund _yours and change control _caller_may_see_change: the asker's and the submitter's id stamped beside requested_by and submitted_by (sign-in on only) and read by is_mine. Religious domain: practice records are keyed by own_learner_key (owner_ids.name_keyed_suffix, as the wallet's key: an earlier account's records under the name are kept and answered to no one), the opt-in key follows it, and the erasure takes the account's own key too; a circle's leaver is matched by learner name and id (_same), the erasure keeping its by-name sweep. THE RULE FOR RECORDS WRITTEN BEFORE W3102 (no id): the migration's rule (account_for_name) over the name and the time the record states (written_at, submitted_at and allocated_at added to MADE_KEYS; added_at and made_at passed), else its file's last write, never the request's time: the account that held the name then, and no one when no account is known to have made it (a name reused later, or an account made after the record, gets nothing); nothing is rewritten by a read and nothing is deleted. The allow-list W3101R2_NAME_COMPARES_JUDGED drops the 24 (its 'to convert' count is 0) and holds the erasure's own two by-name event compares. Held by the five test_w3102_* tests (each with a name-reuse leg through the route and at the helper) and 24 blinds (scratchpad plan/w3102.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2315",
@@ -38376,7 +38391,7 @@
       "slot": "P4.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "NOTE 2026-12-11 (W3102 review 2): left open. W3102 converted the 24 name compares and W3102 review 2 the erasure of the names W3102 keeps beside an id (FU-2423); the agent registry's eraser (registered_by, retired_by, live or retired, under the store lock) is its own work on the agent hub's files and was not taken here.",
       "slot_source": "arose from W3101's retire-in-place, the isolation item it rode"
     },
     {
@@ -38391,10 +38406,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2901",
       "note": "",
-      "slot_source": "W3024 charters P14.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.1 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P14.1 delivered by MCP-A01: ACCEPT 1 and 5 test_w2901_every_contract_carries_its_version_digest_namespace_and_classes; 2 test_w2901_one_kept_text_form_closes_f2; 3 test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_listed; 4 test_w2901_no_official_mcp_package_no_change_record_as_admission_and_the_registers_protected; the rows and register test_w2901_the_two_classes_and_two_use_types_are_held_rows_and_admission_is_the_row_only and test_w2901_mcp_servers_is_read_strictly; every clause has a blind driven red (S/plan/w2901.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2317",
@@ -39068,7 +39088,7 @@
     {
       "id": "FU-2356",
       "title": "P16.1: The migration mandate - not yet delivered",
-      "why": "Phase 16 item P16.1, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3102) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a version is never rewritten; an expired or revoked mandate refuses every step, queued ones included; a representative is a signed-in person bound by account id, never a model, loop principal, biobus or MCP client; a platform administrator cannot make a mandate for a customer entity they do not own; another person's mandate answers the same 404 as an unknown id, its id server-made and checked before any path join; a body above the default cap is admitted only with a ticket of at most 15 minutes.",
+      "why": "Phase 16 item P16.1, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3129) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a version is never rewritten; an expired or revoked mandate refuses every step, queued ones included; a representative is a signed-in person bound by account id, never a model, loop principal, biobus or MCP client; a platform administrator cannot make a mandate for a customer entity they do not own; another person's mandate answers the same 404 as an unknown id, its id server-made and checked before any path join; a body above the default cap is admitted only with a ticket of at most 15 minutes.",
       "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
       "found": "2026-12-11",
       "files": [
@@ -39085,7 +39105,7 @@
     {
       "id": "FU-2357",
       "title": "P16.2: Synthetic only until the owner's word; the customer_import class - not yet delivered",
-      "why": "Phase 16 item P16.2, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3102) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a real source is refused with sign-in off; no code path under migration/ sets a switch (a static guard); a customer_import call never passes the gateway's preflight.",
+      "why": "Phase 16 item P16.2, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3129) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a real source is refused with sign-in off; no code path under migration/ sets a switch (a static guard); a customer_import call never passes the gateway's preflight.",
       "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
       "found": "2026-12-11",
       "files": [
@@ -40222,6 +40242,296 @@
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Built in W2909. gateway.governed (pre-gate, the run inside an admitted mark, post-gate, W2900's withholding) and admit/run_admitted (one-use tickets for the console and fabric sites that post their own checkpoint) are the only way to the orchestrator; complete, ensemble, orchestrate_tree and swarm refuse a call outside an admitted run ('refused: no policy gate was consulted for this call', chained as policy_gate_halt 'ungated orchestrator call'). The mark is a module-private context variable holding a fresh token live only while its run is, so no request field sets it and no task outlives it. The reviewers return no review (refused_by_gate) on a refused or unchecked reply; the calibration agent-run refuses and keeps nothing; the meeting minutes nothing for a refused officer; the business plan records no review; evaluation and the baseline refuse with 409 and record nothing; the transformation's stage 9 is unverified; avatar vision is not run. Held by test_w2909_every_model_call_goes_through_the_gate, test_w2909_a_refused_review_is_no_review_and_counts_for_nothing and test_w2909_no_direct_orchestrator_call_remains (an AST guard with a list of twelve sites, each with why). The board and economy-transfer fail-opens are W2910's. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2423",
+      "title": "The erasure does not reach the account ids W3102 stamps beside a name in the capital fund, change control, the GMP records, the clinical and scholars' rosters and a hold's named reviewer",
+      "why": "Found by W3102 review 1 (2026-12-11): W3102 stamps the person's account id beside their name on an allocation and its request (requested_by), a change (submitted_by), a GMP record (owner_id), a clinical roster entry and a scholars' roster entry (account_id), and on another person's hold that names them as reviewer (reviewer_account_id). retention.ERASERS has no eraser for capital_fund.json, change_control, the GMP records, care/reviewers.json or scholar_roster.json, and _erase_care_holds takes only the person's own holds, so after the erasure each still holds the erased person's name and now their account id. The names were already kept there before W3102 (the register's entries say not reached); the ids are new. ACCEPT: the erasure de-names each of these (the name and the id replaced, the record kept where an audit trail needs it) under each store's lock, with a test, or the retention register states for each store, by the Owner's ruling, why the name and the id are kept.",
+      "source": "W3102 review 1",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/retention.py",
+        "agentic_core/api/capital_fund.py",
+        "agentic_core/api/change_control.py",
+        "agentic_core/science/gmp_signoff.py",
+        "agentic_core/care/hold.py",
+        "agentic_core/api/scholar_review.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W3102",
+      "note": "",
+      "slot_source": "the isolation item FU-2315 rides: the erasure of what W3101 and W3102 bind to an account id",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W3102 review 2: retention.ERASERS reaches every name W3102 keeps beside an account id. The capital fund (requested_by), change control (submitted_by, and a fund or reversal request's requested_by; the decided body untouched, its digest kept) and the GMP records (owner_id, and the key the record is kept under) keep each record and replace the person's name with 'an erased account', the id beside it taken out, as the admin actions history and the price-terms choices do; another's hold that names the person as reviewer keeps the hold, its reviewer (and who reviewed it, when that was them) replaced and the reviewer's id taken out; the person's place on the clinical roster is taken out; the scholars' roster, kept by rule (W1974), loses only the id. Whose a field is: its id, or for one written before W3102 the migration's rule over the time it states (STATED_ONLY), never the name alone. Each store under its own lock, read whole; one not read whole stops the erasure. The retention register says so per store. Held by test_w3102_review2_the_erasure_de_names_what_w3102_bound_to_the_account_and_keeps_each_record (and its blinds). Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2424",
+      "title": "A record W3102 reads by its stated time that states none is no one's, and no person can give it back to its real owner",
+      "why": "Found by W3102 review 2 (2026-12-11): W3102 review 1 made a record that states no time in a store many people write no one's (owner_ids.STATED_ONLY: the week entries, the holds' requester and reviewer, the clinical and scholars' rosters, the GMP records and QA roster entries, the capital fund's requests, a change's submitter, the kept questions), so a later holder of a reused name cannot take it. Every writer stamps a time, so only a hand-made or pre-timestamp record is affected, but its real owner is then locked out with no way in: the code said the administrator binds it by hand, and no such path exists (no route or command binds one record to an account with a recorded reason; the W2707 migration command binds only its STORES, and binds an untimed hold by its file's last write, by machine). The week entries give an administrator no reach at all. ACCEPT (the Owner's ruling first): whether such records are given a person's path - an administrator binds one named record to one account with a typed reason, recorded in the admin actions history, never by machine, and never for a week entry without its writer's own word - or stay no one's, said on each store's register entry; and whether the W2707 migration may bind an untimed hold by its file's time.",
+      "source": "W3102 review 2",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/auth/owner_ids.py",
+        "agentic_core/care/hold.py",
+        "agentic_core/api/wellbeing.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2425",
+      "title": "The recall store keeps a person's entries under their name alone, so the kept-questions pages count and forget an earlier holder's entries made from the same question",
+      "why": "Found by W3102 review 2 (2026-12-11), checking the name lookups the hand-compare guard cannot see: agentic_core/ai/memory.py's entries_for and forget match an entry by metadata.owner_id == the name and the prompt text (VectorMemory._mine), and an entry carries neither an account id nor a time. api/kept.py (W3102 review 1) keeps the caller's interaction-log rows by the account-id rule over each row's time, then counts and forgets recall entries by the name and each row's question: an earlier holder of a reused name whose entry was made from the same question text has it counted on the later holder's page and forgotten by their delete; and when every log row under the name is the caller's, the whole-tool forget takes every recall entry under the name, an earlier holder's whose log rows are already gone among them. ACCEPT: a recall entry carries its writer's account id (owner_ids.binding at add_memory) and the time it was made, the pages count and forget only the caller's by the rule (an unbound one by its time, STATED_ONLY: one with none is no one's), with a test of the reuse through the route; the erasure keeps its by-name sweep.",
+      "source": "W3102 review 2",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ai/memory.py",
+        "agentic_core/api/kept.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the isolation item W3101 (FU-2313) and W3102 (FU-2314) rode: every ownership check by account id"
+    },
+    {
+      "id": "FU-2426",
+      "title": "The kept-path screen matched kept words against a path as given, so a full-width or zero-width spelling of a kept word passed it (F2)",
+      "why": "F2 of the integrated MCP design (6 Dec 2026): context_manifest.KEPT_WORDS was matched against path.casefold() with no Unicode normalisation, so a path naming quran or child in full-width letters, or with a zero-width character inside the word, was not screened as kept (latent: no tracked path changed verdict). ACCEPT: one kept_text_form in agentic_core/ai/data_class.py (Cf removed, NFKC, casefolded, marks stripped) that the kept-path screen reads, and every MCP screen will; a full-width or zero-width kept word in a path is refused; no tracked path changes verdict; the scholarly egress's forms unchanged.",
+      "source": "W2901 (MCP-A01; F2 of the integrated MCP design, 2026-12-06)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ai/context_manifest.py",
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.1",
+      "status": "done",
+      "closed_by": "W2901",
+      "note": "",
+      "slot_source": "F2 is closed by MCP-A01 (W2901), the round that builds P14.1's one kept-text form",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "data_class.kept_text_form; context_manifest.path_refusal reads it (kept_form); test_w2901_one_kept_text_form_closes_f2 with its blinds Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2427",
+      "title": "The attestation-only gates of genesis establish, forge and transformation record a blocked verdict but do not refuse the action",
+      "why": "Seen in passing by W3201 (not money or Board): genesis.establish and forge call the gaas.v5 interceptor over a fixed attestation string and carry on whatever its status, and forge swallows a raised gate as 'ungated'. A blocked or unavailable gate there decides nothing. Decide whether these gates should refuse (fail closed) or say plainly that they attest only.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/forge.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "genesis establish (both paths) and the Forge now refuse: a verdict that is not allowed is 403 (409 flagged), a raised gate 503, before anything is stored; transformation orchestration already withholds validation on a blocked or ungoverned verdict and is left as it is. Held by test_w3201r_genesis_establish_and_forge_refuse_when_their_gate_does_not_allow Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2428",
+      "title": "The Board's chief_instruct and /economy/transfer failed open: an unavailable, blocking or unclear gate let the directive or transfer proceed",
+      "why": "W3201 found nine fail-open shapes: the transfer and the Chief's directive ran ungated when the gate raised; a blocked or halted Chief verdict composed the directive anyway; a flagged (partial) directive was issued; the Board record was read after objectives landed; the twin read an unreadable record as nothing issued; the cycle ran outside the gate on an unclear verdict; the interceptor read its pre-gate truthily; an infinite materiality threshold held nothing. Each now refuses.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/board.py",
+        "agentic_core/api/economy.py",
+        "agentic_core/economy/governance.py",
+        "agentic_core/gaas/v5/uci_v16_omega.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2429",
+      "title": "The economy page still renders the retired ungated_bypass_logged transfer status and has no words for the new gate refusals",
+      "why": "After W3201 a transfer whose gate is unavailable is refused with a 503 (and a cycle answers blocked_gate_unavailable or blocked_gate_unclear); EconomyOperations.tsx still has a branch for 'ungated_bypass_logged', which no transfer now returns, and shows the refusal only as a generic error. Render the refusal's own sentence and drop the dead branch. W3201's first review also retired 'allowed_action_retried' (the retry now runs inside the gate and answers the gate's own status with retried_inside_gate), so the page's branch for it is dead too.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "tier": 2
+    },
+    {
+      "id": "FU-2430",
+      "title": "A transfer the gate allowed whose action raised part-way is retried outside the gate's post-execution check",
+      "why": "Left as designed by W3201: _transfer_core's allowed_action_retried branch replays record_transfer idempotently (it completes a debit that may already have posted) without the gate's output check and checkpoint; it is logged loudly. A reviewer should confirm that completing a posted debit outside the gate is the intended trade, or route the retry back through the gate.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/economy.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the allowed-then-raised transfer is retried once inside a fresh interception (output check and checkpoint run); a refused or raised retry runs nothing outside the gate and the ledger answers (a posted debit named with its id, completed by /transfers/{id}/complete). Held by test_w3201r_an_allowed_transfer_that_raised_is_retried_only_inside_the_gate Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2431",
+      "title": "An unreadable wallet store (token_ledger_snapshot.json) was read as no wallets, and the next purchase's write replaced every balance",
+      "why": "Found by W3201's first review in the wallet hunt: TokenLedger._load_snapshot logged a parse failure and went on with an empty book, so a purchase initialised the buyer with a fresh allowance and _save_snapshot wrote a snapshot holding that one wallet, replacing every other; GET /payments/wallet answered every wallet as unknown. ACCEPT: an unreadable snapshot sets load_error, every write is refused (StoreUnavailable) with the store unchanged, the purchase answers 503 with nothing debited and the wallet route answers 503; held by test_w3201r_an_unreadable_wallet_store_is_refused_never_read_as_empty.",
+      "source": "W3201 review 1 (the money fail-open hunt, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/commercial/token_ledger.py",
+        "agentic_core/api/marketplace.py",
+        "agentic_core/api/v310/payments.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "TokenLedger keeps an unreadable snapshot's error (load_error), reads no balance from it and refuses every write; a purchase answers 503 (nothing debited) and the wallet route 503, each naming the file's path and the way back: a person repairs the file (or puts back a good copy) and the next request reads it again, with no restart; nothing in the app deletes, resets or rewrites it (W3201 review 2) Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2432",
+      "title": "A calibration sandbox holds its own answer key: the audit kit and the tester set are copied into the sandbox the assessor reads, and file times, line endings, the header and the commit id point to the plants",
+      "why": "IVVA 2.0 design section 0 (row 3): the planted sandbox is a git archive of the commit whose only exclusion was docs/fidelity_runs, so it held docs/AUDIT_CALIBRATION.json and docs/TESTER_CALIBRATION.json; a planted file was the newest, a CRLF target came out LF, CALIBRATION.json with every plant id sat under the sandbox root, and the prompt named the commit. ACCEPT: one ANSWER_FILES tuple leaves every answer file out of every copy (a census of the copy); one file time across the copy; a CRLF target stays CRLF; the header beside the root with no plant id; launch-check refuses a readable repository and a NOT COUNTED calibration opens no counted run; validate refuses a plant text that survives elsewhere.",
+      "source": "W2800 (V01, the IVVA 2.0 design of 6 Dec 2026)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/tester_sandbox.py",
+        "scripts/audit_calibration.py",
+        "scripts/workflows/fidelity_audit_final.js",
+        "scripts/tester_passes.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P13.1",
+      "status": "done",
+      "closed_by": "W2800",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2800 (V01, the isolation half of P13.1). scripts/tester_sandbox.py ANSWER_FILES (the audit kit and per-slice kits, the calibration results, the holdout commitments, the tester set, the passes' ledger and its page, the run records) is left out of every code copy, read by audit_calibration.py and tester_passes.py; stamp_times gives the copy one modification time (the commit's); apply_plants works on bytes in the file's own newline style; audit_calibration.sandbox writes its header (the commit, the kit's digest, the recipe; no plant id) and the excluded-paths manifest beside the root; launch-check refuses when git answers from the sandbox or its parent or the real repository is readable, and score --write takes its verdict, marking NOT COUNTED where isolation was not enforced, which check-run and the workflow's counted gate refuse; the calibration prompt names no commit id; validate refuses a plant text surviving in another tracked file; tester_passes records a calibration only on an isolating sandbox. Held by the four test_w2800_ guards (red on base); fifteen blinds each red. The configuration fingerprint is W2801's (V02): P13.1 stays open. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2433",
+      "title": "The tester calibration pass (pass 0) has no launch check: its persona agents run from the repository with no tool list, so each can read docs/TESTER_CALIBRATION.json, the answer key, and git show the commit its prompt names",
+      "why": "W2800 review 1 found it: persona_pass.js gives its agents no tool list (its blindness rests on an instruction), each persona's act command is python scripts/tester_act.py, a path relative to the repository, so the agents run in the real working tree; the prompt names the commit. W2800 moved the plant ids out of R and the answer files out of the code copy, but the repository itself is the agents' working folder. ACCEPT: tester_passes record --calibration takes a launch verdict as audit_calibration score --write does (the persona agents in a session, container or OS user whose filesystem holds only R and a copy of the act tool, with no repository readable and no git answering), a calibration without it recorded as NOT COUNTED and never calibrating a role; pass 0's prompt names no commit id.",
+      "source": "W2800 review 1",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/workflows/persona_pass.js",
+        "scripts/tester_passes.py",
+        "scripts/tester_act.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P13.1",
+      "status": "done",
+      "closed_by": "W2800",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2800 review 2. No calibration pass runs with the answer key within the agents' reach: persona_pass.js refuses pass 0 and every recalibration (the personas JSON now says calibration) before any agent runs unless args.launch is launch-check's isolated verdict on its root, and a calibration's prompts name no commit id; fidelity_audit_final.js refuses a calibration run, the dry pass included, the same way, and its record names the sandbox, which score --write compares with --launch's. launch-check now also refuses a readable header beside the root (R.header, DIR.header), an environment variable naming it, git answering from the working folder, and a symbolic link leading out of the sandbox; a tester sandbox is checked on its code copy; its verdict names the sandbox. tester_passes record --calibration takes the verdict (--launch, on the same R); one not isolated is recorded NOT COUNTED, not complete, and calibrates no role. The persona agents' account holds the sandbox and an answer-free copy of the act tool, never a checkout (the module docstrings say so). Held by test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_calibration_opens_nothing, test_w2800_validate_refuses_a_plant_text_that_survives_elsewhere_and_the_copy_boots and PersonaPass.test.ts / FidelityAuditFinal.test.ts; blinds B21 to B34 each red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned",
+      "slot_source": "W2800 review 1: P13.1 is the item whose clause (1) says no assessor or tester can read the answer key; the persona pass's pass 0 is a calibration under that clause, and W2800 closed only the audit's launch"
+    },
+    {
+      "id": "FU-2434",
+      "title": "The organism-health rule still approves a HIGH change on its own when no model marker is read, and a LOW change at submit, so a machine decides a change (F2)",
+      "why": "Found by the OSICAE critique (F2, 2026-12-06): with no [DECISION: ...] marker the review's final branch applied the organism-health threshold rule's verdict to a HIGH change (status approved, a ledger approval decided by the rule, the Board asked to ratify a machine's approval), and the LOW-tier rule approved a LOW change at submit on the organism's health. FU-2283's twin, not covered by it. Against the Owner's standing rule that no AI approves or decides anything (OD-O1). ACCEPT: the rule's verdict is a recommendation at every tier and the change is held for a person's explicit decision; no ledger approval is written by a review or a submission; a guard drives HIGH, MEDIUM and LOW.",
+      "source": "W3000 (found row; the OSICAE critique F2, MANDATE 9)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "done",
+      "closed_by": "W3000",
+      "note": "",
+      "slot_source": "the W3000 round built it (OSICAE design section 4b), beside FU-2283 in P7.6's rule",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the health rule's verdict is a recommendation at HIGH and LOW (rule_is_a_recommendation) as at MEDIUM; the LOW-tier rule gives a recommendation at submit and approves nothing (no written Owner ruling allows a machine to approve a LOW change). Review 2: an approval a machine recorded before W3000 (the LOW-tier auto-approval, a marker, the rule, an unrecorded decision) is not implementable at any tier; it is kept and waits for a person (awaiting_board_ratification); the immune reflex is named as held for the Owner's decision. Guard test_w3000_ L1-L2 and test_w3000_review2_, blinds B and C Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2435",
+      "title": "The lock and manifest files and the sandbox's own block files are not protected paths, so a loop-made change to the supply chain is not CRITICAL and the loop sandbox would write it (F1)",
+      "why": "Found by the OSICAE critique (F1, 2026-12-06): docs/PROTECTED_PATHS.json named no requirements file, poetry.lock, pyproject.toml, package.json, package-lock.json, Dockerfile, docker-compose file or sitecustomize/usercustomize file (.github/** only covered the workflows), so a change naming them was filed at its own tier and the loop sandbox (agentic_core/sandbox/runner.py check_path, which reads the register) would write a candidate's edit to them. ACCEPT: each is in the register; a change naming one (declared, in its body, nested, and a Dockerfile by its bare name) is CRITICAL; the sandbox refuses to write one; a guard per path and a blind per register row.",
+      "source": "W3000 (found row; the OSICAE critique F1, MANDATE 9)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/PROTECTED_PATHS.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "done",
+      "closed_by": "W3000",
+      "note": "",
+      "slot_source": "the W3000 round built it (OSICAE design section 4b), in P7.6's protected-path register",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the register names requirements*.txt, poetry.lock, pyproject.toml, package.json, package-lock.json, Dockerfile, docker-compose*.yml, .github/workflows/**, scripts/dependency_audit.py, docs/DEPENDENCY_AUDIT.json, sitecustomize.py and usercustomize.py; a change naming one is CRITICAL (a Dockerfile by its bare name too); the loop sandbox refuses each. Guard test_w3000_ L4, blinds I and R01-R12 Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
     }

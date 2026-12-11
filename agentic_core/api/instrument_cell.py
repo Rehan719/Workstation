@@ -454,6 +454,107 @@ _WHEN_RUN = {
 }
 
 
+# ── W2901 (MCP-A01, P14.1): the contract's version, schema digest, namespace and classes ─────────────────────────
+#  The side-effect classes (the integrated MCP design of 6 Dec 2026, section 3b). S0-S2 are derived from persists;
+#  S3 and above only where resource_fabric._SIDE_EFFECT_RAISED says what was read. A persists that is not declared
+#  reads S2 or higher: it is never read as S0. A declared completion need reads S2 or higher too (the gateway records
+#  every completion; review of W2901).
+SIDE_EFFECT_CLASSES: Dict[str, str] = {
+    "S0": "nothing: a run writes nothing and changes nothing",
+    "S1": "a side effect: a run changes live state (a signal, a simulator's step) and writes no record",
+    "S2": "records: a run writes the platform's own records (an audit log, a quality record, a run record)",
+    "S3": "a person's or an entity's record: a run writes a record that is a person's or an entity's own",
+    "S4": "money, a contract, a filing or an outward send",
+    "S5": "deletion, delegation, admission or a flag",
+}
+SIDE_EFFECT_OF_PERSISTS: Dict[str, str] = {"nothing": "S0", "side_effect": "S1", "records": "S2",
+                                           "not_declared": "S2"}
+TRUST_CLASSES = ("platform", "reference", "outside")
+#  the fields the schema digest covers, and nothing else: a description edit does not change it
+SCHEMA_FIELDS = ("inputs", "required", "yields", "persists")
+CONTRACT_FIELDS = ("contract_version", "schema_digest", "namespace", "side_effect_class", "data_class", "trust_class")
+
+
+def _jcs_str(s: str) -> str:
+    out = ['"']
+    for ch in s:
+        o = ord(ch)
+        if ch == '"':
+            out.append('\\"')
+        elif ch == "\\":
+            out.append("\\\\")
+        elif ch in "\b\f\n\r\t":
+            out.append({"\b": "\\b", "\f": "\\f", "\n": "\\n", "\r": "\\r", "\t": "\\t"}[ch])
+        elif o < 0x20:
+            out.append("\\u%04x" % o)
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+
+def jcs(value: Any) -> str:
+    """RFC 8785 (JCS) canonical JSON, over JSON types only: object keys sorted by their UTF-16 code units, no
+    whitespace, strings escaped as ECMAScript does. Integers only among numbers (no contract field holds another);
+    anything that is not a JSON type is refused, never turned into a string (registration_digest's default=str is)."""
+    if value is None:
+        return "null"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, str):
+        return _jcs_str(value)
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(jcs(v) for v in value) + "]"
+    if isinstance(value, dict):
+        if not all(isinstance(k, str) for k in value):
+            raise TypeError("a JSON object's keys are text")
+        keys = sorted(value, key=lambda k: k.encode("utf-16-be"))
+        return "{" + ",".join(_jcs_str(k) + ":" + jcs(value[k]) for k in keys) + "}"
+    raise TypeError(f"not a JSON type the canonical form covers: {type(value).__name__}")
+
+
+def schema_digest_of(fields: Dict[str, Any]) -> str:
+    """sha256 of the JCS form of {inputs, required, yields, persists}."""
+    return hashlib.sha256(jcs({k: fields.get(k) for k in SCHEMA_FIELDS}).encode("utf-8")).hexdigest()
+
+
+def schema_digest(rid: str) -> str:
+    return contract(rid)["schema_digest"]
+
+
+def _classes2901(rid: str, persists: str) -> Dict[str, Any]:
+    base = _fab._BY_ID[rid]
+    #  every registration of the fabric has a row (test_w2901_ and scripts/fabric_contracts.py --check refuse one
+    #  without); a registration planted without one is said to have no version and no declared class, never guessed
+    row = _fab._CONTRACT.get(rid) or {"contract_version": None, "data_class": "not_declared",
+                                      "trust_class": "not_declared"}
+    derived = SIDE_EFFECT_OF_PERSISTS[persists]
+    s_basis = (f"derived from persists {persists!r}"
+               + (": not declared, so read as S2 or higher" if persists == "not_declared" else ""))
+    s_class = derived
+    #  W2901 review - A COMPLETION IS NOT NOTHING. A registration that declares a completion need reaches a model
+    #  through the gateway, which appends a governance checkpoint to the constitutional ledger and records the call
+    #  (the spend ledger for an outside provider, the served outcome for the floor) on every call; its persists_basis
+    #  says what the completion layer keeps is not declared here. Not declared reads S2 or higher, never S0.
+    needs = base.get("needs")
+    if (needs is not None and any(isinstance(n, dict) and n.get("kind") == "completion" for n in needs)
+            and int(s_class[1:]) < 2):
+        s_class, s_basis = "S2", (f"raised from {derived}: it declares a completion need, and the gateway records "
+                                  "every completion (a governance checkpoint on the constitutional ledger, and the "
+                                  "call itself); what the completion layer keeps is not declared, so read as S2")
+    raised = _fab._SIDE_EFFECT_RAISED.get(rid)
+    if raised and int(raised[0][1:]) > int(s_class[1:]):
+        s_class, s_basis = raised[0], f"raised from {derived}: {raised[1]}"
+    return {"contract_version": row["contract_version"],
+            "namespace": f"workstation.{base['resource_class']}.{rid}",
+            "side_effect_class": s_class, "side_effect_basis": s_basis,
+            "data_class": row["data_class"], "trust_class": row["trust_class"]}
+
+
 def contract(rid: str) -> Dict[str, Any]:
     base = _fab._BY_ID[rid]
     kind = _fab._resource_kind(rid)
@@ -500,7 +601,11 @@ def contract(rid: str) -> Dict[str, Any]:
             "usable_in": list(base.get("usable_in") or []),
             "equivalents": equivalents(rid),
             "equivalents_basis": ("registrations declaring the same endpoint as a status read; empty means "
-                                  "the registry establishes no interchangeable resource")}
+                                  "the registry establishes no interchangeable resource"),
+            #  W2901 (MCP-A01, P14.1): the version, keyed to the schema digest; the namespace; the three classes
+            "schema_digest": schema_digest_of({"inputs": params, "required": required, "yields": kind,
+                                               "persists": persists}),
+            **_classes2901(rid, persists)}
 
 
 # ── requirements and selection ────────────────────────────────────────────────────────────────────

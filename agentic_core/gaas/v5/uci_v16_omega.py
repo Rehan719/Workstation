@@ -139,7 +139,14 @@ class UnifiedConstitutionalInterceptorV16Omega:
 
         # 1. Pre-execution gate
         pre = self.policy_gate.validate(action_type, context)
-        if not pre["allowed"]:
+        #  W3201 - ONLY AN EXPLICIT allowed=True CLEARS. A truthy reading let a malformed verdict ("no", "false", a
+        #  non-empty list) through as a clearance; a verdict that is not a dict now raises here, and every money
+        #  and Board caller refuses on a raised gate.
+        if not isinstance(pre, dict):
+            raise TypeError(f"the policy gate gave no verdict ({type(pre).__name__})")
+        if pre.get("allowed") is not True:
+            pre = {**pre, "reason": pre.get("reason") if pre.get("allowed") is False and pre.get("reason")
+                   else (pre.get("reason") or f"the policy gate gave no clear verdict (allowed={pre.get('allowed')!r})")}
             logged = self._ueg(lambda: self._halt(action_type, pre["reason"], stamp))
             # W505 (FU-007) — WHICH ARTICLE refused decides what this is. An action waiting for a human
             # approval it declared it needs is an escalation working, not a constitutional violation; it used
@@ -188,7 +195,13 @@ class UnifiedConstitutionalInterceptorV16Omega:
 
         # 3. Post-execution gate
         post = self.policy_gate.validate_output(output)
-        if not post["compliant"]:
+        #  W3201 - only an explicit compliant=True passes the output check (as the pre-gate above)
+        if not isinstance(post, dict):
+            post = {"compliant": False, "violations": [f"the output check gave no verdict ({type(post).__name__})"]}
+        elif post.get("compliant") is not True:
+            post = {**post, "violations": list(post.get("violations") or [])
+                    or [f"the output check gave no clear verdict (compliant={post.get('compliant')!r})"]}
+        if post.get("compliant") is not True:
             logged = self._ueg(lambda: self.ueg.log_constitutional_event({
                 "type": "post_validation_failure", "node": self.node_id,
                 "violations": post["violations"], **_st}))

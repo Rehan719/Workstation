@@ -149,11 +149,25 @@ def _write(d: Dict[str, Any]) -> None:
     atomic_write_json(p, d)
 
 
-def _shown(e: Dict[str, Any], me: str) -> Dict[str, Any]:
+#  W3102 (FU-2314) - WHOSE ENTRY IT IS, BY THE ACCOUNT ID. An entry was its writer's by the bare owner name, so an
+#  account given a name removed before the names' history was kept (W1711), or a name reused later, read, shared and
+#  deleted the earlier person's week notes. An entry now carries its writer's account id (owner_ids.binding at the
+#  write), and is the caller's only by that id (owner_ids.is_mine: the writer alone; an administrator reads none, as
+#  before). An entry written before W3102 (no id) is read by the migration's rule over its owner name and the written_at
+#  it states, never the request's time: it is the account's that held the name when it was written, and no one's when
+#  no account is known to have written it. Review 1: an entry that states no time is no one's (owner_ids.STATED_ONLY),
+#  never read by the store file's last write, which any writer moves, the later holder of the name included. Nothing
+#  is rewritten by a read and nothing is deleted.
+def _mine(e: Dict[str, Any], user: Any) -> bool:
+    from agentic_core.auth import owner_ids as _oi
+    return isinstance(e, dict) and _oi.is_mine(user, e, "owner", _oi.STATED_ONLY)
+
+
+def _shown(e: Dict[str, Any], user: Any) -> Dict[str, Any]:
     """An entry as its reader sees it: the writer sees whom it is shared with; the account it is shared with does not
     see the writer's other entries or any other share."""
     out = {"id": e["id"], "week": e["week"], "text": e["text"], "written_at": e["written_at"]}
-    if e.get("owner") == me:
+    if _mine(e, user):
         out["shared_with"] = e.get("shared_with")
     else:
         out["shared_by"] = e.get("owner")
@@ -174,9 +188,9 @@ def _share_opens(e: Dict[str, Any], user: dict) -> bool:
     return True
 
 
-def _own(d: Dict[str, Any], entry_id: str, me: str) -> Dict[str, Any]:
+def _own(d: Dict[str, Any], entry_id: str, user: Any) -> Dict[str, Any]:
     e = next((x for x in d["entries"] if isinstance(x, dict) and x.get("id") == str(entry_id)), None)
-    if e is None or e.get("owner") != me:
+    if e is None or not _mine(e, user):
         raise HTTPException(status_code=404, detail=NOT_FOUND)
     return e
 
@@ -192,50 +206,52 @@ async def wellbeing_form(user: dict | None = Depends(get_current_user)):
 async def wellbeing_write(body: EntryIn, user: dict | None = Depends(get_current_user)):
     """One entry the person writes about their own week; kept for them alone until they share it."""
     me = _caller(user if isinstance(user, dict) else None)
+    from agentic_core.auth import owner_ids as _oi
     if not _WEEK.match(body.week):
         raise HTTPException(status_code=422, detail="week must be an ISO week such as 2026-W48; nothing was written")
     with _lock():
         d = _read()
         e = {"id": uuid.uuid4().hex[:12], "owner": me, "week": body.week, "text": body.text, "shared_with": None,
-             "written_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+             "written_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+             **_oi.binding(me, user)}                   # W3102 - its writer's account id
         d["entries"].append(e)
         _write(d)
-    return {"entry": _shown(e, me), "said": "Kept for you alone; share it with one account if you choose."}
+    return {"entry": _shown(e, user), "said": "Kept for you alone; share it with one account if you choose."}
 
 
 @router.get("/entries")
 async def wellbeing_mine(user: dict | None = Depends(get_current_user)):
     """The person's own entries, newest first."""
-    me = _caller(user if isinstance(user, dict) else None)
-    mine = [_shown(e, me) for e in _read()["entries"] if isinstance(e, dict) and e.get("owner") == me]
+    _caller(user if isinstance(user, dict) else None)
+    mine = [_shown(e, user) for e in _read()["entries"] if _mine(e, user)]
     return {"entries": list(reversed(mine)), "count": len(mine), "form_says": FORM_SAYS}
 
 
 @router.get("/shared-with-me")
 async def wellbeing_shared_with_me(user: dict | None = Depends(get_current_user)):
     """The entries another person shared with this account, each alone."""
-    me = _caller(user if isinstance(user, dict) else None)
-    got = [_shown(e, me) for e in _read()["entries"] if isinstance(e, dict) and _share_opens(e, user)]
+    _caller(user if isinstance(user, dict) else None)
+    got = [_shown(e, user) for e in _read()["entries"] if isinstance(e, dict) and _share_opens(e, user)]
     return {"entries": list(reversed(got)), "count": len(got)}
 
 
 @router.get("/entries/{entry_id}")
 async def wellbeing_one(entry_id: str, user: dict | None = Depends(get_current_user)):
     """One entry, to its writer or the one account it is shared with; anyone else 404, as for no entry."""
-    me = _caller(user if isinstance(user, dict) else None)
+    _caller(user if isinstance(user, dict) else None)
     e = next((x for x in _read()["entries"] if isinstance(x, dict) and x.get("id") == str(entry_id)), None)
-    if e is None or not (e.get("owner") == me or _share_opens(e, user)):
+    if e is None or not (_mine(e, user) or _share_opens(e, user)):
         raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return {"entry": _shown(e, me)}
+    return {"entry": _shown(e, user)}
 
 
 @router.delete("/entries/{entry_id}")
 async def wellbeing_delete(entry_id: str, user: dict | None = Depends(get_current_user)):
     """One of the person's own entries, and its share, taken out."""
-    me = _caller(user if isinstance(user, dict) else None)
+    _caller(user if isinstance(user, dict) else None)
     with _lock():
         d = _read()
-        e = _own(d, entry_id, me)
+        e = _own(d, entry_id, user)
         d["entries"] = [x for x in d["entries"] if x is not e]
         _write(d)
     return {"deleted": e["id"], "said": "The entry and its share were deleted."}
@@ -258,26 +274,26 @@ async def wellbeing_share(entry_id: str, body: ShareIn, user: dict | None = Depe
         raise HTTPException(status_code=422, detail=REVIEWER_SHARE)
     with _lock():
         d = _read()
-        e = _own(d, entry_id, me)
+        e = _own(d, entry_id, user)
         before = e.get("shared_with")
         e["shared_with"] = to
         e["shared_with_id"] = str(target["user_id"])
         _write(d)
-    return {"entry": _shown(e, me), "unshared": before if before and before != to else None,
+    return {"entry": _shown(e, user), "unshared": before if before and before != to else None,
             "said": "This entry alone is shared with that account; your other entries are not."}
 
 
 @router.delete("/entries/{entry_id}/share")
 async def wellbeing_unshare(entry_id: str, user: dict | None = Depends(get_current_user)):
     """The share of one of the person's own entries taken away."""
-    me = _caller(user if isinstance(user, dict) else None)
+    _caller(user if isinstance(user, dict) else None)
     with _lock():
         d = _read()
-        e = _own(d, entry_id, me)
+        e = _own(d, entry_id, user)
         e["shared_with"] = None
         e.pop("shared_with_id", None)
         _write(d)
-    return {"entry": _shown(e, me), "said": "This entry is no longer shared."}
+    return {"entry": _shown(e, user), "said": "This entry is no longer shared."}
 
 
 def erase_person(name: str) -> int:

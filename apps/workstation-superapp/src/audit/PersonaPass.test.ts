@@ -133,6 +133,32 @@ describe('the persona pass\'s workflow, driven with planted agents (W1675b)', ()
 const LIVE_IDS = IDS.filter(id => id !== 'child-learner');
 const LIVE_PERSONAS = { base: 'https://example.com', configuration: 'live', live: true, sandbox: false,
   personas: LIVE_IDS.map(persona) };
+//  W2800 review 2 (FU-2433) - the testers' pass 0 and every recalibration run only on launch-check's isolated verdict
+//  on their root, taken in the agents' account; their prompts name no commit id
+const LAUNCH = { kind: 'w2800-launch-check', sandbox: '/sandbox', isolated: true, reasons: [] };
+const CAL = { ...ARGS, pass: 0, personas: { ...PERSONAS, pass: 0, calibration: true }, launch: LAUNCH };
+
+describe('the calibration pass hides its answer key (W2800 review 2)', () => {
+  it('refuses pass 0 and a recalibration, before any agent runs, without an isolated verdict on its root', async () => {
+    const bad = [{ ...CAL, launch: undefined }, { ...CAL, launch: { ...LAUNCH, isolated: false } },
+      { ...CAL, launch: { ...LAUNCH, kind: 'other' } }, { ...CAL, launch: { ...LAUNCH, sandbox: '/elsewhere' } },
+      { ...ARGS, personas: { ...PERSONAS, calibration: true } }];
+    for (const args of bad) {
+      let calls = 0;
+      await expect(run(args, () => { calls += 1; return ACTED; })).rejects.toThrow('without launch-check\'s isolated verdict');
+      expect(calls).toBe(0);
+    }
+  });
+
+  it('runs a calibration pass on an isolated verdict, and its prompts name no commit id', async () => {
+    const { result, calls } = await run(CAL, () => ACTED);
+    expect(result).toMatchObject({ head: HEAD, calibration: true, isolated: true });
+    for (const c of calls) expect(c.prompt).not.toContain(HEAD.slice(0, 7));
+    const plain = await run(ARGS, () => ACTED);
+    expect(plain.calls[0].prompt).toContain(`commit ${HEAD}`);
+  });
+});
+
 const LIVE_ARGS = { base: 'https://example.com', head: HEAD, date: '2027-01-04', pass: 0, configuration: 'live',
   root: '/live-run', personas: LIVE_PERSONAS, live: true };
 

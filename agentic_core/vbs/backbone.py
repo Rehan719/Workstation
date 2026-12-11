@@ -9,7 +9,8 @@ logger = logging.getLogger(__name__)
 
 class ProtocolType(Enum):
     """Names only (W3300, AP-01): the backbone registry speaks none of these protocols. Nothing here implements MCP,
-    A2A, ACP or ANP; an answer that lists them says so (protocol_answer)."""
+    A2A, ACP or ANP; an answer that lists them says so (protocol_answer). The platform's own MCP subset is Phase 14's,
+    in agentic_core/mcp/ (W2901 onward), not this registry."""
     MCP = "Model Context Protocol"
     A2A = "Agent-to-Agent"
     ACP = "Agent Communication Protocol"

@@ -29,7 +29,7 @@ import os
 import time
 import uuid
 from pathlib import Path
-from agentic_core.config import atomic_write_json, data_path
+from agentic_core.config import StoreUnavailable, atomic_write_json, data_path
 from typing import Optional
 
 # W505 (FU-017) — this module moves virtual WST and had no logger: a refund that fails leaves the buyer out
@@ -910,6 +910,10 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
                 _charged, _ledger = total_cost, ledger   # W505 (FU-017) — the charge is now compensable
             except HTTPException:
                 raise
+            except StoreUnavailable as exc:
+                #  W3201 (review) - the wallet store could not be read whole: nothing was debited or written
+                raise HTTPException(status_code=503, detail=(
+                    f"Not bought: {exc}. Nothing was debited. {ledger.repair_note()}.")) from None
             except Exception as exc:
                 raise HTTPException(status_code=500, detail=f"Ledger error: {exc}")
 

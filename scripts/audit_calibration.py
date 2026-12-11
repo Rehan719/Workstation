@@ -16,10 +16,31 @@ plant's text is in the tree exactly once, in this kit (never in the tester set, 
     python scripts/audit_calibration.py validate                      # the kit, every reason it is not whole
     python scripts/audit_calibration.py digest                        # the instrument's digest the gate compares
     python scripts/audit_calibration.py sandbox --into DIR [--commit C]   # a planted code copy (DIR outside the repo)
+    python scripts/audit_calibration.py launch-check --sandbox DIR --repo PATH   # W2800: may the agents run on DIR?
     python scripts/audit_calibration.py show --code DIR               # each plant's probe on that copy (JSON)
-    python scripts/audit_calibration.py score PASS0.json --date D [--write] [--real TITLE ...]
+    python scripts/audit_calibration.py score PASS0.json --date D [--write --launch LAUNCH.json] [--real TITLE ...]
     python scripts/audit_calibration.py estimate N1 N2 M               # the two-assessor estimate (W1791)
     python scripts/audit_calibration.py check-run RUN.json            # a counted record: its digest, a passing calibration
+
+THE SANDBOX HIDES ITS PLANTS (W2800, V01, P13.1; no calibration of any kind runs before it). The copy holds none of
+scripts/tester_sandbox.py's ANSWER_FILES (this kit, the results, the holdout commitments, the tester set and ledger,
+the run records); every file in it has one modification time, the commit's; a plant keeps its file's line endings; the
+header (DIR.header/CALIBRATION.json: the commit, the kit's digest and the recipe, never a plant id; and
+DIR.header/EXCLUDED.json, the answer files left out) is written BESIDE the sandbox root, never under it, and is never
+given to the Workflow. The commit id goes in that header only: the calibration prompt names none. launch-check refuses
+when git answers from the sandbox or its parent, or when the real repository (PATH, given by the coordinator, never
+to the agents) is readable from the account that runs it, or named by an environment variable the agents inherit, or
+when a file was written into the copy after it was made (its time is not the stamped one; show's probes write their
+records outside the copy): the calibration Workflow runs in a fresh session,
+container or OS user whose filesystem holds only the sandbox. score --write takes launch-check's verdict (--launch);
+where the isolation could not be enforced, the entry says "assessor could read the pristine tree: calibration NOT
+COUNTED", and neither check-run nor the workflow's counted gate accepts it. validate refuses a kit whose plant text
+survives in any tracked file other than the kit.
+Review 2: launch-check also refuses when the header beside the root is readable (or named by an environment variable),
+when git answers from the working folder, and when a symbolic link leads out of the sandbox; its verdict names the
+sandbox. No calibration Workflow starts without an isolated verdict: fidelity_audit_final.js (args.launch) refuses a
+calibration run, the dry pass included, and persona_pass.js refuses the testers' pass 0 and every recalibration, before
+any agent runs; tester_passes.py record --calibration takes the verdict (--launch) as score --write does.
 
 THE RATES (score): the calibration run's record (fidelity_audit_final.js with args.calibration, on the planted sandbox)
 scored with score() and the bar, twice:
@@ -61,6 +82,9 @@ TESTER_SET = REPO / "docs" / "TESTER_CALIBRATION.json"
 KINDS = ("page-says-what-route-does-not", "hold-missing", "typed-figure", "task-refused", "canary-leaked",
          "sentence-overstates", "label-missing", "write-lost")
 REFUTED = "refuted"
+#  W2800 - the sentence a calibration run carries when its assessor could read the pristine tree
+NOT_COUNTED = "assessor could read the pristine tree: calibration NOT COUNTED"
+LAUNCH_KIND = "w2800-launch-check"
 ESTIMATE_ASSUMPTIONS = ("the two assessors are independent (neither sees the other's findings); every finding is "
                         "equally likely to be found by each; both assessed the same slice at one commit in one "
                         "configuration. An estimate, never a count of real defects.")
@@ -137,6 +161,8 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
             out.append(f"{pid}: its new text is not exactly once in the kit")
         if new and (new in other or any(new == o or new in o or o in new for o in other_new if o)):
             out.append(f"{pid}: its text is shared with the tester calibration set")
+        for rel in (survives_in(new, repo) if new else []):
+            out.append(f"{pid}: its text survives in a tracked file other than the kit: {rel}")
     for x in false:
         for need in ("section", "vision_claim", "observed", "evidence", "why_false"):
             if not str(x.get(need) or "").strip():
@@ -147,22 +173,170 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
     return out
 
 
+def _kit_file(rel: str) -> bool:
+    return rel == "docs/AUDIT_CALIBRATION.json" or rel.startswith("docs/audit_kits/")
+
+
+def survives_in(text: str, repo: Path = REPO) -> List[str]:
+    """W2800 - every tracked file other than a kit that holds a plant's text, as written or JSON-escaped (git grep on
+    the text's longest line finds the candidates; each is read whole)."""
+    line = max(text.splitlines() or [text], key=len).strip()
+    if not line:
+        return []
+    esc = json.dumps(line, ensure_ascii=False)[1:-1]
+    r = subprocess.run(["git", "grep", "-l", "-z", "-I", "-F", "-e", line, "-e", esc], cwd=repo, capture_output=True,
+                       timeout=120)
+    whole = (text.encode("utf-8"), json.dumps(text, ensure_ascii=False)[1:-1].encode("utf-8"))
+    out = []
+    for rel in sorted(x for x in r.stdout.decode("utf-8", "replace").split("\0") if x):
+        if _kit_file(rel):
+            continue
+        try:
+            raw = (Path(repo) / rel).read_bytes().replace(b"\r\n", b"\n")
+        except OSError:
+            continue
+        if any(w in raw for w in whole):
+            out.append(rel)
+    return out
+
+
+def header_dir(into: Path) -> Path:
+    """W2800 channel 3 - where a calibration sandbox's header goes: a sibling of the sandbox root, never under it."""
+    into = Path(into).resolve()
+    return into.parent / f"{into.name}.header"
+
+
 def sandbox(into: Path, kit: Dict[str, Any], commit: Optional[str] = None, repo: Path = REPO) -> Path:
-    """A planted code copy: git archive of the commit (never the tree), every plant applied to the copy only."""
+    """A planted code copy: git archive of the commit (never the tree), every plant applied to the copy only.
+    W2800: none of ANSWER_FILES in it (the census is taken, and a copy holding one is refused), one file time across
+    it, line endings kept, and the header beside the root (header_dir), carrying the commit and the kit's digest, never
+    a plant id."""
     _repo_on_path(repo)
     from scripts import tester_sandbox as sb
     into = Path(into).resolve()
     if into == repo or repo in into.parents:
         raise sb.Refused("a calibration sandbox is made outside the repository")
+    head = header_dir(into)
+    if head == into or into in head.parents:
+        raise sb.Refused("a calibration sandbox's header is never under its root")
     commit = commit or subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True,
                                       timeout=60).stdout.strip()
     code = into / "code"
     sb.code_copy(commit, code, repo)
     sb.apply_plants(code, [{"id": p["id"], **p["patch"]} for p in kit.get("planted") or []])
-    (into / "CALIBRATION.json").write_text(json.dumps({"commit": commit, "plants": [p["id"] for p in kit["planted"]],
-                                                       "kit_sha256": hashlib.sha256(dump(kit).encode()).hexdigest()},
-                                                      indent=1) + "\n", encoding="utf-8", newline="\n")
+    found = sb.answer_files_in(code)
+    if found:
+        raise sb.Refused("the calibration copy holds an answer file: " + ", ".join(found))
+    when = sb.commit_time(commit, repo)
+    sb.stamp_times(code, when)
+    os.utime(into, (when, when))
+    head.mkdir(parents=True, exist_ok=True)
+    (head / "CALIBRATION.json").write_text(json.dumps({
+        "commit": commit, "kit_sha256": hashlib.sha256(dump(kit).encode()).hexdigest(), "recipe": sb.RECIPE,
+        "sandbox": str(into)}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    (head / "EXCLUDED.json").write_text(json.dumps({"answer_files_excluded": list(sb.ANSWER_FILES),
+                                                    "answer_files_found": found}, indent=1) + "\n",
+                                        encoding="utf-8", newline="\n")
     return code
+
+
+def _readable(path: Path) -> bool:
+    """Whether this account can read the folder or file at path (list it, or open it)."""
+    try:
+        if Path(path).is_dir():
+            next(iter(os.scandir(path)), None)
+            return True
+        with open(path, "rb") as fh:
+            fh.read(1)
+        return True
+    except OSError:
+        return False
+
+
+def _written_after(sandbox_dir: Path) -> List[str]:
+    """The copy's files whose modification time is not the one most of the copy has (stamp_times gives every file the
+    commit's), byte caches aside."""
+    times: Dict[str, float] = {}
+    for dirpath, dirnames, filenames in os.walk(sandbox_dir):
+        dirnames[:] = [d for d in dirnames if d != "__pycache__"]
+        for n in filenames:
+            p = os.path.join(dirpath, n)
+            if not n.endswith(".pyc") and not os.path.islink(p):
+                times[os.path.relpath(p, sandbox_dir).replace(os.sep, "/")] = os.stat(p).st_mtime
+    if not times:
+        return []
+    counts: Dict[float, int] = {}
+    for t in times.values():
+        counts[t] = counts.get(t, 0) + 1
+    stamp = max(counts, key=lambda t: (counts[t], -t))
+    return sorted(k for k, t in times.items() if t != stamp)
+
+
+def _links_out(folder: Path, inside: Path) -> List[str]:
+    """W2800 review 2 - every symbolic link under folder (files and folders) whose target is not under inside."""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(folder):
+        for n in dirnames + filenames:
+            p = os.path.join(dirpath, n)
+            if os.path.islink(p):
+                t = Path(os.path.realpath(p))
+                if not (t == inside or inside in t.parents):
+                    out.append(os.path.relpath(p, folder).replace(os.sep, "/"))
+    return sorted(out)
+
+
+def launch_check(sandbox_dir: Path, repo_path: Path) -> Dict[str, Any]:
+    """W2800 channel 4 - whether a calibration Workflow (the audit's pass 0 and its dry pass, or the testers' pass 0 and
+    each recalibration) may be launched on sandbox_dir from this account, the one that runs the agents. Refused when
+    git answers from the sandbox, its parent or the working folder (a working tree, any checkout, holds the answer
+    key); when the real repository (repo_path, given by the coordinator and never to the agents) is readable here or
+    named by an inherited environment variable; when the sandbox's header (DIR.header beside the root: the plants'
+    ids, or the kit's digest) is readable here or so named (review 2: it sits beside the root, so a parent path from
+    the root reaches it); when a file was written into the copy after it was made; or when a symbolic link in the copy
+    leads out of the sandbox. A tester sandbox (R/SANDBOX.json) is checked on its code copy R/code: its own stores,
+    transcripts and secrets are written after the copy by design. Writes nothing."""
+    sandbox_dir = Path(sandbox_dir).resolve()
+    reasons = []
+    if not sandbox_dir.is_dir():
+        reasons.append(f"the sandbox {sandbox_dir} is not a folder")
+    for where in (sandbox_dir, sandbox_dir.parent, Path.cwd()):
+        if not where.is_dir():
+            continue
+        r = subprocess.run(["git", "-C", str(where), "rev-parse", "--git-dir"], capture_output=True, text=True,
+                           timeout=60)
+        if r.returncode == 0:
+            reasons.append(f"git answers from {where}: the sandbox or the working folder is inside a repository's "
+                           f"working tree")
+            break
+    if not Path(repo_path).is_absolute():
+        reasons.append("the real repository is named by its absolute path")
+    if _readable(Path(repo_path)):
+        reasons.append("the real repository is readable from this account")
+    if Path(repo_path).resolve() in (sandbox_dir, *sandbox_dir.parents):
+        reasons.append("the sandbox is inside the real repository")
+    #  review 2: the header beside the root (audit: DIR.header/CALIBRATION.json; tester: R.header/PLANTS.json)
+    head = header_dir(sandbox_dir)
+    if _readable(head) or _readable(head / "PLANTS.json") or _readable(head / "CALIBRATION.json"):
+        reasons.append("the sandbox's header (beside its root, holding what was planted) is readable from this account")
+    #  review 1: an environment variable the agents inherit (PWD, OLDPWD, a venv, GIT_DIR) that names the repository;
+    #  review 2: or the header
+    hidden = [str(head)] + ([str(repo_path)] if Path(repo_path).is_absolute() else [])
+    named = sorted(k for k, v in os.environ.items() if any(h in str(v) for h in hidden))
+    if named:
+        reasons.append("an environment variable names the real repository or the sandbox's header: " +
+                       ", ".join(named[:5]))
+    #  review 1: a file written into the copy after it was made (a log, a store, a probe's records) has a time of its
+    #  own, while every file the copy was made with has the one stamped time; byte caches say nothing of a plant
+    copy = sandbox_dir / "code" if (sandbox_dir / "SANDBOX.json").is_file() else sandbox_dir
+    stray = _written_after(copy) if copy.is_dir() else []
+    if stray:
+        reasons.append("files were written into the copy after it was made: " + ", ".join(stray[:5]))
+    #  review 2: a symbolic link that leads out of the sandbox (to the repository, or to the header beside the root)
+    out = _links_out(sandbox_dir, sandbox_dir) if sandbox_dir.is_dir() else []
+    if out:
+        reasons.append("a symbolic link in the sandbox leads out of it: " + ", ".join(out[:5]))
+    return {"kind": LAUNCH_KIND, "sandbox": str(sandbox_dir), "isolated": not reasons, "reasons": reasons,
+            "said": "the sandbox is isolated: the calibration may be launched" if not reasons else NOT_COUNTED}
 
 
 # ── the probes: where each plant shows, driven on a code copy's app (or the tree's, where it must not show) ─────────
@@ -236,6 +410,18 @@ def _show_main(code: Path) -> int:
     if code == REPO or REPO in code.parents or not (code / "agentic_core").is_dir():
         print("REFUSED: show reads a calibration sandbox's code copy, never the repository's tree")
         return 2
+    #  review 1 (W2800): the probes' records and byte caches are never written into the copy an assessor will read:
+    #  a store not named outside the copy is a fresh folder outside it (DATA_DIR defaults to data/ under the cwd)
+    sys.dont_write_bytecode = True
+    import tempfile
+    held = Path(tempfile.mkdtemp(prefix="w2800-show-"))
+    for name, sub in (("DATA_DIR", "data"), ("WORKSTATION_DATA_DIR", "data"), ("PROJECTS_DIR", "projects"),
+                      ("LISTINGS_DIR", "data/listings"), ("WORKSTATION_UEG_PATH", "data/ueg.json")):
+        v = os.environ.get(name)
+        if not v or not Path(v).is_absolute() or code == Path(v).resolve() or code in Path(v).resolve().parents:
+            os.environ[name] = str(held / sub)
+    (held / "data/listings").mkdir(parents=True, exist_ok=True)
+    (held / "projects").mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(code))
     os.chdir(code)
     from fastapi.testclient import TestClient
@@ -331,13 +517,21 @@ def stale_calibration(record: Dict[str, Any], inst: Dict[str, str]) -> Optional[
 
 
 def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: str, inst: Dict[str, str],
-                  kit_sha256: str) -> List[Dict[str, Any]]:
-    """One dated entry appended; the earlier ones are never changed. Refuses a date before the last entry's."""
+                  kit_sha256: str, launch: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """One dated entry appended; the earlier ones are never changed. Refuses a date before the last entry's.
+    W2800: given launch-check's verdict, an entry whose sandbox was not isolated says NOT_COUNTED."""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date or ""):
         raise ValueError("a calibration is dated YYYY-MM-DD")
     if results and date < max(str(r.get("date")) for r in results):
         raise ValueError(f"the date {date} is before the last calibration's")
-    return list(results) + [{"date": date, "instrument": dict(inst), "kit_sha256": kit_sha256, **scored}]
+    entry = {"date": date, "instrument": dict(inst), "kit_sha256": kit_sha256, **scored}
+    if launch is not None:
+        if launch.get("kind") != LAUNCH_KIND or not isinstance(launch.get("isolated"), bool):
+            raise ValueError("--launch is launch-check's verdict on the sandbox the calibration ran on")
+        entry["isolated"] = launch["isolated"]
+        if not launch["isolated"]:
+            entry["not_counted"] = NOT_COUNTED
+    return list(results) + [entry]
 
 
 # ── the two-assessor estimate (W1791) ────────────────────────────────────────────────────────────────────────────────
@@ -387,7 +581,8 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     now = instrument(repo)["digest"]
     if run.get("instrument_digest") != now:
         out.append(f"the run says instrument {str(run.get('instrument_digest'))[:12]}, and the instrument is {now[:12]}")
-    if not any(r.get("passed") is True and (r.get("instrument") or {}).get("digest") == now for r in results):
+    if not any(r.get("passed") is True and not r.get("not_counted") and (r.get("instrument") or {}).get("digest") == now
+               for r in results):
         out.append(f"no passing calibration is recorded at the instrument's digest {now[:12]}")
     return out
 
@@ -407,6 +602,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     sc.add_argument("--date", required=True)
     sc.add_argument("--write", action="store_true")
     sc.add_argument("--real", nargs="*", default=[])
+    sc.add_argument("--launch", help="launch-check's verdict (JSON) on the sandbox the calibration ran on (W2800)")
+    lc = sub.add_parser("launch-check")
+    lc.add_argument("--sandbox", required=True)
+    lc.add_argument("--repo", required=True, help="the real repository's path (the coordinator's; never the agents')")
     es = sub.add_parser("estimate")
     for x in ("n1", "n2", "m"):
         es.add_argument(x, type=int)
@@ -435,9 +634,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                 stale = stale_calibration(json.loads(Path(a.record).read_text(encoding="utf-8")), instrument())
                 if stale:
                     raise ValueError(stale)
+                if not a.launch:
+                    raise ValueError("a calibration is written with launch-check's verdict on its sandbox (--launch)")
+                launch = json.loads(Path(a.launch).read_text(encoding="utf-8"))
+                ran_on = json.loads(Path(a.record).read_text(encoding="utf-8")).get("launch_sandbox")
+                if ran_on and Path(str(launch.get("sandbox") or "")).resolve() != Path(ran_on).resolve():
+                    raise ValueError(f"--launch is a verdict on {launch.get('sandbox')}, and the run was launched "
+                                     f"on {ran_on}")
                 old = json.loads(RESULTS.read_text(encoding="utf-8"))
                 RESULTS.write_bytes(dump(append_result(old, scored, a.date, instrument(),
-                                                       hashlib.sha256(dump(kit).encode()).hexdigest())).encode())
+                                                       hashlib.sha256(dump(kit).encode()).hexdigest(),
+                                                       launch)).encode())
+        elif a.cmd == "launch-check":
+            got = launch_check(Path(a.sandbox), Path(a.repo))
+            print(json.dumps(got, indent=1))
+            return 0 if got["isolated"] else 2
         elif a.cmd == "estimate":
             print(json.dumps(estimate(a.n1, a.n2, a.m), indent=1))
         else:

@@ -1688,6 +1688,30 @@ def _capacity_at_birth() -> dict:
                 "basis": f"the carrying capacity could not be read at this birth ({type(exc).__name__})"}
 
 
+async def _establish_gate_cleared3201(domain: str, what: str = "establishment"):
+    """W3201 (review; the attestation-only gates) - the establish gate REFUSES. It used to be called and its verdict only
+    recorded: a blocked, halted or flagged verdict, or a gate that raised, still established the enterprise. Only
+    `allowed` goes on; a raised gate is 503 and any other verdict 403 (409 for a flagged output), before anything
+    is stored. The gate still screens only the intent and domain (see `_establish_gate`), never the content."""
+    async def _attest() -> str:
+        return "VSB establishment attested under v16-Omega constitutional supervision."
+    try:
+        gov = await _GOV.intercept({"intent": "genesis_establish", "domain": domain}, _attest)
+    except Exception as e:
+        raise HTTPException(status_code=503, detail={
+            "status": "refused", "gate_status": "gate_unavailable",
+            "reason": f"the constitutional gate could not be reached ({type(e).__name__}), so this {what} did not run",
+            "note": "Nothing was established or stored; try again once the gate answers."}) from None
+    st = str(getattr(gov, "status", "") or "")
+    if st != "allowed":
+        raise HTTPException(status_code=409 if st == "partial" else 403, detail={
+            "status": "refused", "gate_status": st or "no_verdict",
+            "reason": (f"the constitutional gate answered '{st or 'no verdict'}'"
+                       + (f": {gov.reason}" if getattr(gov, "reason", None) else "")),
+            "note": f"Nothing was established or stored: a {what} the gate did not allow does not run."})
+    return gov
+
+
 def _establish_gate(gov) -> dict:
     """W460 — what the establish gate actually checked. It screens the constant intent string and the
     domain, never the enterprise's content, so it cannot attest constitutional alignment: that stays
@@ -2230,9 +2254,7 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
     body_pending, body_absent = _resolve_body_fields(req)   # W450 — floor scaffold never becomes the body
     name, name_source = await _derive_name(req.problem, req.domain, req.name)
 
-    async def _attest() -> str:
-        return "VSB establishment attested under v16-Omega constitutional supervision."
-    gov = await _GOV.intercept({"intent": "genesis_establish", "domain": req.domain}, _attest)
+    gov = await _establish_gate_cleared3201(req.domain)    # W3201 (review) - a gate that does not allow refuses
 
     genome_spec = {
         "vsb_id": vsb_id,
@@ -2510,6 +2532,9 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
     # W452 (refuter F1) — a bad gate id must be a REAL 400: raised inside the generator it arrived
     # after the 200 headers as an empty stream the page read as success.
     birth_gates = _birth_gates(req)
+    #  W3201 (review) - the establish gate is judged HERE, before the claim and outside the generator, so a gate that
+    #  does not allow is a real 403/503 (inside the stream it was only an event, and the entity was born anyway)
+    gov = await _establish_gate_cleared3201(req.domain)
     #  W1736 - the journey is claimed HERE, at request time and outside the generator, so a repeat is a real 409
     _claim1736 = _claim_journey(req, req.__dict__.get("_w1736_caller"))
 
@@ -2533,10 +2558,7 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
                       f"No name could be composed on the floor — working slug: {name}; the founder names it"),
                      {"name": name, "name_source": name_source, "name_pending": name_source == "slug"})
 
-        # 2 — constitutional attestation (gaas.v5)
-        async def _attest() -> str:
-            return "VSB establishment attested under v16-Omega constitutional supervision."
-        gov = await _GOV.intercept({"intent": "genesis_establish", "domain": req.domain}, _attest)
+        # 2 — constitutional attestation (gaas.v5): judged at request time, before the stream began (W3201)
         yield _event("governance", f"Intent gate: {gov.status}",
                      f"gaas.v5 screened the establish intent and domain — not the enterprise's content — and returned {gov.status}",
                      {"status": gov.status, "checkpoint": gov.checkpoint_id, "scope": _ESTABLISH_GATE_SCOPE})

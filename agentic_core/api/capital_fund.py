@@ -26,6 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
+from agentic_core.auth import owner_ids as _oi3102                     # W3102 - the asker by account id
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
@@ -514,6 +515,7 @@ def _request_view(c: dict, allocation: dict | None) -> dict:
         "purpose": asked.get("purpose"), "domain": asked.get("domain"), "realm": asked.get("realm"),
         "amount": c.get("est_distributable_wst"),
         "requested_by": asked.get("requested_by"), "requested_by_verified": asked.get("requested_by_verified"),
+        **_oi3102.carried_keys(asked),                   # W3102 - the asker's account id, as the request kept it
         "requested_at": asked.get("first_requested_at") or c.get("submitted_at"),
         "fund_available_at_request": asked.get("fund_available_at_request"),
         **_decision_of(c),
@@ -668,6 +670,7 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     requester = request_owner_id(user, "single-user-mode")
     requester_verified = bool(auth_enabled() and user)
+    _bound3102 = _requester_binding(requester, user, requester_verified)     # W3102 - the asker's account id
 
     # §8 survival instinct — the organism's posture is ADVISORY only (virtual WST): restraint is flagged when
     # the organism is energy-depleted and the tranche is a large fraction of remaining capital. It decides
@@ -690,7 +693,7 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
             #  record under review keeps exactly what its decider was shown
             asked = {"project_id": pid, "project_name": req.project_name, "purpose": req.purpose,
                      "domain": req.domain, "realm": req.realm, "amount": amount,
-                     "requested_by": requester, "requested_by_verified": requester_verified,
+                     "requested_by": requester, "requested_by_verified": requester_verified, **_bound3102,
                      "requested_at": now, "recipient_kind": who["kind"],
                      "fund_available_at_request": fund["available"],
                      "currency": fund.get("currency")}
@@ -795,6 +798,7 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
             "consume_id": consume_id,
             "requested_by": requester,
             "requested_by_verified": requester_verified,
+            **_bound3102,
             "homeostasis_caution": caution,
             "governance": dict(_governance),
             "allocated_at": now,
@@ -888,6 +892,7 @@ async def reverse_allocation(allocation_id: str, req: ReverseAllocationRequest,
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     requester = request_owner_id(_u, "single-user-mode")
     requester_verified = bool(auth_enabled() and _u)
+    _bound3102 = _requester_binding(requester, _u, requester_verified)       # W3102 - the asker's account id
     held, consumed = _gov._materiality_gate(_gov.FUND_ENTITY_ID, amount,
                                             source=_gov.FUND_REVERSAL_SOURCE_PREFIX + allocation_id,
                                             counterparty=allocation_id)
@@ -898,7 +903,8 @@ async def reverse_allocation(allocation_id: str, req: ReverseAllocationRequest,
         if cca_id and not rejected:
             asked = {"allocation_id": allocation_id, "amount": amount, "reason": req.reason,
                      "project_id": target.get("project_id"), "project_name": target.get("project_name"),
-                     "requested_by": requester, "requested_by_verified": requester_verified, "requested_at": now}
+                     "requested_by": requester, "requested_by_verified": requester_verified, "requested_at": now,
+                     **_bound3102}
 
             def _note(fresh: dict) -> None:
                 if fresh.get("status") == "submitted":
@@ -1003,12 +1009,23 @@ def _recipient_is_yours(rid, user, seen: dict) -> bool:
     return seen[rid]
 
 
+def _requester_binding(requester, user, verified: bool) -> dict:
+    """W3102 (FU-2314) - the account id of the signed-in asker, stamped beside requested_by (owner_ids.binding); none
+    with sign-in off (the record as before)."""
+    return _oi3102.binding(requester, user) if verified else {}
+
+
 def _yours(row, user, seen: dict) -> bool:
     """W1701 - an allocation or an allocation request is the caller's when they asked for it (requested_by, stamped by
-    the server with the signed-in account) or when its recipient is theirs."""
+    the server with the signed-in account) or when its recipient is theirs. W3102 (FU-2314) - "asked for it" by the
+    account id stamped beside requested_by (owner_ids.is_mine), never by the bare name: a row stamped before W3102 is
+    read by the migration's rule over requested_by and the time it states (requested_at, allocated_at), so an account
+    given a name removed before the names' history was kept, or a name reused later, is not listed the earlier
+    person's requests. Review 1: a row that states no time is no one's (owner_ids.STATED_ONLY), never read by the fund
+    store's last write, which every asker moves."""
     if not isinstance(row, dict) or not isinstance(user, dict):
         return False
-    if row.get("requested_by_verified") is True and row.get("requested_by") == user.get("username"):
+    if row.get("requested_by_verified") is True and _oi3102.is_mine(user, row, "requested_by", _oi3102.STATED_ONLY):
         return True
     return _recipient_is_yours(row.get("project_id"), user, seen)
 

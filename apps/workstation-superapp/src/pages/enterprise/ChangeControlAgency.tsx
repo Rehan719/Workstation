@@ -649,8 +649,9 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
                     mechanically-checkable requirement is unmet. Leaving the old wording would have been an
                     over-claim on the surface about the platform's own gate. */}
                 <span>— this is the type's tier; naming something constitutional or organism-wide in the
-                  description raises it to CRITICAL. A LOW change is auto-approved when the measured part of
-                  the organism composite is ≥ 60%, immune threat is NOMINAL or ELEVATED, <span className="text-amber-400/90">and
+                  description raises it to CRITICAL. No change is approved automatically: a person decides
+                  each one (W3000). A LOW change carries the rule's recommendation to approve when the measured
+                  part of the organism composite is ≥ 60%, immune threat is NOMINAL or ELEVATED, <span className="text-amber-400/90">and
                   the delivery-method gate finds no checkable requirement unmet</span> — which is why the
                   rationale and affected systems above are asked for</span>
               </div>

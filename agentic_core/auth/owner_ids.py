@@ -535,7 +535,10 @@ MADE_BY = ("the signed-in account that made it (bound by its account id from W27
 MADE_KEYS = ("created_at", "created", "made_at", "registered_at", "requested_at", "left_at", "started_at", "kept_at",
              "spawned_at", "saved_at", "raised_at", "filed_at", "posted_at", "recorded_at", "entered_at",
              "opened_at",                     # W2707 review 1 - a quality defect states only this (vbs/qms.py)
-             "at", "ts", "timestamp")
+             "at", "ts", "timestamp",
+             #  W3102 - the times a week entry, a change, a GMP record and an allocation state (last, so no record
+             #  that states an earlier key is read differently)
+             "written_at", "submitted_at", "allocated_at")
 KEYS = (ENTITY_ACCOUNT, ENTITY_BASIS, ENTITY_BOUND_AT)
 
 #  THE STORES THE MIGRATION AND THE GIVE-BACK WALK (each read from disk on every use, so a record bound on disk is the
@@ -604,14 +607,33 @@ def _model_file(rec: Any) -> Optional[pathlib.Path]:
         return None
 
 
+#  W3102 review 1 - A STORE MANY PEOPLE WRITE (one file holding every person's records: the week entries, the holds,
+#  the rosters, the GMP records, the fund, a change another person decides). Its file's last write is moved by ANY
+#  writer, the later holder of a name included: their own entry written to the same file put the file's time after
+#  their account was made, and an earlier person's record that states no time became theirs by the rule. A caller
+#  passes STATED_ONLY in place of such a file: a record not yet bound is read by the time it states alone, and one that
+#  states none is no one's (every writer of these stores has always stamped its time, so only a hand-made record
+#  states none; it is kept, never rewritten. W3102 review 2: no path exists today for a person (an administrator, with a
+#  recorded reason) to bind such a record to its real owner; FU-2424 registers that for the Owner, and until then such a
+#  record is the administrator's to read only where the store gives an administrator reach (never the week entries).
+class _StatedOnly:
+    def __repr__(self) -> str:
+        return "owner_ids.STATED_ONLY"
+
+
+STATED_ONLY = _StatedOnly()
+
+
 def made_at_any(rec: Any, path: Any = None) -> Any:
     """When a record was made, as the migration's rule reads it: the first time it states (MADE_KEYS); else its file's
     last write (a time it was certainly made by; a project's or a listing's own file when no path is given); else
-    None."""
+    None. With path STATED_ONLY (a store many people write, see above): the time it states, else None."""
     for k in MADE_KEYS:
         v = _stated(rec, k)                          # review 2 of W2707 - a model's default is not a stated time
         if _iso(v):
             return v
+    if path is STATED_ONLY:
+        return None
     try:
         p = pathlib.Path(path) if path is not None else _model_file(rec)
         return p.stat().st_mtime if p is not None and p.is_file() else None
@@ -628,8 +650,11 @@ def owned_by(rec: Any, field: str = "owner_id", path: Any = None) -> Optional[st
     if is_bound(rec):
         v = _get(rec, ENTITY_ACCOUNT)
         return v if isinstance(v, str) and v else None
+    made = made_at_any(rec, path)
+    if made is None and path is STATED_ONLY:         # W3102 review 1 - no time stated in a shared store: no one's
+        return None
     try:
-        return account_for_name(_get(rec, field), made_at_any(rec, path))[0]
+        return account_for_name(_get(rec, field), made)[0]
     except Unread:
         return None
 
@@ -683,6 +708,29 @@ def may_name(user: Any, name: Any, made_at: Any = None) -> bool:
     """The same check for a record known here only by the name it carries and, where it states one, the time it was
     made (a hub record's principal, a ticket's asker, a wallet's holder, a run's attributed account)."""
     return may_reach(user, {"owner_id": name, "created_at": made_at})
+
+
+#  W3102 - A NAME KEPT BESIDE THE ACCOUNT ID IT WAS GIVEN FOR: a roster keyed by name (the clinical reviewers, the
+#  scholars, the QA signatories), a hold's named reviewer. The entry is the caller's only by the NAME AND THE ID: an
+#  entry that carries the id (stamped at engage, or at the write) by that id, and only while the name is still that
+#  account's; an entry written before W3102 (no id) by the migration's rule over the name and the time it states
+#  (made_at, else its file's last write; with STATED_ONLY, the time it states alone), never the time of the request.
+#  A name alone decides nothing; with sign-in off, the names compared as before (the one person's install). While the
+#  stores cannot be read whole: no one (fail closed).
+def entry_is_mine(user: Any, name: Any, entry: Any = None, id_key: str = "account_id", made_at: Any = None,
+                  path: Any = None) -> bool:
+    """Whether a name kept with (or, before W3102, without) the account id it was given for is this caller's: see the
+    words above. ENTRY is the mapping that may carry ID_KEY (a roster entry, a hold); MADE_AT the time it states."""
+    if not isinstance(name, str) or not name:
+        return False
+    view = {"owner_id": name, "made_at": made_at}
+    if isinstance(entry, dict) and id_key in entry:
+        v = entry.get(id_key)
+        view[ENTITY_ACCOUNT] = str(v) if isinstance(v, (str, int)) and str(v) else None
+        if not is_mine(user, view, "owner_id", path):
+            return False
+        return not _signed_in() or name_is_owner(name, view)
+    return is_mine(user, view, "owner_id", path)
 
 
 #  review 2 of W2707 - THE STORES KEYED BY THE NAME ITSELF (the workspace file, the forecast kept per composer, the
@@ -895,6 +943,68 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
             if n:
                 atomic_write_json(p0, rows)
                 moved += n
+    return moved + _given_back_names_kept_with_ids(old_id, new_id)
+
+
+#  W3102 review 1 - THE IDS W3102 KEEPS BESIDE A NAME COME BACK WITH THE NAME. W3102 stamped the account id on a week
+#  entry, a GMP record, an allocation and its request, a change, a hold's named reviewer and the entries of the
+#  clinical and scholars' rosters, and reads them by that id alone; the give-back (W1711) gives the returning person a
+#  NEW account id, and moved none of them, so the very person the name was given back to lost their own week notes,
+#  their requests and changes, their place on a roster and the holds named for them, which they had read by the name
+#  before W3102. Each of these keys equal to the removed account's id moves to the new one (a binding's basis and time
+#  with it), under each store's own lock; nothing else in the file is changed, nothing is deleted.
+def _w3102_kept_ids() -> list:
+    """[(path or folder, "file" | "dir", the keys holding an account id)] of the stores W3102 stamps (see above)."""
+    import importlib
+
+    def at(mod, attr, *args):
+        try:
+            v = getattr(importlib.import_module(mod), attr)
+            return pathlib.Path(v(*args) if callable(v) else v)
+        except Exception:                            # noqa: BLE001 - a store that cannot be found is not walked
+            return None
+    return [(at("agentic_core.api.wellbeing", "_store_path"), "file", (ENTITY_ACCOUNT,)),
+            (at("agentic_core.care.hold", "_holds_path"), "file", ("reviewer_account_id",)),   # its owner: STORES
+            (at("agentic_core.care.hold", "_roster_path"), "file", ("account_id",)),
+            (at("agentic_core.api.scholar_review", "_roster_path"), "file", ("account_id",)),
+            (at("agentic_core.science.gmp_signoff", "_p", "records"), "file", (ENTITY_ACCOUNT,)),
+            (at("agentic_core.api.capital_fund", "_FUND_STORE"), "file", (ENTITY_ACCOUNT,)),
+            (at("agentic_core.api.change_control", "_CCA_STORE"), "dir", (ENTITY_ACCOUNT,))]
+
+
+def _move_ids(doc: Any, keys: tuple, old_id: str, new_id: str) -> int:
+    n = 0
+    if isinstance(doc, dict):
+        for k in keys:
+            if doc.get(k) == old_id:
+                doc[k] = new_id
+                if k == ENTITY_ACCOUNT:
+                    doc[ENTITY_BASIS], doc[ENTITY_BOUND_AT] = GIVEN_BACK, _stamp()
+                n += 1
+        for v in doc.values():
+            n += _move_ids(v, keys, old_id, new_id)
+    elif isinstance(doc, list):
+        for v in doc:
+            n += _move_ids(v, keys, old_id, new_id)
+    return n
+
+
+def _given_back_names_kept_with_ids(old_id: str, new_id: str) -> int:
+    from agentic_core.config import atomic_write_json, store_lock
+    moved = 0
+    for where, kind, keys in _w3102_kept_ids():
+        if where is None or not where.exists():
+            continue
+        for p in (sorted(where.glob("*.json")) if kind == "dir" else [where]):
+            with store_lock(p):
+                try:
+                    doc = json.loads(p.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue                         # not read whole: never written over
+                n = _move_ids(doc, keys, old_id, new_id)
+                if n:
+                    atomic_write_json(p, doc)
+                    moved += n
     return moved
 
 

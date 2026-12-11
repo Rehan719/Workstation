@@ -1,5 +1,5 @@
 {
- "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows.",
+ "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows. W3000 (F1) adds the supply chain (the lock and manifest files, the image and CI builds) and the sandbox's own block files; an extensionless file name with no wildcard (Dockerfile) is matched in a body by its bare name too.",
  "paths": [
   {
    "glob": "agentic_core/auth/**",
@@ -148,6 +148,78 @@
   {
    "glob": "scripts/followups.py",
    "why": "the register's own tool, which adds, closes and checks its rows (added by N03's review 2: the register is protected, and so is what writes it)"
+  },
+  {
+   "glob": "requirements*.txt",
+   "why": "Python requirements, each file (W3000, F1: the supply chain; a loop that could edit one could install anything; at any depth, read as its file name)"
+  },
+  {
+   "glob": "poetry.lock",
+   "why": "the Python lock file (W3000, F1: the supply chain; at any depth, read as its file name)"
+  },
+  {
+   "glob": "pyproject.toml",
+   "why": "the Python project manifest (W3000, F1: the supply chain; at any depth, read as its file name)"
+  },
+  {
+   "glob": "package.json",
+   "why": "the Node manifest (W3000, F1: the supply chain; at any depth, read as its file name)"
+  },
+  {
+   "glob": "package-lock.json",
+   "why": "the Node lock file (W3000, F1: the supply chain; at any depth, read as its file name)"
+  },
+  {
+   "glob": "Dockerfile",
+   "why": "the image build (W3000, F1: the supply chain; at any depth, and named in a body by its bare name)"
+  },
+  {
+   "glob": "docker-compose*.yml",
+   "why": "the container composition (W3000, F1: the supply chain; at any depth, read as its file name)"
+  },
+  {
+   "glob": "docker-compose*.yaml",
+   "why": "the container composition under its .yaml name (W3000 review 1: Docker Compose reads it as it reads docker-compose.yml; at any depth, read as its file name)"
+  },
+  {
+   "glob": "compose*.yaml",
+   "why": "the container composition under the name Docker Compose reads first (W3000 review 1: compose.yaml is preferred to docker-compose.yml, so a new one would replace the protected file; at any depth, read as its file name)"
+  },
+  {
+   "glob": "compose*.yml",
+   "why": "the container composition under the name Docker Compose reads second (W3000 review 1: as compose.yaml; at any depth, read as its file name)"
+  },
+  {
+   "glob": ".dockerignore",
+   "why": "what the image build leaves out of its context (W3000 review 1: a loop that could edit it could copy a secret into the release image; at any depth, read as its file name)"
+  },
+  {
+   "glob": ".github/workflows/**",
+   "why": "the CI workflows (W3000, F1; already under .github/**, restated so the supply chain is listed whole)"
+  },
+  {
+   "glob": "scripts/dependency_audit.py",
+   "why": "the dependency audit's tool (W3000, F1: what checks the supply chain)"
+  },
+  {
+   "glob": "docs/DEPENDENCY_AUDIT.json",
+   "why": "the dependency audit's record (W3000, F1: what checks the supply chain)"
+  },
+  {
+   "glob": "sitecustomize.py",
+   "why": "the sandbox's own block file as Python loads it (W3000, F1: a candidate that wrote one could replace the loop sandbox's block; at any depth, read as its file name)"
+  },
+  {
+   "glob": "usercustomize.py",
+   "why": "the file Python loads beside sitecustomize (W3000, F1: a candidate that wrote one could run before the sandbox's block; at any depth, read as its file name)"
+  },
+  {
+   "glob": "agentic_core/mcp/**",
+   "why": "the integrated MCP package (Phase 14, added by W2901, MCP-A01): what no MCP surface lists or projects, the servers register's reader, and every later MCP file (a loop that could edit it could widen what leaves through an MCP host or what the client admits)"
+  },
+  {
+   "glob": "docs/MCP_SERVERS.json",
+   "why": "the MCP servers register (added by W2901, MCP-A01): the module, tools and person-written pinned descriptions of each server the client may one day call"
   }
  ],
  "settings": [

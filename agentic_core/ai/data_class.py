@@ -60,6 +60,13 @@ CLASSES["children_education"] = ("children's education: education material not c
 #  or docs/fidelity_runs/, and never a module of a domain kept on the platform (agentic_core/ai/context_manifest.py
 #  builds and screens every such send; one finding refuses it)
 CLASSES["repository_text"] = "bytes of tracked files at a named commit, after the privacy screen"
+#  W2901 (MCP-A01, P14.1; the integrated MCP design of 6 Dec 2026, B3 and C12) - the two NON-PERSONAL classes an MCP host
+#  on the Owner's machine may be served (docs/PERMITTED_USE.json row mcp_host_owner_machine, held, admission false).
+#  Neither carries a person's words, an account's name, an owner's name, a member or a plan's text.
+CLASSES["platform_metadata"] = ("platform metadata: the resource registry, its contracts, availability and plan counts; "
+                                "no person's words and no account name")
+CLASSES["entity_metadata"] = ("entity metadata: an entity's id, name, stage, status, created_at and profile, and its "
+                              "cascades' ids, outcome words and digests; no owner name, member or plan text")
 BARRED["religious_content"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["religious_content"]
                                + ", even with the external switch on")
 BARRED["care_health"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["care_health"]
@@ -100,6 +107,41 @@ def declared_exactly(data_class: Optional[str]) -> Iterator[None]:
         yield
     finally:
         _DECLARED.reset(token)
+
+
+#  W2901 (MCP-A01, P14.1; closes F2 of the integrated MCP design) - ONE KEPT-TEXT FORM. A screen that matches kept words
+#  against text as given lets a full-width ("ｑｕｒａｎ") or zero-width ("Q​uran") spelling past it. Every screen that
+#  decides whether text names something kept (context_manifest.KEPT_WORDS on a path, and every MCP screen) reads this
+#  form: invisible format characters (Unicode category Cf) removed, NFKC, casefolded, and combining marks stripped. The
+#  scholarly egress's forms (agentic_core/science/egress.py screen_forms) are built from the same two steps below, so
+#  its behaviour is unchanged.
+def folded_form(text: Any) -> str:
+    """NFKC, then casefolded (the egress's second form)."""
+    import unicodedata as _ud
+    return _ud.normalize("NFKC", str(text)).casefold()
+
+
+def marks_off(text: Any) -> str:
+    """Decomposed (NFKD) with every combining mark taken out (the egress's third form, over the folded one)."""
+    import unicodedata as _ud
+    return "".join(c for c in _ud.normalize("NFKD", str(text)) if not _ud.combining(c))
+
+
+#  W2901 review: the invisible code points that are not format characters (Cf) and that marks_off keeps, because their
+#  combining class is 0: the Hangul fillers (letters, Lo). Nonspacing and enclosing marks (Mn, Me) of class 0 - the
+#  combining grapheme joiner, the variation selectors, the Mongolian ones - are taken out by category below.
+_INVISIBLE_LETTERS = frozenset("\u115f\u1160\u3164\uffa0")
+
+
+def kept_text_form(text: Any) -> str:
+    """The one form a kept-word screen reads: Cf characters removed (before and after, since folding can surface
+    none but a decomposition must not hide one), NFKC, casefolded, marks stripped (every nonspacing or enclosing mark,
+    whatever its combining class, and the invisible Hangul fillers)."""
+    import unicodedata as _ud
+
+    def _no_cf(s: str) -> str:
+        return "".join(c for c in s if _ud.category(c) not in ("Cf", "Mn", "Me") and c not in _INVISIBLE_LETTERS)
+    return _no_cf(marks_off(folded_form(_no_cf(str(text if text is not None else "")))))
 
 
 #  W1261 - THE OWNER'S RULING 4 OF 2026-11-27, ON EDUCATION. The Owner wrote, in chat, "I want to go with your

@@ -305,7 +305,7 @@ class PersonaSession:
         from agentic_core.auth import testers
         from scripts import tester_sandbox as sb
         self.root, self.persona = Path(root), persona
-        self.head = sb.marker(self.root)
+        self.head = sb.public_marker(self.root)      # W2800: never the plants (the persona's process)
         if self.head is None:
             raise Refused("the root is not a tester sandbox")
         self.role = testers.role(persona)

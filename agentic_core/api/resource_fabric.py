@@ -1206,6 +1206,78 @@ async def _run_form(form: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, Any]
 
 _BY_ID = {r["id"]: r for r in _REGISTRY}
 
+#  W2901 (MCP-A01, P14.1; the integrated MCP design of 6 Dec 2026, section 3b) - WHAT EACH CONTRACT CARRIES BESIDE WHAT
+#  IS DERIVED. One row for every registration (all 67): its contract_version, pinned by hand and keyed to the schema
+#  digest (instrument_cell.schema_digest): a change to inputs, required, yields or persists needs a new version here,
+#  and scripts/fabric_contracts.py --check refuses the same version over a changed digest; its data_class; and its
+#  trust_class (platform, reference or outside: every registration here is the platform's own).
+#  THE RULE FOR data_class (the critique, section 5): set only from the handler's declared stores and, for a form, its
+#  domain (data_class.KEPT_IN_DOMAINS names the class a kept domain's material is; any other form carries what a
+#  person typed into it, person_entered). Anything else is "not_declared": no registration below declares by class
+#  the stores its handler reads or writes, so none is guessed. A reviewer reads each row against that rule.
+_NOT_DECLARED_CLASS = "not_declared"
+_CONTRACT: Dict[str, Dict[str, Any]] = {
+    "bdp": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "spi": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "apie": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "ddpie": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "cognitive_cascade": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "mjm": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "nexus": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "genesis": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "synthesis_studio": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "reactor": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "factory": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "incubator": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "petri_dish": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "experimentation": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "studio": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "generator": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "digital_twin": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "gaas_v5": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "sovereign_evolution": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "nervous_system": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "immune": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "self_healing": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "metabolic": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "circadian": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "genome": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "vsb_spawn": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "genesis_establish": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "vsb_org_swarm": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "change_control": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "capital_fund": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "products_catalogue": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "build_to_order": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "compliance": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "native_orchestrator": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "native_ensemble": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "native_swarm": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "sandbox": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "omnimedia": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "federation_mesh": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "mega_project": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "resource_optimizer": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "truth_consensus": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+}
+
+
+def _form_data_class(domain: str) -> str:
+    """A form's data class, from its domain alone: the kept class KEPT_IN_DOMAINS names, else person_entered."""
+    from agentic_core.ai import data_class as _dc2901
+    return _dc2901.KEPT_IN_DOMAINS.get(str(domain).lower(), "person_entered")
+
+
+_CONTRACT.update({f["id"]: {"contract_version": 1, "data_class": _form_data_class(f["domain"]),
+                           "trust_class": "platform"} for f in _FORMS})
+#  W2901 - the side-effect class is DERIVED from persists (instrument_cell.SIDE_EFFECT_OF_PERSISTS); a registration
+#  whose records are a person's or an entity's own is raised here, with what was read. Raised, never lowered.
+_SIDE_EFFECT_RAISED: Dict[str, tuple] = {
+    "genesis": ("S3", "the journey saves its own record of the person's venture on every run (_FACILITY_PERSISTS)"),
+    "vsb_org_swarm": ("S3", "the org cascade files the tiers' identity and development records of an entity on every "
+                            "run (_FACILITY_PERSISTS)"),
+}
+
 
 def _load_compositions() -> List[Dict[str, Any]]:
     """FOR READING ONLY. Tolerant: a store that cannot be read is shown as empty to a list or a lookup.
@@ -2171,11 +2243,14 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             health = _ctx_cc.get("composite_health_measured_only")
             threat = immune.status().get("threat_level", "NOMINAL")
             _decidable = health is not None
+            #  W3000 review 1 (F2; OD-O1) - this row said "auto-approved" for a healthy LOW change and "queued for AI
+            #  review" for the rest: Change Control approves nothing automatically now, and a review only recommends.
+            #  Every tier waits for a person; the LOW-tier rule's view is a recommendation
             verdict = ("blocked (human escalation)" if tier == "CRITICAL"
                        else "not assessable (nothing measured)" if not _decidable
-                       else "auto-approved" if (tier == "LOW" and float(health) >= 0.6
-                                                and threat in ("NOMINAL", "ELEVATED"))
-                       else "queued for AI review")
+                       else "held for a person (the LOW-tier rule recommends approval)" if (
+                           tier == "LOW" and float(health) >= 0.6 and threat in ("NOMINAL", "ELEVATED"))
+                       else "held for a person (a review only recommends)")
             return {"resource": "change_control", "ran": "/api/v1/cca/submit (assess · not persisted)",
                     "impact_tier": tier, "verdict": verdict,
                     # W494 (refutation) — float(None) raises on the not-assessable path, and the key was

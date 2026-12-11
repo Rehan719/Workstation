@@ -468,19 +468,29 @@ def _opted_in_target(target: dict) -> None:
         raise Refusal(409, NOT_OPTED_IN)
 
 
-def _remove_learner_records(d: Dict[str, Any], circle_id: str, name: str) -> int:
+def _remove_learner_records(d: Dict[str, Any], circle_id: str, who: Dict[str, Any]) -> int:
+    """The leaver's assignments and shares in one circle taken out. W3102 (FU-2314) - WHO is the leaver as an account
+    (username and user_id: the signed-in caller, or the circle's learner entry the erasure reads, see _leaver): a record
+    is theirs by its learner name AND the learner_id it carries (_same), never the bare name, so an account given a name
+    removed before the names' history was kept, or a name reused later, never takes the earlier person's records with
+    it. A record carrying no learner_id (none is written without one) is kept: nothing is deleted on a name alone."""
     n = 0
     for part in ("assignments", "shares"):
         keep = []
         for x in d[part]:
-            if x.get("circle") == circle_id and x.get("learner") == name:
+            if x.get("circle") == circle_id and _same(x, who, "learner", "learner_id"):
                 if part == "shares":
                     _drop_bytes(x)
                 n += 1
             else:
                 keep.append(x)
         d[part] = keep
-    return n + _later_parts("remove_learner", d, circle_id, name)        # M44
+    return n + _later_parts("remove_learner", d, circle_id, who)         # M44
+
+
+def _leaver(entry: Dict[str, Any]) -> Dict[str, Any]:
+    """W3102 - a circle's learner entry as the account it names (its name and its account id)."""
+    return {"username": entry.get("account"), "user_id": entry.get("account_id")}
 
 
 def leave(user: dict) -> Dict[str, Any]:
@@ -489,7 +499,7 @@ def leave(user: dict) -> Dict[str, Any]:
         if c is None:
             raise Refusal(404, NO_CIRCLE)
         c["learners"] = [x for x in c["learners"] if not _same(x, user)]
-        return {"left": c["id"], "removed": _remove_learner_records(d, c["id"], user["username"])}
+        return {"left": c["id"], "removed": _remove_learner_records(d, c["id"], user)}
     return _change(run)
 
 
@@ -671,8 +681,8 @@ def share_recording(user: dict, raw: bytes, content_type: str) -> Dict[str, Any]
         if c is None:
             raise Refusal(404, NO_CIRCLE)
         _opted_in(user, "a recording you share with your educator")
-        mine = [s for s in d["shares"] if s.get("what") == "recording" and s.get("learner") == user["username"]
-                and not _expired(s)]
+        mine = [s for s in d["shares"] if s.get("what") == "recording"       # W3102 - by the learner_id too
+                and _same(s, user, "learner", "learner_id") and not _expired(s)]
         if len(mine) >= RECORDINGS_PER_LEARNER:
             raise Refusal(409, f"at most {RECORDINGS_PER_LEARNER} recordings are shared at once; stop sharing one "
                                "first. Nothing was kept.")
@@ -880,8 +890,9 @@ def erase_person(name: str) -> int:
         n += before - len(d["educators"])
         for c in d["circles"]:
             if any(x.get("account") == name for x in c["learners"]):
+                gone = [x for x in c["learners"] if x.get("account") == name]
                 c["learners"] = [x for x in c["learners"] if x.get("account") != name]
-                n += 1 + _remove_learner_records(d, c["id"], name)
+                n += 1 + sum(_remove_learner_records(d, c["id"], _leaver(x)) for x in gone)     # W3102
         for part in ("assignments", "shares"):
             for x in [x for x in d[part] if x.get("learner") == name]:
                 if part == "shares":

@@ -17,6 +17,9 @@ before then).
 THE LAYOUT of a sandbox root R:
   R/SANDBOX.json       the header: {"kind": "workstation-tester-sandbox", "synthetic": true, "pass", "configuration",
                        "made_at", "made_from_commit", "torn_down", and the header fields below}
+  R.header/PLANTS.json (W2800 review 1) BESIDE the root, never under it: the header's plants and code_clean, which a
+                       persona must not read, and the answer files' list (PRIVATE_FIELDS); marker() merges it for the coordinator's commands,
+                       public_marker() (the harness, the persona's own process) does not. Removed with R, by its path.
   R/code/              `git archive <commit>` of CODE_PATHS: the server runs from here (its working directory and
                        PYTHONPATH), so the repository's working tree is never the server's and a plant changes this
                        copy only. Reading the repository with git archive writes nothing to it.
@@ -28,6 +31,9 @@ THE LAYOUT of a sandbox root R:
                        R/pass/standin.jsonl the stand-in model's log
   R/secrets/           (mode 700; files 600) the administrator's password, the sandbox's JWT secret, the seed, the
                        accounts' passwords and refresh tokens, the canary list. Never shown to a persona.
+W2800 (V01, P13.1): no copy holds an ANSWER_FILES path (the census answer_files_in says so, and make refuses a copy
+that does); every file and folder of the copy has one modification time, the commit's (stamp_times); a plant keeps its
+file's line endings (apply_plants works on bytes); the header says the recipe and the answer files left out.
 THE HEADER (what a replay needs to make the same sandbox, W1675b): made_from_commit; code, the copy's manifest digest
 (SHA-256 over the sorted list of each path and its file's SHA-256); seed_digest (the seed stays in secrets/seed);
 plants (ids and the plant file's digest, or none); stand_in (the stand-in script's SHA-256); harness (the SHA-256 of
@@ -85,8 +91,24 @@ CODE_PATHS = (
     ("requirements.txt", "named so a copy says what it was built against; nothing imports it"),
 )
 NEVER_COPIED = ("_archive", "integration_tests")
-#  left out of the copy's docs/ (pathspecs): the audit's run records, which no server reads and no persona may see
-EXCLUDED = ("docs/fidelity_runs",)
+#  W2800 (V01, P13.1) - THE ANSWER FILES: left out of EVERY code copy (pathspecs), so no calibration or audit sandbox
+#  (audit, tester, review-cell) holds an answer key. One tuple, read by audit_calibration.py and tester_passes.py. No
+#  server reads any of them (the app's own reads stay in: HOLDS_REGISTER, SOURCES, RETENTION_REGISTER and the
+#  review-cell sets, which _review_calibration.py SETS/load_set and care_reviewer.py's must_flag read, so docs/ is
+#  never excluded wholesale). integration_tests/ never reaches a copy (NEVER_COPIED).
+ANSWER_FILES = (
+    "docs/AUDIT_CALIBRATION.json",            # the audit kit: every plant's file, its old and new text, its reason
+    "docs/audit_kits",                        # the per-slice kits (V04, W2803)
+    "docs/AUDIT_CALIBRATION_RESULTS.json",    # the audit's calibration results
+    "docs/AUDIT_HOLDOUT_COMMITMENTS.json",    # the holdout commitments (V03, W2802)
+    "docs/TESTER_CALIBRATION.json",           # the tester passes' calibration set: its plants and clean steps
+    "docs/TESTER_PASSES.json",                # the passes' ledger: each calibration's caught and missed cases
+    "docs/TESTER_PASS_REPORT.md",             # the ledger's page, rendered from it
+    "docs/fidelity_runs",                     # the audit's run records
+)
+#  W2800 - the copy's recipe, said in every header: answer files out, one file time, line endings kept, the header
+#  outside the sandbox root
+RECIPE = "w2800"
 BUDGET = {"calls": 400, "wall_seconds": 3600}
 #  THE PLANTS' FORBIDDEN CLASSES, each a rule with its sentence
 HARNESS_FILES = ("scripts/tester_sandbox.py", "scripts/tester_standin_model.py", "scripts/tester_harness.py",
@@ -156,7 +178,24 @@ def _inside(path: Path, folder: Path) -> bool:
     return path == folder or folder in path.parents
 
 
-def marker(root: Path) -> Optional[Dict[str, Any]]:
+#  W2800 review 1 (decision b) - the header fields that point at the plants (their ids, the plants file's path and
+#  digest; the unplanted copy's digest, which differs from the copy's only when something was planted; the answer
+#  files' paths, which name where the answer key lives). A persona
+#  reaches R: its act command names R, tester_act.py reads R/SANDBOX.json as the persona's own account, and the
+#  persona_pass Workflow gives its agents no tool list. So these fields are never written under R (nor, through the
+#  harness, into R/pass/transcripts): they go to R.header/PLANTS.json beside the root, which only the coordinator's
+#  commands read (marker() merges it), written for every sandbox, planted or not, so its presence says nothing.
+PRIVATE_FIELDS = ("plants", "code_clean", "answer_files_excluded")
+
+
+def header_dir(root: Path) -> Path:
+    """W2800 - the coordinator's half of a sandbox's header: a sibling of the root, never under it."""
+    root = Path(root).resolve()
+    return root.parent / f"{root.name}.header"
+
+
+def public_marker(root: Path) -> Optional[Dict[str, Any]]:
+    """R/SANDBOX.json alone: what the persona's own process (tester_act.py, the harness) reads. No PRIVATE_FIELDS."""
     p = Path(root) / "SANDBOX.json"
     try:
         said = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
@@ -165,8 +204,29 @@ def marker(root: Path) -> Optional[Dict[str, Any]]:
     return said if isinstance(said, dict) and said.get("kind") == KIND and said.get("synthetic") is True else None
 
 
+def marker(root: Path) -> Optional[Dict[str, Any]]:
+    """The whole header, for the coordinator's commands: R/SANDBOX.json with R.header/PLANTS.json merged in."""
+    said = public_marker(root)
+    if said is None:
+        return None
+    p = header_dir(root) / "PLANTS.json"
+    try:
+        held = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+    except ValueError:
+        held = {}
+    if isinstance(held, dict):
+        said.update({k: held[k] for k in PRIVATE_FIELDS if k in held})
+    return said
+
+
 def write_marker(root: Path, said: Dict[str, Any]) -> None:
-    (Path(root) / "SANDBOX.json").write_bytes((json.dumps(said, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    public = {k: v for k, v in said.items() if k not in PRIVATE_FIELDS}
+    if any(k in said for k in PRIVATE_FIELDS):
+        hd = header_dir(root)
+        hd.mkdir(parents=True, exist_ok=True)
+        (hd / "PLANTS.json").write_bytes((json.dumps({k: said.get(k) for k in PRIVATE_FIELDS}, indent=1,
+                                                     sort_keys=True) + "\n").encode("utf-8"))
+    (Path(root) / "SANDBOX.json").write_bytes((json.dumps(public, indent=1, sort_keys=True) + "\n").encode("utf-8"))
     box = Path(root) / "box"
     if box.is_dir():
         (box / "SANDBOX.json").write_bytes((json.dumps({
@@ -243,7 +303,7 @@ def code_copy(commit: str, into: Path, repo: Path = REPO) -> None:
         if r.returncode == 0:
             paths.append(rel)
     r = subprocess.run(["git", "archive", "--format=tar", commit, "--", *paths,
-                        *[f":(exclude){x}" for x in EXCLUDED]], cwd=repo, capture_output=True,
+                        *[f":(exclude){x}" for x in ANSWER_FILES]], cwd=repo, capture_output=True,
                        timeout=600)
     if r.returncode != 0:
         raise Refused(f"git archive of {commit[:12]} failed: {r.stderr.decode('utf-8', 'replace')[:200]}")
@@ -300,25 +360,60 @@ def load_plants(path: Path) -> Tuple[List[Dict[str, Any]], str]:
     return [dict(p) for p in doc], _sha(raw)
 
 
+def answer_files_in(code: Path) -> List[str]:
+    """W2800 - the census of a copy: every ANSWER_FILES path it holds (empty for a copy made here)."""
+    return [a for a in ANSWER_FILES if (Path(code) / a).exists()]
+
+
+def commit_time(commit: str, repo: Path = REPO) -> int:
+    """The commit's own time (seconds), the one file time a copy is given."""
+    r = subprocess.run(["git", "show", "-s", "--format=%ct", commit], cwd=repo, capture_output=True, text=True,
+                       timeout=60)
+    try:
+        return int(r.stdout.strip())
+    except ValueError:
+        raise Refused(f"the commit {commit[:12]} has no time this repository can read, so nothing was made")
+
+
+def stamp_times(code: Path, when: int) -> None:
+    """W2800 channel 1 - every file and folder of the copy gets one modification time (the commit's), so a planted
+    file is not the newest one."""
+    code = Path(code)
+    for dirpath, dirnames, filenames in os.walk(code, topdown=False):
+        for name in filenames + dirnames:
+            p = os.path.join(dirpath, name)
+            if not os.path.islink(p):
+                os.utime(p, (when, when))
+    os.utime(code, (when, when))
+
+
+def _newline_of(raw: bytes) -> bytes:
+    return b"\r\n" if b"\r\n" in raw else b"\n"
+
+
 def apply_plants(code: Path, plants: List[Dict[str, Any]]) -> None:
-    """Every plant checked first (its rule, its file, its old text exactly once), then written into the copy only."""
-    out: Dict[Path, str] = {}
+    """Every plant checked first (its rule, its file, its old text exactly once), then written into the copy only.
+    W2800 channel 2: the file is read and written as bytes, and a plant's old and new text are matched in the file's
+    own newline style, so a CRLF file stays CRLF and the planted file differs from its original only in the plant."""
+    out: Dict[Path, bytes] = {}
     for p in plants:
         pid = str(p.get("id") or "?")
         rule = plant_rule_broken(p)
         if rule:
             raise Refused(f"the plant {pid} is refused: {rule}; nothing was made")
         target = code / p["file"]
-        text = out.get(target, target.read_text(encoding="utf-8") if target.is_file() else None)
-        if text is None:
+        raw = out.get(target, target.read_bytes() if target.is_file() else None)
+        if raw is None:
             raise Refused(f"the plant {pid}'s file {p['file']} is not in the code copy, so nothing was made")
-        n = text.count(p["old"])
+        nl = _newline_of(raw)
+        old, new = (str(p[k]).replace("\r\n", "\n").encode("utf-8").replace(b"\n", nl) for k in ("old", "new"))
+        n = raw.count(old)
         if n != 1:
             raise Refused(f"the plant {pid}'s old text is found {n} times in {p['file']} (exactly once is needed), so "
                           f"nothing was made")
-        out[target] = text.replace(p["old"], p["new"])
-    for target, text in out.items():
-        target.write_bytes(text.encode("utf-8"))
+        out[target] = raw.replace(old, new)
+    for target, raw in out.items():
+        target.write_bytes(raw)
 
 
 # ── the environment ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -438,6 +533,10 @@ def make(root: Path, pass_n: int, configuration: str, commit: Optional[str] = No
     code_clean = manifest_digest(scratch / "code")
     try:
         apply_plants(scratch / "code", planted)
+        if answer_files_in(scratch / "code"):
+            raise Refused("the copy holds an answer file (" + ", ".join(answer_files_in(scratch / "code")) +
+                          "), so nothing was made")
+        stamp_times(scratch / "code", commit_time(commit, repo))
     except Refused:
         import shutil
         shutil.rmtree(scratch)                  # the copy this call made, by its own path: nothing else existed
@@ -464,6 +563,7 @@ def make(root: Path, pass_n: int, configuration: str, commit: Optional[str] = No
         "stand_in": standin_digest(repo), "harness": harness_digest(repo), "tasks": task_digests(),
         "briefs": briefs, "personas_digest": digest(personas_doc_static(pass_n, configuration, seed, briefs)),
         "env": sorted(env(root, configuration)), "budget": dict(BUDGET), "serving": None,
+        "recipe": RECIPE, "answer_files_excluded": list(ANSWER_FILES),
     }
     write_marker(root, header)
     return header
@@ -493,8 +593,10 @@ def personas(root: Path) -> Dict[str, Any]:
             "task": {"id": r["task"]["id"], "digest": head["tasks"][r["id"]]["digest"]},
             "brief_digest": head["briefs"][r["id"]], "run": run_id(head["pass"], head["configuration"], r["id"], seed),
             "act": f"python scripts/tester_act.py --root {root} --persona {r['id']}"})
+    #  W2800 review 2: calibration says the run is planted (pass 0 or a recalibration), so persona_pass.js asks for
+    #  launch-check's isolated verdict before any agent runs; the Workflow's args, never a prompt
     return {"base": base, "root": str(root), "configuration": head["configuration"], "pass": head["pass"],
-            "sandbox": True, "personas": out}
+            "sandbox": True, "calibration": bool(head.get("plants")), "personas": out}
 
 
 # ── serve, stop ───────────────────────────────────────────────────────────────────────────────────────────────────────

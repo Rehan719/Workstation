@@ -214,6 +214,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the asker of an allocation or a request (W3102 review 2): each kept, a past record never repriced or removed; requested_by becomes \"an erased account\" and the id beside it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -232,7 +236,7 @@
     "$[*].owner_account_id"
    ],
    "erasure": {
-    "method": "agentic_core.retention.erase: held care scores (W1718)",
+    "method": "agentic_core.retention.erase: held care scores (W1718); on another's hold that names the person as its reviewer, the reviewer becomes \"an erased account\" and the id beside it is taken out (W3102 review 2)",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    },
    "period": {
@@ -259,6 +263,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's place on the roster of clinical reviewers (W1718, W3102 review 2)",
+    "key": "the account's id (account_id or reviewer_account_id beside the name; an entry written before W3102 by the migration's rule over the name and the time it states)"
    }
   },
   {
@@ -277,9 +285,10 @@
     "$.description",
     "$.rationale",
     "$.submitted_by",
-    "$.title"
+    "$.title",
+    "$.owner_account_id"
    ],
-   "kept": "a change request is the platform's record of what was decided, attested in the UEG chain; not decided: the Owner's",
+   "kept": "a change request is the platform's record of what was decided, attested in the UEG chain; not decided: the Owner's. W3102 review 2 (FU-2423): the change is kept, and its submitter's name (submitted_by) and the asker's of a fund request it carries (fund_request and reversal_request requested_by) become \"an erased account\", the account id W3102 stamped beside each taken out (agentic_core.retention.erase: the submitter of a change and the asker of a fund request a change carries (W3102 review 2): each change kept, the record of what was decided; submitted_by and requested_by become \"an erased account\" and the id beside each is taken out; the decided body is untouched; by the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)); the decided body is untouched (its digest binds it), and who reviewed and decided it (audit_trail[*].by) is kept as before",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -581,9 +590,10 @@
     "$.*.prior_signoffs[*].sign_requested_by",
     "$.*.prior_signoffs[*].signed_by_account",
     "$.*.name",
-    "$.*.history[*].name"
+    "$.*.history[*].name",
+    "$.*.owner_account_id"
    ],
-   "kept": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817). W2301 (SC01): the QA roster (gmp_roster.json) binds each signatory id to an account (account) and keeps every binding it replaced in history (history[*]: the account, who added it, who unbound it and when), never overwritten; a record signed since W2301 keeps the account that signed (signed_by_account), and the roster the bound account's id (account_id); a record signed again keeps each earlier sign-off (prior_signoffs[*]). These name accounts; W2301 does not change what the erasure drill does with this store (its order and keys are as they were), and whether a sign-off's signer is kept is the Owner's, with the record (not decided). The roster also keeps the name the administrator typed for each signatory id (name) and, for every binding it replaced, that name again (history[*].name) (SC02, from SC01's review 2): a person's name typed as text and tied to no account id. The erasure keeps this store whole (its report's \"GMP records\", which names the roster), so an account's erasure removes neither the typed name nor an account named here, and could not tell whose a typed name is; kept with the roster (not decided: the Owner's)",
+   "kept": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817). W2301 (SC01): the QA roster (gmp_roster.json) binds each signatory id to an account (account) and keeps every binding it replaced in history (history[*]: the account, who added it, who unbound it and when), never overwritten; a record signed since W2301 keeps the account that signed (signed_by_account), and the roster the bound account's id (account_id); a record signed again keeps each earlier sign-off (prior_signoffs[*]). These name accounts; W2301 does not change what the erasure drill does with this store (its order and keys are as they were), and whether a sign-off's signer is kept is the Owner's, with the record (not decided). The roster also keeps the name the administrator typed for each signatory id (name) and, for every binding it replaced, that name again (history[*].name) (SC02, from SC01's review 2): a person's name typed as text and tied to no account id. The erasure keeps the QA roster whole (its report's \"GMP records\", which names the roster), so an account's erasure removes neither the typed name nor an account named there, and could not tell whose a typed name is; kept with the roster (not decided: the Owner's). W3102 review 2 (FU-2423): each GMP record is kept, and its maker's name (owner_id, and the key the record is kept under) becomes \"an erased account\", the account id W3102 stamped beside it taken out (agentic_core.retention.erase; by the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)); a signer's account and a sign-off's asker are kept as before",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -2764,7 +2774,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept by rule: the scholar roster and each rostered scholar's decision are the platform's record of who approved what learners are shown (A.12.3; W1905, W1906); a scholar is added and retired by the administrator's command, never by an erasure of an ordinary account (W1974)"
+   "kept": "kept by rule: the scholar roster and each rostered scholar's decision are the platform's record of who approved what learners are shown (A.12.3; W1905, W1906); a scholar is added and retired by the administrator's command, never by an erasure of an ordinary account (W1974). W3102 review 2 (FU-2423): the account id W3102 stamped on an erased person's entry is taken out (agentic_core.retention.erase: the account id W3102 kept on the person's scholars' roster entry taken out (W3102 review 2); the roster itself is kept by rule (W1974)); the entry and the name are kept by this rule"
   },
   {
    "store": "scholar_roster_retired.json",

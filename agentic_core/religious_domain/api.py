@@ -388,11 +388,69 @@ def _learner_key(uid: str, user) -> str:
     store path may not, under a store-safe key derived from it. With sign-in off, the id the caller sent, refused
     when it is not an id."""
     if _auth_on() and isinstance(user, dict) and user.get("username"):
-        own = str(user["username"])
-        if str(uid or "") != own:
+        from agentic_core.auth import owner_ids as _oi
+        #  W3102 (FU-2314) - the id named is the caller's own when the account holding that name now is theirs (by its
+        #  account id); then the record's key by own_learner_key, never the bare name
+        if not _oi.is_mine(user, {"owner_id": str(uid or "")}):
             raise HTTPException(status_code=404, detail="no learner record with this id for the signed-in caller")
-        return learner_key_for(own)          # review 2 of W1974 - one rule, the erasure's too (learner_key_for)
+        return own_learner_key(user)
     return _safe_uid(uid)
+
+
+#  W3102 (FU-2314) - PRACTICE RECORDS ARE KEPT UNDER THE LEARNER'S NAME (learner_key_for), so an account given a name
+#  removed before the names' history was kept (W1711), or a name reused later, read and wrote the earlier person's
+#  memorisation and award records. As the wallet's key does (commercial/token_ledger.key_for, review 2 of W2707): the
+#  signed-in account's own key is the name's key while nothing is kept under it, or what is kept was made by their
+#  account (owner_ids.name_keyed_suffix: the migration's rule over the name and the record's created_at, else its file's
+#  last write); else a key of its own (learner_key_for over the name with a digest of the account's id beside it, so
+#  it is store-safe). The earlier person's records are kept, answered to no one, never written over or deleted. While
+#  the users store or the names' history cannot be read whole: 503, nothing read or written.
+def _kept_practice(key: str):
+    """(the record kept under KEY that says whose it is, when it was made): the memorisation record, else the award
+    record, else the opt-in record (its first entry's time); (None, None) when none is kept."""
+    try:
+        opt_in = _consent._store(key)
+    except ValueError:
+        opt_in = None
+    for p in (_hifz_path(key), _gami_path(key), opt_in):
+        if p is None or not p.exists():
+            continue
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rec = None
+        made = rec.get("created_at") if isinstance(rec, dict) else None
+        if p == opt_in and isinstance(rec, dict) and isinstance(rec.get("entries"), list) and rec["entries"]:
+            first = rec["entries"][0]
+            made = first.get("at") if isinstance(first, dict) else None
+            rec = True
+        if not made:
+            try:
+                made = p.stat().st_mtime
+            except OSError:
+                made = None
+        return (rec if isinstance(rec, dict) and rec else True), made
+    return None, None
+
+
+def own_learner_key(user) -> str:
+    """The key the signed-in account's own practice records are kept under (see the words above)."""
+    from agentic_core.auth import owner_ids as _oi
+    own = str(user["username"])
+    base = learner_key_for(own)          # review 2 of W1974 - one rule, the erasure's too (learner_key_for)
+    acct = _oi.account_id_of(user)
+    if not acct or not _oi._signed_in():     # sign-in off (the one person's install): the name's key, as before
+        return base
+    theirs = learner_key_for(own + _oi.acct_key(acct))
+    if _hifz_path(theirs).exists() or _gami_path(theirs).exists() or _consent._store(theirs).exists():
+        return theirs
+    kept, made = _kept_practice(base)
+    try:
+        return base if not _oi.name_keyed_suffix(own, acct, kept, made) else theirs
+    except _oi.Unread:
+        raise HTTPException(status_code=503, detail=(
+            "The users store or the names' history could not be read whole, so whose this learner record is was not "
+            "decided. Nothing was read or written.")) from None
 
 
 #  W1772 (merged round M14, FU-1927; restart round R7) - THE NAMED DEMO LEARNER. One reserved, made-up id, never a
@@ -1408,20 +1466,23 @@ def learner_key_for(name: str) -> str:
     return "u-" + _h1974.sha256(own.encode("utf-8")).hexdigest()[:24]
 
 
-def erase_person(name: str, part: str) -> int:
+def erase_person(name: str, part: str, uid=None) -> int:
     """F04 (W1974) - the erasure of one practice store by the person's exact learner key (agentic_core/retention.py):
     PART "hifz" is their memorisation record (hifz_progress/<key>.json), "points" their award record
     (qep_gamification/<key>.json); each with any copy a corrupt read set aside, under the record's own lock, as the
     learner's own delete removes them (DELETE /api/v1/qep/learner/{uid}). Another learner's file is never read. Returns
-    the count of files removed."""
-    key = learner_key_for(name)
-    path = {"hifz": _hifz_path, "points": _gami_path}[part](key)
+    the count of files removed. W3102 - given the account's id (UID), the key its own records are kept under when the
+    name's key was an earlier account's (own_learner_key) is removed too."""
+    from agentic_core.auth import owner_ids as _oi
+    keys = [learner_key_for(name)] + ([learner_key_for(name + _oi.acct_key(uid))] if uid else [])
     n = 0
-    with store_lock(path):
-        for p in [path, *sorted(path.parent.glob(f"{path.stem}.corrupt-*.json"))]:
-            if p.exists():
-                p.unlink()
-                n += 1
+    for key in keys:
+        path = {"hifz": _hifz_path, "points": _gami_path}[part](key)
+        with store_lock(path):
+            for p in [path, *sorted(path.parent.glob(f"{path.stem}.corrupt-*.json"))]:
+                if p.exists():
+                    p.unlink()
+                    n += 1
     return n
 
 

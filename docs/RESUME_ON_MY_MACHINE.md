@@ -682,6 +682,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     FU-2088 confirmed closed; a signed controller-processor contract and the data protection impact assessment read by
     the solicitor; a professional's review for finance; the Owner's dated record. Default if you say nothing: as
     listed. Needed by: after completion.
+  - Deciding FU-2424 (W3102 review 2): a record that states no time, in a store many people write (the week
+    entries, the holds, the rosters, the GMP records, the fund, a change), is no one's since W3102, so its real owner
+    has no way in. Whether an administrator may bind one named record to one account with a typed reason (kept in
+    the admin actions history, never by machine; a week entry only on its writer's own word), and whether the W2707
+    migration may still bind an untimed hold by its file's time. Default if you say nothing: such records stay no
+    one's (kept, never deleted).
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

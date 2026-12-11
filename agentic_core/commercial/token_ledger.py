@@ -64,6 +64,7 @@ class TokenLedger:
         self._system_private_key = ed25519.Ed25519PrivateKey.generate()
         self._system_public_key = self._system_private_key.public_key()
         self.last_tx_hash = hashlib.sha256(b"GENESIS").hexdigest()
+        self.load_error: Optional[str] = None
         self._load_snapshot()
 
     def _load_snapshot(self):
@@ -83,10 +84,27 @@ class TokenLedger:
                     }
                 self.last_tx_hash = data.get("last_tx_hash", self.last_tx_hash)
         except Exception as exc:
-            logger.warning("TokenLedger: could not load snapshot: %s", exc)
+            #  W3201 (review) - AN UNREADABLE WALLET STORE IS NOT AN EMPTY ONE. Read as empty, the next purchase gave
+            #  the buyer a fresh allowance and the snapshot written after it held that one wallet alone, replacing
+            #  every other balance. Now nothing is read as a balance and every write is refused (_save_snapshot).
+            self.ledgers = {}
+            self.load_error = f"{type(exc).__name__}: {str(exc)[:160]}"
+            logger.error("TokenLedger: could not load snapshot (every write refused): %s", exc)
+
+    def repair_note(self) -> str:
+        """W3201 (review 2) - THE WAY BACK from an unreadable wallet store, said wherever it is refused. Nothing in the
+        app deletes, resets or rewrites the file: every write stays refused until a person repairs it (or puts back a
+        good copy) at this path. No state is cached - the next request constructs a fresh TokenLedger and reads the
+        file again, so a repaired store is used at once, with no restart."""
+        return (f"The wallet store at {self._snapshot_path} was left exactly as it is: nothing was deleted, reset or "
+                "written. Repair it (or put back a good copy) at that path; the next request reads it again, with no "
+                "restart. Until then no balance is read and nothing is spent")
 
     def _save_snapshot(self):
         """Persist balances/tiers to disk after any mutation."""
+        if self.load_error:
+            from agentic_core.config import StoreUnavailable
+            raise StoreUnavailable(self._snapshot_path, self.load_error)
         try:
             self._snapshot_path.parent.mkdir(parents=True, exist_ok=True)
             serializable = {
