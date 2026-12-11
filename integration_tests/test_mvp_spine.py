@@ -24983,8 +24983,11 @@ def test_w505_p21_cascade_grounding_every_stage_carries_the_users_subject(client
     # gateway's own words) and returns nothing for a short phrase even for a record that is definitely
     # there, so it cannot witness what was written.
     import json as _json
-    from agentic_core.config import data_path as _dpath
-    _store = _dpath("memory.json")
+    #  The store is read where the recall store writes it (agentic_core.store_paths.MEMORY_FILE, which follows
+    #  WORKSTATION_DATA_DIR before DATA_DIR), not through config.data_path (DATA_DIR only): with the two roots
+    #  set apart, as the isolated-run recipe may, data_path names a file the gateway never writes.
+    from agentic_core.ai.memory import memory as _recall_store
+    _store = pathlib.Path(_recall_store.storage_path)
     assert _store.exists(), "no recall store was written at all"
     _recs = _json.loads(_store.read_text(encoding="utf-8"))
     _hits = [x for x in _recs if "ground this subject" in str(x.get("text", ""))]
@@ -95770,7 +95773,12 @@ def test_w1159_the_suite_never_removes_the_live_repositorys_worktrees_and_cleanu
     sys.path.insert(0, str(root / "scripts"))
     import refutation_gate as _rg
     live = _rg._worktrees(str(root))
-    assert live and pathlib.Path(live[0]).resolve() == root.resolve(), live
+    #  main first, and the checkout the suite runs in among them: the suite may run in the main worktree (CI) or
+    #  in a linked one, where git lists the main worktree first and this checkout after it
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=str(root),
+                            capture_output=True, text=True, timeout=60).stdout.strip()
+    assert live and common and pathlib.Path(live[0]).resolve() == pathlib.Path(common).resolve().parent, (live, common)
+    assert root.resolve() in [pathlib.Path(w).resolve() for w in live], live
 
     def make(name):
         repo = tmp_path / name
