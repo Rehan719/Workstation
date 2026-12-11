@@ -121737,10 +121737,10 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
     assert st.status_code == 200, st.text[:300]
     st = st.json()
     assert (st["mode"], st["live_charges_enabled"]) == ("live_gated", False), (st["mode"], st["live_charges_enabled"])
-    assert st["note"] == "A live Stripe key is present, but nothing is charged. " + off, st["note"]
+    assert st["note"] == "A live-mode key is present, but nothing is charged. " + off, st["note"]   # W3200 wording
     card = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "12.34"})
     assert card.status_code == 403, (card.status_code, card.text[:300])
-    assert card.json()["detail"] == ("A live Stripe key is present, but nothing was charged and no session was created. "
+    assert card.json()["detail"] == ("A live-mode key is present, but nothing was charged and no session was created. "
                                      + off), card.json()["detail"]
     #  the amount is read first in this mode too: a bad one is refused for what it is, before the live refusal
     early = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "1.005"})
@@ -121857,6 +121857,9 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
     assert "amount_gbp: Union[StrictStr, StrictInt, StrictFloat] = 0" in sess, "the amount is not taken as written"
     #  the route, in test mode, with the stand-in for the provider: it is sent the pence counted, a bad amount nothing
     monkeypatch.setattr(pay, "_mode", lambda: "test")
+    #  moved on purpose (W3200): the provider is asked only with an explicit test key, whatever _mode answers - the
+    #  single guard classifies the key itself - so test mode is driven with a made-up test key, not the live one above
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_" + "test_" + "w1686")
     #  moved on purpose 2026-12-05: W1975 (F05) review - the checkout's way back is chosen only from the request
     #  guard's configured page origins, so the suite's own host is named as the release machine would name its own
     monkeypatch.setenv("WORKSTATION_PAGE_ORIGINS", "http://testserver")
@@ -181666,3 +181669,194 @@ def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reache
     with pytest.raises(HTTPException) as e:
         asyncio.run(_st._body(req))
     assert e.value.status_code == 413, "the sole-trader body was read whole past its cap"
+
+
+def test_w3200_no_live_payment_key_can_move_real_money_while_real_money_is_off(client, monkeypatch):
+    """W3200 (F1 of the mandate 11 verification; found now, live, money): payments._mode classed a key as live only
+    when it began "sk_live_" and every other non-empty key as test, so a restricted live key ("rk_live_..."), a padded
+    or mixed-case live key, or a key of any unknown shape was given to the provider as a test key and could open a
+    real live Checkout session while REAL_MONEY_ENABLED was False. Held here (the switch is never changed; every key is
+    made up and built at run time; the provider is a stand-in that fails the test if it is reached for a refused key):
+      * key_class is an allow-list: only an unpadded "sk_test_" or "rk_test_" key is "test"; every live form,
+        restricted, unknown, padded, mixed-case or prefix-only-in-the-middle key is "live"; an empty key is "none";
+      * require_money_allowed, the single guard, refuses (403) every key but an explicit test key while
+        REAL_MONEY_ENABLED is off - an empty key included - and its refusal says real money is off and names only the
+        key's class, never the key;
+      * /status answers live_gated, never test, for every such key; create-session refuses (403) before the provider
+        is asked, with the key in no answer; even with _mode made to answer "test" the guard refuses a live-form key;
+        payout stays simulated;
+      * an explicit test key still opens a session in test mode against the stand-in;
+      * the guard is the one place: create_checkout_session calls require_money_allowed before _stripe, and no module
+        in agentic_core but payments imports a payment provider's library or names its money calls."""
+    import ast
+    import pathlib
+    import types
+
+    import pytest
+
+    from agentic_core.api.v310 import payments as pay
+    from agentic_core.economy import owner_payments as _op
+    assert _op.REAL_MONEY_ENABLED is False, "the real-money switch is on in the tree"
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    def _reached(**kw):
+        raise AssertionError("the payment provider was reached for a key that must be refused")
+    failing = types.SimpleNamespace(checkout=types.SimpleNamespace(Session=types.SimpleNamespace(create=_reached)))
+    monkeypatch.setattr(pay, "_stripe", lambda: failing)
+    monkeypatch.setenv("WORKSTATION_PAGE_ORIGINS", "http://testserver")
+    monkeypatch.setenv("WORKSTATION_SERVED_HOSTS", "testserver")
+    tail = "x" * 24
+    live_forms = [
+        "sk_" + "live_" + tail, "rk_" + "live_" + tail, "pk_" + "live_" + tail,
+        "SK_" + "LIVE_" + tail, "Rk_" + "Live_" + tail, "SK_" + "TEST_" + tail, "RK_" + "test_" + tail,
+        " sk_" + "test_" + tail, "sk_" + "test_" + tail + " ", "\tsk_" + "test_" + tail + "\n",
+        " rk_" + "live_" + tail + " ", "whsec_" + tail, "acct_" + tail, "sk_" + tail, "rk_" + tail,
+        "pk_" + "test_" + tail, "sk-test-" + tail, "sk_testx_" + tail, "x_sk_" + "test_" + tail, " ", "unknown",
+        #  review 1: the whole key is matched - an embedded newline, control character, space or zero-width character,
+        #  a non-ASCII lookalike in the prefix or the body, and a bare prefix are not test keys
+        "sk_" + "test_" + tail + "\n" + "sk_" + "live_" + tail, "sk_" + "test_" + tail + "\r\n", "sk_" + "test_" + tail
+        + "\x1b", "sk_" + "test_ " + tail, "sk_" + "test_" + tail + "\u200b", "sk_t\u0435st_" + tail,
+        "\uff53k_" + "test_" + tail, "sk_" + "test_" + "x" * 12 + "\u0445" * 12, "sk_" + "test_" + "\uff11" * 24,
+        "sk_" + "test_", "rk_" + "test_", "sk_" + "test_" + tail + "_" + "sk_" + "live_" + tail,
+    ]
+    for key in live_forms:
+        assert pay.key_class(key) == "live", (repr(key[:8]), pay.key_class(key))
+    for key in ("sk_" + "test_" + tail, "rk_" + "test_" + tail):
+        assert pay.key_class(key) == "test", key[:8]
+    assert pay.key_class("") == pay.key_class(None) == "none"
+
+    for key in live_forms + [""]:
+        for live_switch in ("true", "false"):
+            monkeypatch.setenv("STRIPE_LIVE_ENABLED", live_switch)
+            with pytest.raises(pay.RealMoneyOff) as refused:
+                pay.require_money_allowed(key)
+            detail = refused.value.detail
+            assert refused.value.status_code == 403 and detail.startswith("Real money is off"), detail
+            assert ("a live-mode key" in detail) if key else ("an empty key" in detail), detail
+            assert tail not in detail and (not key.strip() or key.strip() not in detail), "the key was echoed"
+    monkeypatch.setenv("STRIPE_LIVE_ENABLED", "true")
+    for key in live_forms:
+        monkeypatch.setenv("STRIPE_SECRET_KEY", key)
+        with pytest.raises(pay.RealMoneyOff):
+            pay.require_money_allowed()
+        st = client.get("/api/v310/payments/status").json()
+        assert st["mode"] == "live_gated" and st["live_charges_enabled"] is False, (repr(key[:8]), st["mode"])
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+        assert r.status_code == 403, (repr(key[:8]), r.status_code, r.text[:200])
+        assert "nothing was charged" in r.json()["detail"] and tail not in r.text, r.text[:300]
+        p = client.post("/api/v310/payments/payout", params={"user_id": "w3200-made-up", "amount": 1})
+        assert p.status_code == 200 and p.json()["status"] == "simulated" and tail not in p.text, p.text[:200]
+    #  a stand-in for _mode that answers "test" does not open the guard: it classifies the key itself
+    real_mode = pay._mode
+    monkeypatch.setattr(pay, "_mode", lambda: "test")
+    for key in ("rk_" + "live_" + tail, "sk_" + "live_" + tail, " sk_" + "test_" + tail):
+        monkeypatch.setenv("STRIPE_SECRET_KEY", key)
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+        assert r.status_code == 403 and r.json()["detail"].startswith("Real money is off"), r.text[:300]
+        assert "a live-mode key" in r.json()["detail"] and tail not in r.text, r.text[:300]
+    monkeypatch.setattr(pay, "_mode", real_mode)
+
+    #  an explicit test key still works in test mode, against a stand-in
+    created = []
+
+    def _create(**kw):
+        created.append(kw)
+        return {"id": f"cs_w3200_{len(created)}", "url": "https://example.com/w3200/checkout"}
+    ok = types.SimpleNamespace(checkout=types.SimpleNamespace(Session=types.SimpleNamespace(create=_create)))
+    monkeypatch.setattr(pay, "_stripe", lambda: ok)
+    monkeypatch.delenv("STRIPE_LIVE_ENABLED", raising=False)
+    for key in ("sk_" + "test_" + tail, "rk_" + "test_" + tail):
+        monkeypatch.setenv("STRIPE_SECRET_KEY", key)
+        assert pay.require_money_allowed() == "test" == pay._mode()
+        assert client.get("/api/v310/payments/status").json()["mode"] == "test"
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+        assert r.status_code == 200 and r.json()["mode"] == "stripe_test", r.text[:300]
+        assert r.json()["status"] == "session_created" and tail not in r.text, r.text[:300]
+        assert created[-1]["line_items"][0]["price_data"]["unit_amount"] == 500, created[-1]
+        assert created[-1].get("api_key") == key, "the provider was not sent the key the guard checked"
+    assert len(created) == 2
+    #  review 1 (TOCTOU): a key swapped in the environment and on the provider's module after the guard, before the
+    #  call, is never used - the call carries the key the guard checked
+    import os as _os
+    test_key, swapped = "sk_" + "test_" + tail, "rk_" + "live_" + tail
+
+    def _swapping():
+        _os.environ["STRIPE_SECRET_KEY"] = swapped
+        ok.api_key = swapped
+        return ok
+    monkeypatch.setenv("STRIPE_SECRET_KEY", test_key)
+    monkeypatch.setattr(pay, "_stripe", _swapping)
+    r = client.post("/api/v310/payments/create-session", json={"item_id": "w3200", "amount_gbp": "5.00"})
+    assert r.status_code == 200 and created[-1].get("api_key") == test_key, ("a key swapped after the guard was used",
+                                                                            r.text[:200])
+    monkeypatch.setattr(pay, "_stripe", lambda: ok)
+    assert len(created) == 3
+    monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
+    assert client.get("/api/v310/payments/status").json()["mode"] == "simulation"
+
+    #  the one guard, in the one place: before the provider in create-session, and no other provider caller
+    src = (root / "agentic_core/api/v310/payments.py").read_text(encoding="utf-8")
+    fns = {n.name: n for n in ast.walk(ast.parse(src)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+    def _first(fn, name):
+        return min((n.lineno for n in ast.walk(fn) if isinstance(n, ast.Call)
+                    and isinstance(n.func, ast.Name) and n.func.id == name), default=None)
+    g, s = _first(fns["create_checkout_session"], "require_money_allowed"), _first(fns["create_checkout_session"],
+                                                                                  "_stripe")
+    assert g is not None and s is not None and g < s, ("create-session reaches the provider before the guard", g, s)
+    assert _first(fns["request_payout"], "require_money_allowed") is not None, "payout does not call the guard"
+    libs = ("stripe", "paypalrestsdk", "paypalhttp", "braintree", "adyen", "gocardless_pro", "square", "squareup")
+    money_calls = ("Session.create", "Charge.create", "PaymentIntent.create", "Payout.create", "Refund.create",
+                   "Transfer.create")
+    hosts = ("api.stripe.com", "files.stripe.com", "connect.stripe.com", "api.paypal.com", "api-m.paypal.com",
+             "api.sandbox.paypal.com", "api-m.sandbox.paypal.com", "braintreegateway.com", "adyen.com",
+             "api.gocardless.com", "connect.squareup.com", "connect.squareupsandbox.com", "api.wise.com",
+             "api.checkout.com", "api.mollie.com", "api.razorpay.com")
+    callers = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        rel = f.relative_to(root).as_posix()
+        text = f.read_text(encoding="utf-8", errors="replace")
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        imports = any((isinstance(n, ast.Import) and any(a.name.split(".")[0] in libs for a in n.names))
+                      or (isinstance(n, ast.ImportFrom) and n.level == 0 and (n.module or "").split(".")[0] in libs)
+                      for n in ast.walk(tree))
+        calls = any(isinstance(n, ast.Call) and ast.unparse(n.func).endswith(money_calls) for n in ast.walk(tree))
+        #  review 1: an import by name at run time (importlib.import_module("stripe"), __import__("stripe")), and a raw
+        #  HTTP call to a provider's API host (any string naming one), are provider calls too
+        dynamic = any(isinstance(n, ast.Call) and ast.unparse(n.func).split(".")[-1] in ("import_module", "__import__")
+                      and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)
+                      and n.args[0].value.split(".")[0] in libs for n in ast.walk(tree))
+        raw = any(isinstance(n, ast.Constant) and isinstance(n.value, str) and any(h in n.value.lower() for h in hosts)
+                  for n in ast.walk(tree))
+        if imports or calls or dynamic or raw:
+            callers.append(rel)
+    #  review 2: no module sets a provider's global key (stripe.api_key = ...), and every provider money call in
+    #  payments carries the key the guard checked (api_key=checked_key), so no call can fall back to a global key
+    setters = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        try:
+            tree = ast.parse(f.read_text(encoding="utf-8", errors="replace"))
+        except SyntaxError:
+            continue
+        for n in ast.walk(tree):
+            targets = n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(
+                n, (ast.AugAssign, ast.AnnAssign)) else []
+            setters += [f.relative_to(root).as_posix() for t_ in targets
+                        if isinstance(t_, ast.Attribute) and t_.attr in ("api_key", "client_secret", "secret_key")]
+            if (isinstance(n, ast.Call) and ast.unparse(n.func).split(".")[-1] == "setattr" and len(n.args) > 1
+                    and isinstance(n.args[1], ast.Constant) and n.args[1].value in ("api_key",)):
+                setters.append(f.relative_to(root).as_posix())
+    assert setters == [], ("a module sets a provider's global key outside the guard", setters)
+    pcalls = [n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Call) and ast.unparse(n.func).endswith(money_calls)]
+    assert pcalls and all(any(k.arg == "api_key" and isinstance(k.value, ast.Name) and k.value.id == "checked_key"
+                              for k in c.keywords) for c in pcalls), "a provider call in payments omits the checked key"
+    assert callers == ["agentic_core/api/v310/payments.py"], (
+        "a module other than payments imports a payment provider or makes a provider money call; it must call "
+        "payments.require_money_allowed first and be held here", callers)

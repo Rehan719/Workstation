@@ -3,8 +3,8 @@ Payments — honest, launch-ready rails.
 
 Safety model (NEVER moves real money autonomously):
 - mode "simulation": no STRIPE_SECRET_KEY → clearly-labelled simulated sessions.
-- mode "test":       a test key (sk_test_…) → real Stripe TEST sessions, no real charge.
-- mode "live_gated": a live key (sk_live_…) without the FULL triple gate → charges refused.
+- mode "test":       an explicit test key (sk_test_… or rk_test_…, W3200) → Stripe TEST sessions, no real charge.
+- mode "live_gated": any other key (sk_live_…, rk_live_…, any unknown shape; W3200) without the FULL triple gate → charges refused.
 - mode "live":       requires ALL THREE: REAL_MONEY_ENABLED=True in code (a reviewed code change,
   currently False — the Owner's standing constraint) + a live key + STRIPE_LIVE_ENABLED=true.
   While the code constant is False, live charging is structurally unreachable (W331).
@@ -25,26 +25,85 @@ from pydantic import BaseModel, StrictFloat, StrictInt, StrictStr
 router = APIRouter(prefix="/payments", tags=["Economic Sovereignty"])
 
 
+#  W3200 - A PROVIDER KEY IS TEST MODE ONLY WHEN IT SAYS SO; EVERY OTHER KEY IS REFUSED WHILE REAL MONEY IS OFF. _mode
+#  classed a key as live only when it began "sk_live_" and every other non-empty key as test, so a restricted live
+#  key ("rk_live_..."), a padded or mixed-case live key, or any key of an unknown shape was handed to the provider as
+#  if it were a test key and could open a real live Checkout session while REAL_MONEY_ENABLED was False. Keys are now
+#  classed by an allow-list: only an explicit test key ("sk_test_" or "rk_test_", exactly, unpadded) is test mode.
+#  Any other non-empty key is a live-mode key, and with REAL_MONEY_ENABLED off every money operation through a
+#  provider is refused by require_money_allowed() before any provider call. The key is never logged or echoed: a
+#  refusal names only its class. Stripe is the only provider this module (or any other) calls.
+TEST_KEY_PREFIXES = ("sk_test_", "rk_test_")
+#  review 1 of W3200: the whole key is matched, not only its start - an explicit test prefix followed by plain ASCII
+#  letters and digits only, so an embedded newline, a control character, a space or a non-ASCII lookalike in the body
+#  of a "sk_test_" key does not count as test
+_TEST_KEY = re.compile(r"(?:sk|rk)_test_[A-Za-z0-9]+", re.ASCII)
+REAL_MONEY_OFF_REFUSAL = ("Real money is off: REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, "
+                          "and a {cls} is configured, so nothing was charged, paid out, refunded or transferred and no "
+                          "session was created.")
+#  reached only once the Owner has turned REAL_MONEY_ENABLED on in code: the key or STRIPE_LIVE_ENABLED still says no
+REAL_MONEY_NOT_ON_FOR_KEY = ("Nothing was charged, paid out, refunded or transferred and no session was created: a {cls} "
+                             "is configured, and real money needs REAL_MONEY_ENABLED on in code, a live-mode key and "
+                             "STRIPE_LIVE_ENABLED=true together.")
+
+
+def key_class(key) -> str:
+    """'none' (no key), 'test' (an explicit test key, by the allow-list) or 'live' (every other key). Never returns
+    or records the key itself."""
+    if not isinstance(key, str) or key == "":
+        return "none"
+    return "test" if key.startswith(TEST_KEY_PREFIXES) and key == key.strip() and _TEST_KEY.fullmatch(key) else "live"
+
+
+_CLASS_NAMES = {"none": "an empty key", "test": "a test-mode key", "live": "a live-mode key"}
+
+
+class RealMoneyOff(HTTPException):
+    """W3200 - a money operation refused because real money is off and the key is not an explicit test key."""
+
+
+def require_money_allowed(key=None) -> str:
+    """THE single guard every provider money operation (checkout, charge, payout, refund, transfer) calls first, before
+    any network call. Returns the provider mode it may run in: 'test' for an explicit test key, 'live' only when
+    REAL_MONEY_ENABLED is True in code and STRIPE_LIVE_ENABLED=true with a live-mode key. Raises RealMoneyOff (403)
+    otherwise, naming only the key's class. With no key given it reads STRIPE_SECRET_KEY; an empty key is refused.
+    It classifies the key itself, so nothing that stands in for _mode can open it."""
+    if key is None:
+        key = os.getenv("STRIPE_SECRET_KEY", "")
+    cls = key_class(key)
+    if cls == "test":
+        return "test"
+    from agentic_core.economy.owner_payments import REAL_MONEY_ENABLED
+    if REAL_MONEY_ENABLED and cls == "live" and os.getenv("STRIPE_LIVE_ENABLED", "false").lower() == "true":
+        return "live"
+    if not REAL_MONEY_ENABLED:
+        raise RealMoneyOff(status_code=403, detail=REAL_MONEY_OFF_REFUSAL.format(cls=_CLASS_NAMES[cls]))
+    raise RealMoneyOff(status_code=403, detail=REAL_MONEY_NOT_ON_FOR_KEY.format(cls=_CLASS_NAMES[cls]))
+
+
 def _mode() -> str:
     key = os.getenv("STRIPE_SECRET_KEY", "")
-    if not key:
+    cls = key_class(key)        # W3200: by the allow-list - only an explicit test key is test mode
+    if cls == "none":
         return "simulation"
-    if key.startswith("sk_live_"):
-        # W331 — the platform-wide MASTER gate governs above the env switches: while
-        # REAL_MONEY_ENABLED is False in code (the Owner's standing constraint — flipping it is a
-        # CODE change the Owner reviews, not an env tweak), live charging is structurally
-        # unreachable even with both Stripe switches set.
-        from agentic_core.economy.owner_payments import REAL_MONEY_ENABLED
-        if not REAL_MONEY_ENABLED:
-            return "live_gated"
-        return "live" if os.getenv("STRIPE_LIVE_ENABLED", "false").lower() == "true" else "live_gated"
-    return "test"   # sk_test_… (or any non-live key) → Stripe test mode
+    if cls == "test":
+        return "test"
+    # W331 / W3200 - every other key (sk_live_, rk_live_, padded, mixed-case, unknown) is a live-mode key. The
+    # platform-wide MASTER gate governs above the env switches: while REAL_MONEY_ENABLED is False in code (the
+    # Owner's standing constraint - flipping it is a CODE change the Owner reviews, not an env tweak), live charging
+    # is structurally unreachable even with both Stripe switches set.
+    from agentic_core.economy.owner_payments import REAL_MONEY_ENABLED
+    if not REAL_MONEY_ENABLED:
+        return "live_gated"
+    return "live" if os.getenv("STRIPE_LIVE_ENABLED", "false").lower() == "true" else "live_gated"
 
 
 def _stripe():
     try:
         import stripe
-        stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "")
+        #  review 2 of W3200: the provider module's global key is never set. It was set here from STRIPE_SECRET_KEY,
+        #  unchecked, on every call (/status included), so any provider call that left out api_key would have used
+        #  whatever key was configured, a live one included, outside the guard. Each call carries the checked key.
         return stripe
     except Exception:
         return None
@@ -85,7 +144,7 @@ PAYOUT_SIMULATED = ("Payout simulated: no real money moved. Real payouts are off
 _NOTES = {
     "simulation": "No STRIPE_SECRET_KEY set — sessions are clearly-labelled simulations; no real money.",
     "test": "Stripe TEST mode — real Stripe sessions, but no real charges.",
-    "live_gated": "A live Stripe key is present, but nothing is charged. " + REAL_CHARGES_OFF,
+    "live_gated": "A live-mode key is present, but nothing is charged. " + REAL_CHARGES_OFF,
     #  reached only once the Owner has turned REAL_MONEY_ENABLED on in code; it names all three, never one setting
     "live": ("LIVE: real charges are on, by the Owner's decision: REAL_MONEY_ENABLED is True in code (a reviewed code "
              "change), with a live key and STRIPE_LIVE_ENABLED=true."),
@@ -219,10 +278,16 @@ async def create_checkout_session(session: CheckoutSession, request: Request):
 
     if mode == "live_gated":
         #  W1686 (FU-1987) - no setting is named as the way to real charges: they are off in code, the Owner's to decide
-        raise HTTPException(status_code=403, detail=("A live Stripe key is present, but nothing was charged and no "
+        raise HTTPException(status_code=403, detail=("A live-mode key is present, but nothing was charged and no "
                                                      "session was created. " + REAL_CHARGES_OFF))
 
     if mode in ("test", "live"):
+        #  W3200: the single guard, before any provider call. It classifies the key itself, so a mode that says
+        #  "test" for a key that is not an explicit test key is refused here (403), naming only the key's class
+        #  review 1 of W3200: the key the guard checked is the one the provider is sent (api_key on the call), so a key
+        #  swapped in the environment or on the provider's module between the check and the call is never used
+        checked_key = os.getenv("STRIPE_SECRET_KEY", "")
+        mode = require_money_allowed(checked_key)
         s = _stripe()
         if s is None:
             return {"mode": f"stripe_{mode}", "status": "unavailable",
@@ -235,6 +300,7 @@ async def create_checkout_session(session: CheckoutSession, request: Request):
                     "product_data": {"name": session.item_id},
                     "unit_amount": pence}, "quantity": 1}],     # W1686 (FU-1987): whole pence, counted in integers
                 **back,     # W1975 (F05): the platform's own origin, never a fixed outside one
+                api_key=checked_key,    # review 1 of W3200: the checked key, never one read again after the guard
             )
             return {"mode": f"stripe_{mode}", "status": "session_created",
                     "session_id": cs.get("id"), "payment_url": cs.get("url")}
@@ -300,6 +366,8 @@ async def get_wallet_v2(user_id: str, user: dict | None = Depends(get_current_us
 @router.post("/payout")
 async def request_payout(user_id: str, amount: float):
     mode = _mode()
+    if mode == "live":
+        mode = require_money_allowed()          # W3200: the single guard, even for a prepared (unexecuted) intent
     if mode != "live":
         #  W1686 (FU-1987) - no setting is named as the way to real payouts: they are off in code, the Owner's to decide
         return {"status": "simulated", "mode": mode, "user_id": user_id, "amount": amount, "note": PAYOUT_SIMULATED}
