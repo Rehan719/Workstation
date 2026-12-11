@@ -159,12 +159,18 @@ KINDS["palace_id"] = (DRIVEN, "a learner's memory palace (W1918): private to the
 #  W2004 (P7.5, merged round N03) - RULED: a commission is the platform's record of what the loop is asked to do, not a
 #  person's. No route proposes one (the Sovereign Evolution Office and the Appraisal Cell file them in-process, in the
 #  platform's scope); an entity's scope opens with W2013, whose round drives it as a second person
+#  W2111 (merged round A06, P8.10) - ATS's standing approvals and circuits: an administrator's routes (the ops router's
+#  mount) whose ids name the platform's own action kinds and circuits, never a person's record
+_OPS2111 = ("the platform's own: an action kind of ATS's registry or a circuit of its retry-storm breaker (W2111); "
+            "an administrator's route only (the ops router is mounted with require_admin)")
+KINDS["circuit_id"] = (PLATFORM, _OPS2111)
 KINDS["commission_id"] = (PLATFORM, "a commission is the platform's own record of the loop's work (W2004): read and "
                                     "moved by an administrator and the loop's principals only; every other account "
                                     "meets the answer of an id that names nothing (test_w2004_ drives three principals "
                                     "and two entities); no route proposes one, and an entity's scope is W2013's")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
+    ("POST", "/api/v1/ops/approvals"): (PLATFORM, _OPS2111),
     ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],
     #  W1804 - raising an invoice: the issuer's entity id is in the body (a second person is answered 404 as for no
     #  entity, driven by test_w1804_); contract_id is a label the invoice carries, never read as a record

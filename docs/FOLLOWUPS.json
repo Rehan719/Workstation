@@ -40721,6 +40721,81 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the platform-client direction is recordable once MCP-A04 (W2904, P14.5) lands the client (the design's OD-M3)"
+    },
+    {
+      "id": "FU-2470",
+      "title": "A HIGH exact approval (capability.retire) cannot reach the Board through the routes: a person's HIGH override must be acknowledged, which skips ratification, and the Board refuses an acknowledged override",
+      "why": "Found by W2111 (merged round A06, P8.10 item 8): W2111 accepts a HIGH exact approval only when a person approved it AND the Board ratified that person's approval. After W3000 no review approves, and POST /api/v1/cca/{id}/review refuses an unacknowledged override of a HIGH change (owner_decision_acknowledged is required), while an acknowledged override is not awaiting_board_ratification, so POST /api/v1/board/ratifications/{id} refuses it. The guard reaches the Board only on a record written as an unacknowledged override (as test_w3000_ writes one). ACCEPT: the Owner decides how a person's HIGH approval of an exact kind reaches the Board (for example an override that asks for ratification); Change Control (N03's file) builds it; test_w2111_ L9 then drives it over the routes with no record written by hand.",
+      "source": "W2111 (merged round A06, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ops/approvals.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W2111",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "not an Owner choice: a regression W3000 left. Before W3000 a HIGH change reached the Board through a review's approval; W3000 rightly made every review a recommendation, but a person's override of a HIGH change was still accepted only as the Owner's acknowledged decision (which skips the Board), so no new HIGH change could reach the Board although W3000 says the Board ratifies a person's approval. Review 1 built it inside W3000's rule: POST /api/v1/cca/{id}/review takes board_ratification_requested (an administrator's approval of a HIGH change, never with an acknowledgement, never on a rejection or below HIGH), recorded as admin_override not acknowledged, which awaits the Board; the Board's ratifier is not that approver once a second administrator exists (change_control.refuse_own_ratification; approvals.py refuses it too). Guard test_w2111_review1_ R1 drives approval, Board queue, implement refused, own ratification refused, another person's ratification, implement; test_w2111_ L9 now runs on the routes with no record written by hand Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2471",
+      "title": "No ATS runner calls the standing-approval gate yet: W2110's typed actions (ops/actions.py, ops/run.py) are not built, so heartbeat.restart has no performer and the breaker is W2111's own",
+      "why": "Found by W2111 (merged round A06, P8.10): the brief builds on W2110 (typed recovery actions, its runner and its circuit-breaker class), which has not landed. agentic_core/ops/approvals.py execute() takes the action's performer from its caller and keeps a small retry-storm breaker of its own (in memory and in ops_approvals.json); nothing in the product calls execute() today, so mode.ACTIONS_BASIS (no ATS action is built) stays true. ACCEPT: W2110's runner calls approvals.execute() for every typed action (with its preconditions, verification and rollback), heartbeat.restart has its performer, and W2111's breaker is W2110's class reused (or W2110 adopts W2111's), one breaker; a guard drives heartbeat.restart through the runner.",
+      "source": "W2111 (merged round A06, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ops/approvals.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2111: the runner and the breaker class are W2110's (P8.9, typed recovery actions, the same merged round A06)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2472",
+      "title": "With sign-in off no standing approval can be accepted: the decider must be a verified administrator account",
+      "why": "Found by W2111 (merged round A06, P8.10): a standing approval counts only when a verified person's account decided it (by_verified, an administrator, never a loop principal or a machine), so with sign-in off (the Owner at the console) every execution under one is refused not_a_person. That fails closed, as intended, but the Owner cannot use a standing approval on a single-user install. ACCEPT: W2111 item 10 (the Owner at the console as the only decider while sign-in is off) states how the console's decision is recorded and accepted, and a guard drives one approval with sign-in off.",
+      "source": "W2111 (merged round A06, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ops/approvals.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2111: the standing-approval rule is P8.10's; item 10 (the Owner at the console) lands on it after A06",
+      "tier": 2
+    },
+    {
+      "id": "FU-2473",
+      "title": "W2111 item 9 (the migration exact kinds) is named in A06's row but is not in the round's brief, and was not built",
+      "why": "Found by W2111 (merged round A06, 2026-12-11): the plan's A06 row and BM-02 name W2111 item 9 (migration.activate, migration.cutover, migration.remediate_sensitive HIGH; migration.exclude, migration.release MEDIUM; each bound to a blueprint or batch digest), but the brief this round followed holds items 1-8 only. Items 1-8 are built; registering an exact kind is one register_action call with its filed_as. ACCEPT: item 9's text is written into the brief and its kinds registered (filed_as from the three, the tier the filed type's), with a guard leg for one HIGH and one MEDIUM migration kind.",
+      "source": "W2111 (merged round A06, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ops/approvals.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2111: item 9 is a clause of W2111's own brief (P8.10), named in A06's row",
+      "tier": 2
     }
   ],
   "routes": [

@@ -165149,7 +165149,11 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
                 and set(getattr(r, "methods", ())) - {"GET", "HEAD"} and r.path != "/api/v1/ops/ats/stop"
                 #  CHANGED ON PURPOSE (2026-12-06, W2104): an alert's acknowledgement and suppression (merged
                 #  round A03) write ATS's alerts store only, never the mode (test_w2104_ holds that)
-                and not r.path.startswith("/api/v1/ops/alerts/")], (
+                and not r.path.startswith("/api/v1/ops/alerts/")
+                #  CHANGED ON PURPOSE (2026-12-11, W2111): filing a standing approval files a REQUEST with Change
+                #  Control (a person decides it there) and closing a circuit writes ATS's approvals record; neither
+                #  writes the mode (agentic_core/ops/approvals.py never calls the mode's writers)
+                and r.path not in ("/api/v1/ops/approvals", "/api/v1/ops/circuits/{circuit_id}/close")], (
         "L3: an ops route other than the stop writes")
 
     def body(value="ACT_LOW", **over):
@@ -188304,3 +188308,595 @@ def test_w2902_a_transcript_carrying_a_path_a_user_or_a_host_is_refused_before_i
     resume = " ".join((root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8").split())
     assert "python scripts/mcp_conformance.py record" in resume and "W2902" in resume and \
         "outside the clone" in resume, "the Owner is not told the step"
+
+
+#  W2111 (merged round A06, P8.10) - what runs unasked: a standing approval bound to exact values, a reserved recovery
+#  lane and retry caps; built on W3000 (only a person approves)
+def _w2111_setup(client, monkeypatch, tmp_path):
+    import uuid
+    import agentic_core.auth.core as AC
+    from agentic_core.api import change_control as CC
+    from agentic_core.ops import approvals as A
+    from agentic_core.ops import mode as M
+    from agentic_core.organism import jobs as J
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setenv(A.CAP_SETTING, "60")
+    monkeypatch.setattr(A, "store_path", lambda: tmp_path / "w2111_approvals.json")
+    monkeypatch.setattr(J, "jobs_dir", lambda: tmp_path / "w2111_jobs")
+    monkeypatch.setattr(A, "_OPEN", {})
+    _w464_serving(monkeypatch, CC)
+    _w464_healthy(monkeypatch, CC)
+    users = AC._load_users()
+    who, H = {}, {}
+    for k in ("a", "b", "c"):
+        name = f"w2111-{k}-{uuid.uuid4().hex[:6]}"
+        users[name] = {"username": name, "hashed_password": AC._pwd_ctx.hash("pw12345678"), "role": "admin",
+                       "user_id": f"uid-{name}"}
+        who[k] = name
+    _save = AC._save_users(users)
+    for k, name in who.items():
+        tok = client.post("/api/v1/auth/token", data={"username": name, "password": "pw12345678"})
+        assert tok.status_code == 200, tok.text[:200]
+        H[k] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    state = {"mode": "ACT_LOW"}
+
+    def read_mode():
+        return {"scope": "ats", "mode": state["mode"], "set_by": "w2111", "at": None, "reason": None,
+                "source": "record", "sentence": M.MODE_SENTENCES[state["mode"]], "basis": "w2111"}
+    monkeypatch.setattr(M, "read_mode", read_mode)
+    return CC, A, M, J, who, H, state
+
+
+def _w2111_file(client, H, by, body):
+    r = client.post("/api/v1/ops/approvals", headers=H[by], json=body)
+    assert r.status_code == 200, r.text[:400]
+    return r.json()["cca_id"]
+
+
+def _w2111_approve(client, H, by, cid, ack=False, board=False):
+    body = {"override_decision": "approved", "reviewer_notes": "w2111 a person's decision"}
+    if ack:
+        body["owner_decision_acknowledged"] = True
+    if board:                                            # review 1 (FU-2470): a person's HIGH approval asks the Board
+        body["board_ratification_requested"] = True
+    r = client.post(f"/api/v1/cca/{cid}/review", headers=H[by], json=body)
+    assert r.status_code == 200, r.text[:400]
+
+
+def _w2111_in(hours=1.0):
+    import time as _t
+    return __import__("datetime").datetime.fromtimestamp(_t.time() + hours * 3600, __import__("datetime").timezone.utc
+                                                          ).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _w2111_run(A, action_id, targets, args, cid, executor, perform=lambda: "done", now=None):
+    import asyncio
+    env = A.machine_environment()[0]
+    real = A._clock
+    if now is not None:                                  # review 1: the instant is the machine's clock, never the caller's
+        A._clock = lambda: now
+    try:
+        return asyncio.run(A.execute(action_id, targets, args, approval_id=cid,
+                                     digest_=A.execution_digest(action_id, targets, args, env), executor=executor,
+                                     perform=perform))
+    finally:
+        A._clock = real
+
+
+def _w2111_refused(A, code, fn):
+    try:
+        out = fn()
+    except A.Refused as r:
+        assert r.code == code, (r.code, r.reason)
+        return r
+    raise AssertionError(f"not refused ({code}): {out}")
+
+
+def test_w2111_a_standing_approval_binds_exact_values_and_recovery_keeps_its_own_lane(client, monkeypatch, tmp_path):
+    """W2111 (P8.10; merged round A06), built on W3000 (only a person approves).
+    L1 heartbeat.restart in ACT_LOW under a person's standing approval runs; with none it is proposed (a Change Control
+       record), not run; in OBSERVE it is neither;
+    L2 a single-use approval replayed is refused (and two racing executions run one); a target outside it, an argument
+       outside its bounds, a changed digest, a record edited after the decision, an expired approval and a release
+       approval on this local machine are refused; another action is not covered;
+    L3 the executor is never the approver;
+    L4 lever.set files a change per execution and applies nothing before a person's decision;
+    L5 the work budget's ordinary share spent (planted): a recovery run is admitted through the reserve (and counted
+       for the brief), diagnosis and every ordinary kind are refused it (an ordinary job is held), the reserve's one
+       slot is one; the window spent whole refuses recovery too;
+    L6 the same action failing twice on one target opens its circuit, raises remediation.failed for the operators,
+       refuses a third run until an administrator closes it; the hourly cap and the per-target lock refuse;
+    L7 an owner_reserved action (a planted disk.resize) and an outside service not admitted: refused with the Owner's
+       act, no Change Control record filed;
+    L8 mcp.call (exact, config_major): the exact call runs once; one byte different is refused; bounds are refused; a
+       LOW record (auto-approved or a person's) and a MEDIUM record decided by a loop principal are refused;
+    L9 capability.retire (exact, capability_remove, HIGH): a person's approval not ratified is refused, ratified by the
+       Board it runs; a ratified approval decided by a model's marker or the health rule is refused; capability.promote
+       filed as config_minor is refused; filed_as outside the three, and a tier the caller sets, refused at registration;
+    and every refusal is recorded with its reason, and the morning brief counts the reserve used and the refusals."""
+    import threading
+    import time
+    CC, A, M, J, who, H, state = _w2111_setup(client, monkeypatch, tmp_path)
+    ran = []
+
+    def perform(tag="ran"):
+        return lambda: ran.append(tag) or tag
+
+    def records():
+        return {p.name for p in CC._CCA_STORE.glob("*.json")} if CC._CCA_STORE.exists() else set()
+
+    #  L1 - a person's standing approval runs it in ACT_LOW; with none it is proposed, never run
+    body = {"action_id": "heartbeat.restart", "targets": ["heartbeat"], "environment": "local",
+            "expires_at": _w2111_in(24), "single_use": False, "bounds": {"grace_seconds": {"min": 0, "max": 30}}}
+    std = _w2111_file(client, H, "a", body)
+    rec = CC._load_change(std)
+    assert rec["change_type"] == "config_minor" and rec["status"] != "approved", rec["status"]   # a request only
+    _w2111_refused(A, "not_approved", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"],
+                                                          {"grace_seconds": 5}, std, who["c"], perform()))
+    _w2111_approve(client, H, "b", std)
+    out = _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, std, who["c"], perform("L1"))
+    assert out["ran"] and out["ok"] and ran == ["L1"] and out["lane"] == "ordinary", out
+    import asyncio
+    before = records()
+    prop = asyncio.run(A.execute("heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, executor=who["c"],
+                                 perform=perform("never")))
+    assert prop["ran"] is False and prop["proposed"] and "never" not in ran, prop
+    assert records() - before == {f"{prop['proposed']}.json"} and CC._load_change(prop["proposed"])["status"] != "approved"
+    state["mode"] = "OBSERVE"
+    before = records()
+    _w2111_refused(A, "mode", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, std,
+                                                  who["c"], perform("never")))
+    _w2111_refused(A, "mode", lambda: asyncio.run(A.execute("heartbeat.restart", ["heartbeat"], {}, executor=who["c"])))
+    assert records() == before and "never" not in ran
+    assert asyncio.run(A.execute("probe.read", ["heartbeat"], {}, perform=perform("obs")))["ok"]   # observation runs
+    state["mode"] = "ACT_LOW"
+
+    #  L2 - replay, bounds, digest, a hand edit, expiry, environment, another action
+    one = _w2111_file(client, H, "a", dict(body, single_use=True))
+    _w2111_approve(client, H, "b", one)
+    assert _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 1}, one, who["c"], perform())["ok"]
+    _w2111_refused(A, "used", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 1}, one,
+                                                  who["c"], perform("never")))
+    race = _w2111_file(client, H, "a", dict(body, single_use=True))
+    _w2111_approve(client, H, "b", race)
+    got = []
+
+    def racer():
+        try:
+            got.append(_w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 1}, race, who["c"],
+                                  lambda: time.sleep(0.3) or "raced")["ok"])
+        except A.Refused as r:
+            got.append(r.code)
+    ts = [threading.Thread(target=racer) for _ in range(2)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert sorted(map(str, got)) in (["True", "used"], ["True", "target_busy"]), got
+    _w2111_refused(A, "targets", lambda: _w2111_run(A, "heartbeat.restart", ["gateway"], {"grace_seconds": 1}, std,
+                                                     who["c"], perform("never")))
+    _w2111_refused(A, "bounds", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 31}, std,
+                                                    who["c"], perform("never")))
+    _w2111_refused(A, "bounds", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"other": 1}, std,
+                                                    who["c"], perform("never")))
+    _w2111_refused(A, "digest", lambda: asyncio.run(A.execute(
+        "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, approval_id=std, executor=who["c"],
+        digest_=A.execution_digest("heartbeat.restart", ["heartbeat"], {"grace_seconds": 6}, "local"),
+        perform=perform("never"))))
+    _w2111_refused(A, "expired", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, std,
+                                                     who["c"], perform("never"), now=time.time() + 25 * 3600))
+    rel = _w2111_file(client, H, "a", dict(body, environment="release"))
+    _w2111_approve(client, H, "b", rel)
+    _w2111_refused(A, "environment", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5},
+                                                         rel, who["c"], perform("never")))
+    _w2111_refused(A, "other_action", lambda: A.authorise({"action_id": "lever.set", "targets": ["heartbeat"],
+                                                            "args": {}, "approval_id": std, "executor": who["c"]}))
+    _w2111_refused(A, "wrong_type", lambda: A.authorise({"action_id": "mcp.call", "targets": ["heartbeat"], "args": {},
+                                                          "approval_id": std, "executor": who["c"]}))
+    #    a widened record (its bounds edited in the store by hand after the decision) is refused by W1763's digest
+    wide = _w2111_file(client, H, "a", body)
+    _w2111_approve(client, H, "b", wide)
+    p, _ = A.payload_of(CC._load_change(wide))
+    p["bounds"]["grace_seconds"]["max"] = 999
+    CC._update_change(wide, lambda c: c.__setitem__("description", A.description_of(p)))
+    _w2111_refused(A, "body_changed", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 500},
+                                                          wide, who["c"], perform("never")))
+    #    an expiry is UTC with Z, within 30 days; an offset is a time-zone trick and refused
+    for bad in (_w2111_in(24).replace("Z", "+00:00"), _w2111_in(31 * 24), "2020-01-01T00:00:00Z"):
+        r = client.post("/api/v1/ops/approvals", headers=H["a"], json=dict(body, expires_at=bad))
+        assert r.status_code == 422 and r.json()["detail"]["refused"] == "expiry", r.text[:300]
+    assert "never" not in ran
+
+    #  L3 - the executor is never the approver
+    _w2111_refused(A, "executor_is_approver", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"],
+                                                                  {"grace_seconds": 5}, std, who["b"],
+                                                                  perform("never")))
+    _w2111_refused(A, "executor_is_approver", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"],
+                                                                  {"grace_seconds": 5}, std,
+                                                                  {"username": "x", "user_id": f"uid-{who['b']}"},
+                                                                  perform("never")))
+    _w2111_refused(A, "executor_is_approver", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"],
+                                                                  {"grace_seconds": 5}, std, None, perform("never")))
+
+    #  L4 - lever.set: a change per execution, nothing applied before its approval
+    from agentic_core.organism import reconfiguration as RC
+    rpm = RC._load_config().get("gateway", {}).get("rpm_limit")
+    r = client.post("/api/v1/ops/approvals", headers=H["a"], json=dict(body, action_id="lever.set", targets=["gateway"]))
+    assert r.status_code == 403 and r.json()["detail"]["refused"] == "tier", r.text[:300]
+    lv = asyncio.run(A.execute("lever.set", ["gateway"], {"section": "gateway", "key": "rpm_limit", "value": 57},
+                               executor=who["c"], perform=perform("never")))
+    lrec = CC._load_change(lv["proposed"])
+    assert lv["ran"] is False and lrec["status"] != "approved" and lrec["config_change"]["value"] == 57, lrec["status"]
+    assert RC._load_config().get("gateway", {}).get("rpm_limit") == rpm and "never" not in ran
+
+    #  L5 - the reserve
+    from agentic_core.molecular import work_budget as WB
+    spent = {"f": 0.95}
+    monkeypatch.setattr(WB, "gate", lambda **kw: {"enabled": True, "holds": spent["f"] >= 1.0,
+                                                  "fraction_spent": spent["f"], "chain_fraction_spent": None,
+                                                  "reason": None})
+    monkeypatch.setattr(WB, "state", lambda: {"store_incomplete": None})
+    assert J.admit("ops.recover")["lane"] == "reserve" and J.admit("ops.diagnose")["admitted"] is False
+    assert "recovery reserve" in J.admit("ops.diagnose")["reason"] and J.admit("loop_review")["admitted"] is False
+    out = _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, std, who["c"], perform("reserve"))
+    assert out["ok"] and out["lane"] == "reserve", out
+    job = J.enqueue("ops.diagnose")
+    assert J.claim(["ops.diagnose"], switch_on=lambda s: True) is None
+    assert "recovery reserve" in (J.fold(J.read_rows())[job["id"]]["held"] or "")
+    with J.reserve_slot(True):
+        _w2111_refused(A, "reserve_slot", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"],
+                                                              {"grace_seconds": 5}, std, who["c"], perform("never")))
+    spent["f"] = 1.0
+    _w2111_refused(A, "admission", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, std,
+                                                       who["c"], perform("never")))
+    spent["f"] = 0.2
+    assert J.admit("ops.diagnose")["lane"] == "ordinary"
+
+    #  L6 - the retry-storm breaker, the hourly cap, the per-target lock
+    from agentic_core.ops import alerts as AL
+    raised = []
+    monkeypatch.setattr(AL, "raise_event", lambda kind, ref, synthetic=False: raised.append((kind, ref)))
+
+    def boom():
+        raise RuntimeError("w2111 a planted failure")
+    for _ in range(2):
+        assert _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, std, who["c"], boom)["ok"] is False
+    cid6 = A.circuit_id("heartbeat.restart", "heartbeat")
+    assert raised == [("remediation.failed", cid6)], raised
+    _w2111_refused(A, "circuit_open", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5},
+                                                          std, who["c"], perform("never")))
+    A._OPEN.clear()                                    # a restart: the record still holds it open
+    _w2111_refused(A, "circuit_open", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5},
+                                                          std, who["c"], perform("never")))
+    r = client.post(f"/api/v1/ops/circuits/{cid6}/close", headers=H["c"])
+    assert r.status_code == 200 and r.json()["circuit"]["state"] == "closed", r.text[:300]
+    assert _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5}, std, who["c"], perform("L6"))["ok"]
+    d = A._read()
+    d["running"]["heartbeat"] = {"action_id": "heartbeat.restart", "at": "x", "holder": J.this_holder()}
+    A.atomic_write_json(A.store_path(), d)
+    _w2111_refused(A, "target_busy", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5},
+                                                         std, who["c"], perform("never")))
+    d["running"] = {}
+    A.atomic_write_json(A.store_path(), d)
+    monkeypatch.setenv(A.CAP_SETTING, "3")
+    _w2111_refused(A, "hourly_cap", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {"grace_seconds": 5},
+                                                        std, who["c"], perform("never")))
+    monkeypatch.setenv(A.CAP_SETTING, "60")
+    assert A.hourly_cap()[0] == 60 and "never" not in ran
+
+    #  L7 - the Owner's acts: refused with the sentence, nothing filed
+    monkeypatch.setitem(A.ACTIONS, "disk.resize", A.make_action("disk.resize", tier="owner_reserved",
+                                                                owner_act="disk size",
+                                                                rollback="the volume is resized back"))
+    before = records()
+    r7 = _w2111_refused(A, "owner_reserved", lambda: asyncio.run(A.execute("disk.resize", ["data_volume"], {"gb": 100},
+                                                                          executor=who["c"], perform=perform("never"))))
+    assert r7.reason == A.OWNER_SENTENCE.format(action="disk.resize", act="disk size"), r7.reason
+    r = client.post("/api/v1/ops/approvals", headers=H["a"], json=dict(body, action_id="disk.resize",
+                                                                       targets=["data_volume"]))
+    assert r.status_code == 403 and r.json()["detail"]["refused"] == "owner_reserved", r.text[:300]
+    r7b = _w2111_refused(A, "owner_reserved", lambda: asyncio.run(A.execute(
+        "heartbeat.restart", ["outside:w2111-not-admitted"], {}, executor=who["c"], perform=perform("never"))))
+    assert "external channels" in r7b.reason and records() == before and "never" not in ran
+
+    #  L8 - mcp.call: exact, config_major, a person's decision only
+    from agentic_core.ai import use_register as UR
+    monkeypatch.setattr(UR, "mcp_admitted", lambda u: u == "w2111-mcp")
+    margs = {"tool": "search", "arguments": {"q": "w2111"}}
+    ex8 = {"action_id": "mcp.call", "targets": ["w2111-mcp"], "environment": "local", "expires_at": _w2111_in(2),
+           "args": margs}
+    r = client.post("/api/v1/ops/approvals", headers=H["a"], json=dict(ex8, bounds={"q": {"equals": "w2111"}}))
+    assert r.status_code == 422 and r.json()["detail"]["refused"] == "bounds", r.text[:300]
+    r = client.post("/api/v1/ops/approvals", headers=H["a"], json=dict(ex8, expires_at=_w2111_in(25)))
+    assert r.status_code == 422 and r.json()["detail"]["refused"] == "expiry", r.text[:300]
+    m8 = _w2111_file(client, H, "a", ex8)
+    rec8 = CC._load_change(m8)
+    assert rec8["change_type"] == "config_major" and CC.effective_tier(rec8) == "MEDIUM"
+    assert A.payload_of(rec8)[0]["single_use"] is True
+    _w2111_approve(client, H, "b", m8)
+    _w2111_refused(A, "not_exact", lambda: _w2111_run(A, "mcp.call", ["w2111-mcp"],
+                                                       {"tool": "search", "arguments": {"q": "w2112"}}, m8, who["c"],
+                                                       perform("never")))
+    assert _w2111_run(A, "mcp.call", ["w2111-mcp"], margs, m8, who["c"], perform("L8"))["ok"]
+    _w2111_refused(A, "used", lambda: _w2111_run(A, "mcp.call", ["w2111-mcp"], margs, m8, who["c"], perform("never")))
+    p8 = A.payload_of(CC._load_change(m8))[0]
+
+    def planted(change_type, **fields):
+        r = client.post("/api/v1/cca/submit", headers=H["a"], json={
+            "title": "w2111 planted", "change_type": change_type, "description": A.description_of(p8),
+            "rationale": "w2111", "rollback_plan": "x"})
+        assert r.status_code == 200, r.text[:300]
+        cid = r.json()["cca_id"]
+
+        def mut(c):
+            c.update(status="approved", decision=fields.pop("decision", "approved"), **fields)
+            CC.stamp_decision_digest(c)
+        CC._update_change(cid, mut)
+        return cid
+    low_auto = planted("config_minor", decision="auto_approved", decision_source="low_tier_auto_approval")
+    _w2111_refused(A, "wrong_type", lambda: _w2111_run(A, "mcp.call", ["w2111-mcp"], margs, low_auto, who["c"],
+                                                        perform("never")))
+    low_person = _w2111_file(client, H, "a", dict(body))
+    _w2111_approve(client, H, "b", low_person)
+    _w2111_refused(A, "wrong_type", lambda: _w2111_run(A, "mcp.call", ["w2111-mcp"], margs, low_person, who["c"],
+                                                        perform("never")))
+    import agentic_core.auth.core as AC
+    users = AC._load_users()
+    users["loop-builder"] = {"username": "loop-builder", "role": "loop_principal", "account_kind": "loop_principal",
+                             "made_by": "loop_principals", "loop_role": "builder", "user_id": "uid-w2111-loop"}
+    AC._save_users(users)
+    loop_med = planted("config_major", decision_source="admin_override", audit_trail=[
+        {"event": "approved", "by": "loop-builder", "by_verified": True, "via": "admin_override",
+         "decided_by": "admin_override"}])
+    _w2111_refused(A, "not_a_person", lambda: _w2111_run(A, "mcp.call", ["w2111-mcp"], margs, loop_med, who["c"],
+                                                          perform("never")))
+    #    a machine's approval is refused even beside a trail entry that names a person's override
+    person_ev = [{"event": "approved", "by": who["b"], "by_verified": True, "via": "admin_override",
+                  "decided_by": "admin_override"}]
+    for kw in ({"decision": "auto_approved", "decision_source": "low_tier_auto_approval"},
+               {"decision": "auto_approved_immune_defence", "decision_source": "immune_defence_reflex"},
+               {"decision": "approved", "decision_source": "low_tier_auto_approval"}):
+        m = planted("config_major", audit_trail=person_ev, **kw)
+        _w2111_refused(A, "not_a_person", lambda: _w2111_run(A, "mcp.call", ["w2111-mcp"], margs, m, who["c"],
+                                                              perform("never")))
+    for src in ("model_decision_marker", "health_threshold_rule"):
+        m = planted("config_major", decision_source=src)
+        _w2111_refused(A, "not_a_person", lambda: _w2111_run(A, "mcp.call", ["w2111-mcp"], margs, m, who["c"],
+                                                              perform("never")))
+    assert ran.count("L8") == 1 and "never" not in ran
+
+    #  L9 - capability.retire (HIGH): a person's approval and the Board's ratification of it
+    cargs = {"capability": "w2111-cap", "incumbent": "w2111-old"}
+    c9 = _w2111_file(client, H, "a", {"action_id": "capability.retire", "targets": ["w2111-cap"],
+                                      "environment": "local", "expires_at": _w2111_in(2), "args": cargs})
+    rec9 = CC._load_change(c9)
+    assert rec9["change_type"] == "capability_remove" and CC.effective_tier(rec9) == "HIGH"
+    #    review 1 (FU-2470): over the routes only - a person's approval asks the Board, the Board (another person)
+    #    ratifies it; the Owner's acknowledged decision is not a ratified approval; the approver never ratifies too
+    ack9 = _w2111_file(client, H, "a", {"action_id": "capability.retire", "targets": ["w2111-cap"],
+                                        "environment": "local", "expires_at": _w2111_in(2), "args": cargs})
+    _w2111_approve(client, H, "b", ack9, ack=True)
+    assert not CC.awaiting_board_ratification(CC._load_change(ack9))
+    _w2111_refused(A, "not_ratified", lambda: _w2111_run(A, "capability.retire", ["w2111-cap"], cargs, ack9,
+                                                          who["a"], perform("never")))
+    _w2111_approve(client, H, "b", c9, board=True)
+    assert CC.awaiting_board_ratification(CC._load_change(c9))
+    _w2111_refused(A, "not_ratified", lambda: _w2111_run(A, "capability.retire", ["w2111-cap"], cargs, c9, who["a"],
+                                                          perform("never")))
+    r = client.post(f"/api/v1/board/ratifications/{c9}", headers=H["b"],
+                    json={"decision": "ratify", "notes": "w2111", "on_owner_direction": True})
+    assert r.status_code == 403 and CC.awaiting_board_ratification(CC._load_change(c9)), r.text[:300]
+    r = client.post(f"/api/v1/board/ratifications/{c9}", headers=H["c"],
+                    json={"decision": "ratify", "notes": "w2111", "on_owner_direction": True})
+    assert r.status_code == 200, r.text[:300]
+    _w2111_refused(A, "executor_is_approver", lambda: _w2111_run(A, "capability.retire", ["w2111-cap"], cargs, c9,
+                                                                  who["c"], perform("never")))
+    assert _w2111_run(A, "capability.retire", ["w2111-cap"], cargs, c9, who["a"], perform("L9"))["ok"]
+    p9 = A.payload_of(CC._load_change(c9))[0]
+    for src in ("model_decision_marker", "health_threshold_rule"):
+        r = client.post("/api/v1/cca/submit", headers=H["a"], json={
+            "title": "w2111 planted HIGH", "change_type": "capability_remove", "description": A.description_of(p9),
+            "rationale": "w2111", "rollback_plan": "x"})
+        m = r.json()["cca_id"]
+
+        def mut(c, src=src):
+            c.update(status="approved", decision="approved", decision_source=src)
+            c["board_ratification"] = {"decision": "ratified", "by": who["c"], "by_verified": True,
+                                       "approval_decision_source": src, "body_sha256": CC.body_digest(c)}
+            CC.stamp_decision_digest(c)
+        CC._update_change(m, mut)
+        _w2111_refused(A, "not_a_person", lambda: _w2111_run(A, "capability.retire", ["w2111-cap"], cargs, m,
+                                                              who["a"], perform("never")))
+    pargs = {"capability": "w2111-new"}
+    pp = A.payload_for("capability.promote", ["w2111-new"], environment="local", expires_at=_w2111_in(2), args=pargs)
+    r = client.post("/api/v1/cca/submit", headers=H["a"], json={
+        "title": "w2111 promote filed LOW", "change_type": "config_minor", "description": A.description_of(pp),
+        "rationale": "w2111", "rollback_plan": "x"})
+    pm = r.json()["cca_id"]
+    _w2111_approve(client, H, "b", pm)
+    _w2111_refused(A, "wrong_type", lambda: _w2111_run(A, "capability.promote", ["w2111-new"], pargs, pm, who["c"],
+                                                        perform("never")))
+    for kw in ({"filed_as": "config_minor"}, {"filed_as": "integration_add"},
+               {"filed_as": "capability_remove", "tier": "medium"}):
+        try:
+            A.make_action("w2111.x", bound="exact", rollback="x", **kw)
+            raise AssertionError(f"registered: {kw}")
+        except ValueError:
+            pass
+    assert A.ACTIONS["capability.promote"]["tier"] == "medium" and A.ACTIONS["capability.retire"]["tier"] == "high"
+    assert A.ACTIONS["mcp.call"]["tier"] == "medium" and "never" not in ran
+
+    #  RECORDS - every refusal kept with its reason; the brief counts the reserve used and the refusals
+    d = A._read()
+    codes = {x["code"] for x in d["refusals"]}
+    assert {"used", "targets", "bounds", "digest", "expired", "environment", "executor_is_approver", "body_changed",
+            "owner_reserved", "circuit_open", "hourly_cap", "admission", "not_exact", "wrong_type", "not_a_person",
+            "not_ratified", "target_busy", "reserve_slot"} <= codes, codes
+    assert all(x["reason"] for x in d["refusals"])
+    from agentic_core.ops import brief as BR
+    today = BR.today()
+    monkeypatch.setattr(BR, "window", lambda day: (time.time() - 3600, time.time() + 3600))
+    lines = [x for x in BR.build(today)["sections"]["budgets"]["lines"] if x.get("record_kind") == "ops_policy_day"]
+    texts = " | ".join(x.get("text", "") for x in lines)
+    assert "Recovery reserve used on" in texts and ": 1 admission(s)" in texts and "Refused by policy on" in texts, texts
+    r = client.get("/api/v1/ops/approvals", headers=H["a"])
+    assert r.status_code == 200 and r.json()["reserve"]["share"] == 0.10, r.text[:300]
+
+
+def test_w2111_review1_a_persons_high_approval_reaches_the_board_and_no_standing_approval_widens(client, monkeypatch,
+                                                                                                  tmp_path):
+    """W2111 review 1 (FU-2470; W3000, OD-O1: only a person approves, the Board ratifies a person's approval, no machine
+    does either).
+    R1 over the routes alone: a person's approval of a HIGH change asks for the Board (board_ratification_requested),
+       waits in the Board's queue, is not implemented before it, is not ratified by its own approver, is ratified by
+       another person and is then implemented; the flag is refused with an acknowledgement, on a rejection and below
+       HIGH, and a HIGH override with neither flag is still refused;
+    R2 a target filter never grows with the inventory: a service added (or changed to match) after filing is outside it;
+    R3 a single use survives this module's record read as new (marked on the Change Control record too); review 2:
+       that record deleted (also after a restart) or unreadable refuses everything and is never re-created as new;
+    R4 the instant is the machine's clock (execute and authorise take none from the caller);
+    R5 no observation (diagnosis) and no kind decided per execution declares itself recovery to take the reserve;
+    R6 (review 2) an override is decided on the tier it was checked on: a HIGH change raised to CRITICAL during its
+       review is not approved and never reaches the Board."""
+    import inspect
+    CC, A, M, J, who, H, state = _w2111_setup(client, monkeypatch, tmp_path)
+
+    #  R1
+    def submit(change_type, by="a"):
+        r = client.post("/api/v1/cca/submit", headers=H[by], json={
+            "title": f"w2111r1 {change_type}", "change_type": change_type, "description": "w2111 review 1",
+            "rationale": "x", "affected_systems": ["core"], "rollback_plan": "revert"})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()["cca_id"]
+
+    def review(cid, by, **kw):
+        return client.post(f"/api/v1/cca/{cid}/review", headers=H[by],
+                           json={"override_decision": "approved", "reviewer_notes": "w2111r1", **kw})
+    hi = submit("code_change")
+    assert CC.effective_tier(CC._load_change(hi)) == "HIGH"
+    assert review(hi, "b").status_code == 403
+    assert review(hi, "b", board_ratification_requested=True, owner_decision_acknowledged=True).status_code == 422
+    r = client.post(f"/api/v1/cca/{hi}/review", headers=H["b"],
+                    json={"override_decision": "rejected", "board_ratification_requested": True})
+    assert r.status_code == 422, r.text[:300]
+    med = submit("config_major")
+    assert review(med, "b", board_ratification_requested=True).status_code == 422
+    assert CC._load_change(hi)["status"] == "submitted" and CC._load_change(med)["status"] == "submitted"
+    r = review(hi, "b", board_ratification_requested=True)
+    assert r.status_code == 200 and r.json()["status"] == "approved" and r.json()["awaiting_board_ratification"], r.text
+    rec = CC._load_change(hi)
+    assert rec["decision_source"] == "admin_override" and rec["owner_decision_acknowledged"] is False
+    q = client.get("/api/v1/board/ratifications", headers=H["c"])
+    assert q.status_code == 200 and hi in str(q.json()), q.text[:300]
+    r = client.post(f"/api/v1/cca/{hi}/implement", headers=H["c"])
+    assert r.status_code == 409 and "a person whose approval waits for the Board" in r.text, r.text[:300]
+    r = client.post(f"/api/v1/board/ratifications/{hi}", headers=H["b"],
+                    json={"decision": "ratify", "notes": "w2111r1", "on_owner_direction": True})
+    assert r.status_code == 403 and CC.awaiting_board_ratification(CC._load_change(hi)), r.text[:300]
+    r = client.post(f"/api/v1/board/ratifications/{hi}", headers=H["c"],
+                    json={"decision": "ratify", "notes": "w2111r1", "on_owner_direction": True})
+    assert r.status_code == 200 and r.json()["decision"] == "ratified", r.text[:300]
+    rat = CC._load_change(hi)["board_ratification"]
+    assert rat["by"] == who["c"] and rat["by_verified"] is True and rat["approval_decision_source"] == "admin_override"
+    r = client.post(f"/api/v1/cca/{hi}/implement", headers=H["c"])
+    assert r.status_code == 200 and r.json()["status"] == "implemented", r.text[:300]
+    #    a HIGH exact approval its own approver ratified (Change Control allows it with one administrator) is refused
+    cargs = {"capability": "w2111r1-cap"}
+    own = _w2111_file(client, H, "a", {"action_id": "capability.retire", "targets": ["w2111r1-cap"],
+                                       "environment": "local", "expires_at": _w2111_in(2), "args": cargs})
+    _w2111_approve(client, H, "b", own, board=True)
+    with monkeypatch.context() as mp:
+        mp.setattr(CC, "admins_counted", lambda: 1)
+        r = client.post(f"/api/v1/board/ratifications/{own}", headers=H["b"],
+                        json={"decision": "ratify", "notes": "w2111r1", "on_owner_direction": True})
+    assert r.status_code == 200, r.text[:300]
+    _w2111_refused(A, "not_ratified", lambda: _w2111_run(A, "capability.retire", ["w2111r1-cap"], cargs, own,
+                                                          who["c"]))
+
+    #  R2
+    from agentic_core.ops import inventory as INV
+    rows = [{"id": "heartbeat", "kind": "w2111-loop", "owner": "platform"},
+            {"id": "gateway", "kind": "w2111-edge", "owner": "platform"}]
+    monkeypatch.setattr(INV, "services", lambda *a, **k: {"services": [dict(x) for x in rows]})
+    body = {"action_id": "heartbeat.restart", "targets": {"filter": {"kind": "w2111-loop"}}, "environment": "local",
+            "expires_at": _w2111_in(24), "bounds": {}}
+    r = client.post("/api/v1/ops/approvals", headers=H["a"], json=dict(body, targets={"filter": {"kind": "none"}}))
+    assert r.status_code == 422 and r.json()["detail"]["refused"] == "targets", r.text[:300]
+    f = _w2111_file(client, H, "a", body)
+    assert A.payload_of(CC._load_change(f))[0]["filter_matched"] == ["heartbeat"]
+    _w2111_approve(client, H, "b", f)
+    rows.append({"id": "w2111-later", "kind": "w2111-loop", "owner": "platform"})
+    rows[1]["kind"] = "w2111-loop"
+    for t in ("w2111-later", "gateway"):
+        _w2111_refused(A, "targets", lambda t=t: _w2111_run(A, "heartbeat.restart", [t], {}, f, who["c"]))
+    assert _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, f, who["c"])["ok"]
+    rows[0]["kind"] = "w2111-other"                    # no longer matching: outside it too
+    _w2111_refused(A, "targets", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, f, who["c"]))
+
+    #  R3
+    one = _w2111_file(client, H, "a", {"action_id": "heartbeat.restart", "targets": ["heartbeat"],
+                                       "environment": "local", "expires_at": _w2111_in(24), "single_use": True,
+                                       "bounds": {}})
+    _w2111_approve(client, H, "b", one)
+    assert _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, one, who["c"])["ok"]
+    #    review 2: the record deleted (or unreadable) refuses everything and is never re-created as new
+    A.store_path().unlink()
+    _w2111_refused(A, "store_missing", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, one, who["c"]))
+    assert not A.store_path().exists(), "a refusal re-created the deleted record as new"
+    monkeypatch.setattr(A, "_KNOWN", {})                # a restart: the change's own mark says the record existed
+    _w2111_refused(A, "store_missing", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, one, who["c"]))
+    A.store_path().write_text("{not json", encoding="utf-8")
+    _w2111_refused(A, "store_unreadable", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, one,
+                                                              who["c"]))
+    #    a fresh data root (a store never used): the single use is still held on the change itself
+    monkeypatch.setattr(A, "store_path", lambda: tmp_path / "w2111_approvals_fresh.json")
+    _w2111_refused(A, "used", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, one, who["c"]))
+
+    #  R4b an executor carrying another id but the approver's account name is the approver (by account id, W3101)
+    two = _w2111_file(client, H, "a", {"action_id": "heartbeat.restart", "targets": ["heartbeat"],
+                                       "environment": "local", "expires_at": _w2111_in(24), "bounds": {}})
+    _w2111_approve(client, H, "b", two)
+    for ex in ({"username": who["b"], "user_id": "uid-someone-else"}, {"sub": who["b"]}, who["b"]):
+        _w2111_refused(A, "executor_is_approver", lambda ex=ex: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {},
+                                                                            two, ex))
+    assert _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, two, "w2111-runner-without-an-account")["ok"]
+    #    review 2: a standing approval that is not single-use leaves its mark too (once), so its record deleted after
+    #    a restart still refuses (its circuits, failures and hourly count are never reset by deleting it)
+    assert sum(1 for e in CC._load_change(two)["audit_trail"] if e.get("event") == A.RUN_EVENT) == 1
+    assert _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, two, "w2111-runner-without-an-account")["ok"]
+    assert sum(1 for e in CC._load_change(two)["audit_trail"] if e.get("event") == A.RUN_EVENT) == 1
+    A.store_path().unlink()
+    monkeypatch.setattr(A, "_KNOWN", {})
+    _w2111_refused(A, "store_missing", lambda: _w2111_run(A, "heartbeat.restart", ["heartbeat"], {}, two,
+                                                           "w2111-runner-without-an-account"))
+    assert A.day_record(A._uk_day(A._clock())) is None and not A.store_path().exists()
+
+    #  R4
+    assert "now" not in inspect.signature(A.execute).parameters
+    assert "now" not in inspect.signature(A.authorise).parameters
+
+    #  R5
+    for kw in ({"tier": "observation"}, {"tier": "medium"}, {"bound": "exact", "filed_as": "config_major"}):
+        try:
+            A.make_action("w2111.diagnose", recovery=True, rollback="none needed", **kw)
+            raise AssertionError(f"a recovery kind: {kw}")
+        except ValueError:
+            pass
+    assert [k for k, v in A.ACTIONS.items() if v["recovery"]] == ["heartbeat.restart"]
+
+    #  R6 (review 2) - an override is decided on the tier it was checked on: a HIGH change raised to CRITICAL during
+    #  its review (a protected path named, or a register that cannot be read) is not approved, so it never reaches the
+    #  Board, or implement, without the Owner's explicit CRITICAL decision
+    drift = submit("code_change")
+    real_tier, real_tp, raised = CC.effective_tier, CC._twin_prevalidate, {"on": False}
+
+    async def tp_then_raise(c):
+        raised["on"] = True
+        return await real_tp(c)
+    monkeypatch.setattr(CC, "effective_tier", lambda c: "CRITICAL" if raised["on"] else real_tier(c))
+    monkeypatch.setattr(CC, "_twin_prevalidate", tp_then_raise)
+    r = review(drift, "b", board_ratification_requested=True)
+    assert r.status_code == 409 and "tier changed during the review" in r.text, r.text[:300]
+    monkeypatch.setattr(CC, "effective_tier", real_tier)
+    monkeypatch.setattr(CC, "_twin_prevalidate", real_tp)
+    rec = CC._load_change(drift)
+    assert rec["status"] == "under_review" and not CC.awaiting_board_ratification(rec), rec["status"]
+    assert drift not in str(client.get("/api/v1/board/ratifications", headers=H["c"]).json())

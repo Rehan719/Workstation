@@ -3952,6 +3952,44 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "holds": "the sandbox-only request log (W2801, P13.5's gate B), written by sandbox_request_log.write beside SANDBOX.json in the tester sandbox's folder (scripts/tester_sandbox.py's R/box/), outside the code copy: per HTTP request one line of only the route template the router matched (never the path with its ids filled in), the method, the status sent and the UTC time; no query, no body, no header, no account or person. Appended for the sandbox's run only; the teardown seals the folder (written nothing after) and deletes nothing"
+  },
+  {
+   "store": "ops_approvals.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/approvals.py:store_path"
+   ],
+   "lives": [
+    "ops_approvals.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows runs an ATS action or files a standing approval (W2111)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "ATS's standing-approval record (W2111, P8.10): the uses of single-use approvals (a Change Control id, an instant, the execution's digest and the account name of whoever executed it), the runs of the last six hours (action and target ids, instants), the failures in a row and the circuits (who closed one, by account id), the refusals with their reasons (the newest 500) and per UK day the reserve admissions and the refusals counted. Of a person it keeps only the account name or id of an administrator who executed an action or closed a circuit"
+  },
+  {
+   "store": "recovery_slot.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/organism/jobs.py:_slot_path"
+   ],
+   "lives": [
+    "jobs/recovery_slot.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: it exists only while a recovery run holds the reserve's one slot (W2111)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the recovery reserve's one admission slot (W2111): while a recovery run holds it, the holder's host name, process id and process start; removed when the run ends. No person's data"
   }
  ],
  "pending": [

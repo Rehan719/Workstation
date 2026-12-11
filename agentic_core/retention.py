@@ -280,6 +280,14 @@ PROCESS_MEMORY = {
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
+    #  W2111 (P8.10) - ATS's registry of action kinds and the circuits this process holds open: the platform's own
+    "agentic_core/ops/approvals.py:ACTIONS": _pm(False, "ATS's registered action kinds (ids, tiers, rollbacks); the "
+                                                        "platform's own, no person's data"),
+    "agentic_core/ops/approvals.py:_KNOWN": _pm(False, "the paths of ATS's approvals record this process has seen "
+                                                        "exist (W2111 review 2: a record missing after that refuses); "
+                                                        "the platform's own, no person's data"),
+    "agentic_core/ops/approvals.py:_OPEN": _pm(False, "the circuits of the retry-storm breaker open in this process "
+                                                      "(an action id, a target id, instants and a count); " + _COUNTS),
     #  W2103 (P8.4) - the route groups' answers since the last observation: counts and durations, no path, no person
     "agentic_core/ops/observations.py:_WINDOW": _pm(False, "per route group, the answers since the last observation: "
                                                            "count, durations and refusal counts; " + _COUNTS),
