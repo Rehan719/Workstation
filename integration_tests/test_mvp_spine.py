@@ -112231,7 +112231,9 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
                  "  window.dispatchEvent(new CustomEvent<boolean>(CHANGED, { detail: on }));",
                  "    window.addEventListener(CHANGED, changed);",
                  "    window.addEventListener('storage', stored);",
-                 "    const stored = (e: StorageEvent) => { if (e.key === TECHNICAL_DETAILS_KEY) setOn(e.newValue === 'on'); };",
+                 # CHANGED ON PURPOSE (PR 479): a storage change re-reads the one setting, and the hook re-reads it once listening
+                 "    const stored = (e: StorageEvent) => { if (e.key === TECHNICAL_DETAILS_KEY) changed(); };",
+                 "    changed();",
                  "  const [on, setOn] = useState<boolean>(readTechnicalDetails);",
                  '    <button type="button" role="switch" aria-checked={on} aria-label="Show technical details"',
                  "  return on ? <>{children}</> : null;",
