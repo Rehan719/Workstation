@@ -40430,6 +40430,54 @@
       "close_note": "TokenLedger keeps an unreadable snapshot's error (load_error), reads no balance from it and refuses every write; a purchase answers 503 (nothing debited) and the wallet route 503, each naming the file's path and the way back: a person repairs the file (or puts back a good copy) and the next request reads it again, with no restart; nothing in the app deletes, resets or rewrites it (W3201 review 2) Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2432",
+      "title": "A calibration sandbox holds its own answer key: the audit kit and the tester set are copied into the sandbox the assessor reads, and file times, line endings, the header and the commit id point to the plants",
+      "why": "IVVA 2.0 design section 0 (row 3): the planted sandbox is a git archive of the commit whose only exclusion was docs/fidelity_runs, so it held docs/AUDIT_CALIBRATION.json and docs/TESTER_CALIBRATION.json; a planted file was the newest, a CRLF target came out LF, CALIBRATION.json with every plant id sat under the sandbox root, and the prompt named the commit. ACCEPT: one ANSWER_FILES tuple leaves every answer file out of every copy (a census of the copy); one file time across the copy; a CRLF target stays CRLF; the header beside the root with no plant id; launch-check refuses a readable repository and a NOT COUNTED calibration opens no counted run; validate refuses a plant text that survives elsewhere.",
+      "source": "W2800 (V01, the IVVA 2.0 design of 6 Dec 2026)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/tester_sandbox.py",
+        "scripts/audit_calibration.py",
+        "scripts/workflows/fidelity_audit_final.js",
+        "scripts/tester_passes.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P13.1",
+      "status": "done",
+      "closed_by": "W2800",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2800 (V01, the isolation half of P13.1). scripts/tester_sandbox.py ANSWER_FILES (the audit kit and per-slice kits, the calibration results, the holdout commitments, the tester set, the passes' ledger and its page, the run records) is left out of every code copy, read by audit_calibration.py and tester_passes.py; stamp_times gives the copy one modification time (the commit's); apply_plants works on bytes in the file's own newline style; audit_calibration.sandbox writes its header (the commit, the kit's digest, the recipe; no plant id) and the excluded-paths manifest beside the root; launch-check refuses when git answers from the sandbox or its parent or the real repository is readable, and score --write takes its verdict, marking NOT COUNTED where isolation was not enforced, which check-run and the workflow's counted gate refuse; the calibration prompt names no commit id; validate refuses a plant text surviving in another tracked file; tester_passes records a calibration only on an isolating sandbox. Held by the four test_w2800_ guards (red on base); fifteen blinds each red. The configuration fingerprint is W2801's (V02): P13.1 stays open. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2433",
+      "title": "The tester calibration pass (pass 0) has no launch check: its persona agents run from the repository with no tool list, so each can read docs/TESTER_CALIBRATION.json, the answer key, and git show the commit its prompt names",
+      "why": "W2800 review 1 found it: persona_pass.js gives its agents no tool list (its blindness rests on an instruction), each persona's act command is python scripts/tester_act.py, a path relative to the repository, so the agents run in the real working tree; the prompt names the commit. W2800 moved the plant ids out of R and the answer files out of the code copy, but the repository itself is the agents' working folder. ACCEPT: tester_passes record --calibration takes a launch verdict as audit_calibration score --write does (the persona agents in a session, container or OS user whose filesystem holds only R and a copy of the act tool, with no repository readable and no git answering), a calibration without it recorded as NOT COUNTED and never calibrating a role; pass 0's prompt names no commit id.",
+      "source": "W2800 review 1",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/workflows/persona_pass.js",
+        "scripts/tester_passes.py",
+        "scripts/tester_act.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P13.1",
+      "status": "done",
+      "closed_by": "W2800",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2800 review 2. No calibration pass runs with the answer key within the agents' reach: persona_pass.js refuses pass 0 and every recalibration (the personas JSON now says calibration) before any agent runs unless args.launch is launch-check's isolated verdict on its root, and a calibration's prompts name no commit id; fidelity_audit_final.js refuses a calibration run, the dry pass included, the same way, and its record names the sandbox, which score --write compares with --launch's. launch-check now also refuses a readable header beside the root (R.header, DIR.header), an environment variable naming it, git answering from the working folder, and a symbolic link leading out of the sandbox; a tester sandbox is checked on its code copy; its verdict names the sandbox. tester_passes record --calibration takes the verdict (--launch, on the same R); one not isolated is recorded NOT COUNTED, not complete, and calibrates no role. The persona agents' account holds the sandbox and an answer-free copy of the act tool, never a checkout (the module docstrings say so). Held by test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_calibration_opens_nothing, test_w2800_validate_refuses_a_plant_text_that_survives_elsewhere_and_the_copy_boots and PersonaPass.test.ts / FidelityAuditFinal.test.ts; blinds B21 to B34 each red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned",
+      "slot_source": "W2800 review 1: P13.1 is the item whose clause (1) says no assessor or tester can read the answer key; the persona pass's pass 0 is a calibration under that clause, and W2800 closed only the audit's launch"
     }
   ],
   "routes": [

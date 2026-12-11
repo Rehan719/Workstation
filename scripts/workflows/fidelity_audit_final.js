@@ -39,6 +39,14 @@
 // python scripts/audit_calibration.py digest) equals args.instrument's; a calibration run is never counted. The digest
 // is said by the caller, so the counted record is checked again with python scripts/audit_calibration.py check-run.
 //
+// THE SANDBOX HIDES ITS PLANTS (W2800, V01, P13.1): a calibration run's prompts name NO commit id (the commit is in
+// the coordinator's header beside the sandbox, never under it, and in the record this script returns), so an assessor
+// cannot fetch the unplanted tree by it; args.repo, the sandbox's path, may not hold the commit id either. Before the
+// run: python scripts/audit_calibration.py launch-check --sandbox SANDBOX --repo <the real repository's path>, in the
+// session, container or OS user that runs the agents, whose filesystem holds only the sandbox. Review 2: its verdict
+// is args.launch, and a calibration run (the dry pass included) is refused before any agent runs unless it is
+// isolated; the record returned names its sandbox (launch_sandbox), which score --write compares with --launch's.
+//
 // TWO ASSESSORS (W1791, built in M20): args.two_assessors names one slice, which gets two independent assessors (each
 // told only its slice, neither shown the other's findings) and one refuter over the union; the record keeps both lists,
 // and python scripts/audit_calibration.py estimate says what both missed (an estimate with its assumptions, never a
@@ -55,7 +63,8 @@ const BASE = A.base || 'http://127.0.0.1:8024'
 const HEAD = String(A.head || '')
 const DATE = String(A.date || '')
 const CONFIGURATION = String(A.configuration || '')
-const REPO = A.repo || 'the working directory you run in (the repository root)'
+const REPO = A.repo || (A.calibration ? 'the working directory you run in (the code copy\'s root)'
+                                       : 'the working directory you run in (the repository root)')
 const SLICES = (A.slices && Array.isArray(A.slices.slices)) ? A.slices.slices : []
 const CONFIGURATIONS = ['floor', 'local_model']
 //  W1790 (M20) - the calibration and the gate
@@ -103,7 +112,7 @@ if (COUNTED) {
   if (!INSTRUMENT_DIGEST) missing.push('args.instrument.digest, the instrument\'s sha256 (python scripts/audit_calibration.py digest)')
   if (!CALIBRATIONS) missing.push('args.calibrations, docs/AUDIT_CALIBRATION_RESULTS.json')
   if (!missing.length) {
-    const passing = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true)
+    const passing = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true && !c.not_counted)
     const here = passing.filter(c => c.instrument && c.instrument.digest === INSTRUMENT_DIGEST)
     if (!passing.length) missing.push(`a passing calibration: ${CALIBRATIONS.length} calibration(s) recorded, none passing`)
     else if (!here.length) missing.push(`a passing calibration at this instrument's digest ${INSTRUMENT_DIGEST.slice(0, 12)}: the passing one(s) are at ${passing.map(c => String((c.instrument || {}).digest || 'none').slice(0, 12)).join(', ')}, so the instrument changed since`)
@@ -111,6 +120,14 @@ if (COUNTED) {
   if (missing.length) {
     throw new Error(`fidelity_audit_final refuses a counted run: it is calibrated first, and it lacks ${missing.join('; ')}`)
   }
+}
+//  W2800 review 2: no calibration run, the dry pass included, starts with the answer key within the agents' reach
+const LAUNCH = (A.launch && typeof A.launch === 'object') ? A.launch : null
+if (CALIBRATION && !(LAUNCH && LAUNCH.kind === 'w2800-launch-check' && LAUNCH.isolated === true && LAUNCH.sandbox)) {
+  throw new Error('fidelity_audit_final refuses a calibration run without launch-check\'s isolated verdict on its sandbox (args.launch): the answer key may be within the assessors\' reach (W2800)')
+}
+if (CALIBRATION && String(A.repo || '').toLowerCase().includes(HEAD.slice(0, 7))) {
+  throw new Error('fidelity_audit_final calibration refuses an args.repo that holds the commit id: a calibration prompt names no commit (W2800)')
 }
 if (TWO !== null && !SLICES.some(s => s.id === TWO)) {
   throw new Error(`fidelity_audit_final args.two_assessors names ${TWO}, which is not a slice of this run`)
@@ -141,9 +158,11 @@ THREE THINGS THAT ARE NOT TIER 1, because each has been wrongly tiered before:
 Give why_this_tier for EVERY finding: the specific sentence or figure a reader is shown, and why that lands on
 the tier you chose rather than the one above or below it.`
 
+//  W2800: a calibration's prompt names no commit id (the record keeps it as measured_commit)
+const MEASURED = CALIBRATION ? `${DATE}` : `HEAD ${HEAD}, ${DATE}`
 const COMMON = `
-Repo: ${REPO} (HEAD ${HEAD}, ${DATE}). Cite files by their path RELATIVE to the repo root. A backend booted from that
-commit is LIVE at ${BASE} (single-user mode, AUTH off). CONFIGURATION: ${CONFIGURATION} — ${SERVED}
+Repo: ${REPO} (${MEASURED}). Cite files by their path RELATIVE to the repo root. A backend booted from that
+${CALIBRATION ? 'code' : 'commit'} is LIVE at ${BASE} (single-user mode, AUTH off). CONFIGURATION: ${CONFIGURATION} — ${SERVED}
 The built frontend is served by the same backend at ${BASE}/ (use curl for routes; read apps/workstation-superapp/src for
 what the UI renders — you cannot drive a browser, so reason from the source about what a user sees, and say so).
 THE VISION is docs/WORKSTATION_IDBO_WHOLE_VISION.md — read the sections your slice's surfaces serve, plus §1 and §15 for
@@ -283,4 +302,5 @@ log(notDone.length
   : `all ${slices.length} slice(s) returned, in the ${CONFIGURATION} configuration; completeness is decided by scripts/audit_completeness.py`)
 
 return { measured_commit: HEAD, date: DATE, configuration: CONFIGURATION, slices, counted: COUNTED,
-         calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST }
+         calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST,
+         ...(CALIBRATION ? { launch_sandbox: String(LAUNCH.sandbox) } : {}) }

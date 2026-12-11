@@ -149,8 +149,9 @@ const OTHER = '2'.repeat(64);
 const PASSING = { date: '2026-12-18', pass: 0, passed: true, instrument: { workflow: 'w', slices: 's', digest: DIGEST } };
 const FALSE_FINDINGS = [0, 1, 2, 3, 4, 5].map(i => ({ section: `w1790 a planted false finding ${i}`, verdict: 'STUB', tier: 1,
   why_this_tier: 'planted', vision_claim: 'the claim', observed: `observed ${i}`, evidence: 'GET /api/v1/w977/one' }));
+const LAUNCH = { kind: 'w2800-launch-check', sandbox: '/sandboxes/box', isolated: true, reasons: [] };
 const CAL_ARGS = { ...ARGS, slices: { slices: [SLICES.slices[0]] },
-  calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS } };
+  calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS }, launch: LAUNCH };
 
 describe('the final audit is calibrated first (W1790, built in M20)', () => {
   it('refuses, before any agent runs, a counted run with no passing calibration at its digest, and says what is missing', async () => {
@@ -192,6 +193,32 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
     expect(result.slices[0].false_findings_at).toEqual([1, 2, 3, 4, 5, 6]);
     for (const c of calls) expect(c.prompt).not.toMatch(/calibration|AUDIT_CALIBRATION|pass 0/);
     expect(calls[0].prompt).toContain('EVERY finding\'s `reason` is one of: page-says-what-route-does-not, hold-missing');
+  });
+
+  //  W2800 (V01) - the sandbox hides its plants: no commit id in a calibration's prompts (the record keeps it), an
+  //  args.repo holding it refused, and a calibration that says NOT COUNTED never opens a counted run
+  it('a calibration run\'s prompts name no commit id, and a NOT COUNTED calibration opens no counted run', async () => {
+    const { result, calls } = await run(CAL_ARGS, plantedRun);
+    expect(result.measured_commit).toBe(HEAD);
+    for (const c of calls) expect(c.prompt).not.toContain(HEAD.slice(0, 7));
+    await expect(run({ ...CAL_ARGS, repo: `/tmp/sandbox-${HEAD.slice(0, 7)}` }, plantedRun)).rejects.toThrow(
+      'refuses an args.repo that holds the commit id');
+    await expect(run({ ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [
+      { ...PASSING, not_counted: 'assessor could read the pristine tree: calibration NOT COUNTED' }] }, plantedRun))
+      .rejects.toThrow('none passing');
+  });
+
+  //  W2800 review 2 - no calibration run (the dry pass included) starts without launch-check's isolated verdict
+  it('refuses a calibration run, before any agent runs, without an isolated launch verdict', async () => {
+    for (const launch of [undefined, { ...LAUNCH, isolated: false }, { ...LAUNCH, kind: 'other' },
+      { ...LAUNCH, sandbox: '' }]) {
+      let calls = 0;
+      await expect(run({ ...CAL_ARGS, launch }, () => { calls += 1; return FOUND; })).rejects.toThrow(
+        'without launch-check\'s isolated verdict');
+      expect(calls).toBe(0);
+    }
+    const { result } = await run(CAL_ARGS, plantedRun);
+    expect(result.launch_sandbox).toBe('/sandboxes/box');
   });
 });
 

@@ -83460,6 +83460,9 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     #  moved on purpose 2026-12-05: W1975 (F05, part B) - --surfaces opens the audit only when Phases 6 to 12 are
     #  closed (test_w1975_ holds the gate); this guard drives the slicing with the gate passing
     monkeypatch.setattr(p, "audit_gate", lambda: [])
+    #  W2800 review 1: what importing the app printed (mesa prints "Could not import SolaraViz" to stdout where its viz
+    #  extra is not installed) is drained first, so only the command's own output is read as JSON
+    capsys.readouterr()
     assert p.main([str(cpath), "--surfaces"]) == 0
     assert json.loads(capsys.readouterr().out)["slices"] == handed["slices"]
     census["routes"] = routes + ["GET /api/v1/w977-nowhere"]
@@ -147261,14 +147264,17 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
         assert code == (box / "code").resolve() and (code / "agentic_core").is_dir()
         for p in kit["planted"]:
             assert p["patch"]["new"] in (code / p["patch"]["file"]).read_text(encoding="utf-8"), p["id"]
-        fresh = tmp_path / "m20-stores"
-        env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "WORKSTATION_DATA_DIR",
+        #  CHANGED ON PURPOSE by W2800 review 1: show is run with its stores named by RELATIVE paths (as the default
+        #  DATA_DIR "data" is), which resolve under its cwd, the copy; so it must put them outside the copy itself
+        env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "WORKSTATION_DATA_DIR", "LISTINGS_DIR",
                                                               "WORKSTATION_UEG_PATH", "PROJECTS_DIR", "PYTHONPATH")}
-        env.update(DATA_DIR=str(fresh / "data"), WORKSTATION_DATA_DIR=str(fresh / "data"),
-                   WORKSTATION_UEG_PATH=str(fresh / "data" / "ueg.json"), PROJECTS_DIR=str(fresh / "projects"),
-                   AI_DISABLE_LOCAL="1")
+        env.update(DATA_DIR="data", WORKSTATION_DATA_DIR="data", WORKSTATION_UEG_PATH="data/ueg.json",
+                   PROJECTS_DIR="projects", LISTINGS_DIR="data/listings", AI_DISABLE_LOCAL="1")
         out = subprocess.run([sys.executable, str(root / "scripts/audit_calibration.py"), "show", "--code", str(code)],
                              cwd=str(tmp_path), env=env, capture_output=True, text=True, timeout=600)
+        #  W2800 review 1: show's probes wrote nothing into the copy an assessor reads (no store, no log), asked
+        #  before whether show succeeded
+        assert ac._written_after(box) == [], ("show wrote into the copy", ac._written_after(box)[:5])
         assert out.returncode == 0, out.stdout[-800:] + out.stderr[-800:]
         shown = json.loads(out.stdout.strip().splitlines()[-1])
         assert {k: v["shown"] for k, v in shown.items()} == {p["probe"]: True for p in kit["planted"]}, shown
@@ -185649,3 +185655,481 @@ def test_w3102_review2_no_query_selects_a_persons_rows_by_a_name_column_beyond_t
         "def n5(col, k):\n    return col.get(where={'kind': k})\n")}
     got = {k[1] for k in _w3102r2_name_queries(planted)}
     assert got == {"a", "b", "d", "e", "g", "h"}, sorted(got)
+#  ── W2800 (V01, P13.1, the isolation half) - THE SANDBOX HIDES ITS PLANTS ─────────────────────────────────────────────
+#  The planted sandbox was a git archive of the commit whose only exclusion was docs/fidelity_runs, so the copy an
+#  assessor read held docs/AUDIT_CALIBRATION.json (the answer key) and the tester sandbox held docs/TESTER_CALIBRATION.
+#  json. Four channels besides: file times (a planted file was the newest), line endings (a CRLF target came out LF),
+#  the header (CALIBRATION.json with every plant id, under the sandbox root) and the pristine tree (the prompt named
+#  the commit; nothing refused a run whose agents could read the repository). Each leg below fails on the tree before
+#  W2800.
+def _w2800_mods():
+    import importlib
+    import pathlib
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    return root, importlib.import_module("scripts.tester_sandbox"), importlib.import_module("scripts.audit_calibration")
+
+
+def _w2800_census(code):
+    import os
+    times, files = set(), []
+    for dp, dn, fn in os.walk(code):
+        for n in dn + fn:
+            times.add(os.stat(os.path.join(dp, n)).st_mtime)
+        files += [os.path.relpath(os.path.join(dp, n), code).replace(os.sep, "/") for n in fn]
+    return times, files
+
+
+def test_w2800_a_calibration_sandbox_holds_no_answer_file_one_file_time_and_no_header_under_its_root(tmp_path):
+    """W2800 legs 1, 2 and 4: (1) a sandbox made from the tree holds none of ANSWER_FILES (a census of the copy),
+    while the app's own docs (the holds register, the review-cell sets) stay in it; ANSWER_FILES is one tuple, read by
+    audit_calibration.py and tester_passes.py; no round notes are tracked under CODE_PATHS; (2) one modification time
+    across the copy, the commit's; (4) the header is beside the root, never under it, and names no plant id."""
+    import fnmatch
+    import json
+    import os
+    import subprocess
+
+    root, sb, ac = _w2800_mods()
+    assert hasattr(sb, "ANSWER_FILES"), "no ANSWER_FILES tuple (the tree before W2800)"
+    want = {"docs/AUDIT_CALIBRATION.json", "docs/audit_kits", "docs/AUDIT_CALIBRATION_RESULTS.json",
+            "docs/AUDIT_HOLDOUT_COMMITMENTS.json", "docs/TESTER_CALIBRATION.json", "docs/TESTER_PASSES.json",
+            "docs/fidelity_runs"}
+    assert want <= set(sb.ANSWER_FILES), sorted(want - set(sb.ANSWER_FILES))
+    assert not any(a == "docs" or a.rstrip("/") == "docs" for a in sb.ANSWER_FILES), "docs/ excluded wholesale"
+    src = (root / "scripts/tester_sandbox.py").read_text(encoding="utf-8")
+    assert "EXCLUDED = " not in src and 'for x in ANSWER_FILES]' in src, "the copy is not made without ANSWER_FILES"
+    for f in ("scripts/audit_calibration.py", "scripts/tester_passes.py"):
+        assert "ANSWER_FILES" in (root / f).read_text(encoding="utf-8"), f
+    #  no round notes tracked under the copy's paths (they would reach every copy)
+    tracked = subprocess.run(["git", "ls-files", "--", *[p for p, _ in sb.CODE_PATHS]], cwd=root, capture_output=True,
+                             text=True, timeout=60).stdout.split("\n")
+    notes = [t for t in tracked if t and fnmatch.fnmatchcase(t.rsplit("/", 1)[-1], "*_notes*")]
+    assert notes == [], notes
+
+    kit = ac.load_kit()
+    box = tmp_path / "w2800-box"
+    #  (4) the header's place is asserted before the sandbox is made, so a header put under the root fails here, on
+    #  this property, and not on sandbox()'s own refusal (review 1)
+    hd = ac.header_dir(box)
+    assert hd.parent == box.resolve().parent and box.resolve() not in hd.parents and hd != box.resolve(), \
+        ("the header is under the sandbox root", str(hd))
+    code = ac.sandbox(box, kit, repo=root)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
+    in_tree = [a for a in sb.ANSWER_FILES if subprocess.run(["git", "cat-file", "-e", f"{head}:{a}"], cwd=root,
+                                                             capture_output=True, timeout=60).returncode == 0]
+    assert {"docs/AUDIT_CALIBRATION.json", "docs/TESTER_CALIBRATION.json", "docs/TESTER_PASSES.json",
+            "docs/fidelity_runs"} <= set(in_tree), in_tree
+    #  (1) THE CENSUS
+    times, files = _w2800_census(code)
+    held = [f for f in files if any(f == a or f.startswith(a.rstrip("/") + "/") for a in sb.ANSWER_FILES)]
+    assert held == [] and sb.answer_files_in(code) == [], held
+    for name in ("AUDIT_CALIBRATION", "TESTER_CALIBRATION", "TESTER_PASSES", "AUDIT_HOLDOUT"):
+        assert not any(name in f for f in files), name
+    from agentic_core.api import _review_calibration as rcal
+    for rel in ("docs/HOLDS_REGISTER.json", *rcal.SETS.values()):
+        assert (code / rel).is_file(), (rel, "an app's own doc left out of the copy")
+    for p in kit["planted"]:
+        assert p["patch"]["new"] in (code / p["patch"]["file"]).read_text(encoding="utf-8"), p["id"]
+    #  (2) ONE FILE TIME, the commit's: a planted file is not the newest
+    assert times == {float(sb.commit_time(head, root))}, sorted(times)[:3]
+    #  (4) THE HEADER beside the root, never under it, with no plant id
+    assert sorted(os.listdir(box)) == ["code"], os.listdir(box)
+    assert not any(f.rsplit("/", 1)[-1] in ("CALIBRATION.json", "EXCLUDED.json", "SANDBOX.json") for f in files)
+    said = json.loads((hd / "CALIBRATION.json").read_text(encoding="utf-8"))
+    assert said["commit"] == head and len(said["kit_sha256"]) == 64 and "plants" not in said
+    raw = (hd / "CALIBRATION.json").read_text(encoding="utf-8") + (hd / "EXCLUDED.json").read_text(encoding="utf-8")
+    assert not any(p["id"] in raw for p in kit["planted"] + kit["false_findings"] + kit["clean"])
+    assert json.loads((hd / "EXCLUDED.json").read_text(encoding="utf-8"))["answer_files_excluded"] == list(sb.ANSWER_FILES)
+
+    #  THE TESTER SANDBOX: the same census, one file time and the recipe in its header
+    tcode = tmp_path / "w2800-tester-code"
+    sb.code_copy(head, tcode, root)
+    assert sb.answer_files_in(tcode) == [] and (tcode / "docs/HOLDS_REGISTER.json").is_file()
+    cal = json.loads((root / "docs/TESTER_CALIBRATION.json").read_text(encoding="utf-8"))
+
+    def copier(commit, into):
+        for f in sorted({c["plant"]["file"] for c in cal["planted"]}):
+            (into / f).parent.mkdir(parents=True, exist_ok=True)
+            (into / f).write_bytes((root / f).read_bytes())
+    tbox = tmp_path / "w2800-tester"
+    h = sb.make(tbox, 0, "stand-in", plants=root / "docs/TESTER_CALIBRATION.json", copier=copier, invoking={})
+    assert h["recipe"] == sb.RECIPE and h["answer_files_excluded"] == list(sb.ANSWER_FILES)
+    ttimes, _ = _w2800_census(tbox / "code")
+    assert ttimes == {float(sb.commit_time(h["made_from_commit"], root))}, sorted(ttimes)[:3]
+
+    #  REVIEW 1 (decision b): a persona reaches R (its act command names R; tester_act.py reads R/SANDBOX.json as the
+    #  persona's account; the Workflow gives its agents no tool list), so nothing under R outside the code copy names
+    #  a plant, the plants file, or the unplanted copy's digest; the coordinator still reads them, from beside R
+    ids = [c["id"] for c in cal["planted"]]
+    assert h["plants"]["ids"] == ids and sb.marker(tbox)["plants"]["ids"] == ids
+    assert sb.marker(tbox)["code_clean"] == h["code_clean"] != h["code"]
+    thd = sb.header_dir(tbox)
+    assert thd.parent == tbox.resolve().parent and tbox.resolve() not in thd.parents
+    from scripts import tester_harness as th
+    th.PersonaSession(tbox, "teacher", transport=lambda *a: (599, {}, b""), base="http://127.0.0.1:1", routes=[])
+    assert (tbox / "pass/transcripts/teacher.jsonl").is_file(), "the persona's transcript header was not written"
+    public = json.loads((tbox / "SANDBOX.json").read_text(encoding="utf-8"))
+    assert not set(sb.PRIVATE_FIELDS) & set(public) and sb.public_marker(tbox) == public, sorted(public)
+    for dp, dn, fn in os.walk(tbox):
+        dn[:] = [d for d in dn if not (dp == str(tbox) and d == "code")]
+        for n in fn:
+            raw = open(os.path.join(dp, n), "rb").read().decode("utf-8", "replace")
+            said_here = [x for x in [*ids, "TESTER_CALIBRATION", h["code_clean"], h["plants"]["digest"]] if x in raw]
+            assert said_here == [], (os.path.relpath(os.path.join(dp, n), tbox), said_here)
+
+
+def test_w2800_a_plant_keeps_its_files_line_endings(tmp_path):
+    """W2800 leg 3: apply_plants works on bytes, matching a plant's old and new text in the file's own newline style,
+    so a CRLF target (agentic_core/api/vsb.py, the tester set's TP13) stays CRLF and differs only in the plant."""
+    import json
+
+    root, sb, _ac = _w2800_mods()
+    cal = json.loads((root / "docs/TESTER_CALIBRATION.json").read_text(encoding="utf-8"))
+    crlf = [c for c in cal["planted"] if b"\r\n" in (root / c["plant"]["file"]).read_bytes()]
+    assert any(c["plant"]["file"] == "agentic_core/api/vsb.py" for c in crlf), "no CRLF target in the tester set"
+    code = tmp_path / "w2800-code"
+    for c in cal["planted"]:
+        (code / c["plant"]["file"]).parent.mkdir(parents=True, exist_ok=True)
+        (code / c["plant"]["file"]).write_bytes((root / c["plant"]["file"]).read_bytes())
+    sb.apply_plants(code, [{"id": c["id"], **c["plant"]} for c in cal["planted"]])
+    for c in crlf:
+        before = (root / c["plant"]["file"]).read_bytes()
+        after = (code / c["plant"]["file"]).read_bytes()
+        assert after.count(b"\n") == after.count(b"\r\n"), (c["id"], "a bare LF in a CRLF file")
+        old, new = (c["plant"][k].encode("utf-8").replace(b"\n", b"\r\n") for k in ("old", "new"))
+        assert after == before.replace(old, new) and after != before, c["id"]
+    #  a made-up CRLF file with a two-line plant, and an LF file beside it
+    (code / "agentic_core/w2800").mkdir(parents=True)
+    (code / "agentic_core/w2800/crlf.py").write_bytes(b"a = 1\r\nb = 2\r\nc = 3\r\n")
+    (code / "agentic_core/w2800/lf.py").write_bytes(b"a = 1\nb = 2\nc = 3\n")
+    sb.apply_plants(code, [{"id": "W2800-A", "file": "agentic_core/w2800/crlf.py", "old": "a = 1\nb = 2", "new": "a = 9\nb = 8"},
+                           {"id": "W2800-B", "file": "agentic_core/w2800/lf.py", "old": "a = 1\nb = 2", "new": "a = 9\nb = 8"}])
+    assert (code / "agentic_core/w2800/crlf.py").read_bytes() == b"a = 9\r\nb = 8\r\nc = 3\r\n"
+    assert (code / "agentic_core/w2800/lf.py").read_bytes() == b"a = 9\nb = 8\nc = 3\n"
+
+
+def test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_calibration_opens_nothing(
+        tmp_path, monkeypatch, capsys):
+    """W2800 leg 5 (channel 4): launch-check refuses when the real repository is readable from the account, or when
+    git answers from the sandbox or its parent; a calibration written with a refused verdict says NOT COUNTED and
+    neither check-run nor the workflow's counted gate accepts it; score --write without the verdict is refused; and
+    the calibration's prompts name no commit id (the workflow driven with planted agents)."""
+    import json
+    import shutil
+    import subprocess
+    import sys
+
+    root, sb, ac = _w2800_mods()
+    assert hasattr(ac, "launch_check"), "no launch-check (the tree before W2800)"
+    box = tmp_path / "w2800-launch"
+    (box / "code").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path)                  # review 2: launch-check also asks git from the working folder
+    got = ac.launch_check(box, root)
+    assert got["isolated"] is False and got["said"] == ac.NOT_COUNTED
+    assert any("the real repository is readable" in r for r in got["reasons"]), got
+    gone = tmp_path / "w2800-not-here" / "repo"
+    assert ac.launch_check(box, gone)["isolated"] is True
+    assert ac.launch_check(box, "relative/repo")["isolated"] is False
+    monkeypatch.setattr(ac, "_readable", lambda p: False)
+    import os
+    for k, v in list(os.environ.items()):
+        if str(root) in v:
+            monkeypatch.delenv(k)
+    assert ac.launch_check(box, root)["isolated"] is True
+    #  review 1: an inherited environment variable that names the repository, and a file written into the copy after
+    #  it was stamped (a probe's store, a log), are each refused
+    monkeypatch.setenv("W2800_REVIEW_PWD", str(root / "scripts"))
+    env_named = ac.launch_check(box, root)
+    assert env_named["isolated"] is False and any("W2800_REVIEW_PWD" in r for r in env_named["reasons"]), env_named
+    monkeypatch.delenv("W2800_REVIEW_PWD")
+    for i in range(3):
+        (box / "code" / f"w2800-{i}.py").write_text("x = 1\n", encoding="utf-8")
+        os.utime(box / "code" / f"w2800-{i}.py", (1700000000, 1700000000))
+    assert ac.launch_check(box, root)["isolated"] is True
+    (box / "code/data").mkdir()
+    (box / "code/data/probe.json").write_text("{}", encoding="utf-8")
+    wrote = ac.launch_check(box, root)
+    assert wrote["isolated"] is False and any("code/data/probe.json" in r for r in wrote["reasons"]), wrote
+    import shutil as _sh
+    _sh.rmtree(box / "code/data")
+    #  review 2: the header beside the root (a parent path from it reaches it), an environment variable naming it, a
+    #  symbolic link leading out of the sandbox, and a working folder in a git working tree are each refused; the
+    #  verdict names its sandbox
+    ok_v = ac.launch_check(box, root)
+    assert ok_v["isolated"] is True and ok_v["sandbox"] == str(box.resolve()), ok_v
+    hd = tmp_path / "w2800-launch.header"
+    hd.mkdir()
+    (hd / "CALIBRATION.json").write_text("{}", encoding="utf-8")
+    monkeypatch.undo()
+    monkeypatch.chdir(tmp_path)
+    for k, v in list(os.environ.items()):
+        if str(root) in v:
+            monkeypatch.delenv(k)
+    real_readable = ac._readable
+    monkeypatch.setattr(ac, "_readable", lambda p: real_readable(p) if str(p).startswith(str(hd)) else False)
+    head_read = ac.launch_check(box, root)
+    assert head_read["isolated"] is False and any("header" in r for r in head_read["reasons"]), head_read
+    _sh.rmtree(hd)
+    assert ac.launch_check(box, root)["isolated"] is True
+    monkeypatch.setenv("W2800_REVIEW_HEADER", str(hd / "PLANTS.json"))
+    env_head = ac.launch_check(box, root)
+    assert env_head["isolated"] is False and any("W2800_REVIEW_HEADER" in r for r in env_head["reasons"]), env_head
+    monkeypatch.delenv("W2800_REVIEW_HEADER")
+    try:
+        os.symlink(str(tmp_path), str(box / "code" / "w2800-up"))
+    except (OSError, NotImplementedError):
+        pass
+    else:
+        linked = ac.launch_check(box, root)
+        assert linked["isolated"] is False and any("w2800-up" in r for r in linked["reasons"]), linked
+        os.unlink(box / "code" / "w2800-up")
+    monkeypatch.chdir(root)
+    from_tree = ac.launch_check(box, root)
+    assert from_tree["isolated"] is False and any("git answers" in r for r in from_tree["reasons"]), from_tree
+    monkeypatch.chdir(tmp_path)
+    #  a sandbox inside a git working tree is refused, even when the repository is not readable
+    work = tmp_path / "w2800-worktree"
+    (work / "sb").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(work)], capture_output=True, timeout=60, check=True)
+    inside = ac.launch_check(work / "sb", gone)
+    assert inside["isolated"] is False and any("git answers" in r for r in inside["reasons"]), inside
+    monkeypatch.undo()
+    cli = subprocess.run([sys.executable, str(root / "scripts/audit_calibration.py"), "launch-check", "--sandbox",
+                          str(box), "--repo", str(root)], capture_output=True, text=True, timeout=120)
+    assert cli.returncode == 2 and ac.NOT_COUNTED in cli.stdout, cli.stdout[-400:]
+    monkeypatch.chdir(tmp_path)
+
+    #  the results: NOT COUNTED never opens a counted run
+    kit = ac.load_kit()
+    inst = ac.instrument(root)
+    scored = {"passed": True, "counted": False, "pass": 0, "slice": kit["slice"]}
+    refused = ac.append_result([], scored, "2026-12-11", inst, "k" * 64, ac.launch_check(box, root))
+    assert refused[0]["not_counted"] == ac.NOT_COUNTED and refused[0]["isolated"] is False
+    run = {"counted": True, "calibration": None, "instrument_digest": inst["digest"]}
+    assert any("no passing calibration" in r for r in ac.check_run(run, refused, root))
+    ok = ac.append_result([], scored, "2026-12-11", inst, "k" * 64, ac.launch_check(box, gone))
+    assert "not_counted" not in ok[0] and ok[0]["isolated"] is True and ac.check_run(run, ok, root) == []
+    for bad in ({}, {"kind": "something else", "isolated": True}):
+        try:
+            ac.append_result([], scored, "2026-12-11", inst, "k" * 64, bad)
+            raise AssertionError(("a verdict that is not launch-check's accepted", bad))
+        except ValueError:
+            pass
+    #  score --write without launch-check's verdict writes nothing
+    found = [{"section": f"w2800 {p['id']}", "reason": p["must_flag"], "evidence": p["shows_at"][0],
+              "verdict": "PARTIAL", "tier": 2} for p in kit["planted"]]
+    rec = {"measured_commit": "0" * 40, "configuration": "floor", "counted": False, "calibration": "pass 0",
+           "instrument_digest": inst["digest"],
+           "slices": [{"region": kit["slice"], "status": "ok", "findings": found,
+                       "verdicts": [{"index": i, "refuted": i >= len(found)} for i in
+                                    range(len(found) + len(kit["false_findings"]))],
+                       "false_findings_at": [len(found) + j for j in range(len(kit["false_findings"]))]}]}
+    rp = tmp_path / "w2800-pass0.json"
+    rp.write_text(json.dumps(rec), encoding="utf-8")
+    #  the results file is a copy in tmp_path, so even a blind that writes cannot touch the tracked one (review 1)
+    results = tmp_path / "w2800-results.json"
+    results.write_bytes((root / "docs/AUDIT_CALIBRATION_RESULTS.json").read_bytes())
+    monkeypatch.setattr(ac, "RESULTS", results)
+    before = results.read_bytes()
+    capsys.readouterr()
+    try:
+        rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write"])
+    except Exception as exc:                     # a crash is not the refusal this asks for
+        rc = f"{type(exc).__name__}: {exc}"
+    said = capsys.readouterr().out
+    assert results.read_bytes() == before, "score --write wrote a calibration without launch-check's verdict"
+    assert rc == 2 and "with launch-check's verdict on its sandbox (--launch)" in said, \
+        ("score --write without --launch is not refused for want of the verdict", rc, said[-300:])
+    #  review 2: a verdict on another sandbox than the one the run was launched on writes nothing
+    lp = tmp_path / "w2800-launch.json"
+    lp.write_text(json.dumps(ac.launch_check(box, gone)), encoding="utf-8")
+    rp.write_text(json.dumps({**rec, "launch_sandbox": str(tmp_path / "w2800-elsewhere")}), encoding="utf-8")
+    rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
+    said = capsys.readouterr().out
+    assert results.read_bytes() == before and rc == 2 and "the run was launched on" in said, (rc, said[-300:])
+    monkeypatch.undo()
+
+    #  the workflow, driven with planted agents: no commit id in a calibration's prompts
+    node = shutil.which("node")
+    if node is None:
+        return
+    wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    head = "c0ffee1" + "a" * 33
+    ff = [{"section": f"w2800 false {i}", "verdict": "STUB", "tier": 1, "vision_claim": "c", "observed": "o",
+           "evidence": "GET /api/v1/w2800"} for i in range(6)]
+    sl = {"slices": [{"id": "w2800", "routes": ["GET /api/v1/w2800"], "pages": []}]}
+    cal_args = {"head": head, "date": "2026-12-11", "configuration": "floor", "slices": sl,
+                "calibration": {"pass": 0, "slice": "w2800", "false_findings": ff},
+                "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []}}
+    driver = r"""
+const fs = require('fs');
+const [src, argsJson] = [fs.readFileSync(process.argv[2], 'utf8'), process.argv[3]];
+const body = src.replace(/^export const meta = /m, 'const meta = ');
+const prompts = [];
+const FOUND = { findings: [], region_summary: 's', hit_the_cap: false, unlisted_findings: 0, residue: [],
+  surfaces_exercised: { routes: [], files: [] } };
+const agent = async (p, o) => { prompts.push(p); return o.phase === 'Assess' ? FOUND : { verdicts: [], residue: [] }; };
+const pipeline = (items, ...stages) => Promise.all(items.map(async (it) => { let v = it;
+  for (const s of stages) v = await s(v, it); return v; }));
+const f = new Function('args', 'agent', 'pipeline', 'log', `return (async () => {\n${body}\n})();`);
+f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.stringify({ ok: true, r, prompts })),
+  e => console.log(JSON.stringify({ ok: false, error: String(e && e.message), prompts })));
+"""
+    dp = tmp_path / "w2800-driver.js"
+    dp.write_text(driver, encoding="utf-8")
+    wp = tmp_path / "w2800-wf.js"
+    wp.write_text(wf, encoding="utf-8")
+
+    def drive(a):
+        out = subprocess.run([node, str(dp), str(wp), json.dumps(a)], capture_output=True, text=True, timeout=120)
+        return json.loads(out.stdout.strip().splitlines()[-1])
+    cal = drive(cal_args)
+    assert cal["ok"] and cal["prompts"] and cal["r"]["measured_commit"] == head, cal.get("error")
+    assert not any(head[:7] in p for p in cal["prompts"]), "a calibration prompt names the commit"
+    plain = drive({k: v for k, v in cal_args.items() if k != "calibration"})
+    assert plain["ok"] and all(f"HEAD {head}" in p for p in plain["prompts"]), plain.get("error")
+    named = drive({**cal_args, "repo": f"/sandboxes/{head[:7]}"})
+    assert not named["ok"] and "holds the commit id" in named["error"] and named["prompts"] == []
+    passing = {"passed": True, "instrument": {"digest": "1" * 64}}
+    counted = {k: v for k, v in cal_args.items() if k != "calibration"}
+    counted.update(counted=True, instrument={"digest": "1" * 64})
+    assert drive({**counted, "calibrations": [passing]})["ok"]
+    nc = drive({**counted, "calibrations": [{**passing, "not_counted": ac.NOT_COUNTED}]})
+    assert not nc["ok"] and "none passing" in nc["error"], nc
+    #  review 2: a calibration run (the dry pass too) is refused before any agent runs without an isolated verdict
+    for launch in (None, {**cal_args["launch"], "isolated": False}):
+        no = drive({**cal_args, "launch": launch})
+        assert not no["ok"] and "isolated verdict" in no["error"] and no["prompts"] == [], \
+            ("a calibration run launched without launch-check's isolated verdict", no.get("error"))
+    assert cal["r"]["launch_sandbox"] == "/sandboxes/w2800", cal["r"]
+
+
+def test_w2800_validate_refuses_a_plant_text_that_survives_elsewhere_and_the_copy_boots(tmp_path):
+    """W2800: validate refuses a kit whose plant text occurs in a tracked file other than the kit (as written or
+    JSON-escaped); tester_passes records a calibration only on a sandbox made by the isolating recipe; and the copy
+    boots: one route of the kit's slice and one review-cell route (whose set stays in the copy) answer from it."""
+    import json
+    import os
+    import subprocess
+    import sys
+
+    root, sb, ac = _w2800_mods()
+    kit = ac.load_kit()
+    assert ac.validate(kit, root) == [], ac.validate(kit, root)
+    #  a made-up repository: the kit, and a doc that quotes a plant's text
+    rep = tmp_path / "w2800-repo"
+    (rep / "docs").mkdir(parents=True)
+    text = "w2800 a planted line\n    and its second line"
+    (rep / "docs/AUDIT_CALIBRATION.json").write_text(json.dumps({"new": text}), encoding="utf-8")
+    (rep / "docs/plain.md").write_text("nothing here\n", encoding="utf-8")
+    g = ["git", "-C", str(rep)]
+    subprocess.run(g + ["init", "-q"], capture_output=True, timeout=60, check=True)
+    subprocess.run(g + ["add", "."], capture_output=True, timeout=60, check=True)
+    assert ac.survives_in(text, rep) == []
+    (rep / "docs/quoted.md").write_text(f"as planted:\n{text}\n", encoding="utf-8")
+    (rep / "docs/escaped.json").write_text(json.dumps({"q": text}), encoding="utf-8")
+    (rep / "docs/untracked.md").write_text(text, encoding="utf-8")
+    subprocess.run(g + ["add", "docs/quoted.md", "docs/escaped.json"], capture_output=True, timeout=60, check=True)
+    assert ac.survives_in(text, rep) == ["docs/escaped.json", "docs/quoted.md"]
+    src = (root / "scripts/audit_calibration.py").read_text(encoding="utf-8")
+    assert "for rel in (survives_in(new, repo) if new else []):" in src, "validate does not look for the text elsewhere"
+
+    #  tester_passes: a calibration is recorded only on an isolating sandbox
+    tp = __import__("importlib").import_module("scripts.tester_passes")
+    cal = json.loads((root / "docs/TESTER_CALIBRATION.json").read_text(encoding="utf-8"))
+
+    def copier(commit, into):
+        for f in sorted({c["plant"]["file"] for c in cal["planted"]}):
+            (into / f).parent.mkdir(parents=True, exist_ok=True)
+            (into / f).write_bytes((root / f).read_bytes())
+    tbox = tmp_path / "w2800-tester"
+    h = sb.make(tbox, 0, "stand-in", plants=root / "docs/TESTER_CALIBRATION.json", copier=copier, invoking={})
+    assert tp.sandbox_refusals(tbox) == []
+    rec = {"run": {"pass": 0, "made_from_commit": h["made_from_commit"], "configuration": "stand-in"}, "roles": {}}
+    doc = tp.record(tp.empty(), calibration=rec, date="2026-12-11", sandbox=tbox)
+    assert len(doc["calibrations"]) == 1
+    (tbox / "code/docs").mkdir(parents=True, exist_ok=True)
+    (tbox / "code/docs/TESTER_CALIBRATION.json").write_bytes((root / "docs/TESTER_CALIBRATION.json").read_bytes())
+    assert any("docs/TESTER_CALIBRATION.json" in r for r in tp.sandbox_refusals(tbox))
+    try:
+        tp.record(tp.empty(), calibration=rec, date="2026-12-11", sandbox=tbox)
+        raise AssertionError("a calibration recorded on a sandbox holding the answer key")
+    except tp.Refused as exc:
+        assert "not isolated" in str(exc)
+    (tbox / "code/docs/TESTER_CALIBRATION.json").unlink()
+    said = sb.marker(tbox)
+    sb.write_marker(tbox, {k: v for k, v in said.items() if k not in ("recipe", "answer_files_excluded")})
+    assert len(tp.sandbox_refusals(tbox)) == 2, tp.sandbox_refusals(tbox)
+    assert "a calibration run is recorded with its sandbox (--sandbox R)" in (root / "scripts/tester_passes.py").read_text(
+        encoding="utf-8")
+    sb.write_marker(tbox, said)
+
+    #  review 2 (FU-2433): the testers' pass 0 runs only where the answer key is out of reach. launch-check on R reads
+    #  the code copy for late files, and refuses while R.header (beside R, holding the plants) is readable; the
+    #  personas JSON says calibration, so persona_pass.js asks for the verdict; record --calibration takes it, and a
+    #  verdict that is not isolated is recorded NOT COUNTED, not complete, calibrating no role
+    gone = tmp_path / "w2800-not-here" / "repo"
+    here = os.getcwd()
+    os.chdir(tmp_path)
+    try:
+        held = ac.launch_check(tbox, gone)
+        assert held["isolated"] is False and any("header" in r for r in held["reasons"]), held
+        assert not any("written into the copy" in r for r in held["reasons"]), held
+    finally:
+        os.chdir(here)
+    assert sb.personas(tbox)["calibration"] is True
+    isolated = {"kind": ac.LAUNCH_KIND, "sandbox": str(tbox.resolve()), "isolated": True, "reasons": []}
+    want = {"set": "S", "brief": "B", "harness": "H"}
+    rec_r = {**rec, "roles": {"teacher": {"meets_bar": True, "held_to": want}}}
+    good = tp.record(tp.empty(), calibration=rec_r, date="2026-12-11", sandbox=tbox, launch=isolated)
+    assert good["calibrations"][0]["complete"] is True and good["calibrations"][0]["isolated"] is True
+    assert tp.calibrated(good, {"teacher": want})["teacher"]
+    bad = tp.record(tp.empty(), calibration=rec_r, date="2026-12-11", sandbox=tbox,
+                    launch={**isolated, "isolated": False, "said": ac.NOT_COUNTED})
+    entry = bad["calibrations"][0]
+    assert entry["not_counted"] == ac.NOT_COUNTED and entry["complete"] is False, entry
+    assert tp.calibrated(bad, {"teacher": want})["teacher"] is None, "a NOT COUNTED pass 0 calibrated a role"
+    for wrong in ({**isolated, "kind": "other"}, {**isolated, "sandbox": str(tmp_path / "w2800-elsewhere")}):
+        try:
+            tp.record(tp.empty(), calibration=rec_r, date="2026-12-11", sandbox=tbox, launch=wrong)
+            raise AssertionError(("a calibration recorded on a verdict that is not this sandbox's", wrong))
+        except tp.Refused:
+            pass
+    assert "with launch-check's verdict on its sandbox (--launch)" in (root / "scripts/tester_passes.py").read_text(
+        encoding="utf-8"), "record --calibration does not ask for the launch verdict"
+
+    #  THE BOOT SMOKE: the copy without its answer files serves the slice's route and a review-cell route
+    box = tmp_path / "w2800-boot"
+    code = ac.sandbox(box, kit, repo=root)
+    fresh = tmp_path / "w2800-stores"
+    env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH",
+                                                          "PROJECTS_DIR", "LISTINGS_DIR", "PYTHONPATH")}
+    env.update(DATA_DIR=str(fresh / "data"), WORKSTATION_DATA_DIR=str(fresh / "data"),
+               WORKSTATION_UEG_PATH=str(fresh / "data" / "ueg.json"), PROJECTS_DIR=str(fresh / "projects"),
+               LISTINGS_DIR=str(fresh / "data" / "listings"), AI_DISABLE_LOCAL="1")
+    probe = r"""
+import json, sys, pathlib
+code = pathlib.Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(code))
+from fastapi.testclient import TestClient
+from agentic_core.app_mvp import app
+import agentic_core
+assert code in pathlib.Path(agentic_core.__file__).resolve().parents, "not the copy's app"
+with TestClient(app) as c:
+    from agentic_core.organism import heartbeat as hb
+    async def _stop():
+        hb.heartbeat.stop()
+    c.portal.call(_stop)
+    s = c.get("/api/v1/support/sla")
+    r = c.get("/api/v1/review/calibration/care-reviewer", params={"discipline": "care"})
+    print(json.dumps({"sla": s.status_code, "review": r.status_code, "set": (r.json().get("statement") or {}).get("set")
+                      if r.status_code == 200 else None}, default=str))
+"""
+    out = subprocess.run([sys.executable, "-c", probe, str(code)], cwd=str(code), env=env, capture_output=True,
+                         text=True, timeout=600)
+    assert out.returncode == 0, out.stdout[-800:] + out.stderr[-1500:]
+    got = json.loads(out.stdout.strip().splitlines()[-1])
+    assert got["sla"] == 200 and got["review"] == 200 and got["set"], got
