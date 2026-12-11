@@ -5420,9 +5420,23 @@ def test_dockerfile_copies_every_boot_path_package():
     # imports at boot. The old Dockerfile COPYied only agentic_core + core, omitting config/ (used
     # by ai/memory + ai/logger + ~10 more) and src/ (the tool registry), so the image died at
     # import. This test is the standing contract: whatever app_mvp pulls in at boot must be COPYied.
-    import sys, pathlib
-    import agentic_core.app_mvp  # noqa: F401 — the exact production boot import
+    import sys, pathlib, json as _json, subprocess as _sp
     repo = pathlib.Path(__file__).resolve().parent.parent
+    #  PR 479 (Windows CI) - THE BOOT PATH IS READ IN A FRESH INTERPRETER, never from this worker's sys.modules. It used
+    #  to import app_mvp here and read sys.modules, which also holds every module an EARLIER test in the same worker
+    #  imported: test_w571 imports scripts/refutation_gate.py, test_w948 and test_w1132 scripts/sources_check.py and
+    #  test_w1724 scripts/quran_content_scan.py by bare name, so whichever worker ran those first reported the three as
+    #  boot-path packages the Dockerfile omits (it did on Windows when a crashed worker reshuffled the order). A fresh
+    #  process that does the exact production boot import, and nothing else, lists what boot really loads; every
+    #  module it lists is judged by the same rules below, so a real missing package fails exactly as before.
+    _probe = ("import sys, json; import agentic_core.app_mvp; "
+              "o = {m: getattr(getattr(sys.modules.get(m), '__spec__', None), 'origin', None) for m in list(sys.modules)}; "
+              "sys.stdout.write('\\n@@BOOT@@' + json.dumps(o))")
+    _run = _sp.run([sys.executable, "-c", _probe], cwd=str(repo), capture_output=True, text=True,
+                   encoding="utf-8", errors="replace", timeout=900)
+    assert _run.returncode == 0 and "@@BOOT@@" in _run.stdout, (
+        f"the production boot import failed in a fresh process (rc {_run.returncode}): {_run.stderr[-3000:]}")
+    _boot_origins = _json.loads(_run.stdout.rsplit("@@BOOT@@", 1)[1])
     # exclude the test harness itself (it runs inside pytest, which imports the test module +
     # conftest + integration_tests — none of which ship in the production image)
     # W507 — the harness is excluded by LOCATION, not by an enumerated list of module names. It used to
@@ -5433,12 +5447,10 @@ def test_dockerfile_copies_every_boot_path_package():
     # an exclusion rule; the directory is.
     _harness_dirs = (repo / "integration_tests", repo / "tests")
     boot_local = set()
-    for m in list(sys.modules):
+    for m, origin in _boot_origins.items():
         top = m.split(".")[0]
         if top == "agentic_core":
             continue
-        spec = getattr(sys.modules.get(m), "__spec__", None)
-        origin = getattr(spec, "origin", None) if spec else None
         if not origin or str(repo) not in str(origin) or "site-packages" in str(origin):
             continue
         if "\\venv\\" in str(origin) or "/venv/" in str(origin):
