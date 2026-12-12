@@ -9,6 +9,12 @@
 // withdraw; the other offers the consent; every read under a consent is listed; an offered fix can be accepted or
 // declined and nothing else (it is never verified here); a refusal is said, and the panel says only that it could not
 // read the entity's support when the server answers as for an unknown entity.
+// Capture (W1769): OpsEntitySupport.fixture.json - its capture script is not kept; how it was captured: W2116 + W2117
+// (merged round G18, P8.15): OpsEntitySupport.fixture.json is GET /api/v1/support/entity/{vsb_id}'s answer
+// (agentic_core/api/support.py support_entity) on a fresh made-up data root with sign-in off: one made-up entity, one
+// ticket naming it, two incidents of its compliance screen, a consent for one with the one read logged under it, and a
+// fix offered; "empty" is the same answer with nothing recorded. The module's own functions were called and the
+// route's answer dumped; its capture script is not kept in the tree.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

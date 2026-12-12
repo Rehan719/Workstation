@@ -379,6 +379,13 @@
    ],
    "how": "W1804 (merged round M28; lane L, P5.9 clause 2): InvoicesPanel.fixture.json captured from the invoice routes' own answers on a fresh store with two made-up registered entities, sign-in off: an invoice raised, approved, its settlement held at Change Control, approved there and settled, and the listing after. Its capture script is not kept in the tree: the lane captured it on the Owner's own computer and the script was not carried into the tree at integration."
   },
+  "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.fixture.json": {
+   "written_by": [
+    "W2116",
+    "W2117"
+   ],
+   "how": "W2116 + W2117 (merged round G18, P8.15): OpsEntitySupport.fixture.json is GET /api/v1/support/entity/{vsb_id}'s answer (agentic_core/api/support.py support_entity) on a fresh made-up data root with sign-in off: one made-up entity, one ticket naming it, two incidents of its compliance screen, a consent for one with the one read logged under it, and a fix offered; \"empty\" is the same answer with nothing recorded. The module's own functions were called and the route's answer dumped; its capture script is not kept in the tree."
+  },
   "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.fixture.json": {
    "written_by": [
     "W1800"
@@ -1728,6 +1735,12 @@
    "scripts": [
     "scripts/round_tools/captures/w1976e_journey_capture.py"
    ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.fixture.json": {
+   "written_by": [
+    "W2504"
+   ],
+   "how": "W2504 (merged round G09, review 2; FU-2686): LabComparePanel.fixture.json captured from agentic_core/api/instrument_cell's cell_compare and cell_experiments over one made-up kept run of E1 (synthetic: a stopped run, a baseline that failed 7 of 10, a candidate whose criterion was not assessed), each answer dumped as the route gives it. Its capture script is not kept in the tree."
   },
   "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.fixture.json": {
    "written_by": [

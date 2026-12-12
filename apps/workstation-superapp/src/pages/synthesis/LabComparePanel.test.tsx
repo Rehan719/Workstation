@@ -2,6 +2,11 @@
 // account and the administrator and for nobody else (asking nothing then); from a captured /cell/compare answer
 // (LabComparePanel.fixture.json) it says measured, failed, stopped and not assessed in words, and shows no weighted
 // total. The session and the server's answers are stand-ins: no request leaves the test.
+// Capture (W1769): LabComparePanel.fixture.json - its capture script is not kept; how it was captured: W2504 (merged
+// round G09, review 2; FU-2686): LabComparePanel.fixture.json captured from agentic_core/api/instrument_cell's
+// cell_compare and cell_experiments over one made-up kept run of E1 (synthetic: a stopped run, a baseline that failed
+// 7 of 10, a candidate whose criterion was not assessed), each answer dumped as the route gives it. Its capture script
+// is not kept in the tree.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
