@@ -837,6 +837,16 @@ async def _diagnose(job: Dict[str, Any], check: Checkpoint) -> str:
 
 RUNNERS["ops.snapshot"] = _snapshot
 RUNNERS["ops.diagnose"] = _diagnose
+
+
+async def _science_compute(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2318 (merged round G15, P10.20 cl 3) - a queued long science computation (agentic_core/science/runs.py): run in
+    #  its contained child under the long envelope; the job's stop or the run's cancellation ends the child
+    from agentic_core.science import runs as _runs2318
+    return await _runs2318.run_job(job, check)
+
+
+RUNNERS["science_compute"] = _science_compute
 #  W2105 - a periodic kind named here is enqueued only when its due() says so (one that raises is not due)
 DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snapshot": _snapshot_due}
 

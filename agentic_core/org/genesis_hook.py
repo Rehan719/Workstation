@@ -1,0 +1,145 @@
+"""THE ONE PLACE AN ENTITY'S BIRTH WRITES ITS PROFILE, AND WHAT A NEW ENTITY INHERITS: THE CODE OF AN ORGANISATION,
+NEVER ANOTHER'S DATA (W2216, merged round G28 (R10); P9.14 clauses 1-3; integration I9 of the merged plan: one entity
+profile, written once at birth; the W2810 line moved here from agentic_core/api/genesis.py, MANDATE 7 of 6 Dec).
+
+BIRTH (born): /establish (agentic_core/api/genesis.py _save_claimed1736) saves a new entity inside `with born(vsb_id):`
+and that is the only birth there is. The entity's ONE profile (agentic_core/assurance/entity.py, V07's, with the
+reserved keys of I9) is appended by the one writer of the entity store (agentic_core/api/vsb.py _save_vsb ->
+assurance.entity.on_write), and it is written "at birth" only inside born(): assurance.entity.birth is entered here
+and nowhere else in the tree (test_g28_org2.py's census holds that; a second writer of the birth is refused). The
+rounds that fill a reserved key (AP-33's interop genome, OS-02b's capability reference) call into the profile through
+this hook, never beside it.
+
+WHAT A NEW ENTITY STARTS WITH (P9.14 clause 1): the organisation's CODE - every control the platform runs, named by
+file in assurance.entity.CONTROLS_INHERITED, the design's token version (D09, W2411, as the profile's design_tokens
+key), and the routes every entity is served by - and NO record: born() writes nothing to any organisation store, so the
+census below reads zero for a fresh entity. NEVER INHERITED (clause 3): members, messages, transcripts, knowledge,
+assignments, pay runs, private records, credentials and governance privileges (NEVER_INHERITED). The lab is not
+eligible until the Owner says (LAB).
+
+THE CENSUS (census; clause 2): every P9 store and N07's entity scope (the loop's commissions of the entity's scope),
+and the science stores' rows naming the entity's vsb_id, each counted for one entity, read whole (a store that cannot
+be read is said, never read as empty). Served to the entity's owner at GET /api/v1/org/{vsb_id}/inheritance.
+Isolation itself (another entity's ids answered 404, byte-identical) is each route's; test_g28_org2.py drives it on
+every P9 route and stream with a fresh entity.
+"""
+from __future__ import annotations
+
+import contextlib
+import json
+import pathlib
+from typing import Any, Callable, Dict, Iterator, List, Tuple
+
+NEVER_INHERITED: Tuple[str, ...] = ("members", "messages", "transcripts", "knowledge", "assignments", "pay runs",
+                                    "private records", "credentials", "governance privileges")
+INHERITED: Tuple[str, ...] = (
+    "the controls the platform runs, each by its file (agentic_core/assurance/entity.py CONTROLS_INHERITED)",
+    "the design's token version (D09, W2411: the profile's design_tokens key)",
+    "the routes every entity is served by, each with its own membership and isolation rule",
+)
+LAB = "lab: not eligible until the Owner says"
+INTER_ENTITY = ("Inter-entity channels are not built: they need both entity owners' recorded agreement and are held "
+                "(MQ16); a channel's members are members of one entity only.")
+
+
+@contextlib.contextmanager
+def born(vsb_id: Any) -> Iterator[None]:
+    """THE BIRTH: the entity record saved inside this is the birth's, and its one profile is written "at birth" (the
+    entity store's one writer appends it, assurance.entity.on_write). Nothing else is written here."""
+    from agentic_core.assurance import entity as _ae
+    with _ae.birth(vsb_id):
+        yield
+
+
+# ── the census ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def _org(vsb_id: str, name: str) -> pathlib.Path:
+    from agentic_core.org import comms
+    return comms._channels_path(vsb_id).parent / name
+
+
+def _count_doc(path: pathlib.Path, *keys: str) -> int:
+    from agentic_core.config import read_json_strict
+    doc = read_json_strict(path, dict, expect=dict)
+    n = 0
+    for k in keys:
+        v = doc.get(k)
+        n += len(v) if isinstance(v, (list, dict)) else 0
+    return n
+
+
+def _module_path(mod: str, vsb_id: str) -> pathlib.Path:
+    import importlib
+    return pathlib.Path(importlib.import_module(f"agentic_core.org.{mod}")._path(vsb_id))
+
+
+def _messages(vsb_id: str) -> int:
+    from agentic_core.config import read_json_strict
+    from agentic_core.org import comms
+    folder = comms._messages_path(vsb_id, "x").parent
+    return sum(len(read_json_strict(p, dict, expect=dict).get("messages") or [])
+               for p in sorted(folder.glob("*.json"))) if folder.is_dir() else 0
+
+
+def _seats(vsb_id: str) -> int:
+    from agentic_core.api import people
+    from agentic_core.config import read_json_strict
+    held = read_json_strict(people._seats_path(), dict, expect=dict).get(vsb_id) or {}
+    return len(held) if isinstance(held, dict) else 0
+
+
+def _commissions(vsb_id: str) -> int:
+    from agentic_core.api import commissions
+    return len(commissions.for_entity(vsb_id))
+
+
+def _science(vsb_id: str) -> int:
+    """Rows under the science stores that name this entity's vsb_id (the stores are keyed by their owner)."""
+    from agentic_core.science import evidence
+    root = pathlib.Path(evidence._path("x")).parent.parent     # the science stores' folder, named by their own module
+    n = 0
+
+    def walk(x: Any) -> None:
+        nonlocal n
+        if isinstance(x, dict):
+            if x.get("vsb_id") == vsb_id:
+                n += 1
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    for p in sorted(root.rglob("*.json")) if root.is_dir() else []:
+        walk(json.loads(p.read_text(encoding="utf-8")))
+    return n
+
+
+#  every P9 store, and N07's entity scope: (what it holds, how its records of one entity are counted)
+STORES: Tuple[Tuple[str, Callable[[str], int]], ...] = (
+    ("seats and their fills (members)", _seats),
+    ("channels and communities", lambda v: _count_doc(_org(v, "channels.json"), "channels")),
+    ("messages", _messages),
+    ("meetings", lambda v: _count_doc(_module_path("meetings", v), "meetings")),
+    ("AI roles and drafts", lambda v: _count_doc(_module_path("ai_participant", v), "roles", "drafts")),
+    ("assignments", lambda v: _count_doc(_module_path("assignments", v), "assignments")),
+    ("knowledge records and answers", lambda v: _count_doc(_module_path("knowledge", v), "records", "derived")),
+    ("recordings, transcripts and summaries", lambda v: _count_doc(_module_path("meeting_store", v), "items",
+                                                                   "sessions")),
+    ("mentoring offers and pairs", lambda v: _count_doc(_module_path("mentoring", v), "offers", "pairs")),
+    ("challenges", lambda v: _count_doc(_module_path("challenges", v), "challenges")),
+    ("pathways and progress", lambda v: _count_doc(_module_path("pathways", v), "pathways", "progress")),
+    ("the loop's commissions of the entity's scope (N07)", _commissions),
+    ("science rows naming the entity", _science),
+)
+
+
+def census(vsb_id: str) -> Dict[str, Any]:
+    """What one entity holds in every P9 store and N07's scope, as counts: a fresh entity reads zero in each."""
+    rows: List[Dict[str, Any]] = []
+    for what, count in STORES:
+        try:
+            rows.append({"store": what, "records": int(count(vsb_id))})
+        except Exception as e:                          # noqa: BLE001 - said, never read as empty
+            rows.append({"store": what, "records": None, "unreadable": type(e).__name__})
+    return {"vsb_id": vsb_id, "stores": rows, "inherited": list(INHERITED), "never_inherited": list(NEVER_INHERITED),
+            "lab": LAB, "inter_entity": INTER_ENTITY,
+            "fresh": all(r["records"] == 0 for r in rows)}

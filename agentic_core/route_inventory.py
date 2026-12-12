@@ -318,6 +318,9 @@ ROUTE_CLASS.update({
     #  fill, by test_w1719_'s "vsb_id" recipe (the second person's PUT on the first person's entity answered as none);
     #  POST .../seats/{seat_id}/leave names the entity in its path, so it is ENTITY's (test_w2202_ drives it too)
     ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
+    #  W2411 (merged round G14; P11.19 clause 2): the entity's own accent, its owner's edit; another person's entity is
+    #  answered as none before the body is read (test_w1719_'s "vsb_id" recipe drives it)
+    ("PUT", "/api/v1/vsb/{vsb_id}/design"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
 })
 #  W2204 (merged round R03, P9.4) - AN ENTITY'S CHANNELS AND MESSAGES (agentic_core/api/comms.py). Every route names the
 #  entity in its path, so its GETs and POSTs are ENTITY's (test_w1075_ drives them as a second person). The two PUTs, a
@@ -346,6 +349,13 @@ KINDS["incident_id"] = (PLATFORM, _ADMIN + "an incident is read or moved (the op
                                            "W2101); an incident is the platform's own record of a failure class")
 KINDS["problem_id"] = (PLATFORM, _ADMIN + "a problem is moved (the ops router, W2101); a problem is the platform's own "
                                           "record of a recurring failure class")
+#  G18 (W2117) - VERIFYING AN ENTITY'S APPLIED FIX (agentic_core/api/ops.py): under the ops router mounted with the
+#  administrator's dependency; ops/actions.verify_fix answers anyone the entity's owner check or admin_reach does not
+#  allow as for an offer that names nothing, before the offer is read further
+ROUTE_CLASS[("POST", "/api/v1/ops/fixes/{offer_id}/verify")] = (
+    PLATFORM, _ADMIN + "an entity's applied fix is verified (the ops router: dependencies=[_require_admin], W2117); an "
+                       "offer is ATS's own record of a platform-verified fix offered to one entity, and verify_fix "
+                       "answers an administrator admin_reach does not allow as for an unknown offer")
 #  W2205 (the brief W2207) - AN ENTITY'S MEETINGS (routes in agentic_core/api/org.py): GETs and POSTs name the entity, so
 #  they are ENTITY's (test_w1075_); the PUTs are driven by the "vsb_id" recipe as the channels' are (a caller who is not a
 #  member is answered before a meeting or item id is read); test_w2207_ drives the meeting ids themselves
@@ -357,6 +367,13 @@ KINDS["meeting_id"] = (DRIVEN, _MEET_WHY)     # an agenda item's id is classed b
 for _p in ("/api/v1/org/{vsb_id}/meetings/{meeting_id}", "/api/v1/org/{vsb_id}/meetings/{meeting_id}/rsvp",
            "/api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/notes"):
     ROUTE_CLASS[("PUT", _p)] = (DRIVEN, _MEET_WHY, "vsb_id")
+#  G17 (W2209) - AN ENTITY'S KNOWLEDGE RECORD (routes in agentic_core/api/org.py): its GETs and POSTs name the entity
+#  (ENTITY's, test_w1075_); its PUT (a new version) is driven by the "vsb_id" recipe as the meetings' PUTs are (a caller
+#  who is not a member now is answered before the record's id is read); test_w2209_ drives the record ids themselves
+ROUTE_CLASS[("PUT", "/api/v1/org/{vsb_id}/knowledge/{record_id}")] = (
+    DRIVEN, ("a knowledge record's id inside an entity (W2209): a caller who is not a member of the entity now is "
+             "answered before the id is read, exactly as for an id that names nothing; test_w2209_ drives the record "
+             "ids themselves"), "vsb_id")
 KINDS["message_id"] = (DRIVEN, _COMMS_WHY)
 for _p in ("/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}",
            "/api/v1/org/{vsb_id}/channels/{channel_id}/read"):
@@ -388,6 +405,12 @@ for _p, _k, _w in (("/api/v1/science/sources/{source_id}", "source_id", "a perso
                    ("/api/v1/science/claims/{science_claim_id}", "science_claim_id",
                     "a person's claim in their evidence store, with its links (W2303)")):
     ROUTE_CLASS[("GET", _p)] = (DRIVEN, _w, _k)
+#  review 2 (G15): merged round G15's routes keyed on a person's enquiry and review run (W2310, W2312, W2313, W2319)
+#  had no class, so test_w1974_ and test_w1719_ L1 read class None; each is read or acted on in the caller's own file
+#  (or, for a review, by a screener its owner named), and test_w1719_'s recipes drive them as a second person
+KINDS["enquiry_id"] = (DRIVEN, "a person's enquiry with its stage records, in their evidence store (W2310)")
+KINDS["review_id"] = (DRIVEN, "a person's review run, reached by its owner and the screeners its owner named only "
+                              "(W2312, W2313, W2319)")
 #  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:

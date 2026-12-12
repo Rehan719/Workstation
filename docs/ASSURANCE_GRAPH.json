@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 15
+   "open_rows": 16
   },
   {
    "id": "P2.41",
@@ -1060,7 +1060,7 @@
     "test_w1196_",
     "test_w1501_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P4.1",
@@ -1167,7 +1167,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 11
+   "open_rows": 9
   },
   {
    "id": "P5.2",
@@ -1277,7 +1277,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 9
+   "open_rows": 7
   },
   {
    "id": "P5.11",
@@ -1345,6 +1345,7 @@
     "test_w707_",
     "test_w727_",
     "test_w746_",
+    "test_w971_",
     "test_w1146_",
     "test_w1234_"
    ],
@@ -1751,6 +1752,7 @@
     "test_w1716_",
     "test_w2003_",
     "test_w2111_",
+    "test_w2318_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1971,7 +1973,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P8.10",
@@ -1986,8 +1988,9 @@
   {
    "id": "P8.11",
    "phase": "P8",
-   "done_by": null,
+   "done_by": "W2112",
    "guards": [
+    "test_w2112_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1995,8 +1998,9 @@
   {
    "id": "P8.12",
    "phase": "P8",
-   "done_by": null,
+   "done_by": "W2113",
    "guards": [
+    "test_w2113_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2024,8 +2028,10 @@
   {
    "id": "P8.15",
    "phase": "P8",
-   "done_by": null,
+   "done_by": "W2117",
    "guards": [
+    "test_w2116_",
+    "test_w2117_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2033,17 +2039,20 @@
   {
    "id": "P8.16",
    "phase": "P8",
-   "done_by": null,
+   "done_by": "W2118",
    "guards": [
+    "test_w2118_",
+    "test_w2119_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P8.17",
    "phase": "P8",
-   "done_by": null,
+   "done_by": "W2119",
    "guards": [
+    "test_w2119_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2056,6 +2065,7 @@
     "test_w2200_",
     "test_w2201_",
     "test_w2205_",
+    "test_w2210_",
     "test_w2600_"
    ],
    "open_rows": 1
@@ -2089,9 +2099,10 @@
    "done_by": null,
    "guards": [
     "test_w2204_",
+    "test_w2216_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P9.5",
@@ -2102,13 +2113,14 @@
     "test_w2205_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P9.6",
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w2206_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2119,24 +2131,28 @@
    "done_by": null,
    "guards": [
     "test_w2207_",
+    "test_w2208_",
     "test_w2600_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P9.8",
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w2213_",
+    "test_w2214_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P9.9",
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w2209_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2147,6 +2163,7 @@
    "done_by": null,
    "guards": [
     "test_w1777_",
+    "test_w2210_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2156,6 +2173,7 @@
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w2211_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2166,36 +2184,41 @@
    "done_by": null,
    "guards": [
     "test_w1918_",
+    "test_w2212_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P9.13",
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w2215_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P9.14",
    "phase": "P9",
    "done_by": null,
    "guards": [
-    "test_w2600_"
+    "test_w2216_",
+    "test_w2600_",
+    "test_w2810_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P9.15",
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w2217_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P10.1",
@@ -2205,7 +2228,7 @@
     "test_w2300_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.2",
@@ -2302,8 +2325,10 @@
   {
    "id": "P10.11",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2311",
    "guards": [
+    "test_w2310_",
+    "test_w2311_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2311,8 +2336,10 @@
   {
    "id": "P10.12",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2313",
    "guards": [
+    "test_w2312_",
+    "test_w2313_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2320,8 +2347,9 @@
   {
    "id": "P10.13",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2319",
    "guards": [
+    "test_w2319_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2333,7 +2361,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P10.15",
@@ -2361,7 +2389,7 @@
     "test_w2205_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P10.18",
@@ -2386,9 +2414,11 @@
   {
    "id": "P10.20",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2318",
    "guards": [
     "test_w1762_",
+    "test_w2318_",
+    "test_w2503_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2396,13 +2426,14 @@
   {
    "id": "P10.21",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2311",
    "guards": [
     "test_w1728_",
+    "test_w2311_",
     "test_w2324_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.22",
@@ -2553,15 +2584,18 @@
    "done_by": null,
    "guards": [
     "test_w1257_",
+    "test_w2402_",
+    "test_w2406_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 2
   },
   {
    "id": "P11.12",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W2406",
    "guards": [
+    "test_w2406_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2591,6 +2625,7 @@
    "phase": "P11",
    "done_by": null,
    "guards": [
+    "test_w2408_",
     "test_w2600_"
    ],
    "open_rows": 2
@@ -2598,8 +2633,9 @@
   {
    "id": "P11.16",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W2408",
    "guards": [
+    "test_w2408_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2612,7 +2648,7 @@
     "test_w1900_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P11.18",
@@ -2661,15 +2697,17 @@
    "done_by": null,
    "guards": [
     "test_w2000_",
+    "test_w2500_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P12.2",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W2501",
    "guards": [
+    "test_w2501_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2692,6 +2730,7 @@
     "test_w1761_",
     "test_w2008_",
     "test_w2316_",
+    "test_w2503_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2701,6 +2740,7 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w2504_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2710,9 +2750,11 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w2505_",
+    "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P12.7",
@@ -3269,12 +3311,13 @@
   {
    "id": "P15.13",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3012",
    "guards": [
     "test_w2907_",
+    "test_w3012_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.14",
@@ -3304,7 +3347,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P15.17",
@@ -3331,7 +3374,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P15.20",
@@ -3417,75 +3460,83 @@
   {
    "id": "P16.5",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3105",
    "guards": [
     "test_w3024_",
-    "test_w3100_"
+    "test_w3100_",
+    "test_w3105_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.6",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3105",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3105_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.7",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3106",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3106_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.8",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3106",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3106_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.9",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3107",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3107_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.10",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3108",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3108_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.11",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3109",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3109_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.12",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3110",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3110_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.13",
@@ -3503,7 +3554,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P16.15",
@@ -3528,7 +3579,8 @@
    "phase": "P16",
    "done_by": null,
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3115_"
    ],
    "open_rows": 1
   },
@@ -3584,7 +3636,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P16.24",
@@ -3812,7 +3864,7 @@
   },
   {
    "id": "H15",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4007,6 +4059,12 @@
    "built": false,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H48",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
@@ -4056,7 +4114,7 @@
   },
   {
    "id": "economy",
-   "routes": 95,
+   "routes": 149,
    "pages": 0
   },
   {
@@ -4071,7 +4129,7 @@
   },
   {
    "id": "entities",
-   "routes": 66,
+   "routes": 69,
    "pages": 7
   },
   {
@@ -4106,7 +4164,7 @@
   },
   {
    "id": "method-and-plans",
-   "routes": 39,
+   "routes": 41,
    "pages": 0
   },
   {
@@ -4141,12 +4199,12 @@
   },
   {
    "id": "science",
-   "routes": 14,
+   "routes": 29,
    "pages": 0
   },
   {
    "id": "support",
-   "routes": 29,
+   "routes": 46,
    "pages": 1
   },
   {
@@ -4161,7 +4219,7 @@
   }
  ],
  "census": {
-  "routes": 929,
+  "routes": 1020,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4169,20 +4227,20 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 47,
+   "hold": 48,
    "layer": 7,
-   "library": 627,
+   "library": 591,
    "mcp_projection": 7,
    "mcp_server_row": 9,
    "mcp_tool": 9,
    "page": 71,
    "provider": 3,
    "realm": 4,
-   "resource": 67,
-   "route": 929,
+   "resource": 77,
+   "route": 1020,
    "route_group": 125,
    "step": 29,
-   "store": 211,
+   "store": 224,
    "volume": 1
   }
  },
@@ -4190,7 +4248,7 @@
   "docs/PERMITTED_USE.json": {
    "changed_by": "a value",
    "quotes_from": "a value",
-   "rows": 15,
+   "rows": 16,
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
@@ -4205,12 +4263,19 @@
   "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
  },
  "retention": {
-  "rows": 211,
+  "rows": 224,
   "erasure_hooks": [
    "commissions.json",
    "mcp",
    "ops_diagnoses.json",
+   "ops_entity_actions.json",
    "ops_incidents.json",
+   "ops_knowledge.json",
+   "ops_support_consents.json",
+   "ops_verifications.json",
+   "org_g17",
+   "org_g28",
+   "science_reviews",
    "vsb_assurance"
   ]
  },

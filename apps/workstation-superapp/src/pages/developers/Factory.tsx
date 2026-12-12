@@ -159,13 +159,13 @@ export const Factory: React.FC = () => {
     <div className="space-y-8 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-4xl font-black text-white uppercase tracking-tighter italic break-words">The Factory</h1>
-          <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">AI Production Lines · Real Artefact Generation</p>
+          <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-4xl font-black text-ink uppercase tracking-tighter italic break-words">The Factory</h1>
+          <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">AI Production Lines · Real Artefact Generation</p>
         </div>
         <button
           type="button"
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-aura text-sovereign rounded-xl font-black text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 px-5 py-2.5 bg-accent text-accent-ink rounded-xl font-semibold text-xs hover:opacity-90 transition-opacity"
         >
           <Plus size={14} /> New Production Line
         </button>
@@ -175,14 +175,14 @@ export const Factory: React.FC = () => {
         {/* Production line list */}
         <main className="@[440px]:col-span-5 space-y-4">
           <Card className="p-6 space-y-4">
-            <h3 className="text-base font-black text-white flex items-center gap-3 uppercase tracking-tight">
-              <Database size={18} className="text-aura" /> Production Lines
+            <h3 className="text-base font-black text-ink flex items-center gap-3 uppercase tracking-tight">
+              <Database size={18} className="text-accent" /> Production Lines
             </h3>
             {lines.length === 0 && (
               <div className="py-8 text-center">
-                <Database size={24} className="text-slate-700 mx-auto mb-3" />
-                <p className="text-xs text-slate-500 font-bold">No production lines yet.</p>
-                <p className="text-[9px] text-slate-600 mt-1">Click New Production Line to create your first AI artifact.</p>
+                <Database size={24} className="text-ink-muted mx-auto mb-3" />
+                <p className="text-xs text-ink-muted font-bold">No production lines yet.</p>
+                <p className="text-xs text-ink-muted mt-1">Click New Production Line to create your first AI artifact.</p>
               </div>
             )}
             {lines.map(line => (
@@ -191,16 +191,16 @@ export const Factory: React.FC = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 onClick={() => setSelected(line.id)}
-                className={`p-4 rounded-2xl border cursor-pointer transition-all ${selected === line.id ? 'border-aura bg-aura/5' : 'border-slate-800 bg-slate-950/50 hover:border-slate-700'}`}
+                className={`p-4 rounded-2xl border cursor-pointer transition-all ${selected === line.id ? 'border-aura bg-accent/5' : 'border-subtle bg-overlay/50 hover:border-subtle'}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center shrink-0">
-                      <Settings size={14} className="text-aura" />
+                    <div className="w-8 h-8 rounded-xl bg-surface flex items-center justify-center shrink-0">
+                      <Settings size={14} className="text-accent" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-black text-white uppercase truncate">{line.name}</p>
-                      <p className="text-[8px] text-slate-500 uppercase tracking-widest">{line.product_type.replace(/_/g,' ')} · {line.domain}</p>
+                      <p className="text-xs font-black text-ink uppercase truncate">{line.name}</p>
+                      <p className="text-xs text-ink-muted uppercase tracking-widest">{line.product_type.replace(/_/g,' ')} · {line.domain}</p>
                     </div>
                   </div>
                   <Badge color={
@@ -223,40 +223,40 @@ export const Factory: React.FC = () => {
             <Card className="p-6 space-y-4 h-full flex flex-col">
               <div className="flex items-center justify-between shrink-0">
                 <div>
-                  <h4 className="text-sm font-black text-white uppercase">{selectedLine.name}</h4>
-                  <p className="text-[9px] text-slate-500 capitalize mt-0.5">{selectedLine.product_type.replace(/_/g,' ')} · {selectedLine.domain}</p>
+                  <h4 className="text-sm font-black text-ink uppercase">{selectedLine.name}</h4>
+                  <p className="text-xs text-ink-muted capitalize mt-0.5">{selectedLine.product_type.replace(/_/g,' ')} · {selectedLine.domain}</p>
                 </div>
                 <div className="flex gap-2">
                   {selectedLine.status === 'running' ? (
                     <button type="button" onClick={() => handleStop(selectedLine.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-vital text-white rounded-xl text-[9px] font-black uppercase tracking-widest">
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-vital text-ink rounded-xl text-xs font-black uppercase tracking-widest">
                       <Square size={10} fill="currentColor" /> Stop
                     </button>
                   ) : (
                     <button type="button" onClick={() => handleRun(selectedLine.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-aura text-sovereign rounded-xl text-[9px] font-black uppercase tracking-widest hover:opacity-90">
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-accent-ink rounded-xl text-xs font-semibold hover:opacity-90">
                       <Play size={10} /> Produce
                     </button>
                   )}
                   {selectedLine.output && (
                     <button type="button" onClick={() => handleExport(selectedLine)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-700 text-slate-400 rounded-xl text-[9px] font-black uppercase tracking-widest hover:text-white hover:border-aura/50 transition-colors">
+                      className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-aura/50 transition-colors">
                       <Download size={10} /> Export
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="flex-1 bg-slate-950 rounded-2xl border border-slate-900 overflow-y-auto p-5 min-h-[300px]">
+              <div className="flex-1 bg-overlay rounded-2xl border border-subtle overflow-y-auto p-5 min-h-[300px]">
                 {selectedLine.output ? (
-                  <pre className="text-[10px] text-slate-300 font-mono leading-relaxed whitespace-pre-wrap">
+                  <pre className="text-xs text-ink-secondary font-mono leading-relaxed whitespace-pre-wrap">
                     {selectedLine.output}
-                    {selectedLine.status === 'running' && <span className="text-aura animate-pulse">▌</span>}
+                    {selectedLine.status === 'running' && <span className="text-accent animate-pulse">▌</span>}
                   </pre>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center text-center gap-3 opacity-40">
                     {selectedLine.status === 'running'
-                      ? <><Loader2 size={28} className="text-aura animate-spin" /><p className="text-xs text-aura font-black uppercase tracking-widest">AI is producing your artefact…</p></>
+                      ? <><Loader2 size={28} className="text-accent animate-spin" /><p className="text-xs text-accent font-black uppercase tracking-widest">AI is producing your artefact…</p></>
                       : <><FileText size={28} /><p className="text-xs font-black uppercase tracking-widest">Click Produce to generate the artefact</p></>
                     }
                   </div>
@@ -267,7 +267,7 @@ export const Factory: React.FC = () => {
             <Card className="p-12 flex flex-col items-center justify-center text-center h-full opacity-40 min-h-[300px]">
               <Database size={36} className="mb-4" />
               <p className="text-sm font-black uppercase tracking-widest">Select a production line</p>
-              <p className="text-[9px] text-slate-500 mt-2">or create a new one to get started</p>
+              <p className="text-xs text-ink-muted mt-2">or create a new one to get started</p>
             </Card>
           )}
         </div>
@@ -286,58 +286,58 @@ export const Factory: React.FC = () => {
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
-              className="bg-slate-950 border border-slate-800 rounded-[2rem] p-8 w-full max-w-lg space-y-6"
+              className="bg-overlay border border-subtle rounded-[2rem] p-8 w-full max-w-lg space-y-6"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">New Production Line</h3>
+                <h3 className="text-xl font-black text-ink uppercase tracking-tight">New Production Line</h3>
                 <button type="button" aria-label="Close" onClick={() => setShowNew(false)}
-                  className="text-slate-500 hover:text-white"><X size={18} /></button>
+                  className="text-ink-muted hover:text-ink"><X size={18} /></button>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1">Line Name</label>
+                  <label className="text-xs font-semibold text-ink-muted block mb-1">Line Name</label>
                   <input
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder="e.g. Enterprise Growth Strategy"
                     aria-label="Production line name"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-aura"
+                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-aura"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1">Product Type</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1">Product Type</label>
                     <select
                       value={productType}
                       onChange={e => setProductType(e.target.value)}
                       aria-label="Product type"
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aura"
+                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura"
                     >
                       {PRODUCT_TYPES.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1">Domain</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1">Domain</label>
                     <select
                       value={domain}
                       onChange={e => setDomain(e.target.value)}
                       aria-label="Domain"
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aura"
+                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura"
                     >
                       {DOMAINS.map(d => <option key={d} value={d}>{d.charAt(0).toUpperCase()+d.slice(1)}</option>)}
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1">Description (optional)</label>
+                  <label className="text-xs font-semibold text-ink-muted block mb-1">Description (optional)</label>
                   <textarea
                     value={description}
                     onChange={e => setDescription(e.target.value)}
                     placeholder="Briefly describe the subject or goals of this production line…"
                     rows={3}
                     aria-label="Production line description"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-aura resize-none"
+                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-aura resize-none"
                   />
                 </div>
               </div>
@@ -346,7 +346,7 @@ export const Factory: React.FC = () => {
                 type="button"
                 onClick={handleCreate}
                 disabled={!name.trim()}
-                className="w-full py-3 bg-aura text-sovereign rounded-xl font-black uppercase tracking-widest text-xs hover:opacity-90 transition-opacity disabled:opacity-40"
+                className="w-full py-3 bg-accent text-accent-ink rounded-xl font-semibold text-xs hover:opacity-90 transition-opacity disabled:opacity-40"
               >
                 Create Production Line
               </button>

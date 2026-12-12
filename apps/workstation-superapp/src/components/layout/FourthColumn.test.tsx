@@ -57,8 +57,9 @@ function held(a: Answer | 'unreachable') {
   return { reply, letGo: () => letGo() };
 }
 
-const open = () => <FourthColumn isCollapsed={false} onToggle={() => undefined} />;
-const closed = () => <FourthColumn isCollapsed onToggle={() => undefined} />;
+//  W2406 (merged round G12, D04): the column draws the body of the one dock's tab; the dock folds it (isCollapsed)
+const open = () => <FourthColumn isCollapsed={false} activeTab="projects" />;
+const closed = () => <FourthColumn isCollapsed activeTab="projects" />;
 const read = (calls: { url: string }[], url: string) => calls.filter(c => c.url === url).length;
 
 describe('FourthColumn, rendered against its routes\' own answers', () => {

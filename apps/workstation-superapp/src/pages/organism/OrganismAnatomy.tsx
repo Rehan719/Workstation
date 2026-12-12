@@ -52,9 +52,9 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? '
 const editText = (v: unknown): string => (v === null || v === undefined ? '' : isPlainValue(v) ? valueText(v) : JSON.stringify(v));
 
 function Chip({ tone, children, title }: { tone: 'ok' | 'warn' | 'dim' | 'gov'; children: React.ReactNode; title?: string }) {
-  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-emerald-400' : tone === 'warn' ? 'bg-amber-500/20 text-amber-400'
-    : tone === 'gov' ? 'bg-highlight/15 text-highlight' : 'bg-slate-800 text-slate-500';
-  return <span title={title} className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
+  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-ok' : tone === 'warn' ? 'bg-amber-500/20 text-warn'
+    : tone === 'gov' ? 'bg-highlight/15 text-highlight' : 'bg-surface-raised text-ink-muted';
+  return <span title={title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
 
 export const OrganismAnatomy: React.FC = () => {
@@ -242,22 +242,22 @@ export const OrganismAnatomy: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {err && <p className="text-vital text-xs font-bold">{err}</p>}
+      {err && <p className="text-danger text-xs font-bold">{err}</p>}
       <ReadFailures failures={readFailures} />
 
       {/* ── Health & lifecycle ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 @[960px]:grid-cols-2 gap-4">
         {health && (
           <Card className="p-5">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-2"><ShieldCheck size={14} /> Composite health — measured vs blended</h3>
+            <h3 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2"><ShieldCheck size={14} /> Composite health — measured vs blended</h3>
             <div className="flex items-baseline gap-4 mb-2">
-              <div><p className="text-3xl font-black text-white">{pct(health.composite_health_measured_only)}</p>
-                <p className="text-[8px] font-black uppercase text-emerald-400">measured only</p></div>
+              <div><p className="text-3xl font-black text-ink">{pct(health.composite_health_measured_only)}</p>
+                <p className="text-xs font-black uppercase text-ok">measured only</p></div>
               {/* W492 (FU-215) - "20% simulated" was a hard-coded constant while this card's own
                   health_basis line said "40% measured": with no circuits tracked, 60% of the blend is
                   unmeasured (40% DEFAULTED self-healing + 20% simulated ATP). Computed from the terms. */}
-              <div><p className="text-xl font-black text-slate-400">{pct(health.composite_health)}</p>
-                <p className="text-[8px] font-black uppercase text-slate-600" data-testid="blend-caption">
+              <div><p className="text-xl font-black text-ink-muted">{pct(health.composite_health)}</p>
+                <p className="text-xs font-black uppercase text-ink-muted" data-testid="blend-caption">
                   {(() => {
                     const terms = Object.values(health.composite_health_terms || {});
                     if (!terms.length) return 'blended (composition not reported)';
@@ -267,7 +267,7 @@ export const OrganismAnatomy: React.FC = () => {
                 </p></div>
               <Chip tone="dim">{health.mode}</Chip>
             </div>
-            <p className="text-[10px] text-slate-500 leading-relaxed mb-2">{health.health_basis}</p>
+            <p className="text-xs text-ink-muted leading-relaxed mb-2">{health.health_basis}</p>
             {health.composite_health_terms && (
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(health.composite_health_terms).map(([k, t]) => (
@@ -283,12 +283,12 @@ export const OrganismAnatomy: React.FC = () => {
                 ))}
               </div>
             )}
-            {health.context_error && <p className="text-[10px] text-amber-400 mt-2">organism context degraded: {health.context_error}</p>}
+            {health.context_error && <p className="text-xs text-warn mt-2">organism context degraded: {health.context_error}</p>}
           </Card>
         )}
         {life && (
           <Card className="p-5">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Lifecycle pipeline</h3>
+            <h3 className="text-xs font-semibold text-ink-muted mb-2">Lifecycle pipeline</h3>
             <div className="flex items-center gap-2 flex-wrap mb-2">
               {['concept', 'prototype', 'commercialise'].map(s => (
                 <Chip key={s} tone={life.lifecycle_stages_reached.includes(s) ? 'ok' : 'dim'}>{s} · {life.projects.by_stage?.[s] ?? 0}</Chip>
@@ -302,9 +302,9 @@ export const OrganismAnatomy: React.FC = () => {
                 {life.vsb_entities.operational} operational
               </Chip>
             </div>
-            <p className="text-[11px] text-slate-300 mb-1">Readiness {pct(life.commercialisation_readiness)} <span className="text-slate-600">· {life.projects.pipeline_health}</span></p>
-            <p className="text-[9px] text-slate-600 leading-relaxed">{life.commercialisation_readiness_basis}</p>
-            <p className="text-[9px] text-amber-200/60 italic leading-relaxed mt-1.5">{life.stages_note}</p>
+            <p className="text-xs text-ink-secondary mb-1">Readiness {pct(life.commercialisation_readiness)} <span className="text-ink-muted">· {life.projects.pipeline_health}</span></p>
+            <p className="text-xs text-ink-muted leading-relaxed">{life.commercialisation_readiness_basis}</p>
+            <p className="text-xs text-amber-200/60 italic leading-relaxed mt-1.5">{life.stages_note}</p>
           </Card>
         )}
       </div>
@@ -313,79 +313,79 @@ export const OrganismAnatomy: React.FC = () => {
       {systems && (
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><Waves size={14} /> Biomimetic systems</h3>
+            <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><Waves size={14} /> Biomimetic systems</h3>
             <Chip tone="dim" title={systems.scope}>per-process, since start</Chip>
           </div>
           <div className="grid grid-cols-1 @[960px]:grid-cols-3 gap-3">
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[9px] font-black uppercase text-slate-500 mb-1.5">Immune</p>
-              <p data-testid="anatomy-immune-reading" className="text-lg font-black text-white" title={systems.immune.observed_basis ?? undefined}>{immuneReading(systems.immune)} <Chip tone={systems.immune.threat_level === 'NOMINAL' ? 'ok' : 'warn'}>{systems.immune.threat_level}</Chip></p>
-              <p className="text-[9px] text-slate-600 mb-1">{systems.immune.errors_in_window} errors in window</p>
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-black uppercase text-ink-muted mb-1.5">Immune</p>
+              <p data-testid="anatomy-immune-reading" className="text-lg font-black text-ink" title={systems.immune.observed_basis ?? undefined}>{immuneReading(systems.immune)} <Chip tone={systems.immune.threat_level === 'NOMINAL' ? 'ok' : 'warn'}>{systems.immune.threat_level}</Chip></p>
+              <p className="text-xs text-ink-muted mb-1">{systems.immune.errors_in_window} errors in window</p>
               {(systems.immune.review_flags_in_window ?? 0) > 0 && (
-                <p data-testid="immune-review-flags" className="text-[9px] text-amber-400 mb-1">{systems.immune.review_flags_in_window} compliance review flag(s) in window — awaiting a human, not counted as errors</p>
+                <p data-testid="immune-review-flags" className="text-xs text-warn mb-1">{systems.immune.review_flags_in_window} compliance review flag(s) in window — awaiting a human, not counted as errors</p>
               )}
-              {systems.immune.hot_endpoint && <p className="text-[9px] text-amber-400">hot: {systems.immune.hot_endpoint} ({systems.immune.hot_endpoint_errors} errors)</p>}
+              {systems.immune.hot_endpoint && <p className="text-xs text-warn">hot: {systems.immune.hot_endpoint} ({systems.immune.hot_endpoint_errors} errors)</p>}
               {(systems.immune.hot_endpoint_tied || []).length > 1 && (
-                <p className="text-[9px] text-slate-500">{systems.immune.hot_endpoint_tied!.length} endpoints tie at the top — none is singly hot</p>
+                <p className="text-xs text-ink-muted">{systems.immune.hot_endpoint_tied!.length} endpoints tie at the top — none is singly hot</p>
               )}
-              {(systems.immune.response_playbook || []).map((r, i) => <p key={i} className="text-[9px] text-slate-500">{r}</p>)}
+              {(systems.immune.response_playbook || []).map((r, i) => <p key={i} className="text-xs text-ink-muted">{r}</p>)}
             </div>
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[9px] font-black uppercase text-slate-500 mb-1.5">Nervous</p>
-              <p className="text-lg font-black text-white" title={Object.entries(systems.nervous.arousal_thresholds || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}>
-                {systems.nervous.arousal_state} <span className="text-[10px] text-slate-500 font-bold">{systems.nervous.signal_rate_per_second}/s</span>
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-black uppercase text-ink-muted mb-1.5">Nervous</p>
+              <p className="text-lg font-black text-ink" title={Object.entries(systems.nervous.arousal_thresholds || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}>
+                {systems.nervous.arousal_state} <span className="text-xs text-ink-muted font-bold">{systems.nervous.signal_rate_per_second}/s</span>
               </p>
               <div className="flex flex-wrap gap-1 my-1.5">
                 {Object.entries(systems.nervous.total_signals).map(([k, v]) => <Chip key={k} tone="dim">{k} {v}</Chip>)}
               </div>
               <div className="flex items-center gap-1.5 mt-2">
                 <select value={stimType} onChange={e => setStimType(e.target.value as any)}
-                  className="text-[10px] bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-slate-300">
+                  className="text-xs bg-surface border border-subtle rounded-lg p-1.5 text-ink-secondary">
                   {['sensory', 'motor', 'reflex', 'cognitive'].map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
                 <button type="button" onClick={runStim} disabled={busy === 'stim'}
-                  className="text-[9px] font-black uppercase px-2 py-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-white">
+                  className="text-xs font-black uppercase px-2 py-1.5 rounded-lg border border-subtle text-ink-muted hover:text-ink">
                   {busy === 'stim' ? '…' : 'Stimulate'}
                 </button>
               </div>
-              <p className="text-[8px] text-slate-700 mt-1">injections are recorded with a manual: prefix — they cannot masquerade as organic signals</p>
+              <p className="text-xs text-ink-muted mt-1">injections are recorded with a manual: prefix — they cannot masquerade as organic signals</p>
             </div>
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[9px] font-black uppercase text-slate-500 mb-1.5">Self-healing</p>
-              <p className="text-lg font-black text-white">{systems.self_healing.overall_health === null ? <span className="text-slate-500 text-sm">no data yet</span> : pct(systems.self_healing.overall_health)}</p>
-              <p className="text-[9px] text-slate-600 leading-snug mb-1" title={systems.self_healing.health_basis}>{systems.self_healing.tracked_endpoints} circuits tracked · {systems.self_healing.open_circuits} open</p>
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-black uppercase text-ink-muted mb-1.5">Self-healing</p>
+              <p className="text-lg font-black text-ink">{systems.self_healing.overall_health === null ? <span className="text-ink-muted text-sm">no data yet</span> : pct(systems.self_healing.overall_health)}</p>
+              <p className="text-xs text-ink-muted leading-snug mb-1" title={systems.self_healing.health_basis}>{systems.self_healing.tracked_endpoints} circuits tracked · {systems.self_healing.open_circuits} open</p>
               {Object.entries(systems.self_healing.circuits).slice(0, 4).map(([ep, c]) => (
-                <p key={ep} className="text-[9px] text-slate-500 truncate">{ep}: <span className={c.state.startsWith('OPEN') ? 'text-amber-400' : 'text-emerald-400'}>{c.state}</span> · {c.total_failures}/{c.total_calls} failed</p>
+                <p key={ep} className="text-xs text-ink-muted truncate">{ep}: <span className={c.state.startsWith('OPEN') ? 'text-warn' : 'text-ok'}>{c.state}</span> · {c.total_failures}/{c.total_calls} failed</p>
               ))}
-              <p className="text-[8px] text-slate-700 mt-1">trip rule: {systems.self_healing.thresholds.failure_threshold} consecutive failures (≤{systems.self_healing.thresholds.window_seconds}s apart) · retry after {systems.self_healing.thresholds.recovery_timeout}s</p>
+              <p className="text-xs text-ink-muted mt-1">trip rule: {systems.self_healing.thresholds.failure_threshold} consecutive failures (≤{systems.self_healing.thresholds.window_seconds}s apart) · retry after {systems.self_healing.thresholds.recovery_timeout}s</p>
             </div>
           </div>
           <div className="grid grid-cols-1 @[960px]:grid-cols-2 gap-3 mt-3">
             <div>
-              <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">Signal feed (latest 25)</p>
+              <p className="text-xs font-semibold text-ink-muted mb-1">Signal feed (latest 25)</p>
               <div className="max-h-36 overflow-y-auto space-y-0.5">
                 {signalsUnread && signals.length === 0 && (
-                  <p className="text-[9px] text-amber-400 italic" data-testid="anatomy-signals-unread">The signal feed could not be read, so this is not a feed of none.</p>
+                  <p className="text-xs text-warn italic" data-testid="anatomy-signals-unread">The signal feed could not be read, so this is not a feed of none.</p>
                 )}
                 {signals.map((s, i) => (
-                  <p key={i} className="text-[9px] text-slate-500 truncate">
-                    <span className="text-slate-600">{s.age_seconds}s</span> · <span className="text-aura">{s.signal_type}</span> · {s.source} — {s.payload}
+                  <p key={i} className="text-xs text-ink-muted truncate">
+                    <span className="text-ink-muted">{s.age_seconds}s</span> · <span className="text-accent">{s.signal_type}</span> · {s.source} — {s.payload}
                   </p>
                 ))}
               </div>
             </div>
             <div>
-              <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">
+              <p className="text-xs font-semibold text-ink-muted mb-1">
                 Healing log {healLog && <span className="normal-case">· showing {healLog.events.length} of {healLog.events_ever} events ever (cap {healLog.capacity})</span>}
               </p>
               <div className="max-h-36 overflow-y-auto space-y-0.5">
                 {(healLog?.events || []).slice().reverse().map((e, i) => (
-                  <p key={i} className="text-[9px] text-slate-500 truncate">{e.ts.slice(11, 19)} · {e.endpoint} → <span className="text-amber-400">{e.state}</span> — {e.reason}</p>
+                  <p key={i} className="text-xs text-ink-muted truncate">{e.ts.slice(11, 19)} · {e.endpoint} → <span className="text-warn">{e.state}</span> — {e.reason}</p>
                 ))}
                 {/* W998 - an unread log said "no healing events this process" */}
                 {healUnread && !healLog
-                  ? <p className="text-[9px] text-amber-400 italic" data-testid="anatomy-heal-log-unread">The healing log could not be read, so this is not a log of none.</p>
-                  : (!healLog || healLog.events.length === 0) && <p className="text-[9px] text-slate-700 italic">no healing events this process</p>}
+                  ? <p className="text-xs text-warn italic" data-testid="anatomy-heal-log-unread">The healing log could not be read, so this is not a log of none.</p>
+                  : (!healLog || healLog.events.length === 0) && <p className="text-xs text-ink-muted italic">no healing events this process</p>}
               </div>
             </div>
           </div>
@@ -394,22 +394,22 @@ export const OrganismAnatomy: React.FC = () => {
 
       {/* ── Genome Lab ─────────────────────────────────────────────────── */}
       <Card className="p-5">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Dna size={14} /> Genome lab</h3>
-        <p className="text-[10px] text-slate-500 mb-3 leading-relaxed">
+        <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Dna size={14} /> Genome lab</h3>
+        <p className="text-xs text-ink-muted mb-3 leading-relaxed">
           Encode an entity into a 10-axis trait genome, then mutate or cross lineages. Every number carries its
-          provenance — an unencoded genome says so instead of wearing a flat radar, and <span className="text-aura">no fitness here is ever evaluated</span> (there is no selection step; the labels say inherited, not earned).
+          provenance — an unencoded genome says so instead of wearing a flat radar, and <span className="text-accent">no fitness here is ever evaluated</span> (there is no selection step; the labels say inherited, not earned).
         </p>
         {entGenomes?.basis && (
-          <p data-testid="entity-genomes-basis" className="text-[10px] text-amber-400 mb-3 leading-relaxed border border-amber-500/30 rounded-lg p-2">
+          <p data-testid="entity-genomes-basis" className="text-xs text-warn mb-3 leading-relaxed border border-amber-500/30 rounded-lg p-2">
             {entGenomes.basis}
           </p>
         )}
         <div className="flex items-center gap-2 flex-wrap mb-3">
           <input value={encName} onChange={e => setEncName(e.target.value)}
-            className="flex-1 min-w-48 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300" placeholder="Entity to encode…" />
+            className="flex-1 min-w-48 text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="Entity to encode…" />
           <input value={encDomain} onChange={e => setEncDomain(e.target.value)}
-            className="w-28 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300" placeholder="domain" />
-          <Button onClick={runEncode} disabled={busy === 'encode' || !encName.trim()} className="flex items-center gap-1.5 bg-aura text-sovereign text-[11px]">
+            className="w-28 text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="domain" />
+          <Button onClick={runEncode} disabled={busy === 'encode' || !encName.trim()} className="flex items-center gap-1.5 bg-accent text-accent-ink text-xs">
             {busy === 'encode' ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} Encode
           </Button>
         </div>
@@ -417,46 +417,46 @@ export const OrganismAnatomy: React.FC = () => {
           <div className="max-h-56 overflow-y-auto space-y-1.5">
             {(genomes ?? []).map(g => (
               <button key={g.genome_id} type="button" onClick={() => openGenome(g.genome_id)}
-                className={`w-full text-left p-2 rounded-lg border transition-colors ${selGenome?.genome_id === g.genome_id ? 'border-aura/40 bg-aura/5' : 'border-slate-900 bg-slate-950 hover:border-slate-700'}`}>
-                <p className="text-[11px] font-bold text-white truncate">{g.entity_name} <span className="text-slate-600">g{g.generation}</span></p>
-                <p className="text-[9px] text-slate-600 truncate" title={g.fitness_provenance}>
+                className={`w-full text-left p-2 rounded-lg border transition-colors ${selGenome?.genome_id === g.genome_id ? 'border-aura/40 bg-accent/5' : 'border-subtle bg-overlay hover:border-subtle'}`}>
+                <p className="text-xs font-bold text-ink truncate">{g.entity_name} <span className="text-ink-muted">g{g.generation}</span></p>
+                <p className="text-xs text-ink-muted truncate" title={g.fitness_provenance}>
                   fitness {g.fitness_score ?? 'not recorded'} · {g.fitness_provenance?.split(' ')[0] ?? 'unknown'}
-                  {g.encoded === false && <span className="text-amber-400"> · NOT ENCODED</span>}
+                  {g.encoded === false && <span className="text-warn"> · NOT ENCODED</span>}
                 </p>
               </button>
             ))}
-            {genomes !== null && genomes.length === 0 && <p className="text-[10px] text-slate-700 italic">no genomes yet — encode one above</p>}
+            {genomes !== null && genomes.length === 0 && <p className="text-xs text-ink-muted italic">no genomes yet — encode one above</p>}
             {pop && (
               /* NO POPULATION MEAN HERE, BY DESIGN. Nothing in this platform evaluates fitness, so a mean
                  over self-declared guesses, unencoded defaults and inherited means is not a measurement of
                  genetic health. The backend's own sentence, plus what the population is actually made of. */
               <div data-testid="genome-population-basis"
-                   className="mt-2 pt-2 border-t border-slate-900 space-y-1">
+                   className="mt-2 pt-2 border-t border-subtle space-y-1">
                 {pop.mean_fitness === null ? (
-                  <p data-testid="genome-mean-not-measured" className="text-[9px] text-amber-400 leading-relaxed">
+                  <p data-testid="genome-mean-not-measured" className="text-xs text-warn leading-relaxed">
                     {pop.mean_fitness_basis}
                   </p>
                 ) : (
-                  <p className="text-[9px] text-slate-500">population mean {pop.mean_fitness}</p>
+                  <p className="text-xs text-ink-muted">population mean {pop.mean_fitness}</p>
                 )}
                 {pop.mean_declared_fitness !== null && (
-                  <p className="text-[9px] text-slate-600">
+                  <p className="text-xs text-ink-muted">
                     self-declared mean {pop.mean_declared_fitness} — what models claimed, unverified
                   </p>
                 )}
                 {Object.keys(pop.fitness_composition || {}).length > 0 && (
-                  <p data-testid="genome-fitness-composition" className="text-[9px] text-slate-600">
+                  <p data-testid="genome-fitness-composition" className="text-xs text-ink-muted">
                     {Object.entries(pop.fitness_composition).map(([k, v]) => `${v} ${k}`).join(' · ')}
                   </p>
                 )}
               </div>
             )}
             {/* W998 - this fired when ANY section had failed; it is the genome population's own failure */}
-            {genomes === null && readFailures['the genome population'] && <p className="text-[10px] text-amber-400 italic" data-testid="anatomy-genomes-unread">genome list failed to load — not empty, unknown</p>}
+            {genomes === null && readFailures['the genome population'] && <p className="text-xs text-warn italic" data-testid="anatomy-genomes-unread">genome list failed to load — not empty, unknown</p>}
           </div>
           {selGenome ? (
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[11px] font-black text-white mb-1">{selGenome.entity_name} <span className="text-slate-600">gen {selGenome.generation}</span></p>
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-black text-ink mb-1">{selGenome.entity_name} <span className="text-ink-muted">gen {selGenome.generation}</span></p>
               <div className="flex flex-wrap gap-1 mb-2">
                 {selGenome.served_by && <Chip tone={selGenome.encoded ? 'ok' : 'warn'}>served by {selGenome.served_by}</Chip>}
                 {selGenome.encoded === false && <Chip tone="warn">not encoded — defaults</Chip>}
@@ -469,15 +469,15 @@ export const OrganismAnatomy: React.FC = () => {
                 </Chip>
                 {selGenome.crossover_method && <Chip tone="dim">{selGenome.crossover_method} crossover</Chip>}
               </div>
-              {selGenome.encoding_note && <p className="text-[9px] text-amber-200/70 italic mb-2">{selGenome.encoding_note}</p>}
+              {selGenome.encoding_note && <p className="text-xs text-amber-200/70 italic mb-2">{selGenome.encoding_note}</p>}
               {/* P3.26 clause (6) — a crossover yields a CANDIDATE constitution, never an entity */}
-              {selGenome.candidate && <p data-testid="genome-candidate" className="text-[9px] text-slate-400 mb-2">{selGenome.candidate_basis}</p>}
+              {selGenome.candidate && <p data-testid="genome-candidate" className="text-xs text-ink-muted mb-2">{selGenome.candidate_basis}</p>}
               {/* W492 (FU-198) - mutate and crossover wrote no trait_provenance, so this pre-W438
                   fallback fired for genomes created seconds ago and the bars were drawn in the
                   'analysed' colour. They carry their lineage now; this note is for genuinely old
                   records, and it says which case it is. */}
               {!selGenome.trait_provenance && (
-                <p className="text-[9px] text-amber-200/70 italic mb-2" data-testid="genome-provenance-unknown">
+                <p className="text-xs text-amber-200/70 italic mb-2" data-testid="genome-provenance-unknown">
                   {selGenome.parent_genomes?.length
                     ? 'derived from a parent record that carries no provenance — whether these axes descend from analysed or defaulted values is unknown'
                     : 'encoded before provenance tracking (pre-W438) — whether these axes were analysed or defaulted is unknown; a flat all-0.5 vector here is almost certainly unencoded'}
@@ -489,73 +489,73 @@ export const OrganismAnatomy: React.FC = () => {
                   const v = selGenome.traits![a];
                   return (
                     <div key={a} className="flex items-center gap-2">
-                      <span className={`text-[8px] font-bold uppercase w-24 shrink-0 ${defaulted ? 'text-slate-700' : 'text-slate-500'}`}>{a}</span>
-                      <div className="flex-1 h-1.5 rounded bg-slate-900"><div className={`h-1.5 rounded ${defaulted ? 'bg-slate-700' : 'bg-aura'}`} style={{ width: `${v * 100}%` }} /></div>
-                      <span className={`text-[9px] w-8 ${defaulted ? 'text-slate-700' : 'text-slate-400'}`}>{v.toFixed(2)}</span>
+                      <span className={`text-xs font-bold uppercase w-24 shrink-0 ${defaulted ? 'text-ink-muted' : 'text-ink-secondary'}`}>{a}{defaulted && <span className="sr-only"> (defaulted)</span>}</span>
+                      <div className="flex-1 h-1.5 rounded bg-surface"><div className={`h-1.5 rounded ${defaulted ? 'bg-slate-700' : 'bg-accent'}`} style={{ width: `${v * 100}%` }} /></div>
+                      <span className={`text-xs w-8 ${defaulted ? 'text-ink-muted' : 'text-ink-secondary'}`}>{v.toFixed(2)}</span>
                     </div>
                   );
                 })}
               </div>
               {(selGenome.mutations || []).length > 0 && (
                 <div className="mb-2">
-                  <p className="text-[8px] font-black uppercase text-slate-600">mutations (before → after)</p>
-                  {selGenome.mutations!.map((m, i) => <p key={i} className="text-[9px] text-slate-500">{m}</p>)}
+                  <p className="text-xs font-black uppercase text-ink-muted">mutations (before → after)</p>
+                  {selGenome.mutations!.map((m, i) => <p key={i} className="text-xs text-ink-muted">{m}</p>)}
                 </div>
               )}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button type="button" onClick={() => runMutate(selGenome.genome_id)} disabled={!!busy}
-                  className="text-[9px] font-black uppercase px-2 py-1 rounded-lg border border-slate-700 text-slate-400 hover:text-white flex items-center gap-1">
+                  className="text-xs font-black uppercase px-2 py-1 rounded-lg border border-subtle text-ink-muted hover:text-ink flex items-center gap-1">
                   {busy === 'mutate' ? '…' : <><Play size={10} /> Mutate</>}
                 </button>
                 <select value={crossB} onChange={e => setCrossB(e.target.value)}
-                  className="text-[9px] bg-slate-900 border border-slate-800 rounded-lg p-1 text-slate-400 max-w-36">
+                  className="text-xs bg-surface border border-subtle rounded-lg p-1 text-ink-muted max-w-36">
                   <option value="">× cross with…</option>
                   {(genomes ?? []).filter(g => g.genome_id !== selGenome.genome_id).map(g => <option key={g.genome_id} value={g.genome_id}>{g.entity_name}</option>)}
                 </select>
                 <button type="button" onClick={() => runCross(selGenome.genome_id)} disabled={!!busy || !crossB}
-                  className="text-[9px] font-black uppercase px-2 py-1 rounded-lg border border-slate-700 text-slate-400 hover:text-white flex items-center gap-1 disabled:opacity-40">
+                  className="text-xs font-black uppercase px-2 py-1 rounded-lg border border-subtle text-ink-muted hover:text-ink flex items-center gap-1 disabled:opacity-40">
                   {busy === 'cross' ? '…' : <><GitMerge size={10} /> Crossover</>}
                 </button>
               </div>
             </div>
-          ) : <p className="text-[10px] text-slate-700 italic p-3">select a genome to inspect its provenance</p>}
+          ) : <p className="text-xs text-ink-muted italic p-3">select a genome to inspect its provenance</p>}
         </div>
       </Card>
 
       {/* ── Config — an honest lever panel, not a settings form ─────────── */}
       {config && (
         <Card className="p-5">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Settings2 size={14} /> Reconfiguration — the wiring truth</h3>
-          <p className="text-[10px] text-slate-500 mb-3 leading-relaxed">
-            Only <span className="text-aura">wired</span> keys change live behaviour; stored-only keys are displayed so a dead
+          <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Settings2 size={14} /> Reconfiguration — the wiring truth</h3>
+          <p className="text-xs text-ink-muted mb-3 leading-relaxed">
+            Only <span className="text-accent">wired</span> keys change live behaviour; stored-only keys are displayed so a dead
             switch can never pass as a control. The four live levers are <span className="text-highlight">CCA-governed</span> —
             proposing one submits an audited change request (review + apply happen on the Change Control surface, arms-length).
           </p>
-          {config.store_unreadable && <p data-testid="config-store-unreadable" className="text-[10px] text-vital font-bold mb-3">{config.store_unreadable}</p>}
+          {config.store_unreadable && <p data-testid="config-store-unreadable" className="text-xs text-danger font-bold mb-3">{config.store_unreadable}</p>}
           <div className="grid grid-cols-1 @[640px]:grid-cols-2 gap-1.5 mb-3">
             {config.key_wiring.map(k => {
               const val = config.config?.[k.section]?.[k.key];
               return (
-                <div key={`${k.section}.${k.key}`} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-slate-900">
+                <div key={`${k.section}.${k.key}`} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-overlay border border-subtle">
                   <div className="min-w-0">
                     {/* W1256 - a setting that holds settings of its own is a nested list: String() read "[object Object]" */}
                     {isPlainValue(val)
-                      ? <p className="text-[10px] font-bold text-slate-300 truncate">{k.section}.{k.key} = <span className="text-white">{valueText(val)}</span></p>
+                      ? <p className="text-xs font-bold text-ink-secondary truncate">{k.section}.{k.key} = <span className="text-white">{valueText(val)}</span></p>
                       : <div data-testid="config-nested" className="text-[10px] font-bold text-slate-300">{k.section}.{k.key}:<div className="text-white font-normal"><ValueView value={val} /></div></div>}
-                    <p className="text-[8px] text-slate-600 truncate" title={k.consumer}>{k.consumer}</p>
+                    <p className="text-xs text-ink-muted truncate" title={k.consumer}>{k.consumer}</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {k.governed && <Chip tone="gov">governed</Chip>}
                     <Chip tone={k.wired && k.consumer_can_act !== false ? 'ok' : 'dim'}>{!k.wired ? 'stored-only' : k.consumer_can_act === false ? 'wired · cannot act' : 'wired'}</Chip>
-                    {k.consumer_can_act === false && <span className="text-[9px] text-amber-400" data-testid="consumer-cannot-act">{k.consumer_can_act_basis}</span>}
+                    {k.consumer_can_act === false && <span className="text-xs text-warn" data-testid="consumer-cannot-act">{k.consumer_can_act_basis}</span>}
                     {k.governed ? (
                       <button type="button" onClick={() => setProposal({ section: k.section, key: k.key, value: editText(val) })}
-                        className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
+                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
                     ) : (
                       /* W444 — ungoverned keys take the DIRECT path by design; only governed
                          levers must go through the CCA. The stored-only chip keeps this honest. */
                       <button type="button" onClick={() => { setDirectErr(''); setDirectEdit({ section: k.section, key: k.key, value: editText(val), nested: !isPlainValue(val) }); }}
-                        className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded border border-slate-700 text-slate-400 hover:bg-slate-800">edit</button>
+                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-subtle text-ink-muted hover:bg-surface-raised">edit</button>
                     )}
                   </div>
                 </div>
@@ -564,93 +564,93 @@ export const OrganismAnatomy: React.FC = () => {
           </div>
           {proposal && (
             <div className="p-3 rounded-xl bg-highlight/5 border border-highlight/20 mb-3 flex items-center gap-2 flex-wrap">
-              <p className="text-[10px] font-bold text-slate-300">Propose {proposal.section}.{proposal.key} =</p>
+              <p className="text-xs font-bold text-ink-secondary">Propose {proposal.section}.{proposal.key} =</p>
               <input value={proposal.value} onChange={e => setProposal({ ...proposal, value: e.target.value })}
-                className="w-24 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-white" />
-              <Button onClick={submitProposal} disabled={busy === 'propose'} className="flex items-center gap-1.5 bg-highlight text-sovereign text-[10px]">
+                className="w-24 text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink" />
+              <Button onClick={submitProposal} disabled={busy === 'propose'} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs">
                 {busy === 'propose' ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />} Submit to CCA
               </Button>
-              <button type="button" onClick={() => setProposal(null)} className="text-[9px] text-slate-500 hover:text-white">cancel</button>
+              <button type="button" onClick={() => setProposal(null)} className="text-xs text-ink-muted hover:text-ink">cancel</button>
             </div>
           )}
           {ccaResult && (
-            <p className="text-[10px] text-emerald-400 mb-3">
+            <p className="text-xs text-ok mb-3">
               Submitted as {ccaResult.cca_id} · tier {ccaResult.impact_tier} · status {ccaResult.status} — track and implement it on the Change Control page.
             </p>
           )}
           {directEdit && (
-            <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 mb-3 flex items-center gap-2 flex-wrap">
-              <p className="text-[10px] font-bold text-slate-300">Set {directEdit.section}.{directEdit.key} =</p>
+            <div className="p-3 rounded-xl bg-surface/60 border border-subtle mb-3 flex items-center gap-2 flex-wrap">
+              <p className="text-xs font-bold text-ink-secondary">Set {directEdit.section}.{directEdit.key} =</p>
               {directEdit.nested && (
-                <p data-testid="config-edit-nested" className="basis-full text-[10px] text-slate-400">
+                <p data-testid="config-edit-nested" className="basis-full text-xs text-ink-muted">
                   This setting holds several values. Change them in the box, keeping the form {'{"name": value, ...}'}, then press Apply.
                 </p>
               )}
               <input value={directEdit.value} onChange={e => setDirectEdit({ ...directEdit, value: e.target.value })}
                 aria-label="config value"
-                className={`${directEdit.nested ? 'flex-1 min-w-[220px] font-mono' : 'w-24'} text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-white`} />
-              <Button onClick={submitDirect} disabled={busy === 'direct'} className="flex items-center gap-1.5 bg-slate-800 text-white text-[10px]">
+                className={`${directEdit.nested ? 'flex-1 min-w-[220px] font-mono' : 'w-24'} text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink`} />
+              <Button onClick={submitDirect} disabled={busy === 'direct'} className="flex items-center gap-1.5 bg-surface-raised text-ink text-xs">
                 {busy === 'direct' ? <Loader2 size={11} className="animate-spin" /> : <Settings2 size={11} />} Apply
               </Button>
-              <button type="button" onClick={() => { setDirectEdit(null); setDirectErr(''); }} className="text-[9px] text-slate-500 hover:text-white">cancel</button>
-              {directErr && <p data-testid="config-edit-refused" className="basis-full text-[10px] font-bold text-amber-400">{directErr}</p>}
+              <button type="button" onClick={() => { setDirectEdit(null); setDirectErr(''); }} className="text-xs text-ink-muted hover:text-ink">cancel</button>
+              {directErr && <p data-testid="config-edit-refused" className="basis-full text-xs font-bold text-warn">{directErr}</p>}
             </div>
           )}
-          {directNote && <p className="text-[10px] text-emerald-400 mb-3">{directNote}</p>}
+          {directNote && <p className="text-xs text-ok mb-3">{directNote}</p>}
           {/* W444 — the reset guard, visible: this route's only honest behaviour is the 409
               pointing at Change Control (a reset flips every wired lever at once). */}
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             <button type="button" onClick={tryReset} disabled={busy === 'reset'}
-              className="text-[9px] font-black uppercase px-2 py-1 rounded border border-slate-700 text-slate-400 hover:bg-slate-800">
+              className="text-xs font-black uppercase px-2 py-1 rounded border border-subtle text-ink-muted hover:bg-surface-raised">
               Reset to defaults
             </button>
             <button type="button" onClick={toggleHistory}
-              className="text-[9px] font-black uppercase px-2 py-1 rounded border border-slate-700 text-slate-400 hover:bg-slate-800">
+              className="text-xs font-black uppercase px-2 py-1 rounded border border-subtle text-ink-muted hover:bg-surface-raised">
               {showHistory ? 'hide change history' : 'Change history'}
             </button>
           </div>
           {resetRefusal && (
             <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/30 mb-3">
-              <p className="text-[10px] font-bold text-amber-400">Refused (as designed): {String(resetRefusal.why || resetRefusal.refused || 'a reset is governed')}</p>
-              <Button onClick={submitResetProposal} disabled={busy === 'resetcca'} className="flex items-center gap-1.5 bg-highlight text-sovereign text-[10px] mt-2">
+              <p className="text-xs font-bold text-warn">Refused (as designed): {String(resetRefusal.why || resetRefusal.refused || 'a reset is governed')}</p>
+              <Button onClick={submitResetProposal} disabled={busy === 'resetcca'} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs mt-2">
                 {busy === 'resetcca' ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />} Submit reset proposal to CCA
               </Button>
             </div>
           )}
           {showHistory && (
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900 mb-3">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-1.5">Config change history</p>
-              {history == null && <p className="text-[10px] text-slate-600 italic">loading…</p>}
-              {history != null && history.history == null && <p data-testid="config-history-unreadable" className="text-[10px] text-vital font-bold">{history.store_unreadable || 'history unavailable — the read failed (this is not "no changes")'}</p>}
-              {history?.history != null && history.history.length === 0 && <p className="text-[10px] text-slate-600 italic">no changes recorded yet</p>}
+            <div className="p-3 rounded-xl bg-overlay border border-subtle mb-3">
+              <p className="text-xs font-semibold text-ink-muted mb-1.5">Config change history</p>
+              {history == null && <p className="text-xs text-ink-muted italic">loading…</p>}
+              {history != null && history.history == null && <p data-testid="config-history-unreadable" className="text-xs text-danger font-bold">{history.store_unreadable || 'history unavailable — the read failed (this is not "no changes")'}</p>}
+              {history?.history != null && history.history.length === 0 && <p className="text-xs text-ink-muted italic">no changes recorded yet</p>}
               {(history?.history ?? []).map((c: any, i: number) => (
-                <p key={i} className="text-[10px] font-mono text-slate-400">
+                <p key={i} className="text-xs font-mono text-ink-muted">
                   {String(c.applied_at || c.at || '').slice(0, 19)} · {c.section}.{c.key}: {valueText(c.old_value)} → <span className="text-white">{valueText(c.new_value)}</span>
-                  <span className="text-slate-600"> · by {c.updated_by}{c.wired === false ? ' · stored-only' : ''}</span>
+                  <span className="text-ink-muted"> · by {c.updated_by}{c.wired === false ? ' · stored-only' : ''}</span>
                 </p>
               ))}
-              {history?.note && <p className="text-[9px] text-slate-600 italic mt-1">{history.note}</p>}
+              {history?.note && <p className="text-xs text-ink-muted italic mt-1">{history.note}</p>}
             </div>
           )}
           <div className="flex items-center gap-2 mb-2">
-            <Button onClick={runSuggest} disabled={busy === 'suggest'} className="flex items-center gap-1.5 bg-slate-900 text-slate-300 text-[10px]">
+            <Button onClick={runSuggest} disabled={busy === 'suggest'} className="flex items-center gap-1.5 bg-surface text-ink-secondary text-xs">
               {busy === 'suggest' ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} AI-suggest changes
             </Button>
-            {suggest && (() => { const b = provenanceBadge(suggest.served_by, suggest.is_external); return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+            {suggest && (() => { const b = provenanceBadge(suggest.served_by, suggest.is_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
           </div>
-          {suggest && suggest.suggestions.length === 0 && <p className="text-[10px] text-slate-600 italic">no suggestions parsed from this serve — advisory only, nothing fabricated to fill the gap</p>}
+          {suggest && suggest.suggestions.length === 0 && <p className="text-xs text-ink-muted italic">no suggestions parsed from this serve — advisory only, nothing fabricated to fill the gap</p>}
           {(suggest?.suggestions || []).map((s, i) => (
-            <div key={i} className="p-2 rounded-lg bg-slate-950 border border-slate-900 mb-1 flex items-center justify-between gap-2">
+            <div key={i} className="p-2 rounded-lg bg-overlay border border-subtle mb-1 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[10px] text-slate-300 truncate">{s.section}.{s.key} → <span className="text-white">{s.suggested_value}</span></p>
-                <p className="text-[8px] text-slate-600 truncate">{s.rationale}</p>
+                <p className="text-xs text-ink-secondary truncate">{s.section}.{s.key} → <span className="text-ink">{s.suggested_value}</span></p>
+                <p className="text-xs text-ink-muted truncate">{s.rationale}</p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {!s.valid && <Chip tone="warn" title={s.invalid_reason}>invalid</Chip>}
                 <Chip tone={s.wired ? 'ok' : 'dim'}>{s.wired ? 'wired' : 'changes nothing'}</Chip>
                 {s.valid && s.governed && (
                   <button type="button" onClick={() => setProposal({ section: s.section, key: s.key, value: editText(s.coerced_value) })}
-                    className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
+                    className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
                 )}
               </div>
             </div>

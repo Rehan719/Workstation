@@ -19765,8 +19765,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1830",
       "note": "",
       "slot_source": "measured in this round and not done in it",
       "tier": 3,
@@ -19775,7 +19775,11 @@
         "file": "agentic_core/api/vsb.py",
         "by": "W1767",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14 (the hotspot round, P5.10 clause 3): agentic_core/facts.py is the one source of the six facts vsb.py, genesis.py and GenesisJourney.tsx each typed more than once; scripts/fact_census.py --check and docs/FACT_CENSUS.json hold that no surface types one again; held by test_g14_w1830_ and test_g14_w1831_",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-992",
@@ -21663,7 +21667,7 @@
       "slot": "P5.19",
       "status": "open",
       "closed_by": null,
-      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date.",
+      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard.",
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
@@ -32382,7 +32386,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32407,7 +32411,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32757,7 +32761,7 @@
     },
     {
       "id": "FU-2076",
-      "title": "No safeguarding lead is named: a child's tell someone message is kept for the Owner to read until the Owner names a lead (P6.19)",
+      "title": "OWNER: basic safeguarding training after build complete, before invitations; the Owner is the named safeguarding lead (ruled 2026-12-12) and a child's tell someone message reaches the Owner (P6.19)",
       "why": "W1958 sends every tell someone message to the safeguarding lead's queue and, while no lead is named, says so on the page and shows the urgent routes; the administrator reads the queue meanwhile. Naming the lead is the Owner's (question 50's list). ACCEPT: the Owner names the lead, and the queue is the lead's.",
       "source": "W1958 (the child-accounts design of 2026-11-28, P6.19, as the Owner changed it that evening)",
       "found": "2026-11-29",
@@ -32769,7 +32773,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E3: the Owner is named the safeguarding lead now, on the Owner's own word, for the review and preview stage (made-up children only); before children's features go public, the lead takes a recognised safeguarding course and the appropriate background check (part of E1's trigger). Still the Owner's: naming the lead in the platform is the Owner's act; the row stays open until it is recorded.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E3: the Owner is named the safeguarding lead now, on the Owner's own word, for the review and preview stage (made-up children only); before children's features go public, the lead takes a recognised safeguarding course and the appropriate background check (part of E1's trigger). Still the Owner's: naming the lead in the platform is the Owner's act; the row stays open until it is recorded. OWNER RULING 2026-12-12 (about 12:20 UK time) (W3402), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day for the decisions waiting on the Owner were accepted. Decision: the Owner is the named safeguarding lead now (a sole trader); basic safeguarding training after build complete, before invitations. Recorded in the platform by W3402: agentic_core/auth/child_accounts.py SAFEGUARDING_LEAD is \"the Owner\" (by role, no personal name); the queue stays the administrator's to read (the Owner's account), so a child's tell someone message still reaches the Owner (guard test_w1958, L6). Still the Owner's: the training, after build complete and before invitations; the row stays open until it is done.",
       "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
       "tier": 2
     },
@@ -33052,8 +33056,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1796",
       "note": "",
       "slot_source": "P5.1 (isolation between people): found by M17's reading of the marketplace against W1075's rule (W1751's brief, FU-1982's ACCEPT: each gap found registered or closed); not closed here because what a buyer is shown of a seller is a product decision, and the listing page and its tests read these fields",
       "tier": 2,
@@ -33062,7 +33066,11 @@
         "file": "agentic_core/api/marketplace.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14: with sign-in on, a reader who is neither the maker nor an administrator reads a listing without creator_id, and an author that is an account name is said as the seller's entity's name or 'the seller' (list, read by id, the old products shape); held by test_g14_fu2088_",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2089",
@@ -34348,8 +34356,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2501",
       "note": "",
       "slot_source": "P5.1 (one tenant, concept to commercial output, measured): each run read against its own entity's chain",
       "tier": 2,
@@ -34358,7 +34366,12 @@
         "file": "agentic_core/api/resource_fabric.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 (O01, W2501): each caller of homeostasis.assess that runs for an entity passes its owner and entity (the orchestrator's tree and cascade read the run's chain, molecular/run_cost.run_for, which the fabric's composition and swarm runs set; deliverables' produce; the swarm's delegation names its owner and the cascade its entity under its registered owner); guard test_w2501_every_fabric_run_says_its_cost_and_whose_it_was drives the throttle on with two owners and two entities each Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2140",
@@ -35053,8 +35066,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2501",
       "note": "",
       "slot_source": "P3.32: the fair-use ceiling's reach (W1784, the ceiling's own round, merged round M34); it rides the admission row in the same files, which asks the same callers to name their entity",
       "tier": 3,
@@ -35063,7 +35076,12 @@
         "file": "agentic_core/api/swarm.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 (O01, W2501): the composition's and the fabric swarm's runs mark their entity for the fair-use ceiling through run_cost.run_for (usage.entity_work) from the first call, and the cascade route through a decorator (_entity_work2501); guard test_w2501_ Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2169",
@@ -35084,10 +35102,10 @@
       "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; the Genesis panel and the Cockpit are surfaces of the tenant's journey, which P5.1's rounds build",
       "tier": 3,
       "batched_into": {
-        "round": "M46",
+        "round": "W2409",
         "file": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
-        "by": "W1784",
-        "on": "2026-12-04"
+        "by": "W1798",
+        "on": "2026-12-12"
       }
     },
     {
@@ -35121,7 +35139,7 @@
     },
     {
       "id": "FU-2171",
-      "title": "48 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test",
+      "title": "43 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test",
       "why": "Found in W1771 (merged round M39, 2026-12-04), closing the page-guard census's row (W1738's recommendation). scripts/page_guard_census.py (W1738) classes each spine test that names a page by what it claims; a seen claim (a data-testid, markup, an aria-label, a placeholder or a title) held by no rendered test beside it is held only by a substring scan of the page's source, which can find a string present that no person ever sees (W579's first rendered guard found exactly that). W1771 rendered the claims P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS; totals.open_clause_legs_scan_only 0); the scan-only claims whose test an open plan item names stay on the page-guard census's row; the 320 others are listed in docs/PAGE_GUARD_CENSUS.json (scan_only_no_open_clause, each row marked \"no open item's clause\"). ACCEPT: each is rendered against a captured answer beside its scan (RENDERS) or re-classed with its reason (OVERRIDES), the census re-written, and this row's count falls with them; it closes at 0. Low: no open plan item names their tests, and each scan still holds its string in the source.",
       "source": "W1771 (merged round M39, with W1761 and W1770; 2026-12-04), found while closing the page-guard census's row",
       "found": "2026-12-04",
@@ -35133,7 +35151,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason.",
+      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). G12 (F06's last part, merged round G12, 2026-12-12): 275 of the scan-only seen claims are now held beside their scans by a render (W1976_HELD) and 9 re-classed with their reasons, so 43 remain held only by a scan. Three more are held: W492's (what serves on the Native AI page, by a case added to NativeAI.test.tsx on W1976's capture), W724's and W1970's (a statute provision drawn word for word with what travels with it, closing words after the limbs with no \"()\", a line set out as a list said so: StatutePanel.provision.test.tsx on a new capture, scripts/round_tools/captures/g12_statute_capture.py, the publisher replaced by the made-up sample and no model asked); two are re-classed: test_w3400_pr479_'s seen markers are an HTML document the preview's door marks, and test_w1958_'s App.tsx's closing tags read for the gate's order (OVERRIDES, each with its reason). The 43 left need a capture of a state no kept script yet makes (the probe of every rendered test's page at its end, run in G12, found most of their data-testids drawn by no test on a captured answer: VSBCockpit, GenesisJourney, VSBEconomy, SwarmIntelligence and the cell panel's runs) and are not closed here; the row stays open with its count. Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason.",
       "slot_source": "P5.1 (one tenant, concept to commercial output): the page-guard census carried on, the page guards a person's view needs (the census's row rode P5.1)",
       "tier": 3,
       "batched_into": {
@@ -35533,7 +35551,7 @@
       "slot": "P4.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W2406 (merged round G12, D04, 2026-12-12): not built in G12. The merged plan's G12 row does not list this row, and its ACCEPT is a served header the perimeter sends and a guard reads from the served shell (a server change, P4.1's), with the synthesis studio's website preview and the preview's marked pages to be admitted by it; G12 changed index.html only to name the favicon. The pre-paint script is unchanged, so its hash in W2401's notes still holds. It rides P4.1 for the round that builds the served headers.",
       "slot_source": "the perimeter P4.1 closes before sign-in is switched on is where a served header belongs; no route owns index.html",
       "tier": 3,
       "batched_into": {
@@ -35969,11 +35987,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3402",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C3: the failure stands as a failure: the simulated repair's answer is dropped. The decision is the Owner's and is recorded here. The paper notes that C3 fits MQ22 (ruled 4 December): the live interceptor stops constructing the simulated Reconfigulator in a records round after the audit's notes, nothing before the audit; the row is unreached while the recirculation loop is off (tier 3), and the register's rule carries no tier-3 row past the audit in a plan item, so it stays slotted OWNER, decided, until that records round takes it (W3401).",
       "tier": 3,
-      "slot_source": "the Owner ruled on 2026-12-11 (C3): let the failure stand; P8.2 (the simulated repair class out of reach) builds it"
+      "slot_source": "the Owner ruled on 2026-12-11 (C3): let the failure stand; P8.2 (the simulated repair class out of reach) builds it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built by W3402 on the Owner's ruling of 2026-12-12 (about 12:20 UK time), in the Owner's words \"go with your recommendations\" (FU-2208 is a defect to fix: a failed action never reads as repaired), as decision C3 of 11 Dec had chosen (the failure stands as a failure): agentic_core/governance/uci_interceptor.py's RecirculationPreflight no longer calls Regulator.repair() when an intercepted action raises; it records uci_action_failed with repaired false and re-raises the action's own exception, so its caller reads the failure as a failure, and no simulated repair is returned as the outcome. Guard: test_w3402_fu2208_a_failed_action_reads_as_failed_never_as_repaired (red with the repair call put back); test_w3400_mq22 changed on purpose; docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md's entry marked resolved. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2209",
@@ -36169,7 +36192,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open. G28 (W2212, 2026-12-12): the equipment viewer (components/immersive/ModelViewer.tsx) also draws an authored placeholder, its own row equipment-placeholder-model of docs/SOURCES.json and the one row of docs/MODELS.json, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)'. A supplied model becomes a row of docs/MODELS.json (local, licensed or authored, bounded, self-contained) with its SOURCES.json row; the viewer reads nothing else. Still the Owner's to supply; the row stays open.",
       "slot_source": "P6.9 clause 2 (the 3D form is an authored placeholder until an asset with a SOURCES.json row is supplied); it waits on the Owner supplying the model",
       "tier": 3
     },
@@ -36634,11 +36657,10 @@
     {
       "id": "FU-2237",
       "title": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface",
-      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure.",
+      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure. W2408 (merged round G12, D06, 2026-12-12): page wave 1 moved these pages to the semantic tokens, so the census now says some of the same pairs by their new names (slate-400, -500 and -600 as text are ink-muted, white is ink, sovereign is accent-ink, aura is accent, vital and rose as text are danger, green-400 and emerald as text are ok; slate-900 behind is surface, slate-800 surface-raised): `dark: ink-muted on accent` `dark: accent-ink on surface-raised` `dark: ink on vital` `dark: accent-ink on surface` `dark: accent on accent` `dark: accent-ink on vital/20` `dark: black on surface` `dark: danger on accent` `dark: ink on emerald-600` `dark: ink on violet-500` `dark: ink-muted on amber-500` `dark: ink-muted on emerald-500` `dark: ink-muted on highlight` `dark: ink-muted on violet-500` `dark: ink-muted on white` `dark: ok on green-400` `light: ink-muted on accent` `light: accent-ink on surface-raised` `light: ink on vital` `light: accent-ink on surface` `light: accent on accent` `light: accent-ink on vital/20` `light: black on surface` `light: danger on accent` `light: ink on violet-500` `light: ink-muted on amber-500` `light: ink-muted on emerald-500` `light: ink-muted on highlight` `light: ink-muted on violet-500` `light: ink-muted on white` `light: ok on green-400`.",
       "source": "W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7",
       "found": "2026-12-05",
       "files": [
-        "docs/CONTRAST_CENSUS.json",
         "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
         "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
         "apps/workstation-superapp/src/components/layout/Header.tsx",
@@ -36667,6 +36689,7 @@
         "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
         "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx",
         "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+        "docs/CONTRAST_CENSUS.json",
         "packages/ui/src/CommandCenter.tsx",
         "packages/ui/src/RealmSelector.tsx"
       ],
@@ -36862,8 +36885,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2311",
       "note": "",
       "slot_source": "SC01's review 2 (the wording the brief kept), carried by SC02: the Science pages' words, which are the Science Hub round's files (SC06)",
       "tier": 3,
@@ -36872,7 +36895,12 @@
         "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
         "by": "W2302",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2311): the Experiment Designer's card (toolRegistry.ts) and the Hub's design description say the design is a draft composed by the model (or the floor) from the hypothesis and that no study is run or checked; no word rates its rigour; held by test_w2311_ and ScienceHub.tabs.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2247",
@@ -37168,11 +37196,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1797",
       "note": "",
       "slot_source": "P5.14 clause 6 (W1797's census), found in W2204 (merged round R03) before M43 lands",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14: api/_irreversible.py IRREVERSIBLE_ACTS names the message removal (confirm_seq, the message's own number) and test_g14_w1797_ reads the page's own control (Messages.tsx holds Remove until the number is typed and sends confirm_seq)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2259",
@@ -37577,11 +37609,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2208",
       "note": "",
       "slot_source": "P9.7 clause 6, found in W2205 (merged round R04) before R05 lands",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G17 (W2208; merged round absorbing R05, R08 and R09, 2026-12-12). POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/actions (the organiser) calls agentic_core/org/meetings.py add_action, which calls agentic_core/org/assignments.py create with the item's reference (from_meeting {meeting_id, item_id}, an evidence link meeting/{meeting_id}/{item_id}) and the item's owner seat as the responsible seat; an item with no owner seat makes none (409). The item keeps the assignment's id and shows it only where the reader may open it. components/org/Meetings.tsx's \"Add an action\" button is enabled for the organiser. Held by test_w2208_an_assignment_is_an_organisation_commission_accepted_only_by_a_named_persons_check (L7). Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2276",
@@ -37615,7 +37652,7 @@
       "slot": "P9.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G17 (2026-12-12): assigned_to_your_seat is now emitted by agentic_core/org/assignments.py create (W2208), to the person who holds the responsible seat, facts the entity's and the assignment's titles only; seat_state_changed and mention still emit nothing, so the row stays open.",
       "slot_source": "P9.5 clause 2, found in W2205 (merged round R04)",
       "tier": 2
     },
@@ -39051,10 +39088,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3012",
       "note": "",
-      "slot_source": "W3024 charters P15.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 (OS-04a, W3012): locks/worker/ (the one set, I4) written alone by scripts/worker_lock.py from what is present (pending otherwise; nothing fetched), agentic_core/lab/ext_runner.py (one contained process per call, the sandbox block with the network none, a JSON boundary, the fabric's one worker branch), and the in-process import refusal installed at boot; guard test_w3012_every_added_library_in_its_own_environment_behind_a_subprocess_boundary (poetry.lock and requirements.txt byte-identical; an in-process import refused) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2346",
@@ -39330,10 +39372,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3105",
       "note": "",
-      "slot_source": "W3024 charters P16.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3105_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2361",
@@ -39347,10 +39393,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3105",
       "note": "",
-      "slot_source": "W3024 charters P16.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3105_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2362",
@@ -39364,10 +39414,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3106",
       "note": "",
-      "slot_source": "W3024 charters P16.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3106_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2363",
@@ -39381,10 +39435,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3106",
       "note": "",
-      "slot_source": "W3024 charters P16.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3106_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2364",
@@ -39398,10 +39456,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3107",
       "note": "",
-      "slot_source": "W3024 charters P16.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3107_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2365",
@@ -39415,10 +39477,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3108",
       "note": "",
-      "slot_source": "W3024 charters P16.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.10 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24: guard test_w3108_ in integration_tests/test_g24_migration3.py, red on int-base, each clause with blinds (S/plan/g24.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2366",
@@ -39432,10 +39498,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3109",
       "note": "",
-      "slot_source": "W3024 charters P16.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.11 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24: guard test_w3109_ in integration_tests/test_g24_migration3.py, red on int-base, each clause with blinds (S/plan/g24.blinds.md); one subject's digests stay BM-17's (P16.11a, G37)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2367",
@@ -39449,10 +39519,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3110",
       "note": "",
-      "slot_source": "W3024 charters P16.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24: guard test_w3110_ in integration_tests/test_g24_migration3.py, red on int-base, each clause with blinds (S/plan/g24.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2368",
@@ -39963,10 +40037,15 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3402",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision F7: yes: the protocol test runs are recorded at sitting (2), about Monday 4 January, about 20 minutes. Still the Owner's: the recording is the Owner's act at that sitting; the row stays open until it is made.",
-      "slot_source": "the Owner's decision OD-M3 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+      "slot_source": "the Owner's decision OD-M3 (6 Dec 2026): the Owner's to decide; no round or AI decides it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Decided by the Owner on 2026-12-12 (about 12:20 UK time), in the Owner's words \"go with your recommendations\": OD-M3 as recommended in chat that day: the MCP protocol test runs are recorded at Sitting 1 (about Tue 22 Dec), not at sitting (2) as decision F7 of 11 Dec had it. The act moves to Sitting 1 in docs/OWNER_SITTINGS.md (W3402), with its commands (scripts/mcp_conformance.py record from a throwaway venv, then check, then commit docs/MCP_CONFORMANCE.json); until it is made the plan says not recorded. Recorded by W3402, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2397",
@@ -40306,10 +40385,15 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3402",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision G2: both sittings, as planned: (1) about 21-23 December, about 1.5 hours; (2) about 4 January, about 1 hour; then the watch monthly. Still the Owner's: the sittings are the Owner's acts; the row stays open until both are held.",
-      "slot_source": "the Owner's decision OD-R6 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+      "slot_source": "the Owner's decision OD-R6 (6 Dec 2026): the Owner's to decide; no round or AI decides it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Decided by the Owner on 2026-12-12 (about 12:20 UK time), in the Owner's words \"go with your recommendations\": OD-R6 as recommended in chat that day: two sittings at the Owner's own machine, Sitting 1 about Tue 22 Dec (before the SDK environments land on 24 Dec) and Sitting 2 at build complete, about Fri 15 Jan, before the audit; about 2 hours each, with a prepared checklist, docs/OWNER_SITTINGS.md (W3402), which lists each act with its row, its commands, what it records and its time. This replaces the dates of decision G2 of 11 Dec (about 21-23 Dec and about 4 Jan). The acts themselves are the Owner's, each on its own row or in the checklist. Recorded by W3402, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it, and no switch was turned. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2413",
@@ -40969,7 +41053,7 @@
     },
     {
       "id": "FU-2453",
-      "title": "The Owner's release manifests and outside documents are proved the Owner's only by the machine (a terminal, the platform's uid, a 0600 store), not by a signature: a process running as the platform's user could write one",
+      "title": "OWNER: create the one signing key on the Owner's laptop at Sitting 1 (about Tue 22 Dec): until it signs them, the Owner's release manifests and outside documents are proved the Owner's only by the machine (a terminal, the platform's uid, a 0600 store), not by a signature",
       "why": "Found by W2808 review 2 (2026-12-11), on review 1's caveat. The two kinds the public release reads (release-manifest, external-document; agentic_core/holds.py) are written only by the Owner's command (agentic_core/owner_records.py), and review 2 made them as strong as the strongest of the Owner's commands: the fingerprint typed at a terminal (as rendering_fetch takes the Owner's word), the store's folder and file owned by the command's uid (as set_password and remove_account refuse another user's users store), and the reader names nothing from a store that is not a regular file of its own uid writable by no group or other user. The record's by is a name, not a proof: any code running as the platform's user (the web process among it, were it made to write a file) could append a record the reader accepts, so no web route writing either kind rests on the census guard (nothing imports the writer or names the stores), not on the record itself. ACCEPT: each record carries the Owner's signature over its canonical fields by a key kept off the machine (no outside service), the public key pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. The Owner decides where the key is kept and how it is backed up.",
       "source": "W2808 review 2",
       "found": "2026-12-11",
@@ -40982,8 +41066,9 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
-      "tier": 2
+      "note": "OWNER RULING 2026-12-12 (about 12:20 UK time) (W3402), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day for the decisions waiting on the Owner were accepted. Decision (with FU-2685, which comes with G09 and is not in this register yet): one signing key, held only on the Owner's laptop, signs the Owner's release manifests, outside documents and the lab's requests; it is set up at Sitting 1 (about Tue 22 Dec; docs/OWNER_SITTINGS.md), free, with no outside account. Verifying such signatures needs a code change, a round's, registered by W3402 as FU-2710 (P2.40: the reader names nothing whose signature does not verify). Still the Owner's: creating the key and pinning its public half at Sitting 1; the row stays open until it is made.",
+      "tier": 2,
+      "slot_source": "the Owner's act (the Owner's ruling of 2026-12-12): the key is made and kept on the Owner's laptop, at Sitting 1; no round or AI makes or sees it"
     },
     {
       "id": "FU-2440",
@@ -41246,11 +41331,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1798",
       "note": "",
       "tier": 2,
-      "slot_source": "P5.10 (named by its round, G03; no route claims agentic_core/api/vsb.py): the establishment route's file, which FU-991 measures under P5.10 as the file standing findings name in every audit edition"
+      "slot_source": "P5.10 (named by its round, G03; no route claims agentic_core/api/vsb.py): the establishment route's file, which FU-991 measures under P5.10 as the file standing findings name in every audit edition",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14: each decision on a stage is appended to review_gates.decision_history with who decided, when and its seal, the newest read as the stage's state; the assurance view lists every decision by reference (every_decision); held by test_g14_w1798_ L3",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2582",
@@ -41282,18 +41371,18 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P8.16",
+      "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G18 (W2118): rehearsed as S20 with the switch off; the enqueue with the switch on is not built",
       "tier": 3,
       "batched_into": {
-        "round": "W2118",
+        "round": "W2216",
         "file": "agentic_core/organism/jobs.py",
-        "by": "W2109",
-        "on": "2026-12-11"
+        "by": "W2118",
+        "on": "2026-12-12"
       },
-      "slot_source": "P8.16, not P2.40 (the organism's area): the row is ATS's unasked work (a native diagnosis the beat would enqueue), which P8.16's rehearsal must cover before anything runs unasked (A10, W2118)"
+      "slot_source": "P2.40 (the organism's area, by its route) since W2118 (merged round G18, 2026-12-12): P8.16's rehearsal covered the half that must hold before anything runs unasked (docs/OPS_REHEARSAL.json S20: nothing enqueues ops.diagnose while its switch is off); the beat's enqueue with the switch on is the organism's job queue work"
     },
     {
       "id": "FU-2541",
@@ -41359,10 +41448,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "tier": 2
+      "status": "done",
+      "closed_by": "W3404",
+      "note": "OWNER RULING 2026-12-12 (about 17:00 UTC) (W3403), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day were accepted. Decision: one lock change is allowed, removing the unused chromadb dependency; every other lock change stays frozen before launch. NOT MADE (W3403), because the removal is not clean: nothing imports chromadb (agentic_core, scripts, products and tests, by grep), but `poetry lock` without it (every other version kept) drops 41 more packages it alone brought, and three of them are used: websockets, the only WebSocket library uvicorn finds (no wsproto is locked), so a real server would refuse the vitals WebSocket of agentic_core/app_mvp.py (\"Unsupported upgrade request\"), while the TestClient suite would not notice; jsonschema, which scripts/mcp_conformance.py validate_transcript imports and test_w2902_every_served_message_validates_against_the_pinned_official_types runs (a fresh CI install would fail it); and opentelemetry-sdk, whose pin test_w583 L5 holds. Unblocked by the Owner's word to declare websockets (13.1) and jsonschema (4.26.0) at their locked versions in the same change (or to drop the vitals WebSocket and the oracle's jsonschema), with test_w583 L5 changed on purpose; uvloop, httptools and watchfiles would also leave (uvicorn falls back to asyncio and h11).",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER RULING 2026-12-12 (about 17:20 UTC) (W3404), in the Owner's words: \"go with your recommendation\": remove chromadb; keep websockets and jsonschema at their current locked versions, declared as the project's own direct dependencies. Removal only: nothing new added, nothing upgraded. Done (W3404): chromadb leaves pyproject.toml, poetry.lock and requirements.txt together; websockets 13.1 and jsonschema 4.26.0 are declared at the versions the lock held (uvicorn serves the live WebSocket only with websockets, app_mvp.streams_served; scripts/mcp_conformance.py and test_w2902_ import jsonschema). poetry lock drops chromadb and 35 packages it alone brought (opentelemetry-sdk among them, so test_w583 L5 now holds it absent; uvloop, httptools and watchfiles leave, so uvicorn runs on asyncio and h11); pygments moves to the dev group; no remaining package changed version. Grep found no other removed package imported by agentic_core, scripts or tests (uvloop is imported only optionally by a test). The census raises no row for chromadb, and a fresh venv installed as the Dockerfile does imports agentic_core.app_mvp with AI_DISABLE_LOCAL=1. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2503",
@@ -41694,7 +41788,7 @@
     },
     {
       "id": "FU-2522",
-      "title": "statsmodels and Pint are not installed and SymPy is a dependency the Owner ruled removed, so REML meta-analysis is not offered, units are the engine's own SI table and symbolic algebra is limited to differentiation, folding and a linear solve",
+      "title": "statsmodels and Pint are added after launch, not before (the Owner's ruling of 2026-12-12): until then REML meta-analysis is not offered, units are the engine's own SI table and symbolic algebra is limited to differentiation, folding and a linear solve",
       "why": "MQ17 (ruled 4 Dec) adds only the statistics and units libraries, and P10.18 and P10.19 name statsmodels (REML), Pint and SymPy. statsmodels and Pint are not installed and requirements.txt is unchanged in G05, as the build rules require (no round changes requirements.txt or poetry.lock before launch); SymPy is installed only because a kept package requires it, and the Owner's ruling of 2026-10-07b (FU-604, held by test_w907) keeps live code from importing it. G05 built the statistics workspace on SciPy (fixed and DerSimonian-Laird random effects; REML refused by name), the units as a closed SI table in agentic_core/science/model.py (the dimension check before any run, scale factors applied), and the symbolic steps on the grammar's own trees in agentic_core/simulation/expr.py (differentiation by the standard rules, constant folding and identities, a solve only where linear). ACCEPT: the Owner decides whether statsmodels, Pint, or SymPy as a declared dependency are added after launch (their licences and lock entries read first); on a yes a round adds them, offers REML with a closed-form or published case, and checks the new units and algebra against the benchmarks and the current results; on a no, this row closes with what is built.",
       "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science items P10.18 and P10.19",
       "found": "2026-12-11",
@@ -41708,7 +41802,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "OWNER RULING 2026-12-12 (about 12:20 UK time) (W3402), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day for the decisions waiting on the Owner were accepted. Decision (with FU-2687, which comes with G09 and is not in this register yet): the \"no new science libraries\" ruling stands until build complete; statsmodels and Pint are added after launch (their licences and lock entries read first), and a round then offers REML and checks the units against the benchmarks. Docling is approved for install at Sitting 1 and SimPy and OR-Tools wait for G40 (FU-2687's). Nothing is installed before launch for this row; it stays open until they are added after launch."
     },
     {
       "id": "FU-2523",
@@ -41986,8 +42080,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P10.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2311",
       "note": "",
       "slot_source": "clause 5 of P10.21, the CUS page in the Explore tab; the page file is G15's (merged plan: ScienceHub.tsx, opened once)",
       "tier": 2,
@@ -41996,7 +42090,12 @@
         "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
         "by": "W2324",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2311): GET /api/v1/science/instruments/explore (a read-only route whose path names no instrument) returns instruments.explore_view for each recorded design; the Explore tab (components/science/ScienceExplore.tsx) shows the not-cleared sentence and the ledger's rejected and refused rows by their wording, never a refused figure (routes_naming and surface_census stay empty); held by test_w2311_ and ScienceHub.tabs.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2668",
@@ -42089,10 +42188,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3402",
       "note": "",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Decided by the Owner on 2026-12-12 (about 12:20 UK time), in the Owner's words \"go with your recommendations\": a customer's emergency-access notice (customer_access_alert) is always on and cannot be turned off, the one exception to the ruling of 2026-10-12 that every kind of notice is off until the person switches it on; the Board's review window is 72 hours (access_grants.BOARD_DUE_HOURS, as built). Building the always-on notice is a round's: FU-2711 (P9.5), registered by W3402. Recorded by W3402, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2644",
@@ -42133,11 +42237,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3402",
       "note": "review 1 of G07 (2026-12-12) installed bubblewrap 0.9.0 on a session container (Ubuntu's package; unprivileged user namespaces allowed there) and ran test_w3009_snoop_: every way out REFUSED (the planted .env, the data root, the parent's environment, an outside socket, a host loopback port, the environment, the copy, the home, a signal to the host, the real home, /sys, setuid), and the runner's own shell_script ran inside the box. The development machine's install remains the Owner's. Review 2 of G07 (2026-12-12) added eleven legs to the snoop (the box's network holds its loopback only; the host's abstract unix socket and System V queue; mount propagation and a mount; a user namespace of its own; a disk in /dev and the host's /dev/shm; an inherited descriptor; the interpreter's folder written; a key by its name), each REFUSED on bubblewrap 0.9.0 as root; a nested user namespace was found reachable as an ordinary account (`unshare -r` answered uid 0 inside the box) and is now disabled (--disable-userns).",
       "slot_source": "the Owner's act (C20: a system tool on the development machine), not a round's",
-      "tier": 2
+      "tier": 2,
+      "because": "refuted",
+      "because_means": "the row's premise was measured and did not hold; nothing needed building",
+      "close_note": "NOT APPLICABLE, on the Owner's ruling of 2026-12-12 (about 12:20 UK time), in the Owner's words \"go with your recommendations\": the Owner's laptop, the development machine, runs Windows, where bubblewrap does not run, so nothing is installed there; the namespace snoop (test_w3009_snoop_) runs in CI and the cloud, as reviews 1 and 2 of G07 ran it on a cloud session container with bubblewrap 0.9.0, every way out REFUSED. Seen by W3402: the repository's CI workflows install no bubblewrap today, so there the snoop is skipped as not evaluable. Recorded by W3402, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2621",
@@ -42289,7 +42398,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914",
+        "file": "agentic_core/mcp/perimeter.py",
+        "by": "W2501",
+        "on": "2026-12-12"
+      }
     },
     {
       "id": "FU-2681",
@@ -42340,6 +42455,785 @@
         "by": "W2904",
         "on": "2026-12-12"
       }
+    },
+    {
+      "id": "FU-2683",
+      "title": "E1, the lab's calibration run, has not been run: the Owner runs it on the development worker",
+      "why": "G09 (W2503, P12.4 clause 6) built the lab's runner, E1's drive, verifier and calibration rule, and kept docs/lab_runs/E1.json as a whole record whose trials are all 'not run' (not calibrated). The item makes the lab a command the Owner runs on the development cloud worker (MQ35-MQ36), never a builder's or CI's run. ACCEPT: the Owner runs 'python -m agentic_core.lab run E1 --root DIR' on a development worker (WS_LOOP_WORKER=on, never the release machine); its record replaces docs/lab_runs/E1.json; the record states whether the baseline (the commit before W1761) lost an update in at least one trial and the candidate (W1761) in none, and the lab is called calibrated only then.",
+      "source": "G09 (W2503, P12.4)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/lab/runner.py",
+        "docs/lab_runs/E1.json",
+        "docs/LAB_EXPERIMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.4 clause 6: E1's record is the item's own calibration, and only the Owner runs the lab",
+      "tier": 2
+    },
+    {
+      "id": "FU-2684",
+      "title": "The agent environments' clean reference runs are the Owner's env command on a worker; calibration read reference end states",
+      "why": "G09 (W2506, P12.6 clause 4) calibrated every verifier against its planted wrong end state (12 of 12 FAIL) and a clean reference END STATE (12 of 12 PASS) in agentic_core/lab/fixtures.py. A clean reference RUN of each environment, on the floor in a served tester sandbox, is 'python -m agentic_core.lab env all --root DIR' on a development worker, which only the Owner runs. ACCEPT: the Owner's env run's record is kept with every case and its denominator; an environment whose clean run fails is a FOLLOWUPS row naming it; the set is called calibrated on live runs only when every plant fails and every clean run passes.",
+      "source": "G09 (W2506, P12.6)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/lab/runner.py",
+        "agentic_core/lab/fixtures.py",
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.6 clause 4: the calibration on live clean runs",
+      "tier": 2
+    },
+    {
+      "id": "FU-2685",
+      "title": "An agent environment's request is sent unsigned: AE09 (a sibling not read) needs a second person signed in to its sandbox",
+      "why": "G09 (W2505): agentic_core/lab/drives.environment_request sends each environment's request to the arm's own loopback server with the headers the arm carries, and runner._default_make signs nobody in (the tester sandbox makes its accounts with tester_sandbox.seed, which the maker does not call). AE09's verdict (404 for a sibling) means isolation only when the request is a second person's. ACCEPT: the maker seeds the sandbox's synthetic accounts and signs in the environment's named person ('as'); AE09 runs as a person who does not own the sibling; a guard drives it with a made-up transport that answers by the signed-in person.",
+      "source": "G09 (W2505, P12.6)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/lab/drives.py",
+        "agentic_core/lab/runner.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.6 clause 1: the entity-scoped environment",
+      "tier": 2
+    },
+    {
+      "id": "FU-2686",
+      "title": "The lab's comparison panel on the Resource Fabric page has no rendered test",
+      "why": "G09 (W2504, P12.5 clause 6) added apps/workstation-superapp/src/pages/synthesis/LabComparePanel.tsx (drawn for review accounts and the administrator) and mounted it on ResourceFabric.tsx; the worktree had no node_modules, so no vitest test was written or run for it, and the guard reads its source only. ACCEPT: a rendered test draws the panel for a review account and the administrator and nothing for anyone else, shows measured, failed, stopped and not assessed in words from a captured /cell/compare answer, and shows no weighted total.",
+      "source": "G09 (W2504, P12.5)",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.5",
+      "status": "done",
+      "closed_by": "W2504",
+      "note": "",
+      "slot_source": "P12.5 clause 6: the read panel",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 review 2: LabComparePanel.test.tsx renders the panel from a captured /cell/compare answer (LabComparePanel.fixture.json) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2687",
+      "title": "No worker environment is pinned: simpy, ortools and docling are not present, and installing one is the Owner's",
+      "why": "G09 (W3012, I4) wrote locks/worker/simpy.txt, ortools.txt and docling.txt as PENDING: scripts/worker_lock.py pins only what is present and fetches nothing. A worker environment's library has to be installed on the development worker (a download) into its own site folder (WS_WORKER_ENVS/<lib>/site) before its lock can be pinned and the fabric registers it (resource_fabric.ext_registrations). ACCEPT: the Owner's dated word to install each library on the development worker, never into the product's lock or image; the lock rewritten by scripts/worker_lock.py from what is then present; poetry.lock and requirements.txt byte-identical.",
+      "source": "G09 (W3012, P15.13)",
+      "found": "2026-12-12",
+      "files": [
+        "locks/worker/simpy.txt",
+        "locks/worker/ortools.txt",
+        "locks/worker/docling.txt",
+        "scripts/worker_lock.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2688",
+      "title": "SymPy is already in the product's lock, so OS-05 cannot give it a worker environment without a decision",
+      "why": "G09 (W3012, I4): OS-05 (W3014; G40) names SimPy, OR-Tools and SymPy for its worker environments. sympy is in requirements.txt and poetry.lock already (a transitive package), so it cannot be a worker-only module that the server refuses to import without changing the product's lock, which P15.13 forbids in a library round. ACCEPT: G40 records whether SymPy stays a product package (and is used only through the worker boundary by convention) or moves to a worker environment in a round that may change the product's lock; no worker lock is written for it until then.",
+      "source": "G09 (W3012, P15.13)",
+      "found": "2026-12-12",
+      "files": [
+        "locks/worker/simpy.txt",
+        "requirements.txt"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P15.16 (OS-05) owns SymPy's environment",
+      "tier": 2
+    },
+    {
+      "id": "FU-2689",
+      "title": "42 of the 67 Resource Fabric registrations carry data_class 'not_declared', which is not one of ai/data_class.py's classes (P12.1 clause 1)",
+      "why": "G09 review 2: P12.1 clause 1 asks each registration's data_class to be one of ai/data_class.py's classes (CLASSES). W2500 copies the W2901 contract's class, and W2901's rule sets 'not_declared' where no registration declares by class the stores its handler reads or writes (resource_fabric._CONTRACT), so 42 of 67 registrations carry 'not_declared' and instrument_cell.lab_field_defects accepts it. P12.1 was marked done without saying so (G09's notes name licence_ref and memory_floor_mb only). Nothing is guessed, which is right; the clause is not met by its words. Not the Owner's: P12.1 clause 1 already names the classes, so this is build work and P12.1 is reopened until it holds (declaring 42 handlers' stores by class was not feasible inside G09's landing, which is a merge). ACCEPT: each of the 42 registrations' handler stores is read and declared by class in resource_fabric._CONTRACT, its data_class is one of data_class.CLASSES (where a handler's material cannot be told, the stricter class, never a laxer one), the W2500 guard refuses 'not_declared', and P12.1 is marked done. Rides G20 (O04, W2507), the next lab round.",
+      "source": "G09 review 2 (W2500, P12.1)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "Moved off the Owner's list at G09's landing (2026-12-12): the clause names the classes, so nothing waits on a ruling.",
+      "slot_source": "P12.1 clause 1 names data_class.py's classes; the 42 'not_declared' rows are that clause's open work (rides G20, O04 W2507)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2700",
+      "title": "The installed app has no icon of its own: no web app manifest names the IDBO mark",
+      "why": "W2406 (merged round G12, D04; P11.11 clause 1) made the IDBO mark the favicon (public/favicon.svg, drawn from the header's own paths, named by index.html). The clause also asks for it as the PWA icon, and the tree has no web app manifest (public/ holds only sw.js), so there is nothing for an installed app to read an icon from. ACCEPT: a manifest served beside the pages names the mark (SVG and the PNG sizes installers ask for) and the app's name; a guard reads it from the built pages; nothing else of an install is claimed.",
+      "source": "W2406 (merged round G12, D04)",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/index.html",
+        "apps/workstation-superapp/public/favicon.svg"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.11 clause 1 (the mark as the PWA icon) is the clause this leaves open",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2409",
+        "file": "apps/workstation-superapp/index.html",
+        "by": "W2411",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2701",
+      "title": "The Active/Rest/Evolution mode is still kept in the shared store and greys two controls, though nothing can set it any more",
+      "why": "W2406 (merged round G12, D04; P11.11, MQ34 ruled 4 Dec) took the mode selector out of the header and the Apply REST Mode action out of the dock's channels (CommandCenter.tsx): they were the only writers. packages/shared/store.ts still holds currentMode and setCurrentMode, Sidebar.tsx still greys the navigation while it is REST and CommandCenter.tsx still greys its launcher, so the reading code is dead. ACCEPT: the mode, its setter and the two greys are removed (or one reader is given a writer that does something a person can use), with the guard that no file sets or reads a mode nothing writes.",
+      "source": "W2406 (merged round G12, D04)",
+      "found": "2026-12-12",
+      "files": [
+        "packages/shared/store.ts",
+        "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
+        "packages/ui/src/CommandCenter.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the header's mode selector (P11.11 clause 2, MQ34) was the writer; its readers are left",
+      "tier": 3
+    },
+    {
+      "id": "FU-2702",
+      "title": "83 class literals in page wave 1 still draw palette names because a guard or a rendered test reads them by name",
+      "why": "W2408 (merged round G12, D06; P11.15 clause 2): scripts/token_codemod.py never edits a literal a spine guard pins (P11.1's list), a string an integration test that names the file reads, or a class a rendered test of the file reads by name (a selector such as span.text-white, toHaveClass, className.toContain); its dry run lists each of the 83 with the guard's string. They keep the palette names the rest of their pages left (page wave 1's uses fell 80.1%, from 6,413 to 1,274, these among the rest). ACCEPT: each guard or rendered test reads what the page says or a data-testid instead of a class (changed on purpose, its reason said), the codemod is run again on the file, and its dry run lists no skip but Arabic script and data-testids.",
+      "source": "W2408 (merged round G12, D06)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/token_codemod.py",
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
+      "tier": 3
+    },
+    {
+      "id": "FU-2710",
+      "title": "The Owner's release manifests, outside documents and the lab's requests are not verified against the Owner's signing key: the reader accepts a record on the machine's checks alone",
+      "why": "The Owner's ruling of 2026-12-12 (\"go with your recommendations\"; FU-2453 and FU-2685): one signing key, held only on the Owner's laptop and set up at Sitting 1, signs the Owner's release manifests, outside documents and the lab's requests. The readers (agentic_core/holds.py for release-manifest and external-document; agentic_core/owner_records.py writes them) verify no signature today. ACCEPT: each record carries the Owner's signature over its canonical fields; the public key is pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. No round or AI makes, holds or sees the private key.",
+      "source": "W3402 (the Owner's ruling of 2026-12-12, on FU-2453)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's ruling of 2026-12-12 on FU-2453: the reader's check of the Owner's release records rides P2.40 with FU-2474 and FU-2605, the other rows on the same stores",
+      "tier": 2
+    },
+    {
+      "id": "FU-2711",
+      "title": "A customer's emergency-access notice is off until the customer switches it on, where the Owner ruled it always on and impossible to turn off",
+      "why": "The Owner's ruling of 2026-12-12 (\"go with your recommendations\"; FU-2641): a customer's emergency-access notice (the kind customer_access_alert, emitted by agentic_core/auth/access_grants.py when an administrator opens emergency read access to the customer's business) is always on and cannot be turned off, the one exception to the ruling of 2026-10-12 that every kind is off until the person switches it on; the Board's review window stays 72 hours (access_grants.BOARD_DUE_HOURS, as built). Today agentic_core/notifications.py stores the notice only for a customer who switched the kind on. ACCEPT: the kind is registered always on; emit stores it whatever the person's switch; a request to switch it off is refused (422, nothing written) and the preferences page shows it on and fixed; every other kind stays off until switched on; a guard drives each.",
+      "source": "W3402 (the Owner's ruling of 2026-12-12, on FU-2641)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/auth/access_grants.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's ruling of 2026-12-12 on FU-2641: one kind of the notification centre is always on, P9.5's opt-in rule's one exception",
+      "tier": 2
+    },
+    {
+      "id": "FU-2712",
+      "title": "A data subject's erasure does not yet reach the migration crosswalk or the staging index's ids",
+      "why": "G16 (W3106, W3107) erases the staging zones with the mandate (staging.erase_mandate: no file left) or per data subject (staging.erase_subject: the subject's records a tombstone in every zone, every upload that held one erased whole, names as stated replaced). The identity crosswalk (data/migrations/<mandate_id>/crosswalk.json: source ids, Workstation ids, match keys as keyed digests, the exception inbox) is append only and chained, and neither erasure touches it; nor does either go through the retention journal (A08). ACCEPT: retention.erase_subject (BM-17) reaches the crosswalk (a subject's source ids replaced by the erased marker in an appended, chained correction, never an entry rewritten in place) and calls staging.erase_subject, each step through A08's journal; the guard drives a made-up subject through both.",
+      "source": "G16 (W3106, W3107)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/retention.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.32",
+      "status": "done",
+      "closed_by": "W3106",
+      "note": "",
+      "slot_source": "BM-17 (P16.32, merged round G37) builds a data subject's erasure in the migration's records, the crosswalk and staging among them",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "fixed in the same round (merged round G16, at landing): the staging zones and the identity crosswalk are rows of the one erasure journal's table (agentic_core/auth/erase_person.py SUBJECT_HOOKS, run through erase_person.erase_subject by staging.erase_subject and staging.erase_mandate); each erasure is one journal line of the mandate's id and the subject's source references (never a value), and the replay runs every such line again, so a restore never serves a subject's records; the crosswalk's part is an appended, chained erasure entry. Guard: test_fu2712_ in integration_tests/test_g16_migration_files.py (erase, put a snapshot back, replay: nothing of the subject left). BM-17 (P16.32) adds the imported records' own row and retention.erase_subject's entry point.",
+      "closed_on": "2026-12-12"
+    },
+    {
+      "id": "FU-2713",
+      "title": "The representative has no route yet to release a quarantined upload, decide a crosswalk exception, accept a proposed spec line or run a spec over the zones",
+      "why": "G16 (W3106, W3107) builds each as a library function bound to a person: staging.release (a person's migration.release approval, MEDIUM, bound to the upload and its sha256), crosswalk.decide (a person's decision; joining a person's record needs migration.remediate_sensitive, HIGH, ratified by the Board), spec.accept_line (a person, never a loop principal, the biobus or an MCP client), staging.normalise and staging.validate under a sealed spec. Only the upload (POST /api/v1/migrations/{id}/files) and the staging view (GET /api/v1/migrations/{id}/staging) are routes. The exception inbox is the mandate's own (crosswalk.json exceptions, staging.json exceptions); A03's inbox is not wired. ACCEPT: the Command Centre's migration page (BM-20) gives the representative these acts as routes, each refusing another person and an administrator without a grant with the unknown id's 404, each a person's act (never a machine), the exceptions shown in the representative's own view; a guard drives each route.",
+      "source": "G16 (W3106, W3107)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/crosswalk.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
+      "tier": 2
+    },
+    {
+      "id": "FU-2714",
+      "title": "The crosswalk's match keys are digests keyed by the mandate id, which is not a secret",
+      "why": "G16 (W3107) keeps a match key's value (a normalised email, a company number, an external id, a composite key) only as an HMAC-SHA256 digest keyed by the mandate's id and the rule, so the crosswalk file names no email or number. The mandate id is not a secret: anyone holding the file and the id could test a guessed email against a digest. BM-08 (P16.11) builds the per-mandate secret key for keyed digests (migration/fidelity.py). ACCEPT: the crosswalk keys its match digests under BM-08's per-mandate key; erasing the whole mandate removes the key; a guard shows a digest cannot be recomputed from the mandate id alone.",
+      "source": "G16 (W3107)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/crosswalk.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.11",
+      "status": "done",
+      "closed_by": "W3109",
+      "note": "",
+      "slot_source": "BM-08 (P16.11, merged round G24) builds the per-mandate key for keyed digests",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24 (BM-08): crosswalk._key is HMAC-SHA256 under the mandate's secret key (fidelity.keyed; data/migrations/keys/<mandate_id>.key, never tracked, exported or snapshotted); a whole mandate's erasure removes the key and it is never made again; guard test_w3109_ L4 and L5 (a digest keyed by the mandate id alone does not match)",
+      "closed_on": "2026-12-12"
+    },
+    {
+      "id": "FU-2715",
+      "title": "The PDF screen reads a whole uploaded PDF into memory (up to the 250 MB upload cap) to find its streams",
+      "why": "G16 (W3105) screens a PDF before pypdf opens it: every FlateDecode stream is decompressed 64 KiB at a time and counted, so no more than the cap plus 64 KiB of decompressed bytes is held. The screen finds the streams by reading the compressed file whole (screens._screen_pdf: path.read_bytes()), so a 250 MB upload holds 250 MB of compressed bytes at once. ACCEPT: the PDF screen reads the file in bounded windows (or through a memory map) and finds every stream; a guard plants a stream across a window boundary and a large file and measures the bytes held.",
+      "source": "G16 (W3105)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/screens.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.35",
+      "status": "done",
+      "closed_by": "W3105",
+      "note": "",
+      "slot_source": "BM-24 (P16.35) opens document text extraction as a separate service after P16.6's screens, so the PDF screen's memory bound rides it",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "fixed in the same round (merged round G16): the PDF screen reads through a read-only memory map and feeds each stream to the decompressor 64 KiB at a time",
+      "closed_on": "2026-12-12"
+    },
+    {
+      "id": "FU-2716",
+      "title": "Whether field names, types and counts from a customer's file may reach the platform's own model to propose a mapping line is the Owner's decision",
+      "why": "The BMAF design (BM-05, P16.8) lets a native model propose a mapping-spec line from field names, types and counts only (never a value), inert until a person accepts it. G08 (W3129, P16.2) bars the customer_import class for every model, the platform's own included, and G16 keeps that rule: spec.propose_with hands a proposer only the names (fenced as untrusted), types and counts under the customer_import class, so any model call inside it is refused by the gateway, and no proposer is wired in the product. Every mapping today is a person's spec (the no-model path). Recommended: keep the bar until the first real customer's import shows a need. Alternative: admit names, types and counts only, to the native model only, as a declared narrower class. Default if the Owner says nothing: the bar stands. ACCEPT: the Owner's dated word is recorded; no round or AI decides it; if admitted, a guard shows a planted value never reaches the model and an external provider is still refused.",
+      "source": "G16 (W3106, P16.8)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3403",
+      "note": "OWNER RULING 2026-12-12 (about 17:00 UTC) (W3403), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day were accepted. Decision: confirmed: no AI model, the platform's own included, ever proposes mapping lines for a customer's imported data; G08's bar on the customer_import class (W3129, P16.2), kept by G16, stands, and every mapping is a person's spec.",
+      "tier": 3,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "Confirmed by the Owner on 2026-12-12 (about 17:00 UTC), in the Owner's words \"go with your recommendations\": no AI model, the platform's own included, ever proposes mapping lines for a customer's imported data. The bar is already built and stays: G08 (W3129, P16.2) bars the customer_import class for every model and G16 keeps it (spec.propose_with hands a proposer only names, types and counts under that class, so the gateway refuses any model call, and no proposer is wired in the product); every mapping is a person's spec. Recorded by W3403, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2717",
+      "title": "The AI CEO's observations are read on request only: nothing schedules them through the one job store",
+      "why": "Found in G17 (W2215; P9.13, consolidated 4 Dec: the AI CEO's observations are scheduled through the one job store, P7.7): agentic_core/org/observations.py counts at the owner's read and files a proposal at the owner's word; no job kind runs it on a schedule. ACCEPT: a job kind in agentic_core/organism/jobs.py runs observe() per entity on the job store's schedule, stops with the loop's suspension record, files nothing by itself (a proposal stays the owner's word), with a guard leg.",
+      "source": "G17",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/org/observations.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G17's own find (W2215): P9.13 is the AI CEO's item, and the consolidation of 4 Dec schedules its observations through the one job store"
+    },
+    {
+      "id": "FU-2718",
+      "title": "A live organisation meeting has no screen share or whiteboard: W1917 builds them and the meeting page reuses them",
+      "why": "Found in G17 (W2213; P9.8 clause 2): the live meeting joins its invitees browser to browser with audio first and video optional, but screen share and the whiteboard are W1917's to build and are not in the tree, so components/org/LiveMeeting.tsx says they are not built yet. ACCEPT: once W1917's screen share and whiteboard exist, the meeting page reuses them (no second implementation), host candidates only and no relay, with a rendered leg.",
+      "source": "G17",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/org/live_meetings.py",
+        "apps/workstation-superapp/src/components/org/LiveMeeting.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G17's own find (W2213): P9.8 clause 2 reuses W1917's screen share and whiteboard once they exist"
+    },
+    {
+      "id": "FU-2719",
+      "title": "No recovery action records its rollback, so a failed rollback is neither driven nor measured",
+      "why": "W2118 (merged round G18, P8.16 clause 1) maps the input's attack 'failed rollback' to this row (docs/ATTACK_CENSUS.json OPS-18): agentic_core/ops/approvals.py registers each action's rollback as words, and no action records a rollback's run or its outcome, so the scorecard's rollback_successes reads 'not measured' (W2112). ACCEPT: when P8.9's typed actions are built (W2110), each run records its rollback (ran, outcome, verified by P8.11), a guard drives a failing rollback to an escalation, OPS-18 names that guard, and the scorecard counts rollback successes over rollbacks run.",
+      "source": "W2118 (merged round G18, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/ops/approvals.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "P8.9 (W2110, A06: the typed recovery actions, each with its rollback), which the route does not name: a rollback is recorded when an action is a fabric resource that runs one (W2118's census row OPS-18)"
+    },
+    {
+      "id": "FU-2720",
+      "title": "Map the ATS input's own 22 done-conditions, 0-7 ladder and 20 scenarios once the input's text is in the tree",
+      "why": "W2118 and W2119 (merged round G18, P8.16 and P8.17) built the rehearsal's twenty scenarios and ATS's completion record from the charter's own clauses, because the input the charter cites (its items 32, 37 and 40) is not in the repository (its 21 attacks are named in P8.16 clause 1 itself and are the census's OPS-01 to OPS-21): the completion record maps P8.1-P8.17 to their guards and names the level reached on ATS's own modes (PROPOSE), not on the input's 0-7 ladder. ACCEPT: the Owner puts the input's text in the tree (or its four lists); docs/OPS_REHEARSAL.json's completion maps each of its 22 done-conditions to a guard, a record or 'not met: why', the maturity statement names the input's level with evidence, and any scenario of the input not already a scenario is added.",
+      "source": "W2119 (merged round G18, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/OPS_REHEARSAL.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3403",
+      "note": "OWNER RULING 2026-12-12 (about 17:00 UTC) (W3403), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day were accepted. Decision: closed; no lists are needed from the Owner: P8.16 names the 21 attacks (the census's OPS-01 to OPS-21), and G18's 20 scenarios cover the charter (P8.1-P8.17, docs/OPS_REHEARSAL.json). The completion record stays mapped to the charter, the level said on ATS's own modes (PROPOSE).",
+      "tier": 3,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "Decided by the Owner on 2026-12-12 (about 17:00 UTC), in the Owner's words \"go with your recommendations\": no lists are needed from the Owner. P8.16 clause 1 names the input's 21 attacks (the census's OPS-01 to OPS-21), and G18's 20 rehearsal scenarios (W2118, docs/OPS_REHEARSAL.json) cover the charter, whose completion record (W2119) maps P8.1-P8.17 to their guards and says the level on ATS's own modes (PROPOSE); nothing more is mapped. Recorded by W3403, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2703",
+      "title": "Ten deletes that cannot be undone are not yet asked by name: a chat session, an ingested file, kept rows, the law page's kept rows, a child's companion feedback, a circle word note, a learner's note and a wellbeing entry",
+      "why": "Found by W1797 (merged round G14; P5.14 clause 6). agentic_core/api/_irreversible.py lists every mounted DELETE: the acts its IRREVERSIBLE_ACTS asks typed back (with W971's project and W2204's message), and the rest in NOT_YET_ASKED, each with why. Of those, DELETE /api/v1/avatar/session/{session_id}, /ingest/{file_id}, /kept/{page}, /kept/{page}/{rowid}, /law/kept, /law/kept/{rowid}, /qep/children/companion/{child}/feedback, /qep/circle/word-notes/{word_note_id}, /qep/notes/{note_id} and /wellbeing/entries/{entry_id} remove what nothing restores and run on the page's general yes (or with no question). Several sit on held pages (children's, wellbeing) and on the religion hub, which G14 did not reopen. ACCEPT: each route asks for its record's name, or fixed words, typed back (409 otherwise, nothing changed, asked only once the caller may act on the record), its page asks through AskPerson, and its row moves from NOT_YET_ASKED to IRREVERSIBLE_ACTS; test_g14_w1797_'s list leg holds it.",
+      "source": "W1797 (merged round G14)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/_irreversible.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.14 clause 6 (W1797's census of the acts that are not undone), found by its own list",
+      "tier": 2
+    },
+    {
+      "id": "FU-2721",
+      "title": "The Science Hub has no Discover, Review, Explore, Manage or Verify tab, each a held panel",
+      "why": "P10.11 clauses 5-6 (W2311's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for clauses 5-6, held by test_w2311_ and the Hub's rendered tests.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.11",
+      "status": "done",
+      "closed_by": "W2311",
+      "note": "",
+      "slot_source": "the Science item P10.11, built in G15's W2311",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2311); held by test_w2311_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2722",
+      "title": "The enquiry assistant has no modes, no record of each stage and no answer that withholds what cites no held span",
+      "why": "P10.11 clauses 1-4 (W2310's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for clauses 1-4, held by test_w2310_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/enquiry.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.11",
+      "status": "done",
+      "closed_by": "W2310",
+      "note": "",
+      "slot_source": "the Science item P10.11, built in G15's W2310",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2310); held by test_w2310_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2723",
+      "title": "A narrative, scoping or rapid review does not run as a recorded, versioned workflow with a person's screening",
+      "why": "P10.12 clauses 1-3 and 8 (W2312's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for those clauses, held by test_w2312_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/review.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.12",
+      "status": "done",
+      "closed_by": "W2312",
+      "note": "",
+      "slot_source": "the Science item P10.12, built in G15's W2312",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2312); held by test_w2312_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2724",
+      "title": "A review's extraction, flow counts, synthesis and deliverable are not drawn from its own records",
+      "why": "P10.12 clauses 4-7 (W2313's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for those clauses, held by test_w2313_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/review.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.12",
+      "status": "done",
+      "closed_by": "W2313",
+      "note": "",
+      "slot_source": "the Science item P10.12, built in G15's W2313",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2313); held by test_w2313_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2725",
+      "title": "A computation has no manifest, no declared envelope and no compared rerun",
+      "why": "P10.20 (W2318's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2318_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/runs.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.20",
+      "status": "done",
+      "closed_by": "W2318",
+      "note": "",
+      "slot_source": "the Science item P10.20, built in G15's W2318",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2318); held by test_w2318_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2726",
+      "title": "Nothing keeps a review from being called systematic, appraisal is not a person's form, and no pooled estimate comes from extracted spans",
+      "why": "P10.13 (W2319's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2319_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/appraisal.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.13",
+      "status": "done",
+      "closed_by": "W2319",
+      "note": "",
+      "slot_source": "the Science item P10.13, built in G15's W2319",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2319); held by test_w2319_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2727",
+      "title": "The appraisal tools' own terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form opens, and AMSTAR 2's item words are not entered",
+      "why": "W2319 (merged round G15, P10.13 clause 2) built the forms behind a terms-read record: a form opens only when its docs/SOURCES.json row (rob2-tool-terms, robins-i-tool-terms, amstar2-tool-terms) is current with its page, date and reader. This round reads nothing outside the machine, so each row is named_not_read and every form refuses to open; AMSTAR 2's sixteen items are numbered only, their words to be entered from the tool's own document once its terms are read. ACCEPT: the Owner (or a round given each publisher's host) reads each tool's terms and enters the row with its page, date, reader, says and permits (no wider than the page); where the terms allow the tool's use in software the form opens, AMSTAR 2's item words entered from its document; where they do not, the form stays shut and says so.",
+      "source": "W2319 (merged round G15, 2026-12-12), from the Science item P10.13 clause 2",
+      "found": "2026-12-12",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/science/appraisal.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2728",
+      "title": "The deep enquiry's one hop of citation lookup is made by no provider here: neither admitted adapter offers one",
+      "why": "W2310 (merged round G15, P10.11 clause 1): the deep mode makes one hop of citation lookup where a provider offers it; Crossref's and Europe PMC's adapters (agentic_core/science/providers/) declare no citation operation, so the read stage says 'no provider here offers a citation lookup, so none was made'. ACCEPT: when a provider of the second set (P10.17's, merged round G33) offers citations through the one egress gate, its adapter exposes them and the deep mode's read stage makes the one hop and records its count; until then the stage says none was made.",
+      "source": "W2310 (merged round G15, 2026-12-12), from the Science item P10.11 clause 1",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/enquiry.py",
+        "agentic_core/science/providers/__init__.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the second provider set (P10.17, merged round G33) brings the first provider that may offer citations",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2322",
+        "file": "agentic_core/science/providers/__init__.py",
+        "by": "W2310",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2729",
+      "title": "No route asks the native model for a screening suggestion: a review's suggestions are machinery only",
+      "why": "W2312 (merged round G15, P10.12 clause 3): review.suggest keeps a model's suggestion as one (never a screening, applied only by a person, a model asked twice never two reviewers), but no route asks the native model for a suggestion, so a person screens every record unaided. ACCEPT: a route (behind H48) asks the native model, with the protocol's criteria and the record's held words, for an include / exclude / unsure suggestion with its reason code, kept by review.suggest and shown as the model's; on the floor it says none was made; the guard drives it.",
+      "source": "W2312 (merged round G15, 2026-12-12), from the Science item P10.12 clause 3",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/review.py",
+        "agentic_core/api/science.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the next open item on the reviews-and-dossiers surface (HS-2, hold H48): P10.14's round (G25) opens api/science.py's review routes again",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2320",
+        "file": "agentic_core/api/science.py",
+        "by": "W2312",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2730",
+      "title": "The authority register, the fidelity ledger, the equivalence matrix and a paused SQLite source have no route for the representative yet",
+      "why": "G24 (W3108-W3110, W3115 in part) builds each as library functions bound to a person: authority.register, plan_function, advance (authorised on a person's migration.cutover, HIGH, ratified), revert and export_list; fidelity.account (an approved exclusion on a person's migration.exclude), ledgers, reconcile and lineage; equivalence.decide (a person) and propose (the representative, a person, entering a model's suggestion too; kept proposed; at most 320 a mandate) and matrix (in function order); sql.resume (a person). Each read reaches its mandate through crosswalk.reach (the representative, or an administrator under a current grant). No route serves them. ACCEPT: the Command Centre's migration page (BM-20) gives the representative these acts and views as routes, each refusing another person and an administrator without a grant with the unknown id's 404, each act a person's (never a machine), the matrix never sortable by a measure; a guard drives each route.",
+      "source": "G24 (W3108, W3109, W3110, W3115)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/authority.py",
+        "agentic_core/migration/fidelity.py",
+        "agentic_core/migration/equivalence.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
+      "tier": 2
+    },
+    {
+      "id": "FU-2731",
+      "title": "No writer yet asks the authority register before it writes a migrated record",
+      "why": "G24 (W3108) builds authority.admit_write: a write carries the fence it read, a stale fence is refused (no last-write-wins) and a write from the side not holding authority is refused. execute.upsert writes the mandate's stand-in destination (the imported zone) and does not call it, and the organisation's writers BM-10 and BM-11 add are not built. ACCEPT: every writer of a migrated record (the restricted entity's and the organisation's stores) calls authority.admit_write with the object type and the fence it read before it writes; a guard drives a stale fence and the side not holding authority through each writer.",
+      "source": "G24 (W3108)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/authority.py",
+        "agentic_core/migration/execute.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-11 (P16.14) builds the writers that assimilate a migrated business's records",
+      "tier": 2
+    },
+    {
+      "id": "FU-2732",
+      "title": "OS-08a's lineage records are to be made with the fidelity ledger's one lineage record type",
+      "why": "Integration I15 of rounds v2 (one lineage record type): G24 (W3109) defines it in agentic_core/migration/fidelity.py (LINEAGE_FIELDS, lineage_record, check_lineage: PROV-shaped, ids and digests only, unverified against the W3C recommendation). OS-08a (W3020, merged round G29) writes lineage records for training data. ACCEPT: OS-08a makes every lineage record with fidelity.lineage_record (no second type); a guard reads OS-08a's records through check_lineage.",
+      "source": "G24 (W3109; I15)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/fidelity.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OS-08a (P15.19 part, merged round G29) writes the training data's lineage",
+      "tier": 3
+    },
+    {
+      "id": "FU-2733",
+      "title": "The 3D viewer's VR entry draws nothing in VR: it waits for a supplied model",
+      "why": "Found in G28 (W2212; P9.12 clause 3): components/immersive/ModelViewer.tsx shows its VR control only where navigator.xr says an immersive session is supported, labelled 'simulated, not training certification', and says that drawing the scene in VR waits for a supplied model (FU-2217); no XR session is started. ACCEPT: once a licensed or authored model is a row of docs/MODELS.json, the control starts an immersive session drawing that model (the three renderer's XR mode), ends it on the person's act, keeps the label, and a rendered leg drives it with a stubbed navigator.xr.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2212): P9.12 clause 3, the VR entry, draws once a model is supplied"
+    },
+    {
+      "id": "FU-2734",
+      "title": "Inter-entity channels are not built: R10 had no room, so they stay refused with a sentence (MQ16)",
+      "why": "Found in G28 (W2216; P9.4 clause 6, P9.14; MQ16 answered as recommended 4 Dec: inter-entity channels built and held only if R10 has room). agentic_core/api/comms.py's INTER_ENTITY sentence and agentic_core/org/genesis_hook.py INTER_ENTITY say so; docs/P9_MATRIX.json row M24 names the refusal. ACCEPT: a channel across two entities made only with both entity owners' recorded agreement, held behind its own row of docs/HOLDS_REGISTER.json, each side reading only the channel (never the other entity's records), with the isolation census extended to it.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/comms.py",
+        "agentic_core/org/genesis_hook.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2216): P9.4 clause 6 and MQ16, inter-entity channels only if R10 had room"
+    },
+    {
+      "id": "FU-2735",
+      "title": "The Alpha/Beta journey makes Beta through the genesis hook, not by driving /establish end to end",
+      "why": "Found in G28 (W2217; P9.15 clause 1, census C1): the journey guard (integration_tests/test_g28_org2.py test_w2216_) makes Beta inside agentic_core/org/genesis_hook.py born() around the entity store's one writer, the line /establish runs, because a full /establish run needs a journey and model calls in the test process. Step 8 of docs/P9_MATRIX.json's journey says so. ACCEPT: a journey guard drives POST /api/v1/genesis/establish on the floor for Beta with sign-in on and made-up people, then runs the same isolation legs.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "integration_tests/test_g28_org2.py",
+        "docs/P9_MATRIX.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2217): P9.15 clause 1, the journey in nine steps"
+    },
+    {
+      "id": "FU-2736",
+      "title": "Seam 17 (what a Genesis-born entity starts with) is cited by P9.14 but its text is not in the tree",
+      "why": "Found in G28 (W2216; P9.14 clause 1 says 'a Genesis-born entity starts as seam 17 says'): no tracked document holds the seams' list, so agentic_core/org/genesis_hook.py states the start it builds (the organisation's code, no record, the profile written once at birth). ACCEPT: the seams' list is tracked (or P9.14's clause quotes seam 17), and genesis_hook's words are checked against it.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/org/genesis_hook.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2216): P9.14 clause 1 cites seam 17"
     }
   ],
   "routes": [

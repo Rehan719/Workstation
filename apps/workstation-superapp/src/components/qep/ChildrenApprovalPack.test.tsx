@@ -78,6 +78,7 @@ describe('ChildrenApprovalPack, rendered against its routes\' own answers (made-
     await waitFor(() => expect(state()).toMatch(/^State: awaiting review/));
     fireEvent.change(screen.getByLabelText('Notes on the pack'), { target: { value: captured.return_ask.notes } });
     fireEvent.click(screen.getByRole('button', { name: 'Return with notes' }));
+    fireEvent.click(screen.getByTestId('ask-choose-return'));   // W1798 (G14): decided on the decision card
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('The pack is recorded as returned, with your notes.'));
     expect(sent.find(s => s.url === DECIDE)!.body).toEqual({ ...captured.return_ask, decision: 'return' });
     await waitFor(() => expect(state()).toBe(
@@ -89,6 +90,7 @@ describe('ChildrenApprovalPack, rendered against its routes\' own answers (made-
     render(<ChildrenApprovalPack roster={ROSTER} chosen={SCHOLAR.scholar_id} />);
     await waitFor(() => expect(state()).toMatch(/^State: awaiting review/));
     fireEvent.click(screen.getByRole('button', { name: 'Return with notes' }));
+    fireEvent.click(screen.getByTestId('ask-choose-return'));   // W1798 (G14): decided on the decision card
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(
       `Not recorded. Failed (HTTP 409): ${captured.stale_decide.body.detail}`));
     await waitFor(() => expect(reads(sent)).toBe(2));
@@ -100,6 +102,7 @@ describe('ChildrenApprovalPack, rendered against its routes\' own answers (made-
     render(<ChildrenApprovalPack roster={ROSTER} chosen={SCHOLAR.scholar_id} />);
     await waitFor(() => expect(state()).toMatch(/^State: awaiting review/));
     fireEvent.click(screen.getByRole('button', { name: 'Return with notes' }));
+    fireEvent.click(screen.getByTestId('ask-choose-return'));   // W1798 (G14): decided on the decision card
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(
       `The approval pack could not be read. Failed (HTTP 500): ${captured.pack_failed.body.detail}`));
     expect(screen.queryByTestId('pack-state')).toBeNull();

@@ -21,11 +21,11 @@ export const regulatorSaid = (r: Boundary['regulator']) =>
 export default function RegulatedBoundary({ b }: { b: Boundary }) {
   return (
     <section data-testid="regulated-boundary" aria-label="Regulated advice"
-      className="p-3 rounded-xl bg-slate-950 border border-sky-500/30 space-y-1">
-      <p data-testid="boundary-subject" className="text-[11px] font-bold text-sky-300">{b.subject}: regulated advice, not answered here</p>
-      <p data-testid="boundary-regulated" className="text-[10px] text-slate-300">{b.regulated}.</p>
+      className="p-3 rounded-xl bg-overlay border border-sky-500/30 space-y-1">
+      <p data-testid="boundary-subject" className="text-xs font-bold text-info">{b.subject}: regulated advice, not answered here</p>
+      <p data-testid="boundary-regulated" className="text-xs text-ink-secondary">{b.regulated}.</p>
       {b.words.length > 0 && (
-        <ul className="list-disc ml-5 text-[10px] text-slate-300 space-y-0.5">
+        <ul className="list-disc ml-5 text-xs text-ink-secondary space-y-0.5">
           {/* W1181 - each quote, then the page the route named for it; no page is named that the route did not */}
           {b.words.map((w, i) => {
             const from = b.sources.find(s => s.id === b.words_from?.[i]);
@@ -39,18 +39,18 @@ export default function RegulatedBoundary({ b }: { b: Boundary }) {
         </ul>
       )}
       {b.places.length > 0 && (
-        <ul className="ml-5 text-[10px] text-slate-300 space-y-0.5">
+        <ul className="ml-5 text-xs text-ink-secondary space-y-0.5">
           {b.places.map(p => (
             <li key={`${p.nation}|${p.name}`} data-testid="boundary-place">
               {p.link
-                ? <a href={p.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{urgentPlaceSaid(p)}</a>
+                ? <a href={p.link} target="_blank" rel="noreferrer" className="underline text-info">{urgentPlaceSaid(p)}</a>
                 : urgentPlaceSaid(p)}
             </li>
           ))}
         </ul>
       )}
-      <p data-testid="boundary-read" className="text-[9px] text-slate-500">Read: {b.sources.map(urgentSourceSaid).join('; ')}.</p>
-      <p data-testid="boundary-regulator" className="text-[9px] text-slate-500">{regulatorSaid(b.regulator)}</p>
+      <p data-testid="boundary-read" className="text-xs text-ink-muted">Read: {b.sources.map(urgentSourceSaid).join('; ')}.</p>
+      <p data-testid="boundary-regulator" className="text-xs text-ink-muted">{regulatorSaid(b.regulator)}</p>
     </section>
   );
 }

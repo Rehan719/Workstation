@@ -47,6 +47,7 @@ def _require_design_access(rec: dict, user, kind: str, rid: str) -> None:
     if not _oi2707.may_reach(user if isinstance(user, dict) else None, rec):      # W2707 - by the account id
         raise HTTPException(status_code=404, detail=f"{kind} {rid} not found.")
 from pydantic import BaseModel
+from agentic_core.api._strict_models import STRICT     # W1796 (G14)
 
 from agentic_core.vbs.quality import assure_delivery
 
@@ -418,6 +419,84 @@ _REGISTRY: List[Dict[str, Any]] = [
        ["sandboxed build for the loop's jobs"], {}, "/api/v1/organism/jobs", ["development"], methods=("GET",),
        needs=[_need_none("the fabric starts nothing for it (its handler refuses to compose it): only a "
                          "loop_sandbox_build job runs it, on a worker")]),
+
+    #  G16 (BM-04 W3105, P16.6) - THE MIGRATION FILE READERS: each reader of the file source is a registration (its
+    #  contract, limits and outcome vocabulary), and the fabric starts none of them: its handler has no branch for
+    #  them. A reader runs only under a customer's migration mandate, through the file source
+    #  (agentic_core/migration/sources/files.py), after the deterministic screens (no antivirus engine). Their data
+    #  class is customer_import (never sent to any model), so no MCP surface lists them (mcp/exclusions.py).
+    _R("migration_reader_delimited", "Migration reader: CSV and TSV", "migration", "file_reader",
+       "CSV and TSV files: stdlib csv, the charset read from the first 64 KiB, a header by names, a ragged row kept with its disposition, a cell beginning with a formula character kept as text and never evaluated. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's CSV and TSV file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_xlsx", "Migration reader: XLSX", "migration", "file_reader",
+       "XLSX workbooks after the ZIP screen: openpyxl read-only, values only; a formula with no cached value is not read and never evaluated; sheet, row and column caps. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's XLSX file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_json", "Migration reader: JSON and JSON Lines", "migration", "file_reader",
+       "JSON and JSON Lines: depth counted on the bytes before the parser runs (at most 64), strings at most 1 MB. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's JSON and JSON Lines file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_xml", "Migration reader: XML", "migration", "file_reader",
+       "XML only through defusedxml: no document type, entity or external reference; depth at most 64. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's XML file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_email", "Migration reader: EML and MBOX", "migration", "file_reader",
+       "EML and MBOX: headers, the first text body, and attachments listed as attachments (read only when asked, bounded). Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's EML and MBOX file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_calendar", "Migration reader: ICS and VCF", "migration", "file_reader",
+       "ICS calendars and VCF contacts: a line parser, no library; nesting and property caps. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's ICS and VCF file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_pdf", "Migration reader: PDF", "migration", "file_reader",
+       "PDF text through pypdf, after the screen counted every flate stream; pages capped. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's PDF file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_docx", "Migration reader: DOCX", "migration", "file_reader",
+       "DOCX text through python-docx, after the ZIP screen. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's DOCX file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_zip", "Migration reader: ZIP", "migration", "file_reader",
+       "ZIP archives: members, total uncompressed size, ratio and nesting counted before a member is read; unsafe paths and links refused; each member read by its own reader. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's ZIP file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    #  G24 (BM-14, W3115 in part): the SQLite source (agentic_core/migration/sources/sql.py), customer_import like
+    #  the file readers: started by no handler branch, off every MCP surface
+    _R("migration_reader_sqlite", "Migration reader: SQLite", "migration", "file_reader",
+       "SQLite databases, read only (uri mode=ro, immutable) through the standard library: no stored code runs (views, triggers and virtual tables not read, generated columns not selected), nothing attached, no extension loaded, no free SQL; rows, columns, bytes and time bounded. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's SQLite file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
 
     # Workstation's OWN omnimedia output factory — surfaced into the fabric so the swarm/delivery
     # pipeline can render deliverables across formats (agentic_core.omnimedia).
@@ -1259,6 +1338,18 @@ _CONTRACT: Dict[str, Dict[str, Any]] = {
     "mega_project": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
     "resource_optimizer": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
     "truth_consensus": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    #  G16 (BM-04) - a customer's imported records: customer_import (barred: never sent to any model)
+    "migration_reader_delimited": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_xlsx": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_json": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_xml": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_email": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_calendar": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_pdf": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_docx": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_zip": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    #  G24 (BM-14, W3115 in part) - the SQLite source: a customer's imported records too
+    "migration_reader_sqlite": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
 }
 
 
@@ -1277,6 +1368,52 @@ _SIDE_EFFECT_RAISED: Dict[str, tuple] = {
     "vsb_org_swarm": ("S3", "the org cascade files the tiers' identity and development records of an entity on every "
                             "run (_FACILITY_PERSISTS)"),
 }
+
+
+#  W2500 (O01, P12.1; merged round G09) - WHAT A RESOURCE NEEDS TO RUN, HOW REPEATABLE IT IS AND HOW IT IS CHECKED.
+#  Every registration carries five fields, set here from what the registry already declares and nothing guessed:
+#    hardware      {cpu, gpu: "none" | "optional" | "required", memory_floor_mb, memory_basis}: no registration places
+#                  work on a GPU (none is "required"; no NVIDIA resource is registered), and no resource's memory has
+#                  been measured on its own, so the floor is null with that basis
+#    determinism   "deterministic" | "seeded" | "nondeterministic", with a sentence why, read from its declared needs:
+#                  a completion or a model in its needs makes its text vary by what served it
+#    licence_ref   a PERMITTED_USE row id, or "not checked": the platform's own engines are not licence rows
+#    data_class    the W2901 contract's class (data_class.py's classes, or "not_declared")
+#    verification  the Instrument Cell criterion kinds a run of it can be assessed on (instrument_cell.CRITERION_KINDS)
+#  instrument_cell.registry_defects refuses a registration without any of them; availability reads `hardware`.
+LAB_FIELDS = ("hardware", "determinism", "licence_ref", "data_class", "verification")
+GPU_WORDS = ("none", "optional", "required")
+DETERMINISM_WORDS = ("deterministic", "seeded", "nondeterministic")
+LICENCE_NOT_CHECKED = "not checked"
+_MEMORY_NOT_MEASURED = "not measured: no run of this resource has had its own memory measured"
+#  every fabric run is recorded with its outcome, what served it, its duration and its calls; a QMS gate is read only
+#  where the run's record carries the gate's verdict (a composition run does, a single resource's run does not)
+_VERIFIED_ON = ("resource_outcome", "served_by", "duration", "calls")
+
+
+def _determinism2500(r: Dict[str, Any]) -> Dict[str, str]:
+    kinds = {n.get("kind") for n in (r.get("needs") or []) if isinstance(n, dict)}
+    if kinds & {"completion", "model"}:
+        return {"determinism": "nondeterministic",
+                "determinism_why": ("its declared needs name a completion: a served model's text is not fixed for a "
+                                    "request, so two runs may differ (the deterministic floor alone repeats)")}
+    return {"determinism": "deterministic",
+            "determinism_why": ("its declared needs name no completion and no model: it reads, computes or records "
+                                "from its inputs, and the same inputs and stores give the same answer")}
+
+
+def lab_fields(r: Dict[str, Any]) -> Dict[str, Any]:
+    """The five W2500 fields of one registration (the guard reads every one)."""
+    det = _determinism2500(r)
+    return {"hardware": {"cpu": True, "gpu": "none", "memory_floor_mb": None, "memory_basis": _MEMORY_NOT_MEASURED},
+            "determinism": det["determinism"], "determinism_why": det["determinism_why"],
+            "licence_ref": LICENCE_NOT_CHECKED,
+            "data_class": (_CONTRACT.get(r["id"]) or {}).get("data_class") or _NOT_DECLARED_CLASS,
+            "verification": list(_VERIFIED_ON)}
+
+
+for _r2500 in _REGISTRY:
+    _r2500.update(lab_fields(_r2500))
 
 
 def _load_compositions() -> List[Dict[str, Any]]:
@@ -1755,6 +1892,7 @@ async def get_composition(cid: str, user: dict | None = Depends(get_current_user
 
 
 class UpdateCompositionRequest(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     name: Optional[str] = None
     usage_area: Optional[str] = None
     resource_ids: Optional[List[str]] = None
@@ -1833,13 +1971,16 @@ async def update_composition(cid: str, req: UpdateCompositionRequest,
 
 
 @router.delete("/compositions/{cid}")
-async def delete_composition(cid: str, user: dict | None = Depends(get_current_user)):
-    """§7 (W273) — complete the composition lifecycle: retire a saved design (UEG-logged)."""
+async def delete_composition(cid: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
+    """§7 (W273) — complete the composition lifecycle: retire a saved design (UEG-logged). W1797 (G14): retiring it
+    cannot be undone, so it needs the design's name typed back (`confirm`; its id when it has no name)."""
     rows = _compositions_for_write()
     target = next((c for c in rows if c["id"] == cid), None)
     if not target:
         raise HTTPException(status_code=404, detail=f"Composition {cid} not found.")
     _require_design_access(target, user, "Composition", cid)   # §14 (W324)
+    from agentic_core.api._irreversible import typed_back as _tb1797
+    _tb1797(confirm, str(target.get("name") or cid), "the design's name")       # W1797 - after whose it is
     with _compositions_lock():                                   # W728 - whole read, inside the lock
         keep = [c for c in _compositions_for_write() if c["id"] != cid]
         _save_compositions(keep)
@@ -1999,6 +2140,44 @@ def mcp_registrations() -> List[Dict[str, Any]]:
     return out
 
 
+#  W3012 (OS-04a, P15.13; merged round G09) - THE ONE WORKER ADAPTER: a library added for the platform runs in its own
+#  pinned environment (locks/worker/, the one set: integration I4) and its own contained process, over a JSON boundary
+#  (agentic_core/lab/ext_runner.py), never imported here. Only a PINNED environment with an adapter is registered, so
+#  _REGISTRY keeps its 67 and none is registered while every pin is pending (nothing is fetched to pin one).
+EXT_WORKER_PREFIX = "ext_worker:"
+RUNS_INSTEAD_EXT = {"runs": "agentic_core/lab/ext_runner.py run() (one contained process per call, the network none)",
+                    "basis": ("a worker environment's library runs in its own process behind the sandbox's block; "
+                              "the fabric sends one JSON request and reads one JSON answer")}
+
+
+def ext_registrations() -> List[Dict[str, Any]]:
+    """The worker-environment registrations of the pinned locks with an adapter ([] while none is pinned)."""
+    from agentic_core.lab import ext_runner as _x3012
+    out = []
+    for head in _x3012.locks():
+        if head["status"] != "pinned" or not head.get("adapter"):
+            continue
+        out.append({"id": f"{EXT_WORKER_PREFIX}{head['lib']}", "name": head["lib"], "resource_class": "worker",
+                    "description": f"{head['lib']} in its own worker environment ({head['file']})",
+                    "reconfigurable_params": {"request": "json"}, "runs_instead": RUNS_INSTEAD_EXT["runs"],
+                    "runs_instead_basis": RUNS_INSTEAD_EXT["basis"],
+                    "contract": {"contract_version": 1, "side_effect_class": "S0", "data_class": _NOT_DECLARED_CLASS,
+                                 "trust_class": "reference", "namespace": f"workstation.worker.{head['lib']}"}})
+    return out
+
+
+async def _ext_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
+    import asyncio as _aio3012
+    from agentic_core.lab import ext_runner as _x3012
+    lib = rid[len(EXT_WORKER_PREFIX):]
+    req = cfg.get("request") if isinstance(cfg.get("request"), dict) else {}
+    try:
+        got = await _aio3012.to_thread(_x3012.run, lib, req)
+    except _x3012.Refused as e:
+        return {"resource": rid, "ran": RUNS_INSTEAD_EXT["runs"], "refused": True, "error": str(e)}
+    return {"resource": rid, "ran": RUNS_INSTEAD_EXT["runs"], **got}
+
+
 async def _mcp_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     """One mcp_tool stage, through the perimeter only (W2904)."""
     import asyncio as _aio2904
@@ -2050,6 +2229,8 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
     try:
         if rid.startswith(MCP_TOOL_PREFIX):  # W2904 - the one MCP branch: the perimeter decides everything
             return await _mcp_stage(rid, cfg)
+        if rid.startswith(EXT_WORKER_PREFIX):  # W3012 - the one worker branch: ext_runner, one contained process a call
+            return await _ext_stage(rid, cfg)
         if rid == "sandbox":              # W2008 - never composed: only a loop_sandbox_build job runs it
             return {"error": "the loop's sandbox is run only by a job of kind loop_sandbox_build, never by a composition"}
         if rid in _FORM_BY_ID:            # a domain form: its own handler, its own request model, its own refusals
@@ -2716,6 +2897,16 @@ _FACILITY_PERSISTS = {
     "sandbox": ("nothing", "the fabric's handler refuses it and starts nothing: a loop_sandbox_build job runs it, and "
                            "keeps its specification and result with the job (W2008)"),
     "genesis_establish": ("nothing", _NOTHING_STARTS),
+    "migration_reader_delimited": ("nothing", _NOTHING_STARTS),
+    "migration_reader_xlsx": ("nothing", _NOTHING_STARTS),
+    "migration_reader_json": ("nothing", _NOTHING_STARTS),
+    "migration_reader_xml": ("nothing", _NOTHING_STARTS),
+    "migration_reader_email": ("nothing", _NOTHING_STARTS),
+    "migration_reader_calendar": ("nothing", _NOTHING_STARTS),
+    "migration_reader_pdf": ("nothing", _NOTHING_STARTS),
+    "migration_reader_docx": ("nothing", _NOTHING_STARTS),
+    "migration_reader_zip": ("nothing", _NOTHING_STARTS),
+    "migration_reader_sqlite": ("nothing", _NOTHING_STARTS),         # G24 (BM-14, W3115 in part)
 }
 #  W835 (FU-910) - THE OTHER FORTY-SIX, each declared from its engine function as read, from this module's dispatch
 #  down to the writes its domain helpers make. What the completion layer keeps (the gateway, the orchestrator, the
@@ -3385,6 +3576,15 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                 #  P3.31 - a refused run from a specification says that NOTHING proposed was attempted
                 **({"specification": _refused_spec} if _spec is not None else {}),
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
+    #  W2501 (O01, P12.2) - WHOSE RUN AND WHAT IT COST: the owner is the signed-in principal (server-side, never the
+    #  request body; with sign-in off the design's own owner), the entity the composition's own record names. The meter
+    #  starts here; the chain (run_cost.run_for) names owner and entity to admission and to the fair-use ceiling below.
+    from agentic_core.molecular import run_cost as _rc2501
+    #  review 2 - the owner the run's seconds are booked to (record_outcome below), never a second figure: a design
+    #  that names no owner is booked as the fabric books it (_fabric_owner), so the cost never says a booking not made
+    _own2501 = (_fabric_owner(user) if isinstance(user, dict) else None) or comp.get("owner_id") or _fabric_owner(user)
+    _vsb2501 = comp.get("vsb_id") or None
+    _meter2501 = _rc2501.Meter(_own2501, _vsb2501)
     #  W1762 (P3.30) - THE RUN IS RECORDED BEFORE IT RUNS: its started row, completed in place when the pipeline returns
     run_id = f"cr-{uuid.uuid4().hex[:8]}"
     _now1762 = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -3405,7 +3605,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     _cls1242c = _cur1242c("person_entered", objective,
                           *[f"{s.get('role')}: {s.get('instruction')}" for s in stages],
                           domain=(comp.get("usage_area") or ""))
-    with _dc899.declared(_cls1242c["data_class"]):            # W899 (FU-610) - what the composition's stages carry
+    with _dc899.declared(_cls1242c["data_class"]), _rc2501.run_for(_own2501, _vsb2501):   # W899; W2501 - the chain
         res = await run_admitted(_tk2909, "swarm", "composition-run", stages, context=objective,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=(req.objective or None))   # W640 - the objective the person typed
@@ -3435,7 +3635,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                        # W829 (FU-1119) - the caller it checked design access with: the run's seconds are that
                        # entity's own, as the fabric swarm run's are (W743). The facility rows nested inside this
                        # run name no owner, so the nest is booked to the entity once.
-                       owner_id=_fabric_owner(user))
+                       owner_id=_own2501)              # W2501 review 2 - the owner its cost names
     except Exception:
         pass
     try:
@@ -3703,6 +3903,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
         #  history and wrote it back, and one row was dropped. The read stays strict (W472: refused, never replaced)
         #  W1762 (P3.30) - the row completes this run's own started row, in place, under the same lock
         _cr_row1734["state"] = RUN_FINISHED
+        _cr_row1734["cost"] = _meter2501.cost()          # W2501 (P12.2) - cpu, memory, gpu said; owner and entity named
         _finish_run_row(_cr_row1734)
         run_record = {"persisted": True, "started_row": _started1762}
     except Exception as _exc:
@@ -3910,6 +4111,7 @@ class DefineSwarmRequest(BaseModel):
 
 
 class UpdateSwarmRequest(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     name: Optional[str] = None
     stages: Optional[List[SwarmStageSpec]] = None
     context: Optional[str] = None
@@ -4057,7 +4259,7 @@ async def get_swarm(sid: str, user: dict | None = Depends(get_current_user)):
 
 
 @router.delete("/swarm/{sid}")
-async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user)):
+async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
     """§7 (W345) — complete the cascade lifecycle: saved cascades could never be retired from
     anywhere (the audit's secondary finding). Owner-scoped; UEG-logged; a VSB-bound cascade also
     clears the entity's native_swarm pointer so the record stays honest."""
@@ -4070,6 +4272,9 @@ async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user)):
         if not target:
             raise HTTPException(status_code=404, detail=f"Swarm cascade {sid} not found.")
         _require_design_access(target, user, "Swarm cascade", sid)
+        #  W1797 (G14): retiring a cascade cannot be undone: its name typed back (its id when it has none)
+        from agentic_core.api._irreversible import typed_back as _tb1797
+        _tb1797(confirm, str(target.get("name") or sid), "the cascade's name")
         keep = [c for c in rows if c["id"] != sid]
         _save_swarms(keep)
     if target.get("vsb_id"):
@@ -4154,6 +4359,12 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
         return _sp1744.reserved_help_answer(_help1744, "final", run_id=None, swarm_id=req.swarm_id, trace=[])
     from agentic_core.ai.gateway import run_admitted          # W2909 - the run is admitted by the gateway
     _t0 = time.perf_counter()
+    #  W2501 (O01, P12.2) - whose run (the signed-in principal; the saved cascade's own entity) and what it cost
+    from agentic_core.molecular import run_cost as _rc2501
+    #  review 2 - the owner record_outcome books the run to below (with sign-in off the single user's), so the cost
+    #  never says "owner not named, the platform's total alone" of a run booked to an owner
+    _own2501 = _fabric_owner(user)
+    _meter2501 = _rc2501.Meter(_own2501, run_vsb_id)
     # W509 (FU-009) — the run's own identity, minted BEFORE the run so the outcome row, the ledger entry
     # and the response all cite the same one. Without it a cascade run could not be referred to at all.
     swarm_run_id = f"sr-{uuid.uuid4().hex[:8]}"
@@ -4200,7 +4411,8 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
                                      + ". It was served on the platform; nothing was refused")}
     #  W1508 - a cascade kept on the platform keeps every call made inside it there (data_class.kept_here): a domain
     #  tool or a laboratory a stage runs declares by its own domain, and is not sent out of a kept cascade by it
-    with _dc899.declared(_cls1242c["data_class"]), _dc899.kept_here(_cls1242c["kept_in"]):  # W899 (FU-610) - what the saved swarm's stages carry
+    with _dc899.declared(_cls1242c["data_class"]), _dc899.kept_here(_cls1242c["kept_in"]), \
+            _rc2501.run_for(_own2501, run_vsb_id):  # W899 (FU-610) - what the saved swarm's stages carry; W2501 - its chain
         res = await run_admitted(_tk2909, "swarm", req.agent, stages, context=context,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=((req.context or "").strip() or None))
@@ -4209,6 +4421,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
     res["governance_checkpoint"] = console_post_gate(req.agent, str(res.get("final") or ""))
     _withhold_trace(withhold_unchecked(res, res["governance_checkpoint"], "final"))   # W2900
     _ms = int((time.perf_counter() - _t0) * 1000)
+    _cost2501 = _meter2501.cost()                    # W2501 (P12.2) - kept on the ledger entry and the answer
     # W509 (FU-009) — what genuinely served each stage, and what each stage ASKED for. A stage whose
     # request was not honoured is visible here rather than silently served by something else.
     _servers = [str(t.get("served_by")) for t in (res.get("trace") or []) if t.get("served_by")]
@@ -4225,7 +4438,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
                        duration_ms=_ms,
                        success=bool(res.get("trace")),
                        quality_gate=(res.get("quality") or {}).get("qms_gate_passed"),
-                       owner_id=_fabric_owner(user),     # S18.6 (W743) - the entity's budget, under its owner
+                       owner_id=_own2501,     # S18.6 (W743) - the entity's budget, under its owner (W2501: its cost's)
                        ref=req.swarm_id, vsb_id=run_vsb_id)
     except Exception:
         pass
@@ -4239,7 +4452,8 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
         _e = UEGLogger().log({**_reply_evidence(), "type": "resource_fabric.swarm.run", "run_id": swarm_run_id,
                               "swarm_id": req.swarm_id, "name": name, "vsb_id": run_vsb_id,
                               "stages": len(stages), "served_by": sorted(set(_servers)),
-                              "any_external": bool(res.get("any_external")), "duration_ms": _ms})
+                              "any_external": bool(res.get("any_external")), "duration_ms": _ms,
+                              "cost": _cost2501})
         # UEGLogger.log returns the new root HASH (a string), not an event dict
         ledger = {"logged": True, "ueg_hash": _e if isinstance(_e, str) else None}
     except Exception as e:                                   # noqa: BLE001 — said, never implied
@@ -4248,7 +4462,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
             "grounded_in_live_vsb": grounded_live, "posture": "in-house-first",
             "served_by_all": sorted(set(_servers)) or None,
             "requests_not_honoured": _unhonoured,
-            "duration_ms": _ms, "audit": ledger, **res}
+            "duration_ms": _ms, "audit": ledger, "cost": _cost2501, **res}
 
 
 @router.get("/{resource_id}")

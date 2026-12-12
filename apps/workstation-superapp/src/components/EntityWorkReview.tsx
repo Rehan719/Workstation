@@ -90,41 +90,41 @@ export const EntityWorkReview: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     }
   };
 
-  const field = 'bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white';
+  const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   const works = answer ? Object.entries(answer.deliverables) : [];
   return (
     <div data-testid="entity-work-review" className="space-y-3">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">The review this entity's work has reached</h4>
+      <h4 className="text-xs font-semibold text-highlight">The review this entity's work has reached</h4>
       {readError ? (
-        <p data-testid="work-review-unread" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">
+        <p data-testid="work-review-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read the review of this entity's work — {readError}
         </p>
       ) : !answer ? (
-        <p className="text-[10px] text-slate-600">Reading the review of this entity's work…</p>
+        <p className="text-xs text-ink-muted">Reading the review of this entity's work…</p>
       ) : (
         <>
-          <p data-testid="work-review-basis" className="text-[10px] text-slate-500 leading-relaxed">{answer.basis}</p>
-          <p data-testid="work-review-credential" className="text-[10px] text-slate-500 leading-relaxed">Credentials: {answer.credential_basis}.</p>
+          <p data-testid="work-review-basis" className="text-xs text-ink-muted leading-relaxed">{answer.basis}</p>
+          <p data-testid="work-review-credential" className="text-xs text-ink-muted leading-relaxed">Credentials: {answer.credential_basis}.</p>
           {works.length === 0 && (
-            <p data-testid="work-review-none" className="text-[10px] text-slate-600">This entity has no deliverable to review yet.</p>
+            <p data-testid="work-review-none" className="text-xs text-ink-muted">This entity has no deliverable to review yet.</p>
           )}
           {works.map(([id, r]) => (
-            <div key={id} data-testid={`work-review-${id}`} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-              <p className="text-sm font-black text-white">{r.title} — version {r.version}</p>
-              <p className="text-[10px] text-slate-400 leading-relaxed">
-                <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review reached: {r.label}</span>
+            <div key={id} data-testid={`work-review-${id}`} className="p-3 rounded-xl bg-surface border border-subtle space-y-1">
+              <p className="text-sm font-black text-ink">{r.title} — version {r.version}</p>
+              <p className="text-xs text-ink-muted leading-relaxed">
+                <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Review reached: {r.label}</span>
                 {' — '}{r.basis}.
               </p>
             </div>
           ))}
           {answer.signatures.map(s => (
-            <p key={s.signature_id} data-testid={`signature-${s.signature_id}`} className="text-[10px] text-slate-500 leading-relaxed">
+            <p key={s.signature_id} data-testid={`signature-${s.signature_id}`} className="text-xs text-ink-muted leading-relaxed">
               {s.name} signed {s.deliverable_title} (version {s.version}) on {s.date}, until {s.lapses_on}: {s.reviewed}.
               {s.counts ? ' It counts.' : ` It does not count: ${s.why_not}.`}
             </p>
           ))}
           {held.length === 0 ? (
-            <p data-testid="work-review-no-specialist" className="text-[10px] text-slate-600">
+            <p data-testid="work-review-no-specialist" className="text-xs text-ink-muted">
               No specialist holds a place on this entity's roster, so nothing can be signed here.
             </p>
           ) : works.length > 0 && (
@@ -148,11 +148,11 @@ export const EntityWorkReview: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                   onChange={e => setForm(f => ({ ...f, lapses_on: e.target.value }))} className={field} />
               </div>
               <button type="button" disabled={busy || !form.specialist_id} onClick={sign}
-                className="text-[10px] font-black uppercase text-sovereign bg-highlight px-3 py-1.5 rounded-lg">Record the signature</button>
+                className="text-xs font-black uppercase text-accent-ink bg-highlight px-3 py-1.5 rounded-lg">Record the signature</button>
             </>
           )}
-          {refused && <p data-testid="work-review-refused" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">{refused}</p>}
-          {done && <p data-testid="work-review-done" className="text-[11px] text-slate-300">{done}</p>}
+          {refused && <p data-testid="work-review-refused" role="alert" className="text-xs font-bold text-warn leading-relaxed">{refused}</p>}
+          {done && <p data-testid="work-review-done" className="text-xs text-ink-secondary">{done}</p>}
         </>
       )}
     </div>

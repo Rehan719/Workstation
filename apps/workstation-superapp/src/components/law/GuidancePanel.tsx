@@ -28,40 +28,40 @@ const GuidancePanel: React.FC = () => {
     try { setGot(await apiJson(`/api/v1/law/guidance/${p}`)); } catch (e) { setRefusal(errorMessage(e)); }
     setBusy(false);
   };
-  const field = 'bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-slate-200';
+  const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink-secondary';
 
   return (
     <div data-testid="law-guidance-panel" className="space-y-3">
-      <h3 className="text-sm font-black text-white uppercase tracking-tight">Read official guidance itself</h3>
-      <p className="text-[10px] text-slate-500">
+      <h3 className="text-sm font-black text-ink uppercase tracking-tight">Read official guidance itself</h3>
+      <p className="text-xs text-ink-muted">
         One GOV.UK page, word for word, fetched from GOV.UK when you ask. Only a page in this platform's register of
         sources is fetched. It is not advice and not an explanation.
       </p>
       <div className="flex flex-wrap gap-2 items-end">
-        <label className="text-[9px] text-slate-500">GOV.UK page<br />
+        <label className="text-xs text-ink-muted">GOV.UK page<br />
           <input aria-label="GOV.UK page" value={path} onChange={e => setPath(e.target.value)} placeholder="/employment-tribunals"
             className={`${field} w-64`} /></label>
         <button type="button" onClick={read} disabled={busy || !path.trim()}
-          className="px-3 py-1.5 rounded-lg bg-slate-800 text-aura text-[10px] font-black uppercase disabled:opacity-40">
+          className="px-3 py-1.5 rounded-lg bg-surface-raised text-accent text-xs font-black uppercase disabled:opacity-40">
           {busy ? 'Fetching…' : 'Read the page'}
         </button>
       </div>
-      {refusal && <p data-testid="law-guidance-refusal" className="text-[11px] text-amber-300/90">{refusal}</p>}
+      {refusal && <p data-testid="law-guidance-refusal" className="text-xs text-warn">{refusal}</p>}
       {got && (
-        <div data-testid="law-guidance-text" className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-          <p className="text-[12px] text-white font-bold">{got.title ?? 'title not given by the publisher'}</p>
+        <div data-testid="law-guidance-text" className="p-3 rounded-xl bg-overlay border border-subtle">
+          <p className="text-[12px] text-ink font-bold">{got.title ?? 'title not given by the publisher'}</p>
           <div className="mt-2 space-y-1">
             {got.parts.map((p, i) => (
-              <p key={i} className={p.kind === 'heading' ? 'text-[12px] text-white font-bold pt-1' : 'text-[12px] text-slate-200 leading-relaxed'}>
-                {p.kind === 'item' && <span className="text-slate-500">• </span>}{p.text}
+              <p key={i} className={p.kind === 'heading' ? 'text-[12px] text-ink font-bold pt-1' : 'text-[12px] text-ink-secondary leading-relaxed'}>
+                {p.kind === 'item' && <span className="text-ink-muted">• </span>}{p.text}
               </p>
             ))}
           </div>
-          <div data-testid="law-guidance-source" className="mt-3 pt-2 border-t border-slate-900 text-[9px] text-slate-500 space-y-0.5">
+          <div data-testid="law-guidance-source" className="mt-3 pt-2 border-t border-subtle text-xs text-ink-muted space-y-0.5">
             <p>{got.what_this_is}.</p>
-            <p data-testid="law-guidance-publisher">Publisher: {got.publisher} · <a href={got.address} target="_blank" rel="noreferrer" className="underline text-sky-400">{got.address}</a> · fetched {got.fetched_at}</p>
+            <p data-testid="law-guidance-publisher">Publisher: {got.publisher} · <a href={got.address} target="_blank" rel="noreferrer" className="underline text-info">{got.address}</a> · fetched {got.fetched_at}</p>
             <p>Last updated by the publisher: {got.publisher_updated ?? 'not stated'} · read at {got.read_at}</p>
-            {got.not_shown && <p className="text-amber-300/90">{got.not_shown}.</p>}
+            {got.not_shown && <p className="text-warn">{got.not_shown}.</p>}
             <p data-testid="law-guidance-fidelity">{got.fidelity.basis}</p>
             <p data-testid="law-guidance-licence">{licenceSaid(got.licence)}</p>
             <p>{got.kept}.</p>

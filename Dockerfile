@@ -13,6 +13,8 @@ COPY packages ./packages
 COPY apps/workstation-superapp ./apps/workstation-superapp
 # D01 (W2400) - the pages' Tailwind config reads the one token file at build time (docs/DESIGN_TOKENS.json)
 COPY docs/DESIGN_TOKENS.json ./docs/DESIGN_TOKENS.json
+# G28 (W2212) - the 3D viewer reads its one list of models at build time (components/immersive/ModelViewer.tsx)
+COPY docs/MODELS.json ./docs/MODELS.json
 RUN npm ci --no-audit --no-fund && npm run build --workspace=apps/workstation-superapp
 
 FROM python:3.12-slim
@@ -63,6 +65,9 @@ COPY configs/legal_precision.yaml configs/constitutional_genome_v138.yaml ./conf
 COPY docs ./docs
 COPY knowledge ./knowledge
 COPY products ./products
+# W3012 (P15.13, merged round G09) - the one set of pinned worker environments: the server reads each lock at boot to
+# refuse a worker-only library's import into its own process (agentic_core/lab/ext_runner.install_refusal)
+COPY locks ./locks
 COPY --from=pages /build/apps/workstation-superapp/dist ./apps/workstation-superapp/dist
 
 # Persistent data dir — mount a volume here (or set DATA_DIR) in production so data survives redeploys.

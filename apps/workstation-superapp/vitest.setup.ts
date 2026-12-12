@@ -9,9 +9,14 @@
 // This file is the minimum that makes a render real: jest-dom's matchers, and cleanup between tests so
 // one test's DOM cannot satisfy the next one's assertion.
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { OBJECT_TEXT, objectTextIn } from './src/audit/objectText';   // W1256
+
+//  review 2 of G18 - Testing Library's findBy and waitFor wait up to 10s (its default is 1s): on a loaded machine a
+//  slow render's answer came after a second and the test failed with the page right. Time only: every wait still
+//  fails if what it waits for never holds.
+configure({ asyncUtilTimeout: 10000 });
 
 //  W1256 - THE CENSUS: NO RENDERED PAGE SHOWS AN OBJECT AS TEXT. The organism's Anatomy tab printed
 //  "domains.religion = [object Object]" on the live site, and its rendered test passed over it. Every rendered test's

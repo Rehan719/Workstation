@@ -71,31 +71,31 @@ export const PendingSections: React.FC<{
     if (asked.current === id) setBusy('');
   };
 
-  if (unread) return <p role="status" data-testid="pending-sections-unread" className="text-[10px] text-amber-400 leading-relaxed">{unread}</p>;
+  if (unread) return <p role="status" data-testid="pending-sections-unread" className="text-xs text-warn leading-relaxed">{unread}</p>;
   if (!offer) return null;
   const open = offer.sections.filter(s => Array.isArray(s?.offers) && s.offers.length > 0);
   return (
     <div data-testid="pending-sections" className="space-y-2">
-      <p data-testid="pending-sections-composer" className="text-[10px] text-slate-400 leading-relaxed">{offer.composer?.said}</p>
+      <p data-testid="pending-sections-composer" className="text-xs text-ink-muted leading-relaxed">{offer.composer?.said}</p>
       {open.map(s => (
         <div key={s.section} data-testid={`pending-section-${s.section}`} className="space-y-1">
-          <p className="text-[10px] font-bold text-slate-300">{s.section} <span className="font-normal text-slate-500">— {s.said}</span></p>
-          {s.waits_on && <p className="text-[10px] text-slate-500" data-testid={`pending-waits-${s.section}`}>Waits on: {s.waits_on}</p>}
+          <p className="text-xs font-bold text-ink-secondary">{s.section} <span className="font-normal text-ink-muted">— {s.said}</span></p>
+          {s.waits_on && <p className="text-xs text-ink-muted" data-testid={`pending-waits-${s.section}`}>Waits on: {s.waits_on}</p>}
           <div className="flex flex-wrap items-center gap-2">
             {s.offers.includes('compose') && (
               <button type="button" data-testid={`pending-compose-${s.section}`} disabled={!!busy}
-                onClick={() => compose(s.section)} className="text-[10px] px-3 py-1 rounded-lg bg-slate-800 text-highlight font-bold">
+                onClick={() => compose(s.section)} className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-highlight font-bold">
                 {busy === s.section ? 'Composing…' : 'Compose with the model'}
               </button>
             )}
             {s.offers.includes('write') && (writeHref
               ? <a data-testid={`pending-write-${s.section}`} href={writeHref} className="text-[10px] underline text-highlight">Write it yourself</a>
               : <button type="button" data-testid={`pending-write-${s.section}`} onClick={() => onWrite?.(s.section)}
-                  className="text-[10px] px-3 py-1 rounded-lg border border-slate-700 text-slate-300">Write it yourself</button>)}
+                  className="text-xs px-3 py-1 rounded-lg border border-subtle text-ink-secondary">Write it yourself</button>)}
           </div>
         </div>
       ))}
-      {msg && <p role="status" data-testid="pending-sections-message" className="text-[11px] text-amber-400 font-bold">{msg}</p>}
+      {msg && <p role="status" data-testid="pending-sections-message" className="text-xs text-warn font-bold">{msg}</p>}
     </div>
   );
 };

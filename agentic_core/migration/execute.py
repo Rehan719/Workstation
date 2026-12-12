@@ -33,7 +33,9 @@ estimate; no price is computed (OD-B8).
 
 NO RECORD VALUE REACHES A MODEL: this module imports neither the gateway nor the orchestrator (a static guard reads
 every module under agentic_core/migration/), and the gateway refuses a payload carrying the customer_import class at run
-time. The destination writers here are the mandate's own staging store (BM-05 and BM-11 add the organisation's)."""
+time. The destination writers here are the mandate's own staging store (BM-05 and BM-11 add the organisation's).
+G16 (BM-05, BM-06): a step writes only a record in the validated zone (staging.require_validated), into the zone after
+it, and its crosswalk entry is crosswalk.py's (append only, chained)."""
 from __future__ import annotations
 
 import datetime
@@ -257,18 +259,32 @@ def ws_id(mandate_id: str, source_ref: str) -> str:
     return "ws-" + hashlib.sha256(f"{mandate_id}|{source_ref}".encode("utf-8")).hexdigest()[:20]
 
 
-def _crosswalk_path(mandate_id: str):
-    return M.zone_path(mandate_id, "crosswalk.json")
-
-
 def _written_path(mandate_id: str):
-    return M.zone_path(mandate_id, "normalised", "records.json")
+    #  G16 (BM-05): the destination is the zone after validated (staging.AFTER_VALIDATED), the stand-in for the
+    #  restricted entity BM-10 and BM-11 build; G08 wrote normalised/records.json, which is now the normalised zone
+    from agentic_core.migration import staging
+    return staging._zone_store(mandate_id, staging.AFTER_VALIDATED)
+
+
+CROSSWALK_SOURCE = "staged"
+CROSSWALK_TYPE = "record"
 
 
 def upsert(mandate_id: str, source_ref: str, values: Dict[str, Any]) -> str:
-    """Write one record under the id the crosswalk gives it (made from the mandate and the source reference, so a
-    rerun writes the same id), then append the crosswalk entry if it is not there. Returns the id."""
+    """Write one VALIDATED record under the id the crosswalk gives it (made from the mandate and the source reference,
+    so a rerun writes the same id), then append the crosswalk entry if it is not there. Returns the id.
+
+    G16 (BM-05, BM-06): a record that is not in the validated zone is refused (a record never skips a zone), and so is
+    one holding a password, a hash or a token; the crosswalk entry is crosswalk.py's own (append only, chained)."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.migration import crosswalk as XW, staging
+    held = staging.require_validated(mandate_id, source_ref)
+    why = XW.secret_refusal(values)
+    if why:
+        raise Refused(why)
+    if values != held.get("values"):                    # review 2 of G16: other values would skip validation
+        raise Refused("a step writes a record as it was validated; values that differ from the validated record "
+                      "skipped the validated zone")
     wid = ws_id(mandate_id, source_ref)
     p = _written_path(mandate_id)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -276,13 +292,8 @@ def upsert(mandate_id: str, source_ref: str, values: Dict[str, Any]) -> str:
         d = read_json_strict(p, dict, expect=dict)
         d[wid] = {"source_ref": source_ref, "values": values}
         atomic_write_json(p, d)
-    c = _crosswalk_path(mandate_id)
-    with store_lock(c):
-        cw = read_json_strict(c, list, expect=list)
-        if not any(isinstance(e, dict) and e.get("source_ref") == source_ref for e in cw):
-            cw.append({"source_ref": source_ref, "ws_id": wid, "rule": "derived from (mandate, source_ref)",
-                       "at": _now()})
-            atomic_write_json(c, cw)
+    XW.record(mandate_id, CROSSWALK_SOURCE, CROSSWALK_TYPE, source_ref, wid, "derived from (mandate, source_ref)")
+    staging.mark_imported(mandate_id, source_ref, {"rule": "imported by a step", "ws_id": wid})
     return wid
 
 
@@ -292,8 +303,8 @@ def written(mandate_id: str) -> Dict[str, Any]:
 
 
 def crosswalk(mandate_id: str) -> List[Dict[str, Any]]:
-    from agentic_core.config import read_json_strict
-    return read_json_strict(_crosswalk_path(mandate_id), list, expect=list)
+    from agentic_core.migration import crosswalk as XW
+    return [e for e in XW.entries(mandate_id, checked=True) if e.get("source") == CROSSWALK_SOURCE]
 
 
 # ── running a step ────────────────────────────────────────────────────────────────────────────────────────────────

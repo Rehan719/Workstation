@@ -189,29 +189,29 @@ export const DashboardNew: React.FC = () => {
         <header className="flex flex-col gap-6">
           <div className="space-y-3 min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-aura">{t('home.eyebrow')}</p>
-            <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black tracking-tighter text-white uppercase italic break-words">
+            <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black tracking-tighter text-ink uppercase italic break-words">
               {t('home.title.concept')} <span className="text-aura">&rarr;</span> {t('home.title.commercialisation')}
             </h1>
-            <p className="text-slate-400 font-bold text-lg max-w-2xl leading-relaxed">
-              {t('home.welcome')}{greetName ? <>, <span className="text-white">{greetName}</span></> : ''}. {t('home.intro')}{' '}
-              <span className="text-white">{t('home.intro.work')}</span>, {t('home.intro.or', 'or')}
-              <span className="text-white"> {t('home.intro.build')}</span> {t('home.intro.tail')}
+            <p className="text-ink-muted font-bold text-lg max-w-2xl leading-relaxed">
+              {t('home.welcome')}{greetName ? <>, <span className="text-ink">{greetName}</span></> : ''}. {t('home.intro')}{' '}
+              <span className="text-ink">{t('home.intro.work')}</span>, {t('home.intro.or', 'or')}
+              <span className="text-ink"> {t('home.intro.build')}</span> {t('home.intro.tail')}
             </p>
             {/* W737 (FU-967) - the front door carries what serves, as every tool does */}
-            <ServingNow className="text-[11px] text-amber-400/80 font-bold max-w-2xl leading-relaxed" />
+            <ServingNow className="text-xs text-warn font-bold max-w-2xl leading-relaxed" />
           </div>
           <div className="flex flex-wrap gap-4 shrink-0">
-            <Button onClick={() => setSearchOpen(true)} variant="outline" className="bg-slate-900 border-slate-800">
+            <Button onClick={() => setSearchOpen(true)} variant="outline" className="bg-surface border-subtle">
               <Search size={18} /> {t('home.searchMesh')}
             </Button>
-            <Button onClick={() => { setCurrentTab('ceo'); navigate('/ceo'); }} className="bg-aura text-sovereign shadow-2xl shadow-aura/20">
+            <Button onClick={() => { setCurrentTab('ceo'); navigate('/ceo'); }} className="bg-accent text-accent-ink shadow-2xl shadow-aura/20">
               <MessageSquare size={18} /> {t('home.consultCEO')}
             </Button>
           </div>
         </header>
 
         {/* W1087 (P5.14 clause 4, FU-1269) - the one list of what waits on you, reached from the first screen */}
-        <Card className="p-6 border-slate-900 bg-slate-950/40">
+        <Card className="p-6 border-subtle bg-overlay/40">
           <WaitingPanel />
         </Card>
 
@@ -220,17 +220,17 @@ export const DashboardNew: React.FC = () => {
           {JOURNEYS.map((j, i) => (
             <motion.div key={j.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
               <Card
-                className="p-8 group cursor-pointer hover:border-aura/50 transition-all bg-slate-950/40 border-slate-900 flex flex-col h-full"
+                className="p-8 group cursor-pointer hover:border-aura/50 transition-all bg-overlay/40 border-subtle flex flex-col h-full"
                 onClick={() => { setCurrentTab(j.id); navigate(j.id === 'genesis' ? genesisRoute : j.route); }}
               >
                 <div className="flex items-center justify-between mb-6">
                   <div className="w-14 h-14 rounded-2xl bg-aura/10 text-aura flex items-center justify-center group-hover:scale-110 transition-transform">
                     <j.icon size={28} />
                   </div>
-                  <span className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500">{t(`${j.k}.eyebrow`, j.eyebrow)}</span>
+                  <span className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted">{t(`${j.k}.eyebrow`, j.eyebrow)}</span>
                 </div>
-                <h3 className="text-2xl font-black text-white mb-3 uppercase tracking-tight">{t(`${j.k}.title`, j.title)}</h3>
-                <p className="text-sm text-slate-400 font-semibold leading-relaxed mb-6 flex-1">{j.desc}</p>
+                <h3 className="text-2xl font-black text-ink mb-3 uppercase tracking-tight">{t(`${j.k}.title`, j.title)}</h3>
+                <p className="text-sm text-ink-muted font-semibold leading-relaxed mb-6 flex-1">{j.desc}</p>
                 <div className="flex items-center gap-2 text-[11px] font-black uppercase text-aura tracking-widest">
                   {t(`${j.k}.cta`, j.cta)} <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -241,12 +241,12 @@ export const DashboardNew: React.FC = () => {
 
         {/* §3 — what Workstation IDBO IS: one living organism, five things at once */}
         <section>
-          <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400 mb-1">{t('home.whatItIs', 'What Workstation IDBO is')}</h3>
+          <h3 className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-1">{t('home.whatItIs', 'What Workstation IDBO is')}</h3>
           {/* W493 (FU-205, sweep S6.18, C4) - "self-running" described levers that are all OFF by
               default (auto_evolve, auto_economy, auto_align, auto_compliance, auto_ship) and this page
               read none of them. It reads them now and says which are on. */}
-          <p className="text-[11px] text-slate-500 mb-4 max-w-2xl">One living, biomimetic organism that is <span className="text-aura">simultaneously</span> all five — generated end-to-end, in-house.</p>
-          <p className="text-[10px] text-slate-600 mb-4 max-w-2xl" data-testid="autonomy-levers">
+          <p className="text-xs text-ink-muted mb-4 max-w-2xl">One living, biomimetic organism that is <span className="text-aura">simultaneously</span> all five — generated end-to-end, in-house.</p>
+          <p className="text-xs text-ink-muted mb-4 max-w-2xl" data-testid="autonomy-levers">
             {notTheirs
               ? "Self-running is a set of heartbeat levers, which only an administrator's account reads and sets."
               : levers === undefined
@@ -265,10 +265,10 @@ export const DashboardNew: React.FC = () => {
           <div className="grid grid-cols-1 @[560px]:grid-cols-2 @[900px]:grid-cols-5 gap-3">
             {IDENTITIES.map(it => (
               <button key={it.n} type="button" onClick={() => navigate(it.route)}
-                className="group text-left p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-aura/50 transition-all">
+                className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-aura/50 transition-all">
                 <div className="w-7 h-7 rounded-lg bg-aura/10 text-aura flex items-center justify-center font-black text-xs mb-2">{it.n}</div>
-                <p className="font-black text-white text-xs leading-tight">{it.what}</p>
-                <p className="text-[10px] text-slate-500 leading-snug mt-1">{it.desc}</p>
+                <p className="font-black text-ink text-xs leading-tight">{it.what}</p>
+                <p className="text-xs text-ink-muted leading-snug mt-1">{it.desc}</p>
               </button>
             ))}
           </div>
@@ -278,18 +278,18 @@ export const DashboardNew: React.FC = () => {
         {recent.length > 0 && (
           <section>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">{t('home.recent')}</h3>
-              <button type="button" onClick={() => navigate('/my-work')} className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white">{t('home.myWork')} &rarr;</button>
+              <h3 className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted">{t('home.recent')}</h3>
+              <button type="button" onClick={() => navigate('/my-work')} className="text-xs font-semibold text-ink-muted hover:text-ink">{t('home.myWork')} &rarr;</button>
             </div>
             <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-3">
               {recent.map(r => (
                 <button key={r.id} type="button" onClick={() => navigate('/my-work')}
-                  className="text-left p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-aura/50 transition-all">
-                  <p className="font-black text-white text-xs truncate">{r.title}</p>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mt-1 truncate">
+                  className="text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-aura/50 transition-all">
+                  <p className="font-black text-ink text-xs truncate">{r.title}</p>
+                  <p className="text-xs font-semibold text-ink-muted mt-1 truncate">
                     {new Date(r.ts).toLocaleDateString()}{r.domain ? ` · ${r.domain}` : ''}
                   </p>
-                  {r.input && <p className="text-[10px] text-slate-500 mt-1.5 line-clamp-2">{r.input}</p>}
+                  {r.input && <p className="text-xs text-ink-muted mt-1.5 line-clamp-2">{r.input}</p>}
                 </button>
               ))}
             </div>
@@ -298,14 +298,14 @@ export const DashboardNew: React.FC = () => {
 
         {/* Capability pillars — the platform map */}
         <section>
-          <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400 mb-4">{t('home.platform')}</h3>
+          <h3 className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-4">{t('home.platform')}</h3>
           <div className="grid grid-cols-2 @[560px]:grid-cols-3 @[900px]:grid-cols-6 gap-3">
             {PILLARS.map(p => (
               <button key={p.route} type="button" onClick={() => navigate(p.route)}
-                className="group text-left p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-aura/50 transition-all">
-                <div className="w-9 h-9 rounded-xl bg-aura/10 flex items-center justify-center mb-3"><p.icon size={15} className="text-aura" /></div>
-                <p className="font-black text-white text-xs leading-tight">{p.name}</p>
-                <p className="text-[10px] text-slate-500 leading-snug mt-1">{p.desc}</p>
+                className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-aura/50 transition-all">
+                <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center mb-3"><p.icon size={15} className="text-aura" /></div>
+                <p className="font-black text-ink text-xs leading-tight">{p.name}</p>
+                <p className="text-xs text-ink-muted leading-snug mt-1">{p.desc}</p>
               </button>
             ))}
           </div>
@@ -314,26 +314,26 @@ export const DashboardNew: React.FC = () => {
         {/* Live status — all real data */}
         <div className="grid grid-cols-1 @[720px]:grid-cols-12 gap-10">
           <div className="@[720px]:col-span-8 space-y-10">
-            <Card className="p-10 border-slate-900 bg-slate-950/20">
+            <Card className="p-10 border-subtle bg-overlay/20">
               <div className="flex justify-between items-center mb-8">
-                <h3 className="text-2xl font-black text-white uppercase tracking-tight flex items-center gap-4">
+                <h3 className="text-2xl font-black text-ink uppercase tracking-tight flex items-center gap-4">
                   <Clock size={24} className="text-highlight" /> Recent Activity
                 </h3>
-                <button type="button" onClick={() => navigate('/projects')} className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white">All projects &rarr;</button>
+                <button type="button" onClick={() => navigate('/projects')} className="text-xs font-semibold text-ink-muted hover:text-ink">All projects &rarr;</button>
               </div>
               <div className="space-y-4">
                 {displayActivity.map(act => (
-                  <div key={act.id} className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 flex items-center justify-between gap-4 group hover:border-aura/20 transition-all">
+                  <div key={act.id} className="p-6 rounded-2xl bg-surface/50 border border-subtle flex items-center justify-between gap-4 group hover:border-aura/20 transition-all">
                     <div className="flex items-center gap-6 min-w-0">
-                      <div className="w-2 h-2 rounded-full bg-aura shrink-0" />
+                      <div className="w-2 h-2 rounded-full bg-accent shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-white truncate">{act.msg}</p>
-                        <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest truncate">{act.type}{act.time ? ` • ${act.time}` : ''}</p>
+                        <p className="text-sm font-bold text-ink truncate">{act.msg}</p>
+                        <p className="text-xs font-semibold text-ink-muted truncate">{act.type}{act.time ? ` • ${act.time}` : ''}</p>
                       </div>
                     </div>
                     {act.id !== 'placeholder' && (
                       <button type="button" onClick={() => navigate('/projects')}
-                        className="text-[8px] py-1 px-3 border border-slate-700 rounded-lg text-slate-400 hover:text-white shrink-0 uppercase font-black tracking-widest">View</button>
+                        className="text-xs py-1 px-3 border border-subtle rounded-lg text-ink-muted hover:text-ink shrink-0 uppercase font-black tracking-widest">View</button>
                     )}
                   </div>
                 ))}
@@ -342,16 +342,16 @@ export const DashboardNew: React.FC = () => {
           </div>
 
           <div className="@[720px]:col-span-4 space-y-10">
-            <Card className="p-10 bg-aura/5 border-aura/20 space-y-8">
+            <Card className="p-10 bg-accent/5 border-aura/20 space-y-8">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-aura flex items-center justify-center text-sovereign shadow-xl shadow-aura/20"><Activity size={24} /></div>
+                <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center text-accent-ink shadow-xl shadow-aura/20"><Activity size={24} /></div>
                 <div>
-                  <h4 className="text-lg font-black text-white uppercase">{t('home.organism')}</h4>
+                  <h4 className="text-lg font-black text-ink uppercase">{t('home.organism')}</h4>
                   {/* W494 (FU-110/FU-116) — this printed the mode beside the BLENDED figure as
                       "health". The blend cannot fall below 0.6 while no circuit is tracked, and the
                       mode is now decided on the measured part, so the two must agree: the measured
                       figure is what is shown. */}
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest"
+                  <p className="text-xs font-black text-ink-muted uppercase tracking-widest"
                      data-testid="home-vitals-line">{notTheirs
                        ? "the organism's health is the administrator's to read"
                        : health
@@ -372,7 +372,7 @@ export const DashboardNew: React.FC = () => {
                        pct={health && health.measuredOnly !== null ? health.measuredOnly * 100 : null} tone="aura" />
                 {/* the blend is not hidden: it is stated as the blend, beside the measured figure */}
                 {health && health.unmeasuredShare > 0 && (
-                  <p className="text-[10px] text-amber-400/80 font-bold -mt-4" data-testid="home-composite-health-basis">
+                  <p className="text-xs text-warn font-bold -mt-4" data-testid="home-composite-health-basis">
                     {/* W494 — the figure above is now the MEASURED one, so this sentence describes the
                         BLEND instead of calling the displayed number part-unmeasured. */}
                     The blended composite is {Math.round(health.composite * 100)}%, of which
@@ -383,8 +383,8 @@ export const DashboardNew: React.FC = () => {
                 {/* W746 - these are the HOST's figures (every program on the machine), and an unread one says so */}
                 <Vital label="Host CPU" value={!vitals ? '—' : vitals.cpu != null ? `${vitals.cpu.toFixed(1)}%${vitals.cpuWindow != null ? ` over ${vitals.cpuWindow} s` : ''}` : 'not measured'} pct={vitals?.cpu ?? null} tone="highlight" />
                 <Vital label="Host memory" value={!vitals ? '—' : vitals.memory != null ? `${vitals.memory.toFixed(1)}%` : 'not measured'} pct={vitals?.memory ?? null} tone="highlight" />
-                <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                  <span>Projects</span><span className="text-emerald-400">{vitals?.totalProjects ?? '—'}</span>
+                <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted tracking-widest">
+                  <span>Projects</span><span className="text-ok">{vitals?.totalProjects ?? '—'}</span>
                 </div>
                 {/* W2407 - the organism page is the administrator's: not offered to another account */}
                 {!notTheirs && (
@@ -404,12 +404,12 @@ export const DashboardNew: React.FC = () => {
 // W746 - pct is null for a figure that was not read, and then no meter is drawn: an empty bar reads as 0%
 const Vital: React.FC<{ label: string; value: string; pct: number | null; tone: 'aura' | 'highlight' }> = ({ label, value, pct, tone }) => (
   <div className="space-y-2">
-    <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500 tracking-widest">
+    <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted tracking-widest">
       <span>{label}</span><span className={tone === 'aura' ? 'text-aura' : 'text-highlight'}>{value}</span>
     </div>
     {pct !== null && (
-      <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-        <div className={`h-full ${tone === 'aura' ? 'bg-aura' : 'bg-highlight'} transition-all duration-1000`} style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
+      <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
+        <div className={`h-full ${tone === 'aura' ? 'bg-accent' : 'bg-highlight'} transition-all duration-1000`} style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
       </div>
     )}
   </div>

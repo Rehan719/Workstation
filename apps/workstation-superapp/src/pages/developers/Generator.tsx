@@ -135,29 +135,29 @@ export const Generator: React.FC = () => {
   return (
     <div className="space-y-8 pb-24">
       <header>
-        <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-4xl font-black text-white uppercase tracking-tighter italic break-words">The Generator</h1>
-        <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">One targeted artefact · on Workstation's own native swarm</p>
+        <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-4xl font-black text-ink uppercase tracking-tighter italic break-words">The Generator</h1>
+        <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">One targeted artefact · on Workstation's own native swarm</p>
       </header>
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-8">
         {/* Spec form */}
         <main className="@[440px]:col-span-5 space-y-4">
           <Card className="p-6 space-y-5">
-            <h3 className="text-base font-black text-white flex items-center gap-3 uppercase tracking-tight">
-              <Wand2 size={18} className="text-aura" /> Generate Artefact
+            <h3 className="text-base font-black text-ink flex items-center gap-3 uppercase tracking-tight">
+              <Wand2 size={18} className="text-accent" /> Generate Artefact
             </h3>
 
             <div>
-              <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-2">Artefact Type</label>
+              <label className="text-xs font-semibold text-ink-muted block mb-2">Artefact Type</label>
               <div className="grid grid-cols-3 gap-2">
                 {ARTEFACT_TYPES.map(t => {
                   const Icon = t.icon;
                   const active = artefactType === t.id;
                   return (
                     <button key={t.id} type="button" onClick={() => pickType(t.id)}
-                      className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all ${active ? 'border-aura bg-aura/5 text-white' : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700'}`}>
-                      <Icon size={16} className={active ? 'text-aura' : ''} />
-                      <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
+                      className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all ${active ? 'border-aura bg-accent/5 text-ink' : 'border-subtle bg-overlay/50 text-ink-muted hover:border-subtle'}`}>
+                      <Icon size={16} className={active ? 'text-accent' : ''} />
+                      <span className="text-xs font-black uppercase tracking-widest">{t.label}</span>
                     </button>
                   );
                 })}
@@ -166,39 +166,39 @@ export const Generator: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1">Format</label>
+                <label className="text-xs font-semibold text-ink-muted block mb-1">Format</label>
                 <select value={format} onChange={e => setFormat(e.target.value)} aria-label="Output format"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aura">
+                  className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura">
                   {FORMATS.map(f => <option key={f} value={f}>{f}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1">Domain</label>
+                <label className="text-xs font-semibold text-ink-muted block mb-1">Domain</label>
                 <select value={domain} onChange={e => setDomain(e.target.value)} aria-label="Domain"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aura">
+                  className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura">
                   {DOMAINS.map(d => <option key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</option>)}
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1 flex items-center gap-1.5"><Cpu size={10} /> Owned Resource</label>
+              <label className="text-xs font-semibold text-ink-muted block mb-1 flex items-center gap-1.5"><Cpu size={10} /> Owned Resource</label>
               <select value={model} onChange={e => setModel(e.target.value)} aria-label="Owned resource / model preference"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aura">
+                className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura">
                 {MODELS.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
               </select>
             </div>
 
             <div>
-              <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-1">Specification</label>
+              <label className="text-xs font-semibold text-ink-muted block mb-1">Specification</label>
               <textarea value={spec} onChange={e => setSpec(e.target.value)} rows={5}
                 placeholder="Describe the artefact to generate — e.g. 'a REST endpoint that validates and stores a user record'"
                 aria-label="Artefact specification"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-aura resize-none" />
+                className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-aura resize-none" />
             </div>
 
             <button type="button" onClick={handleRun} disabled={!spec.trim() || running}
-              className="w-full flex items-center justify-center gap-2 py-3 bg-aura text-sovereign rounded-xl font-black uppercase tracking-widest text-xs hover:opacity-90 transition-opacity disabled:opacity-40">
+              className="w-full flex items-center justify-center gap-2 py-3 bg-accent text-accent-ink rounded-xl font-semibold text-xs hover:opacity-90 transition-opacity disabled:opacity-40">
               {running ? <><Loader2 size={14} className="animate-spin" /> Generating…</> : <><Play size={12} /> Generate</>}
             </button>
           </Card>
@@ -209,43 +209,43 @@ export const Generator: React.FC = () => {
           <Card className="p-6 space-y-4 h-full flex flex-col">
             <div className="flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
-                <h4 className="text-sm font-black text-white uppercase">Artefact</h4>
+                <h4 className="text-sm font-black text-ink uppercase">Artefact</h4>
                 {result && (
                   <>
                     <Badge color="aura">{result.artefact_type} · {result.format}</Badge>
-                    {provenance && <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${provenance.cls}`} title={provenance.title}>{provenance.label}</span>}
+                    {provenance && <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${provenance.cls}`} title={provenance.title}>{provenance.label}</span>}
                   </>
                 )}
               </div>
               {result?.output && (
                 <div className="flex gap-2">
                   <button type="button" onClick={handleCopy}
-                    className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-700 text-slate-400 rounded-xl text-[9px] font-black uppercase tracking-widest hover:text-white hover:border-aura/50 transition-colors">
-                    {copied ? <><Check size={10} className="text-emerald-400" /> Copied</> : <><Copy size={10} /> {copyMsg ? 'Copy failed' : 'Copy'}</>}
+                    className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-aura/50 transition-colors">
+                    {copied ? <><Check size={10} className="text-ok" /> Copied</> : <><Copy size={10} /> {copyMsg ? 'Copy failed' : 'Copy'}</>}
                   </button>
                   <button type="button" onClick={handleExport}
-                    className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-700 text-slate-400 rounded-xl text-[9px] font-black uppercase tracking-widest hover:text-white hover:border-aura/50 transition-colors">
+                    className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-aura/50 transition-colors">
                     <Download size={10} /> Export
                   </button>
                 </div>
               )}
             </div>
 
-            <div className="flex-1 bg-slate-950 rounded-2xl border border-slate-900 overflow-y-auto p-5 min-h-[340px]">
+            <div className="flex-1 bg-overlay rounded-2xl border border-subtle overflow-y-auto p-5 min-h-[340px]">
               {error ? (
-                <p className="text-xs text-vital font-mono">[ERROR] {error}</p>
+                <p className="text-xs text-danger font-mono">[ERROR] {error}</p>
               ) : result?.output ? (
                 //  W1255 - prose is rendered by the shared renderer (components/RichText.tsx); code is shown as typed
                 proseArtefact(result)
-                  ? <div data-testid="generator-artefact-text" className="text-[11px] text-slate-300 leading-relaxed space-y-1"><RichText text={result.output} /></div>
-                  : <pre data-testid="generator-artefact-code" className="text-[10px] text-slate-300 font-mono leading-relaxed whitespace-pre-wrap">{result.output}</pre>
+                  ? <div data-testid="generator-artefact-text" className="text-xs text-ink-secondary leading-relaxed space-y-1"><RichText text={result.output} /></div>
+                  : <pre data-testid="generator-artefact-code" className="text-xs text-ink-secondary font-mono leading-relaxed whitespace-pre-wrap">{result.output}</pre>
               ) : result ? (
                 //  W1006 - an answer that held no artefact is said, never shown as the idle prompt
-                <p className="text-xs text-amber-400 font-mono" data-testid="generator-no-artefact">The generator answered, and its answer held no artefact.</p>
+                <p className="text-xs text-warn font-mono" data-testid="generator-no-artefact">The generator answered, and its answer held no artefact.</p>
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center gap-3 opacity-40">
                   {running
-                    ? <><Loader2 size={28} className="text-aura animate-spin" /><p className="text-xs text-aura font-black uppercase tracking-widest">Generating on the native swarm…</p></>
+                    ? <><Loader2 size={28} className="text-accent animate-spin" /><p className="text-xs text-accent font-black uppercase tracking-widest">Generating on the native swarm…</p></>
                     : <><Wand2 size={28} /><p className="text-xs font-black uppercase tracking-widest">Describe an artefact and click Generate</p></>
                   }
                 </div>

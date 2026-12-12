@@ -73,42 +73,42 @@ export const VenturePortfolioPanel: React.FC<{ vsbId: string }> = ({ vsbId }) =>
   return (
     <Card className="p-6">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+        <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2">
           <Sprout size={14} /> Venture Portfolio (§6) · returns recycle
         </h3>
         {/* W506 (P2.7(7)) — the label is ON the figure. "invested … WST" reads as capital deployed to the
             named investees below, and no investee is ever credited: the position is the investor's own
             record and nothing queues intake for the entity it names. The wording comes from the server's
             funding_basis so this cannot drift from the API. */}
-        {pf && <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400"
+        {pf && <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-surface-raised text-ink-muted"
                      title={fundingLabel(pf.funding_state, pf.funding_basis).full}>
           invested {(pf.invested_total ?? 0).toLocaleString()} WST
-          <span className="text-amber-400" data-testid="portfolio-funding-label"> ({fundingLabel(pf.funding_state, pf.funding_basis).short})</span>
+          <span className="text-warn" data-testid="portfolio-funding-label"> ({fundingLabel(pf.funding_state, pf.funding_basis).short})</span>
           {' · '}pending returns {(pf.pending_returns_wst ?? 0).toLocaleString()} WST
         </span>}
       </div>
-      <p className="text-[10px] text-slate-500 font-bold mb-4">
+      <p className="text-xs text-ink-muted font-bold mb-4">
         {/* W502 (FU-163) — this promised "the next metabolic cycle" while autonomous cycles are OFF by
             default, which the entity's own living statement says. A queue is a queue until a cycle runs. */}
         Every holding with its invested capital AND its returns — the recycle half of the §6 loop. A recorded
         return QUEUES as pending intake and enters the §4 waterfall only when a metabolic cycle runs — which
         is not automatic unless Self-run is on and the heartbeat is beating (the Heartbeat page), so until
         then it waits.
-        <span className="text-amber-400"> Returns are caller-asserted (nothing measures them) — cumulative returns bounded at 10× invested. Virtual WST.</span>
+        <span className="text-warn"> Returns are caller-asserted (nothing measures them) — cumulative returns bounded at 10× invested. Virtual WST.</span>
       </p>
       <ReadFailures failures={readFailures} />
       {/* W1000 - none is said only of a portfolio that was read: while the read is under way, or when it failed,
           there is no portfolio to say none of */}
       {pf && !readFailures['the venture portfolio'] && holdings.length === 0 && (
-        <p className="text-[10px] text-slate-600 italic">{pf?.note || 'No venture investments yet (virtual) — positions accrue from each cycle’s user_projects allocation.'}</p>
+        <p className="text-xs text-ink-muted italic">{pf?.note || 'No venture investments yet (virtual) — positions accrue from each cycle’s user_projects allocation.'}</p>
       )}
       <div className="space-y-2">
         {holdings.map(h => (
-          <div key={h.id} className="p-3 rounded-xl bg-slate-950 border border-slate-900">
+          <div key={h.id} className="p-3 rounded-xl bg-overlay border border-subtle">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
-                <p className="text-sm font-black text-white truncate">{h.name || h.id}</p>
-                <p className="text-[9px] font-mono text-slate-600">
+                <p className="text-sm font-black text-ink truncate">{h.name || h.id}</p>
+                <p className="text-xs font-mono text-ink-muted">
                   invested {h.invested_wst.toLocaleString()} WST · returned {(h.returned_wst ?? 0).toLocaleString()} WST
                   · {h.rounds ?? 0} rounds{h.last_return_at ? ` · last return ${h.last_return_at.slice(0, 10)}` : ''}
                 </p>
@@ -117,9 +117,9 @@ export const VenturePortfolioPanel: React.FC<{ vsbId: string }> = ({ vsbId }) =>
                 <input type="number" min={0} value={retAmt[h.id] ?? ''} placeholder="WST"
                   onChange={e => setRetAmt({ ...retAmt, [h.id]: Number(e.target.value) })}
                   aria-label={`return amount for ${h.id}`}
-                  className="w-24 bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-highlight/50" />
+                  className="w-24 bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-highlight/50" />
                 <Button onClick={() => recordReturn(h.id)} disabled={!!busy || !(retAmt[h.id] > 0)}
-                  className="flex items-center gap-1.5 bg-highlight text-sovereign text-[10px]">
+                  className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs">
                   {busy === h.id ? <Loader2 size={12} className="animate-spin" /> : <Recycle size={12} />}
                   Record return
                 </Button>
@@ -128,32 +128,32 @@ export const VenturePortfolioPanel: React.FC<{ vsbId: string }> = ({ vsbId }) =>
           </div>
         ))}
       </div>
-      {msg && <p className="text-emerald-400 text-[10px] font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {msg}</p>}
-      {err && <p className="text-vital text-[10px] font-bold mt-2 flex items-center gap-1.5"><AlertCircle size={12} /> {err}</p>}
+      {msg && <p className="text-ok text-xs font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {msg}</p>}
+      {err && <p className="text-danger text-xs font-bold mt-2 flex items-center gap-1.5"><AlertCircle size={12} /> {err}</p>}
       {/* W442 — the §6 loop's visible START: the ranked candidates the next cycle's
           user_projects allocation selects from (read-only; the cycle invests, not this panel). */}
       {cands && (cands.candidates?.length ?? 0) > 0 && (
-        <div className="mt-4 pt-3 border-t border-slate-900">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-2">
+        <div className="mt-4 pt-3 border-t border-subtle">
+          <p className="text-xs font-semibold text-ink-muted mb-2">
             Investment candidates — by eligibility score; the next cycle's user-projects allocation draws on these
             {/* W1751 (FU-2040) - with sign-in on, why the demo set stands in, in the route's words */}
-            {cands.using_demo_candidates && <span data-testid="economy-demo-set" className="text-amber-400">{cands.demo_set_basis
+            {cands.using_demo_candidates && <span data-testid="economy-demo-set" className="text-warn">{cands.demo_set_basis
               ? ` · DEMO SET (${cands.demo_set_basis})` : ' · DEMO SET (platform has no real candidates yet)'}</span>}
           </p>
           <div className="space-y-1">
             {cands.candidates.map((c: any) => (
-              <div key={c.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-slate-900 text-[10px]">
-                <span className="text-slate-300 font-bold truncate">{c.name || c.id}<span className="text-slate-600 font-mono"> · {c.domain || '—'}</span></span>
+              <div key={c.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-overlay border border-subtle text-xs">
+                <span className="text-ink-secondary font-bold truncate">{c.name || c.id}<span className="text-ink-muted font-mono"> · {c.domain || '—'}</span></span>
                 {/* W489 (sweep S2.12, C3) — "score" read as a measurement of the venture. It is a
                     weighted sum of policy constants, so equal buckets tie exactly and the allocation
                     splits evenly between them; the row now says so where the tie exists. */}
-                <span className="font-mono text-slate-400 shrink-0" title={c.score_basis || 'policy constants'}>
+                <span className="font-mono text-ink-muted shrink-0" title={c.score_basis || 'policy constants'}>
                   policy score {c.score}{c.tied_with > 0 ? ` · tied with ${c.tied_with}` : ''}
                 </span>
               </div>
             ))}
           </div>
-          <p className="text-[9px] text-slate-600 mt-1.5">{cands.disclaimer}</p>
+          <p className="text-xs text-ink-muted mt-1.5">{cands.disclaimer}</p>
         </div>
       )}
     </Card>
@@ -276,48 +276,48 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
 
   return (
     <Card className="p-6">
-      <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-1">
+      <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2 mb-1">
         <ArrowRightLeft size={14} /> Transfer WST between your entities (federation)
       </h3>
-      <p className="text-[10px] text-slate-500 font-bold mb-4">
+      <p className="text-xs text-ink-muted font-bold mb-4">
         {/* W502 (FU-163) — same promise, same correction. The transfer's own answer now carries the
             computed sentence, and a completed transfer shows that instead of this general one. */}
         The sender pays from its reserve fund (double-entry, refused on insufficient virtual funds); the
         receiver's intake QUEUES and enters its §4 waterfall when a metabolic cycle runs — automatic only
         while Self-run is on and the heartbeat beats. Material transfers are HELD for
-        Change Control. <span className="text-amber-400">Virtual WST only — no real funds.</span>
+        Change Control. <span className="text-warn">Virtual WST only — no real funds.</span>
       </p>
       {targets.length === 0 ? (
-        <p className="text-[10px] text-slate-600 italic">No other living entities to transfer to — establish a second entity first (the receiver must be a registered living VSB).</p>
+        <p className="text-xs text-ink-muted italic">No other living entities to transfer to — establish a second entity first (the receiver must be a registered living VSB).</p>
       ) : (
         <div className="flex items-end gap-3 flex-wrap">
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">From</label>
-            <span className="inline-block bg-slate-950 border border-slate-900 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-400">{fromVsb}</span>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">From</label>
+            <span className="inline-block bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-xs font-mono text-ink-muted">{fromVsb}</span>
           </div>
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">To</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">To</label>
             <select value={to} onChange={e => setTo(e.target.value)} aria-label="transfer receiver"
-              className="text-xs bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-highlight/50">
+              className="text-xs bg-surface border border-subtle rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-highlight/50">
               <option value="">select receiver…</option>
               {targets.map(t => <option key={t.vsb_id} value={t.vsb_id}>{t.name || t.vsb_id}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Amount (WST)</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Amount (WST)</label>
             <input type="number" min={0} value={amount || ''} onChange={e => setAmount(Number(e.target.value))}
               aria-label="transfer amount"
-              className="w-28 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-highlight/50" />
+              className="w-28 bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-highlight/50" />
           </div>
           <div className="flex-1 min-w-[140px]">
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Memo</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Memo</label>
             <input value={memo} onChange={e => setMemo(e.target.value)} aria-label="transfer memo"
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-highlight/50" />
           </div>
           <Button onClick={doTransfer} disabled={busy || completing || !openChecked || strandedIds.length > 0 || !to || amount <= 0}
             title={strandedIds.length > 0 ? 'Complete the debited transfer first — sending it again would debit the sender again.'
               : !openChecked ? 'Checking for debited transfers awaiting completion — a transfer is offered once that check has read the ledger.' : undefined}
-            className="flex items-center gap-2 bg-highlight text-sovereign text-xs">
+            className="flex items-center gap-2 bg-highlight text-accent-ink text-xs">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <ArrowRightLeft size={14} />}
             Transfer
           </Button>
@@ -328,7 +328,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
           {/* W442 refuter catch: a constitutional-gate BLOCK rendered as "Held for Change Control —
               Owner approval required" — both claims false (no CCA request exists; approval won't
               release it). The three verdicts are distinct and say distinct things. */}
-          <p className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-2 ${['blocked', 'halted'].includes(held.status) ? 'text-vital' : 'text-amber-400'}`}>
+          <p className={`text-xs font-semibold flex items-center gap-2 ${['blocked', 'halted'].includes(held.status) ? 'text-danger' : 'text-warn'}`}>
             <ShieldCheck size={13} /> {['blocked', 'halted'].includes(held.status)
               ? `Blocked by the constitutional gate (${held.status}) — nothing ran, nothing posted`
               : held.status === 'rejected_by_change_control' ? 'Rejected by Change Control'
@@ -337,72 +337,72 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
               : !held.cca_id ? 'Held — the governance check could not complete; no WST moved'
               : 'Held for Change Control — awaiting the Owner\'s decision'}
           </p>
-          <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{held.note || (['blocked', 'halted'].includes(held.status)
+          <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">{held.note || (['blocked', 'halted'].includes(held.status)
             ? 'The gaas.v5 constitutional gate refused this transfer; no WST moved and no Change Control request exists.'
             : 'This transfer is material: no WST moves until the Owner approves it in the Sovereign Sanctum.')}</p>
           {held.cca_id && (held.decided_concurrently ? (
-            <p className="text-[10px] font-mono text-slate-500 mt-1.5" data-testid="transfer-decided-concurrently">
-              Change request: <span className="text-aura">{held.cca_id}</span> — decided while this transfer ran. Transfer again.
+            <p className="text-xs font-mono text-ink-muted mt-1.5" data-testid="transfer-decided-concurrently">
+              Change request: <span className="text-accent">{held.cca_id}</span> — decided while this transfer ran. Transfer again.
             </p>
           ) : held.status === 'rejected_by_change_control' ? (
             // W463 — a rejected record cannot be reviewed: the same transfer stays refused; a changed one is asked again
-            <p className="text-[10px] font-mono text-slate-500 mt-1.5" data-testid="transfer-rejected">
+            <p className="text-xs font-mono text-ink-muted mt-1.5" data-testid="transfer-rejected">
               {/* W463 — a rejection is not always the Owner's: say what rejected it */}
-              Change request: <span className="text-aura">{held.cca_id}</span> — rejected {held.rejected_by === 'admin_override' ? 'by an explicit decision'
+              Change request: <span className="text-accent">{held.cca_id}</span> — rejected {held.rejected_by === 'admin_override' ? 'by an explicit decision'
                 : held.rejected_by === 'model_decision_marker' ? "by the reviewing model's decision marker"
                 : held.rejected_by === 'health_threshold_rule' ? 'by the organism-health threshold rule' : 'by Change Control'} for exactly this transfer. Sending the same
               transfer again is refused; a different amount is asked again as a fresh hold.
             </p>
           ) : held.follows_rejection ? (
             // W463 — a hold filed after a rejection says so. W464: every material hold is decided only by the Owner
-            <p className="text-[10px] font-mono text-slate-500 mt-1.5" data-testid="transfer-follows-rejection">
-              Change request: <span className="text-aura">{held.cca_id}</span> — it follows the rejection of {held.follows_rejection}.
+            <p className="text-xs font-mono text-ink-muted mt-1.5" data-testid="transfer-follows-rejection">
+              Change request: <span className="text-accent">{held.cca_id}</span> — it follows the rejection of {held.follows_rejection}.
               Only your explicit decision decides it: decide it in the{' '}
-              <a href="/governance-hub" className="text-aura underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then transfer again.
+              <a href="/governance-hub" className="text-accent underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then transfer again.
             </p>
           ) : (
             // W464 (FU-014) — a material transfer is CRITICAL: a review never decides it, so the page no longer sends the
             // Owner to request one
-            <p className="text-[10px] font-mono text-slate-500 mt-1.5" data-testid="transfer-held-sanctum">
-              Change request: <span className="text-aura">{held.cca_id}</span> — a material transfer is decided only by your explicit
+            <p className="text-xs font-mono text-ink-muted mt-1.5" data-testid="transfer-held-sanctum">
+              Change request: <span className="text-accent">{held.cca_id}</span> — a material transfer is decided only by your explicit
               decision: decide it in the{' '}
-              <a href="/governance-hub" className="text-aura underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then transfer again.
+              <a href="/governance-hub" className="text-accent underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then transfer again.
             </p>
           ))}
         </div>
       )}
       {result && (
         <div className="mt-4 p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5">
-          <p className="text-[10px] font-black uppercase tracking-widest text-emerald-400 flex items-center gap-2">
+          <p className="text-xs font-semibold text-ok flex items-center gap-2">
             <ShieldCheck size={13} /> Transfer posted · {result.transfer_id}
           </p>
-          <p className="text-xs text-slate-400 mt-1.5">
+          <p className="text-xs text-ink-muted mt-1.5">
             {result.amount_wst.toLocaleString()} WST → {result.to_vsb} · sender reserve after: {result.sender_reserve_fund_after_wst.toLocaleString()} WST
           </p>
-          <p className="text-[9px] text-slate-600 mt-1">{result.settlement}</p>
+          <p className="text-xs text-ink-muted mt-1">{result.settlement}</p>
           {result.governance?.status === 'ungated_bypass_logged' && (
-            <p className="text-[10px] font-black text-vital mt-1.5">governance gate was unavailable — the transfer ran ungated and a loud UEG bypass event was logged.</p>
+            <p className="text-xs font-black text-danger mt-1.5">governance gate was unavailable — the transfer ran ungated and a loud UEG bypass event was logged.</p>
           )}
           {result.governance?.status === 'allowed_action_retried' && (
-            <p className="text-[10px] font-black text-amber-400 mt-1.5">the gate allowed the transfer and it raised part-way; it was retried to completion outside the gate's post-execution check — a loud UEG event was logged.</p>
+            <p className="text-xs font-black text-warn mt-1.5">the gate allowed the transfer and it raised part-way; it was retried to completion outside the gate's post-execution check — a loud UEG event was logged.</p>
           )}
           {result.governance?.status === 'gate_raised_after_execution' && (
-            <p className="text-[10px] font-black text-amber-400 mt-1.5">the transfer posted, then the governance gate raised while recording it — a loud UEG event was logged.</p>
+            <p className="text-xs font-black text-warn mt-1.5">the transfer posted, then the governance gate raised while recording it — a loud UEG event was logged.</p>
           )}
-          <p className="text-[9px] text-amber-400/80 italic mt-1">{result.disclaimer}</p>
+          <p className="text-xs text-warn italic mt-1">{result.disclaimer}</p>
         </div>
       )}
-      {err && <p className="text-vital text-[10px] font-bold mt-3 flex items-center gap-1.5"><AlertCircle size={12} /> {err}</p>}
+      {err && <p className="text-danger text-xs font-bold mt-3 flex items-center gap-1.5"><AlertCircle size={12} /> {err}</p>}
       {strandedIds.map(tid => {
         const leg = openLegs.find(l => l.transfer_id === tid);
         return (
           <div key={tid} className="mt-3 p-3 rounded-2xl border border-amber-500/40 bg-amber-500/5" data-testid="transfer-stranded">
-            <p className="text-[10px] text-amber-300 font-bold leading-relaxed">
+            <p className="text-xs text-warn font-bold leading-relaxed">
               Transfer <span className="font-mono">{tid}</span>{leg ? ` (${leg.amount_wst.toLocaleString()} WST → ${leg.to_vsb})` : ''} debited {fromVsb} but
               {leg?.receiver_unknown ? ' may not have reached' : ' has not reached'} the receiver. Do not send it again — complete it: the receiver is credited once and nothing is debited again.
             </p>
             <Button onClick={() => completeStranded(tid)} disabled={completing} data-testid="transfer-complete"
-              className="mt-2 flex items-center gap-2 bg-highlight text-sovereign text-xs">
+              className="mt-2 flex items-center gap-2 bg-highlight text-accent-ink text-xs">
               {completing ? <Loader2 size={14} className="animate-spin" /> : <ArrowRightLeft size={14} />}
               Complete transfer
             </Button>
@@ -410,31 +410,31 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
         );
       })}
       {openErr && (
-        <p className="text-amber-400 text-[10px] font-bold mt-3 flex items-center gap-2" data-testid="transfer-open-error">
+        <p className="text-warn text-xs font-bold mt-3 flex items-center gap-2" data-testid="transfer-open-error">
           {openErr}
           {!openChecked && (
             <button type="button" onClick={loadOpen} data-testid="transfer-open-retry"
-              className="underline underline-offset-2 text-amber-300 hover:text-white">Check again</button>
+              className="underline underline-offset-2 text-warn hover:text-ink">Check again</button>
           )}
         </p>
       )}
-      {completeMsg && <p className="text-emerald-400 text-[10px] font-bold mt-3" data-testid="transfer-complete-result">{completeMsg}</p>}
+      {completeMsg && <p className="text-ok text-xs font-bold mt-3" data-testid="transfer-complete-result">{completeMsg}</p>}
       {intakeErr && (
-        <p className="text-amber-400 text-[10px] font-bold mt-3" data-testid="transfer-intake-unread">
+        <p className="text-warn text-xs font-bold mt-3" data-testid="transfer-intake-unread">
           Where this entity's recorded credits came from could not be read — {intakeErr}
         </p>
       )}
       {intake?.basis && (
         <div className="mt-4 space-y-1" data-testid="transfer-intake-sources">
-          <p className="text-[9px] text-slate-500">{intake.basis}</p>
+          <p className="text-xs text-ink-muted">{intake.basis}</p>
           {(intake.credits ?? []).filter(c => c.flag).map((c, i) => (
-            <p key={c.id ?? i} className="text-[9px] text-amber-400 font-bold" data-testid="transfer-intake-flagged">
+            <p key={c.id ?? i} className="text-xs text-warn font-bold" data-testid="transfer-intake-flagged">
               {c.amount_wst ?? '?'} WST from {c.sender ?? 'an unnamed sender'}: {c.flag}
             </p>
           ))}
         </div>
       )}
-      {completeErr && <p className="text-vital text-[10px] font-bold mt-3 flex items-center gap-1.5" data-testid="transfer-complete-error"><AlertCircle size={12} /> {completeErr}</p>}
+      {completeErr && <p className="text-danger text-xs font-bold mt-3 flex items-center gap-1.5" data-testid="transfer-complete-error"><AlertCircle size={12} /> {completeErr}</p>}
     </Card>
   );
 };

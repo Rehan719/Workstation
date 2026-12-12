@@ -549,11 +549,23 @@
     "$.claims.*.versions[*].before.interpretation[*].by",
     "$.claims.*.versions[*].before.interpretation[*].words",
     "$.claims.*.versions[*].by",
-    "$.links.*.made_by.account"
+    "$.links.*.made_by.account",
+    "$.enquiries.*.question",
+    "$.reviews.*.title",
+    "$.reviews.*.owner_id",
+    "$.reviews.*.screeners[*]",
+    "$.reviews.*.versions[*].protocol.question",
+    "$.reviews.*.versions[*].screening.*[*].account",
+    "$.reviews.*.versions[*].extraction.*.*.quote",
+    "$.reviews.*.versions[*].synthesis[*].text",
+    "$.reviews.*.versions[*].sections.*.text",
+    "$.reviews.*.versions[*].appraisals[*].entered_by",
+    "$.reviews.*.versions[*].grade[*].label",
+    "$.runs.*.question"
    ],
-   "holds": "per owner, one file per account named by the first 32 hex characters of the sha256 of its account id (\"_single\" with sign-in off), holding that account id (W2302, W2303): the sources recorded for the person (ids, title, venue, publisher, type, language, the provider's author list as given, dates by kind, rights, status, a raw digest and versions), retrievals (the question), cited spans (where, and their text only where the source's rights allow it to be kept, else its digest and length), claims (text, origin with the account id, kind and the four dimensions, the person's own interpretations with their account id, each later change with the account id that made it) and links (with who or what made each); each record also names the entity it was made in the scope of, when it was",
+   "holds": "per owner, one file per account named by the first 32 hex characters of the sha256 of its account id (\"_single\" with sign-in off), holding that account id (W2302, W2303): the sources recorded for the person (ids, title, venue, publisher, type, language, the provider's author list as given, dates by kind, rights, status, a raw digest and versions), retrievals (the question), cited spans (where, and their text only where the source's rights allow it to be kept, else its digest and length), claims (text, origin with the account id, kind and the four dimensions, the person's own interpretations with their account id, each later change with the account id that made it) and links (with who or what made each); each record also names the entity it was made in the scope of, when it was; and, from G15 (W2310, W2312, W2313, W2318, W2319), the person's enquiries (the question, the stage records and the answer's record ids), review runs (the title, the protocol, the screeners' account ids, each screening decision with its account id, extracted values with their quoted words, synthesis statements, the person's own section words, appraisals and GRADE rows each with who entered them, and the deliverables made) and computations (the question, the request, its manifest and outputs); a screener's decisions on another person's review are kept in that review's owner's file, with the screener's account id",
    "erasure": {
-    "method": "agentic_core.retention.erase: the person's evidence file whole (W2302, W2303): every source, retrieval, span and the text kept of it, claim and link, including those made in the scope of one of their entities (the file is the person's, not the entity record's); the single-user file (sign-in off) names no account and is kept, the administrator's only once sign-in is on",
+    "method": "agentic_core.retention.erase: the person's evidence file whole (W2302, W2303): every source, retrieval, span and the text kept of it, claim and link, including those made in the scope of one of their entities (the file is the person's, not the entity record's); the single-user file (sign-in off) names no account and is kept, the administrator's only once sign-in is on; from G15 the enquiries, review runs and computations in the same file go with it (a screener's account id on a review that another person owns is taken out there by the hook table's row \"science_reviews\", every record kept)",
     "key": "the account's id (the file is named by its digest)"
    },
    "period": {
@@ -1581,6 +1593,42 @@
    ],
    "lives": [
     "l7_registry.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "lab/STOP",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/lab/runner.py:stop_file"
+   ],
+   "lives": [
+    "lab/STOP"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "lab/runs",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/lab/record.py:runs_dir"
+   ],
+   "lives": [
+    "lab/runs"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
@@ -4133,6 +4181,98 @@
    "holds": "ATS's incidents and problems (W2106 + W2107, P8.7): per incident its service id, failure class, severity, priority and criticality, its state and each transition (from, to, the mover's account id or ATS's module, the evidence refs: record ids, a Change Control id, a diagnosis id, and the time), its four facts kept apart (responded, acted, recovered, confirmed: when, by whom by account id, with evidence refs), its events (the source, a record's id or a route group, the request id, the time; the newest 50) and their count; per problem its service, failure class, state, incidents and moves; FU-2292's noisy-rule problems name the rule and the UK day. No name, no ticket's, exception's or log's words, no path parameter"
   },
   {
+   "store": "ops_verifications.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/verify.py:store_path"
+   ],
+   "lives": [
+    "ops_verifications.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person is not an administrator, and only an administrator verifies an incident's execution or closure (the ops router's mount); W2112's guard drives the hook",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the verifier's account id taken out (\"an erased account\"; W2112); every result is kept",
+    "key": "the account's id"
+   },
+   "holds": "ATS's verifications (W2112, P8.11): per result its subject (an execution, a closure or an entity's fix) and its id, the entity id when it is an entity's, each check's word (PASS, FAIL, NOT_ASSESSED) with its evidence refs (record and probe ids), the outcome, the verifier's account id and the time. No name, no ticket's words"
+  },
+  {
+   "store": "ops_knowledge.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/knowledge.py:store_path"
+   ],
+   "lives": [
+    "ops_knowledge.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows resolves an incident with a verification, which a known error needs (W2113's guard drives the hook)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id of who proposed, accepted, re-confirmed or deprecated a record taken out (W2113)",
+    "key": "the account's id"
+   },
+   "holds": "ATS's known errors (W2113, P8.12): per record its scope (the platform's, or an entity's id), status, the operator's words about a failure class (symptoms, causes, versions, procedure, preconditions, risks, recovery), its incident's and verification's ids, evidence refs, the proposer's and accepter's account ids and its review date. Never a ticket's words, a person's name or an exception's text"
+  },
+  {
+   "store": "ops_support_consents.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/federation.py:store_path"
+   ],
+   "lives": [
+    "ops_support_consents.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person owns no entity with an incident (W2117's guard drives the hook)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id of the owner who consented and of each administrator who read under a consent taken out (W2117); no consent or log line is removed",
+    "key": "the account's id"
+   },
+   "holds": "an entity owner's dated consents for the platform's administrators to read one incident (W2117, P8.15 clause 3): the entity's and the incident's ids, the owner's account id, when it was given, when it expires and whether it was withdrawn; and each read under a consent (the administrator's account id, when, what). No words, no name"
+  },
+  {
+   "store": "ops_entity_actions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/actions.py:store_path"
+   ],
+   "lives": [
+    "ops_entity_actions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person runs no entity action and is offered no fix (W2116's guard drives the hook)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id on each standing approval, run and fix offer taken out (W2116); nothing is removed and no entity is touched",
+    "key": "the account's id"
+   },
+   "holds": "an entity's own actions (W2116, W2117; P8.15 clauses 2 and 4): the owner's standing approvals (action, the person it is for by account id, expiry, withdrawal), each run (action, who by account id, under what, when, whether it read ok and the action's own sentence) and each fix offered to the entity (the platform incident it fixes, the action, its state and moves with account ids). No words, no name"
+  },
+  {
    "store": "ops_diagnoses.json",
    "kind": "data_path",
    "writer": [
@@ -4193,7 +4333,7 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "kept": "kept by rule for the newest seven (OPS_SNAPSHOTS_KEEP; the Owner's ruling MQ10 of 4 Dec 2026: local snapshots kept 7 days, called not a backup), the older removed after each new one: a snapshot is a dated copy of the stores, and a person erased after it is erased again by the erasure journal's replay when any store is restored from it (W2114); its copies are never served by a route",
-   "holds": "per snapshot (W2114, P8.13): a dated copy of every file the retention register names under the data root and of the two audit chains with their anchors, as the stores held them when it was taken, each readable by the server's user only; never a credential (a key, secret, token or password file is omitted and named in the manifest as omitted, and so are the users store and the second factor's store, which hold password and API key hashes and the second factors' secrets: review 1 of G06); never the Owner's own records, the K_local model-tag key and the model ids beside it, a link, or the Owner's local preview store, which is never snapshotted (review 2 of G06)"
+   "holds": "per snapshot (W2114, P8.13): a dated copy of every file the retention register names under the data root and of the two audit chains with their anchors, as the stores held them when it was taken, each readable by the server's user only; never a credential (a key, secret, token or password file is omitted and named in the manifest as omitted, and so are the users store and the second factor's store, which hold password and API key hashes and the second factors' secrets: review 1 of G06); never the Owner's own records, the K_local model-tag key and the model ids beside it, a link, or the Owner's local preview store, which is never snapshotted (review 2 of G06); never a customer's upload as received (the migration quarantine and raw zones' files): no restore puts migrations/ back, so a copy would only outlive a data subject's erasure (r12b)"
   },
   {
    "store": "MANIFEST.json",
@@ -4344,14 +4484,160 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: no flow of the drive makes a migration mandate (W3129, merged round G08; synthetic sources only until the Owner's dated customer-import release, P16.26)",
-   "holds": "Phase 16's migration records (W3129, W3103, W3104; merged round G08): each mandate's versions and events (mandates/<id>.json: the representative's account id, the business's legal identity as stated, controller and processor as stated, sources by id, datasets, operations, purposes, expiry), the list of customer entities by id, the synthetic markers and this install's marker key, the upload tickets by their sha256 (an account id and three instants), the step job index, and per mandate its execution record, crosswalk and staged records (made-up records only before P16.26)",
+   "holds": "Phase 16's migration records (W3129, W3103, W3104; merged round G08): each mandate's versions and events (mandates/<id>.json: the representative's account id, the business's legal identity as stated, controller and processor as stated, sources by id, datasets, operations, purposes, expiry), the list of customer entities by id, the synthetic markers and this install's marker key, the upload tickets by their sha256 (an account id and three instants), the step job index, and per mandate its execution record, its staging zones (quarantine, raw, normalised, validated and the imported records; W3106, merged round G16) and its identity crosswalk (W3107), each zone with its own row under zones (made-up records only before P16.26); merged round G24 adds per mandate its authority register (W3108), its fidelity ledger (W3109) with the mandate's secret key in keys/<mandate_id>.key, its capability equivalence matrix (W3110) and its SQLite cursors (W3115 in part), each a zone row below",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept by rule: the mandate's own records (P16 (h): migration zones, crosswalk and grant log are the mandate's records, not entity records under decision 19), appended and never deleted; a data subject's personal fields in them are erased one person at a time by retention.erase_subject with A08's journal, which BM-17 builds (merged round G37); until then only made-up records can be in them (P16.2)"
+   "kept": "kept by rule: the mandate's own records (P16 (h): migration zones, crosswalk and grant log are the mandate's records, not entity records under decision 19), appended and never deleted, except that the staging zones are erased with the mandate or per data subject (W3106, merged round G16: staging.erase_mandate and staging.erase_subject); each erasure (a subject's or the whole mandate's) runs through the one erasure journal's data-subject rows (agentic_core/auth/erase_person.py SUBJECT_HOOKS: the staging zones and the crosswalk; FU-2712) and is journalled by the mandate's id and the subject's source references, never a value, so the replay erases again whatever a restore brings back before anything is served; BM-17 (merged round G37) adds the imported records' own row; until then only made-up records can be in them (P16.2); merged round G24: a whole mandate's erasure also removes the mandate's secret key and blanks the equivalence matrix's notes and the SQLite checkpoints, each a row of the same table (SUBJECT_HOOKS migrations/fidelity, migrations/equivalence, migrations/sql_cursors), journalled and replayed",
+   "zones": [
+    {
+     "zone": "quarantine",
+     "lives": "migrations/<mandate_id>/quarantine/**",
+     "holds": "every upload's bytes as received (named by an upload id the platform makes; the name as stated is kept only in staging.json), and the counted copies of nested archive members while they are screened",
+     "erased": "with the mandate (staging.erase_mandate: no file left) or, for an upload that held a data subject's record, whole (staging.erase_subject)",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "raw",
+     "lives": "migrations/<mandate_id>/raw/**",
+     "holds": "the files the screens passed or a person released, their archive members, and the records each reader read (raw/records.json)",
+     "erased": "with the mandate, or per subject: the subject's records a tombstone and every upload that held one erased whole",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "normalised",
+     "lives": "migrations/<mandate_id>/normalised/records.json",
+     "holds": "the records the mapping spec mapped, under the spec's id, version and digest",
+     "erased": "with the mandate, or per subject (a tombstone)",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "validated",
+     "lives": "migrations/<mandate_id>/validated/records.json",
+     "holds": "the records that passed the spec's validation rules",
+     "erased": "with the mandate, or per subject (a tombstone)",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "imported",
+     "lives": "migrations/<mandate_id>/imported/records.json",
+     "holds": "the records a step imported (the stand-in for the restricted entity BM-10 and BM-11 build), each under its crosswalk id",
+     "erased": "with the mandate, or per subject (a tombstone)",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "staging index",
+     "lives": "migrations/<mandate_id>/staging.json",
+     "holds": "each upload's id, name as stated, size, sha256, screen verdict and reasons, its objects' inspections, each record's zone and the rules that moved it, the exceptions waiting for a person, the releases and the erasures (ids, counts and rules; never a record's value)",
+     "erased": "its names as stated and objects are replaced by \"(erased)\" with the mandate's or a subject's erasure; the ids, counts and the erasure's own record are kept",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "crosswalk",
+     "lives": "migrations/<mandate_id>/crosswalk.json",
+     "holds": "the identity crosswalk (W3107): source ids, Workstation ids, the matching rule and evidence state, match keys only as keyed digests, and the exception inbox (candidates by Workstation id)",
+     "erased": "per subject (FU-2712): each current entry of the subject's source ids is superseded by an appended, chained erasure entry (source id the erased marker, no Workstation id) and each exception naming one is given the marker; kept with a whole mandate's erasure (the mandate's record). A row of the one erasure journal (agentic_core/auth/erase_person.py SUBJECT_HOOKS), journalled and replayed after any restore",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "authority register",
+     "lives": "migrations/<mandate_id>/authority.json",
+     "holds": "the authority register (W3108): per object type its system of record, fence and history; per business function its transplantation state; the writes admitted (Workstation ids and fences, never a value), the cutovers with their verified snapshot's id, the approvals used and the records kept for export after a reversion",
+     "erased": "kept with the mandate (the mandate's record: ids, fences and states only; it names no data subject's value); nothing in it is deleted",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "fidelity ledger",
+     "lives": "migrations/<mandate_id>/fidelity.json",
+     "holds": "the fidelity ledgers (W3109): per source snapshot its count, the source set's digest and each disposition's count and members as HMAC-SHA256 digests under the mandate's secret key (never a source reference or a value), the exclusions' approvals, and the key's made and erased instants",
+     "erased": "kept with the mandate's erasure, no longer linkable: the key is removed (below), so no digest can be recomputed; one subject's digests are BM-17's (G37)",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "mandate key",
+     "lives": "migrations/keys/<mandate_id>.key",
+     "holds": "the mandate's secret key for keyed digests (32 random bytes, readable by the server's user only; never tracked, exported or copied into a snapshot)",
+     "erased": "removed with the whole mandate's erasure (SUBJECT_HOOKS migrations/fidelity) and never made again for that mandate; one subject's erasure never touches it",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "equivalence matrix",
+     "lives": "migrations/<mandate_id>/equivalence.json",
+     "holds": "the capability equivalence matrix (W3110): per business function its disposition, the census id, run ids, the register's verified guards, who decided (an account id), a person's note, and the proposals kept as proposed",
+     "erased": "each note given the erased marker with the whole mandate's erasure (SUBJECT_HOOKS migrations/equivalence); it names no data subject",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "SQLite cursors",
+     "lives": "migrations/<mandate_id>/sql_cursors.json",
+     "holds": "per (source, table) the SQLite source's checkpoint (the cursor column's newest value read), the row count and any pause with its reason (W3115 in part)",
+     "erased": "each checkpoint given the erased marker with the whole mandate's erasure (SUBJECT_HOOKS migrations/sql_cursors)",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    }
+   ]
   },
   {
    "store": "computed:agentic_core/mcp/lifecycle.py:store_path",
@@ -4421,6 +4707,167 @@
     "method": "none needed by account: it holds no account id; what a person typed for one call is kept as the Owner decides the period (FU-1817)",
     "key": "none"
    }
+  },
+  {
+   "store": "computed:agentic_core/org/ai_participant.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/ai_participant.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/ai_roles.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the person's account id taken out of every AI role they added or removed, and the drafts they asked for blanked (task, text and envelope), the record kept (W2206)",
+    "key": "the account's id (added_by, removed_by, asked_by)"
+   },
+   "holds": "per entity: each AI role a member added to a channel (its role key, the account ids of who added and who removed it, when); each draft the organisation's AI made for a person (the account id of who asked, the task, the draft's text, the ids and sha256 of the messages it read, the call envelope, when it was sent and the message it became, or that it was discarded); no message's words beyond the draft's own"
+  },
+  {
+   "store": "computed:agentic_core/org/assignments.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/assignments.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/assignments.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the person's account id taken out of every assignment they made, handed in, checked or failed, and the words they wrote blanked to \"[erased]\"; the record kept (W2208)",
+    "key": "the account's id (created_by; output.by; checks' by; failure.by)"
+   },
+   "holds": "per entity: each assignment (its commission's id, objective, responsible seat and whether a person or an AI holds it, its authority - the owner's word with their account id and when, or a change record's id and tier - expected output, acceptance criterion, reviewing seat, dependencies, evidence links, uncertainty, due date, the meeting item it came from, its state, its output with who handed it in or that it is the AI's draft, each check with who made it, whether it was met and the note, and a failure with its error), and the account id of who made it; no score, rank or per-person figure"
+  },
+  {
+   "store": "computed:agentic_core/org/knowledge.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/knowledge.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/knowledge.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209)",
+    "key": "the account's id (author; versions' by; derived answers' asked_by)"
+   },
+   "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index"
+  },
+  {
+   "store": "computed:agentic_core/org/meeting_store.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/meeting_store.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/meeting_records.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44, and the live sessions' hold H15): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the person's tracks and turns blanked, every summary derived from them blanked, their consents taken out, and their display label in adopted minutes made \"a participant\" (MQ21) (W2214)",
+    "key": "the account's id (participant; consents)"
+   },
+   "holds": "per entity: a meeting's recordings, transcripts and AI summaries, SYNTHETIC only (made by the machine's command; capture is held for every account: no recording policy is approved): each item's kind, the participant's account id and display label, a made-up signal's descriptor or a made-up turn's words, the ids a summary is derived from, each participant's own consent, the expiry (policy not decided: the Owner's) and whether its participant removed it; and each live session's connectivity as counts (connected, failed), no person named"
+  },
+  {
+   "store": "computed:agentic_core/org/mentoring.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/mentoring.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/mentoring.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G28's guards open it in their own process and drive the erasure's hook row \"org_g28\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's account id taken out of every offer and pairing, the expertise they declared, the plan and notes they wrote as a mentee and the feedback they gave as a mentor blanked, and a pairing they were in ended; the records kept (W2210)",
+    "key": "the account's id (an offer's by; a pairing's mentor and mentee; feedback's by)"
+   },
+   "holds": "per entity: each offer to mentor (the account id of who offers, their expertise in their own words, declared and not verified, open or withdrawn, when); each pairing (the account ids of its mentor and mentee, when each opted in, its state and who ended it, the mentee's plan and notes with whether each is shared with the mentor or removed, the mentor's feedback in words); no score, rating or rank"
+  },
+  {
+   "store": "computed:agentic_core/org/challenges.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/challenges.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/challenges.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G28's guards open it in their own process and drive the erasure's hook row \"org_g28\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's account id taken out of every challenge they made or judge, the judgements they wrote blanked, and their links and milestones kept as \"an erased account\"; the records kept (W2210)",
+    "key": "the account's id (created_by; judges; a judgement's, link's or milestone's by)"
+   },
+   "holds": "per entity: each challenge (title, criteria in words, the account ids of its judges and maker), the artefacts linked to it by id and who linked them, each judge's words, and each member's own statement that their team reached a milestone (shown only as counts at or above five people); no score, rating or rank"
+  },
+  {
+   "store": "computed:agentic_core/org/pathways.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/pathways.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/pathways.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G28's guards open it in their own process and drive the erasure's hook row \"org_g28\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's own progress taken out whole (it is theirs alone, MQ18) and their account id taken out of the pathways they made; the pathways kept (W2210)",
+    "key": "the account's id (a progress row's key; created_by)"
+   },
+   "holds": "per entity: each pathway (title, its ordered steps as knowledge record ids or Research Library item ids, who made it); each person's own progress, keyed by their account id (the steps they say they completed, and whether they share it with the entity's owner, with when); no certificate, score or ranking"
   }
  ],
  "pending": [

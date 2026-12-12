@@ -262,6 +262,14 @@
     "scripts/round_tools/captures/w1106_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/StatutePanel.provision.fixture.json": {
+   "written_by": [
+    "G12"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g12_statute_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/SupportClaims.fixture.json": {
    "written_by": [
     "W964",
@@ -370,6 +378,13 @@
     "W1803"
    ],
    "how": "W1804 (merged round M28; lane L, P5.9 clause 2): InvoicesPanel.fixture.json captured from the invoice routes' own answers on a fresh store with two made-up registered entities, sign-in off: an invoice raised, approved, its settlement held at Change Control, approved there and settled, and the listing after. Its capture script is not kept in the tree: the lane captured it on the Owner's own computer and the script was not carried into the tree at integration."
+  },
+  "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.fixture.json": {
+   "written_by": [
+    "W2116",
+    "W2117"
+   ],
+   "how": "W2116 + W2117 (merged round G18, P8.15): OpsEntitySupport.fixture.json is GET /api/v1/support/entity/{vsb_id}'s answer (agentic_core/api/support.py support_entity) on a fresh made-up data root with sign-in off: one made-up entity, one ticket naming it, two incidents of its compliance screen, a consent for one with the one read logged under it, and a fix offered; \"empty\" is the same answer with nothing recorded. The module's own functions were called and the route's answer dumped; its capture script is not kept in the tree."
   },
   "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.fixture.json": {
    "written_by": [
@@ -1107,6 +1122,13 @@
     "scripts/round_tools/captures/w1004_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/domains/ScienceHub.g15.fixture.json": {
+   "written_by": [
+    "W2310",
+    "W2311"
+   ],
+   "how": "W2310 + W2311 (merged round G15, P10.11): ScienceHub.g15.fixture.json holds the science routes' answers on a fresh made-up data root with sign-in off, the hazard screen reading the suite's test-only placeholder file and every search answered by a stand-in adapter (three made-up records; nothing left the machine): GET /api/v1/science/enquiry/modes, POST /api/v1/science/enquiry (quick, on the floor), agentic_core/science/enquiry.py run's own answer with a stand-in native drafter (one sentence shown, one withheld), POST /api/v1/science/verify, GET /api/v1/science/reviews (empty, then with one scoping review), GET /api/v1/science/reviews/{id} after it started and searched, GET /api/v1/science/instruments/explore and GET /api/v1/science/runs/envelopes, each answer dumped as the route gave it; \"held\" is the hold's own sentence (agentic_core/holds.py HELD_TEXT). Its capture script is not kept in the tree."
+  },
   "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.fixture.json": {
    "written_by": [
     "W926"
@@ -1720,6 +1742,12 @@
    "scripts": [
     "scripts/round_tools/captures/w1976e_journey_capture.py"
    ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.fixture.json": {
+   "written_by": [
+    "W2504"
+   ],
+   "how": "W2504 (merged round G09, review 2; FU-2686): LabComparePanel.fixture.json captured from agentic_core/api/instrument_cell's cell_compare and cell_experiments over one made-up kept run of E1 (synthetic: a stopped run, a baseline that failed 7 of 10, a candidate whose criterion was not assessed), each answer dumped as the route gives it. Its capture script is not kept in the tree."
   },
   "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.fixture.json": {
    "written_by": [

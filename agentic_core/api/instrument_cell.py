@@ -121,9 +121,34 @@ def registry_defects(registry: List[Dict[str, Any]]) -> List[str]:
                     out.append(f"{rid}: declares that it needs nothing without saying what was read to conclude it")
                 elif kind == "none" and len(needs) != 1:
                     out.append(f"{rid}: declares that it needs nothing beside {len(needs) - 1} other need(s)")
+        out.extend(lab_field_defects(r))
     return out
 
 
+def lab_field_defects(r: Dict[str, Any]) -> List[str]:
+    """W2500 (O01, P12.1) - a registration lacking one of the five lab fields, or stating one the cell cannot read."""
+    rid, out = r.get("id"), []
+    for f in _fab.LAB_FIELDS:
+        if f not in r:
+            out.append(f"{rid}: declares no {f} (W2500: hardware, determinism, licence_ref, data_class, verification)")
+    hw = r.get("hardware")
+    if "hardware" in r and not (isinstance(hw, dict) and hw.get("cpu") is True and hw.get("gpu") in _fab.GPU_WORDS
+                                and (hw.get("memory_floor_mb") is None or isinstance(hw.get("memory_floor_mb"), int))
+                                and str(hw.get("memory_basis") or "").strip()):
+        out.append(f"{rid}: declares a hardware field the cell cannot read")
+    if "determinism" in r and (r.get("determinism") not in _fab.DETERMINISM_WORDS
+                               or not str(r.get("determinism_why") or "").strip()):
+        out.append(f"{rid}: declares a determinism without one of its three words and a sentence why")
+    if "licence_ref" in r and not str(r.get("licence_ref") or "").strip():
+        out.append(f"{rid}: declares an empty licence_ref")
+    ver = r.get("verification")
+    if "verification" in r and ver != "none" and not (isinstance(ver, list) and ver
+                                                      and all(k in CRITERION_KINDS for k in ver)):
+        out.append(f"{rid}: declares a verification that is not the cell's criterion kinds or \"none\"")
+    return out
+
+
+CRITERION_KINDS = ("resource_outcome", "quality_gate", "served_by", "duration", "calls")
 _DEFECTS = registry_defects(_fab._REGISTRY)
 if _DEFECTS:      # refused at import: a resource with no contract must not be selectable by accident
     raise RuntimeError("the resource registry holds registrations without a usable contract: "
@@ -354,6 +379,22 @@ _CHECKED_WORD = {"met": "available", "unmet": "unavailable", "not_declared": "no
                  "not_checked": "not_checked"}
 
 
+NO_CUDA = "unavailable: no CUDA device visible to this process"
+
+
+def hardware_check(r: Dict[str, Any], probe: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """W2500 - None when the registration's hardware can run here; else the sentence why not (tiers.machine()'s probe)."""
+    hw = r.get("hardware") if isinstance(r.get("hardware"), dict) else {}
+    if hw.get("gpu") != "required":
+        return None
+    if probe is None:
+        from agentic_core.ai.native import tiers as _t2500
+        probe = _t2500.machine()
+    if probe.get("cuda") is True:
+        return None
+    return f"{NO_CUDA} ({probe.get('cuda_basis') or 'the probe said nothing more'})"
+
+
 def availability(rid: str, app=None) -> Dict[str, Any]:
     """available | prompt_stage_only | not_checked — with the reason, and what was NOT checked."""
     if isinstance(rid, str) and rid.startswith(_fab.MCP_TOOL_PREFIX):
@@ -411,6 +452,11 @@ def availability(rid: str, app=None) -> Dict[str, Any]:
     else:
         checked = "unavailable" if state == "prompt_stage_only" else "not_checked"
         checked_basis = reason
+    #  W2500 (O01, P12.1 clause 2) - the hardware field read against tiers.py's probe, now: a resource that requires a GPU
+    #  is unavailable on a machine where none is visible to this process, never available. None is "required" today.
+    _hw2500 = hardware_check(base)
+    if _hw2500 is not None:
+        checked, checked_basis = "unavailable", _hw2500
     if rid in _WORKER_ONLY:
         #  W2008 (P7.8) - `state` keeps its meaning (a handler branch: the fabric's branch for the sandbox refuses to
         #  compose it). Whether it may RUN here is the clause's word: unavailable off a worker or on the release
@@ -820,7 +866,6 @@ def recheck(spec: Dict[str, Any], app=None) -> List[Dict[str, Any]]:
 
 # ── criteria: met / unmet / not assessed, each with the evidence it was read from ─────────────────
 #  W832 (FU-896) - every kind `assess` reads. Anything else is free text, which nothing here can read a run against.
-CRITERION_KINDS = ("resource_outcome", "quality_gate", "served_by", "duration", "calls")
 _STRUCTURAL = {"served_by": ("served_by", "is"), "duration": ("duration_ms", "at_most_ms"), "calls": ("calls", "at_most")}
 
 
@@ -1091,3 +1136,55 @@ async def cell_verify(req: VerifyRequest, user: dict | None = Depends(_fab.get_c
                 ("attempted: the fabric ran this resource's handler on this run. NOT KNOWN which composed "
                  "resources were not attempted: this run was recorded before the composed list was kept "
                  "with it"))}
+
+
+#  W2504 (O02, P12.5; merged round G09) - CANDIDATES ARE COMPARED ON STATED CRITERIA, AND THE INCUMBENT STAYS UNLESS
+#  SOMETHING IS BETTER. Reads the lab's kept records and runs nothing: per arm each criterion's value with its units,
+#  each hard constraint met / unmet / not assessed, the non-dominated set over the objectives among arms meeting every
+#  hard constraint, no weighted total, and "keep the incumbent" when no candidate dominates the baseline. A reader sees
+#  only experiments whose records name them as owner (the Owner's own: an administrator's); another reader's answer is
+#  the unknown experiment's, word for word.
+@router.get("/compare")
+async def cell_compare(experiment: str, user: dict | None = Depends(_fab.get_current_user)):
+    from agentic_core.lab import record as _lab
+    if user is not None and not isinstance(user, dict):
+        user = None
+    unknown = HTTPException(status_code=404, detail=f"No experiment {experiment[:60]} with a kept run was found.")
+    try:
+        defn = _lab.experiment(experiment)
+    except _lab.Refused:
+        raise unknown from None
+    runs = _lab.runs_for(user, experiment)
+    if not runs:
+        raise unknown
+    arms = _lab.arms_of(runs)
+    out = _lab.compare(defn, arms)
+    latest = sorted(runs, key=lambda r: str(r.get("ended_at") or ""))[-1]
+    out["runs"] = [{"run_id": r.get("run_id"), "ended_at": r.get("ended_at"), "stopped": r.get("stopped"),
+                    "data_root_unchanged": r.get("data_root_unchanged"), "calibrated": r.get("calibrated"),
+                    "arms": {k: {"passing": (v or {}).get("passing"), "denominator": (v or {}).get("denominator"),
+                                 "counts": (v or {}).get("counts")} for k, v in (r.get("arms") or {}).items()}}
+                   for r in runs]
+    out["read_from"] = latest.get("run_id")
+    out["basis"] = ("read from the lab's kept records (python -m agentic_core.lab run, the Owner's command on a "
+                    "development worker); this route runs nothing")
+    return out
+
+
+@router.get("/experiments")
+async def cell_experiments(user: dict | None = Depends(_fab.get_current_user)):
+    """W2504 (P12.5 clause 6) - the experiments of the one register, each with the count of its runs this reader may
+    read (their own; the Owner's: an administrator's). Reads; runs nothing."""
+    from agentic_core.lab import record as _lab
+    if user is not None and not isinstance(user, dict):
+        user = None
+    try:
+        reg = _lab.load_register()
+    except _lab.Refused as e:
+        raise HTTPException(status_code=503, detail=f"{e}; no experiment is listed") from None
+    mine = _lab.runs_for(user)
+    return {"experiments": [{"id": e.get("id"), "kind": e.get("kind"), "hypothesis": e.get("hypothesis"),
+                             "runs": sum(1 for r in mine if r.get("experiment") == e.get("id"))}
+                            for e in reg["experiments"]],
+            "register_digest": reg.get("digest"),
+            "basis": "the one experiment register (docs/LAB_EXPERIMENTS.json) and the kept runs this reader may read"}

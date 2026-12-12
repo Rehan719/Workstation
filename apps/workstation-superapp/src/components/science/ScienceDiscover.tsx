@@ -1,0 +1,151 @@
+// G15 (W2310 + W2311, P10.11) - THE DISCOVER TAB: the enquiry assistant (agentic_core/science/enquiry.py through
+// POST /api/v1/science/enquiry), behind the hold of scholarly retrieval (HS-1).
+//
+// The modes' limits are the server's declared table (GET /api/v1/science/enquiry/modes), drawn as it is. An answer
+// is drawn in the server's order: each stage's record (its outcome and counts; no model's reasoning is shown, and none
+// is reconstructed), then the verified list first, each record with the levels its mode computed, in words; then the
+// synthesis, where every sentence shown cites a held span, and the sentences withheld with why; on the floor, the
+// server's own "no synthesis on this machine" and the abstracts' own words. The evidence browser opens one of the
+// caller's claims with its links and spans (GET /api/v1/science/claims/{id}).
+import React, { useEffect, useState } from 'react';
+
+import { apiJson, errorMessage } from '../../lib/api';
+import { LevelWords, Read, TabState, readTab } from './scienceRead';
+
+export const MODES_URL = '/api/v1/science/enquiry/modes';
+export const ENQUIRY_URL = '/api/v1/science/enquiry';
+
+interface Modes { modes: Record<string, { said: string; records: number }>; routed: Record<string, string>; stages: string[] }
+
+export const EvidenceBrowser: React.FC = () => {
+  const [id, setId] = useState('');
+  const [claim, setClaim] = useState<any>(null);
+  const [said, setSaid] = useState('');
+  const open = async () => {
+    setClaim(null);
+    try {
+      setClaim(await apiJson(`/api/v1/science/claims/${encodeURIComponent(id.trim())}`));
+      setSaid('');
+    } catch (e) {
+      setSaid(errorMessage(e));
+    }
+  };
+  const c = claim?.claim ?? claim;
+  return (
+    <section data-testid="science-evidence-browser" className="space-y-2">
+      <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">Evidence browser</h4>
+      <label className="text-xs text-slate-400 flex flex-col gap-1">Claim id
+        <input value={id} onChange={e => setId(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white" />
+      </label>
+      <button type="button" onClick={open} disabled={!id.trim()} className="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-highlight">Open the claim</button>
+      {said && <p data-testid="science-evidence-said" className="text-xs text-amber-400">{said}</p>}
+      {c && (
+        <div data-testid="science-evidence-claim" className="space-y-1 text-xs text-slate-300">
+          <p>{String(c.text ?? '')}</p>
+          <ul className="list-disc pl-4">
+            {(Array.isArray(c.links) ? c.links : []).map((l: any, i: number) => (
+              <li key={i} data-testid="science-evidence-link">
+                {String(l?.relation ?? '')}: {l?.span?.text != null ? String(l.span.text)
+                  : `the span's text is not kept here (${String(l?.span?.length ?? '?')} characters)`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export const ScienceDiscover: React.FC = () => {
+  const [modes, setModes] = useState<Read<Modes>>({ state: 'reading' });
+  const [question, setQuestion] = useState('');
+  const [mode, setMode] = useState('quick');
+  const [answer, setAnswer] = useState<any>(null);
+  const [said, setSaid] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    readTab<Modes>(MODES_URL).then(r => { if (alive) setModes(r); });
+    return () => { alive = false; };
+  }, []);
+
+  if (modes.state !== 'ok') return <TabState tab="discover" read={modes} />;
+  const table = modes.data.modes || {};
+
+  const ask = async () => {
+    setBusy(true);
+    setAnswer(null);
+    try {
+      setAnswer(await apiJson(ENQUIRY_URL, { method: 'POST', body: { question, mode } }));
+      setSaid('');
+    } catch (e) {
+      setSaid(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const syn = answer?.answer?.synthesis;
+
+  return (
+    <div data-testid="science-discover" className="space-y-6">
+      <table data-testid="science-modes-table" className="text-xs text-slate-300 w-full">
+        <caption className="text-left text-[10px] text-slate-500 pb-1">Each mode's limits, as the server declares them</caption>
+        <tbody>
+          {Object.entries(table).map(([k, m]) => (
+            <tr key={k}><th scope="row" className="text-left pr-3 text-highlight">{k}</th><td>{m.said}</td></tr>
+          ))}
+          {Object.entries(modes.data.routed || {}).map(([k, w]) => (
+            <tr key={k}><th scope="row" className="text-left pr-3 text-slate-500">{k}</th><td>{w}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="space-y-2">
+        <label className="text-xs text-slate-400 flex flex-col gap-1">Your question
+          <textarea value={question} onChange={e => setQuestion(e.target.value)} rows={3} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white" />
+        </label>
+        <label className="text-xs text-slate-400 flex flex-col gap-1">Mode
+          <select value={mode} onChange={e => setMode(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white">
+            {Object.keys(table).map(k => <option key={k} value={k}>{k}</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={ask} disabled={busy || !question.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-slate-800 text-highlight">Ask</button>
+      </div>
+      {said && <p data-testid="science-enquiry-said" className="text-xs text-amber-400">{said}</p>}
+      {answer && (
+        <div className="space-y-4">
+          <ol data-testid="science-stages" className="text-[11px] text-slate-400 space-y-1">
+            {(answer.stages || []).map((s: any, i: number) => (
+              <li key={i}>{String(s.stage)}: {String(s.outcome)}
+                {s.counts && Object.keys(s.counts).length > 0
+                  ? ` (${Object.entries(s.counts).map(([k, v]) => `${k} ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`).join(', ')})` : ''}
+              </li>
+            ))}
+          </ol>
+          <ul data-testid="science-verified" className="space-y-3">
+            {(answer.answer?.verified || []).map((r: any) => (
+              <li key={r.source_id} className="text-xs text-slate-300">
+                <p className="font-bold">{String(r.title ?? 'a record with no title')}</p>
+                <p className="text-[10px] text-slate-500">{String(r.from ?? '')}</p>
+                <LevelWords words={r.words} />
+                {r.abstract && <p data-testid="science-abstract" className="text-[11px] text-slate-400">{String(r.abstract)} ({String(r.abstract_said_by ?? 'its provider')}'s words)</p>}
+              </li>
+            ))}
+          </ul>
+          <div data-testid="science-synthesis" className="text-xs text-slate-300 space-y-1">
+            <p className="text-[10px] text-slate-500">{String(syn?.said ?? '')}</p>
+            {(syn?.sentences || []).map((s: any, i: number) => <p key={i}>{String(s.sentence)}</p>)}
+            {(syn?.withheld || []).length > 0 && (
+              <ul data-testid="science-withheld" className="text-[11px] text-amber-400 list-disc pl-4">
+                {syn.withheld.map((w: any, i: number) => <li key={i}>Withheld: {String(w.sentence)} ({String(w.why)})</li>)}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+      <EvidenceBrowser />
+    </div>
+  );
+};
+
+export default ScienceDiscover;

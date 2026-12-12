@@ -1430,11 +1430,13 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
 
 
 @router.delete("/learner/{uid}", dependencies=_ASKS)
-async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)):
+async def learner_delete(uid: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
     """W852 (FU-1167) - remove the signed-in learner's record at their request, with any copy a corrupt read set
-    aside. Says what it removed."""
+    aside. Says what it removed. W1797 (G14): it cannot be undone, so the words are typed back (`confirm`)."""
     _signed_in_learner(user)
     key = _learner_key(uid, user)
+    from agentic_core.api._irreversible import RECORD_WORDS, typed_back as _tb1797
+    _tb1797(confirm, RECORD_WORDS, f"'{RECORD_WORDS}'")
     removed = []
     for part, path in (("memorisation record", _hifz_path(key)), ("award record", _gami_path(key)),
                        ("imported portion plan", _extras.plans.path_for(key))):          # W1908

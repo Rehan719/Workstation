@@ -1,0 +1,7 @@
+# locks/worker/ortools.txt - a worker environment of the one set (integration I4), written alone by
+# scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
+# status: pending
+# modules: ortools
+# for: OS-05 (W3014; P15.16), G40
+# why: ortools not present on the machine that wrote this; a pin is written only for what is present, and nothing is fetched
+# pending: ortools

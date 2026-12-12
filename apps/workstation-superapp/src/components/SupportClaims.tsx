@@ -81,42 +81,42 @@ export const SupportClaims: React.FC = () => {
     }
   };
 
-  const field = 'bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white';
+  const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <section data-testid="support-claims" className="space-y-3">
-      <h2 className="text-[10px] font-black uppercase tracking-widest text-highlight">Claims that an output is wrong</h2>
+      <h2 className="text-xs font-semibold text-highlight">Claims that an output is wrong</h2>
       {readError ? (
-        <p data-testid="claims-unread" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">
+        <p data-testid="claims-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read the claims — {readError}
         </p>
       ) : !answer ? (
-        <p className="text-[10px] text-slate-600">Reading the claims…</p>
+        <p className="text-xs text-ink-muted">Reading the claims…</p>
       ) : (
         <>
-          <p data-testid="claims-basis" className="text-[10px] text-slate-500 leading-relaxed">{answer.basis}</p>
-          <p data-testid="claims-open" className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+          <p data-testid="claims-basis" className="text-xs text-ink-muted leading-relaxed">{answer.basis}</p>
+          <p data-testid="claims-open" className="text-xs font-semibold text-ink-secondary">
             {answer.open} open of {answer.claims.length}
           </p>
           {answer.claims.length === 0 && (
-            <p data-testid="claims-none" className="text-[10px] text-slate-600">No claim has been raised.</p>
+            <p data-testid="claims-none" className="text-xs text-ink-muted">No claim has been raised.</p>
           )}
           {answer.claims.map(c => (
-            <div key={c.claim_id} data-testid={`claim-${c.claim_id}`} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-              <p className="text-sm font-black text-white">{c.state} — {named(c)}</p>
+            <div key={c.claim_id} data-testid={`claim-${c.claim_id}`} className="p-3 rounded-xl bg-surface border border-subtle space-y-1">
+              <p className="text-sm font-black text-ink">{c.state} — {named(c)}</p>
               {c.artefact_kind === 'answer' && c.artefact.basis && (
-                <p data-testid={`claim-answer-${c.claim_id}`} className="text-[10px] text-slate-500">{c.artefact.basis}</p>
+                <p data-testid={`claim-answer-${c.claim_id}`} className="text-xs text-ink-muted">{c.artefact.basis}</p>
               )}
-              <p className="text-[10px] text-slate-400">What is wrong: {c.what_is_wrong}</p>
-              <p className="text-[10px] text-slate-400">{c.state_basis}.</p>
-              <p className="text-[10px] text-slate-500">Answered by: {c.named_owner.owner ?? 'an administrator'} — {c.named_owner.basis}.</p>
+              <p className="text-xs text-ink-muted">What is wrong: {c.what_is_wrong}</p>
+              <p className="text-xs text-ink-muted">{c.state_basis}.</p>
+              <p className="text-xs text-ink-muted">Answered by: {c.named_owner.owner ?? 'an administrator'} — {c.named_owner.basis}.</p>
               {c.answer_logged_basis && (
-                <p data-testid={`claim-logged-${c.claim_id}`} className="text-[10px] text-slate-500">{c.answer_logged_basis}.</p>
+                <p data-testid={`claim-logged-${c.claim_id}`} className="text-xs text-ink-muted">{c.answer_logged_basis}.</p>
               )}
-              <p className="text-[9px] text-slate-600">Raised by {c.raised_by} at {c.raised_at}</p>
+              <p className="text-xs text-ink-muted">Raised by {c.raised_by} at {c.raised_at}</p>
             </div>
           ))}
           {works.length === 0 ? (
-            <p data-testid="claims-no-deliverable" className="text-[10px] text-slate-600">
+            <p data-testid="claims-no-deliverable" className="text-xs text-ink-muted">
               You have no deliverable to raise a claim against.
             </p>
           ) : (
@@ -128,11 +128,11 @@ export const SupportClaims: React.FC = () => {
               <input value={wrong} aria-label="What is wrong" placeholder="What is wrong with it"
                 onChange={e => setWrong(e.target.value)} className={field} />
               <button type="button" disabled={busy || !artefact} onClick={raise}
-                className="text-[10px] font-black uppercase text-sovereign bg-highlight px-3 py-1.5 rounded-lg">Raise a claim</button>
+                className="text-xs font-black uppercase text-accent-ink bg-highlight px-3 py-1.5 rounded-lg">Raise a claim</button>
             </div>
           )}
-          {refused && <p data-testid="claims-refused" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">{refused}</p>}
-          {done && <p data-testid="claims-done" className="text-[11px] text-slate-300">{done}</p>}
+          {refused && <p data-testid="claims-refused" role="alert" className="text-xs font-bold text-warn leading-relaxed">{refused}</p>}
+          {done && <p data-testid="claims-done" className="text-xs text-ink-secondary">{done}</p>}
         </>
       )}
     </section>

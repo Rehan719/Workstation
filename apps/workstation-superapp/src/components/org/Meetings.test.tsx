@@ -1,7 +1,7 @@
 // W2207 (merged round R04; P9.7) - the meetings panel, rendered against answers shaped as agentic_core/org/meetings.py
 // shows them: each participant marked person or AI; the AI draft labelled a draft until a person adopts it; a proposed
 // decision shown by its change record's state (or "not filed" in Change Control's words), never as "decided"; actions
-// not built yet (R05); the organiser's counts and no list of who joined when.
+// are assignments (FU-2275, G17); the organiser's counts and no list of who joined when.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -21,7 +21,7 @@ const M = {
     decisions: [{ title: 'Raise the cap', proposer_label: "the entity's owner", change: { cca_id: 'cca-0123456789', status: 'submitted', impact_tier: 'HIGH' }, not_filed: null },
       { title: 'A reserved title', proposer_label: "the entity's owner", change: null, not_filed: 'not filed: the title is reserved' }] }],
   drafts: [{ draft_id: 'dr-aaaaaaaaaaaa', text: 'Draft: the budget was discussed.', label: LABEL }],
-  minutes: null, actions: 'Actions are not built yet: they arrive with assignments (R05). Nothing was written.',
+  minutes: null, actions: 'An action on an agenda item is an assignment (W2208): made by the organiser with the item\'s owner seat responsible, checked by a named person against its criterion.',
   counts: { going: 2, not_going: 0, joined: 1 },
 };
 
@@ -38,6 +38,7 @@ describe('the meetings panel (W2207)', () => {
     expect(screen.getByText(/change record cca-0123456789: submitted/)).toBeTruthy();
     expect(screen.getByText(/not filed: the title is reserved/)).toBeTruthy();
     expect(screen.getByText('a link you cannot open')).toBeTruthy();
+    //  CHANGED ON PURPOSE (G17, FU-2275): an action is an assignment now; with no owner seat on the item it cannot be given
     expect((screen.getByRole('button', { name: /Add an action/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Going 2 · not going 0 · joined 1/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/decided|joined at/i);

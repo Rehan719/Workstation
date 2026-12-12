@@ -96,13 +96,13 @@ export const AuthorshipEngine: React.FC = () => {
     <div className="space-y-10 pb-24">
       {/* Header */}
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-aura mb-2">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-2">
           Intelligence Engine · APIE
         </p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">
           Authorship Intelligence
         </h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           9-stage Scholarship & Authorship pipeline — from source discovery through peer review simulation,
           revision intelligence, and publication readiness. Each stage is one structured prompt through the
           in-house gateway, and each card says what served it. No cognitive lenses or MJM run here.
@@ -112,11 +112,11 @@ export const AuthorshipEngine: React.FC = () => {
       {/* Stage tracker */}
       <Card className="p-6">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+          <h3 className="text-xs font-semibold text-ink-muted">
             9-Stage Authorship Pipeline
           </h3>
           {running && (
-            <span className="text-[10px] font-black text-aura uppercase tracking-widest animate-pulse">
+            <span className="text-xs font-semibold text-accent animate-pulse">
               {progress}% returned
             </span>
           )}
@@ -129,18 +129,18 @@ export const AuthorshipEngine: React.FC = () => {
             return (
               <div
                 key={key}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider border transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                   outcome === 'model'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                    ? 'bg-emerald-500/10 text-ok border-emerald-500/20'
                     : outcome === 'failed'
-                    ? 'bg-vital/10 text-vital border-vital/20'
+                    ? 'bg-vital/10 text-danger border-vital/20'
                     : outcome === 'external'
-                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                    ? 'bg-amber-500/10 text-warn border-amber-500/20'
                     : outcome === 'floor'
-                    ? 'bg-slate-800 text-slate-400 border-slate-700'
+                    ? 'bg-surface-raised text-ink-muted border-subtle'
                     : active
                     ? 'bg-highlight/10 text-highlight border-highlight/30 animate-pulse'
-                    : 'bg-slate-900 text-slate-600 border-slate-800'
+                    : 'bg-surface text-ink-muted border-subtle'
                 }`}
               >
                 {result
@@ -155,9 +155,9 @@ export const AuthorshipEngine: React.FC = () => {
         </div>
         {running && (
           <div className="mt-4">
-            <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+            <div className="w-full h-1 bg-surface rounded-full overflow-hidden">
               <div
-                className="h-full bg-aura transition-all duration-700 ease-out"
+                className="h-full bg-accent transition-all duration-700 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -168,7 +168,7 @@ export const AuthorshipEngine: React.FC = () => {
       {/* Input form */}
       <Card className="p-8 space-y-7">
         <div>
-          <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+          <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
             Topic / Thesis / Research Question
           </label>
           <textarea
@@ -176,14 +176,14 @@ export const AuthorshipEngine: React.FC = () => {
             onChange={e => setTopic(e.target.value)}
             placeholder="State your scholarly topic, thesis, or central research question in detail..."
             rows={4}
-            className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-aura/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50 resize-none"
           />
         </div>
 
         <div className="grid grid-cols-1 @[440px]:grid-cols-2 gap-6">
           {/* Genre */}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
               Genre
             </label>
             <div className="flex flex-wrap gap-2">
@@ -192,10 +192,10 @@ export const AuthorshipEngine: React.FC = () => {
                   key={g}
                   type="button"
                   onClick={() => setGenre(g)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     genre === g
-                      ? 'bg-aura/20 text-aura border border-aura/40'
-                      : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
                   {g}
@@ -206,7 +206,7 @@ export const AuthorshipEngine: React.FC = () => {
 
           {/* Citation style */}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
               Citation Style
             </label>
             <div className="flex flex-wrap gap-2">
@@ -215,10 +215,10 @@ export const AuthorshipEngine: React.FC = () => {
                   key={cs}
                   type="button"
                   onClick={() => setCitationStyle(cs)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     citationStyle === cs
-                      ? 'bg-aura/20 text-aura border border-aura/40'
-                      : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
                   {cs}
@@ -229,12 +229,12 @@ export const AuthorshipEngine: React.FC = () => {
 
           {/* §7 user design control — rigor (honored at run time) */}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Rigor</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Rigor</label>
             <div className="flex flex-wrap gap-2">
               {(['standard', 'rigorous', 'exhaustive'] as const).map(r => (
                 <button key={r} type="button" onClick={() => setRigor(r)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-                    rigor === r ? 'bg-aura/20 text-aura border border-aura/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    rigor === r ? 'bg-accent/20 text-accent border border-aura/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
                   {r}
                 </button>
               ))}
@@ -245,7 +245,7 @@ export const AuthorshipEngine: React.FC = () => {
         {/* Domain + extras */}
         <div className="grid grid-cols-1 @[440px]:grid-cols-3 gap-6">
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
               Domain
             </label>
             <div className="flex flex-wrap gap-2">
@@ -254,10 +254,10 @@ export const AuthorshipEngine: React.FC = () => {
                   key={d}
                   type="button"
                   onClick={() => setDomain(d)}
-                  className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                     domain === d
-                      ? 'bg-aura/20 text-aura border border-aura/40'
-                      : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
                   {d}
@@ -267,26 +267,26 @@ export const AuthorshipEngine: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
               Target Audience
             </label>
             <input
               value={audience}
               onChange={e => setAudience(e.target.value)}
               placeholder="e.g. academic peers, policymakers..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-aura/50"
+              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50"
             />
           </div>
 
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
               Target Word Count
             </label>
             <input
               value={wordCount}
               onChange={e => setWordCount(e.target.value)}
               placeholder="e.g. 8000"
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-aura/50"
+              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50"
             />
           </div>
         </div>
@@ -295,13 +295,13 @@ export const AuthorshipEngine: React.FC = () => {
           <Button
             onClick={run}
             disabled={running || !topic.trim()}
-            className="flex items-center gap-2 bg-aura text-sovereign"
+            className="flex items-center gap-2 bg-accent text-accent-ink"
           >
             {running ? <Loader2 size={16} className="animate-spin" /> : <BookOpen size={16} />}
             {running ? 'Running Authorship Pipeline...' : 'Run APIE — 9 Stages'}
           </Button>
           {error && (
-            <p className="text-vital text-xs font-bold flex items-center gap-2">
+            <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}
             </p>
           )}
@@ -312,14 +312,14 @@ export const AuthorshipEngine: React.FC = () => {
       {stageEvents.length > 0 && (
         <div className="space-y-3" ref={feedRef}>
           <div className="flex items-center justify-between">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <h3 className="text-xs font-semibold text-ink-muted">
               Pipeline Output — {ranCount(stageEvents)} of {APIE_STAGES.length} stages ran
             </h3>
             {stageEvents.length > 0 && (
               <button
                 type="button"
                 onClick={() => setOpen(allOpen ? new Set() : new Set(stageEvents.map(numOf)))}
-                className="text-[9px] font-black uppercase text-slate-500 hover:text-aura tracking-widest transition-colors"
+                className="text-xs font-semibold text-ink-muted hover:text-accent transition-colors"
               >
                 {allOpen ? 'Collapse All' : 'Expand All'}
               </button>
@@ -336,15 +336,15 @@ export const AuthorshipEngine: React.FC = () => {
                   type="button"
                   onClick={() => toggle(num)}
                   aria-expanded={open.has(num)}
-                  className="w-full flex items-center justify-between p-5 text-left hover:bg-slate-800/30 transition-all"
+                  className="w-full flex items-center justify-between p-5 text-left hover:bg-surface-raised/30 transition-all"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-aura/10 flex items-center justify-center shrink-0">
-                      <StageIcon size={14} className="text-aura" />
+                    <div className="w-8 h-8 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
+                      <StageIcon size={14} className="text-accent" />
                     </div>
                     <div>
-                      <p className="font-black text-white text-sm">{ev.label}</p>
-                      <p className="text-[9px] font-bold uppercase text-slate-500 mt-0.5 flex items-center gap-2">
+                      <p className="font-black text-ink text-sm">{ev.label}</p>
+                      <p className="text-xs font-bold uppercase text-ink-muted mt-0.5 flex items-center gap-2">
                         Stage {ev.data?.stage_num} of {ev.data?.total ?? APIE_STAGES.length}
                         <StageBadge data={ev.data as StageData} />
                       </p>
@@ -352,16 +352,16 @@ export const AuthorshipEngine: React.FC = () => {
                     <StageMark data={ev.data as StageData} className="ml-2" />
                   </div>
                   {open.has(num)
-                    ? <ChevronUp size={14} className="text-slate-500 shrink-0" />
-                    : <ChevronDown size={14} className="text-slate-500 shrink-0" />}
+                    ? <ChevronUp size={14} className="text-ink-muted shrink-0" />
+                    : <ChevronDown size={14} className="text-ink-muted shrink-0" />}
                 </button>
                 {open.has(num) && (
                   <div className="px-5 pb-6 border-t border-slate-800/50">
                     {stageOutcome(ev.data as StageData) === 'floor' && (
-                      <p className="text-[10px] font-bold text-amber-400/80 mt-4">{FLOOR_STAGE_NOTE}</p>
+                      <p className="text-xs font-bold text-warn mt-4">{FLOOR_STAGE_NOTE}</p>
                     )}
                     <div className="mt-4 prose prose-invert prose-sm max-w-none">
-                      <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-answer>
+                      <div className="text-sm text-ink-secondary leading-relaxed space-y-1" data-answer>
                         <RichText text={ev.content} />
                       </div>
                     </div>
@@ -373,14 +373,14 @@ export const AuthorshipEngine: React.FC = () => {
 
           {/* Complete banner */}
           {completeEvent && (
-            <Card className="p-6 border-aura/30 bg-aura/5">
+            <Card className="p-6 border-aura/30 bg-accent/5">
               <div className="flex items-center gap-3 mb-3">
-                <Zap size={18} className="text-aura" />
-                <h3 className="font-black text-aura uppercase tracking-widest text-sm">
+                <Zap size={18} className="text-accent" />
+                <h3 className="font-black text-accent uppercase tracking-widest text-sm">
                   Authorship Pipeline Finished
                 </h3>
               </div>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-ink-secondary leading-relaxed">
                 {completeEvent.content} — {(completeEvent.data as any)?.genre ?? genre} ·{' '}
                 {(completeEvent.data as any)?.citation_style ?? citationStyle}
               </p>
@@ -388,7 +388,7 @@ export const AuthorshipEngine: React.FC = () => {
           )}
 
           {running && (
-            <div className="flex items-center gap-2 p-4 text-slate-500">
+            <div className="flex items-center gap-2 p-4 text-ink-muted">
               <Loader2 size={14} className="animate-spin" />
               <span className="text-xs font-bold">Generating next stage...</span>
             </div>

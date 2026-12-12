@@ -32,18 +32,18 @@ export const StartProjectCTA: React.FC<StartProjectCTAProps> = ({
       type="button"
       onClick={() => navigate(`/projects?realm=${realm}&domain=${domain}&new=1`
         + (prefRealm ? `&taxonomyRealm=${encodeURIComponent(prefRealm)}` : ''))}
-      className="group flex items-center justify-between w-full px-5 py-4 rounded-2xl border border-aura/20 bg-aura/5 hover:border-aura/50 hover:bg-aura/10 transition-all"
+      className="group flex items-center justify-between w-full px-5 py-4 rounded-2xl border border-aura/20 bg-accent/5 hover:border-aura/50 hover:bg-accent/10 transition-all"
     >
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-xl bg-aura/20 flex items-center justify-center">
-          <Folders size={14} className="text-aura" />
+        <div className="w-8 h-8 rounded-xl bg-accent/20 flex items-center justify-center">
+          <Folders size={14} className="text-accent" />
         </div>
         <div className="text-left">
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-aura">{displayLabel}</p>
-          <p className="text-[9px] text-slate-500 mt-0.5">Generate a Concept, Prototype, and Commercialisation plan using AI</p>
+          <p className="text-xs font-black uppercase tracking-[0.25em] text-accent">{displayLabel}</p>
+          <p className="text-xs text-ink-muted mt-0.5">Generate a Concept, Prototype, and Commercialisation plan using AI</p>
         </div>
       </div>
-      <ArrowRight size={14} className="text-aura opacity-0 group-hover:opacity-100 transition-opacity" />
+      <ArrowRight size={14} className="text-accent opacity-0 group-hover:opacity-100 transition-opacity" />
     </button>
   );
 };

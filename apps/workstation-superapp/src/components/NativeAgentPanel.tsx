@@ -142,7 +142,7 @@ export const NativeAgentPanel: React.FC = () => {
             onChange={e => setTier(e.target.value)}
             disabled={loadingTiers}
             aria-label="Owned model resource"
-            className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[9px] font-bold text-slate-300 focus:outline-none focus:border-aura transition-colors disabled:opacity-50"
+            className="flex-1 bg-surface border border-subtle rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink-secondary focus:outline-none focus:border-aura transition-colors disabled:opacity-50"
           >
             {selectable.map(t => (
               <option key={t.id} value={t.id}>
@@ -162,7 +162,7 @@ export const NativeAgentPanel: React.FC = () => {
               }}
               title="Clear conversation"
               aria-label="Clear conversation"
-              className="p-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-600 hover:text-vital hover:border-slate-700 transition-all"
+              className="p-2 rounded-xl border border-subtle bg-surface text-ink-muted hover:text-danger hover:border-subtle transition-all"
             >
               <Trash2 size={12} />
             </button>
@@ -172,16 +172,16 @@ export const NativeAgentPanel: React.FC = () => {
 
       {notice && (
         <div className="shrink-0 px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20">
-          <p className="text-[8px] font-bold text-amber-400">{notice}</p>
+          <p className="text-xs font-bold text-warn">{notice}</p>
         </div>
       )}
 
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-3 py-3 space-y-3">
         {messages.length === 0 && !sending && (
           <div className="space-y-2">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <p className="text-[9px] font-black uppercase tracking-widest text-aura mb-1">In-house assistant</p>
-              <p className="text-[10px] text-slate-400 leading-relaxed">
+            <div className="rounded-xl border border-subtle bg-overlay/60 p-3">
+              <p className="text-xs font-semibold text-accent mb-1">In-house assistant</p>
+              <p className="text-xs text-ink-muted leading-relaxed">
                 Served by Workstation&apos;s own AI fabric. Every reply is stamped with the resource
                 that actually produced it.
               </p>
@@ -192,7 +192,7 @@ export const NativeAgentPanel: React.FC = () => {
                   key={prompt}
                   type="button"
                   onClick={() => setInput(prompt)}
-                  className="w-full text-left px-3 py-2 rounded-xl border border-slate-800/60 bg-slate-900/40 text-[9px] text-slate-500 hover:text-slate-300 hover:border-slate-700 transition-colors font-bold"
+                  className="w-full text-left px-3 py-2 rounded-xl border border-slate-800/60 bg-surface/40 text-xs text-ink-muted hover:text-ink-secondary hover:border-subtle transition-colors font-bold"
                 >
                   {prompt}
                 </button>
@@ -203,16 +203,16 @@ export const NativeAgentPanel: React.FC = () => {
 
         {messages.map((m, i) => (
           <div key={i} className={`flex flex-col gap-1 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-            <span className="text-[7px] font-black uppercase tracking-widest text-slate-600 px-1">
+            <span className="text-[7px] font-semibold text-ink-muted px-1">
               {m.role === 'user'
                 ? 'You'
                 : `served by ${m.servedBy ?? 'unknown'}${m.isExternal ? ' · external' : ''}`}
             </span>
             <div
-              className={`max-w-[95%] rounded-2xl px-3 py-2 text-[10px] leading-relaxed font-medium whitespace-pre-wrap ${
+              className={`max-w-[95%] rounded-2xl px-3 py-2 text-xs leading-relaxed font-medium whitespace-pre-wrap ${
                 m.role === 'user'
-                  ? 'bg-aura/10 border border-aura/20 text-white rounded-tr-sm'
-                  : 'bg-slate-950 border border-slate-800 text-slate-300 rounded-tl-sm'
+                  ? 'bg-accent/10 border border-aura/20 text-ink rounded-tr-sm'
+                  : 'bg-overlay border border-subtle text-ink-secondary rounded-tl-sm'
               }`}
             >
               {m.content}
@@ -222,12 +222,12 @@ export const NativeAgentPanel: React.FC = () => {
 
         {sending && (
           <div className="flex flex-col gap-1 items-start">
-            <span className="text-[7px] font-black uppercase tracking-widest text-slate-600 px-1">thinking</span>
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl rounded-tl-sm px-3 py-2 flex items-center gap-2">
+            <span className="text-[7px] font-semibold text-ink-muted px-1">thinking</span>
+            <div className="bg-overlay border border-subtle rounded-2xl rounded-tl-sm px-3 py-2 flex items-center gap-2">
               <div className="flex gap-1">
-                <span className="w-1 h-1 rounded-full bg-aura/60 animate-bounce [animation-delay:0ms]" />
-                <span className="w-1 h-1 rounded-full bg-aura/60 animate-bounce [animation-delay:150ms]" />
-                <span className="w-1 h-1 rounded-full bg-aura/60 animate-bounce [animation-delay:300ms]" />
+                <span className="w-1 h-1 rounded-full bg-accent/60 animate-bounce [animation-delay:0ms]" />
+                <span className="w-1 h-1 rounded-full bg-accent/60 animate-bounce [animation-delay:150ms]" />
+                <span className="w-1 h-1 rounded-full bg-accent/60 animate-bounce [animation-delay:300ms]" />
               </div>
             </div>
           </div>
@@ -238,15 +238,15 @@ export const NativeAgentPanel: React.FC = () => {
             role="alert"
             className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2"
           >
-            <AlertTriangle size={11} className="text-vital shrink-0 mt-0.5" />
-            <p className="text-[9px] font-bold text-vital leading-relaxed">{sendError}</p>
+            <AlertTriangle size={11} className="text-danger shrink-0 mt-0.5" />
+            <p className="text-xs font-bold text-danger leading-relaxed">{sendError}</p>
           </div>
         )}
 
         <div ref={bottomRef} />
       </div>
 
-      <div className="shrink-0 border-t border-slate-800/60 bg-slate-950/40 px-3 py-2.5 flex gap-2 items-end">
+      <div className="shrink-0 border-t border-slate-800/60 bg-overlay/40 px-3 py-2.5 flex gap-2 items-end">
         <textarea
           value={input}
           onChange={e => setInput(e.target.value)}
@@ -258,7 +258,7 @@ export const NativeAgentPanel: React.FC = () => {
           }}
           placeholder="Ask the in-house assistant… (Enter to send)"
           rows={2}
-          className="flex-1 resize-none bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-[10px] text-white placeholder:text-slate-600 focus:outline-none focus:border-aura transition-colors leading-relaxed custom-scrollbar"
+          className="flex-1 resize-none bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura transition-colors leading-relaxed custom-scrollbar"
         />
         <button
           type="button"
@@ -266,7 +266,7 @@ export const NativeAgentPanel: React.FC = () => {
           disabled={!input.trim() || sending}
           title="Send message"
           aria-label="Send message"
-          className="p-2 rounded-xl bg-aura text-sovereign disabled:opacity-30 hover:opacity-90 transition-opacity shrink-0"
+          className="p-2 rounded-xl bg-accent text-accent-ink disabled:opacity-30 hover:opacity-90 transition-opacity shrink-0"
         >
           {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
         </button>

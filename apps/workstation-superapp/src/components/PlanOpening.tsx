@@ -136,7 +136,7 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
         <Card className="p-6 border-highlight/40 bg-gradient-to-br from-highlight/10 to-transparent">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             <Crown size={15} className="text-highlight" />
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-white" data-testid="plan-opening-heading">
+            <h4 className="text-xs font-semibold text-ink" data-testid="plan-opening-heading">
               {heading}
             </h4>
             {(() => {
@@ -144,58 +144,58 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
               if (!sb) return null;
               const b = provenanceMapBadge(sb);
               return (
-                <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${b.cls}`}
+                <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${b.cls}`}
                       title={b.title} data-testid="plan-provenance">{b.label}</span>
               );
             })()}
             {(plan.provenance?.body_pending?.length ?? 0) > 0 && (
-              <span className="text-[9px] text-amber-400/80" data-testid="plan-pending"
+              <span className="text-xs text-warn" data-testid="plan-pending"
                     title="the deterministic floor served these; nothing was written — set them yourself, or generate once the owned model serves">
                 pending the owned model: {plan.provenance!.body_pending!.join(' · ')}
               </span>
             )}
             <button type="button" onClick={openEdit}
-                    className="ml-auto text-[9px] font-black uppercase tracking-widest text-highlight border border-highlight/40 rounded-lg px-2 py-1 flex items-center gap-1"
+                    className="ml-auto text-xs font-semibold text-highlight border border-highlight/40 rounded-lg px-2 py-1 flex items-center gap-1"
                     data-testid="plan-owner-edit-open"><PenLine size={10} /> Owner: edit</button>
           </div>
 
           {/* W505 (FU-158) — what wrote this, in a sentence, before the text it describes. W1144 (FU-1291): said
               whenever the plan records it; since W655 it names every writer, not only the templates. */}
           {plan.provenance?.opening_written_by && (
-            <p className="text-[10px] text-amber-400/80 mb-3" data-testid="plan-opening-written-by">
+            <p className="text-xs text-warn mb-3" data-testid="plan-opening-written-by">
               {plan.provenance.opening_written_by}
             </p>
           )}
 
           {shown.filter(([k]) => (plan as any)[k]).map(([k, label]) => (
             <div key={k} className="mb-3 last:mb-0">
-              <p className="text-[9px] font-black uppercase tracking-widest text-highlight/70 mb-1 flex items-center gap-2">
+              <p className="text-xs font-semibold text-highlight/70 mb-1 flex items-center gap-2">
                 {label}
                 {writer(k) === 'owner' && plan.owner_edits?.[k] && (
-                  <span className="text-emerald-400/80 font-bold" data-testid={`plan-owner-edited-${k}`}
+                  <span className="text-ok font-bold" data-testid={`plan-owner-edited-${k}`}
                         title={`set by ${plan.owner_edits_by?.[k] ?? 'the owner'} at ${plan.owner_edits[k]}`}>
                     owner-edited
                   </span>
                 )}
                 {writer(k) === 'owner' && !plan.owner_edits?.[k] && (
-                  <span className="text-emerald-400/80 font-bold" data-testid={`plan-owner-supplied-${k}`}
+                  <span className="text-ok font-bold" data-testid={`plan-owner-supplied-${k}`}
                         title="the Owner's own words, given when the entity was established">
                     the Owner’s words
                   </span>
                 )}
                 {writer(k) === 'template' && (
-                  <span className="text-amber-400/70 font-bold" data-testid={`plan-templated-${k}`}
+                  <span className="text-warn font-bold" data-testid={`plan-templated-${k}`}
                         title="a code template filled from your establish answers — not written by the Chief or a model">
                     template
                   </span>
                 )}
                 {writer(k) === 'other' && (
-                  <span className="text-slate-500 font-bold" data-testid={`plan-source-${k}`}>
+                  <span className="text-ink-muted font-bold" data-testid={`plan-source-${k}`}>
                     {SOURCE_SAID[sources[k]] ?? sources[k]}
                   </span>
                 )}
               </p>
-              <p className="text-sm text-slate-300 leading-relaxed">{(plan as any)[k]}</p>
+              <p className="text-sm text-ink-secondary leading-relaxed">{(plan as any)[k]}</p>
             </div>
           ))}
         </Card>
@@ -205,12 +205,12 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
         <Card className="p-6">
           <div className="flex items-center gap-2 mb-2">
             <Crown size={15} className="text-highlight" />
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-white">Plan opening</h4>
+            <h4 className="text-xs font-semibold text-ink">Plan opening</h4>
             <button type="button" onClick={openEdit}
-                    className="ml-auto text-[9px] font-black uppercase tracking-widest text-highlight border border-highlight/40 rounded-lg px-2 py-1 flex items-center gap-1"
+                    className="ml-auto text-xs font-semibold text-highlight border border-highlight/40 rounded-lg px-2 py-1 flex items-center gap-1"
                     data-testid="plan-owner-edit-open"><PenLine size={10} /> Owner: edit</button>
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-ink-muted">
             No opening recorded yet — nothing here is the Chief&rsquo;s framing until the owned model composes it
             or you set it.
           </p>
@@ -223,32 +223,32 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
         <Card className="p-6 border-highlight/40" data-testid="plan-owner-edit">
           <div className="flex items-center gap-2 mb-3">
             <PenLine size={14} className="text-highlight" />
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-highlight">
+            <h3 className="text-xs font-semibold text-highlight">
               Owner edit — set or clear the opening and strategic layers
             </h3>
           </div>
-          <p className="text-[10px] text-slate-500 mb-3">
+          <p className="text-xs text-ink-muted mb-3">
             Your words replace whatever is there on save; an emptied field is cleared
             (POST /api/v1/business-plan/set). Each set field is marked owner-edited.
           </p>
           <div className="space-y-3">
             {OPENING.map(([k, label]) => (
               <label key={k} className="block">
-                <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{label}</span>
+                <span className="text-xs font-semibold text-ink-muted">{label}</span>
                 <textarea value={edit[k]} onChange={e => setEdit({ ...edit, [k]: e.target.value })}
                           rows={k === 'vision' || k === 'mission' ? 1 : 3}
-                          className="mt-1 w-full text-xs bg-slate-950 border border-slate-900 rounded-xl p-3 text-slate-300"
+                          className="mt-1 w-full text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary"
                           data-testid={`plan-edit-${k}`} />
               </label>
             ))}
           </div>
           <div className="flex gap-2 mt-4">
             <Button onClick={save} disabled={saving}
-                    className="bg-highlight text-sovereign text-xs flex items-center gap-2"
+                    className="bg-highlight text-accent-ink text-xs flex items-center gap-2"
                     data-testid="plan-owner-edit-save">
               {saving ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />} Save
             </Button>
-            <Button onClick={() => setEdit(null)} disabled={saving} className="bg-slate-900 text-slate-300 text-xs">
+            <Button onClick={() => setEdit(null)} disabled={saving} className="bg-surface text-ink-secondary text-xs">
               Cancel
             </Button>
           </div>

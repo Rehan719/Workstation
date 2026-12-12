@@ -99,7 +99,7 @@ export const EducationHub: React.FC = () => {
   const floorNow = serving ? servingIsFloor(serving) : null;
   const formSays = (id: string) => {
     const f = eduTools?.[id];
-    if (!f) return <span data-testid="education-form-not-read" className="text-amber-400">{eduToolsNote}</span>;
+    if (!f) return <span data-testid="education-form-not-read" className="text-warn">{eduToolsNote}</span>;
     const now = serving === undefined ? ''
       : serving === null ? `Whether a model is serving could not be read just now; without one, its answer says: ${f.when_no_model_serves}`
       : floorNow ? `No model is serving on this deployment now, so its answer says: ${f.when_no_model_serves}`
@@ -111,22 +111,22 @@ export const EducationHub: React.FC = () => {
     <div className="space-y-12 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter italic break-words">Aula of Enlightenment</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter italic break-words">Aula of Enlightenment</h1>
           <div className="flex items-center gap-4">
-             <p className="text-highlight font-black uppercase text-[10px] tracking-[0.3em]">Education Hub • the tools are in the tabs below</p>
+             <p className="text-highlight font-black uppercase text-xs tracking-[0.3em]">Education Hub • the tools are in the tabs below</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
                  No affordance is gated on the mode and no request carries the tone. They are
                  saved preferences, and the badges now say so. */}
-             <Badge color="highlight" className="text-[8px]"
+             <Badge color="highlight" className="text-xs"
                     title="a saved preference - no affordance on this hub is gated on it yet">{layout} MODE (saved pref.)</Badge>
-             <Badge color="aura" className="text-[8px]"
+             <Badge color="aura" className="text-xs"
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
         <div className="flex gap-4 flex-wrap shrink-0">
            <Button type="button" onClick={() => navigate('/projects?realm=education&domain=curriculum')} variant="outline"><History size={18} /> Education projects</Button>
-           <Button type="button" onClick={() => navigate('/projects?realm=education&domain=curriculum&new=1')} className="bg-highlight text-sovereign shadow-xl shadow-highlight/20">
+           <Button type="button" onClick={() => navigate('/projects?realm=education&domain=curriculum&new=1')} className="bg-highlight text-accent-ink shadow-xl shadow-highlight/20">
               <GraduationCap size={18} /> Start an education project
            </Button>
         </div>
@@ -135,15 +135,15 @@ export const EducationHub: React.FC = () => {
 
       <Card className="p-10 space-y-10">
          <div className="flex justify-between items-center border-b border-white/5 pb-8">
-            <h3 className="text-2xl font-black text-white flex items-center gap-4 uppercase tracking-tight">
+            <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
                <Layers size={24} className="text-highlight" />
                Pedagogical Engines
             </h3>
-            <div className="flex gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800">
-               <button type="button" onClick={() => setActiveTab('lessons')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'lessons' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Lessons</button>
-               <button type="button" onClick={() => setActiveTab('curriculum')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'curriculum' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Curriculum</button>
-               <button type="button" onClick={() => setActiveTab('assessment')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'assessment' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Assessment</button>
-               <button type="button" onClick={() => setActiveTab('feedback')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'feedback' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Marking</button>
+            <div className="flex gap-4 p-1 rounded-2xl bg-surface border border-subtle">
+               <button type="button" onClick={() => setActiveTab('lessons')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'lessons' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Lessons</button>
+               <button type="button" onClick={() => setActiveTab('curriculum')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'curriculum' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Curriculum</button>
+               <button type="button" onClick={() => setActiveTab('assessment')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'assessment' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Assessment</button>
+               <button type="button" onClick={() => setActiveTab('feedback')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'feedback' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Marking</button>
             </div>
          </div>
 
@@ -153,7 +153,7 @@ export const EducationHub: React.FC = () => {
             {activeTab === 'curriculum' ? (
               <DomainTool
                 title={T['curriculum'].title}
-                description={<>{formSays('curriculum')}{frameworksNote && <span className="block mt-1 text-amber-400" data-testid="education-frameworks-note">{frameworksNote}</span>}</>}
+                description={<>{formSays('curriculum')}{frameworksNote && <span className="block mt-1 text-warn" data-testid="education-frameworks-note">{frameworksNote}</span>}</>}
                 endpoint="/api/v1/education/curriculum"
                 resultKey="curriculum"
                 submitLabel="Design curriculum"
@@ -231,35 +231,35 @@ export const EducationHub: React.FC = () => {
           run of its own; and what the Education reviewer is, in the Education router's sentence. A failed read is
           said on its form's line. */}
       <Card className="p-6" data-testid="education-tiers">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">The review each form has reached</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-3">The review each form has reached</h3>
         {eduReviewer?.said && (
-          <p data-testid="education-reviewer-said" className="text-[10px] text-slate-400 leading-relaxed mb-3">{eduReviewer.said}</p>
+          <p data-testid="education-reviewer-said" className="text-xs text-ink-muted leading-relaxed mb-3">{eduReviewer.said}</p>
         )}
         <ul className="space-y-3">
           {REVIEWED.map(([tab]) => {
             const got = tiers[tab];
             const said = got?.said;
             return (
-              <li key={tab} data-testid="education-tier" className="text-[10px] text-slate-300 space-y-0.5">
-                <p data-testid="education-tier-tool" className="font-bold text-white">{T[tab]?.title ?? tab}{said ? ` · ${said.tool}` : ''}</p>
+              <li key={tab} data-testid="education-tier" className="text-xs text-ink-secondary space-y-0.5">
+                <p data-testid="education-tier-tool" className="font-bold text-ink">{T[tab]?.title ?? tab}{said ? ` · ${said.tool}` : ''}</p>
                 {got?.error ? (
-                  <p data-testid="education-tier-refusal" className="text-amber-300 leading-relaxed">The tier of review this form has reached could not be read, so none is shown: {got.error}</p>
+                  <p data-testid="education-tier-refusal" className="text-warn leading-relaxed">The tier of review this form has reached could not be read, so none is shown: {got.error}</p>
                 ) : !said ? (
-                  <p className="text-slate-600">Reading the tier of review this form has reached…</p>
+                  <p className="text-ink-muted">Reading the tier of review this form has reached…</p>
                 ) : (
                   <>
-                    <p data-testid="education-tier-review" className="text-slate-400 leading-relaxed">
-                      <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review reached: {said.review.label}</span>
+                    <p data-testid="education-tier-review" className="text-ink-muted leading-relaxed">
+                      <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Review reached: {said.review.label}</span>
                       {' — '}{said.review.basis}.
                     </p>
                     {said.reviewer && (
-                      <p data-testid="education-tier-reviewer" className="text-slate-400 leading-relaxed">
-                        <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
+                      <p data-testid="education-tier-reviewer" className="text-ink-muted leading-relaxed">
+                        <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
                         {' — '}{said.reviewer.basis}.
                       </p>
                     )}
                     {said.reviewer?.rates && (
-                      <p data-testid="education-tier-reviewer-rates" className="text-slate-500 leading-relaxed">{said.reviewer.rates.basis}.</p>
+                      <p data-testid="education-tier-reviewer-rates" className="text-ink-muted leading-relaxed">{said.reviewer.rates.basis}.</p>
                     )}
                   </>
                 )}

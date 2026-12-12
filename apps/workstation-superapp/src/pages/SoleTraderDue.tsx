@@ -44,7 +44,7 @@ export function pounds(p: number): string {
  *  or NOT READ with why. */
 function From({ s }: { s: Src }) {
   if (s.page_status !== 'READ' || !s.page) {
-    return <span className="text-amber-400"> NOT READ: {s.page_why}</span>;
+    return <span className="text-warn"> NOT READ: {s.page_why}</span>;
   }
   return (
     <span className="text-slate-500"> (<a href={s.page} className="underline" rel="noreferrer" target="_blank">{s.page_title}</a>, read {s.read_on}{(s.plain_read_by || s.read_by) ? ` by ${s.plain_read_by || s.read_by}` : ''})</span>
@@ -92,12 +92,12 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
 
   return (
     <>
-      <section data-testid="due-calendar" className="space-y-2 text-sm text-slate-300">
-        <h2 className="text-lg font-black text-white">What is due, and when</h2>
-        {calendarError && <p data-testid="due-calendar-failed" className="text-sm text-amber-400 break-words">The calendar could not be read: {calendarError}</p>}
+      <section data-testid="due-calendar" className="space-y-2 text-sm text-ink-secondary">
+        <h2 className="text-lg font-black text-ink">What is due, and when</h2>
+        {calendarError && <p data-testid="due-calendar-failed" className="text-sm text-warn break-words">The calendar could not be read: {calendarError}</p>}
         {calendar && (
           <>
-            <p data-testid="due-reminders" className="text-xs text-slate-500">On {calendar.on}, the machine's date. {calendar.reminders}</p>
+            <p data-testid="due-reminders" className="text-xs text-ink-muted">On {calendar.on}, the machine's date. {calendar.reminders}</p>
             <ul data-testid="due-dated" className="space-y-1">
               {calendar.dated.map(d => (
                 <li key={`${d.tax_year}-${d.what}`}>{d.date} · {d.tax_year} · {d.what} · {d.when}{d.derived ? ` (${d.derived})` : ''}<From s={d} /></li>
@@ -110,27 +110,27 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
             </ul>
             <ul data-testid="due-not-read" className="space-y-1 text-xs">
               {calendar.not_read.map(n => (
-                <li key={n.what} className="text-amber-400">{n.what}{n.tax_year ? ` (${n.tax_year})` : ''}: NOT READ: {n.why}</li>
+                <li key={n.what} className="text-warn">{n.what}{n.tax_year ? ` (${n.tax_year})` : ''}: NOT READ: {n.why}</li>
               ))}
             </ul>
             <ul data-testid="due-registering" className="space-y-1 text-xs">
               {calendar.registering.map(r => <li key={r.tax_year}>{r.said}</li>)}
             </ul>
-            <p className="text-xs text-slate-500">{calendar.said}</p>
+            <p className="text-xs text-ink-muted">{calendar.said}</p>
           </>
         )}
       </section>
 
-      <section data-testid="due-checklist" className="space-y-2 text-sm text-slate-300">
-        <h2 className="text-lg font-black text-white">The checklist you work through</h2>
-        {checklistError && <p data-testid="due-checklist-failed" className="text-sm text-amber-400 break-words">The checklist could not be read: {checklistError}</p>}
+      <section data-testid="due-checklist" className="space-y-2 text-sm text-ink-secondary">
+        <h2 className="text-lg font-black text-ink">The checklist you work through</h2>
+        {checklistError && <p data-testid="due-checklist-failed" className="text-sm text-warn break-words">The checklist could not be read: {checklistError}</p>}
         {checklist && (
           <>
-            <p data-testid="due-kept" className="text-xs text-slate-500">{checklist.kept}</p>
+            <p data-testid="due-kept" className="text-xs text-ink-muted">{checklist.kept}</p>
             <ol className="space-y-3">
               {checklist.items.map(it => (
-                <li key={it.id} data-testid={`due-item-${it.id}`} className="rounded-xl border border-slate-800 p-3 space-y-1">
-                  <p className="font-bold text-white">{it.plain_what || it.what}</p>
+                <li key={it.id} data-testid={`due-item-${it.id}`} className="rounded-xl border border-subtle p-3 space-y-1">
+                  <p className="font-bold text-ink">{it.plain_what || it.what}</p>
                   <p>When: {it.plain_when || it.when}{it.ruling && <Ruled r={it.ruling} />}</p>
                   <p>How: {it.how}</p>
                   {it.figures.length > 0 && (
@@ -139,23 +139,23 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
                       {it.derived && <li>{it.derived.what}: {pounds(it.derived.pence)} ({it.derived.derived})</li>}
                     </ul>
                   )}
-                  <ul className="text-xs text-slate-400">
+                  <ul className="text-xs text-ink-muted">
                     {it.rules.map((r, i) => <li key={`${it.id}-rule-${i}`}>“{r.words}”<From s={r} /></li>)}
-                    {it.not_read.map(n => <li key={`${it.id}-${n.page_title}`} className="text-amber-400">{n.plain_title || n.page_title}: NOT READ: {n.page_why}</li>)}
+                    {it.not_read.map(n => <li key={`${it.id}-${n.page_title}`} className="text-warn">{n.plain_title || n.page_title}: NOT READ: {n.page_why}</li>)}
                   </ul>
-                  {ledgerSaid(it.from_the_ledger).map(s => <p key={s} className="text-xs text-slate-300">{s}</p>)}
-                  <p className="text-xs text-slate-500">{it.platform}</p>
+                  {ledgerSaid(it.from_the_ledger).map(s => <p key={s} className="text-xs text-ink-secondary">{s}</p>)}
+                  <p className="text-xs text-ink-muted">{it.platform}</p>
                 </li>
               ))}
             </ol>
-            <p className="text-xs text-slate-500">{checklist.said}</p>
+            <p className="text-xs text-ink-muted">{checklist.said}</p>
           </>
         )}
       </section>
 
-      <section data-testid="due-company-pack" className="space-y-2 text-sm text-slate-300">
-        <h2 className="text-lg font-black text-white">The company pack, held</h2>
-        {packError && <p data-testid="due-company-pack-failed" className="text-sm text-amber-400 break-words">The company pack could not be read: {packError}</p>}
+      <section data-testid="due-company-pack" className="space-y-2 text-sm text-ink-secondary">
+        <h2 className="text-lg font-black text-ink">The company pack, held</h2>
+        {packError && <p data-testid="due-company-pack-failed" className="text-sm text-warn break-words">The company pack could not be read: {packError}</p>}
         {pack && (
           <>
             <p data-testid="due-held" className="font-bold">{pack.held}<Ruled r={pack.ruling} /></p>
@@ -163,26 +163,26 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
             <ol data-testid="due-triggers" className="space-y-1">
               {pack.triggers.map(t => <li key={t.n}>{t.n}. {t.trigger} {t.reads}</li>)}
             </ol>
-            <ul className="text-xs text-slate-400">
+            <ul className="text-xs text-ink-muted">
               {pack.takes.map(x => <li key={x.words}>“{x.words}”<From s={x} /> ({x.plain_as_said || x.as_said})</li>)}
             </ul>
             <ol data-testid="due-steps" className="space-y-2">
               {pack.steps.map(s => (
                 <li key={s.n}>
                   <p>{s.n}. {s.step}</p>
-                  <ul className="text-xs text-slate-400">
+                  <ul className="text-xs text-ink-muted">
                     {s.figures.map(f => <li key={f.what}>{f.what}: {pounds(f.pence)}<From s={f} /></li>)}
                     {(s.rules || []).map((r, i) => <li key={`${s.n}-rule-${i}`}>“{r.words}”<From s={r} /></li>)}
-                    {s.not_read && <li className="text-amber-400">{s.not_read}</li>}
+                    {s.not_read && <li className="text-warn">{s.not_read}</li>}
                   </ul>
                 </li>
               ))}
             </ol>
-            <ul data-testid="due-contents" className="text-xs text-slate-400">
+            <ul data-testid="due-contents" className="text-xs text-ink-muted">
               {pack.contents.map(c => <li key={c.what}>{c.what}: {c.held}</li>)}
             </ul>
-            <p className="text-xs text-amber-400">{pack.deadlines.page_title}: NOT READ: {pack.deadlines.page_why}</p>
-            <p className="text-xs text-slate-500">Drawn from {pack.source_plain || pack.source}. {pack.said}</p>
+            <p className="text-xs text-warn">{pack.deadlines.page_title}: NOT READ: {pack.deadlines.page_why}</p>
+            <p className="text-xs text-ink-muted">Drawn from {pack.source_plain || pack.source}. {pack.said}</p>
           </>
         )}
       </section>

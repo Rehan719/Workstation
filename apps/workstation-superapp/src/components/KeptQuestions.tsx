@@ -42,7 +42,7 @@ export default function KeptQuestions({ page, title }: { page: string; title: st
     return (
       <section data-testid="kept-questions">
         <h3 className="text-sm font-bold">{title}</h3>
-        <p data-testid="kept-read-failed" className="text-xs text-amber-400">
+        <p data-testid="kept-read-failed" className="text-xs text-warn">
           What is kept could not be read, so nothing is listed: {readErr}
         </p>
       </section>
@@ -55,23 +55,23 @@ export default function KeptQuestions({ page, title }: { page: string; title: st
   return (
     <section data-testid="kept-questions" className="space-y-2">
       <h3 className="text-sm font-bold">{title}</h3>
-      <p data-testid="kept-said" className="text-xs text-slate-300">{listed.said}</p>
-      {listed.question_basis && <p className="text-[10px] text-slate-500">{listed.question_basis}</p>}
-      {listed.religion_note && <p data-testid="kept-religion-note" className="text-[10px] text-slate-500">{listed.religion_note}</p>}
+      <p data-testid="kept-said" className="text-xs text-ink-secondary">{listed.said}</p>
+      {listed.question_basis && <p className="text-xs text-ink-muted">{listed.question_basis}</p>}
+      {listed.religion_note && <p data-testid="kept-religion-note" className="text-xs text-ink-muted">{listed.religion_note}</p>}
       {listed.rows.length === 0
         ? <p data-testid="kept-empty" className="text-xs">Nothing of your questions here is kept.</p>
         : (
           <ul className="space-y-2">
             {listed.rows.map(r => (
-              <li key={r.id} data-testid="kept-row" className="text-xs border border-slate-700 rounded p-2">
-                <div className="text-slate-400">{r.when} · {r.form} · question {r.question_length} characters, answer{' '}
+              <li key={r.id} data-testid="kept-row" className="text-xs border border-subtle rounded p-2">
+                <div className="text-ink-muted">{r.when} · {r.form} · question {r.question_length} characters, answer{' '}
                   {r.answer_length} characters · {r.recall_entries} recall entries</div>
                 <details><summary>The kept question and answer</summary>
                   {/* the kept texts as data, in plain paragraphs (not composed answers rendered for reading: test_w1255) */}
-                  <p data-testid="kept-question" className="text-[10px] break-words">{r.question}</p>
-                  <p data-testid="kept-answer" className="text-[10px] break-words">{r.answer}</p>
+                  <p data-testid="kept-question" className="text-xs break-words">{r.question}</p>
+                  <p data-testid="kept-answer" className="text-xs break-words">{r.answer}</p>
                 </details>
-                <button data-testid="kept-delete" className="text-rose-300 underline" onClick={() => forget(r.id)}>Delete</button>
+                <button data-testid="kept-delete" className="text-danger underline" onClick={() => forget(r.id)}>Delete</button>
               </li>
             ))}
           </ul>
@@ -79,14 +79,14 @@ export default function KeptQuestions({ page, title }: { page: string; title: st
       {listed.rows.length > 0 && (confirming
         ? (
           <p className="text-xs">Delete all {listed.rows.length} of them, and their recall entries?{' '}
-            <button data-testid="kept-confirm-all" className="text-rose-300 underline" onClick={() => forget(null)}>Yes, delete all of them</button>{' '}
+            <button data-testid="kept-confirm-all" className="text-danger underline" onClick={() => forget(null)}>Yes, delete all of them</button>{' '}
             <button data-testid="kept-cancel-all" className="underline" onClick={() => setConfirming(false)}>No</button>
           </p>
         )
-        : <button data-testid="kept-delete-all" className="text-xs text-rose-300 underline" onClick={() => setConfirming(true)}>Delete all of them</button>)}
-      {said && <p data-testid="kept-done" className="text-xs text-emerald-300">{said}</p>}
-      {actErr && <p data-testid="kept-act-failed" className="text-xs text-amber-400">{actErr}</p>}
-      <p data-testid="kept-not-touched" className="text-[10px] text-slate-500">{listed.not_touched}</p>
+        : <button data-testid="kept-delete-all" className="text-xs text-danger underline" onClick={() => setConfirming(true)}>Delete all of them</button>)}
+      {said && <p data-testid="kept-done" className="text-xs text-ok">{said}</p>}
+      {actErr && <p data-testid="kept-act-failed" className="text-xs text-warn">{actErr}</p>}
+      <p data-testid="kept-not-touched" className="text-xs text-ink-muted">{listed.not_touched}</p>
     </section>
   );
 }

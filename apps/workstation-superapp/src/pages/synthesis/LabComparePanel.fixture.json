@@ -1,0 +1,84 @@
+{
+  "about": "W2504 (G09 review 2; FU-2686) - a /cell/compare answer captured from agentic_core/api/instrument_cell.cell_compare over one made-up kept run of E1 (synthetic: a stopped run, a baseline that failed 7 of 10, a candidate whose criterion was not assessed), and a /cell/experiments answer for it.",
+  "experiments": {
+    "experiments": [
+      {
+        "id": "E1",
+        "kind": "calibration",
+        "hypothesis": "the shared-store lost update is reproduced at the commit before W1761",
+        "runs": 1
+      }
+    ]
+  },
+  "compare": {
+    "experiment": "E1",
+    "arms": {
+      "baseline": {
+        "values": {
+          "passing_fraction": {
+            "value": 0.3,
+            "units": "fraction of trials"
+          }
+        },
+        "hard": {
+          "passing_fraction": "unmet"
+        },
+        "meets_every_hard": false
+      },
+      "candidate_1": {
+        "values": {
+          "passing_fraction": {
+            "value": "not assessed",
+            "units": "fraction of trials"
+          }
+        },
+        "hard": {
+          "passing_fraction": "not assessed"
+        },
+        "meets_every_hard": false
+      }
+    },
+    "non_dominated": [],
+    "dominating_the_baseline": [],
+    "verdict": "keep the incumbent",
+    "weighted_total": null,
+    "weighted_total_basis": "none is computed: the criteria are compared one by one (P12.5 clause 2)",
+    "runs": [
+      {
+        "run_id": "lab-E1-fixture",
+        "ended_at": "2026-12-12T01:00:00Z",
+        "stopped": true,
+        "data_root_unchanged": true,
+        "calibrated": false,
+        "arms": {
+          "baseline": {
+            "passing": 3,
+            "denominator": 10,
+            "counts": {
+              "pass": 3,
+              "fail": 7,
+              "error": 0,
+              "timeout": 0,
+              "stopped": 0,
+              "not run": 0
+            }
+          },
+          "candidate_1": {
+            "passing": 0,
+            "denominator": 0,
+            "counts": {
+              "pass": 0,
+              "fail": 0,
+              "error": 1,
+              "timeout": 0,
+              "stopped": 9,
+              "not run": 0
+            }
+          }
+        }
+      }
+    ],
+    "read_from": "lab-E1-fixture",
+    "basis": "read from the lab's kept records (python -m agentic_core.lab run, the Owner's command on a development worker); this route runs nothing"
+  }
+}

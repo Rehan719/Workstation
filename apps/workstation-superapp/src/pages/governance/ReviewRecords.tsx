@@ -40,7 +40,7 @@ const FIELD_LABEL: Record<string, string> = {
   model: 'The model that reviewed', build: 'The build of that model, as its runtime reports it', could_not_check: 'What it could not check ("nothing" if so)', name: 'The person’s name',
   credential_as_stated: 'Their credential, as they state it', reviewed: 'What was reviewed', lapses_on: 'Lapses on (YYYY-MM-DD)',
 };
-const inputCls = 'text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300';
+const inputCls = 'text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary';
 
 export const ReviewRecords: React.FC = () => {
   const [listing, setListing] = useState<Listing | null>(null);
@@ -86,25 +86,25 @@ export const ReviewRecords: React.FC = () => {
   return (
     <div className="space-y-4" data-testid="review-records">
       <Card className="p-5">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><ClipboardCheck size={14} /> Records of review</h3>
-        {loadErr && <p data-testid="review-records-unread" className="text-[10px] text-vital">{loadErr}</p>}
+        <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><ClipboardCheck size={14} /> Records of review</h3>
+        {loadErr && <p data-testid="review-records-unread" className="text-xs text-danger">{loadErr}</p>}
         {listing && (
           <>
-            <p data-testid="review-records-basis" className="text-[9px] text-slate-500 leading-relaxed">{listing.basis}.</p>
-            <p data-testid="review-records-credential" className="text-[9px] text-amber-300/90 leading-relaxed mb-2">{listing.credential_basis}.</p>
+            <p data-testid="review-records-basis" className="text-xs text-ink-muted leading-relaxed">{listing.basis}.</p>
+            <p data-testid="review-records-credential" className="text-xs text-warn leading-relaxed mb-2">{listing.credential_basis}.</p>
             {listing.money_readiness && (
-              <p data-testid="review-records-money" className="text-[9px] text-slate-400 leading-relaxed mb-2">{listing.money_readiness}</p>
+              <p data-testid="review-records-money" className="text-xs text-ink-muted leading-relaxed mb-2">{listing.money_readiness}</p>
             )}
-            <p data-testid="review-records-count" className="text-[9px] text-slate-500 mb-2">{listing.counted} of {listing.total} record(s) count.</p>
+            <p data-testid="review-records-count" className="text-xs text-ink-muted mb-2">{listing.counted} of {listing.total} record(s) count.</p>
             <div className="flex flex-wrap gap-1.5 mb-3">
               {Object.entries(listing.tools).map(([t, label]) => (
-                <span key={t} data-testid={`review-tool-${t}`} className="text-[9px] px-2 py-1 rounded-lg border border-slate-800 text-slate-300">{t} · {label}</span>
+                <span key={t} data-testid={`review-tool-${t}`} className="text-xs px-2 py-1 rounded-lg border border-subtle text-ink-secondary">{t} · {label}</span>
               ))}
             </div>
             <div className="space-y-1.5">
               {listing.records.map(r => (
-                <div key={r.record_id} data-testid={`review-record-${r.record_id}`} className="p-2 rounded-lg border border-slate-900">
-                  <p className="text-[10px] text-slate-300">
+                <div key={r.record_id} data-testid={`review-record-${r.record_id}`} className="p-2 rounded-lg border border-subtle">
+                  <p className="text-xs text-ink-secondary">
                     <span className="font-mono">{r.tool}</span> · {r.tier.replace(/_/g, ' ')} · {r.date}
                     {r.name ? ` · ${r.name}, ${r.credential_as_stated ?? ''} (as stated), until ${r.lapses_on ?? ''}` : ''}
                     {r.test ? ` · ${r.test}` : ''}{r.agent ? ` · ${r.agent}` : ''}{r.model ? ` · ${r.model}` : ''}
@@ -113,34 +113,34 @@ export const ReviewRecords: React.FC = () => {
                   {/* W1759 (FU-1899) - the reviewing agent's calibration beside its review, and its two rates with their
                       counts once it has a run of its own; (FU-1898) whether the model that reviewed composed */}
                   {r.agent_calibration && (
-                    <p data-testid={`review-record-calibration-${r.record_id}`} className="text-[9px] text-slate-400">
+                    <p data-testid={`review-record-calibration-${r.record_id}`} className="text-xs text-ink-muted">
                       Reviewer agent ({r.agent_calibration.agent}): {r.agent_calibration.label} — {r.agent_calibration.basis}.
                     </p>
                   )}
                   {r.agent_rates && (
-                    <p data-testid={`review-record-rates-${r.record_id}`} className="text-[9px] text-slate-400">{r.agent_rates.basis}.</p>
+                    <p data-testid={`review-record-rates-${r.record_id}`} className="text-xs text-ink-muted">{r.agent_rates.basis}.</p>
                   )}
                   {r.agent_misses?.said && (
-                    <p data-testid={`review-record-misses-${r.record_id}`} className="text-[9px] text-slate-400"
+                    <p data-testid={`review-record-misses-${r.record_id}`} className="text-xs text-ink-muted"
                        title={r.agent_misses.basis}>Misses: {r.agent_misses.said}.</p>
                   )}
                   {r.same_model_said && (
-                    <p data-testid={`review-record-same-model-${r.record_id}`} className="text-[9px] text-slate-400">{r.same_model_said}.</p>
+                    <p data-testid={`review-record-same-model-${r.record_id}`} className="text-xs text-ink-muted">{r.same_model_said}.</p>
                   )}
                   {!r.counts && r.why_not && (
-                    <p data-testid={`review-record-why-not-${r.record_id}`} className="text-[9px] text-amber-400">Does not count: {r.why_not}.</p>
+                    <p data-testid={`review-record-why-not-${r.record_id}`} className="text-xs text-warn">Does not count: {r.why_not}.</p>
                   )}
-                  <p className="text-[9px] text-slate-600">entered by {r.entered_by ?? 'not recorded'}{r.entered_at ? `, ${r.entered_at}` : ''}</p>
+                  <p className="text-xs text-ink-muted">entered by {r.entered_by ?? 'not recorded'}{r.entered_at ? `, ${r.entered_at}` : ''}</p>
                 </div>
               ))}
-              {listing.total === 0 && <p data-testid="review-records-none" className="text-[10px] text-slate-500">No review has been recorded for any tool.</p>}
+              {listing.total === 0 && <p data-testid="review-records-none" className="text-xs text-ink-muted">No review has been recorded for any tool.</p>}
             </div>
           </>
         )}
       </Card>
 
       <Card className="p-5">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Record a review</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-2">Record a review</h3>
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <input aria-label="Tool" value={tool} onChange={e => setTool(e.target.value)} placeholder="the tool, e.g. care_risk_assess" className={`${inputCls} w-56`} />
           <select aria-label="Tier" value={tier} onChange={e => setTier(e.target.value)} className={inputCls}>
@@ -157,11 +157,11 @@ export const ReviewRecords: React.FC = () => {
               onChange={e => setValues({ ...values, [f]: e.target.value })} className={inputCls} />
           ))}
         </div>
-        <Button onClick={record} disabled={busy || !tool.trim() || !date.trim()} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+        <Button onClick={record} disabled={busy || !tool.trim() || !date.trim()} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
           {busy ? <Loader2 size={11} className="animate-spin" /> : <ClipboardCheck size={11} />} Record
         </Button>
-        {err && <p data-testid="review-record-refused" className="text-[10px] text-vital mt-2">{err}</p>}
-        {said && <p data-testid="review-record-said" className="text-[10px] text-slate-300 mt-2">{said}</p>}
+        {err && <p data-testid="review-record-refused" className="text-xs text-danger mt-2">{err}</p>}
+        {said && <p data-testid="review-record-said" className="text-xs text-ink-secondary mt-2">{said}</p>}
       </Card>
     </div>
   );

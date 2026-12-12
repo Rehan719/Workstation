@@ -38,12 +38,12 @@ interface IntelligenceInsights {
 }
 
 const DOMAIN_META: Record<string, { icon: React.ElementType; description: string; color: string }> = {
-  AI: { icon: Brain,      description: 'Alignment, constitutional safety, and cognitive architecture.',    color: 'text-aura' },
-  Science: { icon: FlaskConical, description: 'Research synthesis, lab automation, and discovery pipelines.', color: 'text-blue-400' },
+  AI: { icon: Brain,      description: 'Alignment, constitutional safety, and cognitive architecture.',    color: 'text-accent' },
+  Science: { icon: FlaskConical, description: 'Research synthesis, lab automation, and discovery pipelines.', color: 'text-info' },
   Law: { icon: Scale,     description: 'Constitutional governance, compliance, and policy frameworks.',     color: 'text-purple-400' },
-  Enterprise: { icon: Activity,  description: 'Business model generation, strategy, and commercialisation.',    color: 'text-emerald-400' },
+  Enterprise: { icon: Activity,  description: 'Business model generation, strategy, and commercialisation.',    color: 'text-ok' },
   Security: { icon: Shield,    description: 'Post-quantum cryptography, threat intelligence, node defense.',   color: 'text-red-400' },
-  Global: { icon: Globe,     description: 'Interfaith dialogue, cross-domain synthesis, civilizational data.',color: 'text-yellow-400' },
+  Global: { icon: Globe,     description: 'Interfaith dialogue, cross-domain synthesis, civilizational data.',color: 'text-warn' },
 };
 
 function coeFromInsight(insight: InsightItem, idx: number) {
@@ -101,8 +101,8 @@ export const KnowledgeHub: React.FC = () => {
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
           <h1 className="text-4xl @[680px]:text-5xl font-black mb-3 tracking-tight neon-text">Centers of Excellence</h1>
-          <p className="text-slate-500 font-bold" data-testid="coe-what-this-is">No standing centre of excellence exists on this platform yet. Each card below is one insight computed from your own projects — not a centre, a team or a knowledge base.</p>
-          <p className="text-xs text-slate-500 font-bold mt-2" data-testid="coe-insights-how">The insights below are worked out from your projects each time this page opens, so there is nothing to generate here. To make a report or another output from your own files, open the Synthesis Studio.</p>
+          <p className="text-ink-muted font-bold" data-testid="coe-what-this-is">No standing centre of excellence exists on this platform yet. Each card below is one insight computed from your own projects — not a centre, a team or a knowledge base.</p>
+          <p className="text-xs text-ink-muted font-bold mt-2" data-testid="coe-insights-how">The insights below are worked out from your projects each time this page opens, so there is nothing to generate here. To make a report or another output from your own files, open the Synthesis Studio.</p>
         </div>
         {/* W1256 - this read "Generate Insight" and only opened the Synthesis Studio. No route generates an insight on
             request: GET /api/v1/intelligence/insights works each one out from the projects every time it is read. So the
@@ -113,24 +113,24 @@ export const KnowledgeHub: React.FC = () => {
       </header>
 
       <div className="relative max-w-2xl">
-        <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-aura" size={20} />
+        <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-accent" size={20} />
         <input
           type="text"
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search CoE knowledge base…"
-          className="w-full bg-surface/50 border border-white/10 rounded-2xl py-5 pl-14 pr-8 text-xl focus:outline-none focus:border-aura transition-all shadow-2xl backdrop-blur-xl font-bold"
+          className="w-full bg-surface/50 border border-subtle rounded-2xl py-5 pl-14 pr-8 text-xl focus:outline-none focus:border-aura transition-all shadow-2xl backdrop-blur-xl font-bold"
         />
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-3 text-slate-500">
+        <div className="flex items-center gap-3 text-ink-muted">
           <Loader2 className="animate-spin" size={18} /> Deriving CoEs from live portfolio…
         </div>
       )}
 
       {!isLoading && coes.length === 0 && (
-        <p data-testid="coe-none" className="text-sm font-bold text-slate-500 max-w-3xl">
+        <p data-testid="coe-none" className="text-sm font-bold text-ink-muted max-w-3xl">
           Nothing is listed: no centre exists, and no portfolio insight has been computed. A card appears here
           when an insight is computed from your projects.
         </p>
@@ -149,21 +149,21 @@ export const KnowledgeHub: React.FC = () => {
               className="p-8 glass-card group cursor-pointer"
               onClick={() => navigate(`/projects?domain=${coe.domain}`)}
             >
-              <div className={`w-14 h-14 rounded-2xl bg-surface border border-white/5 flex items-center justify-center mb-6 group-hover:bg-aura group-hover:text-sovereign transition-all duration-500 shadow-lg ${coe.color}`}>
+              <div className={`w-14 h-14 rounded-2xl bg-surface border border-white/5 flex items-center justify-center mb-6 group-hover:bg-accent group-hover:text-accent-ink transition-all duration-500 shadow-lg ${coe.color}`}>
                 <coe.icon size={28} />
               </div>
               <h3 className="text-xl font-black mb-2 tracking-tight">{coe.name}</h3>
-              <p className="text-sm text-slate-500 mb-6 font-bold leading-relaxed">{coe.description}</p>
+              <p className="text-sm text-ink-muted mb-6 font-bold leading-relaxed">{coe.description}</p>
               <div className="flex items-center gap-4 border-t border-white/5 pt-6">
                 {/* W489 — one number, the one the API actually computes, under its own name */}
                 {coe.score != null ? (
                   <div data-testid="coe-score" title={coe.scoreBasis || 'a salience weight, not a measurement'}>
-                    <p className="text-[10px] font-black text-slate-500 uppercase">Salience weight</p>
-                    <p className="text-lg font-black text-aura">{coe.score.toFixed(2)}</p>
-                    <p className="text-[8px] font-bold text-slate-600 uppercase">not a measurement</p>
+                    <p className="text-xs font-black text-ink-muted uppercase">Salience weight</p>
+                    <p className="text-lg font-black text-accent">{coe.score.toFixed(2)}</p>
+                    <p className="text-xs font-bold text-ink-muted uppercase">not a measurement</p>
                   </div>
                 ) : (
-                  <p className="text-[10px] font-bold text-slate-600" data-testid="coe-no-score">
+                  <p className="text-xs font-bold text-ink-muted" data-testid="coe-no-score">
                     No score was returned for this centre.
                   </p>
                 )}
@@ -182,7 +182,7 @@ export const KnowledgeHub: React.FC = () => {
           ordering it qualifies is visible. */}
       {data?.score_meaning && (
         <p data-testid="insights-score-meaning"
-           className="text-[10px] font-bold text-slate-500 leading-relaxed max-w-3xl">
+           className="text-xs font-bold text-ink-muted leading-relaxed max-w-3xl">
           About the scores above: {data.score_meaning}
         </p>
       )}
@@ -190,29 +190,29 @@ export const KnowledgeHub: React.FC = () => {
       {/* Latest insights from intelligence API */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-xl font-bold text-white">Latest Portfolio Insights</h3>
+          <h3 className="text-xl font-bold text-ink">Latest Portfolio Insights</h3>
           {/* W578 (FU-394) — `total_projects` is the key the route actually sends. It is null on the
               crash branch, where nothing was counted, and that is NOT zero: a count of 0 would read as
               "you have no projects", which is the whole untruth FU-323 was about. So null says so. */}
           {data?.total_projects != null ? (
             <span data-testid="insights-provenance"
-                  className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                  className="text-xs font-black text-ink-muted uppercase tracking-widest">
               Derived from {data.total_projects} project{data.total_projects !== 1 ? 's' : ''}
             </span>
           ) : data?.error ? (
             <span data-testid="insights-provenance-unknown"
-                  className="text-[10px] font-black text-amber-400 uppercase tracking-widest">
+                  className="text-xs font-black text-warn uppercase tracking-widest">
               nothing was counted — the portfolio could not be read
             </span>
           ) : null}
         </div>
         {data?.insights?.length ? (
           data.insights.map((insight, i) => (
-            <div key={i} className="flex items-center justify-between p-6 rounded-2xl bg-slate-900/40 border border-slate-800 group hover:border-aura/30 transition-all">
+            <div key={i} className="flex items-center justify-between p-6 rounded-2xl bg-surface/40 border border-subtle group hover:border-aura/30 transition-all">
               <div className="flex items-center gap-4 flex-1 min-w-0">
-                <FileText className="text-aura flex-shrink-0" size={18} />
+                <FileText className="text-accent flex-shrink-0" size={18} />
                 <div className="min-w-0">
-                  <p className="font-bold text-white truncate">{insight.title ?? insight.type ?? 'Insight'}</p>
+                  <p className="font-bold text-ink truncate">{insight.title ?? insight.type ?? 'Insight'}</p>
                   {/* W579 (FU-352) — FOUND BY THE FIRST RENDERED TEST IN THIS REPOSITORY, and no text
                       scan could have found it. This list showed an insight's TITLE and never its
                       DETAIL. W576 moved a failed computation INTO `insights` so no consumer could
@@ -223,11 +223,11 @@ export const KnowledgeHub: React.FC = () => {
                       that clause is the part a reader must not miss. */}
                   {insight.detail && (
                     <p data-testid="insight-detail"
-                       className="text-[11px] text-slate-400 leading-relaxed mt-1">
+                       className="text-xs text-ink-muted leading-relaxed mt-1">
                       {insight.detail}
                     </p>
                   )}
-                  <p className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">
+                  <p className="text-xs text-ink-muted font-bold uppercase mt-0.5">
                     {insight.domain ?? insight.type ?? 'portfolio'}
                     {insight.confidence != null ? ` · ${(insight.confidence * 100).toFixed(0)}% confidence` : ''}
                   </p>
@@ -236,7 +236,7 @@ export const KnowledgeHub: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/synthesis`)}
-                className="ml-4 text-xs font-bold text-aura hover:underline flex items-center gap-1 shrink-0"
+                className="ml-4 text-xs font-bold text-accent hover:underline flex items-center gap-1 shrink-0"
               >
                 <BookOpen size={12} /> Explore
               </button>
@@ -244,24 +244,24 @@ export const KnowledgeHub: React.FC = () => {
           ))
         ) : (
           !isLoading && (
-            <div className="p-12 text-center border-2 border-dashed border-slate-800 rounded-[3rem]">
-              <Sparkles className="mx-auto text-slate-700 mb-4" size={48} />
+            <div className="p-12 text-center border-2 border-dashed border-subtle rounded-[3rem]">
+              <Sparkles className="mx-auto text-ink-muted mb-4" size={48} />
               {/* W576 (FU-323) — the route's error key had NO READER. This page took `insights`
                   alone, so a crash inside the computation rendered as the statement below: a
                   failure shown to the founder as "you have no projects". The producer now carries
                   the failure inside `insights` itself, so even this branch cannot be reached by a
                   crash — and if it ever is, the error is named here rather than hidden. */}
               {data?.error ? (
-                <p data-testid="insights-error" className="text-amber-400 font-bold text-xs leading-relaxed max-w-md mx-auto">
+                <p data-testid="insights-error" className="text-warn font-bold text-xs leading-relaxed max-w-md mx-auto">
                   Portfolio insights could not be computed, so nothing was counted — this is not a
                   statement that you have no projects. Reason: {String(data.error)}
                 </p>
               ) : (
-              <p className="text-slate-500 font-black uppercase tracking-widest text-xs">
+              <p className="text-ink-muted font-semibold text-xs">
                 Create projects to generate portfolio insights
               </p>
               )}
-              <Button className="mt-6 bg-aura text-sovereign" onClick={() => navigate('/projects')}>
+              <Button className="mt-6 bg-accent text-accent-ink" onClick={() => navigate('/projects')}>
                 Start a Project
               </Button>
             </div>

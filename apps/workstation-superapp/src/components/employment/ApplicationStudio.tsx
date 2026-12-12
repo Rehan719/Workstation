@@ -294,8 +294,8 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
   return (
     <div className="space-y-10">
       <div>
-        <h3 className="text-2xl font-black text-white uppercase tracking-tight mb-2">{title}</h3>
-        <p className="text-slate-500 font-bold text-sm">Upload your materials, then generate tailored application outputs.</p>
+        <h3 className="text-2xl font-black text-ink uppercase tracking-tight mb-2">{title}</h3>
+        <p className="text-ink-muted font-bold text-sm">Upload your materials, then generate tailored application outputs.</p>
         {/* W925 (P5.15 release) - both options for each career tool, before it is used: the sorting of an upload,
             the generation of the documents, and the search below */}
         <ReviewOptions endpoint="/api/v1/career/uploads/auto" />
@@ -303,22 +303,22 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
       </div>
 
       <div id="input-materials-section" className="space-y-4">
-        <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Input Materials</label>
-        {uploadsErr && <p role="alert" data-testid="uploads-read-failed" className="text-[10px] text-vital font-bold">{uploadsErr}</p>}
-        {actionErr?.at === 'files' && <p role="alert" data-testid="studio-files-failed" className="text-[10px] text-vital font-bold">{actionErr.text}</p>}
+        <label className="text-xs font-black text-ink-muted uppercase tracking-widest">Input Materials</label>
+        {uploadsErr && <p role="alert" data-testid="uploads-read-failed" className="text-xs text-danger font-bold">{uploadsErr}</p>}
+        {actionErr?.at === 'files' && <p role="alert" data-testid="studio-files-failed" className="text-xs text-danger font-bold">{actionErr.text}</p>}
         <div className="grid grid-cols-1 @lg:grid-cols-2 @3xl:grid-cols-3 gap-4">
           {INPUT_SLOTS.map(slot => {
             const slotFiles = uploads.filter(u => u.category === slot.id);
             return (
-              <div key={slot.id} className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+              <div key={slot.id} className="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <slot.icon size={14} className="text-aura" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">{slot.label}</span>
+                  <div className="flex items-center gap-2 text-ink-secondary">
+                    <slot.icon size={14} className="text-accent" />
+                    <span className="text-xs font-black uppercase tracking-widest">{slot.label}</span>
                   </div>
                   <label
                     htmlFor={`upload-${slot.id}`}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-aura rounded-lg text-[9px] font-black uppercase tracking-widest cursor-pointer transition-colors"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-raised hover:bg-slate-700 text-accent rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                   >
                     {uploadingSlot === slot.id ? <Loader2 size={11} className="animate-spin" /> : <UploadCloud size={11} />}
                     Upload
@@ -334,16 +334,16 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                 {slotFiles.length > 0 ? (
                   <ul className="space-y-1.5">
                     {slotFiles.map(f => (
-                      <li key={f.file_id} className="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
+                      <li key={f.file_id} className="flex items-center justify-between gap-2 text-xs text-ink-muted font-bold">
                         <span className="truncate">{f.filename}</span>
-                        <button type="button" onClick={() => handleDelete(f.file_id)} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-slate-600 hover:text-red-400 shrink-0">
+                        <button type="button" onClick={() => handleDelete(f.file_id)} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
                           <Trash2 size={11} />
                         </button>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-[10px] text-slate-600 font-bold">No files yet.</p>
+                  <p className="text-xs text-ink-muted font-bold">No files yet.</p>
                 )}
               </div>
             );
@@ -353,15 +353,15 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
         {(() => {
           const uncategorized = uploads.filter(u => u.category === 'uncategorized');
           return (
-            <div className="p-4 rounded-2xl bg-slate-900 border border-dashed border-slate-700 space-y-3">
+            <div className="p-4 rounded-2xl bg-surface border border-dashed border-subtle space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-slate-300">
-                  <Wand2 size={14} className="text-aura" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">Miscellaneous (Auto-Categorize)</span>
+                <div className="flex items-center gap-2 text-ink-secondary">
+                  <Wand2 size={14} className="text-accent" />
+                  <span className="text-xs font-black uppercase tracking-widest">Miscellaneous (Auto-Categorize)</span>
                 </div>
                 <label
                   htmlFor="upload-misc-auto"
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-aura rounded-lg text-[9px] font-black uppercase tracking-widest cursor-pointer transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-raised hover:bg-slate-700 text-accent rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                 >
                   {classifying ? <Loader2 size={11} className="animate-spin" /> : <UploadCloud size={11} />}
                   Upload
@@ -374,39 +374,39 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                   onChange={handleAutoUpload}
                 />
               </div>
-              <p className="text-[10px] text-slate-500 font-bold leading-relaxed">
+              <p className="text-xs text-ink-muted font-bold leading-relaxed">
                 Drop uncategorised material here. Each file is read and filed into the matching category above when it can be
                 classified; when it cannot, it is listed as unresolved rather than filed under a guess.
               </p>
               {classificationNotices.length > 0 && (
                 <ul className="space-y-1.5">
                   {classificationNotices.map((n, i) => (
-                    <li key={`${n.filename}-${i}`} className="text-[10px] text-aura font-bold">
+                    <li key={`${n.filename}-${i}`} className="text-xs text-accent font-bold">
                       {/* (refutation) This branched on CONFIDENCE, so a file the classifier really did
                           categorise — but gave no confidence for — was reported as not classified, while
                           the Unresolved list below (which keys on the category) correctly left it out.
                           The two halves of one screen contradicted each other. The category decides. */}
                       {n.category !== 'uncategorized' ? (
-                        <>"{n.filename}" classified as <span className="text-white">{n.label}</span>
+                        <>"{n.filename}" classified as <span className="text-ink">{n.label}</span>
                           {n.confidence != null
                             ? <> ({Math.round(n.confidence * 100)}% confidence)</>
-                            : <span className="text-slate-500"> (no confidence was returned)</span>}</>
+                            : <span className="text-ink-muted"> (no confidence was returned)</span>}</>
                       ) : (
-                        <span className="text-amber-400">"{n.filename}" was NOT classified — {n.reasoning || 'nothing was read from it'}</span>
+                        <span className="text-warn">"{n.filename}" was NOT classified — {n.reasoning || 'nothing was read from it'}</span>
                       )}
-                      {n.readBasis && <span className="block text-[9px] text-slate-500 font-normal" data-testid="classify-read-basis">{n.readBasis}</span>}
+                      {n.readBasis && <span className="block text-xs text-ink-muted font-normal" data-testid="classify-read-basis">{n.readBasis}</span>}
                     </li>
                   ))}
                 </ul>
               )}
               {uncategorized.length > 0 && (
-                <div className="pt-2 border-t border-slate-800 space-y-1.5">
-                  <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Unresolved ({uncategorized.length})</p>
+                <div className="pt-2 border-t border-subtle space-y-1.5">
+                  <p className="text-xs text-ink-muted font-black uppercase tracking-widest">Unresolved ({uncategorized.length})</p>
                   <ul className="space-y-1.5">
                     {uncategorized.map(f => (
-                      <li key={f.file_id} className="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
+                      <li key={f.file_id} className="flex items-center justify-between gap-2 text-xs text-ink-muted font-bold">
                         <span className="truncate">{f.filename}</span>
-                        <button type="button" onClick={() => handleDelete(f.file_id)} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-slate-600 hover:text-red-400 shrink-0">
+                        <button type="button" onClick={() => handleDelete(f.file_id)} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
                           <Trash2 size={11} />
                         </button>
                       </li>
@@ -421,31 +421,31 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
 
       <div className="grid grid-cols-1 @lg:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
             <Globe size={11} /> Company Website
           </label>
           <input
             value={companyWebsite}
             onChange={(e) => setCompanyWebsite(e.target.value)}
             placeholder="https://company.com"
-            className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-xs text-white outline-none focus:border-aura"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura"
           />
         </div>
         <div className="space-y-2">
-          <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
             <Linkedin size={11} /> LinkedIn Profile Link
           </label>
           <input
             value={linkedinUrl}
             onChange={(e) => setLinkedinUrl(e.target.value)}
             placeholder="https://linkedin.com/in/your-profile"
-            className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-xs text-white outline-none focus:border-aura"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura"
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+        <label className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
           <LinkIcon size={11} /> Instructions
         </label>
         <textarea
@@ -453,16 +453,16 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
           onChange={(e) => setInstructions(e.target.value)}
           placeholder="e.g. Targeting a Senior Backend Engineer role, emphasise leadership and distributed systems experience..."
           rows={4}
-          className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-xs text-white outline-none focus:border-aura resize-none"
+          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura resize-none"
         />
       </div>
 
-      <div id="job-search-engine-section" className="space-y-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
+      <div id="job-search-engine-section" className="space-y-4 p-5 rounded-2xl bg-surface border border-subtle">
         <div>
-          <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
             <Briefcase size={11} /> Job Search Engine
           </label>
-          <p className="text-[10px] text-slate-500 font-bold mt-1 leading-relaxed">
+          <p className="text-xs text-ink-muted font-bold mt-1 leading-relaxed">
             AI-synthesised example listings — <b>not a live job board</b>. They illustrate the kind of role your materials point to (or your search terms); no listing links to a real advert, and every employer, role and figure must be verified independently before you rely on it.
           </p>
           <ReviewOptions endpoint="/api/v1/career/job-search" />
@@ -472,34 +472,34 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
             value={jobQuery}
             onChange={(e) => setJobQuery(e.target.value)}
             placeholder="Optional: override search terms (e.g. remote senior react developer)"
-            className="flex-1 bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-white outline-none focus:border-aura"
+            className="flex-1 bg-overlay border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura"
             onKeyDown={(e) => { if (e.key === 'Enter') handleJobSearch(); }}
           />
-          <Button onClick={handleJobSearch} disabled={jobSearching} className="bg-aura text-sovereign px-5 shrink-0">
+          <Button onClick={handleJobSearch} disabled={jobSearching} className="bg-accent text-accent-ink px-5 shrink-0">
             {jobSearching ? <Loader2 className="animate-spin" size={16} /> : <Search size={16} />}
           </Button>
         </div>
 
-        {jobSearchError && <p role="alert" data-testid="job-search-failed" className="text-[10px] text-red-400 font-bold">{jobSearchError}</p>}
-        {actionErr?.at === 'listing' && <p role="alert" data-testid="studio-listing-failed" className="text-[10px] text-red-400 font-bold">{actionErr.text}</p>}
+        {jobSearchError && <p role="alert" data-testid="job-search-failed" className="text-xs text-red-400 font-bold">{jobSearchError}</p>}
+        {actionErr?.at === 'listing' && <p role="alert" data-testid="studio-listing-failed" className="text-xs text-red-400 font-bold">{actionErr.text}</p>}
 
         {jobSearchMeta && (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">
+            <p className="text-xs text-ink-muted font-black uppercase tracking-widest">
               Synthesised {jobSearchMeta.total ?? 0} illustrative listing{jobSearchMeta.total === 1 ? '' : 's'} for "{jobSearchMeta.query}" — no sources searched
             </p>
-            {jobSearchMeta.ai_provenance && (() => { const b = provenanceBadge(jobSearchMeta.ai_provenance?.served_by, jobSearchMeta.ai_provenance?.is_external); return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+            {jobSearchMeta.ai_provenance && (() => { const b = provenanceBadge(jobSearchMeta.ai_provenance?.served_by, jobSearchMeta.ai_provenance?.is_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
           </div>
         )}
         {/* W856 (FU-1059) - a profile the search could not read whole is said, never cut silently */}
         {jobSearchMeta?.read_cut && (
-          <p data-testid="job-search-read-cut" className="text-[10px] text-amber-400 font-semibold leading-relaxed mt-2" title={jobSearchMeta.read_basis ?? undefined}>
+          <p data-testid="job-search-read-cut" className="text-xs text-warn font-semibold leading-relaxed mt-2" title={jobSearchMeta.read_basis ?? undefined}>
             {jobSearchMeta.read_cut}
           </p>
         )}
         {/* W574 (M1 R5.1) — an absence that would otherwise read as a fact. */}
         {jobSearchMeta?.none_basis && (
-          <p data-testid="job-search-none-basis" className="text-[10px] text-amber-400 font-semibold leading-relaxed mt-2">
+          <p data-testid="job-search-none-basis" className="text-xs text-warn font-semibold leading-relaxed mt-2">
             {jobSearchMeta.none_basis}
           </p>
         )}
@@ -507,7 +507,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
         {/* W1026 - the route says why there is none (none_basis, above); "Try broadening your terms" named a cause
             nobody measured */}
         {jobResults && jobResults.length === 0 && jobSearchMeta?.ai_provenance?.served_by === 'native' && (
-          <p className="text-[10px] text-slate-600 font-bold" data-testid="job-search-floor">
+          <p className="text-xs text-ink-muted font-bold" data-testid="job-search-floor">
             No example listings were synthesised — the deterministic native floor served this search and cannot compose listings; an owned model is needed for examples.
           </p>
         )}
@@ -517,21 +517,21 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
             {jobResults.map(listing => {
               const used = usedListingUrls.includes(listing.listing_id);
               return (
-                <div key={listing.listing_id} className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+                <div key={listing.listing_id} className="p-3 rounded-xl bg-overlay/60 border border-subtle space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs font-black text-white truncate">{listing.title || 'no title given'}</p>
-                      <p className="text-[10px] text-slate-400 font-bold flex items-center gap-1.5 mt-0.5">
-                        {listing.company || 'employer not stated'} <span className="text-slate-600">·</span>
+                      <p className="text-xs font-black text-ink truncate">{listing.title || 'no title given'}</p>
+                      <p className="text-xs text-ink-muted font-bold flex items-center gap-1.5 mt-0.5">
+                        {listing.company || 'employer not stated'} <span className="text-ink-muted">·</span>
                         <MapPin size={9} className="inline" /> {listing.location || 'Not specified'}
-                        {listing.salary_estimate && <><span className="text-slate-600">·</span> est. {listing.salary_estimate}</>}
+                        {listing.salary_estimate && <><span className="text-ink-muted">·</span> est. {listing.salary_estimate}</>}
                       </p>
                     </div>
-                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0" title={listing.basis || 'AI-synthesised example — not a live advert'}>illustrative · no live URL</span>
+                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn shrink-0" title={listing.basis || 'AI-synthesised example — not a live advert'}>illustrative · no live URL</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 leading-relaxed line-clamp-3">{listing.description}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed line-clamp-3">{listing.description}</p>
                   {used ? (
-                    <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-emerald-400">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ok">
                       <CircleCheck size={12} /> Attached as Target Job Ad (illustrative)
                     </span>
                   ) : (
@@ -539,7 +539,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                       type="button"
                       onClick={() => handleUseListing(listing)}
                       disabled={usingListingUrl === listing.listing_id}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-aura rounded-lg text-[9px] font-black uppercase tracking-widest transition-colors"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-raised hover:bg-slate-700 text-accent rounded-lg text-xs font-semibold transition-colors"
                     >
                       {usingListingUrl === listing.listing_id ? <Loader2 size={11} className="animate-spin" /> : <Target size={11} />}
                       Use as Target Job Ad
@@ -554,8 +554,8 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Outputs ({selectedOutputs.length} selected)</label>
-          <button type="button" onClick={toggleSelectAllOutputs} className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-aura hover:text-white transition-colors">
+          <label className="text-xs font-black text-ink-muted uppercase tracking-widest">Outputs ({selectedOutputs.length} selected)</label>
+          <button type="button" onClick={toggleSelectAllOutputs} className="flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-ink transition-colors">
             {allOutputsSelected ? <CheckSquare size={12} /> : <Square size={12} />}
             {allOutputsSelected ? 'Clear All' : 'Select All'}
           </button>
@@ -563,41 +563,41 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
         <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-3">
           {OUTPUT_TYPES.map(o => {
             const active = selectedOutputs.includes(o.id);
-            const activeClass = 'p-3 rounded-2xl border flex flex-col items-center gap-2 transition-all bg-aura text-sovereign border-aura';
-            const inactiveClass = 'p-3 rounded-2xl border flex flex-col items-center gap-2 transition-all bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700';
+            const activeClass = 'p-3 rounded-2xl border flex flex-col items-center gap-2 transition-all bg-accent text-accent-ink border-aura';
+            const inactiveClass = 'p-3 rounded-2xl border flex flex-col items-center gap-2 transition-all bg-surface border-subtle text-ink-muted hover:border-subtle';
             return active ? (
               <button type="button" key={o.id} onClick={() => toggleOutput(o.id)} aria-pressed="true" className={activeClass}>
                 <o.icon size={18} />
-                <span className="text-[8px] font-black uppercase tracking-widest text-center leading-tight">{o.label}</span>
+                <span className="text-xs font-semibold text-center leading-tight">{o.label}</span>
               </button>
             ) : (
               <button type="button" key={o.id} onClick={() => toggleOutput(o.id)} aria-pressed="false" className={inactiveClass}>
                 <o.icon size={18} />
-                <span className="text-[8px] font-black uppercase tracking-widest text-center leading-tight">{o.label}</span>
+                <span className="text-xs font-semibold text-center leading-tight">{o.label}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      <Button onClick={handleGenerate} disabled={generating || selectedOutputs.length === 0} className="w-full bg-white text-sovereign py-6 shadow-2xl shadow-white/5">
+      <Button onClick={handleGenerate} disabled={generating || selectedOutputs.length === 0} className="w-full bg-white text-accent-ink py-6 shadow-2xl shadow-white/5">
         {generating ? <Loader2 className="animate-spin mr-2" /> : <Sparkles className="mr-2" size={18} />}
         {generating ? 'Generating...' : `Generate${selectedOutputs.length > 1 ? ` (${selectedOutputs.length} outputs)` : ''}`}
       </Button>
 
-      {actionErr?.at === 'generate' && <p role="alert" data-testid="studio-generate-failed" className="text-[11px] text-vital font-bold">{actionErr.text}</p>}
-      {careerRefusal && <p className="text-[11px] text-amber-300" data-testid="career-refused">{careerRefusal}</p>}
+      {actionErr?.at === 'generate' && <p role="alert" data-testid="studio-generate-failed" className="text-xs text-danger font-bold">{actionErr.text}</p>}
+      {careerRefusal && <p className="text-xs text-warn" data-testid="career-refused">{careerRefusal}</p>}
       {results && (
-        <div className="space-y-4 pt-6 border-t border-slate-800">
+        <div className="space-y-4 pt-6 border-t border-subtle">
           {unread.length > 0 && (
             <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30" data-testid="studio-unread-files">
-              <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+              <p className="text-xs font-semibold text-warn">
                 {unread.length} uploaded file(s) were NOT used
               </p>
-              <p className="text-[10px] text-amber-400/80 mt-1 leading-relaxed">{unreadBasis}</p>
+              <p className="text-xs text-warn mt-1 leading-relaxed">{unreadBasis}</p>
               <ul className="mt-1 space-y-0.5">
                 {unread.map(u => (
-                  <li key={u.filename} className="text-[9px] text-slate-400" title={u.basis}>
+                  <li key={u.filename} className="text-xs text-ink-muted" title={u.basis}>
                     {u.filename} — {u.status.replace(/_/g, ' ').toLowerCase()}
                   </li>
                 ))}
@@ -605,28 +605,28 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
             </div>
           )}
           {results.map(doc => (
-            <div key={doc.output_id} className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <div key={doc.output_id} className="p-5 rounded-2xl bg-surface border border-subtle space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-xs font-black text-aura uppercase tracking-widest flex items-center gap-2">{doc.title}
+                <p className="text-xs font-semibold text-accent flex items-center gap-2">{doc.title}
                   {/* W454 — every generated document says who served it (it rendered with no provenance) */}
-                  {doc.ai_provenance && (() => { const b = provenanceBadge(doc.ai_provenance?.served_by, doc.ai_provenance?.is_external); return <span className={`text-[8px] font-black normal-case tracking-normal px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                  {doc.ai_provenance && (() => { const b = provenanceBadge(doc.ai_provenance?.served_by, doc.ai_provenance?.is_external); return <span className={`text-xs font-black normal-case tracking-normal px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                 </p>
                 <button
                   type="button"
                   onClick={() => handleDownload(doc)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-aura text-sovereign rounded-lg text-[9px] font-black uppercase tracking-widest"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-accent-ink rounded-lg text-xs font-black uppercase tracking-widest"
                 >
                   <Download size={11} /> Download
                 </button>
               </div>
               {doc.unsupported_specifics && doc.unsupported_specifics.length > 0 && (
-                <p className="text-[10px] text-vital" data-testid="career-unsupported">
+                <p className="text-xs text-danger" data-testid="career-unsupported">
                   Not in your recorded profile — check before you send: {doc.unsupported_specifics.join(', ')}
                 </p>
               )}
               {/* W1255 - the document (a CV, a cover letter and the rest), rendered by the shared renderer: set in a
                   <pre> as it came, the floor's frame reached the person on /employment as raw markdown */}
-              <div data-testid="studio-doc-content" className="text-[11px] text-slate-300 leading-relaxed max-h-64 overflow-y-auto bg-slate-950/50 rounded-xl p-4 space-y-1">
+              <div data-testid="studio-doc-content" className="text-xs text-ink-secondary leading-relaxed max-h-64 overflow-y-auto bg-overlay/50 rounded-xl p-4 space-y-1">
                 <RichText text={doc.content} />
               </div>
             </div>

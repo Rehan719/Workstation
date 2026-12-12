@@ -75,6 +75,12 @@ def _block(selector: str, tokens: dict, theme: str) -> list[str]:
             if ref not in names:
                 raise ValueError(f"semantic {name} refers to {ref!r}, which is not a token name")
             lines.append(f"  --ws-{name}: var(--ws-{ref});")
+            if "text" in (tokens["semantic"][name].get("roles") or []):
+                #  W2408 (merged round G12, D06) - a semantic text utility (text-ink-muted, text-warn ...) draws its
+                #  name's text value, as text-<name> does (W2402's split), never the fill value under the floor
+                split = names[ref].get("text") or {}
+                lines.append(f"  --ws-{name}-text: var(--ws-{ref}"
+                             + ("-text" if split.get("dark") or split.get("light") else "") + ");")
     lines.append("}")
     return lines
 

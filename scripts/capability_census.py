@@ -111,6 +111,10 @@ COLUMNS = {
                    "providers the gateway's circuits name, the API paths a page's own file names); guards (the "
                    "census's guard column for its routes or page, else \"none\"); a store says whether the retention "
                    "register holds it. Its blast radius is computed on read (GET /api/v1/ops/services)"),
+    "lab": ("W2500 (P12.1), on each resource row: the registry's own five fields, copied - hardware {cpu, gpu: none | "
+            "optional | required, memory_floor_mb with its basis}, determinism (deterministic | seeded | "
+            "nondeterministic), licence_ref (a PERMITTED_USE row id or \"not checked\"), data_class and verification "
+            "(the Instrument Cell criterion kinds a run of it is assessed on)"),
     "nature": ("real / modelled / narrative / simulated, copied from the fabric's own reading of a resource (its "
                "handler's kind, whether it runs its engine) and quality.py's layer state; a route carries the nature "
                "of the resource whose endpoint it is; \"not classified\" elsewhere. No source read here calls "
@@ -393,6 +397,8 @@ def _build() -> Dict[str, Any]:
                                                 "once started is not declared (the fabric's own scope)")
         e = _entry(f"resource:{rid}", "resource", owner, src, what=row.get("name"), reached=reached,
                    native=native, native_basis=native_b, nature=nature, nature_basis=nb)
+        #  W2500 (O01, P12.1 clause 3) - the registry's five lab fields, as its own words
+        e["lab"] = {f: row.get(f) for f in fab.LAB_FIELDS}
         caps.append(e)
         if door:
             for m in methods:
@@ -800,7 +806,12 @@ IMPORT_NAMES = {"pyyaml": "yaml", "python-jose": "jose", "python-docx": "docx", 
 LOADED_BY = {"uvicorn": ("Dockerfile", "uvicorn agentic_core.app_mvp:app"),
              "python-multipart": ("agentic_core/ingestion/api.py", "UploadFile"),
              "pypdf": ("agentic_core/horizon/archive.py", "\"pypdf\""),
-             "torchsde": ("agentic_core/cognitive/__init__.py", "torchsde")}
+             "torchsde": ("agentic_core/cognitive/__init__.py", "torchsde"),
+             #  W3404 (FU-2502) - declared when chromadb, which had brought them in, was removed: uvicorn serves the live
+             #  WebSocket only with websockets installed (app_mvp.streams_served looks for it by name, never imports it),
+             #  and the MCP conformance oracle (scripts/mcp_conformance.py, test_w2902_) imports jsonschema
+             "websockets": ("agentic_core/app_mvp.py", "for name in (\"websockets\", \"wsproto\")"),
+             "jsonschema": ("scripts/mcp_conformance.py", "import jsonschema")}
 UNUSED_TITLE = {"pypi": ("The declared dependency {name} is imported or loaded by nothing in agentic_core, so it is "
                          "installed and audited for no use (the census's library row, P15.5)"),
                 "npm": ("The declared npm dependency {name} is imported by nothing in the app, packages or scripts, "
@@ -811,7 +822,8 @@ FUNCTIONS = {      # the fixed vocabulary of 25 (P15.5): function -> (the census
     "executive model": (None, "none: an outside model serves only with the Owner's switch on, a key and a named model"),
     "local inference runtime": ("provider:ollama", "the local runtime the gateway reaches behind its circuit"),
     "deterministic floor": ("gateway", "the native floor the gateway answers from when no model serves"),
-    "embedding": (None, "none: no embedding backend is used (chromadb is declared and imported by nothing)"),
+    "embedding": (None, "none: no embedding backend is used (chromadb, declared and imported by nothing, was "
+                  "removed: FU-2502)"),
     "agent loop": ("resource:sandbox", "the native loop runs its candidates in the loop sandbox (worker only)"),
     "coding agent": (None, "none: the coding-agent adapters are OS-03b/c's, built off"),
     "agent contracts": (None, "none recorded in the census's sources"),

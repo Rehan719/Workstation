@@ -47,6 +47,25 @@ G06 (merged round: A04 W2106 + W2107, A05 W2108 + W2109, A08 W2114 + W2115; P8.7
   POST /api/v1/ops/problems/{problem_id}/state     {to, expected_version, evidence}: a person's move of a problem
   GET  /api/v1/ops/snapshots                       each local snapshot's id, time, counts and verification; never a
                                                    path or a byte of a store (nothing in the snapshot folder is served)
+
+G18 (merged round: A07 W2112 + W2113, A09 W2116 + W2117, A10 W2118 + W2119; P8.11, P8.12, P8.15, P8.16), held the
+same way. An ENTITY's incidents are counts only here (agentic_core/ops/federation.py): GET /incidents lists an entity's
+incident (and answers it by id, and lets it be moved) only under its owner's current consent and G08's admin_reach,
+each read logged; otherwise an entity's incident is answered as an id naming nothing.
+  POST /api/v1/ops/incidents/{incident_id}/verify  {kind: execution | closure, checks}: a person who neither proposed
+                                                   nor ran it verifies it (agentic_core/ops/verify.py); never a model
+  GET  /api/v1/ops/scorecard                       computed on read from the records; every figure with its
+                                                   denominator or "not measured"; no target (agentic_core/ops/scorecard.py)
+  GET  /api/v1/ops/knowledge                       the platform's known errors of every status; an entity's counted only
+  POST /api/v1/ops/knowledge                       {incident_id, fields, review_days}: a candidate from a resolved
+                                                   incident verified PASS
+  POST /api/v1/ops/knowledge/{record_id}/{move}    accept (never by its proposer), reconfirm, deprecate: a person's
+  GET  /api/v1/ops/problems/{problem_id}/package   the reproduction package (no code)
+  POST /api/v1/ops/problems/{problem_id}/commission  the package filed as a commission of source "problem" with a
+                                                   code_change Change Control record (HIGH); ATS writes no code
+  POST /api/v1/ops/fixes                           {fix_incident, vsb_id, action_id}: a platform-verified fix offered to
+                                                   ONE entity as a proposal (staged: one entity first)
+  POST /api/v1/ops/fixes/{offer_id}/verify         {checks}: another person verifies the fix the entity applied
 """
 from __future__ import annotations
 
@@ -335,14 +354,39 @@ def _person2106(user: Any) -> Dict[str, Any]:
     return {"id": _acting(user), "person": True}
 
 
-@router.get("/incidents")
-def ops_incidents(incident_id: str | None = None, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
-    """W2106 (P8.7) - incidents and problems; one incident with its timeline and its latest diagnosis. Reads only."""
-    _reads_held(user)
+def _entity_gate2116(incident_id: str, user: Any, listing: bool = False) -> None:
+    """G18 (W2116, W2117; P8.15 clause 3) - an entity's incident is the platform's to read or move only under its
+    owner's current consent and admin_reach (logged); otherwise it is answered as an id naming nothing."""
+    from agentic_core.ops import federation as _fed2117
     try:
-        out = _inc2106.listing(incident_id=incident_id)
+        inc = _inc2106.get(incident_id)
     except _inc2106.Refused as r:
         raise _said(r) from None
+    if inc is not None and inc.get("vsb_id") and not _fed2117.admin_may_read(user, inc):
+        #  each route's own answer for an id naming no incident, byte for byte
+        raise HTTPException(status_code=404, detail=(f"no incident {incident_id[:40]!r}" if listing else
+                                                     f"no incident {str(incident_id)[:40]}"))
+
+
+@router.get("/incidents")
+def ops_incidents(incident_id: str | None = None, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2106 (P8.7) - incidents and problems; one incident with its timeline and its latest diagnosis. Reads only.
+    G18 (W2117) - an entity's incidents and problems are counts only (federation), unless its owner consented."""
+    _reads_held(user)
+    from agentic_core.ops import federation as _fed2117
+    if incident_id:
+        _entity_gate2116(incident_id, user, listing=True)
+    try:
+        out = _inc2106.listing(incident_id=incident_id)
+        _all2117 = _inc2106.read_doc()
+    except _inc2106.Refused as r:
+        raise _said(r) from None
+    out["incidents"] = _fed2117.platform_rows(user, out["incidents"])
+    out["problems"] = [p for p in out["problems"] if not p.get("vsb_id") and p.get("scope") != "entity"]
+    out["entities"] = _fed2117.counts(_all2117["incidents"])
+    #  review 1 of G18 - the totals are the platform's own: a total holding an entity's incidents gave, by difference
+    #  with the platform's rows, the count the federation suppresses
+    out["counts"] = _inc2106.counts_of(_fed2117.platform_only(_all2117["incidents"]))
     if incident_id:
         if not out["incidents"]:
             raise HTTPException(status_code=404, detail=f"no incident {incident_id[:40]!r}")
@@ -360,6 +404,7 @@ def ops_incident_transition(incident_id: str, req: TransitionRequest,
     """W2106 - a person moves an incident, compare-and-set on its version."""
     _reads_held(user)
     _no_loop2111(user)
+    _entity_gate2116(incident_id, user)
     try:
         return _inc2106.transition(incident_id, req.to, req.expected_version, _person2106(user), req.evidence)
     except _inc2106.Refused as r:
@@ -372,6 +417,7 @@ def ops_incident_recovered(incident_id: str, req: RecoveredRequest,
     """W2106 - the "recovered" fact with its evidence (a fact: it resolves nothing)."""
     _reads_held(user)
     _no_loop2111(user)
+    _entity_gate2116(incident_id, user)
     try:
         return _inc2106.record_recovered(incident_id, req.evidence, _person2106(user))
     except _inc2106.Refused as r:
@@ -384,12 +430,18 @@ async def ops_incident_diagnose(incident_id: str, req: DiagnoseRequest = Diagnos
     """W2108 (P8.8) - a deterministic diagnosis (levels 1-4) in a thread; no model from this route."""
     _reads_held(user)
     _no_loop2111(user)
+    _entity_gate2116(incident_id, user)
     import asyncio
     from agentic_core.ops import diagnosis as _dgn2108
     try:
         return await asyncio.to_thread(_dgn2108.diagnose, incident_id, _person2106(user), req.reproduce, False)
     except (_dgn2108.Refused, _inc2106.Refused) as r:
         raise _said(r) from None
+
+
+def _fed2133(rec: Any) -> bool:
+    from agentic_core.ops import federation as _fed2117
+    return _fed2117.is_entity(rec)
 
 
 @router.post("/problems/{problem_id}/state")
@@ -400,6 +452,10 @@ def ops_problem_state(problem_id: str, req: TransitionRequest,
     _reads_held(user)
     _no_loop2111(user)
     try:
+        #  review 1 of G18 (P8.15) - an entity's problem is its owner's: never moved (nor its record answered) from the
+        #  platform's route; answered as a problem id naming nothing, byte for byte
+        if any(p.get("id") == problem_id and _fed2133(p) for p in _inc2106.read_doc()["problems"]):
+            raise HTTPException(status_code=404, detail=f"no problem {str(problem_id)[:40]}")
         return _inc2106.problem_state(problem_id, req.to, req.expected_version, _person2106(user), req.evidence)
     except _inc2106.Refused as r:
         raise _said(r) from None
@@ -411,6 +467,163 @@ def ops_snapshot_listing(user: dict | None = Depends(get_current_user)) -> Dict[
     _reads_held(user)
     from agentic_core.ops import snapshots as _snp2114
     return _snp2114.listing()
+
+
+#  G18 (W2112, W2113, W2116, W2117) - verification by another, the scorecard, knowledge, problems to commissions and
+#  fix offers. The administrator's (the router's mount), held with what ATS can see; a loop principal is refused every
+#  write by the rule's name, and every act names a person (agentic_core/ops/verify.py person_refusal).
+class VerifyRequest(BaseModel):
+    model_config = STRICT
+    kind: str = Field(..., max_length=20)
+    checks: Dict[str, Any] = Field(default_factory=dict)
+
+
+class KnowledgeRequest(BaseModel):
+    model_config = STRICT
+    incident_id: str = Field(..., max_length=40)
+    fields: Dict[str, str] = Field(default_factory=dict)
+    review_days: int = 90
+
+
+class FixOfferRequest(BaseModel):
+    model_config = STRICT
+    fix_incident: str = Field(..., max_length=40)
+    vsb_id: str = Field(..., max_length=200)
+    action_id: str = Field(..., max_length=60)
+
+
+class FixVerifyRequest(BaseModel):
+    model_config = STRICT
+    checks: Dict[str, Any] = Field(default_factory=dict)
+
+
+def _who2112(user: Any) -> Any:
+    """The person an act is recorded for: the signed-in account; with sign-in off, the one administrator."""
+    return user if isinstance(user, dict) else None
+
+
+@router.post("/incidents/{incident_id}/verify")
+def ops_incident_verify(incident_id: str, req: VerifyRequest,
+                        user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2112 (P8.11) - a person who neither proposed nor ran it verifies an execution or a closure."""
+    _reads_held(user)
+    _no_loop2111(user)
+    _entity_gate2116(incident_id, user)
+    from agentic_core.ops import verify as _vrf2112
+    try:
+        return _vrf2112.verify_incident(incident_id, req.kind, req.checks, _who2112(user))
+    except (_vrf2112.Refused, _inc2106.Refused) as r:
+        raise _said(r) from None
+
+
+@router.get("/scorecard")
+def ops_scorecard(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2112 (P8.11 clause 3) - the scorecard, computed now from the records. Reads; writes nothing."""
+    _reads_held(user)
+    from agentic_core.ops import scorecard as _sc2112
+    try:
+        return _sc2112.compute()
+    except _inc2106.Refused as r:
+        raise _said(r) from None
+
+
+@router.get("/knowledge")
+def ops_knowledge(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2113 (P8.12) - the platform's known errors, every status; an entity's counted only. Reads."""
+    _reads_held(user)
+    from agentic_core.ops import knowledge as _kn2113
+    try:
+        return _kn2113.for_admin()
+    except _kn2113.Refused as r:
+        raise _said(r) from None
+
+
+@router.post("/knowledge")
+def ops_knowledge_propose(req: KnowledgeRequest, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2113 - a candidate known error from a resolved incident whose closure verification reads PASS."""
+    _reads_held(user)
+    _no_loop2111(user)
+    _entity_gate2116(req.incident_id, user)
+    from agentic_core.ops import knowledge as _kn2113
+    try:
+        return _kn2113.propose(req.incident_id, dict(req.fields), _who2112(user), req.review_days)
+    except (_kn2113.Refused, _inc2106.Refused) as r:
+        raise _said(r) from None
+
+
+@router.post("/knowledge/{record_id}/{move}")
+def ops_knowledge_move(record_id: str, move: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2113 - accept (another person than its proposer), reconfirm or deprecate a platform known error."""
+    _reads_held(user)
+    _no_loop2111(user)
+    from agentic_core.ops import knowledge as _kn2113
+    fn = {"accept": _kn2113.accept, "reconfirm": _kn2113.reconfirm, "deprecate": _kn2113.deprecate}.get(move)
+    try:
+        rec = next((r for r in _kn2113._read()["records"] if r.get("id") == record_id), None)
+        if fn is None or rec is None or rec.get("scope") == "entity":
+            raise HTTPException(status_code=404, detail=f"no knowledge record {record_id[:40]!r}")
+        return _kn2113.served(fn(record_id, _who2112(user)))
+    except _kn2113.Refused as r:
+        raise _said(r) from None
+
+
+@router.get("/problems/{problem_id}/package")
+def ops_problem_package(problem_id: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2113 - one problem's reproduction package (a reproduction, no code). Reads."""
+    _reads_held(user)
+    from agentic_core.ops import problems as _prb2113
+    try:
+        p = _prb2113.problem(problem_id)
+        if _fed2133(p):
+            raise HTTPException(status_code=404, detail=f"no problem {problem_id[:40]}")
+        return _prb2113.package(problem_id)
+    except (_prb2113.Refused, _inc2106.Refused) as r:
+        raise _said(r) from None
+
+
+@router.post("/problems/{problem_id}/commission")
+async def ops_problem_commission(problem_id: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2113 - file the problem's package as a commission of source "problem" (code_change, HIGH)."""
+    _reads_held(user)
+    _no_loop2111(user)
+    from agentic_core.api import commissions as _cm2113
+    from agentic_core.ops import commission_bridge as _cb2113
+    from agentic_core.ops import problems as _prb2113
+    try:
+        if _fed2133(_prb2113.problem(problem_id)):
+            raise HTTPException(status_code=404, detail=f"no problem {problem_id[:40]}")
+        return await _cb2113.file(problem_id, _acting(user))
+    except (_prb2113.Refused, _inc2106.Refused) as r:
+        raise _said(r) from None
+    except _cm2113.Refused as r:
+        raise r.http() from None
+
+
+@router.post("/fixes")
+def ops_fix_offer(req: FixOfferRequest, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2117 (P8.15 clause 4) - a platform-verified fix offered to ONE entity as a proposal (staged)."""
+    _reads_held(user)
+    _no_loop2111(user)
+    from agentic_core.ops import actions as _act2116
+    from agentic_core.ops import scope as _scp2116
+    try:
+        return _act2116.offer(_who2112(user), req.fix_incident, req.vsb_id, req.action_id)
+    except (_act2116.Refused, _scp2116.NotFound, _inc2106.Refused) as r:
+        raise _said(r) from None
+
+
+@router.post("/fixes/{offer_id}/verify")
+def ops_fix_verify(offer_id: str, req: FixVerifyRequest, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2117 - another person than the one who applied it verifies an entity's fix."""
+    _reads_held(user)
+    _no_loop2111(user)
+    from agentic_core.ops import actions as _act2116
+    from agentic_core.ops import scope as _scp2116
+    from agentic_core.ops import verify as _vrf2112
+    try:
+        return _act2116.verify_fix(_who2112(user), offer_id, req.checks)
+    except (_act2116.Refused, _scp2116.NotFound, _vrf2112.Refused) as r:
+        raise _said(r) from None
 
 
 from fastapi.routing import APIRoute as _APIRoute2103  # noqa: E402

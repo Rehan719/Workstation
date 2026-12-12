@@ -115,64 +115,64 @@ export default function InvitePanel() {
 
   return (
     <Card className="p-8 space-y-4" data-testid="invite-panel">
-      <h3 className="text-sm font-black text-white uppercase tracking-wide flex items-center gap-2">
+      <h3 className="text-sm font-black text-ink uppercase tracking-wide flex items-center gap-2">
         <UserPlus size={14} /> Invite a person
       </h3>
-      <p className="text-[11px] text-slate-500 leading-relaxed">
+      <p className="text-xs text-ink-muted leading-relaxed">
         Only administrators see this. It makes an account for the person with no password: they set their own from a
         link you send them, and nobody else sees it. The platform sends no email, and self-serve sign-up stays off.
       </p>
       <div className="grid grid-cols-1 @[480px]:grid-cols-3 gap-2">
-        <label className="text-[10px] text-slate-400 flex flex-col gap-1">Name
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Name
           <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} autoComplete="off"
-            className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white" />
+            className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink" />
         </label>
-        <label className="text-[10px] text-slate-400 flex flex-col gap-1">Email address
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Email address
           <input value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} type="email" autoComplete="off"
-            className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white" />
+            className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink" />
         </label>
-        <label className="text-[10px] text-slate-400 flex flex-col gap-1">Role
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Role
           <select value={form.role} onChange={e => setForm({ ...form, role: e.target.value })}
-            className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
+            className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink">
             {INVITE_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
         </label>
       </div>
       {/* W1673 - a tester role, and the mark of a synthetic AI tester */}
       <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-2">
-        <label className="text-[10px] text-slate-400 flex flex-col gap-1">Tester role
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Tester role
           <select value={form.tester_role} onChange={e => setForm({ ...form, tester_role: e.target.value })}
-            className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
+            className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink">
             <option value="">None: a person invited in no tester role</option>
             {offered.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
           </select>
         </label>
-        <label className="text-[10px] text-slate-400 flex items-center gap-2">
+        <label className="text-xs text-ink-muted flex items-center gap-2">
           <input type="checkbox" checked={form.synthetic}
             onChange={e => setForm({ ...form, synthetic: e.target.checked })} />
           Synthetic AI tester
         </label>
       </div>
-      {testerNote && <p data-testid="invite-tester-roles-note" className="text-[11px] text-amber-400">{testerNote}</p>}
+      {testerNote && <p data-testid="invite-tester-roles-note" className="text-xs text-warn">{testerNote}</p>}
       {form.synthetic && testerRoles && (
-        <p data-testid="invite-synthetic-label" className="text-[11px] text-slate-400">
+        <p data-testid="invite-synthetic-label" className="text-xs text-ink-muted">
           Its account and every record it makes are marked: {testerRoles.ai_simulated_label}
         </p>
       )}
       <div className="flex items-center gap-3">
         <Button onClick={send} disabled={busy || !form.name.trim() || !form.email.trim()}
-          className="bg-sky-500/20 text-sky-300 text-xs">Create the invitation</Button>
-        {error && <p role="alert" data-testid="invite-error" className="text-[11px] text-vital font-bold">{error}</p>}
+          className="bg-sky-500/20 text-info text-xs">Create the invitation</Button>
+        {error && <p role="alert" data-testid="invite-error" className="text-xs text-danger font-bold">{error}</p>}
       </div>
       {signInMoved && <SignInChanged />}
       {made && (
         <div data-testid="invite-made" className="space-y-2 border border-sky-500/30 rounded-xl p-4">
-          <p className="text-[11px] text-slate-300">
+          <p className="text-xs text-ink-secondary">
             Invited {made.name} ({made.username}) as {made.role}.
             {made.replaced_an_unused_link ? ' The link made for this email address before no longer works.' : ''}
           </p>
           {(made.tester_role || made.synthetic) && (
-            <p data-testid="invite-made-tester" className="text-[11px] text-slate-300">
+            <p data-testid="invite-made-tester" className="text-xs text-ink-secondary">
               {made.tester_role ? `Tester role: ${labelOf(made.tester_role)}.` : 'No tester role.'}
               {made.synthetic ? ` A synthetic AI tester: ${testerRoles?.ai_simulated_label ?? 'its records are marked AI-simulated.'}` : ''}
             </p>
@@ -180,21 +180,21 @@ export default function InvitePanel() {
           <div className="flex items-center gap-2">
             <input readOnly value={link} aria-label="The set-password link" data-testid="invite-link"
               onFocus={e => e.currentTarget.select()}
-              className="flex-1 bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white font-mono" />
-            <Button onClick={copy} className="bg-slate-800 text-white text-xs"><Copy size={13} /> Copy</Button>
+              className="flex-1 bg-surface border border-subtle rounded-lg p-2.5 text-xs text-ink font-mono" />
+            <Button onClick={copy} className="bg-surface-raised text-ink text-xs"><Copy size={13} /> Copy</Button>
           </div>
-          {copied === 'copied' && <p role="status" className="text-[11px] text-emerald-300">Copied.</p>}
+          {copied === 'copied' && <p role="status" className="text-xs text-ok">Copied.</p>}
           {copied === 'refused' && (
-            <p role="status" className="text-[11px] text-amber-300">
+            <p role="status" className="text-xs text-warn">
               The browser did not copy it: select the link and copy it by hand.
             </p>
           )}
-          <p data-testid="invite-send-it-yourself" className="text-sm text-white font-bold">{SEND_IT_YOURSELF}</p>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p data-testid="invite-send-it-yourself" className="text-sm text-ink font-bold">{SEND_IT_YOURSELF}</p>
+          <p className="text-xs text-ink-muted leading-relaxed">
             It is shown here once: Done, or leaving this page, clears it, and no other page shows it again. It expires
             at {made.expires_at} (UTC). If it runs out unused, invite the same email address again for a new one.
           </p>
-          <Button onClick={done} variant="outline" className="text-[10px] border-slate-800 text-slate-400">Done</Button>
+          <Button onClick={done} variant="outline" className="text-xs border-subtle text-ink-muted">Done</Button>
         </div>
       )}
     </Card>

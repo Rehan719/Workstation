@@ -87,8 +87,11 @@ def test_w2806_every_trust_boundary_names_its_attack_census_legs_or_says_unteste
     assert any("not rows of" in p for p in probs(lambda b: b["attack_census"].update(legs=["ATK-9"]), with_rows))
     assert probs(lambda b: b["attack_census"].update(legs=["ATK-1"]), with_rows) == []
     #  the census landed: untested must cite its legs or say why
-    assert any("now holds 2 leg(s)" in p for p in probs(lambda b: None, with_rows))
-    assert probs(lambda b: b["attack_census"].update(untested_because="no leg reaches this boundary"), with_rows) == []
+    #  CHANGED ON PURPOSE (G18, W2118): the first boundary now cites its OPS legs, so the untested case sets the word
+    assert any("now holds 2 leg(s)" in p for p in probs(lambda b: b["attack_census"].update(legs="untested"),
+                                                         with_rows))
+    assert probs(lambda b: b["attack_census"].update(legs="untested", untested_because="no leg reaches this boundary"),
+                 with_rows) == []
     #  a partition the plan does not name; a guard that names no test; a crosswalk that claims conformity
     assert probs(lambda b: b["attack_census"].update(partition="MY_OWN_ATTACKS"))
     assert any("names no test" in p for p in probs(lambda b: b["guards"].append("test_w9999_")))

@@ -46,25 +46,25 @@ export const JourneySummary: React.FC<{ journeyId: string }> = ({ journeyId }) =
   useEffect(() => { setSummary(null); setUnread(''); if (journeyId) read(journeyId); }, [journeyId]);
 
   return (
-    <div data-testid="journey-summary" className="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2">
+    <div data-testid="journey-summary" className="p-4 rounded-xl border border-subtle bg-overlay space-y-2">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">What this journey produced, stage by stage</h4>
+        <h4 className="text-xs font-semibold text-ink-muted">What this journey produced, stage by stage</h4>
         <button type="button" data-testid="journey-summary-reread" onClick={() => read(journeyId)}
-          className="text-[10px] font-bold text-slate-400 underline">Read again</button>
+          className="text-xs font-bold text-ink-muted underline">Read again</button>
       </div>
-      {unread && <p role="alert" data-testid="journey-summary-unread" className="text-[10px] font-bold text-amber-400/90">{unread}</p>}
+      {unread && <p role="alert" data-testid="journey-summary-unread" className="text-xs font-bold text-warn">{unread}</p>}
       {summary && (
         <>
           <ol className="space-y-1.5">
             {summary.stages.map(s => (
-              <li key={s.stage} data-testid={`journey-summary-stage-${s.stage}`} className="text-[10px] leading-relaxed">
-                <span className="font-black text-white">{s.title}: </span>
-                <span className={s.produced ? 'text-slate-300' : 'text-amber-400/90'}>{s.what}</span>
-                {s.produced && s.served_by_said && <span className="text-slate-500"> · served by {s.served_by_said}</span>}
+              <li key={s.stage} data-testid={`journey-summary-stage-${s.stage}`} className="text-xs leading-relaxed">
+                <span className="font-black text-ink">{s.title}: </span>
+                <span className={s.produced ? 'text-ink-secondary' : 'text-warn'}>{s.what}</span>
+                {s.produced && s.served_by_said && <span className="text-ink-muted"> · served by {s.served_by_said}</span>}
               </li>
             ))}
           </ol>
-          <p data-testid="journey-summary-basis" className="text-[9px] text-slate-500 leading-relaxed">{summary.basis} Read at {summary.computed_at}.</p>
+          <p data-testid="journey-summary-basis" className="text-xs text-ink-muted leading-relaxed">{summary.basis} Read at {summary.computed_at}.</p>
         </>
       )}
     </div>

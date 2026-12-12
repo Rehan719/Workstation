@@ -525,6 +525,51 @@
    "admission": false,
    "status_basis": "held: admission is false until the Owner's dated decision; no client is built before MCP-A04, and docs/MCP_SERVERS.json never holds admission",
    "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "organisation_ai_drafter",
+   "type": "model use",
+   "what": "the organisation's AI drafter (W2206, W2208, W2209; merged round G17): a draft reply from a channel's named messages, an AI seat's draft output, and an answer over an entity's knowledge records, each handed to a model as material",
+   "carries": [
+    "person_entered"
+   ],
+   "terms": [
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Commercial Terms of Service",
+     "quote": "Anthropic may not train models on Customer Content from Services.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "status_basis": "held: what it carries is members' words (a channel's messages, an entity's records), written by people other than the one who asks, so it stays on the floor or the platform's local model whatever the external switch says (agentic_core/org/envelope.py keeps every such call on the platform while this row is held); material the one rule keeps (religion, care and health, children, a customer's imported records) is refused before any call",
+   "changed_by": "the Owner, by editing this file through a round"
   }
  ]
 }

@@ -58,45 +58,45 @@ export const RatifiedPlanEntry: React.FC<{ onEntered: () => void }> = ({ onEnter
   const against = shown ? entryAgainstDocument(shown) : null;
 
   return (
-    <Card className="p-5 border-slate-800" data-testid="ratified-plan-entry">
-      <h3 className="text-[10px] font-black uppercase tracking-widest text-highlight">Enter my ratified plan</h3>
-      <p className="text-[10px] text-slate-500 mt-1 mb-3">
+    <Card className="p-5 border-subtle" data-testid="ratified-plan-entry">
+      <h3 className="text-xs font-semibold text-highlight">Enter my ratified plan</h3>
+      <p className="text-xs text-ink-muted mt-1 mb-3">
         Reads the business plan document the Owner ratified and shows what would be entered here. Nothing is written until you confirm.
       </p>
       {!shown && (
-        <Button onClick={preview} disabled={busy === 'preview'} className="bg-slate-900 text-aura text-[10px]" data-testid="ratified-preview">
+        <Button onClick={preview} disabled={busy === 'preview'} className="bg-surface text-accent text-xs" data-testid="ratified-preview">
           {busy === 'preview' ? 'Reading…' : 'Show what would be entered'}
         </Button>
       )}
-      {refusal && <p data-testid="ratified-refusal" className="text-[11px] text-amber-300/90 mt-2">{refusal}</p>}
-      {said && <p data-testid="ratified-said" className="text-[11px] text-emerald-300/90 mt-2">{said}</p>}
+      {refusal && <p data-testid="ratified-refusal" className="text-xs text-warn mt-2">{refusal}</p>}
+      {said && <p data-testid="ratified-said" className="text-xs text-ok mt-2">{said}</p>}
       {shown && (
         <div className="space-y-2 mt-2">
-          <p data-testid="ratified-document" className="text-[10px] text-slate-400">
+          <p data-testid="ratified-document" className="text-xs text-ink-muted">
             {shown.document} · {shown.ratified_on ? `ratified by the Owner on ${shown.ratified_on}` : 'NOT ratified'}
             {Array.isArray(shown.changes)
               ? shown.changes.map(c => ` · changed on ${c.on}: ${c.what}`).join('')
               : ' · its changes since ratification could not be read'}
           </p>
           {Object.entries(shown.fields).map(([k, v]) => (
-            <div key={k} className="p-2 rounded-lg bg-slate-950 border border-slate-900">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{k.replace('_', ' ')}</p>
-              <p className="text-[11px] text-slate-300 whitespace-pre-wrap">{v}</p>
+            <div key={k} className="p-2 rounded-lg bg-overlay border border-subtle">
+              <p className="text-xs font-semibold text-ink-muted">{k.replace('_', ' ')}</p>
+              <p className="text-xs text-ink-secondary whitespace-pre-wrap">{v}</p>
             </div>
           ))}
-          <p className="text-[10px] text-slate-400">{shown.aims.length} aim(s) · {shown.objectives.length} objective(s), each tied to a plan item.
+          <p className="text-xs text-ink-muted">{shown.aims.length} aim(s) · {shown.objectives.length} objective(s), each tied to a plan item.
             {' '}{shown.objectives.filter(o => !o.kpi).length} carry no measure, because the document says theirs is not measured.</p>
-          <p data-testid="ratified-not-entered" className="text-[10px] text-amber-300/90">
+          <p data-testid="ratified-not-entered" className="text-xs text-warn">
             Not entered, because this plan has no place for them: {shown.not_entered.join(', ')}. Also, {shown.canvas}.
           </p>
           {shown.already_entered && (
-            <p data-testid="ratified-already" className="text-[10px] text-slate-400">
+            <p data-testid="ratified-already" className="text-xs text-ink-muted">
               Entered {shown.already_entered.entered_at} by {shown.already_entered.entered_by}. {shown.already_entered.basis}.
               {shown.edited_since && shown.edited_since.length > 0 && ` Edited by hand since: ${shown.edited_since.join(', ')}.`}
             </p>
           )}
           {against === 'changed' && (
-            <p data-testid="ratified-changed-since-entry" className="text-[11px] text-amber-300/90">
+            <p data-testid="ratified-changed-since-entry" className="text-xs text-warn">
               The document has changed since this entry was made: the entry was made from an earlier version of it, and what is shown above is the document as it is now.
               {shown.can_enter
                 ? ' To enter the document as it is now, use "Enter this into the plan" below.'
@@ -104,17 +104,17 @@ export const RatifiedPlanEntry: React.FC<{ onEntered: () => void }> = ({ onEnter
             </p>
           )}
           {(against === 'no entry fingerprint' || against === 'no document fingerprint') && (
-            <p data-testid="ratified-change-unknown" className="text-[11px] text-amber-300/90">
+            <p data-testid="ratified-change-unknown" className="text-xs text-warn">
               This page cannot tell whether the document has changed since this entry was made: {against === 'no entry fingerprint'
                 ? 'the entry does not record which version of the document it was made from'
                 : 'the preview does not say which version of the document it shows'}.
             </p>
           )}
           {shown.can_enter
-            ? <Button onClick={enter} disabled={busy === 'enter'} className="bg-highlight text-sovereign text-[10px]" data-testid="ratified-enter">
+            ? <Button onClick={enter} disabled={busy === 'enter'} className="bg-highlight text-accent-ink text-xs" data-testid="ratified-enter">
                 {busy === 'enter' ? 'Entering…' : 'Enter this into the plan'}
               </Button>
-            : <p data-testid="ratified-cannot" className="text-[11px] text-amber-300/90">Cannot be entered now: {shown.cannot_because}.</p>}
+            : <p data-testid="ratified-cannot" className="text-xs text-warn">Cannot be entered now: {shown.cannot_because}.</p>}
         </div>
       )}
     </Card>

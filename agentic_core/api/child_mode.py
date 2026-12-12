@@ -3,7 +3,7 @@
 The child's own screen (home, ask, recording, tell someone) answers only a made-up child's review account in child mode
 (agentic_core/auth/child_accounts.child_of); the guardian's page (the consent record, each AI feature's switch, keeping
 recordings, withdrawal) answers only that child's guardian, an adult review account; the safeguarding queue answers the
-administrator while no safeguarding lead is named. Every other account is refused 403 with the sentence, and with
+administrator, the Owner's account (the Owner is the named safeguarding lead, W3402). Every other account is refused 403 with the sentence, and with
 sign-in off there is no child at all (404). Nothing here grants anything: no account is made or changed but the
 guardian's own switches and withdrawal. A child account reaches no route outside this prefix and the children's tools
 (core.child_may_call), so no adult it does not know can reach it.
@@ -151,7 +151,7 @@ async def guardian_withdraw(child: str, req: WithdrawRequest, user: dict | None 
 
 @router.get("/safeguarding")
 async def safeguarding_queue(user: dict = Depends(require_admin)):
-    """The safeguarding queue, for the administrator while no safeguarding lead is named (FU-CA-6)."""
+    """The safeguarding queue, for the administrator: the Owner's account, the Owner being the named lead (W3402)."""
     if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
     return {"lead_named": ca.SAFEGUARDING_LEAD is not None, "messages": _run(ca.queue),

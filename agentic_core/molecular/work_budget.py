@@ -224,8 +224,9 @@ def _entity_gate_note(rec: Dict[str, Any]) -> str:
     return ("enforced at admission: the work budget is switched on and two or more people have run work this window, "
             "so the S18.1 gate (gate()) reads each run's own chain (the platform, its owner, its entity), as the Owner "
             "ruled on 2026-11-22, and holds a run on its chain's most-spent level. An entity's own level is read where "
-            "admission is told the run's entity: admission's callers name none yet, so a run is held on the platform "
-            "and its owner's level (the signed-in person's), and an entity's level is read by its economy cycle")
+            "admission is told the run's entity: admission's callers name the run's owner and entity (W2501: the "
+            "orchestrator's tree and cascade, deliverables' produce, the fabric's runs and the swarm's two runs), and "
+            "a run that names none is held on the platform and the signed-in person's level")
 
 
 def entity_gate(owner_id: Optional[str] = None) -> Dict[str, Any]:

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<records note="made-up records">
+  <record id="R-1"><kind>made-up record</kind><amount>10.00</amount></record>
+  <record id="R-2"><kind>made-up record</kind><amount>-2.50</amount></record>
+</records>

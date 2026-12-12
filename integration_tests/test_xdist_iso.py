@@ -44,3 +44,29 @@ def test_each_worker_owns_its_store(i, tmp_path):
             "this worker's own store is not writable and readable as its own — which is a precondition for "
             "every other test's result, and is all this probe establishes: isolation itself is asserted on "
             "the PATHS above, not here")
+
+
+def test_the_suite_calls_no_outside_service_and_the_quran_provider_fails_closed(monkeypatch, tmp_path):
+    """Fix of int-base (2026-12-12): conftest's _the_suite_calls_no_outside_service refuses every httpx request to a
+    host that is not this machine before a connection is opened. The religion routes' Qur'an provider, read cache-first,
+    is the caller that went out: with nothing cached it now meets the refusal, answers None (the source-down path, never
+    a generated text) and writes nothing to its cache; a socket opened anywhere in the attempt fails the test."""
+    import asyncio
+    import socket
+    import httpx
+    from agentic_core.religious_domain import api as rd
+    opened = []
+    monkeypatch.setattr(socket.socket, "connect", lambda self, addr: opened.append(addr) or (_ for _ in ()).throw(
+        OSError("a socket was opened")))
+    monkeypatch.setattr(rd, "_QURAN_CACHE", tmp_path)
+    assert asyncio.run(rd.fetch_ayah_arabic(1, 1)) is None
+    assert list(tmp_path.iterdir()) == [] and opened == [], opened
+
+    async def get():
+        async with httpx.AsyncClient() as c:
+            return await c.get(f"{rd._QURAN_API}/ayah/1:1/quran-uthmani")
+    with pytest.raises(httpx.ConnectError, match="calls no outside service"):
+        asyncio.run(get())
+    with pytest.raises(httpx.ConnectError, match="calls no outside service"):
+        httpx.get("https://api.alquran.cloud/v1/surah")
+    assert opened == [], opened

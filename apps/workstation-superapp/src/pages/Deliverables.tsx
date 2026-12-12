@@ -227,12 +227,12 @@ export const Deliverables: React.FC = () => {
     <div className="space-y-8 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Living Deliverables</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Living Deliverables</h1>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Living Deliverables</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Living Deliverables</h1>
         {/* W830 (FU-855, ledger v16 R2.15) - every type is ONE text document under its type's section headings
             (GET /api/v1/deliverables/types). The heading listed websites and apps as if they were built, and said
             each deliverable was kept living; it now says what is produced and what re-running it does. */}
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed" data-testid="deliverables-what-is-produced">
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed" data-testid="deliverables-what-is-produced">
           One text document per deliverable, under its type's section headings: a report, a presentation, website copy,
           an app specification, a service description or a brief. An app or a website here is a document that describes
           it; nothing is built, hosted or deployed. A deliverable can be re-run from its stored brief or refined; every
@@ -241,27 +241,27 @@ export const Deliverables: React.FC = () => {
         </p>
       </header>
 
-      {error && <p className="text-vital text-xs font-bold" data-testid="deliverables-error">{error}</p>}
+      {error && <p className="text-danger text-xs font-bold" data-testid="deliverables-error">{error}</p>}
 
       {/* Produce */}
       <Card className="p-6 border-aura/30">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-aura mb-3 flex items-center gap-2"><Sparkles size={14} /> Produce a deliverable</h3>
+        <h3 className="text-xs font-semibold text-accent mb-3 flex items-center gap-2"><Sparkles size={14} /> Produce a deliverable</h3>
         <div className="flex flex-wrap gap-2 mb-3">
           {types.map(t => (
             <button key={t.id} onClick={() => setType(t.id)}
               title={`one document with the sections: ${(t.sections || []).join(' · ')}`}
-              className={`text-[10px] font-black uppercase px-3 py-1.5 rounded-lg ${type === t.id ? 'bg-aura text-sovereign' : 'bg-slate-900 text-slate-400'}`}>
+              className={`text-xs font-black uppercase px-3 py-1.5 rounded-lg ${type === t.id ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-muted'}`}>
               {t.id}
             </button>
           ))}
         </div>
         <input value={title} onChange={e => setTitle(e.target.value)}
-          className="w-full text-xs font-bold bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-white mb-2"
+          className="w-full text-xs font-bold bg-overlay border border-subtle rounded-xl p-2.5 text-ink mb-2"
           placeholder="Title (optional)…" />
         <textarea value={brief} onChange={e => setBrief(e.target.value)} rows={2}
-          className="w-full text-xs bg-slate-950 border border-slate-900 rounded-xl p-3 text-slate-300 mb-3"
+          className="w-full text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary mb-3"
           placeholder="Brief — what should this deliverable cover?" />
-        <Button onClick={produce} disabled={producing || !brief.trim()} className="flex items-center gap-2 bg-aura text-sovereign text-xs">
+        <Button onClick={produce} disabled={producing || !brief.trim()} className="flex items-center gap-2 bg-accent text-accent-ink text-xs">
           {producing ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />} Produce {type}
         </Button>
       </Card>
@@ -269,24 +269,24 @@ export const Deliverables: React.FC = () => {
       <div className="grid grid-cols-1 @[900px]:grid-cols-[280px_1fr] gap-6">
         {/* List */}
         <div>
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2"><Layers size={14} /> Deliverables ({listUnread && list.length === 0 ? 'not read' : list.length})
+          <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Layers size={14} /> Deliverables ({listUnread && list.length === 0 ? 'not read' : list.length})
             {listBasis?.truncated && (
               <span data-testid="deliverables-truncated" title={listBasis.total_basis}
-                    className="normal-case tracking-normal text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">
+                    className="normal-case tracking-normal text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
                 older ones dropped
               </span>
             )}
           </h3>
           <div className="space-y-2">
-            {loading && <p className="text-[11px] text-slate-600">Loading…</p>}
+            {loading && <p className="text-xs text-ink-muted">Loading…</p>}
             {!loading && list.length === 0 && (listUnread
-              ? <p className="text-[11px] text-amber-400/90 font-bold" data-testid="deliverables-unread">The deliverables could not be read, so this is not a list of none.</p>
-              : <p className="text-[11px] text-slate-600">None yet — produce one above.</p>)}
+              ? <p className="text-xs text-warn font-bold" data-testid="deliverables-unread">The deliverables could not be read, so this is not a list of none.</p>
+              : <p className="text-xs text-ink-muted">None yet — produce one above.</p>)}
             {list.map(d => (
               <button key={d.id} onClick={() => open(d.id)}
-                className={`w-full text-left p-3 rounded-xl border ${selected?.id === d.id ? 'border-aura/50 bg-aura/5' : 'border-slate-900 bg-slate-950'}`}>
-                <p className="text-xs font-black text-white truncate">{d.title}</p>
-                <p className="text-[9px] font-bold uppercase text-slate-600 mt-0.5 flex items-center gap-1.5">
+                className={`w-full text-left p-3 rounded-xl border ${selected?.id === d.id ? 'border-aura/50 bg-accent/5' : 'border-subtle bg-overlay'}`}>
+                <p className="text-xs font-black text-ink truncate">{d.title}</p>
+                <p className="text-xs font-bold uppercase text-ink-muted mt-0.5 flex items-center gap-1.5">
                   {d.type} · v{d.versions} ·
                   {/* W490 (sweep S6.14, C7) — the raw token read as a product name. (refutation) The
                       first cut took .label and .title and DROPPED .cls, which is the exact shape W453's
@@ -299,10 +299,10 @@ export const Deliverables: React.FC = () => {
                               stub_marker_found: d.stub_marker_found, substantive_length: d.substantive_length };
                     const c = qmsChip(q933); const f933 = c && c.verdict === 'not assessable' ? qmsStubFlag(q933) : '';
                     return c && (<>
-                    <span className={c.verdict === 'pass' ? 'text-slate-200' : c.verdict === 'fail' ? 'text-vital' : 'text-slate-500'} title={`Living-QMS structure gate: ${c.verdict} — ${c.title}`}>● QMS structure</span>
+                    <span className={c.verdict === 'pass' ? 'text-slate-200' : c.verdict === 'fail' ? 'text-vital' : 'text-ink-muted'} title={`Living-QMS structure gate: ${c.verdict} — ${c.title}`}>● QMS structure</span>
                     {f933 && <span className="text-amber-300" data-testid="deliv-row-stub-flag">{f933}</span>}
                   </>); })()}
-                  {d.compliance_overall === 'fail' && <span className="px-1.5 py-0.5 rounded bg-vital/15 text-vital" title="§11 compliance FAIL — routed to Change Control; every export carries the verdict on page one">compliance FAIL</span>}
+                  {d.compliance_overall === 'fail' && <span className="px-1.5 py-0.5 rounded bg-vital/15 text-danger" title="§11 compliance FAIL — routed to Change Control; every export carries the verdict on page one">compliance FAIL</span>}
                 </p>
               </button>
             ))}
@@ -311,22 +311,22 @@ export const Deliverables: React.FC = () => {
 
         {/* Detail */}
         <div>
-          {!selected && <p className="text-[11px] text-slate-600">Select or produce a deliverable to view it.</p>}
+          {!selected && <p className="text-xs text-ink-muted">Select or produce a deliverable to view it.</p>}
           {selected && (
             <Card className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-highlight">{selected.type} · v{selected.versions.length}</p>
-                  <h3 className="text-lg font-black text-white">{selected.title}</h3>
+                  <p className="text-xs font-semibold text-highlight">{selected.type} · v{selected.versions.length}</p>
+                  <h3 className="text-lg font-black text-ink">{selected.title}</h3>
                 </div>
-                {(() => { const b = provenanceBadge(selected.ai_provenance.served_by, selected.ai_provenance.is_external); return <span className={`text-[8px] font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                {(() => { const b = provenanceBadge(selected.ai_provenance.served_by, selected.ai_provenance.is_external); return <span className={`text-xs font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
               </div>
-              {priceSaid && <p data-testid="deliverable-price" className="text-[10px] text-slate-400 font-bold mb-2 leading-relaxed">{priceSaid}</p>}
+              {priceSaid && <p data-testid="deliverable-price" className="text-xs text-ink-muted font-bold mb-2 leading-relaxed">{priceSaid}</p>}
               {/* Continual operational delivery within the living QMS — §10 bar + §8 organism */}
               {selected.quality_assurance?.quality && (
                 <div className="flex flex-wrap items-center gap-1.5 mb-3">
                   {(() => { const c = qmsChip(selected.quality_assurance.quality, 'Living-QMS gate:'); return c && (
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`}
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`}
                       title={`${c.title}
 §10 Solution-Quality Bar — ${selected.quality_assurance.quality.bar_measured?.summary ?? 'per-criterion breakdown unavailable'}
 MEASURED by this gate, of the bar's sixteen: ${(selected.quality_assurance.quality.bar_measured?.measured_criteria || []).join(' · ') || 'none'}
@@ -344,7 +344,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   ); })()}
                   {selected.quality_assurance.quality?.bar_measured && (
                     <Technical>
-                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300"
+                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-ink-secondary"
                       title="§10 — measured: this gate computed it. attested: a caller asserted it and nothing verified the claim. not measured: nothing established it.">
                       §10 bar: {selected.quality_assurance.quality.bar_measured.summary ?? `${selected.quality_assurance.quality.bar_measured.measured} of 16 measured`}
                     </span>
@@ -353,7 +353,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   {/* §13 (W425) — did the last regeneration actually IMPROVE this? Measured, and
                       said out loud. A regression used to replace the content with nothing reported. */}
                   {selected.improvement && selected.improvement.verdict !== 'not_compared' && (
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${selected.improvement.verdict === 'improved' ? 'bg-emerald-500/15 text-emerald-400' : selected.improvement.verdict === 'regressed' ? 'bg-vital/15 text-vital' : 'bg-slate-800 text-slate-400'}`}
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${selected.improvement.verdict === 'improved' ? 'bg-emerald-500/15 text-ok' : selected.improvement.verdict === 'regressed' ? 'bg-vital/15 text-danger' : 'bg-surface-raised text-ink-muted'}`}
                       title={`§13 — measured against the draft this version replaced.\ncoverage ${selected.improvement.coverage_before} -> ${selected.improvement.coverage_after}${(selected.improvement.improvement_focus || []).length ? `\nthe pass was aimed at: ${(selected.improvement.improvement_focus || []).join(' · ')}` : ''}${(selected.improvement.sections_uncovered_after || []).length ? `\nstill uncovered: ${(selected.improvement.sections_uncovered_after || []).join(' · ')}` : ''}${selected.improvement.note ? `\n${selected.improvement.note}` : ''}`}>
                       v{selected.versions?.length ?? 1} {selected.improvement.verdict}
                       {typeof selected.improvement.coverage_delta === 'number' && selected.improvement.coverage_delta !== 0
@@ -362,24 +362,24 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                     </span>
                   )}
                   {selected.improvement?.verdict === 'regressed' && (
-                    <span className="text-[9px] font-bold text-vital">
+                    <span className="text-xs font-bold text-danger">
                       This version scored lower than the one it replaced — the previous version is kept in history.
                     </span>
                   )}
                   {selected.quality_assurance.biomimetic?.immune && (
-                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
+                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
                       title={`biomimetic organism — only the Immune layer contributes a measured value here; the delivery record names all seven but six contribute nothing (§8/§17.2, open) · ${selected.quality_assurance.biomimetic.self || ''}`}>
                       organism: immune {immuneReading(selected.quality_assurance.biomimetic.immune)} · {selected.quality_assurance.biomimetic.circadian}
                     </span>
                   )}
                   {selected.quality_assurance.quality?.compliance && (
                     (() => { const _c = complianceChip(selected.quality_assurance.quality.compliance); return (
-                      <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                      <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                         {_c.label}
                       </span>); })()
                   )}
                   {selected.homeostasis?.posture && (
-                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
+                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
                       /* W574 (M1 R2.5) — this said "producing it expended metabolic ATP (ATP N%)".
                          The same payload says atp_measured false, atp_can_fall false and, in its own
                          basis, "It is a simulation, not a reading of this platform's energy" — a
@@ -408,7 +408,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                     const active = (viewVer ?? (selected.versions.length - 1)) === idx;
                     return (
                       <button key={idx} type="button" onClick={() => setViewVer(isLatest ? null : idx)}
-                        className={`text-[9px] font-black uppercase px-2 py-1 rounded ${active ? 'bg-aura text-sovereign' : 'bg-slate-900 text-slate-400 hover:text-aura'}`}>
+                        className={`text-xs font-black uppercase px-2 py-1 rounded ${active ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-muted hover:text-accent'}`}>
                         v{idx + 1}{isLatest ? ' (latest)' : ''}
                       </button>
                     );
@@ -417,7 +417,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
               )}
               {/* W1255 - the deliverable, or the version chosen, rendered by the shared renderer: set in a <pre> as it
                   came, its sections reached the reader as raw markdown */}
-              <div data-testid="deliverable-content" className="text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+              <div data-testid="deliverable-content" className="text-xs text-ink-secondary leading-relaxed bg-overlay border border-subtle rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
                 <RichText text={
                   (viewVer !== null && selected.versions[viewVer]?.content !== undefined
                     ? selected.versions[viewVer].content
@@ -428,19 +428,19 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   check it went through, in the refine's own words, as they were kept with it */}
               {(() => { const rf = (viewVer !== null ? selected.versions[viewVer]?.ai_provenance : selected.ai_provenance)?.refine;
                 return rf && (
-                <div data-testid="deliverable-refine-said" className="mt-2 text-[10px] text-slate-400 leading-relaxed space-y-0.5">
+                <div data-testid="deliverable-refine-said" className="mt-2 text-xs text-ink-muted leading-relaxed space-y-0.5">
                   <p>{`This version is a refine's rewrite, kept as the refine returned it. Its tier of review: ${rf.review?.label ?? 'not said'}${rf.review?.basis ? ` (${rf.review.basis})` : ''}.`}</p>
                   {(rf.checks || []).map((c, i) => <p key={i} data-testid="deliverable-refine-check">{c.said}</p>)}
                 </div>); })()}
               <div className="mt-3 flex items-end gap-2">
                 <input value={regenBrief} onChange={e => setRegenBrief(e.target.value)}
-                  className="flex-1 text-[11px] bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300"
+                  className="flex-1 text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary"
                   placeholder="Reconfigure the brief, then regenerate (blank = re-run as-is)…" />
-                <Button onClick={regenerate} disabled={busy} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[11px]">
+                <Button onClick={regenerate} disabled={busy} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
                   {busy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />} Regenerate
                 </Button>
                 <select value={dlFormat} onChange={e => setDlFormat(e.target.value)} aria-label="Export format"
-                  className="text-[11px] bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-300">
+                  className="text-xs bg-overlay border border-subtle rounded-xl p-2 text-ink-secondary">
                   {formats.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
                 </select>
                 {/* W338 — bearer-carrying download (a raw anchor 401s under auth) */}
@@ -451,21 +451,21 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                     catch (e: any) { setError(errorMessage(e)); }
                   }}
                   title={selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'This export carries the COMPLIANCE FAIL verdict on page one — the artifact is not cleared for use' : undefined}
-                  className={`flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-xl hover:opacity-90 ${selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'bg-vital/20 text-vital border border-vital/40' : 'bg-aura text-sovereign'}`}>
+                  className={`flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl hover:opacity-90 ${selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'bg-vital/20 text-danger border border-vital/40' : 'bg-accent text-accent-ink'}`}>
                   <Download size={12} /> {selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'Download (carries FAIL verdict)' : 'Download'}
                 </button>
               </div>
               {/* P3.30 r6 (ledger v16 R2.15) - what the chosen format IS, in the server's words, as text */}
               {formats.find(f => f.id === dlFormat)?.basis && (
-                <p className="text-[10px] text-amber-400/90 mt-1 leading-relaxed" data-testid="export-format-basis">{formats.find(f => f.id === dlFormat)?.basis}</p>
+                <p className="text-xs text-warn mt-1 leading-relaxed" data-testid="export-format-basis">{formats.find(f => f.id === dlFormat)?.basis}</p>
               )}
               {/* §3A (W308) — DEVELOP: the refined result persists as the next version */}
               <div className="mt-2 flex items-end gap-2">
                 <input value={refineInstr} onChange={e => setRefineInstr(e.target.value)}
-                  className="flex-1 text-[11px] bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300"
+                  className="flex-1 text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary"
                   placeholder="Refine this deliverable (in-house) — the result is saved as the next version…" />
                 <Button onClick={refineToNextVersion} disabled={refining || !refineInstr.trim()}
-                  className="flex items-center gap-1.5 bg-slate-900 text-highlight text-[11px]">
+                  className="flex items-center gap-1.5 bg-surface text-highlight text-xs">
                   {refining ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} Refine → new version
                 </Button>
               </div>

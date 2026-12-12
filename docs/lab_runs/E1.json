@@ -1,0 +1,88 @@
+{
+ "run_id": "lab-E1-not-run",
+ "kind": "calibration",
+ "experiment": "E1",
+ "definition_digest": "1c817319f9aa999dd42908d82693e22624b5930039a538e00bb7fc0569b92e6b",
+ "register_digest": "4378263f3fb2f9593d9f165fcb8c33d0a675401d0d42d75e7573bee10ae1991d",
+ "owner": "the Owner",
+ "data": "synthetic",
+ "nondeterminism": "nondeterministic",
+ "trials": [
+  {
+   "experiment": "E1",
+   "arm": "baseline",
+   "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+   "seed": null,
+   "trial": 0,
+   "outcome": "not run",
+   "why": "not run: E1 is run by the Owner's command on the development worker (python -m agentic_core.lab run E1 --root DIR); no route, no CI job and no builder runs it (P12.4 consolidated, MQ35-MQ36)",
+   "measures": {},
+   "verifier": "e1_no_lost_update",
+   "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+   "drive": "e1_overlapping_screens",
+   "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+   "started_at": "2026-12-12T00:00:00Z",
+   "ended_at": "2026-12-12T00:00:00Z"
+  },
+  {
+   "experiment": "E1",
+   "arm": "candidate_1",
+   "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+   "seed": null,
+   "trial": 0,
+   "outcome": "not run",
+   "why": "not run: E1 is run by the Owner's command on the development worker (python -m agentic_core.lab run E1 --root DIR); no route, no CI job and no builder runs it (P12.4 consolidated, MQ35-MQ36)",
+   "measures": {},
+   "verifier": "e1_no_lost_update",
+   "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+   "drive": "e1_overlapping_screens",
+   "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+   "started_at": "2026-12-12T00:00:00Z",
+   "ended_at": "2026-12-12T00:00:00Z"
+  }
+ ],
+ "arms": {
+  "baseline": {
+   "setting": "294a586aeef22f557453882102fd620da1418108",
+   "trials": 1,
+   "counts": {
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 1
+   },
+   "passing": 0,
+   "denominator": 0,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": "not computed: no trial reached a verdict",
+   "measures": {}
+  },
+  "candidate_1": {
+   "setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+   "trials": 1,
+   "counts": {
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 1
+   },
+   "passing": 0,
+   "denominator": 0,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": "not computed: no trial reached a verdict",
+   "measures": {}
+  }
+ },
+ "data_root_digest_before": null,
+ "data_root_digest_after": null,
+ "data_root_unchanged": null,
+ "stopped": false,
+ "started_at": "2026-12-12T00:00:00Z",
+ "ended_at": "2026-12-12T00:00:00Z",
+ "calibrated": false,
+ "calibrated_why": "not calibrated: E1 has not been run, so whether the lab reproduces the known defect is not known; the Owner's run on the development worker replaces this record (FOLLOWUPS)"
+}

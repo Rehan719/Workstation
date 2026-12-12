@@ -20,11 +20,11 @@ interface Standard { id: string; name: string; type: string; description: string
 type Tab = 'qms' | 'bms' | 'dcs' | 'ems' | 'audit' | 'risk';
 
 const TABS: { id: Tab; label: string; icon: LucideIcon; color: string; endpoint: string }[] = [
-  { id: 'qms',   label: 'QMS (ISO 9001)',   icon: Shield,        color: 'text-blue-400',   endpoint: '/api/v1/mgmt/qms/generate'    },
-  { id: 'bms',   label: 'BMS / OKRs',       icon: BarChart3,     color: 'text-green-400',  endpoint: '/api/v1/mgmt/bms/generate'    },
+  { id: 'qms',   label: 'QMS (ISO 9001)',   icon: Shield,        color: 'text-info',   endpoint: '/api/v1/mgmt/qms/generate'    },
+  { id: 'bms',   label: 'BMS / OKRs',       icon: BarChart3,     color: 'text-ok',  endpoint: '/api/v1/mgmt/bms/generate'    },
   { id: 'dcs',   label: 'Document Control',  icon: FileText,      color: 'text-purple-400', endpoint: '/api/v1/mgmt/dcs/generate'    },
-  { id: 'ems',   label: 'EMS (ISO 14001)',   icon: Leaf,          color: 'text-emerald-400',endpoint: '/api/v1/mgmt/ems/generate'    },
-  { id: 'audit', label: 'Audit Schedule',    icon: Calendar,      color: 'text-yellow-400', endpoint: '/api/v1/mgmt/audit/schedule'  },
+  { id: 'ems',   label: 'EMS (ISO 14001)',   icon: Leaf,          color: 'text-ok',endpoint: '/api/v1/mgmt/ems/generate'    },
+  { id: 'audit', label: 'Audit Schedule',    icon: Calendar,      color: 'text-warn', endpoint: '/api/v1/mgmt/audit/schedule'  },
   { id: 'risk',  label: 'Risk Register',     icon: AlertTriangle, color: 'text-red-400',    endpoint: '/api/v1/mgmt/risk-register'   },
 ];
 
@@ -33,7 +33,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon; color: string; endpoint:
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs text-white/50 font-mono uppercase tracking-wider">{label}</label>
+      <label className="text-xs text-ink font-mono uppercase tracking-wider">{label}</label>
       {children}
     </div>
   );
@@ -44,7 +44,7 @@ function Input({ value, onChange, placeholder }: { value: string; onChange: (v: 
     <input
       value={value} onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
-      className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/30"
+      className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-ink placeholder-white/30 focus:outline-none focus:border-white/30"
     />
   );
 }
@@ -53,9 +53,9 @@ function Select({ value, onChange, options }: { value: string; onChange: (v: str
   return (
     <select
       value={value} onChange={e => onChange(e.target.value)}
-      className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30"
+      className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-white/30"
     >
-      {options.map(o => <option key={o.value} value={o.value} className="bg-slate-900">{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} className="bg-surface">{o.label}</option>)}
     </select>
   );
 }
@@ -81,23 +81,23 @@ function ResultPanel({ result, prov, expanded, onToggle }: { result: string; pro
   };
 
   return (
-    <div className="bg-white/3 border border-white/10 rounded-xl overflow-hidden">
+    <div className="bg-white/3 border border-subtle rounded-xl overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/5" onClick={onToggle}>
         {/* W475 (ledger v4 R1.2) — the header says what served the text: the floor's frame is never a green 'generated' */}
         <div className="flex items-center gap-2 text-sm font-semibold flex-wrap">
           {prov ? (() => { const b = provenanceBadge(prov.served_by, prov.is_external); return (
             <>
-              <CheckCircle2 size={15} className="text-white/40" />
-              <span className="text-white/80">Framework text</span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>
+              <CheckCircle2 size={15} className="text-ink" />
+              <span className="text-ink">Framework text</span>
+              <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>
             </>
-          ); })() : <span className="text-white/60">Result</span>}
+          ); })() : <span className="text-ink">Result</span>}
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={e => { e.stopPropagation(); download(); }} className="p-1.5 rounded hover:bg-white/10 text-white/40 hover:text-white/70">
+          <button onClick={e => { e.stopPropagation(); download(); }} className="p-1.5 rounded hover:bg-white/10 text-ink hover:text-ink">
             <Download size={13} />
           </button>
-          {expanded ? <ChevronUp size={15} className="text-white/40" /> : <ChevronDown size={15} className="text-white/40" />}
+          {expanded ? <ChevronUp size={15} className="text-ink" /> : <ChevronDown size={15} className="text-ink" />}
         </div>
       </div>
       <AnimatePresence>
@@ -107,8 +107,8 @@ function ResultPanel({ result, prov, expanded, onToggle }: { result: string; pro
             className="overflow-hidden"
           >
             <div className="px-4 pb-4 max-h-96 overflow-y-auto">
-              {prov?.floor_note && <p className="text-[11px] text-amber-400/90 font-semibold mb-2">{prov.floor_note}</p>}
-              <div className="text-xs text-white/70 leading-relaxed space-y-1" data-answer><RichText text={result} /></div>
+              {prov?.floor_note && <p className="text-xs text-warn font-semibold mb-2">{prov.floor_note}</p>}
+              <div className="text-xs text-ink leading-relaxed space-y-1" data-answer><RichText text={result} /></div>
             </div>
           </motion.div>
         )}
@@ -149,13 +149,13 @@ function QMSPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =>
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-white/50">Draft a Quality Management System outline (headings in the manner of ISO 9001; no edition is held or claimed): policy and objective headings, process-map and audit-programme outlines, and a certification checklist to work through. A draft frame to complete and review — not a certifiable document.</p>
+      <p className="text-sm text-ink">Draft a Quality Management System outline (headings in the manner of ISO 9001; no edition is held or claimed): policy and objective headings, process-map and audit-programme outlines, and a certification checklist to work through. A draft frame to complete and review — not a certifiable document.</p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Field label="Organisation Name"><Input value={org} onChange={setOrg} placeholder="Acme Ltd" /></Field>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
         <Field label="Size"><Select value={size} onChange={setSize} options={[{value:'micro',label:'Micro'},{value:'small',label:'Small'},{value:'medium',label:'Medium'},{value:'large',label:'Large'}]} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 border border-blue-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-info border border-blue-500/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate QMS Framework
       </button>
@@ -184,14 +184,14 @@ function BMSPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =>
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-white/50">Draft a Balanced Scorecard and OKR frame: strategic-map headings, a review cadence and a decision-rights matrix to fill in. A draft frame to complete and review — not a certifiable document.</p>
+      <p className="text-sm text-ink">Draft a Balanced Scorecard and OKR frame: strategic-map headings, a review cadence and a decision-rights matrix to fill in. A draft frame to complete and review — not a certifiable document.</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label="Organisation Name"><Input value={org} onChange={setOrg} placeholder="Acme Ltd" /></Field>
         <Field label="Mission Statement"><Input value={mission} onChange={setMission} placeholder="To transform X by Y..." /></Field>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
         <Field label="Planning Horizon"><Select value={horizon} onChange={setHorizon} options={[{value:'quarterly',label:'Quarterly'},{value:'annual',label:'Annual'},{value:'3-year',label:'3 Year'}]} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim() || !mission.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-600/30 hover:bg-green-600/50 text-green-300 border border-green-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim() || !mission.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-600/30 hover:bg-green-600/50 text-ok border border-green-500/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate BMS / OKRs
       </button>
@@ -218,7 +218,7 @@ function DCSPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =>
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-white/50">Draft a Document Control System frame: taxonomy and naming conventions, a version-control and approval outline, and a retention schedule to set. A draft frame to complete and review — not a certifiable document.</p>
+      <p className="text-sm text-ink">Draft a Document Control System frame: taxonomy and naming conventions, a version-control and approval outline, and a retention schedule to set. A draft frame to complete and review — not a certifiable document.</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label="Organisation Name"><Input value={org} onChange={setOrg} placeholder="Acme Ltd" /></Field>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
@@ -251,13 +251,13 @@ function EMSPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =>
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-white/50">Draft an Environmental Management System outline (headings in the manner of ISO 14001; no edition is held or claimed): aspects- and legal-register skeletons, objectives, and an energy/carbon outline to complete with your own figures. A draft frame to complete and review — not a certifiable document.</p>
+      <p className="text-sm text-ink">Draft an Environmental Management System outline (headings in the manner of ISO 14001; no edition is held or claimed): aspects- and legal-register skeletons, objectives, and an energy/carbon outline to complete with your own figures. A draft frame to complete and review — not a certifiable document.</p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Field label="Organisation Name"><Input value={org} onChange={setOrg} placeholder="GreenTech Ltd" /></Field>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
         <Field label="Sector"><Select value={sector} onChange={setSector} options={[{value:'services',label:'Services'},{value:'technology',label:'Technology'},{value:'manufacturing',label:'Manufacturing'},{value:'healthcare',label:'Healthcare'}]} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-ok border border-emerald-500/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate EMS Framework
       </button>
@@ -284,7 +284,7 @@ function AuditPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) 
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-white/50">Draft a risk-based internal audit programme frame: a risk-assessment matrix, an annual schedule outline, methodology headings and an NC-tracking process to adopt. A draft frame to complete and review — not a certifiable document.</p>
+      <p className="text-sm text-ink">Draft a risk-based internal audit programme frame: a risk-assessment matrix, an annual schedule outline, methodology headings and an NC-tracking process to adopt. A draft frame to complete and review — not a certifiable document.</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label="Organisation Name"><Input value={org} onChange={setOrg} placeholder="Acme Ltd" /></Field>
         <Field label="Standard"><Select value={standard} onChange={setStandard} options={[{value:'ISO 9001',label:'ISO 9001'},{value:'ISO 14001',label:'ISO 14001'},{value:'ISO 27001',label:'ISO 27001'},{value:'ISO 45001',label:'ISO 45001'}]} /></Field>
@@ -318,7 +318,7 @@ function RiskPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-white/50">Draft a risk-register frame across the strategic, operational, financial, legal, reputational, technology, people and environmental categories — prompts and headings, not your organisation&apos;s assessed risks. A draft frame to complete and review — not a certifiable document.</p>
+      <p className="text-sm text-ink">Draft a risk-register frame across the strategic, operational, financial, legal, reputational, technology, people and environmental categories — prompts and headings, not your organisation&apos;s assessed risks. A draft frame to complete and review — not a certifiable document.</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label="Organisation Name"><Input value={org} onChange={setOrg} placeholder="Acme Ltd" /></Field>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
@@ -368,8 +368,8 @@ export const ManagementSystemsHub: React.FC = () => {
     <div className="p-6 space-y-6 max-w-5xl mx-auto">
       <ReadFailures failures={readFailures} />
       <div>
-        <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-3">
-          <Shield size={22} className="text-blue-400" />
+        <h1 className="text-2xl font-black text-ink tracking-tight flex items-center gap-3">
+          <Shield size={22} className="text-info" />
           Management Systems Hub
         </h1>
         {/* W488 (sweep S2.4, C5) — the standing label called these documents finished and ready to use
@@ -377,7 +377,7 @@ export const ManagementSystemsHub: React.FC = () => {
             generator on this deployment is floor-served and the API's own floor_note says "it is not model
             analysis. Review every clause before use." The page contradicted the response it renders. The
             subtitle now states the floor's terms up front, and names the server once a result carries one. */}
-        <p className="text-sm text-white/40 mt-1">
+        <p className="text-sm text-ink mt-1">
           ISO 9001 · ISO 14001 · Balanced Scorecard · OKRs · Audit · Risk — drafted by the owned fabric.
           On the structured floor these are frames to complete, not finished documents: review every clause
           before use.
@@ -388,7 +388,7 @@ export const ManagementSystemsHub: React.FC = () => {
       {standards.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {standards.map(s => (
-            <span key={s.id} className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 border border-white/10 text-white/50">
+            <span key={s.id} className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 border border-subtle text-ink">
               {s.name}
             </span>
           ))}
@@ -412,8 +412,8 @@ export const ManagementSystemsHub: React.FC = () => {
             onClick={() => { chooseTab(tab.id); setResult(null); setFailed(''); }}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all ${
               activeTab === tab.id
-                ? 'bg-white/10 border-white/20 text-white'
-                : 'bg-white/3 border-white/8 text-white/40 hover:text-white/70 hover:bg-white/5'
+                ? 'bg-white/10 border-white/20 text-ink'
+                : 'bg-white/3 border-white/8 text-ink hover:text-ink hover:bg-white/5'
             }`}
           >
             <tab.icon size={14} className={activeTab === tab.id ? tab.color : ''} />
@@ -427,11 +427,11 @@ export const ManagementSystemsHub: React.FC = () => {
         key={activeTab}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white/5 border border-white/10 rounded-2xl p-6"
+        className="bg-white/5 border border-subtle rounded-2xl p-6"
       >
         <div className="flex items-center gap-2 mb-5">
           <current.icon size={18} className={current.color} />
-          <h2 className="text-white font-bold">{current.label}</h2>
+          <h2 className="text-ink font-bold">{current.label}</h2>
         </div>
         {activeTab === 'qms'   && <QMSPanel   onResult={handleResult} onFailed={handleFailed} />}
         {activeTab === 'bms'   && <BMSPanel   onResult={handleResult} onFailed={handleFailed} />}

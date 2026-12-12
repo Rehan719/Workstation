@@ -1,0 +1,64 @@
+{
+ "about": "W2503 (O02, P12.4; merged round G09): THE ONE EXPERIMENT REGISTER (integration I13). Each experiment {id, kind, hypothesis, baseline {commit or setting}, candidates [{commit or setting}], seeds, trials, drive (agentic_core/lab/drives.py, by name and source digest), verifier (agentic_core/lab/verifiers.py, by name and source digest), criteria (hard constraints and objectives, each with units), caps (seconds per trial, disk), data: synthetic}. OS-02a's, BM-21's and O05's scenario rows (and AP-35's, after launch) are rows here with their own kind, never a second register. `digest` is sha256 over RFC 8785 JSON of `experiments`; a register whose digest differs runs nothing. Run by the Owner's command on a development worker: python -m agentic_core.lab run E1. A protected path (docs/PROTECTED_PATHS.json).",
+ "version": 1,
+ "kinds": [
+  "calibration",
+  "comparison",
+  "scenario"
+ ],
+ "experiments": [
+  {
+   "id": "E1",
+   "kind": "calibration",
+   "calibrates": true,
+   "hypothesis": "the shared-store lost update FU-1851 recorded (done, P5.10) is reproduced by the lab at the commit before W1761 and is absent at W1761's landing commit",
+   "baseline": {
+    "commit": "294a586aeef22f557453882102fd620da1418108",
+    "said": "the commit before W1761"
+   },
+   "candidates": [
+    {
+     "commit": "74413f4488c29b4a2f2c3faab270b804f393684d",
+     "said": "W1761's landing commit"
+    }
+   ],
+   "seeds": [
+    "e1000000000000000000000000000001",
+    "e1000000000000000000000000000002"
+   ],
+   "trials": 5,
+   "drive": {
+    "name": "e1_overlapping_screens",
+    "digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853"
+   },
+   "verifier": {
+    "name": "e1_no_lost_update",
+    "digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330"
+   },
+   "nondeterminism": "nondeterministic",
+   "nondeterminism_why": "two threads interleave as the interpreter schedules them, so a loss is not certain in a trial",
+   "criteria": {
+    "hard": [
+     {
+      "name": "passing_fraction",
+      "at_least": 1,
+      "units": "fraction of trials with no lost update"
+     }
+    ],
+    "objectives": [
+     {
+      "name": "passing_fraction",
+      "direction": "maximise",
+      "units": "fraction of trials"
+     }
+    ]
+   },
+   "caps": {
+    "seconds_per_trial": 600,
+    "disk_mb": 2048
+   },
+   "data": "synthetic"
+  }
+ ],
+ "digest": "4378263f3fb2f9593d9f165fcb8c33d0a675401d0d42d75e7573bee10ae1991d"
+}

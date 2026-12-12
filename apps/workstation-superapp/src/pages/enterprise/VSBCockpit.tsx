@@ -10,6 +10,8 @@ import axios from 'axios';
 import { Card, Button, Badge } from '@workstation/ui';
 import { Building2, Crown, Users, Target, ShieldCheck, Workflow, Loader2, Play, Boxes, ScrollText, MessageCircle, Send, Coins, Mic, Volume2, Paperclip, Download, Globe } from 'lucide-react';
 import { PlanOpening } from '../../components/PlanOpening';   // W505 (FU-074)
+import { EntityChip } from '../../components/EntityChip';   // W2411 (G14; P11.20) - the entity's identity, on its chip only
+import { DecisionCard } from '../../components/DecisionCard';   // W1798 (G14) - a review gate is decided on a decision card
 import { layerSource } from './BusinessPlan';                  // W822 (FU-830) - one helper, both pages
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14, R2.9)
 import { getPrefs } from '../../lib/userPrefs';
@@ -27,8 +29,15 @@ import { voiceable } from '../../lib/arabicVoice';   // W1826 (M40) - no synthes
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - compose or write a pending section
 import { CockpitDomains } from '../../components/CockpitDomains';     // W1768 (M31) - the Domains tab
 import { Meetings } from '../../components/org/Meetings';   // W2207 (R04) - the entity's meetings
+import { Assignments } from '../../components/org/Assignments';   // W2208 (G17) - the entity's assignments
+import { Knowledge } from '../../components/org/Knowledge';   // W2209 (G17) - the entity's knowledge
+import { Observations } from '../../components/org/Observations';   // W2215 (G17) - the AI CEO's counts, to the owner
 import { OrganisationView } from '../../components/org/OrganisationView';   // W2203 (R02) - the organisation view tab
+import { Community } from '../../components/org/Community';   // W2210 (G28) - communities and challenges
+import { Mentoring } from '../../components/org/Mentoring';   // W2210 (G28) - mentoring and pathways
+import { Headquarters } from '../../components/org/Headquarters';   // W2211, W2212 (G28) - the headquarters and the 3D viewer
 import { CommissionTrace } from '../../components/governance/CommissionTrace';   // W2014 (G07) - the entity's own commissions
+import { OpsEntitySupport } from '../../components/enterprise/OpsEntitySupport';   // G18 (W2116) - the entity's own support
 
 // The VSB Enterprise Cockpit — interact with a generated living VSB IDBO Enterprise: its
 // organisational structure, the Chief's digital twin + Board, the living business plan
@@ -516,7 +525,10 @@ export const VSBCockpit: React.FC = () => {
     }
   };
   useEffect(() => { setGates(null); setGateMsg(''); if (selected && tab === 'chief') loadGates(selected); }, [selected, tab]);
+  //  W1798 (G14; P5.14 clause 6): Approve and Reject open the decision card for the gate; it is decided only from it
+  const [decidingGate, setDecidingGate] = useState<string | null>(null);
   const decideGate = async (stage: string, decision: 'approve' | 'reject') => {
+    setDecidingGate(null);
     if (!selected) return;
     const issuedFor = selected;
     setGateMsg('');
@@ -835,6 +847,8 @@ export const VSBCockpit: React.FC = () => {
           and an end-to-end transformation run. All live from Workstation's <span className="text-highlight">own</span> in-house systems.
           Each entity's own status, and what it was derived from, is shown on its card.
         </p>
+        {/* W2411 (G14; P11.20 clause 1) - the entity on screen: name, mark and accent on its chip, for every tab */}
+        {selected && <div className="mt-3"><EntityChip key={selected} vsbId={selected} /></div>}
       </header>
 
       {/* VSB selector — searchable (the established-VSB list can grow large) */}
@@ -1101,9 +1115,15 @@ export const VSBCockpit: React.FC = () => {
                       {g.decision?.decided_by && <span className="text-[10px] text-slate-500">decided by: {String(g.decision.decided_by)}</span>}
                       {g.blocks_progress && (
                         <>
-                          <Button type="button" data-testid="cockpit-gate-approve" onClick={() => decideGate(String(g.stage), 'approve')} className="text-[10px] px-3 py-1">Approve</Button>
-                          <Button type="button" variant="outline" onClick={() => decideGate(String(g.stage), 'reject')} className="text-[10px] px-3 py-1">Reject</Button>
+                          <Button type="button" data-testid="cockpit-gate-approve" onClick={() => setDecidingGate(String(g.stage))} className="text-[10px] px-3 py-1">Approve</Button>
+                          <Button type="button" variant="outline" onClick={() => setDecidingGate(String(g.stage))} className="text-[10px] px-3 py-1">Reject</Button>
                         </>
+                      )}
+                      {g.blocks_progress && decidingGate === String(g.stage) && (
+                        <DecisionCard question={`Decide the ${String(g.stage)} review gate?`}
+                          options={[{ id: 'approve', label: 'Approve', differs: `the ${String(g.stage)} gate stops holding the movers listed above, recorded as decided by you`, undo: 'the decision stays recorded; a later gate can hold the entity again' },
+                                    { id: 'reject', label: 'Reject', differs: `the ${String(g.stage)} gate keeps holding the movers listed above, recorded as decided by you`, undo: 'the decision stays recorded; the gate can be decided again' }]}
+                          onChoose={id => void decideGate(String(g.stage), id === 'approve' ? 'approve' : 'reject')} onNotNow={() => setDecidingGate(null)} />
                       )}
                     </div>
                   ))}
@@ -1526,6 +1546,7 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><EntityProfilePanel vsbId={selected} /></Card>}{/* W1803 (P5.9 clause 1) */}
               {selected && <Card className="p-6"><InvoicesPanel vsbId={selected} /></Card>}{/* W1804 (P5.9 clause 2) */}
               {selected && <Card className="p-6"><CommissionTrace entity={selected} /></Card>}{/* W2013, W2014 (P7.14, P7.12): the founder's own commissions */}
+              {selected && <Card className="p-6"><OpsEntitySupport vsbId={selected} /></Card>}{/* G18 (W2116, W2117; P8.15): the entity's own support */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><Coins size={14} /> Economic model — {economy.entity_name || economy.entity_type || 'entity'}</h4>
@@ -2152,7 +2173,7 @@ export const VSBCockpit: React.FC = () => {
           {/* W1768 (M31) - the Domains tab: drawn from GET /api/v1/vsb/{id}/domains alone; the plan's objectives ask the
               Instrument Cell, and only the founder's second click runs anything */}
           {/* W2203 (R02) - the organisation view: GET /api/v1/org/{id}/view alone, drawn when this tab is opened */}
-          {tab === 'people' && selected && <Card className="p-6"><OrganisationView vsbId={selected} /><Meetings vsbId={selected} /></Card>}
+          {tab === 'people' && selected && <Card className="p-6"><OrganisationView vsbId={selected} /><Meetings vsbId={selected} /><Assignments vsbId={selected} /><Knowledge vsbId={selected} /><Community vsbId={selected} /><Mentoring vsbId={selected} /><Headquarters vsbId={selected} /><Observations vsbId={selected} /></Card>}
 
           {tab === 'domains' && selected && (
             <Card className="p-6">

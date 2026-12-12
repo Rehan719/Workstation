@@ -181,8 +181,8 @@ export const CreatorStudio: React.FC = () => {
       {/* Header */}
       <header className="flex justify-between items-center shrink-0">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tighter uppercase">Creator Studio</h1>
-          <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em] mt-0.5">
+          <h1 className="text-3xl font-black text-ink tracking-tighter uppercase">Creator Studio</h1>
+          <p className="text-accent font-black uppercase text-xs tracking-[0.3em] mt-0.5">
             AI Blueprint Generator · Concept → Commercialise
           </p>
         </div>
@@ -190,7 +190,7 @@ export const CreatorStudio: React.FC = () => {
           <button
             type="button"
             onClick={handleSaveCanvas}
-            className="px-4 py-2 border border-slate-800 rounded-xl font-black text-xs text-slate-400 hover:text-white transition-all flex items-center gap-2 uppercase tracking-widest"
+            className="px-4 py-2 border border-subtle rounded-xl font-black text-xs text-ink-muted hover:text-ink transition-all flex items-center gap-2 uppercase tracking-widest"
           >
             <Save size={14} /> Save Canvas
           </button>
@@ -198,7 +198,7 @@ export const CreatorStudio: React.FC = () => {
             <button
               type="button"
               onClick={handleExport}
-              className="px-4 py-2 bg-aura text-sovereign rounded-xl font-black text-xs flex items-center gap-2 uppercase tracking-widest hover:opacity-90 transition-opacity"
+              className="px-4 py-2 bg-accent text-accent-ink rounded-xl font-semibold text-xs flex items-center gap-2 hover:opacity-90 transition-opacity"
             >
               <Download size={14} /> Export Blueprint
             </button>
@@ -211,17 +211,17 @@ export const CreatorStudio: React.FC = () => {
         <aside className="w-56 flex flex-col gap-4 overflow-y-auto pr-1 shrink-0">
           {componentRegistry.categories.map(cat => (
             <div key={cat.id} className="space-y-2">
-              <h3 className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em]">{cat.name}</h3>
+              <h3 className="text-xs font-black uppercase text-ink-muted tracking-[0.2em]">{cat.name}</h3>
               <div className="space-y-1">
                 {cat.components.map(comp => (
                   <button
                     key={comp.id}
                     type="button"
                     onClick={() => addNode(comp)}
-                    className="w-full p-3 rounded-xl bg-slate-900/40 border border-white/5 hover:border-aura/30 transition-all flex items-center gap-3 group text-left"
+                    className="w-full p-3 rounded-xl bg-surface/40 border border-white/5 hover:border-aura/30 transition-all flex items-center gap-3 group text-left"
                   >
-                    <Database size={12} className="text-slate-500 group-hover:text-aura transition-colors shrink-0" />
-                    <span className="text-[10px] font-bold text-slate-300 truncate">{comp.name}</span>
+                    <Database size={12} className="text-ink-muted group-hover:text-accent transition-colors shrink-0" />
+                    <span className="text-xs font-bold text-ink-secondary truncate">{comp.name}</span>
                     <Plus size={10} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                   </button>
                 ))}
@@ -233,9 +233,9 @@ export const CreatorStudio: React.FC = () => {
         {/* Main canvas area */}
         <main className={`flex-1 flex flex-col gap-4 min-w-0 transition-all ${showDeliverable ? 'max-w-[54%]' : 'max-w-full'}`}>
           {/* Intent bar */}
-          <div className="shrink-0 p-4 rounded-2xl border border-aura/20 bg-aura/5 flex flex-col gap-3">
+          <div className="shrink-0 p-4 rounded-2xl border border-aura/20 bg-accent/5 flex flex-col gap-3">
             <div className="flex gap-3 items-center">
-              <div className="p-2 bg-aura/20 text-aura rounded-xl shrink-0">
+              <div className="p-2 bg-accent/20 text-accent rounded-xl shrink-0">
                 <Sparkles size={16} />
               </div>
               <input
@@ -244,7 +244,7 @@ export const CreatorStudio: React.FC = () => {
                 onKeyDown={(e) => { if (e.key === 'Enter') requestGenerate(); }}
                 placeholder="Describe what you want to build…"
                 aria-label="Blueprint intent"
-                className="flex-1 bg-transparent border-none outline-none font-bold text-sm placeholder-slate-600 text-white"
+                className="flex-1 bg-transparent border-none outline-none font-bold text-sm placeholder-slate-600 text-ink"
               />
             </div>
             <div className="flex gap-3 items-center">
@@ -252,7 +252,7 @@ export const CreatorStudio: React.FC = () => {
                 value={realm}
                 onChange={e => setRealm(e.target.value)}
                 aria-label="Realm"
-                className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-[10px] font-black uppercase text-white focus:outline-none focus:border-aura"
+                className="bg-surface border border-subtle rounded-xl px-3 py-1.5 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura"
               >
                 {REALMS.map(r => <option key={r} value={r}>{r.charAt(0).toUpperCase()+r.slice(1)}</option>)}
               </select>
@@ -260,7 +260,7 @@ export const CreatorStudio: React.FC = () => {
                 value={stage}
                 onChange={e => setStage(e.target.value)}
                 aria-label="Stage"
-                className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-[10px] font-black uppercase text-white focus:outline-none focus:border-aura"
+                className="bg-surface border border-subtle rounded-xl px-3 py-1.5 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura"
               >
                 {STAGES.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}
               </select>
@@ -268,14 +268,14 @@ export const CreatorStudio: React.FC = () => {
                 type="button"
                 onClick={requestGenerate}
                 disabled={isGenerating || !intent.trim()}
-                className="ml-auto px-5 py-1.5 bg-aura text-sovereign font-black rounded-xl flex items-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-40 text-[10px] uppercase tracking-widest"
+                className="ml-auto px-5 py-1.5 bg-accent text-accent-ink font-black rounded-xl flex items-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-40 text-xs uppercase tracking-widest"
               >
                 {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={12} />}
                 {isGenerating ? 'Generating…' : 'AI Generate'}
               </button>
             </div>
             {error && (
-              <p className="text-[10px] text-red-400 px-1">{error}</p>
+              <p className="text-xs text-red-400 px-1">{error}</p>
             )}
             {/* W1038 - the question is here, under the button a generation is asked from; it was only beside the
                 canvas's own button, and the intent bar's button asked nothing */}
@@ -289,13 +289,13 @@ export const CreatorStudio: React.FC = () => {
                 onChoose={id => { setAskingRegenerate(false); if (id === 'regenerate') void handleAIGenerate(); }} />
             )}
             {blueprint && !error && (
-              <div className="flex items-center gap-2 text-[9px] font-black text-aura uppercase tracking-widest">
+              <div className="flex items-center gap-2 text-xs font-black text-accent uppercase tracking-widest">
                 <CheckCircle2 size={11} />
                 {blueprint.name}
                 <button
                   type="button"
                   onClick={() => setShowDeliverable(v => !v)}
-                  className="ml-auto flex items-center gap-1 text-slate-500 hover:text-white transition-colors"
+                  className="ml-auto flex items-center gap-1 text-ink-muted hover:text-ink transition-colors"
                 >
                   {showDeliverable ? 'Hide' : 'Show'} deliverable
                   <ChevronRight size={10} className={`transition-transform ${showDeliverable ? 'rotate-180' : ''}`} />
@@ -305,12 +305,12 @@ export const CreatorStudio: React.FC = () => {
           </div>
 
           {blueprint && !error && blueprint.nodes_source === 'template_fallback' && (
-            <p data-testid="creator-nodes-template" className="text-[10px] font-bold text-amber-300 px-2">
+            <p data-testid="creator-nodes-template" className="text-xs font-bold text-warn px-2">
               {blueprint.nodes_basis}
             </p>
           )}
           {/* ReactFlow canvas */}
-          <div className="flex-1 bg-slate-950/50 border border-white/5 rounded-[2rem] relative overflow-hidden">
+          <div className="flex-1 bg-overlay/50 border border-white/5 rounded-[2rem] relative overflow-hidden">
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -325,11 +325,11 @@ export const CreatorStudio: React.FC = () => {
 
             {nodes.length === 0 && !isGenerating && (
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <Wand2 size={32} className="text-slate-700 mb-3" />
-                <p className="text-xs text-slate-600 font-bold">Type an intent above and click AI Generate</p>
+                <Wand2 size={32} className="text-ink-muted mb-3" />
+                <p className="text-xs text-ink-muted font-bold">Type an intent above and click AI Generate</p>
                 {/* W493 (FU-152) - the palette adds label-only nodes; none of the nine components is
                     implemented, and no runner executes a canvas. */}
-                <p className="text-[9px] text-slate-700 mt-1" data-testid="palette-caption">
+                <p className="text-xs text-ink-muted mt-1" data-testid="palette-caption">
                   or sketch with the left palette — the components are labels for planning only; none is
                   executable and the canvas is never run
                 </p>
@@ -337,11 +337,11 @@ export const CreatorStudio: React.FC = () => {
             )}
 
             {isGenerating && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 pointer-events-none">
-                <Loader2 size={28} className="text-aura animate-spin mb-3" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-overlay/80 pointer-events-none">
+                <Loader2 size={28} className="text-accent animate-spin mb-3" />
                 {/* W490 — the spinner promised model synthesis before anything was known about what
                     would serve it; on the floor nothing synthesises. The badge below says what did. */}
-                <p className="text-xs text-aura font-black uppercase tracking-widest">Composing your blueprint…</p>
+                <p className="text-xs text-accent font-black uppercase tracking-widest">Composing your blueprint…</p>
               </div>
             )}
 
@@ -356,7 +356,7 @@ export const CreatorStudio: React.FC = () => {
                 disabled={isGenerating || !intent.trim()}
                 title="Regenerates a blueprint from the intent text and replaces the canvas. It does not execute the graph — no pipeline runner exists yet."
                 data-testid="regenerate-blueprint"
-                className="flex items-center gap-2 px-5 py-2.5 bg-vital text-white font-black rounded-xl hover:opacity-90 transition-opacity disabled:opacity-40 text-[9px] uppercase tracking-widest shadow-lg shadow-vital/20"
+                className="flex items-center gap-2 px-5 py-2.5 bg-vital text-ink font-semibold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-40 text-xs shadow-lg shadow-vital/20"
               >
                 <Play size={12} fill="currentColor" />
                 Regenerate blueprint
@@ -372,22 +372,22 @@ export const CreatorStudio: React.FC = () => {
               initial={{ opacity: 0, width: 0 }}
               animate={{ opacity: 1, width: 380 }}
               exit={{ opacity: 0, width: 0 }}
-              className="shrink-0 flex flex-col bg-slate-950 border border-slate-800 rounded-[2rem] overflow-hidden"
+              className="shrink-0 flex flex-col bg-overlay border border-subtle rounded-[2rem] overflow-hidden"
             >
-              <div className="flex items-center justify-between px-5 py-3 border-b border-slate-800 shrink-0">
+              <div className="flex items-center justify-between px-5 py-3 border-b border-subtle shrink-0">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-aura">Blueprint Deliverable</p>
+                  <p className="text-xs font-semibold text-accent">Blueprint Deliverable</p>
                   {/* W490 (sweep S12.4, C7) — what composed this document */}
                   {(() => { const b = provenanceBadge(blueprint.ai_provenance?.served_by, blueprint.ai_provenance?.is_external);
-                    return <span data-testid="blueprint-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
-                  <p className="text-[8px] text-slate-500 mt-0.5 capitalize">{blueprint.stage} · {blueprint.realm}</p>
+                    return <span data-testid="blueprint-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                  <p className="text-xs text-ink-muted mt-0.5 capitalize">{blueprint.stage} · {blueprint.realm}</p>
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={handleExport}
                     aria-label="Export blueprint as markdown"
-                    className="p-1.5 text-slate-500 hover:text-aura transition-colors"
+                    className="p-1.5 text-ink-muted hover:text-accent transition-colors"
                   >
                     <Download size={13} />
                   </button>
@@ -395,7 +395,7 @@ export const CreatorStudio: React.FC = () => {
                     type="button"
                     aria-label="Close deliverable panel"
                     onClick={() => setShowDeliverable(false)}
-                    className="p-1.5 text-slate-500 hover:text-white transition-colors"
+                    className="p-1.5 text-ink-muted hover:text-ink transition-colors"
                   >
                     <X size={13} />
                   </button>
@@ -404,7 +404,7 @@ export const CreatorStudio: React.FC = () => {
               <div className="flex-1 overflow-y-auto p-5">
                 <pre
                   ref={deliverableRef}
-                  className="text-[10px] text-slate-300 font-mono leading-relaxed whitespace-pre-wrap"
+                  className="text-xs text-ink-secondary font-mono leading-relaxed whitespace-pre-wrap"
                 >
                   {blueprint.deliverable}
                 </pre>

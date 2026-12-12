@@ -77,7 +77,19 @@ export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string;
   return record;
 }
 
+//  A REMOVAL IS A SINGLE DELETE, THE LAST RECORD'S TOO. The push replaces the server's history, and a push of an empty
+//  history over a kept one is a clear, which the route refuses without 'clear all' typed back (G14 review 1): so
+//  removing the last record was refused and came back on the next load. The id removed now goes with the next push
+//  (`removed`), and the route takes an empty history over the one record it names; a history of several is still not
+//  emptied in one push without the words. The ids are dropped once a push that carried them is taken.
+let _removed: string[] = [];
+let _removedSent: string[] = [];
+function pendingRemoved(): { removed?: string[] } {
+  _removedSent = [..._removed];
+  return _removedSent.length ? { removed: _removedSent } : {};
+}
 export function removeOutput(id: string) {
+  if (!_removed.includes(id)) _removed = [..._removed, id];
   write(read().filter(r => r.id !== id));
   try { window.dispatchEvent(new CustomEvent('ws:output-history')); } catch { silenceIsRight('an in-page event asking other panels to re-read the local history; the next read shows the same')(); }
 }
@@ -166,8 +178,9 @@ export function scheduleWorkspacePush(): void {
       const res = await fetch(WORKSPACE_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ history: read(), prefs: getPrefs() }),
+        body: JSON.stringify({ history: read(), prefs: getPrefs(), ...pendingRemoved() }),
       });
+      if (res.ok) _removed = _removed.filter(id => !_removedSent.includes(id));
       //  W1025 - the reason: a push over a history the server could read only in part is refused with one (W577)
       _lastSyncError = res.ok ? '' : `Sync refused, and your work is still saved in this browser: ${await refusalOf(res)}`;
     } catch {
@@ -226,11 +239,14 @@ export async function syncWorkspaceFromServer(): Promise<number | null> {
 }
 
 /** Clear the server-side copy too (the Settings 'Clear preferences & history' control). */
-export async function clearWorkspaceEverywhere(): Promise<void> {
+//  W1797 (G14; P5.14 clause 6): clearing the server's copy cannot be undone, so the route asks for the words typed
+//  back ('clear all'); each page that clears asks them through AskPerson and passes what was typed
+export const HISTORY_WORDS = 'clear all';
+export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {
   clearOutputs();
   if (!signedIn()) return;
   try {
-    const res = await fetch(WORKSPACE_URL, { method: 'DELETE' });
+    const res = await fetch(`${WORKSPACE_URL}?confirm=${encodeURIComponent(confirm)}`, { method: 'DELETE' });
     _lastSyncError = res.ok ? '' : `Server copy not cleared: ${await refusalOf(res)}`;   // W1025
   } catch { _lastSyncError = 'Server copy not cleared — offline.'; }
 }

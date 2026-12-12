@@ -69,6 +69,17 @@ TOP = re.compile(r"^(?:def |async def |class |@)", re.M)
 
 #  the rule's kind replaced for a named test, each with why
 OVERRIDES = {
+    #  G12 (F06's last part, FU-2171; merged round G12, 2026-12-12) - two scans whose seen markers are not a page's markup
+    "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": (
+        "source", "W1976 (G12, F06's last part): its seen markers are the bytes of an HTML document the preview's door "
+                  "marks (agentic_core/preview/web.py, driven as an ASGI app), not a page's markup; of PreviewBanner.tsx "
+                  "it reads the selector of the mark and that the mark is checked before the status is asked (code); "
+                  "what the banner draws, and that it asks nothing on an unmarked page, is PreviewBanner.test.tsx's"),
+    "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult": (
+        "source", "W1976 (G12, F06's last part): its seen markers are App.tsx's closing tags, read only for the order in "
+                  "which the child-mode gate wraps the theme (code); of ChildMode.tsx and ChildModeGate.tsx it reads one "
+                  "mount line, words absent and the gate's catch (code); what a child sees is ChildMode.test.tsx's and "
+                  "the gate's rendered tests'"),
     "test_t2_the_memorization_card_names_what_is_not_built": (
         "seen", "it reads a card's own sentences (\"Flashcards, progress heatmaps and audio looping are not built.\"): "
                 "page text a person reads, held in an object literal the rule's markup markers do not see"),
@@ -2512,6 +2523,28 @@ W1976_HELD = W1976_HELD + (
      ('profile-store-incomplete',)),
 )
 #  <<< W1976g
+#  >>> G12 (F06's last part, FU-2171; merged round G12, 2026-12-12) - three more scan-only claims, each beside a render
+#  that reads what the page draws once it settles on a captured answer: W492's (what serves, on the Native AI page's
+#  model list: the floor's branch, with the route's basis as its title) by a case added to the page's rendered test
+#  on W1976's capture; W724's and W1970's (a statute provision drawn word for word with the block that travels with
+#  it; closing words after the limbs with no "()"; a line set out as a list said so) by a new rendered test on a new
+#  capture (scripts/round_tools/captures/g12_statute_capture.py: the publisher replaced by the made-up sample, no model)
+W1976_HELD = W1976_HELD + (
+    ("test_w492_the_page_says_what_the_engine_said",
+     "pages/developers/NativeAI.test.tsx",
+     "says what serves: the native floor, the local estate in the route's words, and the basis as its title",
+     ("serving-default", "local-estate-reading")),
+    ("test_w724_a_statute_provision_is_shown_word_for_word_and_help_is_a_list_of_links",
+     "components/StatutePanel.provision.test.tsx",
+     "draws each part's words as the publisher sent them, with the publisher, the address, the licence and the checks",
+     ("law-statute-text", "law-statute-source", "law-statute-changes", "law-statute-fidelity")),
+    ("test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_"
+     "closing_words_are_shown",
+     "components/StatutePanel.provision.test.tsx",
+     "closing words after the limbs come last with no \"()\", and a line set out as a list says so",
+     ("law-statute-text",)),
+)
+#  <<< G12
 RENDERS = RENDERS + tuple(
     {"claim": f"{pathlib.PurePosixPath(f).name.split('.')[0]}: {t}", "scan": s, "rendered": f"{SRC}/{f}", "test": t,
      "testids": list(ids)} for s, f, t, ids in W1976_HELD)

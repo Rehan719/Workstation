@@ -40,12 +40,12 @@ const REVIEWED: ReadonlyArray<readonly [(typeof LAW_TABS)[number], string]> = [
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const HelpFromAPerson: React.FC<{ places: any[]; heading: string; tone: string }> = ({ places, heading, tone }) => (
   <>
-    <p className={`text-[10px] font-bold ${tone}`}>{heading}</p>
+    <p className={`text-xs font-bold ${tone}`}>{heading}</p>
     <ul className="space-y-1">
       {places.map((h: any) => (
-        <li key={h.link} className="text-[10px] text-slate-300"><a href={h.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{h.name}</a> - {h.for_what}
+        <li key={h.link} className="text-xs text-ink-secondary"><a href={h.link} target="_blank" rel="noreferrer" className="underline text-info">{h.name}</a> - {h.for_what}
           {/* W1163 (P5.11 clause 3) - for whom, and when the page that says so was read */}
-          <span data-testid="law-routed-checked" className="block text-[9px] text-slate-500">{placeSaid(h)}</span></li>
+          <span data-testid="law-routed-checked" className="block text-xs text-ink-muted">{placeSaid(h)}</span></li>
       ))}
     </ul>
   </>
@@ -57,24 +57,24 @@ const HelpFromAPerson: React.FC<{ places: any[]; heading: string; tone: string }
 const sourcesSaid = (sources: any[]) => (sources ?? []).map((s: any) => `${s.name ?? s.id}, ${s.checked ?? `read on ${s.read_on}`}`).join('; ');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PublishedMaterial: React.FC<{ items: any[] }> = ({ items }) => (
-  <div data-testid="law-research-published-material" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-    <p className="text-[10px] font-bold text-slate-300">Published material held for this subject, quoted word for word</p>
+  <div data-testid="law-research-published-material" className="p-3 rounded-xl bg-overlay border border-subtle space-y-2">
+    <p className="text-xs font-bold text-ink-secondary">Published material held for this subject, quoted word for word</p>
     <ul className="space-y-2">
       {items.map((m: any, i: number) => (
-        <li key={`${m.name}-${i}`} data-testid="law-research-material-item" className="text-[10px] text-slate-300 space-y-0.5">
+        <li key={`${m.name}-${i}`} data-testid="law-research-material-item" className="text-xs text-ink-secondary space-y-0.5">
           <span data-testid="law-research-material-name" className="block font-bold">{m.kind ? `${m.name} (${m.kind})` : m.name}</span>
-          {m.how ? <span className="block text-slate-400">{m.how}</span> : null}
+          {m.how ? <span className="block text-ink-muted">{m.how}</span> : null}
           {(m.periods ?? []).map((p: any, j: number) => (
             <span key={j} data-testid="law-research-material-words" className="block">&ldquo;{p.words}&rdquo; - {p.applies_to} ({p.read_from})</span>))}
           {(m.list?.groups ?? []).map((g: any, j: number) => (
             <span key={j} className="block">
-              <span className="block text-slate-400">{g.heading}{g.lead ? ` - ${g.lead}` : ''}</span>
+              <span className="block text-ink-muted">{g.heading}{g.lead ? ` - ${g.lead}` : ''}</span>
               {(g.items ?? []).map((w: string, k: number) => (
                 <span key={k} data-testid="law-research-material-words" className="block pl-2">&ldquo;{w}&rdquo;</span>))}
             </span>))}
           {(m.sources ?? m.list?.sources ?? []).length > 0 && (
-            <span data-testid="law-research-material-read" className="block text-[9px] text-slate-500">Read: {sourcesSaid(m.sources ?? m.list?.sources)}.</span>)}
-          {m.basis ? <span className="block text-[9px] text-slate-500">{m.basis}</span> : null}
+            <span data-testid="law-research-material-read" className="block text-xs text-ink-muted">Read: {sourcesSaid(m.sources ?? m.list?.sources)}.</span>)}
+          {m.basis ? <span className="block text-xs text-ink-muted">{m.basis}</span> : null}
         </li>))}
     </ul>
   </div>
@@ -84,14 +84,14 @@ const PublishedMaterial: React.FC<{ items: any[] }> = ({ items }) => (
 //  shown with the row it resolves against and the day it was read; each removed from the text said by its kind and why
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const OtherAuthorities: React.FC<{ other: any }> = ({ other }) => (
-  <div data-testid="law-research-other-authorities" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-    <p className="text-[10px] font-bold text-slate-300">Other authorities named in this answer: {other.basis}</p>
+  <div data-testid="law-research-other-authorities" className="p-3 rounded-xl bg-overlay border border-subtle space-y-1">
+    <p className="text-xs font-bold text-ink-secondary">Other authorities named in this answer: {other.basis}</p>
     <ul className="space-y-0.5">
       {(other.shown ?? []).map((a: any) => (
-        <li key={a.name} data-testid="law-research-other-authority" className="text-[10px] text-slate-300">
+        <li key={a.name} data-testid="law-research-other-authority" className="text-xs text-ink-secondary">
           {a.name} ({a.kind}): {a.basis}{a.checked ? `, ${a.checked}` : ''}.</li>))}
       {(other.withheld ?? []).map((w: any, i: number) => (
-        <li key={`${w.kind}-${i}`} data-testid="law-research-other-authority-withheld" className="text-[10px] text-amber-300">
+        <li key={`${w.kind}-${i}`} data-testid="law-research-other-authority-withheld" className="text-xs text-warn">
           {`Removed from the answer: ${w.kind}`}{w.times > 1 ? ` (named ${w.times} times)` : ''}: {w.basis}.</li>))}
     </ul>
   </div>
@@ -189,29 +189,29 @@ export const LawHub: React.FC = () => {
     <div className="space-y-12 pb-24">
       {/* W1166 (P5.11 clause 4) - the urgent routes, before anything else, or why they could not be read */}
       {urgent ? <div data-testid="law-urgent"><UrgentRoutes routes={urgent.routes} basis={urgent.basis} /></div>
-        : urgentNote ? <p data-testid="law-urgent-note" className="text-[11px] font-bold text-rose-300">{urgentNote}</p> : null}
+        : urgentNote ? <p data-testid="law-urgent-note" className="text-xs font-bold text-danger">{urgentNote}</p> : null}
       {/* W2704 - the title and the two buttons share the row only where both fit; each may shrink and wrap, so the
           column is never wider than the page (744 px in a 703 px column at 1366 px before) */}
       <header className="flex flex-col @[900px]:flex-row @[900px]:justify-between @[900px]:items-end gap-6 min-w-0">
         <div className="min-w-0">
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase break-words">Law</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter uppercase break-words">Law</h1>
           {/* W1742 (P5.15) - the heading says plainly what the page is */}
-          <p data-testid="law-what-this-page-is" className="text-[11px] text-slate-300 mb-1">General legal information and document tools. Not legal advice.</p>
+          <p data-testid="law-what-this-page-is" className="text-xs text-ink-secondary mb-1">General legal information and document tools. Not legal advice.</p>
           <div className="flex flex-wrap items-center gap-4 min-w-0">
-             <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Law Hub • the tools that need no model come first</p>
+             <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">Law Hub • the tools that need no model come first</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
                  No affordance is gated on the mode and no request carries the tone. They are
                  saved preferences, and the badges now say so. */}
-             <Badge color="highlight" className="text-[8px]"
+             <Badge color="highlight" className="text-xs"
                     title="a saved preference - no affordance on this hub is gated on it yet">{layout} MODE (saved pref.)</Badge>
-             <Badge color="aura" className="text-[8px]"
+             <Badge color="aura" className="text-xs"
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
         <div className="flex gap-4 flex-wrap min-w-0">
            <Button type="button" onClick={() => navigate('/projects?realm=law&domain=policy')} variant="outline"><History size={18} /> Law projects</Button>
-           <Button type="button" onClick={() => navigate('/projects?realm=law&domain=policy&new=1')} className="bg-aura text-sovereign shadow-xl shadow-aura/20">
+           <Button type="button" onClick={() => navigate('/projects?realm=law&domain=policy&new=1')} className="bg-accent text-accent-ink shadow-xl shadow-aura/20">
               <Landmark size={18} /> Start a law project
            </Button>
         </div>
@@ -221,25 +221,25 @@ export const LawHub: React.FC = () => {
           work now; the forms say, before they are filled, what their answer is when no model composes it, in the
           server's own sentence - the one the answer carries. */}
       <Card className="p-6 space-y-3" data-testid="law-what-runs-here">
-        <h3 className="text-sm font-black text-white uppercase tracking-widest">What this machine does in Law</h3>
-        {lawToolsNote && <p data-testid="law-tools-note" className="text-[11px] text-amber-300/90">{lawToolsNote}</p>}
+        <h3 className="text-sm font-black text-ink uppercase tracking-widest">What this machine does in Law</h3>
+        {lawToolsNote && <p data-testid="law-tools-note" className="text-xs text-warn">{lawToolsNote}</p>}
         {lawTools && (
           <>
-            <p className="text-[11px] text-slate-400" title={lawTools.basis}>These call no model and work now. They are the first tools on this page:</p>
+            <p className="text-xs text-ink-muted" title={lawTools.basis}>These call no model and work now. They are the first tools on this page:</p>
             <ul className="space-y-1">
               {(lawTools.needs_no_model ?? []).map((t: any) => (
-                <li key={t.id} data-testid="law-no-model-tool" className="text-[11px] text-slate-300">
-                  <span className="font-bold text-white">{t.name}</span>: {t.does} {t.does_not}
+                <li key={t.id} data-testid="law-no-model-tool" className="text-xs text-ink-secondary">
+                  <span className="font-bold text-ink">{t.name}</span>: {t.does} {t.does_not}
                 </li>
               ))}
             </ul>
             {/* W996 - "The three forms" was typed; the count is the server's list's */}
             {(() => { const n = (lawTools.needs_a_model ?? []).length; return (
-              <p data-testid="law-forms-need-a-model" className="text-[11px] text-slate-400">
+              <p data-testid="law-forms-need-a-model" className="text-xs text-ink-muted">
                 {n === 0 ? 'No form further down needs a model.' : `The ${n === 1 ? 'one form' : `${n} forms`} further down need${n === 1 ? 's' : ''} a model.`} {formsNow}
               </p>); })()}
             {showWithoutModel && withoutModel.map(([sentence, titles]) => (
-              <p key={sentence} data-testid="law-form-without-model" className="text-[11px] text-amber-300/90">
+              <p key={sentence} data-testid="law-form-without-model" className="text-xs text-warn">
                 {titles.join(' and ')}, with no model: {sentence}
               </p>
             ))}
@@ -272,14 +272,14 @@ export const LawHub: React.FC = () => {
 
       <Card className="p-10 space-y-10">
          <div className="flex justify-between items-center border-b border-white/5 pb-8">
-            <h3 className="text-2xl font-black text-white flex items-center gap-4 uppercase tracking-tight">
-               <Layers size={24} className="text-aura" />
+            <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
+               <Layers size={24} className="text-accent" />
                Forms that need a model
             </h3>
-            <div className="flex gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800">
-               <button type="button" onClick={() => setActiveTab('compliance')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'compliance' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Compliance</button>
-               <button type="button" onClick={() => setActiveTab('draft')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'draft' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Draft</button>
-               <button type="button" onClick={() => setActiveTab('research')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'research' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Research</button>
+            <div className="flex gap-4 p-1 rounded-2xl bg-surface border border-subtle">
+               <button type="button" onClick={() => setActiveTab('compliance')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'compliance' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Compliance</button>
+               <button type="button" onClick={() => setActiveTab('draft')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'draft' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Draft</button>
+               <button type="button" onClick={() => setActiveTab('research')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'research' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Research</button>
             </div>
          </div>
 
@@ -299,14 +299,14 @@ export const LawHub: React.FC = () => {
                   {/* W1170 (P5.11 clause 6) - each Act the answer shows, with the source it resolves against; one
                       that resolves against none is withheld from the text, and said here only by why */}
                   {(r?.authorities?.shown?.length || r?.authorities?.withheld?.length) ? (
-                    <div data-testid="law-research-authorities" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                      <p className="text-[10px] font-bold text-slate-300">Acts named in this answer</p>
+                    <div data-testid="law-research-authorities" className="p-3 rounded-xl bg-overlay border border-subtle space-y-1">
+                      <p className="text-xs font-bold text-ink-secondary">Acts named in this answer</p>
                       <ul className="space-y-0.5">
                         {(r.authorities.shown ?? []).map((a: any) => (
-                          <li key={a.name} data-testid="law-research-authority" className="text-[10px] text-slate-300">
+                          <li key={a.name} data-testid="law-research-authority" className="text-xs text-ink-secondary">
                             {a.name}: {a.basis}{a.checked ? `, ${a.checked}` : ''}.</li>))}
                         {(r.authorities.withheld ?? []).map((w: any) => (
-                          <li key={w.basis} data-testid="law-research-authority-withheld" className="text-[10px] text-amber-300">
+                          <li key={w.basis} data-testid="law-research-authority-withheld" className="text-xs text-warn">
                             An Act withheld from the answer{w.times > 1 ? ` (named ${w.times} times)` : ''}: {w.basis}.</li>))}
                       </ul>
                     </div>) : null}
@@ -317,13 +317,13 @@ export const LawHub: React.FC = () => {
                   {Array.isArray(r?.routed_to_people) && r.routed_to_people.length > 0 ? (
                   /* W874 (FU-1082), W1167 - a question about the person's own case, or on a subject that is
                      regulated advice, is routed to people: who they are */
-                  <div data-testid="law-routed-to-people" className="p-3 rounded-xl bg-slate-950 border border-amber-500/30 space-y-1">
-                    <HelpFromAPerson places={r.routed_to_people} heading="Help from a person" tone="text-amber-300" />
+                  <div data-testid="law-routed-to-people" className="p-3 rounded-xl bg-overlay border border-amber-500/30 space-y-1">
+                    <HelpFromAPerson places={r.routed_to_people} heading="Help from a person" tone="text-warn" />
                   </div>
                 ) : null}
                   {Array.isArray(r?.help_from_a_person) && r.help_from_a_person.length > 0 && (
-                    <div data-testid="law-research-help" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                      <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-slate-300" /></div>)}</>}
+                    <div data-testid="law-research-help" className="p-3 rounded-xl bg-overlay border border-subtle space-y-1">
+                      <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-ink-secondary" /></div>)}</>}
                 fields={[
                   { name: 'question', label: 'Legal question', type: 'textarea', placeholder: 'e.g. Can an employer enforce a 12-month non-compete clause against a junior employee?' },
                   { name: 'area_of_law', label: 'Area of law', type: 'select', options: ['general', 'contract', 'employment', 'intellectual property', 'data protection', 'dispute resolution', 'company', 'property', 'consumer'], default: 'general' },
@@ -366,8 +366,8 @@ export const LawHub: React.FC = () => {
                 resultKey="analysis"
                 submitLabel="Analyse document"
                 renderExtra={(r: any) => (Array.isArray(r?.help_from_a_person) && r.help_from_a_person.length > 0
-                  ? <div data-testid="law-analyse-help" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                    <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-slate-300" /></div> : null)}
+                  ? <div data-testid="law-analyse-help" className="p-3 rounded-xl bg-overlay border border-subtle space-y-1">
+                    <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-ink-secondary" /></div> : null)}
                 fields={[
                   { name: 'document_text', label: 'Legal document text', type: 'textarea', placeholder: 'Paste the legal document text here…' },
                   //  W1741 - the four ids stay (the route and the fabric read them); the labels say what each asks for
@@ -383,35 +383,35 @@ export const LawHub: React.FC = () => {
           tier and its basis, and the Law reviewer agent's calibration, with its rates once it has a run of its own;
           and what the Law reviewer is, in the Law router's sentence. A failed read is said on its form's line. */}
       <Card className="p-6" data-testid="law-tiers">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">The review each form has reached</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-3">The review each form has reached</h3>
         {lawTools?.reviewer?.said && (
-          <p data-testid="law-reviewer-said" className="text-[10px] text-slate-400 leading-relaxed mb-3">{lawTools.reviewer.said}</p>
+          <p data-testid="law-reviewer-said" className="text-xs text-ink-muted leading-relaxed mb-3">{lawTools.reviewer.said}</p>
         )}
         <ul className="space-y-3">
           {REVIEWED.map(([tab]) => {
             const got = tiers[tab];
             const said = got?.said;
             return (
-              <li key={tab} data-testid="law-tier" className="text-[10px] text-slate-300 space-y-0.5">
-                <p data-testid="law-tier-tool" className="font-bold text-white">{T[tab]?.title ?? tab}{said ? ` · ${said.tool}` : ''}</p>
+              <li key={tab} data-testid="law-tier" className="text-xs text-ink-secondary space-y-0.5">
+                <p data-testid="law-tier-tool" className="font-bold text-ink">{T[tab]?.title ?? tab}{said ? ` · ${said.tool}` : ''}</p>
                 {got?.error ? (
-                  <p data-testid="law-tier-refusal" className="text-amber-300 leading-relaxed">The tier of review this form has reached could not be read, so none is shown: {got.error}</p>
+                  <p data-testid="law-tier-refusal" className="text-warn leading-relaxed">The tier of review this form has reached could not be read, so none is shown: {got.error}</p>
                 ) : !said ? (
-                  <p className="text-slate-600">Reading the tier of review this form has reached…</p>
+                  <p className="text-ink-muted">Reading the tier of review this form has reached…</p>
                 ) : (
                   <>
-                    <p data-testid="law-tier-review" className="text-slate-400 leading-relaxed">
-                      <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review reached: {said.review.label}</span>
+                    <p data-testid="law-tier-review" className="text-ink-muted leading-relaxed">
+                      <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Review reached: {said.review.label}</span>
                       {' — '}{said.review.basis}.
                     </p>
                     {said.reviewer && (
-                      <p data-testid="law-tier-reviewer" className="text-slate-400 leading-relaxed">
-                        <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
+                      <p data-testid="law-tier-reviewer" className="text-ink-muted leading-relaxed">
+                        <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
                         {' — '}{said.reviewer.basis}.
                       </p>
                     )}
                     {said.reviewer?.rates && (
-                      <p data-testid="law-tier-reviewer-rates" className="text-slate-500 leading-relaxed">{said.reviewer.rates.basis}.</p>
+                      <p data-testid="law-tier-reviewer-rates" className="text-ink-muted leading-relaxed">{said.reviewer.rates.basis}.</p>
                     )}
                   </>
                 )}
