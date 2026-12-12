@@ -444,6 +444,14 @@
   {
    "glob": "docs/OPS_REHEARSAL.json",
    "why": "the rehearsal and ATS's completion record (W2118, W2119, merged round G18; P8.16, P8.17): a loop that could edit it could drop the scenario that names its own fault"
+  },
+  {
+   "glob": "agentic_core/api/_irreversible.py",
+   "why": "the acts that cannot be undone and what each asks typed back (W1797, merged round G14; P5.14 clause 6): a loop that edited it could let an act run on a general yes"
+  },
+  {
+   "glob": "agentic_core/api/_strict_models.py",
+   "why": "the edit census and the models that refuse a field they do not take (W628; W1796, merged round G14): a loop that edited it could have an edit drop an instruction and report success"
   }
  ],
  "settings": [

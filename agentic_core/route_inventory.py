@@ -318,6 +318,9 @@ ROUTE_CLASS.update({
     #  fill, by test_w1719_'s "vsb_id" recipe (the second person's PUT on the first person's entity answered as none);
     #  POST .../seats/{seat_id}/leave names the entity in its path, so it is ENTITY's (test_w2202_ drives it too)
     ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
+    #  W2411 (merged round G14; P11.19 clause 2): the entity's own accent, its owner's edit; another person's entity is
+    #  answered as none before the body is read (test_w1719_'s "vsb_id" recipe drives it)
+    ("PUT", "/api/v1/vsb/{vsb_id}/design"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
 })
 #  W2204 (merged round R03, P9.4) - AN ENTITY'S CHANNELS AND MESSAGES (agentic_core/api/comms.py). Every route names the
 #  entity in its path, so its GETs and POSTs are ENTITY's (test_w1075_ drives them as a second person). The two PUTs, a

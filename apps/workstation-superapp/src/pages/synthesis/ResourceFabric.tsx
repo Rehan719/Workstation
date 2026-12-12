@@ -11,6 +11,7 @@ import {
 import { DomainTool } from '../../components/DomainTool';
 import { InstrumentCellPanel } from '../../components/InstrumentCellPanel';
 import { LabComparePanel } from './LabComparePanel';   // W2504 (G09) - the lab's read panel, held
+import { AskPerson } from '../../components/AskPerson';   // W1797 (G14): retiring a design cannot be undone
 
 // ── Process-intelligence studios ────────────────────────────────────────────────
 // The Resource Fabric is the single hub for every engine. Each standalone studio below
@@ -256,6 +257,7 @@ export const ResourceFabric: React.FC = () => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W929 - a read that fails is said
   const navigate = useNavigate();
   const [resources, setResources] = useState<Resource[]>([]);
+  const [askingRetire, setAskingRetire] = useState<{ id: string; name: string } | null>(null);   // W1797 (G14)
   const [usageAreas, setUsageAreas] = useState<string[]>([]);
   const [classes, setClasses] = useState<Record<string, number>>({});
   const [filterArea, setFilterArea] = useState<string>('');
@@ -403,9 +405,12 @@ export const ResourceFabric: React.FC = () => {
     } catch { setActErr('Action failed — backend unreachable; nothing changed.'); }   // W344
   };
 
-  const deleteComposition = async (cid: string) => {
+  //  W1797 (G14; P5.14 clause 6): retiring a design cannot be undone, so the page asks through AskPerson and the
+  //  route is sent the design's name typed back (`confirm`), as the route asks for it
+  const deleteComposition = async (cid: string, name: string) => {
+    setAskingRetire(null);
     try {
-      const r = await fetch(`/api/v1/resources/compositions/${cid}`, { method: 'DELETE' });
+      const r = await fetch(`/api/v1/resources/compositions/${cid}?confirm=${encodeURIComponent(name)}`, { method: 'DELETE' });
       //  W1029 - a refused retirement is said, and the design stays chosen: the answer was never read, so a refusal
       //  read as retired
       if (!r.ok) { setActErr(await refusalOf(r)); return; }
@@ -843,12 +848,19 @@ export const ResourceFabric: React.FC = () => {
                     <Play size={11} /> Run
                   </button>
                   {/* W273/W284 — retire a design (the lifecycle is complete: compose · reconfigure · run · retire) */}
-                  <button type="button" onClick={() => deleteComposition(c.id)} title="Retire this design"
+                  <button type="button" onClick={() => setAskingRetire({ id: c.id, name: c.name || c.id })} title="Retire this design"
                     className="text-[9px] font-black uppercase text-slate-500 border border-slate-700 px-2 py-1 rounded-lg hover:text-vital hover:border-vital/40 transition-colors">
                     ✕
                   </button>
                 </div>
               </div>
+              {askingRetire?.id === c.id && (
+                <AskPerson question={`Retire the design "${askingRetire.name}"?`} kind="confirmation"
+                  options={[{ id: 'retire', label: 'Retire it', differs: 'the design is removed from the saved designs and can no longer be run', undo: 'it cannot be undone: the design would have to be composed again' },
+                            { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'nothing to undo', recommended: true }]}
+                  typeBack={{ optionId: 'retire', text: askingRetire.name, label: `Type the design's name to retire it: ${askingRetire.name}` }}
+                  onChoose={id => { if (id === 'retire') void deleteComposition(askingRetire.id, askingRetire.name); else setAskingRetire(null); }} />
+              )}
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {c.resources.map(r => <Tag key={r.id}>{r.name}</Tag>)}
               </div>

@@ -86,7 +86,7 @@ RESERVED_KEYS: Dict[str, str] = {
     "capability_reference": "OS-02b (W3007; merged round G29)",
     "design_tokens": "D09 (merged round G14)",
 }
-FILLED_HERE = ("mcp_profile",)
+FILLED_HERE = ("mcp_profile", "design_tokens")     # design_tokens: D09 (W2411, merged round G14)
 V07_KEYS = ("profile_version", "vsb_id", "written", "at", "controls_inherited", "platform_commit",
             "inherited_evidence_class_cap", "not_inherited", "entity_review_gates", "entity_release", "parent_vsb")
 
@@ -192,7 +192,19 @@ def build_entry(entity: Dict[str, Any], written: str) -> Dict[str, Any]:
             "entity_review_gates": ENTITY_REVIEW_GATES,
             "entity_release": ENTITY_RELEASE,
             "parent_vsb": parent_of(entity),
-            "mcp_profile": mcp_default()}
+            "mcp_profile": mcp_default(),
+            "design_tokens": design_profile(entity)}
+
+
+def design_profile(entity: Any) -> Dict[str, Any]:
+    """D09 (W2411, merged round G14; P11.19) - the reserved key design_tokens: the token version the entity draws from
+    and its accent as decided (its own where it clears its floors, else the platform's). The accent itself is the
+    owner's field on the entity record (design.accent); this key only records what was in force, entry by entry."""
+    from agentic_core import design_tokens as _dt
+    d = entity.get("design") if isinstance(entity, dict) else None
+    decided = _dt.accent_check(d.get("accent") if isinstance(d, dict) else None)
+    return {"version": _dt.version(), "source": "docs/DESIGN_TOKENS.json",
+            "accent": {s: {"accent": v["accent"], "own": bool(v["own"])} for s, v in sorted(decided.items())}}
 
 
 def check_entry(e: Any) -> None:
@@ -284,7 +296,16 @@ def on_write(entity: Any) -> Dict[str, Any]:
         last = doc["profiles"][-1]
         if isinstance(last, dict) and "mcp_profile" not in last:
             e = {**copy.deepcopy(last), "written": "on its next write: the mcp_profile key added (MCP-A03, S11)",
-                 "at": _now(), "mcp_profile": mcp_default()}
+                 "at": _now(), "mcp_profile": mcp_default(), "design_tokens": design_profile(entity)}
+            check_entry(e)
+            doc["profiles"].append(e)
+            return {"appended": True, "written": e["written"]}
+        #  D09 (W2411, G14): the tokens or the accent in force changed (or the entry predates the key): a new entry
+        design = design_profile(entity)
+        if isinstance(last, dict) and last.get("design_tokens") != design:
+            e = {**copy.deepcopy(last), "written": ("on its next write: the design_tokens key " +
+                                                    ("changed" if "design_tokens" in last else "added") + " (D09)"),
+                 "at": _now(), "design_tokens": design}
             check_entry(e)
             doc["profiles"].append(e)
             return {"appended": True, "written": e["written"]}
@@ -307,6 +328,9 @@ def current(entity: Dict[str, Any]) -> Dict[str, Any]:
     if "mcp_profile" not in e:
         e["mcp_profile"] = mcp_default()
         e["mcp_profile_defaulted"] = "read as the default: the key is appended on the entity's next write"
+    if "design_tokens" not in e:                                 # D09 (W2411, G14)
+        e["design_tokens"] = design_profile(entity)
+        e["design_tokens_computed"] = "computed at this read: the key is appended on the entity's next write"
     return e
 
 
@@ -352,10 +376,16 @@ def append_evidence(vsb_id: str, entry: Dict[str, Any], by_account: Optional[str
 def _review_gates_by_reference(entity: Dict[str, Any]) -> Dict[str, Any]:
     rg = entity.get("review_gates") if isinstance(entity.get("review_gates"), dict) else {}
     dec = rg.get("decisions") if isinstance(rg.get("decisions"), dict) else {}
+    hist = rg.get("decision_history") if isinstance(rg.get("decision_history"), dict) else {}
     return {"stages": [str(s) for s in (rg.get("stages") or []) if isinstance(s, str)],
             "decisions": [{"stage": str(k), "decision": (v or {}).get("decision") if isinstance(v, dict) else None,
                            "dcs_hash": (v or {}).get("dcs_hash") if isinstance(v, dict) else None}
                           for k, v in sorted(dec.items())],
+            #  FU-2581 (W1798, G14): every decision on each stage, oldest first, by reference (who decided and when)
+            "every_decision": [{"stage": str(k), "decision": x.get("decision"), "decided_by": x.get("decided_by"),
+                                "at": x.get("at"), "seal": x.get("seal")}
+                               for k, xs in sorted(hist.items()) if isinstance(xs, list)
+                               for x in xs if isinstance(x, dict)],
             "basis": ("the entity's OWN review-gate decisions, read from its record at this read by reference (never "
                       "copied); the platform's review-gate decisions are not the entity's")}
 

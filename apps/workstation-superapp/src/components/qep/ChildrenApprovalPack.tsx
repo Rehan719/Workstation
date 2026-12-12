@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { downloadExport } from '../../lib/download';   // W1706 - fetched with the sign-in, the answer saved as a file
+import { DecisionCard } from '../DecisionCard';   // W1798 (G14) - the pack is decided on a decision card
 
 // W739 (P5.21, Owner ruling 2026-10-14: "I want the tools built so that the scholar can see what to approve as a
 // whole") — THE CHILDREN'S TOOLS, SEEN AND DECIDED AS ONE. Everything a child could meet is in one pack: the rules
@@ -41,6 +42,7 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
   const [msg, setMsg] = useState('');
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
+  const [deciding, setDeciding] = useState(false);   // W1798 (G14; P5.14 clause 6)
   const [downloading, setDownloading] = useState(false);   // W1706
   const [downloadErr, setDownloadErr] = useState('');
   const load = useCallback(async () => {
@@ -58,6 +60,7 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
   };
 
   const decide = async (decision: 'approve' | 'return') => {
+    setDeciding(false);
     if (!pack) return;
     setBusy(true); setMsg('');
     try {
@@ -134,9 +137,16 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
               placeholder="notes for the whole pack (what to change, if returned)"
               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white" />
             <div className="flex gap-2 mt-2">
-              <Button type="button" disabled={busy || !chosen} onClick={() => decide('approve')} className="text-xs">Approve the whole pack</Button>
-              <Button type="button" disabled={busy || !chosen} onClick={() => decide('return')} className="text-xs">Return with notes</Button>
+              <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(true)} className="text-xs">Approve the whole pack</Button>
+              <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(true)} className="text-xs">Return with notes</Button>
             </div>
+            {deciding && chosen && (
+              <DecisionCard question="Decide the whole children's pack?"
+                why="the decision is the scholar's own, on the whole pack shown above; the platform neither approves nor leans either way"
+                options={[{ id: 'approve', label: 'Approve the pack', differs: "the whole pack is recorded as approved by this scholar, on its fingerprint (the children's tools also wait on sign-in)", undo: 'any change to a part of the pack re-opens review; the decision stays recorded' },
+                          { id: 'return', label: 'Return the pack', differs: 'the pack is recorded as returned, with the notes above', undo: 'it can be decided again once changed; the decision stays recorded' }]}
+                onChoose={id => void decide(id === 'approve' ? 'approve' : 'return')} onNotNow={() => setDeciding(false)} />
+            )}
             {!chosen && <p className="text-[10px] text-slate-500 mt-1">Choose the scholar the decision is entered for, below.</p>}
           </>)}
         {msg && <p role="status" className="text-[11px] text-slate-300 mt-2">{msg}</p>}

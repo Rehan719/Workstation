@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 17
+   "open_rows": 16
   },
   {
    "id": "P2.41",
@@ -1167,7 +1167,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 10
+   "open_rows": 9
   },
   {
    "id": "P5.2",
@@ -1277,7 +1277,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 9
+   "open_rows": 7
   },
   {
    "id": "P5.11",
@@ -1345,6 +1345,7 @@
     "test_w707_",
     "test_w727_",
     "test_w746_",
+    "test_w971_",
     "test_w1146_",
     "test_w1234_"
    ],
@@ -4102,7 +4103,7 @@
   },
   {
    "id": "entities",
-   "routes": 67,
+   "routes": 69,
    "pages": 7
   },
   {
@@ -4192,7 +4193,7 @@
   }
  ],
  "census": {
-  "routes": 984,
+  "routes": 986,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4202,7 +4203,7 @@
    "heartbeat": 1,
    "hold": 47,
    "layer": 7,
-   "library": 627,
+   "library": 591,
    "mcp_projection": 7,
    "mcp_server_row": 9,
    "mcp_tool": 9,
@@ -4210,7 +4211,7 @@
    "provider": 3,
    "realm": 4,
    "resource": 76,
-   "route": 984,
+   "route": 986,
    "route_group": 125,
    "step": 29,
    "store": 221,

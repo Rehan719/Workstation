@@ -128,10 +128,13 @@ describe('Settings, rendered against its routes\' own answers', () => {
 
   it('a refused delete says the server\'s reason, and the profile stays shown', async () => {
     serve({ 'GET /api/v1/user/profile': ok(captured.profile_saved),
-            'DELETE /api/v1/user/profile': refused(503, 'Profile busy — please retry.') });
+            'DELETE /api/v1/user/profile?confirm=delete%20my%20profile': refused(503, 'Profile busy — please retry.') });
     render(<Settings />);
     await preambleShown(captured.profile_saved.preamble_preview);
     fireEvent.click(screen.getByRole('button', { name: 'Delete profile' }));
+    //  W1797 (G14): asked first, and held for the words typed back; the route is sent them
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'delete my profile' } });
+    fireEvent.click(screen.getByTestId('ask-choose-delete'));
     expect(await screen.findByText('Failed (HTTP 503): Profile busy — please retry.')).toBeTruthy();
     expect(screen.getByText(captured.profile_saved.preamble_preview, { selector: 'pre', normalizer: s => s })).toBeTruthy();
   });

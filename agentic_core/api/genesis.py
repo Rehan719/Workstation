@@ -19,6 +19,7 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from agentic_core.api import _client_left as _cl2708     # W2708 - a journey stops when the person who asked has gone
+from agentic_core import facts as _facts1830     # W1830 (G14; P5.10 clause 3) - one source per fact
 from agentic_core.api._ai_provenance import no_reply_evidence as _no_reply_evidence   # W710
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from pydantic import BaseModel
@@ -864,7 +865,7 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "solution concept that clears or mitigates the problem.\n\n"
         f"Problem: {req.problem}\nDomain: {req.domain}\n"
         f"Cognitive cascade: {_cog_in[:800]}\nMJM assessment: {_mjm_in[:500]}\n\n"
-        "## Problem Understanding\n## Optimal Solution Concept\n## Why This Concept Wins",
+        + "\n".join(f"## {_s}" for _s in _facts1830.CONCEPT_SECTIONS),    # W1830 (G14): one source per fact
         "genesis_concept",
     )
 
@@ -1228,7 +1229,7 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         journey_id, develop, floor_served=bool(_blocked) or _floor("genesis_develop"))
 
     stage_verifications = {
-        "concept": _verify_stage(concept, ["Problem Understanding", "Optimal Solution Concept", "Why This Concept Wins"], floor_served=_floor("genesis_concept")),
+        "concept": _verify_stage(concept, list(_facts1830.CONCEPT_SECTIONS), floor_served=_floor("genesis_concept")),   # W1830
         "research": _verify_stage(research, ["Best & Latest Approaches", "Innovative Options", "Recommended Direction"], floor_served=_floor("genesis_research")),
         "design": (dict(_NOT_RUN) if _blocked else _verify_stage(design, ["Solution Architecture", "Core Components", "Technology & Delivery Plan", "MVP Scope"], floor_served=_floor("genesis_design"))),
         #  P3.1 — §4.6 DEVELOP sits between design and operations HERE, not only in prose,
@@ -2115,8 +2116,7 @@ def _seed_plan_from_journey(vsb_id: str, name: str, req: "EstablishRequest", ent
         plan["concept"] = (req.concept or f"Optimal solution concept for: {_whole(req.problem, 160)}").strip()[:1200]
         plan["vision"] = f"A {req.entity_type} VSB IDBO to commercialise this solution beneficently."
         plan["mission"] = f"Deliver: {_whole(req.problem, 160)}"
-        plan["strategy"] = ("Concept → Design → Commercialisation, governed by the Board "
-                            "(Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite → CoE → BTO.")
+        plan["strategy"] = _facts1830.PLAN_STRATEGY                      # W1830 (G14): one source per fact
         # W450 (P1.2) — who wrote the opening, and which fields are still pending the owned model
         # W505 (FU-158, S1.24 + S3.13) — WHAT WROTE EACH FIELD. Every field above is a code template filled
         # from the establish request: an f-string with the problem statement dropped into it. Neither the Chief
@@ -2155,7 +2155,7 @@ def _seed_plan_from_journey(vsb_id: str, name: str, req: "EstablishRequest", ent
         }
         plan.setdefault("objectives", [])
         if not plan["objectives"]:
-            for _title in ("Validate the concept", "Deliver the design", "Launch to market"):
+            for _title in _facts1830.SEEDED_OBJECTIVES:                       # W1830 (G14)
                 plan["objectives"].append({
                     "id": f"obj-{_uuid.uuid4().hex[:8]}", "title": _title, "kpi": "", "timeline": "",
                     "owner_role": "AI CEO", "progress_pct": 0, "status": "planned", "reviews": [],
@@ -2336,11 +2336,11 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
         "ceo_specification": (req.commercialisation or req.concept)[:2000], "ceo_specification_source": "founder_input",   # W670 (R3.0)
         "swarm_config": {
             "CEO": f"AI CEO — {name}",
-            "CFO": "Financial modelling and capital allocation",
-            "CTO": "Technical architecture and system health",
+            "CFO": _facts1830.C_SUITE_REMITS["CFO"],                          # W1830 (G14): one source per fact
+            "CTO": _facts1830.C_SUITE_REMITS["CTO"],
             "CMO": "Go-to-market and demand generation",
-            "CLO": "Legal and regulatory compliance",
-            "CoE": ["Research", "Design", "Engineering", "Science", "Commercial", "Compliance"],
+            "CLO": _facts1830.C_SUITE_REMITS["CLO"],
+            "CoE": list(_facts1830.COE_UNITS),
         },
         "genesis_blueprint": {
             "concept": req.concept,
@@ -2409,8 +2409,7 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
     except Exception as _exc:
         # W472 (refutation) — a refused registration is SAID on the entity, never silently dropped
         entity["living"] = {"registered": False, "reason": f"{_exc.__class__.__name__}: {str(_exc)[:160]}",
-                            "note": "not registered on the living roster — the organism does not tend this entity "
-                                    "until the roster reads whole and it is registered"}
+                            "note": _facts1830.NOT_ON_ROSTER_NOTE}             # W1830 (G14)
     # W315 — the ONE shared plan-seeding core (both establish paths call it)
     _seed_plan_from_journey(vsb_id, name, req, entity)
     _attach_delivery_swarm(entity, vsb_id, name, req.problem, req.domain, req.concept)

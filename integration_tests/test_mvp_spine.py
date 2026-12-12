@@ -975,9 +975,9 @@ def test_composition_lifecycle_params_and_gate(client):
     assert warned["usage_area_supported"] is False            # the structural signal is surfaced…
     assert warned["quality_warning"] and "usage area" in warned["quality_warning"]   # …and explained
     assert warned.get("real_resource_runs") is not None       # …but the run was NOT blocked
-    assert client.delete(f"/api/v1/resources/compositions/{cid}").json()["deleted"] == cid
+    assert _typed_delete(client, f"/api/v1/resources/compositions/{cid}").json()["deleted"] == cid
     assert client.get(f"/api/v1/resources/compositions/{cid}").status_code == 404
-    client.delete(f"/api/v1/resources/compositions/{bad['id']}")   # tidy the second design
+    _typed_delete(client, f"/api/v1/resources/compositions/{bad['id']}")   # tidy the second design
 
 
 def test_marketplace_attribution_owner_scoped(client, monkeypatch):
@@ -1010,12 +1010,14 @@ def test_marketplace_attribution_owner_scoped(client, monkeypatch):
     lid = l1["id"]
     assert client.patch(f"/api/v1/marketplace/listings/{lid}",
                         json={"price_wst": 1}, headers=hb).status_code == 404
-    assert client.delete(f"/api/v1/marketplace/listings/{lid}", headers=hb).status_code == 404
+    assert _typed_delete(client, f"/api/v1/marketplace/listings/{lid}", headers=hb).status_code == 404
     assert client.patch(f"/api/v1/marketplace/listings/{lid}",
                         json={"price_wst": 12}, headers=ha).status_code == 200
-    assert client.patch(f"/api/v1/marketplace/listings/{lid}",
-                        json={"creator_id": "hax"}, headers=ha).json()["creator_id"] == "w311a"
-    client.delete(f"/api/v1/marketplace/listings/{lid}", headers=ha)
+    #  CHANGED ON PURPOSE (W1796, merged round G14; P5.14 clause 5): an attribution field is refused by name, not dropped
+    _r1796 = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"creator_id": "hax"}, headers=ha)
+    assert _r1796.status_code == 422 and "creator_id" in _r1796.json()["detail"], _r1796.text[:200]
+    assert client.get(f"/api/v1/marketplace/listings/{lid}", headers=ha).json()["creator_id"] == "w311a"
+    _typed_delete(client, f"/api/v1/marketplace/listings/{lid}", headers=ha)
 
 
 def test_taxonomy_is_canonical():
@@ -2182,7 +2184,7 @@ def test_composition_runs_persist_feed_selection_and_move_the_plan(client):
     assert [x["resource"] for x in runs[0]["real_resources"]] == ["petri_dish"]
     ops = client.get("/api/v1/operations/rankings").json()["rankings"]
     assert any(str(x["resource"]) == "fabric:petri_dish" for x in ops)   # facility outcomes accrued
-    client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+    _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
 
 def test_every_generated_vsb_carries_board_and_economy(client):
@@ -5952,8 +5954,10 @@ def test_marketplace_screened_and_birth_verdict_substance_aware(client):
     again = client.patch(f"/api/v1/marketplace/listings/{lid}", json={
         "description": "now with interest-bearing riba loans and casino gambling"}).json()
     assert again.get("status") == "held"                      # a failing edit re-holds
-    direct = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"status": "active"}).json()
-    assert direct.get("status") == "held"                     # never patchable around the screen
+    #  CHANGED ON PURPOSE (W1796, merged round G14): the status is refused by name, never patched around the screen
+    direct = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"status": "active"})
+    assert direct.status_code == 422 and "status" in direct.json()["detail"], direct.text[:200]
+    assert client.get(f"/api/v1/marketplace/listings/{lid}").json().get("status") == "held"
     est = client.post("/api/v1/genesis/establish", json={
         "problem": "Launch an interest-based riba lending desk with casino gambling revenue",
         "name": "Crescent Community Services", "ship_output": False}).json()
@@ -5989,7 +5993,7 @@ def test_resource_fabric_designs_tenant_scoped(client, monkeypatch):
     assert client.get(f"/api/v1/resources/compositions/{cid}", headers=B).status_code == 404
     assert client.put(f"/api/v1/resources/compositions/{cid}",
                       json={"name": "hijack"}, headers=B).status_code == 404
-    assert client.delete(f"/api/v1/resources/compositions/{cid}", headers=B).status_code == 404
+    assert _typed_delete(client, f"/api/v1/resources/compositions/{cid}", headers=B).status_code == 404
     assert client.post(f"/api/v1/resources/compositions/{cid}/run",
                        json={"objective": "x"}, headers=B).status_code == 404
     assert client.get(f"/api/v1/resources/compositions/{cid}", headers=A).status_code == 200
@@ -6842,7 +6846,7 @@ def test_user_workspace_store(client):
     assert len(rec["versions"]) == 5, f"version cap not enforced ({len(rec['versions'])})"
 
     # the delete control clears the server copy
-    d = client.delete("/api/v1/user/workspace")
+    d = _typed_delete(client, "/api/v1/user/workspace")
     assert d.status_code == 200 and d.json()["cleared"] is True
     assert client.get("/api/v1/user/workspace").json()["count"] == 0
 
@@ -8306,7 +8310,7 @@ def test_w428_profile_round_trip_and_delete(client):
     from agentic_core.ai.user_context import load_preamble
     assert load_preamble("default") == saved["preamble_preview"]
 
-    client.delete("/api/v1/user/profile")
+    _typed_delete(client, "/api/v1/user/profile")
     assert client.get("/api/v1/user/profile").json()["preamble_preview"] == ""
     assert load_preamble("default") == "", "delete must actually stop it reaching prompts"
 
@@ -9775,21 +9779,23 @@ def test_w444_residual_clusters_hardened_and_honest(client):
     #    an unsold one deletes cleanly
     from agentic_core.api.marketplace import _load as _ml, _save as _ms
     _l = _ml(lid); _l.sales_count = 1; _ms(_l)
-    d1 = client.delete(f"/api/v1/marketplace/listings/{lid}").json()
+    d1 = _typed_delete(client, f"/api/v1/marketplace/listings/{lid}").json()
     assert d1["retired_to_draft"] == lid and d1["deleted"] is None
     # refuter catch (reproduced): the retired draft stayed PURCHASABLE by id — selling and
     # charging WST after its owner deleted it. Anything not 'active' is not for sale.
     pd = client.post(f"/api/v1/marketplace/listings/{lid}/purchase", json={"quantity": 1})
     assert pd.status_code == 409 and "not offered for sale" in pd.json()["detail"]
     # refuter catch: origin is PROVENANCE — a patch cannot forge 'catalog' onto a user listing
-    og = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"origin": "catalog"}).json()
-    assert og["origin"] != "catalog"
+    #  CHANGED ON PURPOSE (W1796, merged round G14): the provenance field is refused by name, not dropped
+    og = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"origin": "catalog"})
+    assert og.status_code == 422 and "origin" in og.json()["detail"], og.text[:200]
+    assert client.get(f"/api/v1/marketplace/listings/{lid}").json()["origin"] != "catalog"
     # refuter catch: an empty description is a legal stored state — the valuation refuses on
     # the FLOOR (503), never on an innocent empty field (422)
     ve = client.post("/api/v1/marketplace/value", json={"title": "T", "description": ""})
     assert ve.status_code == 503
     _l = _ml(lid); _l.sales_count = 0; _ms(_l)
-    d2 = client.delete(f"/api/v1/marketplace/listings/{lid}").json()
+    d2 = _typed_delete(client, f"/api/v1/marketplace/listings/{lid}").json()
     assert d2["deleted"] == lid
 
     # 6. XAI inputs are bounded to SM-2's actual domain (quality 0-5 etc.)
@@ -25583,7 +25589,7 @@ def test_w505_p23_avatar_and_profile_honesty(client):
     finally:
         #  W748 (FU-676) - AND THE PROFILE THIS TEST SAVED IS CLEARED, pass or fail, back to the empty profile it made
         #  at its start. It was left saved, so a later test in this worker reading "no profile" read this one.
-        _clr = client.delete("/api/v1/user/profile")
+        _clr = _typed_delete(client, "/api/v1/user/profile")
         assert _clr.status_code == 200, ("the saved profile was not cleared, so it is left for later tests", _clr.status_code)
 
     # ── 4 (display) + 5: the two surfaces ──
@@ -40108,8 +40114,11 @@ def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(c
             ("put_profile", lambda: _uw577.put_profile(
                 _uw577.ProfilePut(owner_id="w577-owner"),
                 {"id": "w577-owner", "user_id": "w577-owner", "owner_id": "w577-owner"})),
+            #  CHANGED ON PURPOSE (W1797, merged round G14): the delete is sent with its words typed back, so the
+            #  store's own refusal (503) is what answers it
             ("clear_profile", lambda: _uw577.clear_profile(
-                "w577-owner", {"id": "w577-owner", "user_id": "w577-owner", "owner_id": "w577-owner"})),
+                "w577-owner", {"id": "w577-owner", "user_id": "w577-owner", "owner_id": "w577-owner"},
+                confirm="delete my profile")),
     ):
         try:
             _aio577.run(_req577())
@@ -47935,7 +47944,7 @@ def test_w627_p225_establish_subject_kpi_and_quarantine(client, monkeypatch):
     _r2 = client.post("/api/v1/marketplace/listings", json={
         "name": "w627 priced probe", "price_wst": 25, "vsb_id": _vid})
     assert _r2.status_code == 200, ("a fully-measured entity is refused", _r2.text[:300])
-    client.delete(f"/api/v1/marketplace/listings/{_r2.json()['id']}")
+    _typed_delete(client, f"/api/v1/marketplace/listings/{_r2.json()['id']}")
     assert client.post("/api/v1/marketplace/listings", json={
         "name": "w627 personal listing", "price_wst": 5}).status_code == 200, (
         "a listing that names no entity releases no entity's work and must not be KPI-gated")
@@ -48788,7 +48797,7 @@ def test_w637_every_writer_stamps_what_it_wrote_and_no_gate_counts_a_placeholder
     #  W748 (FU-676) - THAT DIAGNOSIS DID NOT HOLD: every xdist worker has its own DATA_DIR (conftest, W507), so no other
     #  worker reaches this store. The profile on disk was left by test_w505_p23 in this same worker; it now clears it,
     #  and the line below keeps this reading independent of it either way.
-    client.delete("/api/v1/user/profile")
+    _typed_delete(client, "/api/v1/user/profile")
     _np638 = client.post("/api/v1/education/feedback", json={
         "student_work": "An essay on the causes of the First World War.", "subject": "History"}).json()
     _state_none638 = (_np638.get("ai_provenance") or {}).get("profile_state")
@@ -48810,7 +48819,7 @@ def test_w637_every_writer_stamps_what_it_wrote_and_no_gate_counts_a_placeholder
             "the profile verdict is the same with and without a saved profile, so it reports nothing",
             _state_none638, _ap638.get("profile_state"))
     finally:
-        client.delete("/api/v1/user/profile")
+        _typed_delete(client, "/api/v1/user/profile")
 
     # ── FU-588. THE TRANSLATION REFUSAL POINTS AT NO ROUTE IT DOES NOT SERVE ────────────────────
     _sacred638 = client.get("/api/v1/qep/translation/status").json().get("sacred_text", "")
@@ -49827,7 +49836,7 @@ def test_w640_the_instrument_cell_proposes_checks_and_verifies_and_runs_nothing(
         client.post(f"/api/v1/resources/compositions/{_cid}/run", json={"objective": "read the organism"})
         assert _attempts == [_victim, _stand_ins[0]], ("a failed stand-in was itself replaced", _attempts)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{_cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{_cid}")
     #  an ENGINE that raises is never stood in for
     _engine = next(r["id"] for r in _fab._REGISTRY if _fab._resource_kind(r["id"]) == "facility_run" and r["id"] in _real)
     _attempts.clear()
@@ -49840,7 +49849,7 @@ def test_w640_the_instrument_cell_proposes_checks_and_verifies_and_runs_nothing(
         client.post(f"/api/v1/resources/compositions/{_cid2}/run", json={"objective": "x"})
         assert _attempts == [_engine], ("an engine run that raised was given a stand-in", _attempts)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{_cid2}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{_cid2}")
     monkeypatch.setattr(_fab, "_run_real_resource_handler", _real_handler)
     #  the ceiling is enforced BEFORE anything runs
     monkeypatch.setattr(_cell, "MAX_STAGES", 0)
@@ -49851,7 +49860,7 @@ def test_w640_the_instrument_cell_proposes_checks_and_verifies_and_runs_nothing(
         _over = client.post(f"/api/v1/resources/compositions/{_cid3}/run", json={"objective": "x"})
         assert _over.status_code == 422 and "Nothing was run" in _over.text, (_over.status_code, _over.text[:200])
     finally:
-        client.delete(f"/api/v1/resources/compositions/{_cid3}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{_cid3}")
     monkeypatch.undo()
 
     #  and the CELL itself still runs and saves nothing
@@ -50556,7 +50565,7 @@ def test_w645_a_choice_survives_being_saved_and_a_row_says_what_actually_ran(cli
             _st2 = _st2.get("stages") or (_st2.get("swarm") or {}).get("stages")
             assert _st2[0].get("model") == "native", ("the update path dropped the stage's model", _st2)
     finally:
-        client.delete(f"/api/v1/resources/swarm/{_sid}")
+        _typed_delete(client, f"/api/v1/resources/swarm/{_sid}")
 
     # ── FU-647: an output type nothing generates is refused, and leaves nothing ─────────────────
     import agentic_core.synthesis.api as _syn
@@ -58411,9 +58420,9 @@ def test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_
     finally:
         monkeypatch.undo()
         for _c in _made_comps:
-            client.delete(f"/api/v1/resources/compositions/{_c}")
+            _typed_delete(client, f"/api/v1/resources/compositions/{_c}")
         for _s in _made_swarms:
-            client.delete(f"/api/v1/resources/swarm/{_s}")
+            _typed_delete(client, f"/api/v1/resources/swarm/{_s}")
 
 
 def test_p3d_r10_a_declared_need_is_checked_and_an_undeclared_one_reads_not_declared(client, monkeypatch):
@@ -59004,7 +59013,7 @@ def test_lgc_spec_a_kept_proposal_is_immutable_versioned_linked_to_its_run_and_r
     finally:
         monkeypatch.undo()
         for _cid in _comps:
-            client.delete(f"/api/v1/resources/compositions/{_cid}")
+            _typed_delete(client, f"/api/v1/resources/compositions/{_cid}")
         for _p_, _b_ in _held.items():
             if _b_ is None:
                 if _p_.exists():
@@ -63791,7 +63800,7 @@ def test_w686_every_answer_that_carries_a_learners_id_says_the_id_is_not_a_verif
         assert _r1908.status_code == 200 and _r1908.json().get("uid") == uid, _r1908.text[:200]
         assert _r1908.json().get("identity_verified") is False and _r1908.json().get("identity_basis") in said, (
             _r1908.request.url.path, _r1908.text[:200])
-    for _r852 in (client.get(f"/api/v1/qep/learner/{uid}/export"), client.delete(f"/api/v1/qep/learner/{uid}")):
+    for _r852 in (client.get(f"/api/v1/qep/learner/{uid}/export"), _typed_delete(client, f"/api/v1/qep/learner/{uid}")):
         assert _r852.status_code == 409 and set(_r852.json()) == {"detail"}, ("with sign-in off a learner route "
                                                                               "handed out or removed a record", _r852.text[:200])
     #  the one learner route that answers with no id is the refused award, and it carries nothing of a learner
@@ -67532,7 +67541,7 @@ def test_w728_a_saved_composition_is_never_lost_to_a_store_that_could_not_be_rea
         torn = store.read_bytes()
         for call in (lambda: client.post("/api/v1/resources/compose", json={"name": "w728 third", "resource_ids": ["vsb_org_swarm"], "usage_area": "general"}),
                      lambda: client.put(f"/api/v1/resources/compositions/{a}", json={"name": "w728 renamed"}),
-                     lambda: client.delete(f"/api/v1/resources/compositions/{a}")):
+                     lambda: _typed_delete(client, f"/api/v1/resources/compositions/{a}")):
             r = call()
             assert r.status_code == 503 and "nothing was written" in r.json()["detail"], (r.status_code, r.text[:200])
             assert store.read_bytes() == torn, "a writer replaced a store it could not read"
@@ -70204,6 +70213,12 @@ def test_w748_no_test_leaves_the_single_users_profile_saved(client):
                        for _tg_w748 in _n_w748.targets if isinstance(_tg_w748, _ast_w748.Name)}
         _puts_w748, _clears_w748 = [], []
         for _n_w748 in _ast_w748.walk(_tree_w748):
+            #  CHANGED ON PURPOSE (W1797, merged round G14): a clear sent through _typed_delete (its words typed back)
+            if (isinstance(_n_w748, _ast_w748.Call) and isinstance(_n_w748.func, _ast_w748.Name)
+                    and _n_w748.func.id == "_typed_delete" and len(_n_w748.args) > 1
+                    and isinstance(_n_w748.args[1], _ast_w748.Constant) and _n_w748.args[1].value == _route_w748):
+                _clears_w748.append(_n_w748.lineno)
+                continue
             if not (isinstance(_n_w748, _ast_w748.Call) and isinstance(_n_w748.func, _ast_w748.Attribute)):
                 continue
             _a0_w748 = (_n_w748.args[0].value if _n_w748.args and isinstance(_n_w748.args[0], _ast_w748.Constant)
@@ -70683,6 +70698,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/audit_surface_census.py", "scripts/auth_perimeter.py", "scripts/coupling.py",
                     "scripts/privacy_check.py", "scripts/row_components.py", "scripts/truth_sweep_inventory.py",
                     #  W809 (FU-1154) - the other six
+                    #  CHANGED ON PURPOSE (W1830, merged round G14, 2026-12-12): the fact census refuses a run with no
+                    #  fact or no surface ("examined nothing", exit 2)
+                    "scripts/fact_census.py",
                     "scripts/pass_set_diff.py", "scripts/readme_figures.py", "scripts/render_fidelity_ledger.py",
                     "scripts/screen_phrasings.py", "scripts/prune_test_entities.py",
                     "scripts/quarantine_test_entities.py",
@@ -73717,7 +73735,7 @@ def test_w829_a_composition_run_and_a_vsb_scoped_cascade_book_their_work_to_the_
         assert all(s[1] is None for s in nested), ("a facility row inside a composition run booked the entity a "
                                                    "second time", seen)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
     # ── 2. A CASCADE SCOPED TO A VSB, called holding no user (as the repository cascade and a delivery call it)
     _vsb829._save_vsb({"vsb_id": "vsb-w829", "name": "W829 Probe", "owner_id": "w829-owner"})
@@ -73862,7 +73880,7 @@ def test_w832_a_runs_checks_can_state_what_served_a_stage_how_long_it_took_and_i
         assert states == ["met", "unmet"], ("a real run's recorded duration was not read through /cell/verify",
                                             v.json()["criteria"])
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
 
 def test_w833_a_retired_entity_can_be_restored_through_change_control(client):
@@ -74069,7 +74087,7 @@ def test_w835_every_facility_run_says_what_its_engine_persists(client, monkeypat
         r = client.post(f"/api/v1/resources/compositions/{comp['id']}/run", json={"objective": "w835 probe"})
         assert r.status_code == 200, r.text[:300]
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
     assert "petri" in labels, ("the petri dish is declared to seal a QMS record and its run sealed none", labels)
 
 
@@ -74180,7 +74198,7 @@ def test_w838_each_kind_of_stored_output_carries_the_eight_items_of_one_evidence
         run = next(x for x in client.get("/api/v1/resources/compositions/runs").json()["runs"]
                    if x["run_id"] == r.json()["run_id"])
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
     est = client.post("/api/v1/genesis/establish", json={
         "problem": "W838 a village bakery", "domain": "enterprise", "owner_id": "w838-owner", "name": "W838 Bakery",
@@ -75057,7 +75075,7 @@ def test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and
     import agentic_core.religious_domain.api as _qep852
 
     off_e = client.get("/api/v1/qep/learner/w852-anyone/export")
-    off_d = client.delete("/api/v1/qep/learner/w852-anyone")
+    off_d = _typed_delete(client, "/api/v1/qep/learner/w852-anyone")
     assert off_e.status_code == 409 and off_d.status_code == 409, (off_e.text[:200], off_d.text[:200])
     assert "tied to no person" in off_e.json()["detail"], off_e.json()
 
@@ -75088,18 +75106,18 @@ def test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and
     assert e["gamification"] is None and "no award record" in e["basis"], e["basis"]
 
     assert client.get("/api/v1/qep/learner/w852a/export", headers=hb).status_code == 404
-    assert client.delete("/api/v1/qep/learner/w852a", headers=hb).status_code == 404
+    assert _typed_delete(client, "/api/v1/qep/learner/w852a", headers=hb).status_code == 404
     assert client.get("/api/v1/qep/learner/w852a/export", headers=ha).json()["hifz"], "another's refused delete removed it"
 
     aside = _qep852._hifz_path("w852a").with_name("w852a.corrupt-w852.json")
     aside.write_text("{}", encoding="utf-8")                       # a copy a corrupt read set aside
-    gone = client.delete("/api/v1/qep/learner/w852a", headers=ha)
+    gone = _typed_delete(client, "/api/v1/qep/learner/w852a", headers=ha)
     assert gone.status_code == 200 and gone.json()["deleted"] is True, gone.text[:300]
     assert "memorisation record" in gone.json()["removed"] and not _qep852._hifz_path("w852a").exists()
     assert not aside.exists(), "a copy of the learner's record set aside after a corrupt read was kept"
     after = client.get("/api/v1/qep/learner/w852a/export", headers=ha).json()
     assert after["hifz"] is None and after["gamification"] is None, after
-    again = client.delete("/api/v1/qep/learner/w852a", headers=ha).json()
+    again = _typed_delete(client, "/api/v1/qep/learner/w852a", headers=ha).json()
     assert again["deleted"] is False and "no record" in again["basis"], again
 
     page = _code_only((_pl852.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
@@ -79204,7 +79222,7 @@ def test_w915_fu609_a_saved_composition_has_a_lifecycle_and_a_run_honours_its_de
         finally:
             store.write_bytes(held)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
 
 def test_w916_fu609_the_beat_records_a_composition_expiry_once_and_a_change_closes_the_record(client, monkeypatch):
@@ -79275,7 +79293,7 @@ def test_w916_fu609_the_beat_records_a_composition_expiry_once_and_a_change_clos
         assert [e["event"] for e in r.json()["lifecycle_events"]] == ["expired", "renewed", "expired", "expiry cleared"]
         assert comp(cid)["lifecycle"]["state"] == "operating"
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
 
 def test_w917_fu609_the_fabric_page_shows_each_compositions_lifecycle_against_the_apis_own_answers(client, monkeypatch):
@@ -79347,7 +79365,7 @@ def test_w917_fu609_the_fabric_page_shows_each_compositions_lifecycle_against_th
         assert set(ended["lifecycle"]["expiry_recorded"]) == set(live["lifecycle"]["expiry_recorded"])
         assert live["lifecycle"]["expiry_recorded"]["recorded_by"] == SERVICE_IDENTITY
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
 
 def test_w918_fu742_the_file_stores_are_backed_up_verified_and_restored_byte_for_byte(tmp_path):
@@ -83373,6 +83391,28 @@ def test_w970_p522_every_census_surface_is_in_exactly_one_slice_and_the_slices_a
     assert p.main([str(f)]) == 0 and "ok - " in capsys.readouterr().out
 
 
+def _typed_delete(client, url, headers=None, **kw):
+    """W1797 (merged round G14) - an act that cannot be undone, sent as a caller must: with what it asks typed back
+    (agentic_core/api/_irreversible.py). A record's name is read first as the caller reads it; one the caller cannot
+    read is sent with nothing typed, so the route's own answer (404, 503) stands."""
+    from agentic_core.api._irreversible import HISTORY_WORDS, PROFILE_WORDS, RECORD_WORDS
+    path = url.split("?", 1)[0]
+    if path.endswith("/api/v1/user/profile"):
+        words = PROFILE_WORDS
+    elif path.endswith("/api/v1/user/workspace"):
+        words = HISTORY_WORDS
+    elif "/api/v1/qep/learner/" in path:
+        words = RECORD_WORDS
+    else:
+        got = client.get(path, headers=headers)
+        body = got.json() if got.status_code == 200 else None
+        words = (str(body.get("name") or "") or path.rsplit("/", 1)[1]) if isinstance(body, dict) else None
+    params = dict(kw.pop("params", None) or {})
+    if words is not None:
+        params["confirm"] = words
+    return client.delete(url, params=params or None, headers=headers, **kw)
+
+
 def _delete_project(client, pid, headers=None):
     """W971 - delete a project as a caller must: with its title typed back. A project that cannot be read is answered
     by the same DELETE without one, so the route's own answer (404) stands."""
@@ -84147,7 +84187,12 @@ def test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unrea
     #  (a second factor and sign out everywhere), the SecurityPanel the page imports by name; its testids are drawn there
     assert "import SecurityPanel from '../components/SecurityPanel';" in page and "<SecurityPanel />" in page
     sec = (src / "components/SecurityPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (W1797, merged round G14): Delete profile asks through AskPerson, whose testids are its own
+    ask = (src / "components/AskPerson.tsx").read_text(encoding="utf-8")
     for tid in read:
+        if tid.startswith("ask-"):
+            assert f"data-testid={{`{tid.rsplit('-', 1)[0]}-${{o.id}}`}}" in ask or f'data-testid="{tid}"' in ask, tid
+            continue
         assert any(f'data-testid="{tid}"' in s for s in (page, avatar, prot, sec)), tid
 
     #  an unread profile is said as unread, and each refusal keeps the server's reason
@@ -84179,7 +84224,7 @@ def test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unrea
     assert put.json()["preamble_preview"] == fx["profile_put"]["preamble_preview"], "the page's preamble is not the route's"
     assert set(fx["profile_saved"]) == set(client.get("/api/v1/user/profile").json())
     #  cleared after, as every test that saves the profile leaves it (W748); it is this test's own store either way
-    assert client.delete("/api/v1/user/profile").json()["cleared"] is True
+    assert _typed_delete(client, "/api/v1/user/profile").json()["cleared"] is True
     assert client.get("/api/v1/user/profile").json()["preamble_preview"] == ""
     assert set(fx["ratifications_empty"]) == set(client.get("/api/v1/avatar/ratifications").json())
     rec = client.post("/api/v1/avatar/ratifications", json={"purpose": "w980 probe", "modes": ["instructor"]})
@@ -87062,7 +87107,7 @@ def test_w1029_an_awaited_answer_is_read_before_it_is_used_and_never_left_unread
     sim = client.post("/api/v1/resources/compose/simulate", json={
         "name": "W1029 made up", "resource_ids": ["w1029-made-up-gone"], "usage_area": "general", "config": {}})
     put = client.put("/api/v1/resources/compositions/comp-w1029-made-up", json={"config": {"compliance": {"subject": "x"}}})
-    rm = client.delete("/api/v1/resources/compositions/comp-w1029-made-up")
+    rm = _typed_delete(client, "/api/v1/resources/compositions/comp-w1029-made-up")
     for key, r in (("simulate_refused", sim), ("save_refused", put), ("retire_refused", rm)):
         assert (r.status_code, r.json()) == (fx[key]["status"], fx[key]["body"]), (key, r.status_code, r.text[:200])
         assert r.status_code >= 400 and isinstance(r.json().get("detail"), str), (key, r.text[:200])
@@ -87071,7 +87116,7 @@ def test_w1029_an_awaited_answer_is_read_before_it_is_used_and_never_left_unread
     rf = _code_only((src / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8"))
     assert "if (r.ok) { setSim(await r.json()); setActErr(''); } else setActErr(await refusalOf(r));" in rf
     assert "if (!r.ok) setActErr(await refusalOf(r));\n      else { setActErr(''); loadCompositions(); }" in rf
-    retire = rf[rf.index("const deleteComposition = async (cid: string) => {"):]
+    retire = rf[rf.index("const deleteComposition = async (cid: string, name: string) => {"):]   # W1797 (G14), on purpose
     retire = retire[:retire.index("\n  };\n")]
     assert "if (!r.ok) { setActErr(await refusalOf(r)); return; }" in retire, retire
     assert retire.index("if (!r.ok)") < retire.index("setRunCompId(null)"), "the design is dropped before the answer is read"
@@ -103427,7 +103472,7 @@ def test_w1197_fu1841_the_composition_preview_computes_its_verdict_and_records_n
                 saved["controlled"] - sealed["controlled"]) == (1, 1, 1), ("a save did not seal once", sealed, saved)
         assert p.json()["quality_assurance"]["quality"]["document_controlled"] is True
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
     #  L6. record=False where the gate could run is refused, and nothing moves (W489)
     assert Q.floor_served("ollama:w1197-probe") is False and not Q.floor_served(None)
@@ -109305,7 +109350,7 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
     r = client.post(f"/api/v1/resources/compositions/{cid2}/run", json={"objective": d_nots[4]})
     assert r.status_code == 200 and r.json().get("final"), (r.status_code, r.text[:300])
     for x in made:
-        client.delete(f"/api/v1/resources/compositions/{x}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{x}")
     assert not [x for x in made if client.get(f"/api/v1/resources/compositions/{x}").status_code == 200], made
 
     #  6. the Synthesis Studio: /generate and /stream, after the ruling check, before anything is composed or saved
@@ -122913,10 +122958,13 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
     assert len(code) > 100, ("this read almost nothing", len(code))
     assert sorted(f for f, c in code.items() if "/api/v1/user/workspace" in c) == ["lib/outputHistory.ts"], (
         "the workspace route is called from another file")
-    assert oh.count("const WORKSPACE_URL = '/api/v1/user/workspace';") == 1 and oh.count("fetch(WORKSPACE_URL") == 3
+    assert oh.count("const WORKSPACE_URL = '/api/v1/user/workspace';") == 1 and oh.count("fetch(WORKSPACE_URL") == 2
+    assert oh.count("fetch(`${WORKSPACE_URL}?confirm=") == 1, "W1797 (G14): the clear's DELETE carries its words"
     assert oh.count("method: 'PUT'") == 1 and push.count("method: 'PUT'") == 1, "the workspace is PUT outside the push"
-    clr = block(oh, "export async function clearWorkspaceEverywhere(): Promise<void> {")
-    assert "  if (!signedIn()) return;\n  try {\n    const res = await fetch(WORKSPACE_URL, { method: 'DELETE' });" in clr, (
+    #  CHANGED ON PURPOSE (W1797, merged round G14): the clear carries the words its page asked typed back
+    clr = block(oh, "export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {")
+    assert ("  if (!signedIn()) return;\n  try {\n    const res = await fetch(`${WORKSPACE_URL}?confirm=${encodeURIComponent(confirm)}`, "
+            "{ method: 'DELETE' });") in clr, (
         "the server copy's clear waits between asking who is signed in and its DELETE")
     callers = sorted(f for f, c in code.items() if "syncWorkspaceFromServer(" in c and f != "lib/outputHistory.ts")
     assert callers == ["components/layout/WorkspaceSync.tsx", "pages/MyWork.tsx", "pages/synthesis/GenesisJourney.tsx"], (
@@ -126859,7 +126907,7 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     first = "    if (!stillTheirs()) return;"
     assert lines_of(ca)[1] == first and "await" not in ca[:ca.index(first)], (
         "Clear all does something before it asks who is signed in")
-    assert ca.index(first) < ca.index("clearWorkspaceEverywhere();") and ca.index(first) < ca.index("      clearOutputs();")
+    assert ca.index(first) < ca.index("clearWorkspaceEverywhere(HISTORY_WORDS);") and ca.index(first) < ca.index("      clearOutputs();")
     remove = "onClick={() => { if (!stillTheirs()) return; removeOutput(rec.id); refresh(); }}"
     assert mw.count(remove) == 1, "a record's Remove does not ask first"
     for act, n in (("clearWorkspaceEverywhere(", 1), ("clearOutputs(", 1), ("removeOutput(", 1)):
@@ -126872,9 +126920,12 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     sv = st[st.index("  const save = () => {\n"):]
     sv = sv[:sv.index("\n  };\n")]
     assert lines_of(sv)[1] == "    if (!stillTheirs('prefs')) return;" and sv.index("stillTheirs(") < sv.index("setPrefs(prefs);")
-    dl = "            onClick={async () => {\n              if (!stillTheirs('profile')) return;"
-    assert st.count(dl) == 1 and st.index(dl) < st.index("try { await clearProfile();"), "Delete profile does not ask first"
-    cl = "onClick={() => { if (!stillTheirs('data')) return; clearPrefs(); clearWorkspaceEverywhere(); setLocal({}); }}"
+    #  CHANGED ON PURPOSE (W1797, merged round G14): the two acts are asked through AskPerson first; the sign-in check
+    #  still comes first in each act, from the question's answer, before anything is sent
+    dl = "              if (id !== 'delete') return;\n              if (!stillTheirs('profile')) return;"
+    assert st.count(dl) == 1 and st.index(dl) < st.index("try { await clearProfile(PROFILE_WORDS);"), "Delete profile does not ask first"
+    cl = ("onChoose={id => { setAsking(null); if (id !== 'clear') return; if (!stillTheirs('data')) return; clearPrefs(); "
+          "void clearWorkspaceEverywhere(HISTORY_WORDS); setLocal({}); }}")
     assert st.count(cl) == 1, "Clear preferences & history does not ask first"
     for act, n in (("putProfile(", 1), ("clearProfile(", 1), ("setPrefs(", 1), ("clearPrefs(", 1),
                    ("clearWorkspaceEverywhere(", 1), ("await ", 2)):
@@ -126923,13 +126974,14 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     up = _code_only(read(FE + "lib/userProfile.ts"))
     assert ("export async function putProfile(p: UserProfile): Promise<ProfileResponse> {\n"
             "  return apiJson<ProfileResponse>('/api/v1/user/profile', { method: 'PUT', body: p });\n}") in up
-    assert "export async function clearProfile(): Promise<void> {\n  await apiJson('/api/v1/user/profile', { method: 'DELETE' });\n}" in up
+    assert ("export async function clearProfile(confirm: string): Promise<void> {\n"
+            "  await apiJson(`/api/v1/user/profile?confirm=${encodeURIComponent(confirm)}`, { method: 'DELETE' });\n}") in up
     aj = block(_code_only(read(FE + "lib/api.ts")) + "\n", "export async function apiJson<T = any>(url: string, opts: ApiOptions = {}): Promise<T> {")
     assert aj.index("await ") == aj.index("const res = await fetch(url, {") + len("const res = "), "apiJson waits before it sends"
     oh = _code_only(read(FE + "lib/outputHistory.ts")) + "\n"
-    cw = block(oh, "export async function clearWorkspaceEverywhere(): Promise<void> {")
-    assert cw.startswith("export async function clearWorkspaceEverywhere(): Promise<void> {\n  clearOutputs();\n"
-                         "  if (!signedIn()) return;\n  try {\n    const res = await fetch(WORKSPACE_URL, { method: 'DELETE' });")
+    cw = block(oh, "export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {")   # W1797 (G14)
+    assert cw.startswith("export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {\n  clearOutputs();\n"
+                         "  if (!signedIn()) return;\n  try {\n    const res = await fetch(`${WORKSPACE_URL}?confirm=${encodeURIComponent(confirm)}`, { method: 'DELETE' });")
     for rel, n in (("lib/outputHistory.ts", 1), ):
         assert oh.count("export function signInNow(): SignIn {") == n and oh.count(
             "export function stillSignedIn(asked: SignIn | null | undefined): boolean {") == n, rel
@@ -143522,7 +143574,7 @@ def test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_an
     ex = client.get(f"/api/v1/qep/learner/{a}/export", headers=H[a]).json()
     assert ex["hifz"]["practice_facts"] == facts and ex["content_role"] == "learner_record"
     assert client.get(f"/api/v1/qep/learner/{a}/export", headers=H[b]).status_code == 404
-    gone = client.delete(f"/api/v1/qep/learner/{a}", headers=H[a])
+    gone = _typed_delete(client, f"/api/v1/qep/learner/{a}", headers=H[a])
     assert gone.status_code == 200 and not _q._hifz_path(a).exists()
     assert client.get(f"/api/v1/qep/learner/{a}/export", headers=H[a]).json()["hifz"] is None
     monkeypatch.setenv("AUTH_ENABLED", "false")
@@ -144673,7 +144725,7 @@ def test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agr
     assert sale.status_code == 200, sale.text[:300]
     receipt = sale.json()
     assert receipt["user_id"] == TWO and ONE not in json.dumps(receipt), receipt     # the buyer's own, as signed in
-    draft = client.delete(f"/api/v1/marketplace/listings/{lid}", headers=H["one"])     # sold: retired to draft
+    draft = _typed_delete(client, f"/api/v1/marketplace/listings/{lid}", headers=H["one"])     # sold: retired to draft
     assert draft.status_code == 200 and draft.json()["retired_to_draft"] == lid, draft.text[:300]
     unk = f"w1751none{run}"
     seen = client.get(f"/api/v1/marketplace/listings/{lid}", headers=H["two"])
@@ -145939,7 +145991,8 @@ def test_w1717_the_workspace_and_profile_delete_answers_say_what_is_beyond_reach
     this platform sent to an external provider is beyond its reach, claiming nothing about the provider."""
     from agentic_core.retention import EXTERNAL_BEYOND_REACH
     for path in ("/api/v1/user/workspace", "/api/v1/user/profile"):
-        r = client.delete(path, params={"owner_id": "w1717-made-up-owner"})
+        #  CHANGED ON PURPOSE (W1797, merged round G14): each asks for its words typed back
+        r = _typed_delete(client, path, params={"owner_id": "w1717-made-up-owner"})
         assert r.status_code == 200 and r.json()["cleared"] is True, (path, r.text[:200])
         assert r.json()["beyond_reach"] == EXTERNAL_BEYOND_REACH, (path, r.json())
 
@@ -154610,7 +154663,7 @@ def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_their
                        headers=H[B]).status_code == 200
     kb = client.post("/api/v1/qep/circle/recordings", content=webm, headers={**H[B], "Content-Type": "audio/webm"})
     assert kb.status_code == 200, kb.text[:300]
-    rm = client.delete(f"/api/v1/qep/learner/{B}", headers=H[B])
+    rm = _typed_delete(client, f"/api/v1/qep/learner/{B}", headers=H[B])
     assert rm.status_code == 200 and any("pinned note" in x for x in rm.json()["removed"]) and any(
         "circle share" in x for x in rm.json()["removed"]), rm.text[:300]
     left = json.loads(ci._path().read_text(encoding="utf-8"))
@@ -154898,7 +154951,7 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
         as_(A)
         assert client.get(f"{X}/plan/{A}/imported").json()["plan"]["imported_said"] == "imported by you"
         assert client.get(f"/api/v1/qep/learner/{A}/export").json()["imported_plan"]["portions"] == rec["portions"]
-        gone = client.delete(f"/api/v1/qep/learner/{A}")
+        gone = _typed_delete(client, f"/api/v1/qep/learner/{A}")
         assert "imported portion plan" in gone.json()["removed"] and not path.exists(), gone.text
         assert "review_mark(" in src[_W1908_X + "__init__.py"]
 
@@ -156594,9 +156647,9 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     assert ent["erasure"]["method"].startswith("agentic_core.retention.erase") and "children_practice" not in \
         _rt1814.NOT_REACHED_SAID, ent
     #     review 2 of M36: the learner's own delete removes it too (another's delete leaves it)
-    assert client.delete(f"/api/v1/qep/learner/{N['sch']}", headers=H["sch"]).status_code == 200
+    assert _typed_delete(client, f"/api/v1/qep/learner/{N['sch']}", headers=H["sch"]).status_code == 200
     assert files[0].read_bytes() == snap, "L3: another's delete touched the children's record"
-    dl = client.delete(f"/api/v1/qep/learner/{N['adult']}", headers=H["adult"])
+    dl = _typed_delete(client, f"/api/v1/qep/learner/{N['adult']}", headers=H["adult"])
     assert dl.status_code == 200 and not files[0].exists() and [x for x in dl.json()["removed"]
                                                                 if x.startswith("children's record")], dl.text[:300]
     files[0].write_bytes(snap)
@@ -157598,7 +157651,7 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
     assert client.post("/api/v1/qep/circle/leave", headers=H[B]).status_code == 200
     d = json.loads(ci._path().read_text(encoding="utf-8"))
     assert not [x for x in d["word_notes"] if x["learner"] == B], "L3: the leave left B's notes"
-    rm = client.delete(f"/api/v1/qep/learner/{A}", headers=H[A])
+    rm = _typed_delete(client, f"/api/v1/qep/learner/{A}", headers=H[A])
     assert rm.status_code == 200, rm.text[:300]
     d = json.loads(ci._path().read_text(encoding="utf-8"))
     assert not [x for k in ("word_notes", "attestations") for x in d[k] if x["learner"] == A], (
@@ -157727,7 +157780,7 @@ def test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_
         assert client.post(f"/api/v1/qep/circle/assignments/{aid}/done", headers=H[who]).status_code == 200
     t = client.get("/api/v1/qep/circle/total", headers=H[E]).json()
     assert t["this_week"]["portions_done"] == 2, t
-    rm = client.delete(f"/api/v1/qep/learner/{B}", headers=H[B])
+    rm = _typed_delete(client, f"/api/v1/qep/learner/{B}", headers=H[B])
     assert rm.status_code == 200, rm.text[:300]
     t = client.get("/api/v1/qep/circle/total", headers=H[E]).json()
     assert t["this_week"]["portions_done"] is None and t["this_week"]["said"] == _cm.WEEK_CLOSED, (
@@ -159652,7 +159705,7 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     #  the learner's export carries the requests; their own delete removes them
     r = client.get(f"/api/v1/qep/learner/{N['lb']}/export", headers=H["lb"])
     assert r.status_code == 200 and [x["id"] for x in r.json()["explanation_requests"]] == [rid], r.text[:300]
-    r = client.delete(f"/api/v1/qep/learner/{N['lb']}", headers=H["lb"])
+    r = _typed_delete(client, f"/api/v1/qep/learner/{N['lb']}", headers=H["lb"])
     assert "explanation requests" in r.json()["removed"] and not ex.path_for(ex.key_for(N["lb"])).exists()
 
     #  L4 - the Owner's dated release: a public account sees approved lessons only, never a draft
@@ -162068,7 +162121,7 @@ def test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_i
     assert ex_la["content_roles"]["lesson_completions"] == "learner_record"
     ex_lb = client.get(f"{Q}/learner/{N['lb']}/export", headers=H["lb"]).json()
     assert rec["completion_record_id"] not in json.dumps(ex_lb) and [f["lesson"] for f in ex_lb["lesson_completions"]["facts"]] == [lid2]
-    r = client.delete(f"{Q}/learner/{N['la']}", headers=H["la"])
+    r = _typed_delete(client, f"{Q}/learner/{N['la']}", headers=H["la"])   # W1797 (G14): its words typed back
     assert r.status_code == 200 and "lesson completions and records of completion" in r.json()["removed"], r.text[:300]
     assert not cp.path_for(cp.key_for(N["la"])).exists()
     assert _rt.ERASERS["qep_lesson_completions"][2](N["lb"], None) == 1
@@ -162583,8 +162636,11 @@ def test_w1787_a_priced_deliverable_is_sold_in_virtual_wst_as_a_revenue_event_an
         r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json=patch)
         assert r.status_code == 409 and "never typed (P5.2)" in r.text, (patch, r.status_code, r.text[:200])
         assert stored[poster].read_bytes() == before, patch
+    #  CHANGED ON PURPOSE (W1796, merged round G14): what a listing was made from is refused by name, not dropped
     r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json={"source_deliverable_id": flyer,
                                                                                     "name": "W1787 Poster, renamed"})
+    assert r.status_code == 422 and "source_deliverable_id" in r.json()["detail"], r.text[:200]
+    r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json={"name": "W1787 Poster, renamed"})
     assert r.status_code == 200 and r.json()["source_deliverable_id"] == poster and r.json()["price_wst"] == 100.0
     hand = client.post("/api/v1/marketplace/listings", headers=S, json={"name": "W1787 a hand listing", "price_wst": 7})
     assert hand.status_code == 200 and hand.json()["price_wst"] == 7, hand.text[:300]
@@ -167032,7 +167088,7 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         pal._path().write_bytes(good[:-3])
         with pytest.raises(_rt.Refused):
             run(A, None)
-        assert client.delete(f"/api/v1/qep/learner/{A}").status_code == 503
+        assert _typed_delete(client, f"/api/v1/qep/learner/{A}").status_code == 503
         assert pal._path().read_bytes() == good[:-3], "review 1: an unreadable store was changed"
         pal._path().write_bytes(good)
         assert run(A, None) == 1, "L4: the account erasure left the palace"
@@ -167041,7 +167097,7 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         assert client.get(f"{S}/{pid}").status_code == 404 and client.get(f"/api/v1/qep/learner/{A}/export").json()[
             "memory_palace"] is None
         as_(B)
-        gone = client.delete(f"/api/v1/qep/learner/{B}")
+        gone = _typed_delete(client, f"/api/v1/qep/learner/{B}")
         assert "memory palace" in gone.json()["removed"] and bp not in pal._path().read_text(encoding="utf-8")
         monkeypatch.setattr(q, "_auth_on", lambda: False)
         r = client.post(S)

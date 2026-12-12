@@ -66,6 +66,10 @@ describe('the Cockpit\'s review gates say what a gate holds and its status in th
     const { post } = serve();
     mount();
     fireEvent.click(await screen.findByTestId('cockpit-gate-approve'));
+    //  W1798 (G14): the gate is decided on the decision card, which recommends nothing
+    expect(screen.getByTestId('ask-none-recommended')).toBeTruthy();
+    expect(post).not.toHaveBeenCalledWith(`${GATES}/design/decision`, expect.anything());
+    fireEvent.click(screen.getByTestId('ask-choose-approve'));
     const d = captured.decided.body as { status: string; entity_status?: string };
     await waitFor(() => expect(screen.getByTestId('cockpit-gate-message').textContent).toBe(
       `design: ${d.status}. The entity now reads "${d.entity_status ?? 'status not returned'}".`));

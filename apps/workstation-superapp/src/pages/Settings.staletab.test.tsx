@@ -183,6 +183,9 @@ describe('Settings left open while another tab signs in as someone else (W1700)'
     const before = calls.length;
     anotherTab(bSignsInElsewhere());
     fireEvent.click(screen.getByRole('button', { name: 'Delete profile' }));
+    //  W1797 (G14): the question is answered as the person answers it, then the sign-in check refuses
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'delete my profile' } });
+    fireEvent.click(screen.getByTestId('ask-choose-delete'));
     await waitFor(() => expect(refusals()).toHaveLength(1));
     expect(acts(calls, before)).toEqual([]);
     expect(refusals()[0].previousElementSibling?.textContent).toContain('Delete profile');
@@ -193,6 +196,8 @@ describe('Settings left open while another tab signs in as someone else (W1700)'
     const before = calls.length;
     anotherTab(bSignsInElsewhere());
     fireEvent.click(screen.getByRole('button', { name: 'Clear preferences & history' }));
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'clear all' } });   // W1797 (G14)
+    fireEvent.click(screen.getByTestId('ask-choose-clear'));
     await settle();
     expect(acts(calls, before)).toEqual([]);
     expect(stored(HISTORY)).toEqual(captured.workspace_b.body.history);

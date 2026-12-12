@@ -3,6 +3,7 @@ import json
 import re
 import os
 from typing import List, Dict, Any, Optional, AsyncIterator
+from agentic_core import design_tokens as _dt2411     # W2411 (G14; P11.19 clause 4)
 from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.auth.core import get_current_user, user_can_access     # W886 (FU-995, FU-1061)
 from fastapi.responses import FileResponse, StreamingResponse
@@ -324,7 +325,8 @@ class SynthesisManager:
         elif otype == "website":
             prompt = (
                 f'Write a complete single-page HTML5 website about: "{topic}".{ctx_block}\n\n'
-                "Use inline CSS. Dark theme: background #0b0f19, accent #64ffda, text #e2e8f0. "
+                #  W2411 (G14; P11.19 clause 4): the colours a prompt names are read from the platform's tokens
+                f"Use inline CSS. {_dt2411.theme_line('dark').capitalize()}. "
                 "Include: hero section with headline, key findings, features grid, call-to-action button. "
                 "Return full HTML only — no markdown fencing, no explanation."
             )
@@ -333,9 +335,9 @@ class SynthesisManager:
             if not raw.startswith("<!"):
                 content = (
                     f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{topic}</title>'
-                    f'<style>body{{background:#0b0f19;color:#e2e8f0;font-family:system-ui;'
+                    f'<style>{_dt2411.css_block()[0]}body{{background:var(--bg);color:var(--ink);font-family:system-ui;'
                     f'max-width:860px;margin:0 auto;padding:2rem}}'
-                    f'h1,h2{{color:#64ffda}}</style></head>'
+                    f'h1,h2{{color:var(--accent)}}</style></head>'
                     f'<body>{raw}</body></html>'
                 )
             else:
@@ -557,7 +559,7 @@ async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depend
     elif otype == "website":
         prompt = (
             f'Write a complete single-page HTML5 website about: "{topic}".{ctx_block}\n\n'
-            "Dark theme: background #0b0f19, accent #64ffda, text #e2e8f0. "
+            f"{_dt2411.theme_line('dark').capitalize()}. "       # W2411 (G14): read from the platform's tokens
             "Include: hero, key findings, features grid, CTA. Return full HTML only."
         )
     else:   # unreachable while the refusals above and the branches agree; if they ever disagree, SAY SO

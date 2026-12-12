@@ -14,6 +14,7 @@ import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ReadFailures, useReadFailures, describeReadFailure } from '../../components/ReadFailures';   // W990
 import { LoopPanel } from '../../components/governance/LoopPanel';   // W2007 (P7.12) - the loop's stop and status
 import { CommissionTrace } from '../../components/governance/CommissionTrace';   // W2014 (P7.12) - each commission's chain
+import { DecisionCard } from '../../components/DecisionCard';   // W1798 (G14) - a vote is put as a decision card
 
 // ── Governance Proposals sub-component ────────────────────────────────────────
 
@@ -51,7 +52,10 @@ const ProposalsPanel: React.FC = () => {
 
   useEffect(() => { load(); }, [load]);
 
+  //  W1798 (G14; P5.14 clause 6): Approve and Reject open the decision card; the vote is sent only from its answer
+  const [deciding, setDeciding] = useState<string | null>(null);
   const vote = async (proposal_id: string, approve: boolean) => {
+    setDeciding(null);
     try {
       const res = await axios.post(`/api/v1/projects/governance/proposals/${proposal_id}/vote?approve=${approve}`);
       // W495 (FU-131, S10.1) - this toast was a FIXED string: it said "stage advanced" whether or not
@@ -100,19 +104,25 @@ const ProposalsPanel: React.FC = () => {
           {p.status === 'pending' && (
             <div className="flex gap-2">
               <Button
-                onClick={() => vote(p.id, true)}
+                onClick={() => setDeciding(deciding === p.id ? null : p.id)}
                 className="flex-1 bg-emerald-500 text-white font-black text-[9px] py-1.5 flex items-center justify-center gap-1"
               >
                 <ThumbsUp size={11} /> Approve
               </Button>
               <Button
-                onClick={() => vote(p.id, false)}
+                onClick={() => setDeciding(deciding === p.id ? null : p.id)}
                 variant="outline"
                 className="flex-1 border-vital text-vital font-black text-[9px] py-1.5 flex items-center justify-center gap-1"
               >
                 <ThumbsDown size={11} /> Reject
               </Button>
             </div>
+          )}
+          {p.status === 'pending' && deciding === p.id && (
+            <DecisionCard question={`Advance "${p.project_title}" from ${p.from_stage} to ${p.to_stage}?`}
+              options={[{ id: 'approve', label: 'Approve', differs: `the project's stage is set to ${p.to_stage}, recorded as your vote`, undo: 'a later proposal moves it again; the vote stays recorded' },
+                        { id: 'reject', label: 'Reject', differs: `the project stays at ${p.from_stage}, recorded as your vote`, undo: 'a new proposal can be made; the vote stays recorded' }]}
+              onChoose={id => void vote(p.id, id === 'approve')} onNotNow={() => setDeciding(null)} />
           )}
         </div>
       ))}

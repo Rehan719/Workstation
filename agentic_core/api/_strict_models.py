@@ -36,3 +36,106 @@ STRICT_INSTRUCTION_MODELS = {
         "a request to pay out of an owner-payments account: an undeclared field (a typed payee name was one) "
         "would be dropped and the payout answered as if it had been honoured",
 }
+
+
+#  W1796 (G14) - THE EDIT CENSUS. "METHOD path" -> how an undeclared field is refused, whether the refusal names it
+#  (and why not), the guard that drives it, and who entered the row and when. `model` routes are driven live by the
+#  census leg (a 422 naming the field before any record is read); `handler` routes read the body whole against an
+#  allow-list in the handler, after whose-it-is (another person's id is not found before the body is read), and are
+#  driven by the guard each row names. A row is added only with its `by` and `on`.
+_G14 = {"by": "W1796 (merged round G14)", "on": "2026-12-12"}
+_EARLIER = {"by": "entered by W1796 (G14) for the round that built it", "on": "2026-12-12"}
+EDIT_ROUTES = {
+    "PATCH /api/v1/marketplace/listings/{listing_id}": {
+        "validator": "agentic_core.api.marketplace:_edit_fields",
+        "refuses": "handler", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "a field a listing does not hold, or one it never takes by an edit (whose it is, what it was made from, "
+                "its sales), is refused by name before the listing is read; nothing is dropped", **_G14},
+    "PATCH /api/v1/projects/{project_id}": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/resources/compositions/{cid}": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_G14},
+    "PUT /api/v1/resources/swarm/{sid}": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_G14},
+    "PUT /api/v1/user/profile": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_G14},
+    "PUT /api/v1/user/workspace": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_G14},
+    "PUT /api/v1/avatar/balance-objectives": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_G14},
+    "PUT /api/v1/economy/protected-entities": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_G14},
+    "PUT /api/v1/economy/invoices/{invoice_id}": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/notifications/preferences": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/org/{vsb_id}/channels/{channel_id}/read": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/notes": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/rsvp": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/org/{vsb_id}/knowledge/{record_id}": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        **_EARLIER},
+    "PUT /api/v1/agreements/{aid}/text": {
+        "validator": "agentic_core.api.agreements:_only",
+        "refuses": "handler", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "_Asked keeps what was sent so _only() refuses each field the change does not take, by name (400)",
+        **_EARLIER},
+    "PUT /api/v1/agreements/{aid}/premises": {
+        "validator": "agentic_core.api.agreements:_premises_terms",
+        "refuses": "handler", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "every field sent is read as a term, and a term with no clause is refused by name", **_EARLIER},
+    "PUT /api/v1/agreements/{aid}/equipment/{eid}": {
+        "validator": "agentic_core.api.agreements:_equipment_terms",
+        "refuses": "handler", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "every field sent is read as a term, and a term with no clause is refused by name", **_EARLIER},
+    "PUT /api/v1/economy/{vsb_id}/profile": {
+        "validator": "agentic_core.economy.profiles:declare",
+        "refuses": "handler", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "economy.profiles.declare refuses a field not on the profile's list, naming it (422)", **_EARLIER},
+    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill": {
+        "validator": "agentic_core.api.people:_fill_body",
+        "refuses": "handler", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "_fill_body's allow-list (kind, label, account_id), after whose entity it is", **_EARLIER},
+    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill/state": {
+        "validator": "agentic_core.api.people:_state_body",
+        "refuses": "handler", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "_state_body's allow-list (to, reason_kind), after whose entity it is", **_EARLIER},
+    "PUT /api/v1/qep/authoring/lessons/{qep_lesson_id}": {
+        "validator": "agentic_core.religious_domain.authored_lessons.store:read_fields",
+        "refuses": "handler", "named": False, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "why_not_named": "a lesson's refusal never says back what was sent (W1905): it counts the fields a lesson does "
+                         "not have and keeps none", **_EARLIER},
+    "PUT /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": {
+        "validator": "agentic_core.religious_domain.immersive.palace:_placement",
+        "refuses": "handler", "named": False, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "why_not_named": "a placement is ids only and is read whole: anything but surah, ayah_from and ayah_to is "
+                         "refused with the one sentence, never echoing what was sent (religious text stays out)",
+        **_EARLIER},
+    "PUT /api/v1/vsb/{vsb_id}/design": {
+        "refuses": "model", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "W2411's accent: the owner's field, kept with who set it and when", **_G14},
+    "PUT /api/v1/notifications/{notice_id}/read": {
+        "refuses": "no_body", "named": True, "driven_by": "test_g14_w1796_every_edit_refuses_a_field_it_does_not_take",
+        "note": "the route takes no body at all: it marks one notice read for its own person", **_EARLIER},
+}

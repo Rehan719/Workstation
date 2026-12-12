@@ -198,7 +198,9 @@ _KPI_GATE_SCOPE = ("This gate applies to a MARKETPLACE LISTING only: shipping th
 #  that exists, and the platform may not invent one - so every entity was refused a listing over three lines
 #  nobody had written. A draft is left out of the count in both directions: it does not block a release and it
 #  does not count as a measured objective either. Once it carries a measure it is an objective like any other.
-SEEDED_DRAFT_TITLES = ("Validate the concept", "Deliver the design", "Launch to market")
+#  review 1 of G14 (W1830): read from the one source, never typed again (a second copy here decided what is a draft)
+from agentic_core import facts as _facts1830          # noqa: E402
+SEEDED_DRAFT_TITLES = _facts1830.SEEDED_OBJECTIVES
 SEEDED_DRAFT_SOURCE = "establish_seed"
 
 

@@ -346,21 +346,9 @@
      "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "white",
-    "bg": "vital",
-    "large": false,
-    "ratio": 3.19,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    }
   ],
-  "failing_count": 27,
+  "failing_count": 26,
   "unregistered_count": 0,
   "passing_count": 324,
   "semantic": [
@@ -1025,21 +1013,9 @@
      "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "white",
-    "bg": "vital",
-    "large": false,
-    "ratio": 2.4,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    }
   ],
-  "failing_count": 24,
+  "failing_count": 23,
   "unregistered_count": 0,
   "passing_count": 327,
   "semantic": [

@@ -47,6 +47,7 @@ def _require_design_access(rec: dict, user, kind: str, rid: str) -> None:
     if not _oi2707.may_reach(user if isinstance(user, dict) else None, rec):      # W2707 - by the account id
         raise HTTPException(status_code=404, detail=f"{kind} {rid} not found.")
 from pydantic import BaseModel
+from agentic_core.api._strict_models import STRICT     # W1796 (G14)
 
 from agentic_core.vbs.quality import assure_delivery
 
@@ -1880,6 +1881,7 @@ async def get_composition(cid: str, user: dict | None = Depends(get_current_user
 
 
 class UpdateCompositionRequest(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     name: Optional[str] = None
     usage_area: Optional[str] = None
     resource_ids: Optional[List[str]] = None
@@ -1958,13 +1960,16 @@ async def update_composition(cid: str, req: UpdateCompositionRequest,
 
 
 @router.delete("/compositions/{cid}")
-async def delete_composition(cid: str, user: dict | None = Depends(get_current_user)):
-    """§7 (W273) — complete the composition lifecycle: retire a saved design (UEG-logged)."""
+async def delete_composition(cid: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
+    """§7 (W273) — complete the composition lifecycle: retire a saved design (UEG-logged). W1797 (G14): retiring it
+    cannot be undone, so it needs the design's name typed back (`confirm`; its id when it has no name)."""
     rows = _compositions_for_write()
     target = next((c for c in rows if c["id"] == cid), None)
     if not target:
         raise HTTPException(status_code=404, detail=f"Composition {cid} not found.")
     _require_design_access(target, user, "Composition", cid)   # §14 (W324)
+    from agentic_core.api._irreversible import typed_back as _tb1797
+    _tb1797(confirm, str(target.get("name") or cid), "the design's name")       # W1797 - after whose it is
     with _compositions_lock():                                   # W728 - whole read, inside the lock
         keep = [c for c in _compositions_for_write() if c["id"] != cid]
         _save_compositions(keep)
@@ -4094,6 +4099,7 @@ class DefineSwarmRequest(BaseModel):
 
 
 class UpdateSwarmRequest(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     name: Optional[str] = None
     stages: Optional[List[SwarmStageSpec]] = None
     context: Optional[str] = None
@@ -4241,7 +4247,7 @@ async def get_swarm(sid: str, user: dict | None = Depends(get_current_user)):
 
 
 @router.delete("/swarm/{sid}")
-async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user)):
+async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
     """§7 (W345) — complete the cascade lifecycle: saved cascades could never be retired from
     anywhere (the audit's secondary finding). Owner-scoped; UEG-logged; a VSB-bound cascade also
     clears the entity's native_swarm pointer so the record stays honest."""
@@ -4254,6 +4260,9 @@ async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user)):
         if not target:
             raise HTTPException(status_code=404, detail=f"Swarm cascade {sid} not found.")
         _require_design_access(target, user, "Swarm cascade", sid)
+        #  W1797 (G14): retiring a cascade cannot be undone: its name typed back (its id when it has none)
+        from agentic_core.api._irreversible import typed_back as _tb1797
+        _tb1797(confirm, str(target.get("name") or sid), "the cascade's name")
         keep = [c for c in rows if c["id"] != sid]
         _save_swarms(keep)
     if target.get("vsb_id"):

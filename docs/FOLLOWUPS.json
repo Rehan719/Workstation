@@ -19765,8 +19765,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1830",
       "note": "",
       "slot_source": "measured in this round and not done in it",
       "tier": 3,
@@ -19775,7 +19775,11 @@
         "file": "agentic_core/api/vsb.py",
         "by": "W1767",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14 (the hotspot round, P5.10 clause 3): agentic_core/facts.py is the one source of the six facts vsb.py, genesis.py and GenesisJourney.tsx each typed more than once; scripts/fact_census.py --check and docs/FACT_CENSUS.json hold that no surface types one again; held by test_g14_w1830_ and test_g14_w1831_",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-992",
@@ -33052,8 +33056,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1796",
       "note": "",
       "slot_source": "P5.1 (isolation between people): found by M17's reading of the marketplace against W1075's rule (W1751's brief, FU-1982's ACCEPT: each gap found registered or closed); not closed here because what a buyer is shown of a seller is a product decision, and the listing page and its tests read these fields",
       "tier": 2,
@@ -33062,7 +33066,11 @@
         "file": "agentic_core/api/marketplace.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14: with sign-in on, a reader who is neither the maker nor an administrator reads a listing without creator_id, and an author that is an account name is said as the seller's entity's name or 'the seller' (list, read by id, the old products shape); held by test_g14_fu2088_",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2089",
@@ -35094,10 +35102,10 @@
       "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; the Genesis panel and the Cockpit are surfaces of the tenant's journey, which P5.1's rounds build",
       "tier": 3,
       "batched_into": {
-        "round": "M46",
+        "round": "W2409",
         "file": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
-        "by": "W1784",
-        "on": "2026-12-04"
+        "by": "W1798",
+        "on": "2026-12-12"
       }
     },
     {
@@ -37183,11 +37191,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1797",
       "note": "",
       "slot_source": "P5.14 clause 6 (W1797's census), found in W2204 (merged round R03) before M43 lands",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14: api/_irreversible.py IRREVERSIBLE_ACTS names the message removal (confirm_seq, the message's own number) and test_g14_w1797_ reads the page's own control (Messages.tsx holds Remove until the number is typed and sends confirm_seq)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2259",
@@ -41302,11 +41314,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1798",
       "note": "",
       "tier": 2,
-      "slot_source": "P5.10 (named by its round, G03; no route claims agentic_core/api/vsb.py): the establishment route's file, which FU-991 measures under P5.10 as the file standing findings name in every audit edition"
+      "slot_source": "P5.10 (named by its round, G03; no route claims agentic_core/api/vsb.py): the establishment route's file, which FU-991 measures under P5.10 as the file standing findings name in every audit edition",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G14: each decision on a stage is appended to review_gates.decision_history with who decided, when and its seal, the newest read as the stage's state; the assurance view lists every decision by reference (every_decision); held by test_g14_w1798_ L3",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2582",
@@ -42576,9 +42592,9 @@
       "slot_source": "P11.11 clause 1 (the mark as the PWA icon) is the clause this leaves open",
       "tier": 3,
       "batched_into": {
-        "round": "W2411",
+        "round": "W2409",
         "file": "apps/workstation-superapp/index.html",
-        "by": "W2406",
+        "by": "W2411",
         "on": "2026-12-12"
       }
     },
@@ -42836,6 +42852,24 @@
       "close_note": "Decided by the Owner on 2026-12-12 (about 17:00 UTC), in the Owner's words \"go with your recommendations\": no lists are needed from the Owner. P8.16 clause 1 names the input's 21 attacks (the census's OPS-01 to OPS-21), and G18's 20 rehearsal scenarios (W2118, docs/OPS_REHEARSAL.json) cover the charter, whose completion record (W2119) maps P8.1-P8.17 to their guards and says the level on ATS's own modes (PROPOSE); nothing more is mapped. Recorded by W3403, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
       "closed_on": "2026-12-12",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2703",
+      "title": "Ten deletes that cannot be undone are not yet asked by name: a chat session, an ingested file, kept rows, the law page's kept rows, a child's companion feedback, a circle word note, a learner's note and a wellbeing entry",
+      "why": "Found by W1797 (merged round G14; P5.14 clause 6). agentic_core/api/_irreversible.py lists every mounted DELETE: the acts its IRREVERSIBLE_ACTS asks typed back (with W971's project and W2204's message), and the rest in NOT_YET_ASKED, each with why. Of those, DELETE /api/v1/avatar/session/{session_id}, /ingest/{file_id}, /kept/{page}, /kept/{page}/{rowid}, /law/kept, /law/kept/{rowid}, /qep/children/companion/{child}/feedback, /qep/circle/word-notes/{word_note_id}, /qep/notes/{note_id} and /wellbeing/entries/{entry_id} remove what nothing restores and run on the page's general yes (or with no question). Several sit on held pages (children's, wellbeing) and on the religion hub, which G14 did not reopen. ACCEPT: each route asks for its record's name, or fixed words, typed back (409 otherwise, nothing changed, asked only once the caller may act on the record), its page asks through AskPerson, and its row moves from NOT_YET_ASKED to IRREVERSIBLE_ACTS; test_g14_w1797_'s list leg holds it.",
+      "source": "W1797 (merged round G14)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/_irreversible.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.14 clause 6 (W1797's census of the acts that are not undone), found by its own list",
+      "tier": 2
     }
   ],
   "routes": [

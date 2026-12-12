@@ -910,6 +910,11 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
                         "the platform's layout or template filled from its record, a generated surface, a scaffold, "
                         "the board pack, a record of this generation, or not known"),
         "manifest_history": _history,
+        #  W2411 (G14; P11.19 clause 3): the tokens this generation drew from. A repository already established keeps
+        #  its files until its founder next generates it: nothing re-renders one by migration
+        "design_tokens_version": _dt2411.version(),
+        "design_accent": {s: {k: v for k, v in d.items() if k in ("accent", "own", "why")}
+                          for s, d in _dt2411.accent_check(_entity_accent(vsb)).items()},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         # §13 (W574, M1 R2.1/R2.4) — THE SURFACE CLAUSE IS COMPUTED, from the same `_generated` map
         # that `integrated_surfaces` above is built from. It was a CONSTANT calling web/webapp/mobile
@@ -1150,6 +1155,27 @@ def _website_page(title: str, active: str, body: str, note: str = "") -> str:
             + (f" {_esc(note)}" if note else "") + "</footer></body></html>")
 
 
+from agentic_core import design_tokens as _dt2411      # W2411 (G14; P11.19) - the one token source
+from agentic_core import facts as _facts1830           # W1830 (G14; P5.10 clause 3) - one source per fact
+
+
+def _entity_accent(vsb: dict) -> Any:
+    """W2411 - the accent the entity's owner set on its record (design.accent), or None."""
+    d = vsb.get("design") if isinstance(vsb, dict) else None
+    return d.get("accent") if isinstance(d, dict) else None
+
+
+def _entity_css(vsb: dict) -> str:
+    """W2411 - the CSS block a generated surface opens with: the platform's tokens in both schemes, with the
+    entity's accent only where it clears its floors (design_tokens.accent_check says why when it does not)."""
+    return _dt2411.css_block(_entity_accent(vsb))[0]
+
+
+def _dt2411_accent(vsb: dict) -> str:
+    """W2411 - the light scheme's accent, for the phone app's theme colour and icon (one value only)."""
+    return _dt2411.accent_check(_entity_accent(vsb))["light"]["accent"]
+
+
 def _build_website_files(vsb: dict, copy: dict) -> dict:
     """Build a real, multi-page static website (path -> content) from REAL entity data + in-house copy."""
     name = vsb.get("name") or vsb.get("vsb_id")
@@ -1161,19 +1187,21 @@ def _build_website_files(vsb: dict, copy: dict) -> dict:
     _note670 = str(copy.get("_template_note") or "")        # W670 (R2.8) - set by the route, empty for any other caller
     challenge = str(challenge or "")
     f: dict = {}
+    #  W2411 (G14; P11.19 clause 1): the colours come from the platform's tokens, both schemes, with the entity's accent
+    #  where it clears its floors (agentic_core/design_tokens.py); the rules below name no colour
     f["web/styles.css"] = (
-        ":root{--ink:#0f172a;--bg:#fff;--mut:#475569;--accent:#4f46e5;--soft:#eef2ff}"
+        _entity_css(vsb) +
         "*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;"
         "color:var(--ink);background:var(--bg);line-height:1.6}"
-        ".nav{border-bottom:1px solid #e2e8f0;padding:14px 24px}.nav nav{display:flex;gap:18px;max-width:980px;margin:0 auto}"
+        ".nav{border-bottom:1px solid var(--line);padding:14px 24px}.nav nav{display:flex;gap:18px;max-width:980px;margin:0 auto}"
         ".nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}.nav a.active{color:var(--accent)}"
         "main{max-width:980px;margin:0 auto;padding:32px 24px}"
-        ".hero{background:var(--soft);border-radius:18px;padding:48px 32px;margin-bottom:28px}"
+        ".hero{background:var(--raised);border-radius:18px;padding:48px 32px;margin-bottom:28px}"
         ".hero h1{font-size:34px;margin:0 0 8px}.hero p.tag{font-size:18px;color:var(--accent);font-weight:700;margin:0 0 12px}"
-        ".meta{color:var(--mut);font-size:13px}h2{margin-top:28px}section p{color:#1e293b}"
-        ".cta{display:inline-block;margin-top:18px;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px;"
-        "text-decoration:none;font-weight:700}footer{max-width:980px;margin:24px auto;padding:16px 24px;color:#94a3b8;"
-        "font-size:12px;border-top:1px solid #e2e8f0}")
+        ".meta{color:var(--mut);font-size:13px}h2{margin-top:28px}section p{color:var(--ink)}"
+        ".cta{display:inline-block;margin-top:18px;background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:10px;"
+        "text-decoration:none;font-weight:700}footer{max-width:980px;margin:24px auto;padding:16px 24px;color:var(--mut);"
+        "font-size:12px;border-top:1px solid var(--line)}")
     f["web/index.html"] = _website_page(name, "index",
         f"<div class=\"hero\"><p class=\"tag\">{_esc(hero) or 'A living, intelligently autonomous enterprise'}</p>"
         f"<h1>{_esc(name)}</h1><p>{_esc(challenge)}</p>"
@@ -1705,17 +1733,18 @@ def _build_webapp_files(vsb: dict) -> dict:
         "<body><div id=\"app\"></div>" + _SURFACE_LINKS_WEBAPP + "<script src=\"app.js\"></script></body></html>")
     f["webapp/app.js"] = _WEBAPP_APP_JS
     f["webapp/data.json"] = json.dumps(appdata, indent=2)
-    f["webapp/styles.css"] = (
-        ":root{--ink:#0f172a;--mut:#64748b;--accent:#4f46e5;--soft:#eef2ff;--line:#e2e8f0}"
+    f["webapp/styles.css"] = (                    # W2411 (G14): the platform's tokens, both schemes
+        _entity_css(vsb) +
         "*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;"
-        "color:var(--ink);background:#f8fafc;line-height:1.6}#app{max-width:900px;margin:0 auto;background:#fff;"
+        "color:var(--ink);background:var(--bg);line-height:1.6}#app{max-width:900px;margin:0 auto;background:var(--card);"
         "min-height:100vh}header{padding:20px 24px;border-bottom:1px solid var(--line)}header h1{margin:0 0 10px;font-size:24px}"
-        "nav{display:flex;gap:8px;flex-wrap:wrap}nav button{border:1px solid var(--line);background:#fff;color:var(--mut);"
+        "nav{display:flex;gap:8px;flex-wrap:wrap}nav button{border:1px solid var(--line);background:var(--card);color:var(--mut);"
         "font-weight:700;font-size:13px;padding:7px 14px;border-radius:9px;cursor:pointer}nav button.active{background:var(--accent);"
-        "color:#fff;border-color:var(--accent)}.content{padding:24px}.content h2{margin-top:0}.muted{color:var(--mut)}"
-        "input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:10px;font-size:14px}"
-        "ul{padding-left:18px}pre{background:var(--soft);padding:12px;border-radius:9px;overflow:auto;font-size:12px}"
-        "footer{padding:16px 24px;color:#94a3b8;font-size:12px;border-top:1px solid var(--line)}")
+        "color:var(--accent-ink);border-color:var(--accent)}.content{padding:24px}.content h2{margin-top:0}.muted{color:var(--mut)}"
+        "input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:10px;font-size:14px;"
+        "background:var(--card);color:var(--ink)}"
+        "ul{padding-left:18px}pre{background:var(--raised);padding:12px;border-radius:9px;overflow:auto;font-size:12px}"
+        "footer{padding:16px 24px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}")
     return f
 
 
@@ -1834,7 +1863,7 @@ def _build_mobile_files(vsb: dict) -> dict:
     f["mobile/index.html"] = (
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">"
-        "<meta name=\"theme-color\" content=\"#4f46e5\"><meta name=\"mobile-web-app-capable\" content=\"yes\">"
+        f"<meta name=\"theme-color\" content=\"{_dt2411_accent(vsb)}\"><meta name=\"mobile-web-app-capable\" content=\"yes\">"
         f"<link rel=\"manifest\" href=\"manifest.webmanifest\"><link rel=\"icon\" href=\"icon.svg\">"
         f"<link rel=\"stylesheet\" href=\"styles.css\"><title>{_esc(name)}</title></head>"
         "<body><div id=\"app\"></div>" + _SURFACE_LINKS_MOBILE + "<script src=\"app.js\"></script>"
@@ -1844,7 +1873,7 @@ def _build_mobile_files(vsb: dict) -> dict:
     f["mobile/data.json"] = json.dumps(appdata, indent=2)
     f["mobile/manifest.webmanifest"] = json.dumps({
         "name": name, "short_name": short, "start_url": "./", "scope": "./", "display": "standalone",
-        "orientation": "portrait", "background_color": "#ffffff", "theme_color": "#4f46e5",
+        "orientation": "portrait", "background_color": _dt2411.resolve("canvas", "light"), "theme_color": _dt2411_accent(vsb),
         "description": vsb.get("challenge", "")[:160],
         "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
     }, indent=2)
@@ -1853,21 +1882,22 @@ def _build_mobile_files(vsb: dict) -> dict:
     f["mobile/sw.js"] = _MOBILE_SW_JS.replace("__CACHE_KEY__", f"{str(vsb.get('vsb_id') or 'app')}-{_key735}")
     f["mobile/icon.svg"] = (
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\">"
-        "<rect width=\"512\" height=\"512\" rx=\"96\" fill=\"#4f46e5\"/>"
+        f"<rect width=\"512\" height=\"512\" rx=\"96\" fill=\"{_dt2411_accent(vsb)}\"/>"
         f"<text x=\"256\" y=\"330\" font-family=\"system-ui,sans-serif\" font-size=\"260\" font-weight=\"800\" "
-        f"fill=\"#fff\" text-anchor=\"middle\">{_esc(initial)}</text></svg>")
-    f["mobile/styles.css"] = (
-        ":root{--ink:#0f172a;--mut:#64748b;--accent:#4f46e5;--soft:#eef2ff;--line:#e2e8f0}"
+        f"fill=\"{_dt2411.resolve('accent-ink', 'light', 'text')}\" text-anchor=\"middle\">{_esc(initial)}</text></svg>")
+    f["mobile/styles.css"] = (                    # W2411 (G14): the platform's tokens, both schemes
+        _entity_css(vsb) +
         "*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;"
-        "color:var(--ink);background:#f1f5f9;line-height:1.6}#app{max-width:480px;margin:0 auto;background:#fff;"
+        "color:var(--ink);background:var(--bg);line-height:1.6}#app{max-width:480px;margin:0 auto;background:var(--card);"
         "min-height:100vh;display:flex;flex-direction:column}header{padding:18px 18px 10px}header h1{margin:0 0 12px;font-size:21px}"
-        "nav{display:flex;gap:6px;overflow-x:auto}nav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;"
+        "nav{display:flex;gap:6px;overflow-x:auto}nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);"
         "color:var(--mut);font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;cursor:pointer}"
-        "nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}"
+        "nav button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}"
         ".content{padding:18px;flex:1}.content h2{margin-top:0}.muted{color:var(--mut)}"
-        "input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;font-size:15px}"
-        "ul{padding-left:18px}pre{background:var(--soft);padding:12px;border-radius:10px;overflow:auto;font-size:12px}"
-        "footer{padding:14px 18px;color:#94a3b8;font-size:11px;border-top:1px solid var(--line);text-align:center}")
+        "input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;font-size:15px;"
+        "background:var(--card);color:var(--ink)}"
+        "ul{padding-left:18px}pre{background:var(--raised);padding:12px;border-radius:10px;overflow:auto;font-size:12px}"
+        "footer{padding:14px 18px;color:var(--mut);font-size:11px;border-top:1px solid var(--line);text-align:center}")
     return f
 
 
@@ -3549,6 +3579,64 @@ class ReviewGatesRequest(BaseModel):
     stages: list[str] = []
 
 
+#  W2411 (merged round G14; P11.19 clause 2, P11.20) - THE ENTITY'S OWN ACCENT, an owner-edited field on the entity
+#  record (design.accent). Taken only where it clears its floors on both surfaces of its scheme; otherwise the platform's
+#  accent is used and the answer says why. Who set it and when are kept with it. Its generated repository is re-rendered
+#  only when its founder next generates it: nothing here writes into the repository.
+from typing import Any as _Any2411     # noqa: E402
+
+
+class DesignRequest(BaseModel):
+    model_config = {"extra": "forbid"}     # W1796 (G14): an edit refuses a field it does not take, by name
+    accent: _Any2411 = None                # '#rrggbb', {'light': ..., 'dark': ...}, or null to take it back
+
+
+@router.get("/{vsb_id}/design")
+async def get_entity_design(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """W2411 (G14; P11.20 clause 1): what the identity chip draws - the entity's name, its mark (its initial) and its
+    accent as decided, scheme by scheme, with the reason; another person's entity is answered as an unknown id."""
+    vsb = _require_vsb_access(vsb_id, user)
+    d = vsb.get("design") if isinstance(vsb.get("design"), dict) else {}
+    decided = _dt2411.accent_check(d.get("accent"))
+    name = str(vsb.get("name") or vsb_id)
+    return {"vsb_id": vsb_id, "name": name, "mark": (name.strip()[:1] or "V").upper(),
+            "accent": {s: {k: v for k, v in x.items() if k in ("accent", "own", "why")} for s, x in decided.items()},
+            "set_by": d.get("set_by"), "set_at": d.get("set_at"), "tokens_version": _dt2411.version(),
+            "basis": ("the accent marks the entity's identity chip only; every state the platform draws (danger, warning, "
+                      "simulated, held, unavailable, permission) uses the platform's own tokens whatever the accent")}
+
+
+@router.put("/{vsb_id}/design")
+async def set_entity_design(vsb_id: str, req: DesignRequest, user: dict | None = Depends(get_current_user)):
+    vsb = _require_vsb_access(vsb_id, user)
+    from agentic_core.auth.core import auth_enabled, is_reviewer, request_owner_id
+    from agentic_core.config import store_lock
+    if isinstance(user, dict) and is_reviewer(user):
+        raise HTTPException(status_code=403, detail="A review account reads an entity's design and does not set it.")
+    given = req.accent
+    if given is not None and not (isinstance(given, str) or (isinstance(given, dict) and set(given) <= {"light", "dark"})):
+        raise HTTPException(status_code=422, detail="accent is '#rrggbb', or {'light': '#rrggbb', 'dark': '#rrggbb'}, or null.")
+    decided = _dt2411.accent_check(given)
+    who = (request_owner_id(user, None) if (auth_enabled() and isinstance(user, dict)) else
+           "not identified (single-user mode: sign-in is off)")
+    with store_lock(_vsb_path(vsb_id)):
+        vsb = _load_vsb(vsb_id) or vsb
+        vsb["design"] = {"accent": given, "set_by": who, "set_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                         "tokens_version": _dt2411.version()}
+        _save_vsb(vsb)
+    return {"vsb_id": vsb_id, "design": vsb["design"],
+            "accent": {s: {k: v for k, v in d.items() if k in ("accent", "own", "why", "ratios")} for s, d in decided.items()},
+            "repository": ("the entity's generated repository keeps its files until its founder next generates it; "
+                           "nothing here writes into it"),
+            "states": ("a warning, a permission, a governance state and a 'simulated' label are drawn from the "
+                       "platform's own tokens whatever the accent")}
+
+
+#  review 1 of G14 (W1798): what an AI acting is told when it tries to decide a review gate
+AI_NEVER_DECIDES_A_GATE = ("A review gate is decided only by a person: an AI (the loop's principals, an AI tester's "
+                           "account) never approves or rejects one. Nothing was recorded.")
+
+
 class GateDecisionRequest(BaseModel):
     #  W661 (ledger v15 FU-711) - STRICT: a `reviewer` sent with a decision used to be dropped without a word.
     #  Who decided is stamped by the server from the principal, never taken from the request.
@@ -3632,6 +3720,12 @@ async def decide_review_gate(vsb_id: str, stage: str, req: GateDecisionRequest, 
     rg = vsb.get("review_gates") or {"stages": [], "decisions": {}}
     if stage not in (rg.get("stages") or []):
         raise HTTPException(status_code=400, detail=f"Stage '{stage}' is not gated for this VSB.")
+    #  review 1 of G14 (W1798): a gate decision is a person's own. An AI acting (one of the loop's principals, an AI
+    #  tester's synthetic account, or a caller marked as an AI) never approves or rejects a gate: refused before anything
+    #  is recorded. Probed: a synthetic tester's account approved its own entity's gate, "the authenticated principal"
+    from agentic_core.org.meetings import is_ai as _is_ai_g14r1
+    if _is_ai_g14r1(user):
+        raise HTTPException(status_code=403, detail=AI_NEVER_DECIDES_A_GATE)
     #  W661 (ledger v15 FU-711) - WHO DECIDED. The record carried no reviewer and the controlled document named
     #  its author 'human-reviewer' whoever - or whatever - had called. The principal is stamped when there is
     #  one; when there is none the record says so, and does not claim a human it cannot identify.
@@ -3645,6 +3739,9 @@ async def decide_review_gate(vsb_id: str, stage: str, req: GateDecisionRequest, 
            "decided_by_source": ("the authenticated principal" if (_auth_on661() and _principal661) else
                                  "none - the caller was not identified, and is not assumed to be a person")}
     rg.setdefault("decisions", {})[stage] = rec
+    #  FU-2581 (W1798, merged round G14): a decision is a person's record and is never overwritten: every decision on a
+    #  stage is appended here, the newest (decisions[stage], above) read as the stage's state
+    rg.setdefault("decision_history", {}).setdefault(stage, []).append(rec)
     vsb["review_gates"] = rg
     from agentic_core.vbs.registry import qms
     from agentic_core.config import StoreUnavailable as _SU1205
@@ -3654,6 +3751,7 @@ async def decide_review_gate(vsb_id: str, stage: str, req: GateDecisionRequest, 
                                               "unidentified-caller")
     except (_SU1205, OSError) as _exc1205:     # W1205 (FU-1845) - refused and said, nothing saved
         raise _seal_refused1205("The review decision was NOT recorded", _exc1205) from _exc1205
+    rec["seal"] = dcs_hash                   # FU-2581 (G14): each kept decision carries its own seal
     #  W614 — a decision moves the gate, so the status read from it is derived again; W1735 - saved, or the seal marked
     _save_after_seal1735(vsb, f"vsb_review_decision:{vsb_id}:{stage}", dcs_hash, "The review decision was NOT recorded")
     return {"vsb_id": vsb_id, **_gate_status(rg, stage), "dcs_hash": dcs_hash,
@@ -3908,8 +4006,7 @@ def enrich_vsb_entity(entity: dict, *, owner_id: str = "default", problem: str =
     except Exception as _exc:
         # W472 (refutation) — a refused registration is SAID on the entity, never silently dropped
         entity["living"] = {"registered": False, "reason": f"{_exc.__class__.__name__}: {str(_exc)[:160]}",
-                            "note": "not registered on the living roster — the organism does not tend this entity "
-                                    "until the roster reads whole and it is registered"}
+                            "note": _facts1830.NOT_ON_ROSTER_NOTE}             # W1830 (G14)
     # Seeded living business plan (Chief/Board own it) — only if none exists for this VSB yet
     try:
         from agentic_core.api import business_plan as bp_mod
@@ -3919,8 +4016,7 @@ def enrich_vsb_entity(entity: dict, *, owner_id: str = "default", problem: str =
             plan["executive_summary"] = ended(f"{name} is a VSB IDBO established to solve: {cut_whole(problem, 200)}")[:1200]   # W656 (R2.4); W2704 - whole sentences
             plan["vision"] = f"A {entity_type} VSB IDBO to commercialise this solution beneficently."
             plan["mission"] = f"Deliver: {problem[:160]}"
-            plan["strategy"] = ("Concept → Design → Commercialisation, governed by the Board "
-                                "(Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite → CoE → BTO.")
+            plan["strategy"] = _facts1830.PLAN_STRATEGY                  # W1830 (G14): one source per fact
             #  W638 (FU-591) — THE SECOND WRITER STAMPS WHAT IT WROTE. Genesis records which opening fields
             #  are code templates; this function seeds the same four and recorded nothing, so a plan born by
             #  spawn, Synthesis Studio or a child spawn came back with no provenance and the page headed a
@@ -3940,7 +4036,7 @@ def enrich_vsb_entity(entity: dict, *, owner_id: str = "default", problem: str =
             }
             plan.setdefault("objectives", [])
             if not plan["objectives"]:
-                for _title in ("Validate the concept", "Deliver the design", "Launch to market"):
+                for _title in _facts1830.SEEDED_OBJECTIVES:                   # W1830 (G14)
                     plan["objectives"].append({
                         "id": f"obj-{uuid.uuid4().hex[:8]}", "title": _title, "kpi": "", "timeline": "",
                         "owner_role": "AI CEO", "progress_pct": 0, "status": "planned", "reviews": [],
@@ -4284,11 +4380,11 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
         yield _event("swarm", "Agent Swarm Config", "Configuring CEO + C-Suite + CoE for this domain...")
         swarm_config = {
             "CEO":  f"AI CEO — strategic direction for {req.domain} challenge",
-            "CFO":  "Financial modelling and capital allocation",
-            "CTO":  "Technical architecture and system health",
+            "CFO":  _facts1830.C_SUITE_REMITS["CFO"],                       # W1830 (G14): one source per fact
+            "CTO":  _facts1830.C_SUITE_REMITS["CTO"],
             "CMO":  f"Marketing strategy for {req.domain} solution",
-            "CLO":  "Legal and regulatory compliance",
-            "CoE":  ["Research", "Design", "Engineering", "Science", "Commercial", "Compliance"],
+            "CLO":  _facts1830.C_SUITE_REMITS["CLO"],
+            "CoE":  list(_facts1830.COE_UNITS),
         }
         # W617 (FU-498, M2 v8 R4.5) — the hierarchy is a FIXED TEMPLATE with the domain name substituted, and
         # the event now says so, as the cascade's "(fixed markers)" event beside it already does.

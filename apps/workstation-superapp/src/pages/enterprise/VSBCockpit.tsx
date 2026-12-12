@@ -10,6 +10,8 @@ import axios from 'axios';
 import { Card, Button, Badge } from '@workstation/ui';
 import { Building2, Crown, Users, Target, ShieldCheck, Workflow, Loader2, Play, Boxes, ScrollText, MessageCircle, Send, Coins, Mic, Volume2, Paperclip, Download, Globe } from 'lucide-react';
 import { PlanOpening } from '../../components/PlanOpening';   // W505 (FU-074)
+import { EntityChip } from '../../components/EntityChip';   // W2411 (G14; P11.20) - the entity's identity, on its chip only
+import { DecisionCard } from '../../components/DecisionCard';   // W1798 (G14) - a review gate is decided on a decision card
 import { layerSource } from './BusinessPlan';                  // W822 (FU-830) - one helper, both pages
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14, R2.9)
 import { getPrefs } from '../../lib/userPrefs';
@@ -520,7 +522,10 @@ export const VSBCockpit: React.FC = () => {
     }
   };
   useEffect(() => { setGates(null); setGateMsg(''); if (selected && tab === 'chief') loadGates(selected); }, [selected, tab]);
+  //  W1798 (G14; P5.14 clause 6): Approve and Reject open the decision card for the gate; it is decided only from it
+  const [decidingGate, setDecidingGate] = useState<string | null>(null);
   const decideGate = async (stage: string, decision: 'approve' | 'reject') => {
+    setDecidingGate(null);
     if (!selected) return;
     const issuedFor = selected;
     setGateMsg('');
@@ -839,6 +844,8 @@ export const VSBCockpit: React.FC = () => {
           and an end-to-end transformation run. All live from Workstation's <span className="text-highlight">own</span> in-house systems.
           Each entity's own status, and what it was derived from, is shown on its card.
         </p>
+        {/* W2411 (G14; P11.20 clause 1) - the entity on screen: name, mark and accent on its chip, for every tab */}
+        {selected && <div className="mt-3"><EntityChip key={selected} vsbId={selected} /></div>}
       </header>
 
       {/* VSB selector — searchable (the established-VSB list can grow large) */}
@@ -1105,9 +1112,15 @@ export const VSBCockpit: React.FC = () => {
                       {g.decision?.decided_by && <span className="text-[10px] text-slate-500">decided by: {String(g.decision.decided_by)}</span>}
                       {g.blocks_progress && (
                         <>
-                          <Button type="button" data-testid="cockpit-gate-approve" onClick={() => decideGate(String(g.stage), 'approve')} className="text-[10px] px-3 py-1">Approve</Button>
-                          <Button type="button" variant="outline" onClick={() => decideGate(String(g.stage), 'reject')} className="text-[10px] px-3 py-1">Reject</Button>
+                          <Button type="button" data-testid="cockpit-gate-approve" onClick={() => setDecidingGate(String(g.stage))} className="text-[10px] px-3 py-1">Approve</Button>
+                          <Button type="button" variant="outline" onClick={() => setDecidingGate(String(g.stage))} className="text-[10px] px-3 py-1">Reject</Button>
                         </>
+                      )}
+                      {g.blocks_progress && decidingGate === String(g.stage) && (
+                        <DecisionCard question={`Decide the ${String(g.stage)} review gate?`}
+                          options={[{ id: 'approve', label: 'Approve', differs: `the ${String(g.stage)} gate stops holding the movers listed above, recorded as decided by you`, undo: 'the decision stays recorded; a later gate can hold the entity again' },
+                                    { id: 'reject', label: 'Reject', differs: `the ${String(g.stage)} gate keeps holding the movers listed above, recorded as decided by you`, undo: 'the decision stays recorded; the gate can be decided again' }]}
+                          onChoose={id => void decideGate(String(g.stage), id === 'approve' ? 'approve' : 'reject')} onNotNow={() => setDecidingGate(null)} />
                       )}
                     </div>
                   ))}

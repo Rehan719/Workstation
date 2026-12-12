@@ -24,6 +24,8 @@ import { JourneySummary } from '../../components/JourneySummary';   // W1825 (M4
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import { GenesisIdeas } from '../../components/GenesisIdeas';   // W2704 - the person's ideas so far, with their plan, documents and website
+import { DecisionCard } from '../../components/DecisionCard';
+import { FACTS } from '../../lib/facts.generated';   // W1831 (G14) - the facts the page states, from agentic_core/facts.py   // W1798 (G14) - a review gate is decided on a decision card
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
   Lightbulb, Layers, Rocket, ShieldCheck, Brain, Eye, FileText, Presentation,
@@ -347,6 +349,7 @@ export const GenesisJourney: React.FC = () => {
   const [pack, setPack] = useState<BoardPack | null>(null);
   const [packBusy, setPackBusy] = useState(false);
   const [gates, setGates] = useState<ReviewGates | null>(null);
+  const [decidingGate, setDecidingGate] = useState<string | null>(null);   // W1798 (G14; P5.14 clause 6)
   // W614 (FU-482) — the entity's status is derived again by every gate decision; show what it now reads
   const [entityStatus, setEntityStatus] = useState<{ status?: string; basis?: string } | null>(null);
   const [gatesOpen, setGatesOpen] = useState(false);
@@ -757,6 +760,7 @@ export const GenesisJourney: React.FC = () => {
     } catch { setError('Action failed — backend unreachable; nothing changed.'); }   // W344
   };
   const decideGate = async (stage: string, decision: 'approve' | 'reject') => {
+    setDecidingGate(null);
     if (!vsb) return;
     try {
       const res = await fetch(`/api/v1/vsb/${vsb.vsb_id}/review-gates/${stage}/decision`, {
@@ -786,7 +790,8 @@ export const GenesisJourney: React.FC = () => {
           {/* W479 — one gateway prompt headed by six lenses, not six engines (FU-121 / refutation 3) */}
           <Section icon={Brain} title="Cognitive lenses (one prompt, 6 lenses)" text={result.phase_1_conceptualisation.cognitive_cascade} fold={fold} />
           <Section icon={Eye} title="MJM Assessment" text={result.phase_1_conceptualisation.mjm_assessment} fold={fold} />
-          <Section icon={Lightbulb} title="Optimal Solution Concept" text={result.phase_1_conceptualisation.concept} highlight fold={fold} />
+          {/* W1831 (G14; P5.10 clause 3): the heading is the concept stage's own, read from the one source */}
+          <Section icon={Lightbulb} title={FACTS.CONCEPT_SECTIONS[1]} text={result.phase_1_conceptualisation.concept} highlight fold={fold} />
         </div>
       ) },
     { key: 'phase2', n: 2, icon: Layers, label: 'Design & Development',
@@ -2000,9 +2005,15 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                                     </button>
                                     {gated && st?.status === 'pending' && (
                                       <>
-                                        <button type="button" onClick={() => decideGate(stage.id, 'approve')} className="text-emerald-400 text-[10px] font-black" title="Approve">✓</button>
-                                        <button type="button" onClick={() => decideGate(stage.id, 'reject')} className="text-vital text-[10px] font-black" title="Reject">✗</button>
+                                        <button type="button" onClick={() => setDecidingGate(stage.id)} className="text-emerald-400 text-[10px] font-black" title="Approve">✓</button>
+                                        <button type="button" onClick={() => setDecidingGate(stage.id)} className="text-vital text-[10px] font-black" title="Reject">✗</button>
                                       </>
+                                    )}
+                                    {gated && st?.status === 'pending' && decidingGate === stage.id && (
+                                      <DecisionCard question={`Decide the ${stage.name} review gate?`}
+                                        options={[{ id: 'approve', label: 'Approve', differs: `the ${stage.name} stage may go ahead, recorded as decided by you`, undo: 'the decision stays recorded; a gate can be set again' },
+                                                  { id: 'reject', label: 'Reject', differs: `the ${stage.name} stage stays held, recorded as decided by you`, undo: 'the decision stays recorded; the gate can be decided again' }]}
+                                        onChoose={id => void decideGate(stage.id, id === 'approve' ? 'approve' : 'reject')} onNotNow={() => setDecidingGate(null)} />
                                     )}
                                   </div>
                                 );

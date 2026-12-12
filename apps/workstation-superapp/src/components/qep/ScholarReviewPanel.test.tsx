@@ -138,6 +138,8 @@ describe('ScholarReviewPanel, rendered against its routes\' own answers', () => 
     expect((within(item()).getByRole('button', { name: 'Reject' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Scholar deciding'), { target: { value: SCHOLAR.scholar_id } });
     fireEvent.click(within(item()).getByRole('button', { name: 'Reject' }));
+    expect(sent.some(s => s.url === DECIDE)).toBe(false);   // W1798 (G14): decided only on the decision card
+    fireEvent.click(screen.getByTestId('ask-choose-reject'));
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Rejection recorded.'));
     expect(sent.find(s => s.url === DECIDE)).toEqual({ url: DECIDE, method: 'POST', body: captured.decide_ask });
     const decided = captured.queue_decided.body.items[0];
@@ -151,6 +153,7 @@ describe('ScholarReviewPanel, rendered against its routes\' own answers', () => 
     await waitFor(() => expect(within(item()).getByText(ITEM.body)).toBeTruthy());
     fireEvent.change(screen.getByLabelText('Scholar deciding'), { target: { value: SCHOLAR.scholar_id } });
     fireEvent.click(within(item()).getByRole('button', { name: 'Reject' }));
+    fireEvent.click(screen.getByTestId('ask-choose-reject'));   // W1798 (G14)
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(
       `Not decided. Failed (HTTP 409): ${captured.decide_unknown.body.detail}`));
   });
@@ -164,6 +167,7 @@ describe('ScholarReviewPanel, rendered against its routes\' own answers', () => 
     await waitFor(() => expect(within(item()).getByText(ITEM.body)).toBeTruthy());
     fireEvent.change(screen.getByLabelText('Scholar deciding'), { target: { value: SCHOLAR.scholar_id } });
     fireEvent.click(within(item()).getByRole('button', { name: 'Approve' }));
+    fireEvent.click(screen.getByTestId('ask-choose-approve'));   // W1798 (G14)
     await waitFor(() => expect(sent.some(s => s.url === DECIDE)).toBe(true));
     expect(sent.find(s => s.url === DECIDE)?.body).toEqual(
       { content_key: rule.content_key, scholar_id: SCHOLAR.scholar_id, approve: true, seen_hash: rule.body_hash });

@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, Button } from '@workstation/ui';
 import { Copy, Download, Trash2, Check, FolderOpen, Clock, Sparkles } from 'lucide-react';
 import {
-  listOutputs, removeOutput, clearOutputs, clearWorkspaceEverywhere,
+  listOutputs, removeOutput, clearOutputs, clearWorkspaceEverywhere, HISTORY_WORDS,
   syncWorkspaceFromServer, lastSyncError, type OutputRecord,
 } from '../lib/outputHistory';
 import { getToken } from '../lib/auth';
@@ -78,7 +78,7 @@ export const MyWork: React.FC = () => {
     if (!stillTheirs()) return;   // W1700 - first, before anything is cleared
     // Clearing must reach the tier the work actually lives in, or it comes back on the next sync.
     if (signedIn) {
-      try { await clearWorkspaceEverywhere(); } catch { setSyncError(lastSyncError() || 'Could not clear your server workspace.'); }
+      try { await clearWorkspaceEverywhere(HISTORY_WORDS); } catch { setSyncError(lastSyncError() || 'Could not clear your server workspace.'); }
     } else {
       clearOutputs();
     }

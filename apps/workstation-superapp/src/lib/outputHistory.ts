@@ -226,11 +226,14 @@ export async function syncWorkspaceFromServer(): Promise<number | null> {
 }
 
 /** Clear the server-side copy too (the Settings 'Clear preferences & history' control). */
-export async function clearWorkspaceEverywhere(): Promise<void> {
+//  W1797 (G14; P5.14 clause 6): clearing the server's copy cannot be undone, so the route asks for the words typed
+//  back ('clear all'); each page that clears asks them through AskPerson and passes what was typed
+export const HISTORY_WORDS = 'clear all';
+export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {
   clearOutputs();
   if (!signedIn()) return;
   try {
-    const res = await fetch(WORKSPACE_URL, { method: 'DELETE' });
+    const res = await fetch(`${WORKSPACE_URL}?confirm=${encodeURIComponent(confirm)}`, { method: 'DELETE' });
     _lastSyncError = res.ok ? '' : `Server copy not cleared: ${await refusalOf(res)}`;   // W1025
   } catch { _lastSyncError = 'Server copy not cleared — offline.'; }
 }

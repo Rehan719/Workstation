@@ -361,5 +361,24 @@
    ]
   }
  ],
- "overlap": []
+ "overlap": [],
+ "rubrics": [
+  {
+   "id": "design",
+   "dated": "2026-12-12",
+   "by": "W2412 (merged round G14; P11.21 clause 2)",
+   "written_before": "any finding of the final audit (P5.22); this rubric is not changed after the audit opens",
+   "assesses": "every page of the census, across the slices above (it is not a slice of the partition: it reads each page along one axis)",
+   "rubric": [
+    "the light theme: each page drawn with the light tokens, every state said in words and in its system token",
+    "the dark theme: the same, with the dark tokens",
+    "375 pixels wide: no part of a page is cut off or needs a sideways scroll to be read or used",
+    "the keyboard: every control reached and used without a pointer, focus visible on each",
+    "screen-reader names on the deep routes: every control and every state has a name that says what it is"
+   ],
+   "finding": "each finding becomes a row of docs/FOLLOWUPS.json; nothing is scored and no page is graded",
+   "views": "the eleven named views of P11.21 clause 4, screenshotted once in both themes for this rubric and kept outside the tree and outside Actions storage",
+   "rule": "docs/DESIGN_SYSTEM.md section 6"
+  }
+ ]
 }

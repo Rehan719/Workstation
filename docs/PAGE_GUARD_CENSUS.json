@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 234,
-  "rendered_test_files": 351,
-  "testids_declared": 2285,
-  "testids_exercised": 1692,
-  "testids_not_exercised": 593,
+  "pages": 236,
+  "rendered_test_files": 354,
+  "testids_declared": 2291,
+  "testids_exercised": 1697,
+  "testids_not_exercised": 594,
   "testid_templates": 121,
   "testid_templates_exercised": 71
  },
@@ -5873,14 +5873,14 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/AskPerson.tsx": {
-   "tests": 1,
-   "seen": 0,
+   "tests": 2,
+   "seen": 1,
    "source": 1,
    "unclassified": 0,
-   "driving_a_route": 0,
-   "rendered_tests": 1,
-   "testids": 4,
-   "testids_exercised": 4
+   "driving_a_route": 1,
+   "rendered_tests": 2,
+   "testids": 5,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/AssetsPanel.tsx": {
    "tests": 4,
@@ -5972,6 +5972,16 @@
    "testids": 9,
    "testids_exercised": 6
   },
+  "apps/workstation-superapp/src/components/DecisionCard.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/DictateButton.tsx": {
    "tests": 2,
    "seen": 0,
@@ -5993,6 +6003,16 @@
    "testids_exercised": 20
   },
   "apps/workstation-superapp/src/components/EducationRoutesOut.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 3
+  },
+  "apps/workstation-superapp/src/components/EntityChip.tsx": {
    "tests": 0,
    "seen": 0,
    "source": 0,
@@ -7488,9 +7508,9 @@
    "source": 5,
    "unclassified": 10,
    "driving_a_route": 30,
-   "rendered_tests": 6,
+   "rendered_tests": 7,
    "testids": 72,
-   "testids_exercised": 41
+   "testids_exercised": 42
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.tsx": {
    "tests": 21,
@@ -8061,6 +8081,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -8208,6 +8229,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.test.tsx",
@@ -8416,6 +8438,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -8436,6 +8459,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -9146,6 +9170,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.cadence.test.tsx",
@@ -9233,6 +9258,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.cadence.test.tsx",
@@ -9869,6 +9895,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -10231,6 +10258,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
@@ -10303,6 +10331,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ]
@@ -10918,6 +10947,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ]
@@ -11197,6 +11227,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -11498,6 +11529,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
@@ -12642,6 +12674,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -13607,6 +13640,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
@@ -14836,6 +14870,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -14888,6 +14923,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
@@ -15309,6 +15345,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
@@ -15769,6 +15806,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
@@ -15840,6 +15878,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.cadence.test.tsx",
@@ -15965,6 +16004,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.test.tsx",
@@ -16383,6 +16423,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
@@ -16470,6 +16511,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -16885,6 +16927,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.test.tsx",
@@ -17559,6 +17602,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -18194,6 +18238,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.test.tsx",
@@ -18596,6 +18641,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -19215,6 +19261,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -19265,6 +19312,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -19338,6 +19386,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ]
@@ -19515,6 +19564,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -20142,6 +20192,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -20175,6 +20226,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ]
@@ -20190,6 +20242,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -20208,6 +20261,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -20267,6 +20321,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
@@ -20332,6 +20387,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ]
@@ -20619,6 +20675,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
@@ -20873,6 +20930,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx",
@@ -21222,6 +21280,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/AskPerson.test.tsx",
+    "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
@@ -21375,6 +21434,7 @@
   },
   "test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unread_and_each_refusal_once": {
    "pages": [
+    "apps/workstation-superapp/src/components/AskPerson.tsx",
     "apps/workstation-superapp/src/components/AvatarClearancePanel.tsx",
     "apps/workstation-superapp/src/components/ProtectedEntitiesPanel.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
@@ -21383,6 +21443,8 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/AskPerson.test.tsx",
+    "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -21435,6 +21497,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -22559,7 +22622,18 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/AskPerson.test.tsx"
+    "apps/workstation-superapp/src/components/AskPerson.test.tsx",
+    "apps/workstation-superapp/src/components/DecisionCard.test.tsx"
+   ]
+  },
+  "ask-none-recommended": {
+   "pages": [
+    "apps/workstation-superapp/src/components/AskPerson.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx"
    ]
   },
   "ask-person": {
@@ -22593,8 +22667,11 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
-    "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx"
+    "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
    ]
   },
   "assessment-provenance": {
@@ -23836,13 +23913,6 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx"
    ]
-  },
-  "cascade-delete-confirmed": {
-   "pages": [
-    "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
-   ],
-   "exercised": false,
-   "queried_by": []
   },
   "cascade-delivery-basis": {
    "pages": [
@@ -26793,6 +26863,13 @@
     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.test.tsx"
    ]
   },
+  "decision-card": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DecisionCard.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "decision-term": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.tsx"
@@ -27730,6 +27807,40 @@
   "ensemble-label": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-chip": {
+   "pages": [
+    "apps/workstation-superapp/src/components/EntityChip.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/EntityChip.test.tsx"
+   ]
+  },
+  "entity-chip-mark": {
+   "pages": [
+    "apps/workstation-superapp/src/components/EntityChip.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/EntityChip.test.tsx"
+   ]
+  },
+  "entity-chip-name": {
+   "pages": [
+    "apps/workstation-superapp/src/components/EntityChip.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/EntityChip.test.tsx"
+   ]
+  },
+  "entity-chip-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/EntityChip.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -32370,6 +32481,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx"
+   ]
+  },
+  "lifecycle-evaluation": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx"
    ]
   },
   "lifecycle-evaluations-basis": {

@@ -1085,6 +1085,7 @@ def _owner_only_r5(user: dict | None, what: str) -> None:
 
 
 class ProtectedEntitiesRequest(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     entities: Dict[str, str] = {}      # {vsb_id: why it is protected}
     owner_confirms: bool = False       # the caller states this is the Owner's own direction
 

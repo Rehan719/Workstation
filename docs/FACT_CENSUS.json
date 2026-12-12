@@ -1,0 +1,88 @@
+{
+  "about": "W1830/W1831 (merged round G14; P5.10 clause 3, FU-991): ONE SOURCE PER FACT in the hotspot. The source is agentic_core/facts.py; the page reads its rendered copy (apps/workstation-superapp/src/lib/facts.generated.ts). scripts/fact_census.py --check fails when a surface below types a fact's words again, when the page's copy is stale, or when a fact and this list disagree. surfaces: the two files most named across ten audit editions (FU-991: api/vsb.py 42 standing findings, api/genesis.py 34) and the establishment page (31). Each fact: what it states, where it was typed before this round (measured at origin/int-base 68232bfc), and the surfaces that now read it. Entered by W1830 on 2026-12-12.",
+  "version": 1,
+  "surfaces": [
+    "agentic_core/api/vsb.py",
+    "agentic_core/api/genesis.py",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+    "agentic_core/api/business_plan.py"
+  ],
+  "facts": [
+    {
+      "fact": "PLAN_STRATEGY",
+      "states": "the strategy line every opening plan carries",
+      "typed_before": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ],
+      "read_by": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ]
+    },
+    {
+      "fact": "SEEDED_OBJECTIVES",
+      "states": "the three draft objectives a plan is seeded with",
+      "typed_before": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/business_plan.py"
+      ],
+      "read_by": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/business_plan.py"
+      ],
+      "review_1": "review 1 of G14: business_plan.py typed the three titles again (SEEDED_DRAFT_TITLES) and read that copy to tell a draft objective; it reads the one source now and is a surface of this census"
+    },
+    {
+      "fact": "C_SUITE_REMITS",
+      "states": "the fixed remits of the CFO, CTO and CLO",
+      "typed_before": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ],
+      "read_by": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ]
+    },
+    {
+      "fact": "COE_UNITS",
+      "states": "the centres of excellence of every swarm template",
+      "typed_before": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ],
+      "read_by": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ]
+    },
+    {
+      "fact": "NOT_ON_ROSTER_NOTE",
+      "states": "what a record says when the living roster refused it",
+      "typed_before": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ],
+      "read_by": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py"
+      ]
+    },
+    {
+      "fact": "CONCEPT_SECTIONS",
+      "states": "the concept stage's three section headings",
+      "typed_before": [
+        "agentic_core/api/genesis.py (twice)",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "read_by": [
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ]
+    }
+  ],
+  "not_facts_here": "figures read from a store (a price, a count, an entity's status) are read from that store on every read and are not copied into agentic_core/facts.py; a sentence a route composes from a record is that route's, not a fixed fact"
+}

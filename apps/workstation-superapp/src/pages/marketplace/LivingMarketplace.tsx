@@ -515,7 +515,8 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
     setAskingRemove(false);
     setBusy('del'); setDErr('');
     try {
-      const d = await apiJson<any>(`/api/v1/marketplace/listings/${id}`, { method: 'DELETE' });
+      //  W1797 (G14): the route asks for the listing's name typed back too; AskPerson held the act until it was
+      const d = await apiJson<any>(`/api/v1/marketplace/listings/${id}?confirm=${encodeURIComponent(String(detail?.name ?? ''))}`, { method: 'DELETE' });
       setNotice(d.retired_to_draft ? String(d.note) : 'Listing deleted.');
       if (!d.retired_to_draft) { onClose(); return; }
       load();

@@ -42,6 +42,7 @@ from fastapi.responses import Response
 
 from agentic_core.auth.core import get_current_user, require_admin
 from pydantic import BaseModel
+from agentic_core.api._strict_models import STRICT     # W1796 (G14)
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.avatars.core.avatar_engine import AvatarState
@@ -418,6 +419,7 @@ class RatificationRequest(BaseModel):
 
 
 class ObjectivesRequest(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     objectives: List[Dict[str, Any]]
 
 

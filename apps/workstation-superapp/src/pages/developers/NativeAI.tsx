@@ -5,6 +5,7 @@ import { apiJson, errorMessage, provenanceBadge, provenanceMapBadge, provenanceM
 import { asClause } from '../../lib/api';   // W1062 - a save's reason as a clause: the sentence ends once
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
 import { Technical } from '../../components/TechnicalDetails';   // W1257 - the technical labels, behind one switch
+import { AskPerson } from '../../components/AskPerson';   // W1797 (G14): retiring a cascade cannot be undone
 import { RichText, plainAnswer } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 interface ModelResource {
@@ -1285,7 +1286,7 @@ export const NativeAI: React.FC = () => {
                   <p className="text-[8px] font-black uppercase tracking-widest text-slate-500">Recent evaluations (honest — no score when the target could not serve)</p>
                   {lifecycle.evaluations_basis && <p data-testid="lifecycle-evaluations-basis" className="text-[9px] text-slate-600">{lifecycle.evaluations_basis}</p>}
                   {lifecycle.evaluations!.slice(-3).reverse().map((ev, i) => (
-                    <p key={i} className="text-[9px] text-slate-400">
+                    <p key={i} data-testid="lifecycle-evaluation" className="text-[9px] text-slate-400">
                       {ev.model} · {ev.can_serve ? (ev.probe_set ? `marker hits ${ev.marker_hits} of ${ev.probes_total} · control ${ev.control?.marker_absent === true ? 'passed' : ev.control?.marker_absent === false ? 'FAILED' : 'not read'} · probe set v${ev.probe_set.version}` : `score ${ev.score} (recorded before the probe set was versioned)`) : 'could not serve — no score'}{ev.basis ? <span className="block text-[9px] text-slate-500">{ev.basis}</span> : null} · {ev.at}
                     </p>
                   ))}
@@ -1430,12 +1431,18 @@ export const NativeAI: React.FC = () => {
                           : ' It is not bound to an entity, so nothing else changes.'}
                       </p>
                       {deleteErr && <p role="alert" className="text-[10px] font-bold text-vital mt-1">{deleteErr}</p>}
-                      <div className="flex items-center gap-2 mt-2">
-                        <Button data-testid="cascade-delete-confirmed" className="bg-vital text-white text-[11px]"
-                                onClick={async () => {
+                      {/* W1797 (G14; P5.14 clause 6) - asked through the one shape, and held until the cascade's
+                          name is typed back; the route is sent it (`confirm`) and asks for it too */}
+                      <div className="mt-2">
+                        <AskPerson question={`Retire the cascade "${c.name || c.id}"?`} kind="confirmation"
+                          options={[{ id: 'retire', label: 'Retire it', differs: c.vsb_id ? `the cascade is removed, and ${c.vsb_id}'s native_swarm pointer is cleared` : 'the cascade is removed from the saved cascades', undo: 'it cannot be undone: the cascade would have to be defined again' },
+                                    { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'nothing to undo', recommended: true }]}
+                          typeBack={{ optionId: 'retire', text: c.name || c.id, label: `Type the cascade's name to retire it: ${c.name || c.id}` }}
+                          onChoose={async id => {
+                                  if (id !== 'retire') { setConfirmDelete(null); return; }
                                   setDeletingId(c.id); setDeleteErr('');
                                   try {
-                                    const r = await fetch(`/api/v1/resources/swarm/${c.id}`, { method: 'DELETE' });
+                                    const r = await fetch(`/api/v1/resources/swarm/${c.id}?confirm=${encodeURIComponent(c.name || c.id)}`, { method: 'DELETE' });
                                     const b = await r.json().catch(() => ({}));
                                     if (!r.ok) throw new Error(bodyDetail(b, `HTTP ${r.status}`));   // W1013 - a field check by its field
                                     setCascades(prev => prev.filter(x => x.id !== c.id));
@@ -1443,13 +1450,7 @@ export const NativeAI: React.FC = () => {
                                     if (editingId === c.id) setEditingId(null);
                                   } catch (e: any) { setDeleteErr(errorMessage(e)); }
                                   setDeletingId(null);
-                                }}>
-                          Retire it
-                        </Button>
-                        <button type="button" onClick={() => setConfirmDelete(null)}
-                                className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white">
-                          Keep it
-                        </button>
+                                }} />
                       </div>
                     </div>
                   )}

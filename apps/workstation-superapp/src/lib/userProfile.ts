@@ -63,6 +63,9 @@ export async function putProfile(p: UserProfile): Promise<ProfileResponse> {
   return apiJson<ProfileResponse>('/api/v1/user/profile', { method: 'PUT', body: p });
 }
 
-export async function clearProfile(): Promise<void> {
-  await apiJson('/api/v1/user/profile', { method: 'DELETE' });
+//  W1797 (G14; P5.14 clause 6): deleting the profile cannot be undone, so the route asks for the words typed back;
+//  the page asks them through AskPerson and passes what was typed
+export const PROFILE_WORDS = 'delete my profile';
+export async function clearProfile(confirm: string): Promise<void> {
+  await apiJson(`/api/v1/user/profile?confirm=${encodeURIComponent(confirm)}`, { method: 'DELETE' });
 }

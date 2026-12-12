@@ -225,6 +225,11 @@ describe('ResourceFabric, each saved composition\'s lifecycle, rendered', () => 
     const run = await screen.findByTestId(`comp-run-${live.id}`);
     fireEvent.click(run);
     fireEvent.click(run.parentElement!.querySelector('button[title="Retire this design"]') as HTMLButtonElement);
+    //  W1797 (G14): the retirement is asked first, and held until the design's name is typed back
+    const retire = screen.getByTestId('ask-choose-retire') as HTMLButtonElement;
+    expect(retire.disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: live.name } });
+    fireEvent.click(retire);
     expect(await screen.findByText(refused.retire_refused.body.detail)).toBeTruthy();
     expect(screen.getByText('Run on the native swarm (§6)')).toBeTruthy();
     expect(screen.getByTestId(`comp-run-${live.id}`)).toBeTruthy();
