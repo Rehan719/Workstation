@@ -78901,12 +78901,27 @@ def test_w909_fu399_the_metabolic_card_is_guarded_by_a_render_against_the_apis_o
     src_text = "\n".join(p.read_text(encoding="utf-8", errors="replace")
                          for p in (app / "src").rglob("*.tsx") if not p.name.endswith(".test.tsx"))
     declared = set(re.findall(r'data-testid="([^"]+)"', src_text))
-    queried = set()
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): a testid the app declares as a template (G14's decision cards:
+    #  data-testid={`ask-choose-${o.id}`}) is declared for every id it is drawn with, so a queried id that the template
+    #  makes, by its literal parts in order, is declared; a template with fewer than four literal characters declares
+    #  nothing here. And an element a test draws itself (EntityChip.test.tsx's own <p data-testid="a-danger-state">)
+    #  is declared by that test. A renamed literal part still fails, as a renamed literal id does
+    templates = []
+    for t_ in set(re.findall(r"data-testid=\{`([^`]+)`\}", src_text)):
+        lits = re.split(r"\$\{[^}]*\}", t_)
+        if sum(len(x) for x in lits) >= 4 and len(lits) > 1:
+            templates.append(re.compile(".+".join(re.escape(x) for x in lits) + r"\Z"))
+    queried, undeclared = set(), set()
     for tf in (app / "src").rglob("*.test.tsx"):
-        queried |= set(re.findall(r"(?:get|find|query)(?:All)?ByTestId\('([^']+)'\)", tf.read_text(encoding="utf-8")))
+        tt = tf.read_text(encoding="utf-8")
+        q_ = set(re.findall(r"(?:get|find|query)(?:All)?ByTestId\('([^']+)'\)", tt))
+        queried |= q_
+        undeclared |= {x for x in q_ - declared - set(re.findall(r'data-testid="([^"]+)"', tt))
+                       if not any(r_.match(x) for r_ in templates)}
     assert "organism-work-budget-left" in queried
-    assert queried <= declared, ("a rendered test queries a data-testid the app does not declare",
-                                 sorted(queried - declared))
+    assert any(r_.match("ask-choose-approve") for r_ in templates) and not any(
+        r_.match("ask-chose-approve") for r_ in templates), "the template reading no longer reads G14's decision card"
+    assert not undeclared, ("a rendered test queries a data-testid the app does not declare", sorted(undeclared))
 
     #  the fixture is the API's own answer: every field the card reads is where the live route puts it
     fx = json.loads((page_dir / "OrganismDashboard.fixture.json").read_text(encoding="utf-8"))
