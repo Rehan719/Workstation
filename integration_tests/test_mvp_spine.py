@@ -104462,15 +104462,33 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", SE + "/approvals/{approval_id}/withdraw"): ("test_g18_review1", "test_w1207"),
                 ("POST", SE + "/consent/{consent_id}/withdraw"): ("test_w1207",),
                 ("POST", SE + "/fixes/{offer_id}/{move}"): ("test_w2117", "test_w1207")}
-    HELD_ALL = set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
+    #  CHANGED ON PURPOSE (2026-12-12, review 2 of G28): G28 (R06 W2210, R10 W2216) mounted nine routes of the class
+    #  (communities, mentoring, challenges and pathways) and named none of them here, so this census failed from G28 on.
+    #  Each is named with the test that drives it as another entity's owner on the entity's real id, answered as for an
+    #  entity that names nothing (test_w2216_, test_w2210_), where one does; and every one is driven here as the second
+    #  person too (B2c), so none is held only by a name
+    OG = "/api/v1/org/{vsb_id}"
+    HELD_G28 = {("POST", OG + "/communities/{channel_id}/join"): ("test_w2216", "test_w1207"),
+                ("POST", OG + "/communities/{channel_id}/leave"): ("test_w1207",),
+                ("POST", OG + "/mentoring/offers/{offer_id}/withdraw"): ("test_w1207",),
+                ("GET", OG + "/mentoring/pairs/{pair_id}"): ("test_w2210", "test_w2216", "test_w1207"),
+                ("POST", OG + "/mentoring/pairs/{pair_id}/acts"): ("test_w2216", "test_w1207"),
+                ("GET", OG + "/challenges/{challenge_id}"): ("test_w2216", "test_w1207"),
+                ("POST", OG + "/challenges/{challenge_id}/acts"): ("test_w2216", "test_w1207"),
+                ("POST", OG + "/pathways/{pathway_id}/acts"): ("test_w2216", "test_w1207"),
+                ("GET", OG + "/pathways/{pathway_id}/progress"): ("test_w2210", "test_w2216", "test_w1207")}
+    HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
+                | set(HELD_G28))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
     here = pathlib.Path(__file__)
     suite = "".join(f.read_text(encoding="utf-8") for f in (here, here.with_name("test_g17_org.py"),
-                                                           here.with_name("test_g18_ops.py")))
+                                                           here.with_name("test_g18_ops.py"),
+                                                           here.with_name("test_g28_org2.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
-                                                  *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values())
+                                                  *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
+                                                  *HELD_G28.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -104598,7 +104616,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                "meeting_id": "mt-000000000000", "item_id": "it-000000000000", "action_id": "entity.store_read",
                "approval_id": "ap-000000000000", "consent_id": "cs-000000000000", "offer_id": "of-000000000000",
                "move": "accept", "channel_id": "ch-000000000000", "draft_id": "ad-000000000000",
-               "role_id": "ar-000000000000"}
+               "role_id": "ar-000000000000", "pair_id": "mp-000000000000", "challenge_id": "cg-000000000000",
+               "pathway_id": "pw-000000000000"}
     G_BODY = {("POST", C + "/ai"): {"role_key": "drafter"},
               ("POST", C + "/ai/ask"): {"message_ids": ["ms-000000000000"], "task": "w1207 made up"},
               ("POST", AS + "/check"): {"met": True, "note": "w1207"},
@@ -104610,8 +104629,11 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                             "acceptance_criterion": "y", "review_seat": "owner",
                                                             "owner_word": "made up"},
               ("POST", MTL + "/signal"): {"to_peer": "pe-000000000000", "kind": "offer", "payload": "v=0"},
-              ("POST", MTL + "/connectivity"): {"outcome": "connected"}}
-    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18)):
+              ("POST", MTL + "/connectivity"): {"outcome": "connected"},
+              ("POST", OG + "/mentoring/pairs/{pair_id}/acts"): {"act": "end"},
+              ("POST", OG + "/challenges/{challenge_id}/acts"): {"act": "milestone", "team": "t", "milestone": "m"},
+              ("POST", OG + "/pathways/{pathway_id}/acts"): {"act": "done", "step": 0}}
+    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28)):
         got = {}
         for eid in (vid, missing):
             path = tmpl.replace("{vsb_id}", eid)
@@ -118787,6 +118809,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/org/{vsb_id}/meetings/{meeting_id}/records/{record_id}/remove"): (
             "a participant blanks their own part of a meeting's synthetic records (W2214), kept as removed; it "
             "moves no money, setting or account; a reviewer is answered by the meeting's readers and holds"),
+        #  CHANGED ON PURPOSE (2026-12-12, G28 W2210): a member withdraws their own offer to mentor
+        ("POST", "/api/v1/org/{vsb_id}/mentoring/offers/{offer_id}/withdraw"): (
+            "a member withdraws their own offer to mentor (W2210), kept as withdrawn; it moves no money, setting or "
+            "account; a reviewer is answered by the entity's membership and hold"),
         #  CHANGED ON PURPOSE (2026-12-12, G18 W2117): an entity owner withdraws their own consent for the platform to
         #  read one incident
         ("POST", "/api/v1/support/entity/{vsb_id}/consent/{consent_id}/withdraw"): (
@@ -174766,9 +174792,14 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         #  prefix and are held by test_w2207_; this census counts the channels' routes
         #  CHANGED ON PURPOSE (2026-12-12, G17): the assignments', knowledge's and observations' routes and a channel's AI
         #  drafter's routes are under the same prefix and are held by integration_tests/test_g17_org.py
+        #  CHANGED ON PURPOSE (2026-12-12, review 2 of G28): G28's communities', mentoring's, challenges', pathways' and
+        #  inheritance routes are under the same prefix and are held by integration_tests/test_g28_org2.py (test_w2216_
+        #  drives each as another entity's owner) and test_w1207_'s second-person leg; this census counts the channels'
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
                   and "/view" not in x["path"] and "/meetings" not in x["path"]
                   and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai)(/|$)",
+                                                  x["path"])
+                  and not __import__("re").search(r"/(communities|mentoring|challenges|pathways|inheritance)(/|$)",
                                                   x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {

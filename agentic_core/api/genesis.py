@@ -1925,7 +1925,7 @@ def _save_claimed1736(vsb_mod: Any, entity: dict, claim: dict | None) -> dict | 
     next claim reads as established."""
     #  V07 (W2810, P13.11) - THE BIRTH: the entity's profile is appended by this write (vsb._save_vsb, the one writer;
     #  agentic_core/assurance/entity.py on_write), marked here as the birth. R10's genesis_hook moves this one line
-    from agentic_core.assurance.entity import birth as _birth2810
+    from agentic_core.org.genesis_hook import born as _birth2810
     if not claim:
         with _birth2810(entity.get("vsb_id")):
             vsb_mod._save_vsb(entity)

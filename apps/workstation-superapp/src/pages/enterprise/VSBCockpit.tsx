@@ -33,6 +33,9 @@ import { Assignments } from '../../components/org/Assignments';   // W2208 (G17)
 import { Knowledge } from '../../components/org/Knowledge';   // W2209 (G17) - the entity's knowledge
 import { Observations } from '../../components/org/Observations';   // W2215 (G17) - the AI CEO's counts, to the owner
 import { OrganisationView } from '../../components/org/OrganisationView';   // W2203 (R02) - the organisation view tab
+import { Community } from '../../components/org/Community';   // W2210 (G28) - communities and challenges
+import { Mentoring } from '../../components/org/Mentoring';   // W2210 (G28) - mentoring and pathways
+import { Headquarters } from '../../components/org/Headquarters';   // W2211, W2212 (G28) - the headquarters and the 3D viewer
 import { CommissionTrace } from '../../components/governance/CommissionTrace';   // W2014 (G07) - the entity's own commissions
 import { OpsEntitySupport } from '../../components/enterprise/OpsEntitySupport';   // G18 (W2116) - the entity's own support
 
@@ -2170,7 +2173,7 @@ export const VSBCockpit: React.FC = () => {
           {/* W1768 (M31) - the Domains tab: drawn from GET /api/v1/vsb/{id}/domains alone; the plan's objectives ask the
               Instrument Cell, and only the founder's second click runs anything */}
           {/* W2203 (R02) - the organisation view: GET /api/v1/org/{id}/view alone, drawn when this tab is opened */}
-          {tab === 'people' && selected && <Card className="p-6"><OrganisationView vsbId={selected} /><Meetings vsbId={selected} /><Assignments vsbId={selected} /><Knowledge vsbId={selected} /><Observations vsbId={selected} /></Card>}
+          {tab === 'people' && selected && <Card className="p-6"><OrganisationView vsbId={selected} /><Meetings vsbId={selected} /><Assignments vsbId={selected} /><Knowledge vsbId={selected} /><Community vsbId={selected} /><Mentoring vsbId={selected} /><Headquarters vsbId={selected} /><Observations vsbId={selected} /></Card>}
 
           {tab === 'domains' && selected && (
             <Card className="p-6">

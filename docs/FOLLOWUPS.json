@@ -21667,7 +21667,7 @@
       "slot": "P5.19",
       "status": "open",
       "closed_by": null,
-      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date.",
+      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard.",
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
@@ -32386,7 +32386,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32411,7 +32411,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -36192,7 +36192,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open. G28 (W2212, 2026-12-12): the equipment viewer (components/immersive/ModelViewer.tsx) also draws an authored placeholder, its own row equipment-placeholder-model of docs/SOURCES.json and the one row of docs/MODELS.json, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)'. A supplied model becomes a row of docs/MODELS.json (local, licensed or authored, bounded, self-contained) with its SOURCES.json row; the viewer reads nothing else. Still the Owner's to supply; the row stays open.",
       "slot_source": "P6.9 clause 2 (the 3D form is an authored placeholder until an asset with a SOURCES.json row is supplied); it waits on the Owner supplying the model",
       "tier": 3
     },
@@ -43159,6 +43159,81 @@
       "note": "",
       "slot_source": "OS-08a (P15.19 part, merged round G29) writes the training data's lineage",
       "tier": 3
+    },
+    {
+      "id": "FU-2733",
+      "title": "The 3D viewer's VR entry draws nothing in VR: it waits for a supplied model",
+      "why": "Found in G28 (W2212; P9.12 clause 3): components/immersive/ModelViewer.tsx shows its VR control only where navigator.xr says an immersive session is supported, labelled 'simulated, not training certification', and says that drawing the scene in VR waits for a supplied model (FU-2217); no XR session is started. ACCEPT: once a licensed or authored model is a row of docs/MODELS.json, the control starts an immersive session drawing that model (the three renderer's XR mode), ends it on the person's act, keeps the label, and a rendered leg drives it with a stubbed navigator.xr.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2212): P9.12 clause 3, the VR entry, draws once a model is supplied"
+    },
+    {
+      "id": "FU-2734",
+      "title": "Inter-entity channels are not built: R10 had no room, so they stay refused with a sentence (MQ16)",
+      "why": "Found in G28 (W2216; P9.4 clause 6, P9.14; MQ16 answered as recommended 4 Dec: inter-entity channels built and held only if R10 has room). agentic_core/api/comms.py's INTER_ENTITY sentence and agentic_core/org/genesis_hook.py INTER_ENTITY say so; docs/P9_MATRIX.json row M24 names the refusal. ACCEPT: a channel across two entities made only with both entity owners' recorded agreement, held behind its own row of docs/HOLDS_REGISTER.json, each side reading only the channel (never the other entity's records), with the isolation census extended to it.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/comms.py",
+        "agentic_core/org/genesis_hook.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2216): P9.4 clause 6 and MQ16, inter-entity channels only if R10 had room"
+    },
+    {
+      "id": "FU-2735",
+      "title": "The Alpha/Beta journey makes Beta through the genesis hook, not by driving /establish end to end",
+      "why": "Found in G28 (W2217; P9.15 clause 1, census C1): the journey guard (integration_tests/test_g28_org2.py test_w2216_) makes Beta inside agentic_core/org/genesis_hook.py born() around the entity store's one writer, the line /establish runs, because a full /establish run needs a journey and model calls in the test process. Step 8 of docs/P9_MATRIX.json's journey says so. ACCEPT: a journey guard drives POST /api/v1/genesis/establish on the floor for Beta with sign-in on and made-up people, then runs the same isolation legs.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "integration_tests/test_g28_org2.py",
+        "docs/P9_MATRIX.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2217): P9.15 clause 1, the journey in nine steps"
+    },
+    {
+      "id": "FU-2736",
+      "title": "Seam 17 (what a Genesis-born entity starts with) is cited by P9.14 but its text is not in the tree",
+      "why": "Found in G28 (W2216; P9.14 clause 1 says 'a Genesis-born entity starts as seam 17 says'): no tracked document holds the seams' list, so agentic_core/org/genesis_hook.py states the start it builds (the organisation's code, no record, the profile written once at birth). ACCEPT: the seams' list is tracked (or P9.14's clause quotes seam 17), and genesis_hook's words are checked against it.",
+      "source": "G28",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/org/genesis_hook.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G28's own find (W2216): P9.14 clause 1 cites seam 17"
     }
   ],
   "routes": [

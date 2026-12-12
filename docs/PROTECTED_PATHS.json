@@ -468,6 +468,22 @@
   {
    "glob": "docs/SCIENCE_ENVELOPES.json",
    "why": "the science job kinds' declared envelopes (W2318, merged round G15; P10.20 clause 3): a loop that could edit it could lift a computation's limits"
+  },
+  {
+   "glob": "agentic_core/org/genesis_hook.py",
+   "why": "the ONE place an entity's birth writes its profile (I9; the W2810 line moved here) and the inheritance census: a new entity inherits the organisation's code, never another's data (W2216, merged round G28)"
+  },
+  {
+   "glob": "agentic_core/org/mentoring.py",
+   "why": "mentoring under the children's safeguards: a child never paired or alone with one adult in an unrecorded space, the safeguarding lead named from its one source, an AI never the mentor, the adult or the decider, the mentee's plan theirs and feedback in words only (W2210, merged round G28)"
+  },
+  {
+   "glob": "docs/MODELS.json",
+   "why": "the only 3D models the viewer loads: local, licensed or authored, each with a SOURCES.json row, bounded in size, no outside host (W2212, merged round G28)"
+  },
+  {
+   "glob": "apps/workstation-superapp/src/components/immersive/modelGuard.ts",
+   "why": "what a model file must be before the viewer reads it: listed, local, bounded, self-contained (no URI), parsed and never run (W2212, merged round G28)"
   }
  ],
  "settings": [

@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 242,
-  "rendered_test_files": 356,
-  "testids_declared": 2324,
-  "testids_exercised": 1713,
-  "testids_not_exercised": 611,
+  "pages": 246,
+  "rendered_test_files": 360,
+  "testids_declared": 2340,
+  "testids_exercised": 1724,
+  "testids_not_exercised": 616,
   "testid_templates": 124,
   "testid_templates_exercised": 72
  },
@@ -6652,6 +6652,16 @@
    "testids": 16,
    "testids_exercised": 13
   },
+  "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/immersive/Scene.tsx": {
    "tests": 2,
    "seen": 1,
@@ -6782,6 +6792,26 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/org/Community.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/org/Headquarters.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/org/Knowledge.tsx": {
    "tests": 0,
    "seen": 0,
@@ -6800,6 +6830,16 @@
    "driving_a_route": 1,
    "rendered_tests": 1,
    "testids": 1,
+   "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/components/org/Mentoring.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/org/OrganisationView.tsx": {
@@ -24718,6 +24758,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "challenge": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Community.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "challenge-earlier-weeks": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.tsx"
@@ -30020,6 +30067,15 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx"
    ]
   },
+  "headquarters": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Headquarters.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/Headquarters.test.tsx"
+   ]
+  },
   "hear-yourself": {
    "pages": [
     "apps/workstation-superapp/src/components/HearYourself.tsx"
@@ -30713,6 +30769,42 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/governance/HorizonGuardrails.test.tsx"
+   ]
+  },
+  "hq-library": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Headquarters.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/Headquarters.test.tsx"
+   ]
+  },
+  "hq-list": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Headquarters.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/Headquarters.test.tsx"
+   ]
+  },
+  "hq-plan": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Headquarters.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/Headquarters.test.tsx"
+   ]
+  },
+  "hq-studios": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Headquarters.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/Headquarters.test.tsx"
    ]
   },
   "hub-feed-plain": {
@@ -33057,6 +33149,13 @@
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
    ]
   },
+  "mentoring-pair": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Mentoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "messages-channels": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
@@ -33436,6 +33535,32 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.models.test.tsx"
    ]
   },
+  "model-enter-vr": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+   ]
+  },
+  "model-fallback": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/org/Headquarters.test.tsx"
+   ]
+  },
+  "model-glb": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "model-provenance": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
@@ -33453,6 +33578,33 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/OperationalExcellence.history.test.tsx"
+   ]
+  },
+  "model-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+   ]
+  },
+  "model-simulated": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+   ]
+  },
+  "model-viewer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
    ]
   },
   "my-feedback": {
@@ -34846,6 +34998,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx"
    ]
+  },
+  "pathway": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Mentoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "pay-runs-approver": {
    "pages": [
@@ -38683,6 +38842,22 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx"
    ]
   },
+  "safeguarding": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Mentoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "safeguarding-lead": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Mentoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/Mentoring.test.tsx"
+   ]
+  },
   "sanctum-error": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
@@ -38769,6 +38944,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
    ]
   },

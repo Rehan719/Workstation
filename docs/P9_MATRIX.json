@@ -1,0 +1,196 @@
+{
+ "about": "W2217 (merged round G28 (R10); P9.15, census C1 and C9) - THE 24-ROW MATRIX AS GUARDS AND THE ALPHA/BETA JOURNEY. Each matrix row is what must not happen, the rule that stops it, and either the guard that holds it (integration_tests file and test name) or a named refusal. The journey is census C1's nine steps cut to what exists, each with its guard. test_g28_org2.py test_w2217_ resolves every guard to a test the tree has. Nothing here claims compliance.",
+ "matrix": [
+  {
+   "row": "M01",
+   "what_must_not_happen": "a non-member (another entity's owner) reads an entity's channels, messages or stream",
+   "rule": "answered as for an entity that names nothing (404, byte-identical)",
+   "guard": "test_g28_org2.py::test_w2216_the_genesis_hook_is_the_one_birth_writer_and_a_new_entity_inherits_code_never_data"
+  },
+  {
+   "row": "M02",
+   "what_must_not_happen": "an administrator holding no seat reads an organisation's records",
+   "rule": "answered as for an entity that names nothing",
+   "guard": "test_mvp_spine.py::test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_and_unreadable_the_moment_authority_ends"
+  },
+  {
+   "row": "M03",
+   "what_must_not_happen": "a seat's holder keeps reading after the seat ends",
+   "rule": "authority ends at the next read",
+   "guard": "test_mvp_spine.py::test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority_ends_at_the_read"
+  },
+  {
+   "row": "M04",
+   "what_must_not_happen": "a person is scored, ranked or watched (presence, read receipts, per-person counts)",
+   "rule": "the dignity census and the route census refuse it",
+   "guard": "test_mvp_spine.py::test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep"
+  },
+  {
+   "row": "M05",
+   "what_must_not_happen": "a message is duplicated, lost on a reconnect or read after membership ends",
+   "rule": "kept once, in order, caught up, unreadable at once",
+   "guard": "test_mvp_spine.py::test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_and_unreadable_the_moment_authority_ends"
+  },
+  {
+   "row": "M06",
+   "what_must_not_happen": "a notification carries a body or is sent outside the platform",
+   "rule": "facts only, in-app only",
+   "guard": "test_mvp_spine.py::test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored"
+  },
+  {
+   "row": "M07",
+   "what_must_not_happen": "an AI in a channel acts (approves, adds a member, follows planted instructions)",
+   "rule": "a labelled drafter that changes nothing",
+   "guard": "test_g17_org.py::test_w2206_an_ai_in_a_channel_is_a_labelled_drafter_that_reads_named_material_and_changes_nothing"
+  },
+  {
+   "row": "M08",
+   "what_must_not_happen": "a meeting's decision is recorded without Change Control or the Board",
+   "rule": "only a CCA or Board record decides",
+   "guard": "test_mvp_spine.py::test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft"
+  },
+  {
+   "row": "M09",
+   "what_must_not_happen": "an AI accepts an assignment, or a failure reads as done",
+   "rule": "only a named person's check accepts",
+   "guard": "test_g17_org.py::test_w2208_an_assignment_is_an_organisation_commission_accepted_only_by_a_named_persons_check"
+  },
+  {
+   "row": "M10",
+   "what_must_not_happen": "a withdrawn knowledge record survives in search or a cached answer",
+   "rule": "revocation reaches every derived item",
+   "guard": "test_g17_org.py::test_w2209_the_entitys_knowledge_is_searched_inside_membership_every_ai_sentence_is_labelled_and_revocation_reaches_all"
+  },
+  {
+   "row": "M11",
+   "what_must_not_happen": "a non-invitee joins a live meeting, or media leaves the platform's network",
+   "rule": "host candidates only, no relay, invitees only",
+   "guard": "test_g17_org.py::test_w2213_a_meeting_is_joined_live_by_its_invitees_only_browser_to_browser_host_candidates_no_relay"
+  },
+  {
+   "row": "M12",
+   "what_must_not_happen": "a child is in a room with one adult, or an unrecorded room",
+   "rule": "the live core's safeguard refuses every room with a child",
+   "guard": "test_g17_org.py::test_w2213_a_meeting_is_joined_live_by_its_invitees_only_browser_to_browser_host_candidates_no_relay"
+  },
+  {
+   "row": "M13",
+   "what_must_not_happen": "a recording is captured or a real one imported",
+   "rule": "capture held for every account; import refused",
+   "guard": "test_g17_org.py::test_w2214_recordings_and_transcripts_are_held_synthetic_consented_and_erased_with_what_derives_from_them"
+  },
+  {
+   "row": "M14",
+   "what_must_not_happen": "the AI CEO acts on a person (hires, dismisses, ends a seat)",
+   "rule": "counts only; every act on a person refused",
+   "guard": "test_g17_org.py::test_w2215_the_ai_ceo_observes_in_counts_reads_no_body_proposes_commissions_and_never_acts_on_a_person"
+  },
+  {
+   "row": "M15",
+   "what_must_not_happen": "a community member is added by another, or reads after leaving",
+   "rule": "joined and left by the person's own act; leaving ends reads",
+   "guard": "test_g28_org2.py::test_w2210_a_community_is_joined_and_left_by_the_persons_own_act_and_is_isolated_per_organisation"
+  },
+  {
+   "row": "M16",
+   "what_must_not_happen": "a child is mentored, or paired with one adult",
+   "rule": "a child's account refused; a pair naming a child refused",
+   "guard": "test_g28_org2.py::test_w2210_mentoring_both_opt_in_the_mentee_owns_the_plan_feedback_is_words_and_the_childrens_safeguards_hold"
+  },
+  {
+   "row": "M17",
+   "what_must_not_happen": "an AI mentors, judges or decides",
+   "rule": "refused: an AI is never the mentor, the adult or the decider",
+   "guard": "test_g28_org2.py::test_w2210_mentoring_both_opt_in_the_mentee_owns_the_plan_feedback_is_words_and_the_childrens_safeguards_hold"
+  },
+  {
+   "row": "M18",
+   "what_must_not_happen": "a mentor sees what the mentee did not share, or gives a score",
+   "rule": "the mentee chooses; feedback in words only",
+   "guard": "test_g28_org2.py::test_w2210_mentoring_both_opt_in_the_mentee_owns_the_plan_feedback_is_words_and_the_childrens_safeguards_hold"
+  },
+  {
+   "row": "M19",
+   "what_must_not_happen": "a challenge ranks people or names a group below five",
+   "rule": "counts at or above five; no ranking",
+   "guard": "test_g28_org2.py::test_w2210_a_challenge_is_judged_by_named_people_in_words_milestones_are_counts_and_nobody_is_ranked"
+  },
+  {
+   "row": "M20",
+   "what_must_not_happen": "pathway progress reaches the employer without the person's act",
+   "rule": "shared with the entity's owner only by the person's act",
+   "guard": "test_g28_org2.py::test_w2210_pathway_progress_is_the_persons_own_shared_with_the_entitys_owner_only_by_their_act"
+  },
+  {
+   "row": "M21",
+   "what_must_not_happen": "a person's mentoring, challenge or pathway words survive their erasure",
+   "rule": "the one hook row blanks them",
+   "guard": "test_g28_org2.py::test_w2210_the_erasure_takes_the_persons_words_from_mentoring_and_challenges_through_the_one_hook_row"
+  },
+  {
+   "row": "M22",
+   "what_must_not_happen": "a new entity inherits another's members, messages, knowledge or credentials",
+   "rule": "the census reads zero; never inherited",
+   "guard": "test_g28_org2.py::test_w2216_the_genesis_hook_is_the_one_birth_writer_and_a_new_entity_inherits_code_never_data"
+  },
+  {
+   "row": "M23",
+   "what_must_not_happen": "the 3D viewer loads an outside or unlisted model, or runs one",
+   "rule": "local, listed, licensed, bounded, parsed only",
+   "guard": "test_g28_org2.py::test_w2212_the_3d_viewer_loads_only_local_listed_licensed_models_bounded_and_executes_nothing_from_them"
+  },
+  {
+   "row": "M24",
+   "what_must_not_happen": "inter-entity channels open without both owners' recorded agreement",
+   "rule": null,
+   "refusal": "refused with a sentence: inter-entity channels are not built and held (MQ16; agentic_core/api/comms.py INTER_ENTITY; FU-2734)"
+  }
+ ],
+ "journey": [
+  {
+   "step": 1,
+   "what": "Genesis makes Alpha: its one profile written at birth through the genesis hook",
+   "guard": "test_g28_org2.py::test_w2216_the_genesis_hook_is_the_one_birth_writer_and_a_new_entity_inherits_code_never_data"
+  },
+  {
+   "step": 2,
+   "what": "Alpha's owner fills seats; members are the owner and appointed holders",
+   "guard": "test_mvp_spine.py::test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority_ends_at_the_read"
+  },
+  {
+   "step": 3,
+   "what": "members talk in channels and communities",
+   "guard": "test_mvp_spine.py::test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_and_unreadable_the_moment_authority_ends"
+  },
+  {
+   "step": 4,
+   "what": "a meeting, typed notes, an AI draft that stays a draft, a decision through Change Control",
+   "guard": "test_mvp_spine.py::test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft"
+  },
+  {
+   "step": 5,
+   "what": "an assignment accepted by a named person's check",
+   "guard": "test_g17_org.py::test_w2208_an_assignment_is_an_organisation_commission_accepted_only_by_a_named_persons_check"
+  },
+  {
+   "step": 6,
+   "what": "the entity's knowledge, searched inside membership, answered with labelled sentences",
+   "guard": "test_g17_org.py::test_w2209_the_entitys_knowledge_is_searched_inside_membership_every_ai_sentence_is_labelled_and_revocation_reaches_all"
+  },
+  {
+   "step": 7,
+   "what": "mentoring, challenges and pathways, nobody graded",
+   "guard": "test_g28_org2.py::test_w2210_mentoring_both_opt_in_the_mentee_owns_the_plan_feedback_is_words_and_the_childrens_safeguards_hold"
+  },
+  {
+   "step": 8,
+   "what": "Genesis makes Beta (through the hook's birth; /establish driven end to end is FU-2735)",
+   "guard": "test_g28_org2.py::test_w2216_the_genesis_hook_is_the_one_birth_writer_and_a_new_entity_inherits_code_never_data"
+  },
+  {
+   "step": 9,
+   "what": "Beta's owner reaches nothing of Alpha on every P9 route and stream",
+   "guard": "test_g28_org2.py::test_w2216_the_genesis_hook_is_the_one_birth_writer_and_a_new_entity_inherits_code_never_data"
+  }
+ ]
+}

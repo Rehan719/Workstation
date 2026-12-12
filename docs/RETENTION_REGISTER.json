@@ -4799,6 +4799,75 @@
     "key": "the account's id (participant; consents)"
    },
    "holds": "per entity: a meeting's recordings, transcripts and AI summaries, SYNTHETIC only (made by the machine's command; capture is held for every account: no recording policy is approved): each item's kind, the participant's account id and display label, a made-up signal's descriptor or a made-up turn's words, the ids a summary is derived from, each participant's own consent, the expiry (policy not decided: the Owner's) and whether its participant removed it; and each live session's connectivity as counts (connected, failed), no person named"
+  },
+  {
+   "store": "computed:agentic_core/org/mentoring.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/mentoring.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/mentoring.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G28's guards open it in their own process and drive the erasure's hook row \"org_g28\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's account id taken out of every offer and pairing, the expertise they declared, the plan and notes they wrote as a mentee and the feedback they gave as a mentor blanked, and a pairing they were in ended; the records kept (W2210)",
+    "key": "the account's id (an offer's by; a pairing's mentor and mentee; feedback's by)"
+   },
+   "holds": "per entity: each offer to mentor (the account id of who offers, their expertise in their own words, declared and not verified, open or withdrawn, when); each pairing (the account ids of its mentor and mentee, when each opted in, its state and who ended it, the mentee's plan and notes with whether each is shared with the mentor or removed, the mentor's feedback in words); no score, rating or rank"
+  },
+  {
+   "store": "computed:agentic_core/org/challenges.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/challenges.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/challenges.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G28's guards open it in their own process and drive the erasure's hook row \"org_g28\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's account id taken out of every challenge they made or judge, the judgements they wrote blanked, and their links and milestones kept as \"an erased account\"; the records kept (W2210)",
+    "key": "the account's id (created_by; judges; a judgement's, link's or milestone's by)"
+   },
+   "holds": "per entity: each challenge (title, criteria in words, the account ids of its judges and maker), the artefacts linked to it by id and who linked them, each judge's words, and each member's own statement that their team reached a milestone (shown only as counts at or above five people); no score, rating or rank"
+  },
+  {
+   "store": "computed:agentic_core/org/pathways.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/pathways.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/pathways.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G28's guards open it in their own process and drive the erasure's hook row \"org_g28\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's own progress taken out whole (it is theirs alone, MQ18) and their account id taken out of the pathways they made; the pathways kept (W2210)",
+    "key": "the account's id (a progress row's key; created_by)"
+   },
+   "holds": "per entity: each pathway (title, its ordered steps as knowledge record ids or Research Library item ids, who made it); each person's own progress, keyed by their account id (the steps they say they completed, and whether they share it with the entity's owner, with when); no certificate, score or ranking"
   }
  ],
  "pending": [

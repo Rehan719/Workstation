@@ -53,7 +53,11 @@ _log = logging.getLogger("agentic_core.org.comms")
 
 HOLD_ID = "H44"
 HOLD_WHAT = "organisation channels and messages"
-KINDS = ("direct", "group", "team", "project", "board", "announcements")
+KINDS = ("direct", "group", "team", "project", "board", "announcements", "community")
+#  W2210 (merged round G28 (R06); P9.10 clause 1) - A COMMUNITY of practice is a channel kind members join and leave by
+#  their own act: its maker is its first member, nobody is added by another, and leaving ends its reads at once (its
+#  readers are its members now, as for any named channel)
+COMMUNITY = "community"
 NAMED_KINDS = ("direct", "group", "team", "project")      # a member makes one, naming its members
 OWNER_KINDS = ("board", "announcements")                   # the entity's owner makes one
 BODY_CAP = 4000
@@ -376,6 +380,9 @@ def create_channel(vsb_id: str, me: str, here: Here, kind: str, title: str, name
         raise Refused(422, f"a {kind} channel names at least one other member; nothing was written")
     if kind in OWNER_KINDS and accounts:
         raise Refused(422, f"a {kind} channel's readers are read from the entity, never named; nothing was written")
+    if kind == COMMUNITY and accounts:
+        raise Refused(422, "a community's members join it by their own act: nobody is added by another; nothing was "
+                           "written")
     post: List[str] = []
     for seat in posters_named:
         aid = here.account_for_seat(seat)
@@ -386,7 +393,8 @@ def create_channel(vsb_id: str, me: str, here: Here, kind: str, title: str, name
     if post and kind != "announcements":
         raise Refused(422, "only an announcements channel names who posts; nothing was written")
     c = {"channel_id": f"ch-{uuid.uuid4().hex[:12]}", "kind": kind, "title": title, "created_by": me,
-         "created_at": _now(), "members": ([me] + accounts) if kind in NAMED_KINDS else [], "posters": post,
+         "created_at": _now(), "members": ([me] + accounts) if kind in NAMED_KINDS + (COMMUNITY,) else [],
+         "posters": post,
          "archived_at": None}
     path = _channels_path(vsb_id)
     with _lock(path):
@@ -415,6 +423,53 @@ def archive_channel(vsb_id: str, channel_id: str, me: str, here: Here) -> Dict[s
             _write(path, doc)
     _log.info("org comms: channel archived %s/%s", vsb_id, channel_id)
     return row
+
+
+# ── W2210 (merged round G28 (R06); P9.10 clause 1) - communities: joined and left by the person's own act ────────────
+COMMUNITY_WHO = ("A community is open to every member of this entity to join by their own act, and to leave the same "
+                 "way; only those who joined read it, and leaving ends its reads at once. Nobody is added by another, "
+                 "and nobody outside this entity sees it.")
+
+
+def communities(vsb_id: str, me: str, here: Here) -> List[Dict[str, Any]]:
+    """Every open community of the entity, for one of its members: its id, title and whether the caller joined. Who
+    else joined, and what is said in it, is shown only to those who joined (channel_shown, the messages' routes)."""
+    if me not in here.ids:
+        raise NotYours()
+    return [{"channel_id": c["channel_id"], "title": c.get("title") or "", "joined": me in readers(c, here)}
+            for c in read_channels(vsb_id) if c.get("kind") == COMMUNITY and not c.get("archived_at")]
+
+
+def _own_act(vsb_id: str, channel_id: str, me: str, here: Here, join: bool) -> Dict[str, Any]:
+    if me not in here.ids or not valid_id(channel_id, "ch"):
+        raise NotYours()
+    path = _channels_path(vsb_id)
+    with _lock(path):
+        doc = _read(path, _new_channels)
+        if not isinstance(doc.get("channels"), list):
+            raise Refused(503, "channels.json could not be read whole (no channel list). Nothing was written.")
+        row = next((x for x in doc["channels"] if isinstance(x, dict) and x.get("channel_id") == channel_id
+                    and x.get("kind") == COMMUNITY), None)
+        if row is None or (not join and me not in (row.get("members") or [])):
+            raise NotYours()
+        if join and row.get("archived_at"):
+            raise Refused(409, "This community is archived: nobody joins it now. Nothing was written.")
+        was = list(row.get("members") or [])
+        row["members"] = (was + [me]) if join and me not in was else (was if join else [a for a in was if a != me])
+        if row["members"] != was:
+            _write(path, doc)
+    _log.info("org comms: community %s %s/%s", "joined" if join else "left", vsb_id, channel_id)
+    return {"channel_id": channel_id, "joined": join, "said": ("You joined this community by your own act."
+                                                              if join else "You left this community: it is no "
+                                                              "longer open to you.")}
+
+
+def join_community(vsb_id: str, channel_id: str, me: str, here: Here) -> Dict[str, Any]:
+    return _own_act(vsb_id, channel_id, me, here, True)
+
+
+def leave_community(vsb_id: str, channel_id: str, me: str, here: Here) -> Dict[str, Any]:
+    return _own_act(vsb_id, channel_id, me, here, False)
 
 
 def _check_links(links: Iterable[Dict[str, Any]]) -> List[Dict[str, str]]:

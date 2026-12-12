@@ -113,6 +113,12 @@ HOOKS = {
                 "and turns blanked with every item derived from them, their display label in adopted minutes made \"a "
                 "participant\" (MQ21), and the live rooms of the process left; nothing is deleted (G17)",
                 "the account's id", "agentic_core.org:erase_hook"),
+    #  G28 (W2210; merged round absorbing R06, R07 and R10): ONE row for the organisation's records the round adds
+    "org_g28": ("an entity's mentoring offers and pairs, challenges and pathways: the person's account id taken out, "
+                "the words they wrote (expertise, a mentee's plan and notes, a mentor's feedback, a judge's words) "
+                "blanked, a pairing they were in ended, and their own pathway progress taken out whole; a community's "
+                "members are a channel's, taken out by the channels' own erasure; nothing else is deleted (G28)",
+                "the account's id", "agentic_core.org:erase_hook_g28"),
     #  G18 (W2112, W2113, W2116, W2117; merged round G18): ATS's verifications, knowledge, entity consents and actions
     "ops_verifications.json": ("ATS's verifications: the verifier's account id taken out (\"an erased account\"); every "
                                "result is kept (W2112)", "the account's id", "agentic_core.ops.verify:erase_hook"),

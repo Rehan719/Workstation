@@ -13,6 +13,8 @@ COPY packages ./packages
 COPY apps/workstation-superapp ./apps/workstation-superapp
 # D01 (W2400) - the pages' Tailwind config reads the one token file at build time (docs/DESIGN_TOKENS.json)
 COPY docs/DESIGN_TOKENS.json ./docs/DESIGN_TOKENS.json
+# G28 (W2212) - the 3D viewer reads its one list of models at build time (components/immersive/ModelViewer.tsx)
+COPY docs/MODELS.json ./docs/MODELS.json
 RUN npm ci --no-audit --no-fund && npm run build --workspace=apps/workstation-superapp
 
 FROM python:3.12-slim

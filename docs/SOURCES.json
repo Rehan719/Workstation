@@ -3096,6 +3096,25 @@
    "used_by": [
     "agentic_core/science/appraisal.py"
    ]
+  },
+  {
+   "id": "equipment-placeholder-model",
+   "names": [
+    "the placeholder model of the equipment viewer"
+   ],
+   "used_by": [
+    "docs/MODELS.json"
+   ],
+   "kind": "authored model",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "docs/MODELS.json",
+   "read_on": "2026-12-12",
+   "read_by": "merged round G28 (W2212), authored in this repository",
+   "says": "Authored in this repository by merged round G28 (W2212): simple shapes drawn in code (components/immersive/ModelViewer.tsx), a bench, a machine and its controls, each an annotation linked to an SOP record of the entity. It is a placeholder, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)', and the scene is labelled 'simulated, not training certification'. No outside asset, licence or term is involved.",
+   "authored_here": true
   }
  ]
 }
