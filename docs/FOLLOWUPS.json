@@ -38335,11 +38335,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.5",
+      "slot": "P13.16",
       "status": "open",
       "closed_by": null,
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B1: yes: public release goes feature by feature, each hold going public when its own conditions are met and the Owner records the release; this amends the 5 December rule that every list item must be signed off first, and the per-hold gate is built before the audit. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P13.5, the item that builds it (W3401).",
-      "slot_source": "the Owner ruled on 2026-12-11 (B1, OD-V11): release per hold; P13.5's gate E reads holds.release_gate(), which then answers per hold",
+      "slot_source": "the Owner ruled on 2026-12-11 (B1, OD-V11): release hold by hold. W2805 (merged round G02) built gate E hold by hold (scripts/audit_gates.py hold_release_refusals, read only); holds.released() itself still asks every item of both lists, and its per-hold form changes the public release path, so it rides the one activation and release list (P13.16's release rows, merged round G43; two reviews)",
       "tier": 2
     },
     {
@@ -40815,10 +40815,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2805",
       "note": "",
-      "slot_source": "the IVVA 2.0 design: gate B (P13.5, V05 W2805) reads the sandbox request log V02 builds; booting every audited backend in a sandbox is gate B's precondition"
+      "slot_source": "the IVVA 2.0 design: gate B (P13.5, V05 W2805) reads the sandbox request log V02 builds; booting every audited backend in a sandbox is gate B's precondition",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in merged round G02 (W2805): scripts/audit_calibration.py backend makes every calibration and counted audit backend as a tester sandbox (tester_sandbox.make: the code copy without answer files, the box with its marker, the kit's plants applied, its plants file beside the root), served by tester_sandbox.py serve, one sandbox per run; scripts/audit_gates.py gate B reads only that sandbox's request log, refuses a sandbox of another commit or configuration, and refuses a run whose backend had no log instead of reading it as no route exercised. Held by test_w2805_ (the backend leg and gate B's blinds). No audit was run. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2462",
@@ -40833,10 +40838,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2805",
       "note": "",
-      "slot_source": "the IVVA 2.0 design: gates A and D (P13.5, V05 W2805) read the run record; check-run binding the ledger is theirs"
+      "slot_source": "the IVVA 2.0 design: gates A and D (P13.5, V05 W2805) read the run record; check-run binding the ledger is theirs",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in merged round G02 (W2805): gate D (scripts/audit_gates.py) and edition 18 (scripts/render_fidelity_ledger.py) re-run check_run on each configuration that ran, against the calibration results file, and refuse on any reason it gives; a sealed run whose fingerprint no calibration passed is refused. Held by test_w2805_ and the changed test_w1791_ leg. No audit was run. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2450",
@@ -41472,6 +41482,122 @@
       "note": "",
       "tier": 2,
       "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
+    },
+    {
+      "id": "FU-2600",
+      "title": "Step D, the dry pass 0 on the support slice, is built for and has not been run: no calibration of any kind has run",
+      "why": "Merged round G02 (rounds v2, 11 Dec 2026) built only what Step D needs (audit_calibration.py backend, score --write --dry recording one entry with dry true that check-run, gate D and the workflow's counted gate never read as a calibration) and ran nothing, as the coordinator's brief said. Step D is the coordinator's, after V01 and V02 (landed): on the support kit, in an isolated session whose filesystem holds only the sandbox (W2800 channel 4), make the backend as a tester sandbox, launch-check it, run fidelity_audit_final.js with args.calibration and args.launch, seal the record, and score it with --write --launch --dry. Its rates go to the Owner as dry, not counted. ACCEPT: one dry entry in docs/AUDIT_CALIBRATION_RESULTS.json, never counted; a miss of the bar is a row by title against P13.3 (the kit or the prompts, never the bar).",
+      "source": "G02 (Step D, coordinator; FU-993's shake-out)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_calibration.py",
+        "docs/AUDIT_CALIBRATION_RESULTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "Step D is FU-993's instrument shake-out, which rides P5.10",
+      "tier": 2
+    },
+    {
+      "id": "FU-2601",
+      "title": "The Owner makes the holdout commitment at their own terminal and commits it before the commit the final audit measures",
+      "why": "W2802 (merged round G02) built the Owner-only holdout command (python -m agentic_core.owner_records holdout new, run, score, burn; seal-cases and review-cell for the review-cell holdout). The Owner's decision F2 (OD-V1, FU-2300, 11 Dec 2026): the Owner holds the hidden test cases, made by one command at their own terminal, with a printed recovery sheet. No round and no AI makes, enters or sees the seed: the command refuses a pipe. ACCEPT: the Owner runs holdout new (k 1 is enough) at their own terminal, keeps the printed sheet (the seed and the commitment's digest) in their password manager, and commits docs/AUDIT_HOLDOUT_COMMITMENTS.json before the commit the audit measures; optionally writes the review-cell case file and seals it with holdout seal-cases. The holdout run and score themselves are the audit's opening (W2819, the M48 rider).",
+      "source": "G02 (W2802, V03; the Owner's decision F2)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/AUDIT_HOLDOUT_COMMITMENTS.json",
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2602",
+      "title": "A harm kit's plant is shown by reading its planted text in the copy, not by driving its route in the copy's app",
+      "why": "W2803 (merged round G02) built one kit per harm slice (docs/audit_kits/: isolation, money, children, care, religion, governance) in the existing schema; support's kit drives its routes in the copy's app (audit_calibration.probes), while each harm kit's probe (text_probes) reads that the planted text is in the copy's file and not in the tree's. A text read shows the plant was made; it does not show the route now behaves as the reason says. ACCEPT: each harm kit plant has a probe that drives its route (or reads its page) in the planted copy's app and sees the defect, and none shows on the unplanted tree; the guard runs them on a copy.",
+      "source": "G02 (W2803, V04)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_calibration.py",
+        "docs/audit_kits/isolation.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the counted calibration on each kit (P13.19, W2819) is the first run that needs the driven probes",
+      "tier": 2
+    },
+    {
+      "id": "FU-2603",
+      "title": "The audit workflow's findings carry no severity on the Owner's one scale, so gate C reads every finding as serious until they do",
+      "why": "W2805 (merged round G02) built gate C on the Owner's decision F1 (OD-V7, FU-2306): critical, high, medium, low; serious means critical or high. fidelity_audit_final.js asks each finding for a tier (its own scale) and no severity, so scripts/audit_gates.py gate C treats a finding with no severity as serious (fail closed): only a register row disposes it (G02 review 2 removed the Owner's-word route). ACCEPT: the workflow's finding schema asks for a severity on the scale with why, the refuter may lower it only with its reason, and gate C reads it; FidelityAuditFinal.test.ts holds the field.",
+      "source": "G02 (W2805, V05)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/workflows/fidelity_audit_final.js",
+        "scripts/audit_gates.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the counted run (P13.19, W2819) is the first whose findings gate C disposes",
+      "tier": 2
+    },
+    {
+      "id": "FU-2604",
+      "title": "Each holdout operator is smoked by compiling its mutated files, not by booting the planted app",
+      "why": "W2802's trap: an operator that stops the app booting is useless. scripts/audit_mutations.py keeps a site only when the mutated Python file still parses, and test_w2802_ compiles every mutated file of a fixed public seed's selection; no guard boots the planted app, because a full boot per operator is too heavy for the guard's machine. ACCEPT: a smoke boots a planted tester sandbox for one fixed public seed with every operator's site and serves one route of each touched module.",
+      "source": "G02 (W2802, V03)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_mutations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's holdout run (P13.19, W2819) is the first boot of a holdout sandbox",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2819",
+        "file": "scripts/audit_mutations.py",
+        "by": "W2802",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2605",
+      "title": "The Owner's other record kinds (children-release, the opt-in wording, the sign-off, external-document, release-manifest) pass a terminal check that a pseudo-terminal in an AI agent's shell also passes",
+      "why": "G02 review 2 found that a pseudo-terminal passes owner_records._typed_at_a_terminal, so an AI agent's shell that opens one passes it. The holdout command and followups.py close --retest now also refuse a process carrying an AI agent session's markers (owner_records.AI_SESSION_MARKERS: CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AI_AGENT); the other kinds the same command writes do not. ACCEPT: every kind's release and withdraw refuses in_an_ai_session() before anything is read, as holdout does, with a guard driving each red; the module's words on what the terminal check does and does not guarantee name every kind. A tripwire, not an authentication: the Owner's key off the machine stays FU-2453's.",
+      "source": "G02 review 2 (W2802)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
     }
   ],
   "routes": [

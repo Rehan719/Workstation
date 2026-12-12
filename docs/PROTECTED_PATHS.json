@@ -268,6 +268,22 @@
   {
    "glob": "scripts/threat_model_check.py",
    "why": "the threat model's check (G04, V11 W2806)"
+  },
+  {
+   "glob": "scripts/audit_mutations.py",
+   "why": "the holdouts' operators, selection and scoring (W2802, merged round G02; P13.2): a loop that could edit it could choose or score the audit's withheld cases"
+  },
+  {
+   "glob": "scripts/audit_gates.py",
+   "why": "the audit's five gates and the retest rule (W2805, merged round G02; P13.5, P13.10): a loop that could edit it could qualify its own work"
+  },
+  {
+   "glob": "docs/audit_kits/**",
+   "why": "the calibration kits, one per harm slice (W2803, merged round G02; P13.3): the audit's answer keys"
+  },
+  {
+   "glob": "docs/AUDIT_HOLDOUT_COMMITMENTS.json",
+   "why": "the Owner's holdout commitments (W2802, merged round G02; P13.2): written only by the Owner's command"
   }
  ],
  "settings": [

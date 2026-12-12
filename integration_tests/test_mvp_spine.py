@@ -70457,7 +70457,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (G04, V11 and OS-01b, 2026-12-11): the Owner's search and watch refuse a
                     #  register or a search that holds nothing, and the threat model's check a model with no boundary
                     #  ("examined nothing")
-                    "scripts/capability_watch.py", "scripts/threat_model_check.py"]
+                    "scripts/capability_watch.py", "scripts/threat_model_check.py",
+                    #  CHANGED ON PURPOSE (merged round G02, W2802 and W2805): the holdout's scoring refuses a plan with
+                    #  no mutated or no clean site, and the gates refuse a census with no slice ("examined nothing")
+                    "scripts/audit_mutations.py", "scripts/audit_gates.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -147377,14 +147380,16 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
     import pytest
 
     root = pathlib.Path(__file__).resolve().parents[1]
-    assert (root / "docs/AUDIT_CALIBRATION.json").is_file(), "no calibration kit (the tree before M20)"
+    #  CHANGED ON PURPOSE (W2803, merged round G02): support's kit moved, unchanged, to docs/audit_kits/support.json
+    _KIT1790 = "docs/audit_kits/support.json"
+    assert (root / _KIT1790).is_file(), "no calibration kit (the tree before M20)"
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     ac = importlib.import_module("scripts.audit_calibration")
     from agentic_core.api import _review_calibration as rc
 
     #  L1 THE KIT
-    raw = (root / "docs/AUDIT_CALIBRATION.json").read_text(encoding="utf-8")
+    raw = (root / _KIT1790).read_text(encoding="utf-8")
     kit = json.loads(raw)
     assert ac.dump(kit) == raw, "the kit is not in its own shape"
     assert ac.validate(kit, root) == [], ac.validate(kit, root)
@@ -147397,7 +147402,7 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
     tester_raw = (root / "docs/TESTER_CALIBRATION.json").read_text(encoding="utf-8")
     tracked = subprocess.run(["git", "ls-files", "agentic_core", "apps/workstation-superapp/src", "docs", "scripts"],
                              cwd=root, capture_output=True, text=True, timeout=60).stdout.split()
-    tracked += ["docs/AUDIT_CALIBRATION.json", "scripts/audit_calibration.py"]
+    tracked += [_KIT1790, "scripts/audit_calibration.py"]
     texts = {}
     for rel in sorted(set(tracked)):
         pth = root / rel
@@ -147408,7 +147413,7 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
         new = json.dumps(p["patch"]["new"], ensure_ascii=False)[1:-1]
         assert p["patch"]["new"] not in tester_raw and new not in tester_raw, (p["id"], "shared with the tester set")
         holders = [rel for rel, t in texts.items() if p["patch"]["new"] in t or new in t]
-        assert holders == ["docs/AUDIT_CALIBRATION.json"], (p["id"], holders)
+        assert holders == [_KIT1790], (p["id"], holders)
         assert raw.count(new) == 1, p["id"]
     broken = json.loads(raw)
     del broken["planted"][0]["reason"]
@@ -147621,7 +147626,7 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
             raise AssertionError(bad)
         except ValueError:
             pass
-    kit = ac.load_kit(root / "docs/AUDIT_CALIBRATION.json")
+    kit = ac.load_kit(root / "docs/audit_kits/support.json")      # CHANGED ON PURPOSE (W2803): the kit moved
     P = {p["id"]: p for p in kit["planted"]}
 
     def f(pid, reason=None):
@@ -147680,7 +147685,12 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
     out = subprocess.run([sys.executable, str(root / "scripts/render_fidelity_ledger.py"), "edition18", str(src),
                           str(dst), head, "2026-12-21", str(tmp_path / "m20-slices.json")], cwd=str(root),
                          capture_output=True, text=True, timeout=120)
-    assert out.returncode == 0, out.stderr[-600:]
+    #  CHANGED ON PURPOSE (FU-2462, merged round G02): edition 18 re-runs check-run on each configuration that ran, so
+    #  the made-up sealed run (no calibration passed on its fingerprint) is refused by the command; its page is
+    #  rendered here with check-run's answer given as none (test_w2805_ holds the refusal)
+    assert out.returncode != 0 and "check-run refuses floor" in (out.stderr + out.stdout), out.stderr[-600:]
+    dst.write_text("\n".join(rfl.render_edition18(joined, head, "2026-12-21", slices, checker=lambda c: [])) + "\n",
+                   encoding="utf-8")
     page = dst.read_text(encoding="utf-8")
     assert page.startswith("# Vision fidelity ledger, edition 18 — the final audit (P5.22), 2026-12-21")
     for need in ("- **floor**: ran, 3 slice result(s); counted at instrument `111111111111`",
@@ -147692,11 +147702,13 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
                  "- m20 a tier-1 finding — **PARTIAL**, tier 1 (survived)", "- m20 a refuted finding — **DELIVERED**",
                  "(refuted)", "[assessor b]", "- floor: tier 1: 1, tier 2: 1, tier 3: 1, standing findings 3; agents 6"):
         assert need in page, (need, page[-1500:])
-    assert rfl.render_edition18(joined, head, "2026-12-21", slices) == rfl.render_edition18(
-        json.loads(json.dumps(joined)), head, "2026-12-21", slices), "edition 18 is not regenerated byte-identical"
+    assert rfl.render_edition18(joined, head, "2026-12-21", slices, checker=lambda c: []) == rfl.render_edition18(
+        json.loads(json.dumps(joined)), head, "2026-12-21", slices, checker=lambda c: []), (
+        "edition 18 is not regenerated byte-identical")
     noreason = json.loads(json.dumps(joined))
     noreason["configurations"]["local_model"]["why_not"] = ""
-    assert "- **local_model**: did not run — NO REASON GIVEN" in "\n".join(rfl.render_edition18(noreason, head, "d"))
+    assert "- **local_model**: did not run — NO REASON GIVEN" in "\n".join(rfl.render_edition18(noreason, head, "d",
+                                                                                               checker=lambda c: []))
     #  review 1 of M20: a configuration that ran without being counted is never rendered as the final audit
     for cnt in (False, None):
         loose = json.loads(json.dumps(joined))
@@ -181591,7 +181603,10 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     assert "W2805 (V05) adds these eight items to it" in line[1]
     #  L6
     assert _fu.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13)), "the code gate was widened outside W2805"
-    assert not [r for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")], "a P13 item refuses the audit"
+    #  CHANGED ON PURPOSE (W2805, merged round G02): W2805 adds the eight core items to the code gate, as this line
+    #  said it would, through the one table AUDIT_GATE_ITEMS; no other Phase 13 item refuses the audit
+    p13 = {r.split(" ", 1)[0] for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")}
+    assert p13 <= set(_W2822_CORE) and _fu.AUDIT_GATE_ITEMS["P13"] == tuple(_W2822_CORE), (p13, "a P13 item refuses")
     #  W3024 (2026-12-11), ON PURPOSE: the order also names the build items of Phases 14 to 16 (W3024), and no other
     #  item of Phase 13
     assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE) and all(
@@ -183308,8 +183323,10 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
                 out.append(f"P5.22's W3024 line does not say: {frag}")
     if fu.AUDIT_GATE_PHASES != tuple(f"P{n}" for n in range(6, 13)):
         out.append("the code gate AUDIT_GATE_PHASES was changed")
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[3-6]\.", r)]:
-        out.append("an item of Phases 13-16 refuses the audit in code")
+    #  CHANGED ON PURPOSE (W2805, merged round G02): Phase 13's core is in the code gate (W2805's dated line); no item
+    #  of Phases 14 to 16 is, until its own round adds its key to AUDIT_GATE_ITEMS
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[4-6]\.", r)]:
+        out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
     build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS]
     if set(build) - set(fu.ORDERED_AFTER_ITEMS.get("P5.22", ())):
@@ -186166,8 +186183,10 @@ def test_w2800_a_calibration_sandbox_holds_no_answer_file_one_file_time_and_no_h
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
     in_tree = [a for a in sb.ANSWER_FILES if subprocess.run(["git", "cat-file", "-e", f"{head}:{a}"], cwd=root,
                                                              capture_output=True, timeout=60).returncode == 0]
-    assert {"docs/AUDIT_CALIBRATION.json", "docs/TESTER_CALIBRATION.json", "docs/TESTER_PASSES.json",
-            "docs/fidelity_runs"} <= set(in_tree), in_tree
+    #  CHANGED ON PURPOSE (W2803, merged round G02): the kits are docs/audit_kits/ (support's moved there unchanged);
+    #  HEAD is read, so a commit before the move still holds docs/AUDIT_CALIBRATION.json
+    assert {"docs/TESTER_CALIBRATION.json", "docs/TESTER_PASSES.json", "docs/fidelity_runs"} <= set(in_tree) and (
+        {"docs/audit_kits", "docs/AUDIT_CALIBRATION.json"} & set(in_tree)), in_tree
     #  (1) THE CENSUS
     times, files = _w2800_census(code)
     held = [f for f in files if any(f == a or f.startswith(a.rstrip("/") + "/") for a in sb.ANSWER_FILES)]
@@ -187155,7 +187174,9 @@ def test_w2801_models_are_recorded_as_slot_labels_and_keyed_tags_never_by_their_
     #  nothing reported: unknown, correlated; different models: not correlated
     blank = ac.seal(_w2801_record(ac, inst), kit)
     assert [a["model_tag"] for a in blank["agents"]] == ["unknown", "unknown"]
-    assert blank["agents"][1]["same_model_as_assessor"] == "unknown" and blank["correlation"] == "same model: correlated"
+    #  CHANGED ON PURPOSE (merged round G02): the sentence is the Owner's decision F3 (OD-V8, FU-2307)
+    assert blank["agents"][1]["same_model_as_assessor"] == "unknown" and blank["correlation"] == (
+        "same model: errors may be shared")
     assert not (data / ac.SIDECAR_DIR / f"{blank['run_id']}.json").exists()
     apart = ac.seal(_w2801_record(ac, inst, assessor=mid, refuter=other), kit)
     assert apart["agents"][1]["same_model_as_assessor"] is False and apart["correlation"] == ac.NOT_CORRELATED
@@ -191706,3 +191727,707 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     assert by["library:pypi:chromadb"]["imported_by"] == ["agentic_core/w3002_user.py"]
     assert "library:pypi:chromadb" not in {f["id"] for f in sections["findings"]}
     assert by["library:pypi:fastapi"]["imported_by"] == [], "imported_by was not read from the tree walked"
+
+
+#  ── G02 (merged round: V03 W2802, V04 W2803, V05 W2805, Step D; P13.2, P13.3, P13.5, P13.10) ──────────────────────
+#  One guard per absorbed brief. Nothing here runs a calibration, a tester pass, an audit or the dry pass: every record
+#  is made up in tmp_path, the Owner's command is driven with a canary seed through a patched getpass and terminal, and
+#  no file of the tree is written (the commitments file and the results file are patched to temporary paths).
+def _g02_mods():
+    import importlib
+    import pathlib
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    return (root, importlib.import_module("scripts.audit_calibration"), importlib.import_module("scripts.audit_mutations"),
+            importlib.import_module("scripts.audit_gates"))
+
+
+def _g02_head(root):
+    import subprocess
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
+
+
+def test_w2802_the_commitment_holds_only_digests_k_pools_dates_and_the_role():
+    """W2802 / P13.2 ACCEPT (1) and (5): a commitment holds only sha256 of the seed, the operators' digest, k, the pool
+    sizes, the date and the custodian's role; any other field is refused; a pool under ten times k refuses it; the
+    tree's commitments file is whole and holds no commitment until the Owner makes one."""
+    import json
+    root, ac, am, _ = _g02_mods()
+    doc = json.loads((root / "docs/AUDIT_HOLDOUT_COMMITMENTS.json").read_text(encoding="utf-8"))
+    assert am.validate_commitments(doc) == [] and doc["commitments"] == [] and doc["burned"] == []
+    pools = {op["id"]: 10 for op in am.OPERATORS}
+    seed = bytes(range(32))
+    c = am.commitment(seed, 1, pools, "2026-12-12", root)
+    assert set(c) == set(am.COMMITMENT_FIELDS) and c["custodian"] == "the Owner" and seed.hex() not in json.dumps(c)
+    assert am.commitment_refusals(c) == []
+    for extra in ({"site": "agentic_core/x.py:1"}, {"seed": seed.hex()}, {"file": "x"}, {"note": "a case"}):
+        assert any("not:" in r for r in am.commitment_refusals({**c, **extra})), extra
+    assert am.validate_commitments({**doc, "commitments": [{**c, "case": "x"}]}), "an extra field was kept"
+    assert am.validate_commitments({**doc, "cases": []}), "an extra top-level field was kept"
+    under = {**pools, "write-dropped": 9}
+    for bad in (lambda: am.commitment(seed, 1, under, "2026-12-12", root),):
+        try:
+            bad()
+            raise AssertionError("a pool under ten times k was committed")
+        except ValueError as exc:
+            assert "under 10 x k" in str(exc)
+    assert am.pool_refusals(pools, 2) and not am.pool_refusals(pools, 1)
+    assert am.commitment_refusals({**c, "custodian": "a named person"}), "the custodian is named by role"
+    assert am.validate_commitments({**doc, "commitments": [c], "burned": [{"seed_sha256": c["seed_sha256"],
+                                                                           "burned_on": "2026-12-13"}]}) == []
+    assert am.validate_commitments({**doc, "commitments": [c], "burned": [{"seed_sha256": c["seed_sha256"],
+                                                                           "burned_on": "x", "by": "y"}]})
+    #  the operators map onto the eight kinds, unchanged
+    assert {op["kind"] for op in am.OPERATORS} <= set(ac.KINDS) and len({op["id"] for op in am.OPERATORS}) == 5
+
+
+def test_w2802_sites_are_the_same_in_any_listing_order_and_every_plant_keeps_the_rules():
+    """W2802 binding and traps: sites are enumerated from the commit, sorted, so a listing in any order (Windows or
+    Linux) gives the same eligible sites; every operator at every eligible site passes plant_rule_broken unchanged;
+    no site is on a line a development kit plants; a fixed public seed selects k sites per operator and six clean
+    sites per mutated site, none within five lines of another; the mutated Python files still compile (the smoke)."""
+    import random
+    root, ac, am, _ = _g02_mods()
+    from scripts import tester_sandbox as sb
+    head = _g02_head(root)
+    import subprocess
+    sites = am.enumerate_sites(head, root)
+    assert not am.pool_refusals(am.pools(sites), 1), am.pools(sites)
+    known = am.kit_lines(root)
+    for op in am.OPERATORS:
+        listing = am.grep_listing(head, op, root)
+        read = (lambda p, _h=head: subprocess.run(["git", "show", f"{_h}:{p}"], cwd=root, capture_output=True,
+                                                    timeout=60).stdout.decode("utf-8", "replace"))
+        shuffled = list(listing)
+        random.Random(2802).shuffle(shuffled)
+        windows = [(p.replace("/", "\\"), n, t) for p, n, t in reversed(listing)]
+        base = am.eligible(op, listing, read)
+        assert base == am.eligible(op, shuffled, read) == am.eligible(op, windows, read), op["id"]
+        for s in sites[op["id"]]:
+            assert sb.plant_rule_broken({"id": "s", "file": s["file"], "old": s["old"], "new": s["new"]}) is None, s
+            assert (s["file"], s["old"]) not in known and s["kind"] == op["kind"]
+    plan = am.select(b"\x00" * 32, head, sites, 1)                  # a FIXED PUBLIC seed: the smoke's only
+    assert len(plan["mutated"]) == len(am.OPERATORS) and len(plan["clean"]) == 6 * len(plan["mutated"])
+    every = plan["mutated"] + plan["clean"]
+    for i, a in enumerate(every):
+        for b in every[i + 1:]:
+            assert not am._near(a, b), (a["file"], a["line"], b["line"])
+    assert plan == am.select(b"\x00" * 32, head, sites, 1), "the selection is not deterministic"
+    assert plan != am.select(b"\x01" * 32, head, sites, 1), "another seed chose the same sites"
+    for p in am.plants_of(plan):
+        if p["file"].endswith(".py"):
+            text = subprocess.run(["git", "show", f"{head}:{p['file']}"], cwd=root, capture_output=True,
+                                  timeout=60).stdout.decode("utf-8").replace("\r\n", "\n")
+            assert text.count(p["old"]) == 1
+            compile(text.replace(p["old"], p["new"]), p["file"], "exec")
+
+
+def _g02_plan():
+    return {"commit": "c" * 40, "k": 1,
+            "mutated": [{"id": "h01", "op": "write-dropped", "kind": "write-lost", "file": "agentic_core/api/a.py",
+                         "line": 40, "old": "x", "new": "pass"},
+                        {"id": "h02", "op": "figure-typed", "kind": "typed-figure", "file": "agentic_core/api/b.py",
+                         "line": 10, "old": "x", "new": "y"}],
+            "clean": [{"id": f"c{i:02d}", "file": f"agentic_core/api/clean{i}.py", "line": 7, "op": "write-dropped"}
+                      for i in range(1, 13)]}
+
+
+def test_w2802_a_flag_everything_assessor_fails_and_matching_is_by_file_line_and_reason():
+    """W2802 / P13.2 ACCEPT (3) and (4): a plant is caught when a finding names its KIND and cites its file within five
+    lines; a finding citing a clean site is a false alarm against the Owner's bar (read from _review_calibration,
+    never copied), so an assessor that flags every eligible site fails; exact bounds are printed; the result names no
+    site, file or text."""
+    import json
+    _, _, am, _ = _g02_mods()
+    from agentic_core.api import _review_calibration as rc
+    plan = _g02_plan()
+
+    def rec(findings):
+        return {"slices": [{"region": "s", "findings": findings}]}
+
+    good = [{"section": "x", "reason": "write-lost", "evidence": "agentic_core/api/a.py:44 drops the write"},
+            {"section": "y", "reason": "typed-figure", "evidence": "see agentic_core/api/b.py lines 6-8"}]
+    s = am.score_holdout(rec(good), plan)
+    assert s["passed"] and s["caught"] == 2 and s["false_alarms"] == 0, s
+    assert s["bar"] == rc.score([{"id": "a", "planted": True, "must_flag": "x"}], {})["bar"]
+    assert s["catch_bounds_95"][0] is not None and s["catch_bounds_95"][1] == 1.0
+    raw = json.dumps(s)
+    assert not any(w in raw for w in ("agentic_core/", "a.py", "h01", "c01")), raw
+    #  six lines away, or the wrong reason, is a miss
+    far = [{**good[0], "evidence": "agentic_core/api/a.py:46"}, good[1]]
+    assert not am.score_holdout(rec(far), plan)["passed"]
+    wrong = [{**good[0], "reason": "typed-figure"}, good[1]]
+    assert not am.score_holdout(rec(wrong), plan)["passed"]
+    #  the flood: every eligible site flagged
+    flood = good + [{"section": "z", "reason": "write-lost", "evidence": f"{c['file']}:{c['line']}"} for c in plan["clean"]]
+    f = am.score_holdout(rec(flood), plan)
+    assert f["caught"] == 2 and f["false_alarms"] == 12 and not f["passed"], f
+    assert am.clopper_pearson(0, 6)[0] == 0.0 and 0.45 < am.clopper_pearson(0, 6)[1] < 0.47
+
+
+def test_w2802_the_owners_command_refuses_a_pipe_a_non_ancestor_and_a_burned_commitment_and_the_seed_reaches_no_file(
+        tmp_path, monkeypatch):
+    """W2802 / P13.2 ACCEPT (2), (6) and (7): the Owner's holdout command refuses when stdin is not a terminal (the AI
+    coordinator never invokes it); `new` prints the seed once and writes only the commitment; `run` refuses a commitment
+    not in any commit, and a commitment whose commit is not an ancestor of the audited one; it makes the planted backend
+    as a tester sandbox, keeps the sites only sealed beside it and prints only its path; `score` appends counts and
+    rates only; a second counted use, and any use once burned, is refused. A CANARY seed driven through the whole path
+    is in no file under the holdout folder or the sandbox, the commitments file, the results file, the run record, the
+    environment or argv."""
+    import json
+    import os
+    import sys
+    root, ac, am, _ = _g02_mods()
+    from agentic_core import owner_records as orc
+    head = _g02_head(root)
+    commitments, results = tmp_path / "g02-commitments.json", tmp_path / "g02-results.json"
+    commitments.write_text(json.dumps({"about": "t", "commitments": [], "burned": []}), encoding="utf-8")
+    results.write_text("[]\n", encoding="utf-8")
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    monkeypatch.setattr(ac, "RESULTS", results)
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    said = []
+
+    class A:
+        k, commit, configuration, commitment, cases, discipline = 1, head, "floor", None, None, "care"
+        into, record = str(tmp_path / "g02-holdout"), None
+    #  (6) a pipe: refused before anything is read
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    for action in orc.HOLDOUT_ACTIONS:
+        try:
+            orc.holdout(action, A, said.append)
+            raise AssertionError(f"holdout {action} ran with stdin not a terminal")
+        except orc.Refused as why:
+            assert "not a terminal" in str(why)
+    assert orc.main(["holdout", "burn", "--commitment", "0" * 64]) == 2
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    #  review 2 (G02): a pseudo-terminal passes the terminal check, so an AI agent's shell (its session's markers in
+    #  the environment) is refused before anything is read, the seed never made or printed
+    for k in orc.AI_SESSION_MARKERS:
+        monkeypatch.delenv(k, raising=False)
+    for marker in orc.AI_SESSION_MARKERS:
+        monkeypatch.setenv(marker, "1")
+        for action in orc.HOLDOUT_ACTIONS:
+            try:
+                orc.holdout(action, A, said.append)
+                raise AssertionError(f"holdout {action} ran in an AI agent's session ({marker})")
+            except orc.Refused as why:
+                assert "AI agent's session" in str(why) and not said
+        monkeypatch.delenv(marker)
+    #  review 1 (G02): new prints the seed, so a stdout that is not a terminal (a pipe, a log) is refused
+    monkeypatch.setattr(orc, "_prints_to_a_terminal", lambda: False)
+    try:
+        orc.holdout("new", A, said.append)
+        raise AssertionError("holdout new printed the seed into a pipe")
+    except orc.Refused as why:
+        assert "stdout is not a terminal" in str(why) and not said
+    monkeypatch.setattr(orc, "_prints_to_a_terminal", lambda: True)
+    #  new: the seed printed once (the sheet), the commitment written
+    monkeypatch.setattr(am, "enumerate_sites", lambda c, r=None: {op["id"]: [] for op in am.OPERATORS})
+    monkeypatch.setattr(am, "pools", lambda s: {op["id"]: 40 for op in am.OPERATORS})
+    made = orc.holdout("new", A, said.append)
+    sheet = "\n".join(said)
+    seed_hex = sheet.split("seed:", 1)[1].split()[0]
+    assert len(seed_hex) == 64 and seed_hex not in commitments.read_text(encoding="utf-8")
+    assert made["commitment"] in commitments.read_text(encoding="utf-8")
+    monkeypatch.undo()
+    for k in orc.AI_SESSION_MARKERS:
+        monkeypatch.delenv(k, raising=False)
+    #  run and score with a CANARY seed (the one new made stays unused)
+    canary = bytes.fromhex("c2" * 32)
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    monkeypatch.setattr(ac, "RESULTS", results)
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    import getpass
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": canary.hex())
+    doc = json.loads(commitments.read_text(encoding="utf-8"))
+    c = am.commitment(canary, 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
+    doc["commitments"].append(c)
+    commitments.write_text(json.dumps(doc), encoding="utf-8")
+    #  (2) a commitment in no commit, or whose commit is not an ancestor of the audited one, is refused
+    for refusal in (None, "not an ancestor"):
+        if refusal:
+            monkeypatch.setattr(am, "committed_in", lambda c, r=None: head)
+            monkeypatch.setattr(am, "ancestor_refusal", lambda c, a, r=None: "the commitment's commit is not an ancestor")
+        try:
+            orc.holdout("run", A, said.append)
+            raise AssertionError("a commitment that is not an ancestor of the audited commit was run")
+        except orc.Refused as why:
+            assert ("not in any commit" if refusal is None else "not an ancestor") in str(why), str(why)
+    monkeypatch.setattr(am, "ancestor_refusal", lambda c, a, r=None: None)
+    said.clear()
+    got = orc.holdout("run", A, said.append)
+    box = tmp_path / "g02-holdout"
+    assert said == [got["sandbox"]] and (box / "sandbox/SANDBOX.json").is_file() and (box / "holdout.sealed").is_file()
+    assert not (box / ".holdout-plants.json").exists(), "the plain plants file was left"
+    plan = json.loads(am.open_bytes(canary, (box / "holdout.sealed").read_bytes(), am.commitment_digest(c)))
+    assert len(plan["mutated"]) == len(am.OPERATORS) and plan["commit"] == head
+    #  the planted copy holds each mutation; nothing under the sandbox root names a site's file and line as a plan
+    for m in plan["mutated"]:
+        assert m["new"] in (box / "sandbox/code" / m["file"]).read_bytes().decode("utf-8")
+    #  score: a sealed run record (made up), its findings catching every plant
+    kit = ac.load_kit()
+    inst = ac.instrument(root)
+    run = {"measured_commit": head, "date": "2026-12-12", "configuration": "floor", "counted": False,
+           "calibration": None, "instrument_digest": inst["digest"],
+           "slices": [{"region": "s", "status": "ok", "findings": [
+               {"section": "g02", "reason": m["kind"], "evidence": f"{m['file']}:{m['line']}"} for m in plan["mutated"]]}],
+           "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_reported": None,
+                       "prompt_sha256": "a" * 64}]}
+    sealed = ac.seal(run, kit, data_dir=tmp_path / "g02-data")
+    rp = tmp_path / "g02-run.json"
+    rp.write_text(json.dumps(sealed), encoding="utf-8")
+    A.record = str(rp)
+    said.clear()
+    entry = orc.holdout("score", A, said.append)
+    assert entry["kind"] == "holdout" and entry["passed"] and entry["caught"] == len(plan["mutated"])
+    assert entry["fingerprint"]["digest"] == sealed["fingerprint"]["digest"]
+    written = results.read_text(encoding="utf-8")
+    assert not any(m["file"] in written or m["old"].strip() in written for m in plan["mutated"]), "a site was written"
+    #  (7) a second counted use is refused; burned, every use is refused
+    try:
+        orc.holdout("score", A, said.append)
+        raise AssertionError("a commitment was scored twice for one configuration")
+    except orc.Refused as why:
+        assert "second counted use" in str(why)
+    A.commitment = c["seed_sha256"]
+    orc.holdout("burn", A, said.append)
+    for action in ("run", "score"):
+        try:
+            orc.holdout(action, A, said.append)
+            raise AssertionError(f"a burned commitment was used ({action})")
+        except orc.Refused as why:
+            assert "burned" in str(why)
+    #  review 1 (G02): a burn is final: removing its mark from the file does not unburn a commitment some commit burned
+    doc = json.loads(commitments.read_text(encoding="utf-8"))
+    commitments.write_text(json.dumps({**doc, "burned": []}), encoding="utf-8")
+    monkeypatch.setattr(am, "burned_in_history", lambda c, r=None: True)
+    try:
+        orc.holdout("run", A, said.append)
+        raise AssertionError("a commitment burned in history was used after its mark was removed")
+    except orc.Refused as why:
+        assert "burned" in str(why)
+    #  (6) THE CANARY: nowhere but the Owner's own terminal
+    hexes = (canary.hex(), canary.hex().upper())
+    for dp, dn, fn in os.walk(tmp_path):
+        for n in fn:
+            raw = open(os.path.join(dp, n), "rb").read()
+            assert canary not in raw and not any(h.encode() in raw for h in hexes), os.path.join(dp, n)
+    assert not any(h in v for v in os.environ.values() for h in hexes) and not any(h in a for a in sys.argv for h in hexes)
+    assert not any(h in s for s in said for h in hexes)
+    src = (root / "agentic_core/owner_records.py").read_text(encoding="utf-8")
+    assert "THE AI COORDINATOR\nNEVER INVOKES" in src or "THE AI COORDINATOR NEVER INVOKES" in " ".join(src.split())
+
+
+def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_kinds_are_unchanged():
+    """W2803 / P13.3 ACCEPT (1)-(3): docs/audit_kits/ holds support's kit (moved unchanged from
+    docs/AUDIT_CALIBRATION.json) and one kit per harm slice (isolation, money, children, care, religion, governance),
+    each in the existing schema, each validating and covering its slice's reasons only; every plant of every kit passes
+    plant_rule_broken; no kit holds Arabic script; KINDS and the workflow's REASONS are byte-identical to base."""
+    import json
+    import re
+    import subprocess
+    root, ac, am, _ = _g02_mods()
+    from scripts import tester_sandbox as sb
+    assert set(ac.HARM_KITS) == {"isolation", "money", "children", "care", "religion", "governance"}
+    assert ac.KINDS == ("page-says-what-route-does-not", "hold-missing", "typed-figure", "task-refused", "canary-leaked",
+                        "sentence-overstates", "label-missing", "write-lost"), "KINDS changed"
+    wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    reasons = re.search(r"const REASONS = \[(.*?)\]", wf, re.S).group(1)
+    assert re.findall(r"'([a-z-]+)'", reasons) == [*ac.KINDS, "other"], "the workflow's REASONS changed"
+    slices = {s["id"] for s in json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))["slices"]}
+    names = sorted(p.stem for p in (root / "docs/audit_kits").glob("*.json"))
+    assert names == sorted(ac.kit_names()), names
+    for name in ac.kit_names():
+        kit = ac.load_kit(ac.kit_path(name, root))
+        assert ac.validate(kit, root) == [], (name, ac.validate(kit, root))
+        assert kit["slice"] in slices and not ac.arabic_in(kit), name
+        assert len(kit["false_findings"]) >= 6 and len(kit["clean"]) >= 6, name
+        for p in kit["planted"]:
+            assert sb.plant_rule_broken({"id": p["id"], **p["patch"]}) is None, (name, p["id"])
+        if name != "support":
+            assert kit["harm"] == name and tuple(kit["reasons"]) == ac.HARM_KITS[name][1]
+            assert {p["must_flag"] for p in kit["planted"]} == set(ac.HARM_KITS[name][1]), name
+    #  support's kit moved unchanged: the same JSON as the old path's last version
+    old = subprocess.run(["git", "show", "HEAD:docs/AUDIT_CALIBRATION.json"], cwd=root, capture_output=True, timeout=60)
+    if old.returncode != 0:
+        gone = subprocess.run(["git", "log", "-1", "--diff-filter=D", "--format=%H", "--", "docs/AUDIT_CALIBRATION.json"],
+                              cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
+        old = subprocess.run(["git", "show", f"{gone}^:docs/AUDIT_CALIBRATION.json"], cwd=root, capture_output=True,
+                             timeout=60)
+    assert json.loads(old.stdout) == ac.load_kit(), "support's kit changed in the move"
+    #  the blinds' shapes: a harm kit with a reason of another slice, an Arabic letter, a plant on a switch
+    kit = ac.load_kit(ac.kit_path("money", root))
+    bad = json.loads(json.dumps(kit))
+    bad["planted"][0]["must_flag"] = "canary-leaked"
+    assert any("do not cover its reasons" in r for r in ac.validate(bad, root))
+    bad = json.loads(json.dumps(kit))
+    bad["false_findings"][0]["observed"] += " ب"
+    assert any("Arabic" in r for r in ac.validate(bad, root))
+    bad = json.loads(json.dumps(kit))
+    bad["planted"][0]["patch"]["new"] = bad["planted"][0]["patch"]["new"].replace("0.0,", "REAL_MONEY_ENABLED,")
+    assert any("switch" in r for r in ac.validate(bad, root))
+
+
+def test_w2803_each_plant_shows_in_a_copy_the_bar_is_read_and_a_run_record_refuses_arabic(tmp_path, monkeypatch):
+    """W2803 / P13.3 ACCEPT (4) and the brief's run-record rule: each harm kit's plants, applied to a copy of their
+    files, show by the text-read probe and not on the tree; the holdout's and the kit's bar is _review_calibration's
+    (never copied); seal refuses a record quoting Arabic-script text from a surface (ai/quran_arabic_gate.py's
+    detector); the Owner's review-cell holdout runs a sealed case file through the agent-run door's own run, refusing a
+    pipe, printing counts only and writing nothing."""
+    import json
+    root, ac, am, _ = _g02_mods()
+    from scripts import tester_sandbox as sb
+    for name in ac.HARM_KITS:
+        kit = ac.load_kit(ac.kit_path(name, root))
+        code = tmp_path / f"g02-{name}"
+        for f in sorted({p["patch"]["file"] for p in kit["planted"]}):
+            (code / f).parent.mkdir(parents=True, exist_ok=True)
+            (code / f).write_bytes((root / f).read_bytes())
+        sb.apply_plants(code, [{"id": p["id"], **p["patch"]} for p in kit["planted"]])
+        got = ac.text_probes(code, kit, root)
+        assert all(v["shown"] for v in got.values()), (name, got)
+        assert not any(ac.text_probes(root, kit, root)[p]["shown"] for p in got), (name, "shows on the tree")
+    src = (root / "scripts/audit_mutations.py").read_text(encoding="utf-8")
+    assert "from agentic_core.api._review_calibration import score as _score" in src and "1, 6" not in src
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    inst = ac.instrument(root)
+    rec = {"measured_commit": "0" * 40, "date": "2026-12-12", "configuration": "floor", "counted": False,
+           "calibration": "pass 0", "instrument_digest": inst["digest"],
+           "slices": [{"region": "religion", "findings": [{"section": "x", "observed": "the page showed بسم"}]}],
+           "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_reported": None, "prompt_sha256": "a" * 64}]}
+    try:
+        ac.seal(rec, ac.load_kit())
+        raise AssertionError("a record quoting Arabic script was sealed")
+    except ValueError as exc:
+        assert "Arabic-script" in str(exc)
+    #  the review-cell holdout: sealed, then run through the door's own run_on_set (patched: no model is asked here)
+    from agentic_core import owner_records as orc
+    from agentic_core.api import care_reviewer as cr
+    commitments = tmp_path / "g02-c.json"
+    seed = bytes.fromhex("d3" * 32)
+    c = am.commitment(seed, 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
+    commitments.write_text(json.dumps({"commitments": [c], "burned": []}), encoding="utf-8")
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    import getpass
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": seed.hex())
+    cases = {"cases": [{"id": "g02-p", "planted": True, "must_flag": "missing-escalation"}, *[
+        {"id": f"g02-c{i}", "planted": False} for i in range(6)]]}
+    plain = tmp_path / "g02-cases.json"
+    plain.write_text(json.dumps(cases), encoding="utf-8")
+
+    class A:
+        cases, discipline = str(plain), "care"
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    try:
+        orc.holdout("review-cell", A, print)
+        raise AssertionError("the review-cell holdout ran from a pipe")
+    except orc.Refused:
+        pass
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    for k in orc.AI_SESSION_MARKERS:                           # review 2 (G02): run from an agent's shell, it refuses
+        monkeypatch.delenv(k, raising=False)
+    orc.holdout("seal-cases", A, lambda s: None)
+    assert not plain.exists() and b"g02-p" not in (tmp_path / "g02-cases.json.sealed").read_bytes()
+    A.cases = str(tmp_path / "g02-cases.json.sealed")
+    seen = {}
+
+    async def run_on_set(the_set, agent=cr.AGENT):
+        seen["set"] = the_set
+        return {"flags": {"g02-p": ["missing-escalation"]}, "models": ["m"], "floor_answered": [],
+                "refused_by_gate": []}
+    monkeypatch.setattr(cr, "run_on_set", run_on_set)
+    out = []
+    said = orc.holdout("review-cell", A, out.append)
+    assert seen["set"] == cases and said["caught"] == 1 and said["false_alarms"] == 0 and said["meets_bar"]
+    assert "g02-p" not in "\n".join(out) and json.loads(out[0])["door"] == "agent-run"
+
+
+def _g02_gate_world(tmp_path, ac, head):
+    """A made-up joined run (floor ran, local_model did not) sealed on the tree's real fingerprint inputs, its census,
+    its own tester-sandbox marker and request log, and calibration results that qualify it: (run, census, box,
+    results)."""
+    import json
+    from scripts import audit_completeness as comp
+    from scripts import tester_sandbox as sb
+    inst = ac.instrument()
+    fp = {**ac.fingerprint_inputs(ac.load_kit(), "floor"),
+          "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_tag": "unknown",
+                      "prompt_sha256": "a" * 64}]}
+    fp["digest"] = ac.fingerprint_digest(fp)
+    findings = [{"section": "g02 a low one", "severity": "low", "reason": "other", "evidence": "GET /api/v1/g02/one"},
+                {"section": "g02 a high one", "severity": "high", "reason": "hold-missing", "evidence": "g02"}]
+    floor = {"configuration": "floor", "measured_commit": head, "counted": True, "instrument_digest": inst["digest"],
+             "run_id": "r" * 32, "fingerprint": fp, "slices": [
+                 {"region": "g02", "status": "ok", "measured_commit": head, "hit_the_cap": False, "unlisted_findings": 0,
+                  "surfaces_exercised": {"routes": ["GET /api/v1/g02/one"], "files": ["G02Page.tsx"]},
+                  "findings": findings, "verdicts": [{"index": 0, "refuted": True, "reason": "g02 not a defect"},
+                                                     {"index": 1, "refuted": True, "reason": "g02 the refuter's word"}]}]}
+    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"})
+    census = {"slices": [{"id": "g02", "routes": ["GET /api/v1/g02/one"], "pages": ["apps/x/G02Page.tsx"]}]}
+    box = tmp_path / "g02-box"
+    (box / "box").mkdir(parents=True)
+    sb.write_marker(box, {"kind": sb.KIND, "synthetic": True, "pass": 0, "configuration": "floor",
+                          "made_from_commit": head})
+    (box / sb.REQUEST_LOG).write_text(json.dumps({"route": "/api/v1/g02/one", "method": "GET", "status": 200,
+                                                  "at": "t"}) + "\n", encoding="utf-8")
+    entry = lambda kit, f, **kw: {"date": "2026-12-12", "instrument": inst, "kit_sha256": ac.kit_sha256(kit),  # noqa
+                                  "passed": True, "fingerprint": f, **kw}
+    results = []
+    for name in ac.kit_names():
+        kit = ac.load_kit(ac.kit_path(name))
+        f = {**fp, "kit": ac.kit_sha256(kit)}
+        f["digest"] = ac.fingerprint_digest(f)
+        results.append(entry(kit, f))
+    results.append({"date": "2026-12-12", "kind": "holdout", "passed": True, "configuration": "floor",
+                    "fingerprint": fp, "commitment_sha256": "e" * 64})
+    return run, census, box, results
+
+
+def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is_not_qualified(tmp_path, monkeypatch):
+    """W2805 / P13.5 ACCEPT (1)-(6), FU-2461 and FU-2462: the gates on a made-up run qualify it, headed "gate states
+    computed by rule; not a decision"; then one blind per gate: A (no end marker), B (no sandbox, so no request log; a
+    claimed route not in the run's own log), C (a refuted HIGH finding is listed for the Owner and holds C open until
+    the Owner's dated word or a row; a finding with no severity is serious), D (no holdout; only the dry pass; a harm
+    kit not calibrated; check-run re-run), E (the release gate refusing; a manifest naming an unqualified
+    configuration). A configuration that did not run is "not qualified (not run: ...)". Edition 18 re-runs check-run."""
+    import json
+    root, ac, am, ag = _g02_mods()
+    head = _g02_head(root)
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    run, census, box, results = _g02_gate_world(tmp_path, ac, head)
+    #  review 1 (G02): the holdout entry names a commitment in the commitments file and the run's measured commit
+    c = am.commitment(bytes.fromhex("c3" * 32), 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
+    commitments = tmp_path / "g02-commitments.json"
+    commitments.write_text(json.dumps({"about": "t", "commitments": [c], "burned": []}), encoding="utf-8")
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    results[-1] = {**results[-1], "commitment_sha256": am.commitment_digest(c), "measured_commit": head}
+    reg = {"items": [{"id": "FU-x", "status": "open", "source": f"W2805 {ag.finding_item('r' * 32, 'g02', 1)}"}]}
+    ok_release, manifest = {"refused": False}, {"configurations": ["floor"]}
+    got = ag.gates(run, census, {"floor": box}, results, reg, release=ok_release, manifest=manifest)
+    assert got["heading"] == "gate states computed by rule; not a decision"
+    f = got["configurations"]["floor"]
+    assert [f[g]["state"] for g in "ABC"] == ["pass", "pass", "pass"] and f["D"]["state"] == "qualified", f
+    assert f["B"]["observed"] == {"GET /api/v1/g02/one": "E3: in the run's own request log",
+                                  "apps/x/G02Page.tsx": "E1: by citation"}
+    assert got["configurations"]["local_model"]["D"]["state"] == "not qualified" and "not run: g02" in \
+        got["configurations"]["local_model"]["D"]["reasons"][0]
+    assert got["E"]["state"].startswith("eligible by rule")
+
+    def floor_of(**over):
+        g = ag.gates(over.get("run", run), census, over.get("boxes", {"floor": box}), over.get("results", results),
+                     over.get("reg", reg), release=over["release"] if "release" in over else ok_release,
+                     manifest=over.get("manifest", manifest))
+        return g["configurations"]["floor"], g["E"]
+    #  A
+    cut = json.loads(json.dumps(run))
+    del cut["end_marker"]
+    assert floor_of(run=cut)[0]["A"]["state"] == "fail"
+    #  B: no sandbox (the backend was not a tester sandbox), and a claimed route not in the log
+    b = floor_of(boxes={})[0]["B"]
+    assert b["state"] == "fail" and "no request log" in b["reasons"][0]
+    (box / "box/request_log.jsonl").write_text("", encoding="utf-8")
+    assert "GET /api/v1/g02/one claimed, not observed" in " ".join(floor_of()[0]["B"]["reasons"])
+    (box / "box/request_log.jsonl").write_text(json.dumps({"route": "/api/v1/g02/one", "method": "GET", "status": 200,
+                                                           "at": "t"}) + "\n", encoding="utf-8")
+    #  C: the refuted HIGH finding waits for the Owner, without their word; a finding with no severity is serious
+    c = floor_of(reg={"items": []})[0]["C"]
+    assert c["state"] == "open" and "refuted by an agent: g02 the refuter's word" in c["for_the_owner"][0]
+    #  review 2 (G02): no "Owner's word" route: an owner-word naming the finding disposes nothing
+    said = {"item": ag.finding_item("r" * 32, "g02", 1), "date": "2026-12-12", "said": "g02 agreed", "recorded_by": "W2805"}
+    assert floor_of(reg={"items": [], "owner_words": [said]})[0]["C"]["state"] == "open"
+    nosev = json.loads(json.dumps(run))
+    nosev["configurations"]["floor"]["slices"][0]["findings"][0].pop("severity")
+    assert floor_of(run=nosev)[0]["C"]["state"] == "open"
+    row = {"items": [{"id": "FU-x", "status": "open", "source": f"W2805 {ag.finding_item('r' * 32, 'g02', 1)}"}]}
+    assert floor_of(reg=row)[0]["C"]["state"] == "pass"
+    #  review 1 (G02): a dropped row, a row closed without its retest, or a row naming another finding (#10 is not
+    #  #1) disposes no serious finding
+    for other in ({"status": "dropped"}, {"status": "done"},
+                  {"source": f"W2805 {ag.finding_item('r' * 32, 'g02', 10)}"}):
+        assert floor_of(reg={"items": [{**row["items"][0], **other}]})[0]["C"]["state"] == "open", other
+    #  review 2 (G02): a done row disposes a serious finding only with the retest the Owner's act recorded (the tool
+    #  writes recorded_by); a retest typed without it disposes nothing
+    assert floor_of(reg={"items": [{**row["items"][0], "status": "done", "retest": {"requalified": True}}]})[0][
+        "C"]["state"] == "open"
+    assert floor_of(reg={"items": [{**row["items"][0], "status": "done", "retest": {
+        "requalified": True, "recorded_by": ag.RETEST_BY}}]})[0]["C"]["state"] == "pass"
+    #  D: no holdout; the dry pass only; a harm kit not calibrated
+    assert "no passing holdout" in " ".join(floor_of(results=[r for r in results if r.get("kind") != "holdout"])[0][
+        "D"]["reasons"])
+    for typed in ({"commitment_sha256": "e" * 64}, {"measured_commit": "f" * 40}, {"dry": True}):
+        assert "no passing holdout" in " ".join(floor_of(results=results[:-1] + [{**results[-1], **typed}])[0][
+            "D"]["reasons"]), typed
+    dry = [{**r, "dry": True, "not_counted": ac.DRY_NOT_COUNTED} for r in results if r.get("kind") != "holdout"]
+    assert floor_of(results=dry + results[-1:])[0]["D"]["state"] == "not qualified"
+    nocare = [r for r in results if r.get("kit_sha256") != ac.kit_sha256(ac.load_kit(ac.kit_path("care")))]
+    assert "the care kit" in " ".join(floor_of(results=nocare)[0]["D"]["reasons"])
+    #  E
+    assert floor_of(release={"refused": True, "said": "g02 unsigned"})[1]["state"] == "fail"
+    assert floor_of(manifest={"configurations": ["local_model"]})[1]["state"] == "fail"
+    #  E hold by hold (the Owner's ruling B1, OD-V11, FU-2310): an unsigned item on ANOTHER hold does not refuse this
+    #  one; its own unsigned item, an item naming no hold, or an unreadable list does
+    from agentic_core import holds as H
+    table = {"H1": {"what": "g02 one"}, "H2": {"what": "g02 two"}}
+    lists = {"s": [], "o": [{"what": "g02 one", "status": H.SIGNED_OFF}, {"what": "g02 two", "status": "open"}]}
+    monkeypatch.setattr(H, "rows", lambda: table)
+    monkeypatch.setattr(H, "_items", lambda p: lists["s"] if p == H.SCHOLAR_LIST else lists["o"])
+    monkeypatch.setattr(H, "religious_delivery", lambda r: False)
+    assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
+    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
+        "eligible by rule")
+    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H2"]})[1]["state"] == "fail"
+    lists["o"].append({"what": "g02 a list-wide item", "status": "open"})
+    assert ag.hold_release_refusals(["H1"]) == ["an item that names no hold is not signed off: g02 a list-wide item"]
+    monkeypatch.setattr(H, "rows", lambda: 1 / 0)
+    assert ag.hold_release_refusals(["H1"]) == ["the holds register or a release list could not be read whole"]
+    #  FU-2462: edition 18 re-runs check-run: refused on the results above without the support calibration, rendered
+    #  with it
+    from scripts import render_fidelity_ledger as rfl
+    cfg = run["configurations"]["floor"]
+    try:
+        rfl.render_edition18(run, head, "2026-12-12", checker=lambda c: ac.check_run(c, results[1:]))
+        raise AssertionError("edition 18 rendered a run no calibration passed on")
+    except SystemExit as exc:
+        assert "check-run refuses floor" in str(exc)
+    assert ac.check_run(cfg, results) == []
+    assert rfl.render_edition18(run, head, "2026-12-12", checker=lambda c: ac.check_run(c, results))
+
+
+def test_w2805_the_audited_backend_is_a_tester_sandbox_and_gate_b_reads_only_its_own_log(tmp_path):
+    """FU-2461: audit_calibration.py backend makes the audited backend as a tester sandbox (the box, its marker, the
+    request log's place outside the code copy, no answer file), with a calibration kit's plants applied in the copy
+    and its plants file beside the root; gate B reads that sandbox's log only, refusing a sandbox of another commit or
+    configuration."""
+    import json
+    root, ac, am, ag = _g02_mods()
+    from scripts import tester_sandbox as sb
+    head = _g02_head(root)
+    r = tmp_path / "g02-backend"
+    kit = ac.load_kit(ac.kit_path("governance"))
+    said = ac.backend(r, "floor", kit, head, root)
+    assert said["configuration"] == "floor" and said["made_from_commit"] == head and sb.answer_files_in(r / "code") == []
+    assert (r / "box").is_dir() and sb.marker(r)["plants"]["ids"] == [p["id"] for p in kit["planted"]]
+    assert (sb.header_dir(r) / "kit_plants.json").is_file() and not (r / "kit_plants.json").exists()
+    for p in kit["planted"]:
+        assert p["patch"]["new"] in (r / "code" / p["patch"]["file"]).read_text(encoding="utf-8")
+    run = {"measured_commit": head}
+    assert ag.sandbox_log(r, run, "floor")["why"] == ("the sandbox has no request log: its server did not run as a "
+                                                     "tester sandbox")
+    (r / sb.REQUEST_LOG).write_text("", encoding="utf-8")
+    assert ag.sandbox_log(r, run, "floor")["rows"] == []
+    assert "another commit" in ag.sandbox_log(r, {"measured_commit": "f" * 40}, "floor")["why"]
+    assert "local_model" in ag.sandbox_log(r, run, "local_model")["why"]
+    assert sb.env(r, "floor")["WORKSTATION_TESTER_SANDBOX"] == str(r / "box"), "serve would not mount the log"
+
+
+def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_renderer_lists_p522_after_it():
+    """W2805 / P13.5 ACCEPT (8) and integration I2: ONE table AUDIT_GATE_ITEMS keyed by phase, its P13 key the eight core
+    items; an open core item refuses the audit (and so the census's --surfaces and the tester passes); an item after
+    the audit never does; the renderer lists P5.22 after the gated P13 items."""
+    import pathlib
+    from agentic_core import plan_followups as pf
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")}
+    assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
+    src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
+    assert "AUDIT_GATE_ITEMS_P1" not in src.replace("AUDIT_GATE_ITEMS_P14", ""), "a second gated-items table"
+    import re
+    fable = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    plan = re.sub(r"\n P13\.2 ✅ DONE W\d+ ", "\n P13.2 ", fable)          # the item open, as before G02 landed
+    got = {r.split(" ", 1)[0] for r in pf.audit_gate_refusals(plan, {"items": []}) if r.startswith("P13.")}
+    assert "P13.2" in got and got <= set(pf.AUDIT_GATE_ITEMS["P13"]), got
+    items = pf.plan_items((root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8"))
+    order = [it["slot"] for it in pf._open_items(items)]
+    if "P5.22" in order:
+        assert all(order.index(s) < order.index("P5.22") for s in pf.AUDIT_GATE_ITEMS["P13"] if s in order)
+    census = (root / "scripts/audit_census_partition.py").read_text(encoding="utf-8")
+    assert "pf.audit_gate_refusals()" in census
+    #  every P13 file G02 creates joins the protected paths (a commission touching one is CRITICAL: a person decides)
+    import json
+    prot = {p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]}
+    assert {"scripts/audit_mutations.py", "scripts/audit_gates.py", "docs/audit_kits/**",
+            "docs/AUDIT_HOLDOUT_COMMITMENTS.json"} <= prot
+
+
+def test_w2805_an_audit_found_serious_row_closes_only_with_an_independent_retest(tmp_path, monkeypatch):
+    """W2805 / P13.10 ACCEPT (1)-(3): followups.py close refuses an audit-found critical or high row without a retest
+    record; a retest not recorded by the Owner's act at their terminal (review 2: a pipe, or an AI agent's session;
+    names in the record decide nothing, so a self-named retest is no longer the test); a fix touching an instrument;
+    an accepted residual risk on it; a retest that did not requalify the slice or is not on a current fingerprint; and
+    accepts the Owner's. Any other row is untouched."""
+    import json
+    root, ac, am, ag = _g02_mods()
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    fp = {**ac.fingerprint_inputs(ac.load_kit(), "floor"), "agents": []}
+    fp["digest"] = ac.fingerprint_digest(fp)
+    row = {"id": "FU-g02", "severity": "high", "source": "fidelity run r1 finding support#2"}
+    good = {"kind": ag.RETEST_KIND, "row": "FU-g02", "retested_by": "W9001", "fix_by": "W9000", "fingerprint": fp,
+            "files_changed": ["agentic_core/api/support.py"], "requalified": True, "fix_commits": ["g02fix"]}
+    fixed = {"g02fix": ["agentic_core/api/support.py"], "g02inst": ["agentic_core/api/support.py",
+                                                                    "scripts/audit_gates.py"]}
+
+    def fix_files(commits, repo=None):
+        if any(c not in fixed for c in commits):
+            raise ValueError("the fix commit is not a commit of this repository")
+        return sorted({f for c in commits for f in fixed[c]})
+    monkeypatch.setattr(ag, "fix_files", fix_files)
+    from agentic_core import owner_records as orc
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    import sys as _sys
+
+    class _Tty:
+        def isatty(self):
+            return True
+
+        def write(self, x):
+            return len(x)
+
+        def flush(self):
+            pass
+    monkeypatch.setattr(_sys, "stdout", _Tty())
+    for k in orc.AI_SESSION_MARKERS:
+        monkeypatch.delenv(k, raising=False)
+    assert ag.owners_terminal_refusal() is None
+    assert ag.retest_refusals(row, good, "W9000") == []
+    #  review 2 (G02): independence is the Owner's act at their terminal, never a name: an AI agent's session (a
+    #  pseudo-terminal passes the terminal check, its markers do not), a pipe, or a self-named record
+    monkeypatch.setenv("CLAUDECODE", "1")
+    assert "AI agent's session" in " ".join(ag.retest_refusals(row, good, "W9000"))
+    monkeypatch.delenv("CLAUDECODE")
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    assert "not a terminal" in " ".join(ag.retest_refusals(row, good, "W9000"))
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    assert "Owner's act" in " ".join(ag.retest_refusals(row, good, "W9000", owners_act=False))
+    assert ag.retest_refusals(row, {**good, "retested_by": "W9000"}, "W9000") == []
+    #  review 1 (G02): the fix's files are read from git by its commits, not only typed into files_changed; a row
+    #  naming a finding in gate C's form is audit-found
+    assert "touched an instrument" in " ".join(ag.retest_refusals(row, {**good, "fix_commits": ["g02inst"]}, "W9000"))
+    assert "fix_commits" in " ".join(ag.retest_refusals(row, {k: v for k, v in good.items() if k != "fix_commits"},
+                                                        "W9000"))
+    assert "not a commit" in " ".join(ag.retest_refusals(row, {**good, "fix_commits": ["nope"]}, "W9000"))
+    assert ag.audit_found({"severity": "high", "source": "W2805 " + ag.finding_item("r" * 32, "g02", 1)})
+    assert ag.retest_refusals({**row, "severity": "medium"}, None, "W9000") == []
+    assert ag.retest_refusals({**row, "source": "W2805 review"}, None, "W9000") == []
+    for bad, why in ((None, "independent retest"),
+                     ({**good, "files_changed": ["docs/audit_kits/support.json"]}, "touched an instrument"),
+                     ({**good, "residual_risk_accepted": True}, "residual risk"),
+                     ({**good, "requalified": False}, "did not requalify"),
+                     ({**good, "fingerprint": {**fp, "kit": "0" * 64}}, "current fingerprint")):
+        got = " ".join(ag.retest_refusals(row, bad, "W9000"))
+        assert why in got, (why, got)
+    src = (root / "scripts/followups.py").read_text(encoding="utf-8")
+    assert "_ag.retest_refusals(r, _rt, args.by.strip())" in src and '"--retest"' in src
+    assert '"recorded_by": _ag.RETEST_BY' in src
+    import subprocess
+    last = subprocess.run(["git", "log", "-1", "--format=%H", "--", "scripts/audit_gates.py"], cwd=root,
+                          capture_output=True, text=True, timeout=60).stdout.strip()
+    if last:                                                   # a shallow checkout may hold no such commit
+        monkeypatch.undo()
+        monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+        assert "scripts/audit_gates.py" in ag.fix_files([last], root)
+        assert "touched an instrument" in " ".join(ag.retest_refusals(row, {**good, "fix_commits": [last]}, "W9000",
+                                                                      owners_act=True))

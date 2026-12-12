@@ -410,6 +410,12 @@ def _open_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 #  scripts/followups.py owner-word into the register's "owner_words" (the item, the date, the Owner's words, the round).
 AUDIT_GATE_PHASES = tuple(f"P{n}" for n in range(6, 13))
 AUDIT_GATE_OWNER_ITEM = "P10.22"
+#  W2805 (V05, merged round G02; integration I2) - THE ONE TABLE OF GATED ITEMS, KEYED BY PHASE: the items of a later
+#  phase that hold the audit beside every item of Phases 6 to 12. Phase 13's eight core items (P5.22's dated line of
+#  W2822: "W2805 (V05) adds these eight items to it") are its first key; later rounds add their phases' keys here (P14
+#  to P17, by their own rounds and their own dated lines), never a second table. The renderer's order
+#  (ORDERED_AFTER_ITEMS) is unchanged and already lists P5.22 after these eight.
+AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")}
 
 
 def owner_word(register: Any, item: str = AUDIT_GATE_OWNER_ITEM) -> Optional[Dict[str, Any]]:
@@ -433,7 +439,8 @@ def owner_word(register: Any, item: str = AUDIT_GATE_OWNER_ITEM) -> Optional[Dic
 
 def audit_gate_refusals(prompt_text: Optional[str] = None, register: Any = None) -> List[str]:
     """Every reason the final audit, and the AI tester passes after it, may not begin: each open plan item of Phases 6
-    to 12 (P10.22 excepted only while the register holds the Owner's dated word for it). An unreadable plan refuses."""
+    to 12 (P10.22 excepted only while the register holds the Owner's dated word for it), and each open item of the one
+    gated-items table (AUDIT_GATE_ITEMS, W2805: Phase 13's core). An unreadable plan refuses."""
     if prompt_text is None:
         prompt_text = read_doc(PROMPT)
     if register is None:
@@ -442,8 +449,9 @@ def audit_gate_refusals(prompt_text: Optional[str] = None, register: Any = None)
     if not items:
         return ["the delivery plan could not be read, so whether Phases 6 to 12 are closed cannot be known"]
     out = []
+    gated = {slot for slots in AUDIT_GATE_ITEMS.values() for slot in slots}
     for it in _open_items(items):
-        if it["slot"].split(".")[0] not in AUDIT_GATE_PHASES:
+        if it["slot"].split(".")[0] not in AUDIT_GATE_PHASES and it["slot"] not in gated:
             continue
         if it["slot"] == AUDIT_GATE_OWNER_ITEM and owner_word(register) is not None:
             continue

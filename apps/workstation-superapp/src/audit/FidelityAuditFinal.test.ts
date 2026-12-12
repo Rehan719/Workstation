@@ -208,6 +208,11 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
     await expect(run({ ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [
       { ...PASSING, not_counted: 'assessor could read the pristine tree: calibration NOT COUNTED' }] }, plantedRun))
       .rejects.toThrow('none passing');
+    //  G02 (Step D; W2802) - the dry pass 0 and a holdout's score are never a calibration a counted run stands on
+    for (const entry of [{ ...PASSING, dry: true }, { ...PASSING, kind: 'holdout' }]) {
+      await expect(run({ ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [entry] }, plantedRun))
+        .rejects.toThrow('none passing');
+    }
   });
 
   //  W2800 review 2 - no calibration run (the dry pass included) starts without launch-check's isolated verdict

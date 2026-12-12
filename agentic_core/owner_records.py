@@ -55,6 +55,47 @@ store), and holds.store_kept_by_the_owners_user reads a store only when it is a 
 and writable by no group or other user (the writer leaves it 0600). A record's `by` is a name, not a proof: a process
 running as the platform's own user could still write the store; an Owner's signature by a key kept off the machine is
 FU-2453.
+
+W2802 (V03, merged round G02; P13.2) adds the kind `holdout`: the Owner's withheld holdouts with clean controls (the
+operators, the selection, the commitment and the scoring are scripts/audit_mutations.py's). It is the Owner's command
+ONLY, typed at their own terminal; THE AI COORDINATOR NEVER INVOKES IT, and every action refuses unless stdin is a
+terminal (a pipe, a script or an AI session's shell is refused before anything is read). The seed is 32 random bytes
+the command makes, printed ONCE with a recovery sheet for the Owner's password manager, and afterwards entered only
+by getpass (no echo): never in argv, an environment variable, a log, the tree, the sandbox or a run record.
+
+    python -m agentic_core.owner_records holdout new --k 1                   # the seed, the sheet, the commitment
+    python -m agentic_core.owner_records holdout run --into DIR_OUTSIDE_REPO --commit C --configuration floor
+    python -m agentic_core.owner_records holdout score RUN.json --into DIR_OUTSIDE_REPO
+    python -m agentic_core.owner_records holdout burn --commitment SEED_SHA256
+    python -m agentic_core.owner_records holdout seal-cases --cases CASES.json          # the review-cell holdout file
+    python -m agentic_core.owner_records holdout review-cell --discipline care --cases CASES.json.sealed
+
+`new` writes only the commitment (docs/AUDIT_HOLDOUT_COMMITMENTS.json: digests, k, pool sizes, dates, the custodian's
+role), which the Owner commits before the commit to be audited. `run` checks the commitment (unburned; its commit an
+ancestor of C), makes the planted backend as a tester sandbox at DIR/sandbox (W2800's isolation, the request log of
+FU-2461), keeps the selected sites only AES-GCM-sealed at DIR/holdout.sealed (beside the sandbox, never in it), and
+prints only the sandbox's path for the coordinator. `score` asks for the seed again and appends to
+docs/AUDIT_CALIBRATION_RESULTS.json only counts and rates per KIND, exact bounds, the fingerprint, the commitment's
+digest and "holdout": no site, file or text; one score per commitment and configuration. `burn` appends a burn mark;
+a burned commitment is never used again. A lost seed voids its commitment: make a new one (before M48) at no other
+cost.
+
+WHAT THE TERMINAL CHECK DOES AND DOES NOT GUARANTEE (review 2, G02). It guarantees that the command's stdin (and, for
+`new`, its stdout) is a terminal, so the seed is never read from, or printed into, a pipe, a file, a log or a CI job,
+and that no AI agent's shell runs it (AI_SESSION_MARKERS: the environment Claude Code and other agents give every
+command they run). It does NOT authenticate a person: the Owner's own terminal is a pseudo-terminal, and any process
+that can open one (script, expect, python's pty) and drop those variables passes both checks; that is deliberate
+tampering, which no local check stops (an Owner's key kept off the machine is FU-2453). What holds whoever passes it:
+the seed is made by `new` from os.urandom, shown once on that terminal and kept nowhere afterwards (the commitment
+holds only sha256 of 32 random bytes; no file, argv, environment variable, log, sandbox or run record holds the seed;
+core dumps are off and the process is not dumpable while it is in memory), so the seed cannot be read back after `new`
+by anyone who did not see that terminal; the selected sites exist only AES-GCM-sealed under HKDF-SHA256(seed), which
+is typed only by getpass, so they stay unreadable without it (the plain plants file lives only while the sandbox is
+made, and the sandbox's header names the plants by opaque ids). The planted copy itself differs from the commit at
+the sites, which is why the assessors never reach the repository (launch-check) and the coordinator never invokes
+this command: an agent that sees `new`'s terminal knows the seed, and that commitment must be burned. The review-cell holdout (W2803) is an Owner-custodied case file in the review set's schema, sealed the same way
+and fed through the agent-run door's own run (the reviewer's run_on_set); it prints counts only and writes nothing;
+the Care reviewer's second calibration run (FU-1831) stays the Owner's.
 """
 from __future__ import annotations
 
@@ -347,7 +388,311 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             "expiry": args.expiry}
 
 
+# ── W2802 (V03, merged round G02; P13.2) - THE OWNER'S HOLDOUTS ───────────────────────────────────────────────────────
+HOLDOUT_ACTIONS = ("new", "run", "score", "burn", "seal-cases", "review-cell")
+NOT_A_TERMINAL = ("the holdout command is the Owner's, typed at their own terminal: stdin is not a terminal (a pipe, a "
+                  "script or an AI session), so nothing was read or written")
+#  Review 2 (G02) - the environment variables an AI coding agent's shell carries (Claude Code sets CLAUDECODE and
+#  CLAUDE_CODE_ENTRYPOINT in every command it runs; AI_AGENT is the cross-vendor marker). A pseudo-terminal passes the
+#  terminal check, so a command run from an agent's shell through one is refused by these instead. A tripwire, not
+#  an authentication: a process that removes them passes (see the module's words).
+AI_SESSION_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "AI_AGENT")
+IN_AN_AI_SESSION = ("this is the Owner's act at their own terminal, and this process runs in an AI agent's session "
+                    "(its environment names one), so nothing was read or written")
+
+
+def in_an_ai_session(environ: Optional[Dict[str, str]] = None) -> bool:
+    """Review 2 (G02): whether this process carries an AI agent session's markers (AI_SESSION_MARKERS)."""
+    import os
+    env = os.environ if environ is None else environ
+    return any(str(env.get(k) or "").strip() for k in AI_SESSION_MARKERS)
+
+
+def _repo() -> Any:
+    from pathlib import Path
+    return Path(__file__).resolve().parents[1]
+
+
+def _mods():
+    import sys as _sys
+    root = str(_repo())
+    if root not in _sys.path:
+        _sys.path.insert(0, root)
+    from scripts import audit_calibration as ac, audit_mutations as am
+    return ac, am
+
+
+def _prints_to_a_terminal() -> bool:
+    """Review 1 (G02): `holdout new` prints the seed, so its stdout too is a terminal, never a pipe, a log or a file."""
+    try:
+        return bool(sys.stdout is not None and sys.stdout.isatty())
+    except (AttributeError, ValueError, OSError):
+        return False
+
+
+def _no_core_dumps() -> None:
+    """Review 1 (G02): while the seed is in memory, this process writes no core dump and (Linux) is not dumpable, so
+    a crash file or another process of the same user reading /proc/PID/mem does not get it. Best effort."""
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    except (ImportError, ValueError, OSError):
+        pass
+    if sys.platform.startswith("linux"):
+        try:
+            import ctypes
+            ctypes.CDLL(None, use_errno=True).prctl(4, 0, 0, 0, 0)          # PR_SET_DUMPABLE, 0
+        except (OSError, AttributeError):
+            pass
+
+
+def _read_seed() -> bytes:
+    """The seed, by getpass at a terminal only: 64 hex digits."""
+    import getpass
+    if not _typed_at_a_terminal():
+        raise Refused(NOT_A_TERMINAL)
+    said = getpass.getpass("The holdout seed (64 hex digits; not shown): ").strip().lower()
+    try:
+        seed = bytes.fromhex(said)
+    except ValueError:
+        seed = b""
+    if len(seed) != 32:
+        raise Refused("the seed is the 64 hex digits of the recovery sheet")
+    return seed
+
+
+def _outside_repo(path: Any) -> Any:
+    from pathlib import Path
+    p = Path(path).resolve()
+    if p == _repo() or _repo() in p.parents:
+        raise Refused("a holdout's folder is outside the repository (the holdout never enters it until burned)")
+    return p
+
+
+def _commitments(am: Any) -> Dict[str, Any]:
+    doc = am.load_commitments() if am.COMMITMENTS.exists() else {"commitments": [], "burned": []}
+    bad = am.validate_commitments(doc)
+    if bad:
+        raise Refused("the commitments file is not whole: " + "; ".join(bad))
+    return doc
+
+
+def _write_commitments(am: Any, doc: Dict[str, Any]) -> None:
+    bad = am.validate_commitments(doc)
+    if bad:
+        raise Refused("; ".join(bad))
+    am.COMMITMENTS.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def _found(am: Any, seed: bytes) -> Dict[str, Any]:
+    try:
+        return am.find_commitment(_commitments(am), seed)
+    except ValueError as why:
+        raise Refused(str(why)) from None
+
+
+def _usable(am: Any, doc: Dict[str, Any], seed: bytes, audited: str) -> Dict[str, Any]:
+    try:
+        c = am.find_commitment(doc, seed)
+    except ValueError as why:
+        raise Refused(str(why)) from None
+    if am.burned(doc, c, _repo()):
+        raise Refused("this commitment is burned: a burned commitment is never used again (make a new one)")
+    why = am.ancestor_refusal(c, audited, _repo())
+    if why:
+        raise Refused(why)
+    return c
+
+
+def holdout(action: str, args: Any, out: Callable[[str], None] = print) -> Dict[str, Any]:
+    """One holdout action (see the module's words). Raises Refused, writing nothing, when it may not be done."""
+    import os
+    from pathlib import Path
+    if action not in HOLDOUT_ACTIONS:
+        raise Refused(f"the holdout action is one of {', '.join(HOLDOUT_ACTIONS)}")
+    if not _typed_at_a_terminal():
+        raise Refused(NOT_A_TERMINAL)
+    if in_an_ai_session():                      # review 2 (G02): a pty in an agent's shell passes the terminal check
+        raise Refused(IN_AN_AI_SESSION)
+    ac, am = _mods()
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    if action == "new":
+        if not _prints_to_a_terminal():
+            raise Refused("the recovery sheet is printed to the Owner's terminal only: stdout is not a terminal (a "
+                          "pipe or a file would keep the seed), so nothing was made")
+        import subprocess
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=_repo(), capture_output=True, text=True,
+                              timeout=60).stdout.strip()
+        doc = _commitments(am)
+        seed = os.urandom(32)
+        try:
+            c = am.commitment(seed, int(args.k), am.pools(am.enumerate_sites(head, _repo())), today, _repo())
+        except ValueError as why:
+            raise Refused(str(why)) from None
+        doc.setdefault("commitments", []).append(c)
+        doc.setdefault("burned", [])
+        _write_commitments(am, doc)
+        out("THE HOLDOUT RECOVERY SHEET - print it or keep it in your password manager; never paste it into an AI "
+            "session or a file in the repository.")
+        out(f"  seed:       {seed.hex()}")
+        out(f"  commitment: {c['seed_sha256']}  (k {c['k']}, made {c['made_on']})")
+        out("Written: the commitment only. Commit docs/AUDIT_HOLDOUT_COMMITMENTS.json before the commit to be audited.")
+        return {"commitment": c["seed_sha256"]}
+    if action == "burn":
+        doc = _commitments(am)
+        sha = str(args.commitment or "").strip().lower()
+        if not any(c.get("seed_sha256") == sha for c in doc.get("commitments") or []):
+            raise Refused("no commitment has that digest")
+        if any(b.get("seed_sha256") == sha for b in doc.get("burned") or []):
+            raise Refused("that commitment is already burned")
+        doc.setdefault("burned", []).append({"seed_sha256": sha, "burned_on": today})
+        _write_commitments(am, doc)
+        out(f"Burned: {sha} on {today}; it is never used again.")
+        return {"burned": sha}
+    if action == "seal-cases":
+        seed = _read_seed()
+        c = _found(am, seed)
+        src = Path(args.cases)
+        _outside_repo(src)
+        sealed = am.seal_bytes(seed, src.read_bytes(), "review-cell:" + am.commitment_digest(c))
+        dst = src.with_name(src.name + ".sealed")
+        dst.write_bytes(sealed)
+        os.chmod(dst, 0o600)
+        src.unlink()
+        out(f"Sealed: {dst} (the plain file was removed).")
+        return {"sealed": str(dst)}
+    if action == "review-cell":
+        return _review_cell(am, args, out)
+    seed = _read_seed()
+    doc = _commitments(am)
+    into = _outside_repo(args.into)
+    if action == "run":
+        import subprocess
+        commit = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{args.commit}^{{commit}}"], cwd=_repo(),
+                                capture_output=True, text=True, timeout=60).stdout.strip()
+        if len(commit) != 40:
+            raise Refused("--commit names a commit of this repository")
+        c = _usable(am, doc, seed, commit)
+        try:
+            plan = am.select(seed, commit, am.enumerate_sites(commit, _repo()), int(c["k"]))
+        except ValueError as why:
+            raise Refused(str(why)) from None
+        from scripts import tester_sandbox as sb
+        try:                                    # review 1 (G02): the root is checked before the plain sites are written
+            sb.check_root(into / "sandbox", None, _repo())
+        except sb.Refused as why:
+            raise Refused(str(why)) from None
+        into.mkdir(parents=True, exist_ok=True)
+        plain = into / ".holdout-plants.json"
+        fd = os.open(plain, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(am.plants_of(plan), fh)
+        try:
+            try:
+                sb.make(into / "sandbox", 0, args.configuration, commit=commit, plants=plain, repo=_repo())
+            except sb.Refused as why:
+                raise Refused(str(why)) from None
+        finally:
+            plain.unlink(missing_ok=True)
+        sealed = into / "holdout.sealed"
+        sealed.write_bytes(am.seal_bytes(seed, json.dumps(plan).encode("utf-8"), am.commitment_digest(c)))
+        os.chmod(sealed, 0o600)
+        out(str((into / "sandbox").resolve()))
+        return {"sandbox": str((into / "sandbox").resolve())}
+    #  score
+    rec = json.loads(Path(args.record).read_text(encoding="utf-8"))
+    measured = str(rec.get("measured_commit") or "")
+    c = _usable(am, doc, seed, measured)
+    fp = rec.get("fingerprint")
+    if not isinstance(fp, dict) or ac.fingerprint_digest(fp) != fp.get("digest"):
+        raise Refused("the run record is not sealed (python scripts/audit_calibration.py seal RUN.json)")
+    if rec.get("calibration") or rec.get("counted"):
+        raise Refused("a holdout is scored on the assessor's holdout run, never on a calibration or a counted run")
+    results = json.loads(ac.RESULTS.read_text(encoding="utf-8"))
+    dig = am.commitment_digest(c)
+    if any(r.get("kind") == am.RESULT_KIND and r.get("commitment_sha256") == dig
+           and r.get("configuration") == rec.get("configuration") for r in results):
+        raise Refused("this commitment is already scored for this configuration: a second counted use is refused")
+    try:
+        plan = json.loads(am.open_bytes(seed, (into / "holdout.sealed").read_bytes(), dig).decode("utf-8"))
+    except (OSError, ValueError) as why:
+        raise Refused(f"the sealed sites could not be opened ({why})") from None
+    if plan.get("commit") != measured:
+        raise Refused("the run measured another commit than the holdout was planted on")
+    scored = am.score_holdout(rec, plan)
+    if results and today < max(str(r.get("date")) for r in results):
+        raise Refused("today is before the last entry's date")
+    entry = {"date": today, **scored, "commitment_sha256": dig, "configuration": rec.get("configuration"),
+             "measured_commit": measured, "fingerprint": fp, "counted": False}
+    if ac.model_ids_in(entry):
+        raise Refused("the entry would name a model")
+    ac.RESULTS.write_bytes(ac.dump(list(results) + [entry]).encode())
+    out(json.dumps({k: v for k, v in entry.items() if k != "fingerprint"}, indent=1))
+    return entry
+
+
+def _review_cell(am: Any, args: Any, out: Callable[[str], None]) -> Dict[str, Any]:
+    """W2803 - the review-cell holdout: the Owner's sealed case file, run through the agent-run door's own run (the
+    reviewer module's run_on_set, which POST /api/v1/review/calibration/agent-run calls), refused as the door refuses
+    a floor answer or two models, scored with the Owner's bar. Counts only are printed; nothing is written."""
+    import asyncio
+    import importlib
+    from pathlib import Path
+    from agentic_core.api import _review_calibration as cal
+    if args.discipline not in cal.SHOWN_BY:
+        raise Refused(f"no reviewer agent for {args.discipline!r}")
+    seed = _read_seed()
+    c = _found(am, seed)
+    src = _outside_repo(args.cases)
+    try:
+        the_set = json.loads(am.open_bytes(seed, Path(src).read_bytes(), "review-cell:" + am.commitment_digest(c)))
+    except (OSError, ValueError) as why:
+        raise Refused(f"the sealed case file could not be opened ({why})") from None
+    got = asyncio.run(importlib.import_module(cal.SHOWN_BY[args.discipline]).run_on_set(the_set))
+    if got.get("floor_answered") or got.get("refused_by_gate") or len(got.get("models") or []) != 1:
+        raise Refused("not scored: as the agent-run door refuses, a case the floor answered or the gate refused, or "
+                      "two models, is no review")
+    s = cal.score(the_set.get("cases") or [], got.get("flags") or {})
+    said = {k: s[k] for k in ("planted_cases", "caught", "clean_cases", "false_alarms", "meets_bar", "bar")}
+    out(json.dumps({"door": cal.AGENT_DOOR, "holdout": True, **said}, indent=1))
+    return said
+
+
+def holdout_main(argv: List[str]) -> int:
+    ap_ = argparse.ArgumentParser(prog="python -m agentic_core.owner_records holdout",
+                                  description="The Owner's withheld holdouts (W2802), typed at their own terminal only.")
+    ap_.add_argument("action", choices=HOLDOUT_ACTIONS)
+    ap_.add_argument("record", nargs="?", help="score: the sealed holdout run record")
+    ap_.add_argument("--k", type=int, default=1)
+    ap_.add_argument("--into")
+    ap_.add_argument("--commit")
+    ap_.add_argument("--configuration", choices=("floor", "local_model"), default="floor")
+    ap_.add_argument("--commitment")
+    ap_.add_argument("--cases")
+    ap_.add_argument("--discipline", default="care")
+    args = ap_.parse_args(argv)
+    if _typed_at_a_terminal():
+        _no_core_dumps()                                            # the Owner's own run only (review 1, G02)
+    try:
+        if args.action in ("run", "score") and not args.into:
+            raise Refused("--into names the holdout's folder outside the repository")
+        if args.action == "run" and not args.commit:
+            raise Refused("--commit names the commit to audit")
+        if args.action == "score" and not args.record:
+            raise Refused("score names the sealed run record")
+        if args.action in ("seal-cases", "review-cell") and not args.cases:
+            raise Refused("--cases names the case file")
+        holdout(args.action, args)
+    except Refused as why:
+        print(f"Refused, and nothing was written: {why}.")
+        return 2
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["holdout"]:                                     # W2802 - the Owner's holdouts
+        return holdout_main(argv[1:])
     ap_ = argparse.ArgumentParser(prog="python -m agentic_core.owner_records",
                                   description="The Owner's dated records, written on the machine only.")
     ap_.add_argument("kind", choices=sorted(KINDS))

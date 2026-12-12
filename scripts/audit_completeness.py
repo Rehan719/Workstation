@@ -41,6 +41,9 @@ from typing import Any, Callable, Dict, List
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SLICES = ROOT / "docs" / "AUDIT_SLICES.json"
 CONFIGURATIONS = ("floor", "local_model")
+#  W2805 (V05, merged round G02; P13.5 gate A) - the joined record's end marker, written LAST by record(): a record cut
+#  short has none (it marks a whole join, not who wrote it), and gate A (scripts/audit_gates.py) refuses it
+END_MARKER = "w2805: the joined run record ends here"
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 #  the repository is the one the tree is in, whatever a caller's environment points git at
 _GIT_ENV_DROPPED = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE")
@@ -182,6 +185,7 @@ def record(runs: List[dict], not_run: Dict[str, str]) -> Dict[str, Any]:
     if model_ids_in(joined):
         raise ValueError("a record names a model, and a run record holds only opaque slot labels and keyed model "
                          "tags: seal each configuration's record first (python scripts/audit_calibration.py seal)")
+    joined["end_marker"] = END_MARKER                         # W2805 - last, so a record cut short has none
     return joined
 
 

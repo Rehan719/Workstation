@@ -586,6 +586,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     public half pinned in the tree and changed only by a reviewed commit, the reader naming nothing whose signature
     does not verify; and where that key is kept and how it is backed up. Default if you say nothing: no signature;
     the machine's checks stand.
+  - Making the holdout commitment (FU-2601, merged round G02, W2802), as you ruled on 11 December (decision F2): at
+    your own terminal, `python -m agentic_core.owner_records holdout new --k 1`; keep the printed recovery sheet (the
+    seed and the commitment's digest) in your password manager, never in a file of the repository or an AI session;
+    then commit `docs/AUDIT_HOLDOUT_COMMITMENTS.json` before the commit the final audit measures. The command refuses
+    a pipe, so only you can run it. A lost seed only voids its commitment: make a new one. Optionally write the
+    review-cell case file and seal it with `holdout seal-cases`. The holdout run and score open the audit (W2819).
   - Renting a low-cost UK street (virtual office) address before public launch (FU-2475, W3401), as you ruled on 11
     December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
     your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in
