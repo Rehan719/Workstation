@@ -58,7 +58,8 @@ def test_would_bill_counts_every_entity_and_says_the_list_is_truncated(monkeypat
     assert len(w["entities"]) == 500 and w["entities_listed"] == 500
     assert w["entities_total"] == total and w["truncated"] is True
     assert (w["offset"], w["limit"], w["next_offset"]) == (0, 500, 500)
-    assert w["next_page"] == "/api/v1/pricing/would-bill?offset=500&limit=500"
+    assert len(w["roster_digest"]) == 32
+    assert w["next_page"] == f"/api/v1/pricing/would-bill?offset=500&limit=500&roster_digest={w['roster_digest']}"
     assert "PARTIAL LIST" in w["page_says"] and str(total) in w["page_says"], w["page_says"]
     #  the existing fields are kept, and nothing is charged
     assert w["label"] == "HYPOTHETICAL" and w["charged_now"] is False and w["this_answer_charges"] is False
@@ -80,3 +81,19 @@ def test_would_bill_under_the_cap_says_every_entity_is_listed(monkeypatch, tmp_p
     small = client.get("/api/v1/pricing/would-bill?offset=0&limit=10").json()
     assert small["truncated"] is True and small["next_offset"] == 10 and len(small["entities"]) == 10
     assert small["billable_count"] == w["billable_count"] == N_BILLABLE
+
+
+def test_would_bill_refuses_a_page_of_a_roster_that_changed(monkeypatch, tmp_path):
+    """Review 2: a page asked of a roster that changed since the page before it (an entity gone, so every later
+    offset shifts by one) is refused, never answered with an entity skipped and totals from another roster."""
+    from agentic_core.economy import living_vsbs as _lv
+    client, _v2, _v1 = _client(monkeypatch, tmp_path)
+    w = client.get("/api/v1/pricing/would-bill").json()
+    assert client.get(w["next_page"]).status_code == 200            # unchanged roster: the next page is answered
+    roster = json.loads(_lv._STORE.read_text(encoding="utf-8"))
+    roster.pop(w["entities"][0]["vsb_id"])                           # an entity on page 1 leaves the roster
+    _lv._STORE.write_text(json.dumps(roster), encoding="utf-8", newline="\n")
+    r = client.get(w["next_page"])
+    assert r.status_code == 409 and "offset 0" in r.json()["detail"], r.text[:300]
+    again = client.get("/api/v1/pricing/would-bill").json()
+    assert again["roster_digest"] != w["roster_digest"] and again["entities_total"] == N_BILLABLE + N_V1 - 1
