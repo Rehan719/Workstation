@@ -194536,6 +194536,14 @@ def test_w3009_the_namespace_layer_refuses_where_it_cannot_seal_and_its_box_bind
     assert [n for n, c in R.table().items() if c.get("namespace")] == ["shell_script"]
 
     #  L2 - the box, as argv
+    #  on Windows the test's own temporary folder lies inside the real home, which the box never sees, so the copy
+    #  would be refused for that alone; there the home is read as a made-up folder beside the copy (Linux keeps its
+    #  real home, which every leg below still refuses)
+    if os.name == "nt":
+        _home = tmp_path / "g07_home"
+        _home.mkdir()
+        monkeypatch.setenv("USERPROFILE", str(_home))
+        monkeypatch.setenv("HOME", str(_home))
     folder = tmp_path / "g07_box"
     copy, work = folder / "tree", folder / "env"
     copy.mkdir(parents=True)
