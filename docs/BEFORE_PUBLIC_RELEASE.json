@@ -212,6 +212,13 @@
    "status": "open"
   },
   {
+   "what": "the Science Observatory: a person's saved topics, run by hand or on the Owner's schedule switch",
+   "where": "agentic_core/science/observatory.py and agentic_core/api/science.py /api/v1/science/observatory (hold H49); the second provider set answers only from the Owner's held copies (agentic_core/science/providers/held.py)",
+   "condition": "the providers' terms rows read whole and current (or the Owner's held copies recorded with the licence they read), the notification kind's wording read by the Owner, and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
    "what": "a critical advisory open on the npm package tinypool",
    "kind": "supply_chain",
    "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",
@@ -247,13 +254,6 @@
    "condition": "the Owner's pip record (scripts/dependency_audit.py --write-pip --online, sitting (1)) reads each Python package's licence, so no package in the shipped product reads unknown; a package flagged strong or network copyleft, non-commercial or source-available leaves the product or runs as a separate service (its FOLLOWUPS row closed); and then the Owner's sign-off of this item",
    "holds": "every hold: a dependency ships with the whole platform, so a feature released on its own (OD-V11) waits on this item too",
    "scope": "in the shipped product: today every Python package's licence reads unknown (poetry.lock carries none and the pip record has not run); measured from the installed metadata in G04 review 1, none is strong copyleft, three are weak copyleft (certifi and tqdm MPL-2.0, fpdf2 LGPL-3.0-only) and camel-kenlm declares none",
-   "built": true,
-   "status": "open"
-  },
-  {
-   "what": "the Science Observatory: a person's saved topics, run by hand or on the Owner's schedule switch",
-   "where": "agentic_core/science/observatory.py and agentic_core/api/science.py /api/v1/science/observatory (hold H49); the second provider set answers only from the Owner's held copies (agentic_core/science/providers/held.py)",
-   "condition": "the providers' terms rows read whole and current (or the Owner's held copies recorded with the licence they read), the notification kind's wording read by the Owner, and the Owner's dated release",
    "built": true,
    "status": "open"
   }
