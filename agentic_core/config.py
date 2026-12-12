@@ -333,6 +333,15 @@ def _in_request() -> bool:
         return False
 
 
+def _read_token(path: str) -> bytes:
+    """The token a ".break" file holds, or b"" when it is gone or unreadable."""
+    try:
+        with open(path, "rb") as f:
+            return f.read(128)
+    except OSError:
+        return b""
+
+
 def _set_handoff(key: str, until: float) -> None:
     """Remember a hand-over, and drop every one already over: an entry lives at most _HANDOFF_FOR seconds past the
     last release of a contended store, so the dict holds only the stores contended in the last quarter second."""
@@ -415,33 +424,74 @@ class store_lock:
         """Remove the stale lockfile `holder` named, and only that one. Two waiters that both saw it stale used to
         race: the first removed it and took the lock, then the second's removal took away the FIRST's new lockfile
         and it took the lock too (two holders of a money store at once). Breaking now happens under a second
-        O_EXCL file, and the lockfile is re-read there: only the file judged stale, still stale, is removed."""
-        import os as _os, time as _time
+        O_EXCL file, and the lockfile is re-read there: only the file judged stale, still stale, is removed.
+
+        The ".break" file carries its breaker's token. A breaker removes it only while it holds its own token, and
+        goes on to remove the lockfile only if the token there is still its own; a dead breaker's file is cleared by
+        _clear_dead_break, which never removes a live one. Judging a file by name (stale, then unlink) let a waiter
+        remove a breaker's FRESH file another waiter had put there in between, so two breakers ran at once and the
+        later one removed the earlier one's new lockfile - two holders again (reproduced by interleaving)."""
+        import os as _os, secrets as _secrets, time as _time
         brk = str(self._lockpath) + ".break"
+        token = f"{_os.getpid()}.{_time.time_ns()}.{_secrets.token_hex(8)}".encode("ascii")
         try:
             bfd = _os.open(brk, _os.O_CREAT | _os.O_EXCL | _os.O_RDWR)
         except (FileExistsError, PermissionError):
-            #  another process is breaking it; a breaker that died inside those few calls left its file behind
-            try:
-                if _time.time() - _os.path.getmtime(brk) > self._stale_after:
-                    _os.unlink(brk)
-            except OSError:
-                pass
+            self._clear_dead_break(brk)          # another process is breaking it, or died doing so
             return False
         except OSError:
             return False
         try:
+            try:
+                _os.write(bfd, token)
+            except OSError:
+                token = b""                      # unwritten: still this breaker's own (empty) file, removed below
+                return False
             st = _os.stat(str(self._lockpath))
             if (st.st_ino, st.st_mtime_ns) != holder or _time.time() - st.st_mtime <= self._stale_after:
+                return False
+            if _read_token(brk) != token:        # this breaker was judged dead and its file taken: it stops here
                 return False
             _os.unlink(str(self._lockpath))
             return True
         except OSError:
             return False
         finally:
-            _os.close(bfd)
             try:
-                _os.unlink(brk)
+                _os.close(bfd)
+            except OSError:
+                pass
+            try:
+                if _read_token(brk) == token:
+                    _os.unlink(brk)
+            except OSError:
+                pass
+
+    def _clear_dead_break(self, brk: str) -> None:
+        """A breaker that died inside its few calls leaves ".break" behind; once it is stale it is taken away. It is
+        moved aside FIRST and judged there, so the file judged is the file removed: a fresh one (a live breaker put it
+        there after this waiter looked) is put back, without overwriting, and that breaker carries on."""
+        import os as _os, secrets as _secrets, time as _time
+        try:
+            if _time.time() - _os.stat(brk).st_mtime <= self._stale_after:
+                return
+            aside = f"{brk}.{_os.getpid()}.{_secrets.token_hex(6)}.dead"
+            _os.rename(brk, aside)               # unique target; on Windows a breaker's open file cannot be moved
+        except OSError:
+            return
+        try:
+            if _time.time() - _os.stat(aside).st_mtime > self._stale_after:
+                _os.unlink(aside)
+                return
+            if _os.name == "nt":
+                _os.rename(aside, brk)           # does not overwrite on Windows
+            else:
+                _os.link(aside, brk)             # does not overwrite; the live breaker's token is back in place
+                _os.unlink(aside)
+        except OSError:
+            #  not put back (another breaker's file is there now): the live breaker finds its token gone and stops
+            try:
+                _os.unlink(aside)
             except OSError:
                 pass
 
