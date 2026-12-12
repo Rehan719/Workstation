@@ -346,6 +346,13 @@ KINDS["incident_id"] = (PLATFORM, _ADMIN + "an incident is read or moved (the op
                                            "W2101); an incident is the platform's own record of a failure class")
 KINDS["problem_id"] = (PLATFORM, _ADMIN + "a problem is moved (the ops router, W2101); a problem is the platform's own "
                                           "record of a recurring failure class")
+#  G18 (W2117) - VERIFYING AN ENTITY'S APPLIED FIX (agentic_core/api/ops.py): under the ops router mounted with the
+#  administrator's dependency; ops/actions.verify_fix answers anyone the entity's owner check or admin_reach does not
+#  allow as for an offer that names nothing, before the offer is read further
+ROUTE_CLASS[("POST", "/api/v1/ops/fixes/{offer_id}/verify")] = (
+    PLATFORM, _ADMIN + "an entity's applied fix is verified (the ops router: dependencies=[_require_admin], W2117); an "
+                       "offer is ATS's own record of a platform-verified fix offered to one entity, and verify_fix "
+                       "answers an administrator admin_reach does not allow as for an unknown offer")
 #  W2205 (the brief W2207) - AN ENTITY'S MEETINGS (routes in agentic_core/api/org.py): GETs and POSTs name the entity, so
 #  they are ENTITY's (test_w1075_); the PUTs are driven by the "vsb_id" recipe as the channels' are (a caller who is not a
 #  member is answered before a meeting or item id is read); test_w2207_ drives the meeting ids themselves
