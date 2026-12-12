@@ -63,7 +63,12 @@ TEXT_KINDS = (".csv", ".tsv", ".json", ".jsonl", ".xml", ".eml", ".mbox", ".ics"
 OOXML_KINDS = (".xlsx", ".docx")
 MACRO_KINDS = (".xlsm", ".docm", ".pptm", ".xltm", ".dotm", ".potm", ".ppsm")
 ARCHIVE_KINDS = (".zip",)
-READ_KINDS = TEXT_KINDS + OOXML_KINDS + ARCHIVE_KINDS + (".pdf",)
+#  G24 (BM-14, W3115 in part): a SQLite database, read only by migration/sources/sql.py; its magic bytes and its size
+#  are screened here, and nothing in it is opened before it passes
+SQLITE_KINDS = (".sqlite", ".sqlite3", ".db")
+SQLITE_MAGIC = b"SQLite format 3\x00"
+SQLITE_BYTES_MAX = 250 * 1024 * 1024
+READ_KINDS = TEXT_KINDS + OOXML_KINDS + ARCHIVE_KINDS + (".pdf",) + SQLITE_KINDS
 ZIP_MAGIC = (b"PK\x03\x04", b"PK\x05\x06")
 EXECUTABLE_MAGIC = (b"MZ", b"\x7fELF", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe",
                     b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"#!")
@@ -142,7 +147,7 @@ def disk_preflight(where: pathlib.Path) -> Optional[str]:
     return None
 
 
-def _head(path: pathlib.Path, n: int = 8) -> bytes:
+def _head(path: pathlib.Path, n: int = 16) -> bytes:
     with open(path, "rb") as f:
         return f.read(n)
 
@@ -155,6 +160,8 @@ def magic_refusal(head: bytes, ext: str) -> Optional[str]:
         return None if any(head.startswith(m) for m in ZIP_MAGIC) else "the magic bytes are not an archive's"
     if ext == ".pdf":
         return None if head.startswith(b"%PDF-") else "the magic bytes are not a PDF's"
+    if ext in SQLITE_KINDS:
+        return None if head.startswith(SQLITE_MAGIC) else "the magic bytes are not a SQLite database's"
     if ext in TEXT_KINDS:
         if any(head.startswith(m) for m in OTHER_BINARY_MAGIC):
             return "a text kind whose magic bytes are a binary format's"
@@ -444,6 +451,10 @@ def screen_file(path: pathlib.Path, name: str, *, spill: Optional[pathlib.Path] 
             return _done(_screen_zip(path, 0, budget, v, ooxml=ext != ".zip", spill=spill), budget)
         if ext == ".pdf":
             return _done(_screen_pdf(path, budget, v), budget)
+        if ext in SQLITE_KINDS:
+            if path.stat().st_size > SQLITE_BYTES_MAX:
+                v.refuse(f"a SQLite file larger than {SQLITE_BYTES_MAX:,} bytes", "bytes")
+            return _done(v, budget)
     except OSError:
         v.refuse("the uploaded file could not be read", "io")
     return _done(v, budget)

@@ -13626,7 +13626,7 @@
     "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/files",
     "agentic_core/route_inventory.py#mounted_paths",
     "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN",
-    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_zip"
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_sqlite"
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/files",
@@ -13638,7 +13638,7 @@
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
    "nature": "narrative",
-   "nature_basis": "the endpoint of resource:migration_reader_zip: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
+   "nature_basis": "the endpoint of resource:migration_reader_sqlite: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
    "id": "route:POST /api/v1/migrations/{mandate_id}/files/ticket",
@@ -21137,6 +21137,42 @@
    "sources": [
     "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_pdf",
     "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_pdf (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_sqlite",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: SQLite",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_sqlite",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_sqlite (handler branch, handler kind)"
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/files",
@@ -72546,6 +72582,22 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/authority.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/snapshots.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/contract.py",
     "is": null,
     "imports": [],
@@ -72559,9 +72611,23 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/migration/execute.py",
+     "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/equivalence.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py"
     ],
     "stores": []
    },
@@ -72578,6 +72644,21 @@
      "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/fidelity.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/ops/approvals.py"
     ],
     "stores": []
    },
@@ -72627,6 +72708,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/sources/sql.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/migration/contract.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/spec.py",
     "is": null,
     "imports": [
@@ -72651,6 +72743,7 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/screens.py",
      "agentic_core/migration/sources/files.py",
+     "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py",
      "agentic_core/ops/approvals.py"
     ],

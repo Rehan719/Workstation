@@ -1080,7 +1080,9 @@ def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(t
     monkeypatch.setattr(SN, "folder", lambda: tmp_path / "fu2712_snapshots")
     assert EP.held() is None, "a hold was left by an earlier test"
     #  L1
-    assert set(EP.SUBJECT_HOOKS) == {"migrations/staging", "migrations/crosswalk"}
+    #  CHANGED ON PURPOSE (G24): the fidelity key, the equivalence notes and the SQLite cursors are rows of the table
+    assert set(EP.SUBJECT_HOOKS) == {"migrations/staging", "migrations/crosswalk", "migrations/fidelity",
+                                     "migrations/equivalence", "migrations/sql_cursors"}
     assert not set(EP.SUBJECT_HOOKS) & set(EP.HOOKS)
     assert EP.SUBJECT_HOOKS["migrations/staging"][2] == "agentic_core.migration.staging:erase_hook"
     assert EP.SUBJECT_HOOKS["migrations/crosswalk"][2] == "agentic_core.migration.crosswalk:erase_hook"

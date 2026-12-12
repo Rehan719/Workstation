@@ -184810,7 +184810,7 @@ def test_w2909_review2_a_refused_tool_answer_is_not_reviewed(monkeypatch):
 # ── W2901 (MCP-A01, P14.1): contracts carry a version, digest, class and namespace; one kept-text form ───────────────
 def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(monkeypatch, tmp_path):
     """W2901 (MCP-A01, P14.1; ACCEPT 1 and 5). Held here:
-    L1 every one of the 76 registrations carries the six fields: contract_version (from resource_fabric._CONTRACT, a
+    L1 every one of the 77 registrations carries the six fields: contract_version (from resource_fabric._CONTRACT, a
        row for each and none for anything else), schema_digest (sha256 of the RFC 8785 form of inputs, required,
        yields and persists), namespace (workstation.<resource_class>.<id>), side_effect_class, data_class and
        trust_class; the data class is set by the rule only (a form by its domain, G16's nine migration file readers
@@ -184836,14 +184836,15 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
 
     #  L1 and L4
     ids = [r["id"] for r in _fab._REGISTRY]
-    #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76
-    assert len(ids) == 76 == len(set(ids)), len(ids)
+    #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76; CHANGED ON PURPOSE (G24,
+    #  W3115): the SQLite source's reader, 77
+    assert len(ids) == 77 == len(set(ids)), len(ids)
     assert set(_fab._CONTRACT) == set(ids), sorted(set(_fab._CONTRACT) ^ set(ids))
     kept_classes = _dc.KEPT_IN_DOMAINS
     #  G16 (BM-04 W3105): the nine readers of the migration file source, each customer_import (barred: never sent to
     #  any model), the only registrations of resource class migration, and the fabric starts none of them (S0)
     readers = {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
-                                                 "docx", "zip")}
+                                                 "docx", "zip", "sqlite")}     # G24: sqlite
     assert {r for r in ids if _fab._BY_ID[r]["resource_class"] == "migration"} == readers
     assert "customer_import" in _dc.CLASSES and "customer_import" in _dc.BARRED
     for rid in readers:
@@ -184968,17 +184969,17 @@ def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_lis
     assert set(ex.PRIVILEGED) == {"sandbox", "vsb_spawn", "genesis_establish", "capital_fund", "change_control",
                                   "sovereign_evolution"} and set(ex.PRIVILEGED) <= ex.EXCLUDED
     #  21 (15 kept forms + 6 privileged) until G16 (a45e7ee9) added nine registrations of the barred class
-    #  customer_import: 21 + 9 = 30
+    #  customer_import: 21 + 9 = 30; CHANGED ON PURPOSE (G24, W3115): the SQLite reader, 31
     barred = {rid for rid, row in _fab._CONTRACT.items() if row["data_class"] in _dc.BARRED and rid not in forms}
     assert barred == {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
-                                                         "docx", "zip")}, sorted(barred)
-    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 30
+                                                         "docx", "zip", "sqlite")}, sorted(barred)
+    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 31
     for rid, row in _fab._CONTRACT.items():
         if row["data_class"] in _dc.BARRED:
             assert rid in ex.EXCLUDED, rid
     every = [r["id"] for r in _fab._REGISTRY]
     listed = ex.listable(every)
-    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 30, listed
+    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 31, listed   # CHANGED ON PURPOSE (G24): 31
     assert all(ex.excluded(r) for r in ex.EXCLUDED) and not ex.excluded("bdp")
 
 

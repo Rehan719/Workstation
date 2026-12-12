@@ -39477,10 +39477,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3108",
       "note": "",
-      "slot_source": "W3024 charters P16.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.10 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24: guard test_w3108_ in integration_tests/test_g24_migration3.py, red on int-base, each clause with blinds (S/plan/g24.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2366",
@@ -39494,10 +39498,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3109",
       "note": "",
-      "slot_source": "W3024 charters P16.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.11 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24: guard test_w3109_ in integration_tests/test_g24_migration3.py, red on int-base, each clause with blinds (S/plan/g24.blinds.md); one subject's digests stay BM-17's (P16.11a, G37)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2367",
@@ -39511,10 +39519,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3110",
       "note": "",
-      "slot_source": "W3024 charters P16.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24: guard test_w3110_ in integration_tests/test_g24_migration3.py, red on int-base, each clause with blinds (S/plan/g24.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2368",
@@ -42735,11 +42747,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3109",
       "note": "",
       "slot_source": "BM-08 (P16.11, merged round G24) builds the per-mandate key for keyed digests",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G24 (BM-08): crosswalk._key is HMAC-SHA256 under the mandate's secret key (fidelity.keyed; data/migrations/keys/<mandate_id>.key, never tracked, exported or snapshotted); a whole mandate's erasure removes the key and it is never made again; guard test_w3109_ L4 and L5 (a digest keyed by the mandate id alone does not match)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2715",
@@ -43086,6 +43102,63 @@
         "by": "W2312",
         "on": "2026-12-12"
       }
+    },
+    {
+      "id": "FU-2730",
+      "title": "The authority register, the fidelity ledger, the equivalence matrix and a paused SQLite source have no route for the representative yet",
+      "why": "G24 (W3108-W3110, W3115 in part) builds each as library functions bound to a person: authority.register, plan_function, advance (authorised on a person's migration.cutover, HIGH, ratified), revert and export_list; fidelity.account (an approved exclusion on a person's migration.exclude), ledgers, reconcile and lineage; equivalence.decide (a person) and propose (the representative, a person, entering a model's suggestion too; kept proposed; at most 320 a mandate) and matrix (in function order); sql.resume (a person). Each read reaches its mandate through crosswalk.reach (the representative, or an administrator under a current grant). No route serves them. ACCEPT: the Command Centre's migration page (BM-20) gives the representative these acts and views as routes, each refusing another person and an administrator without a grant with the unknown id's 404, each act a person's (never a machine), the matrix never sortable by a measure; a guard drives each route.",
+      "source": "G24 (W3108, W3109, W3110, W3115)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/authority.py",
+        "agentic_core/migration/fidelity.py",
+        "agentic_core/migration/equivalence.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
+      "tier": 2
+    },
+    {
+      "id": "FU-2731",
+      "title": "No writer yet asks the authority register before it writes a migrated record",
+      "why": "G24 (W3108) builds authority.admit_write: a write carries the fence it read, a stale fence is refused (no last-write-wins) and a write from the side not holding authority is refused. execute.upsert writes the mandate's stand-in destination (the imported zone) and does not call it, and the organisation's writers BM-10 and BM-11 add are not built. ACCEPT: every writer of a migrated record (the restricted entity's and the organisation's stores) calls authority.admit_write with the object type and the fence it read before it writes; a guard drives a stale fence and the side not holding authority through each writer.",
+      "source": "G24 (W3108)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/authority.py",
+        "agentic_core/migration/execute.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-11 (P16.14) builds the writers that assimilate a migrated business's records",
+      "tier": 2
+    },
+    {
+      "id": "FU-2732",
+      "title": "OS-08a's lineage records are to be made with the fidelity ledger's one lineage record type",
+      "why": "Integration I15 of rounds v2 (one lineage record type): G24 (W3109) defines it in agentic_core/migration/fidelity.py (LINEAGE_FIELDS, lineage_record, check_lineage: PROV-shaped, ids and digests only, unverified against the W3C recommendation). OS-08a (W3020, merged round G29) writes lineage records for training data. ACCEPT: OS-08a makes every lineage record with fidelity.lineage_record (no second type); a guard reads OS-08a's records through check_lineage.",
+      "source": "G24 (W3109; I15)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/fidelity.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OS-08a (P15.19 part, merged round G29) writes the training data's lineage",
+      "tier": 3
     }
   ],
   "routes": [

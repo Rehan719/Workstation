@@ -244,6 +244,18 @@ def _to_raw(mandate_id: str, item_id: str, rule: Dict[str, Any]) -> None:
     inspections: List[Dict[str, Any]] = []
     rows: List[Dict[str, Any]] = []
     for k, (p, nm) in enumerate(files):
+        if SC.ext_of(nm) in SC.SQLITE_KINDS and it["ext"] in SC.SQLITE_KINDS:
+            #  G24 (BM-14, W3115 in part): a SQLite upload is read by the SQLite source, read only, as untrusted
+            from agentic_core.migration.sources import sql as SQ
+            insp_s, recs_s = SQ.read_upload(p, nm, f"{item_id}:{k}")
+            rel = str(p.relative_to(M.zone_path(mandate_id))).replace("\\", "/")
+            for i_ in insp_s:
+                i_["file"] = rel
+            for r in recs_s:
+                r["file"] = rel
+            inspections.extend(insp_s)
+            rows.extend(recs_s)
+            continue
         for obj, sheet, why, lim in F.objects_of(p, nm):
             if why:
                 inspections.append(C.Inspection(obj, False, why, **({"limit": lim} if lim else {})))

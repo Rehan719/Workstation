@@ -39,6 +39,8 @@ EXCLUDED = frozenset({
     "migration_reader_delimited", "migration_reader_xlsx", "migration_reader_json", "migration_reader_xml",
     "migration_reader_email", "migration_reader_calendar", "migration_reader_pdf", "migration_reader_docx",
     "migration_reader_zip",
+    # G24 (BM-14, W3115 in part): the SQLite source, customer_import too
+    "migration_reader_sqlite",
 })
 
 

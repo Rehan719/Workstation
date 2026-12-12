@@ -488,6 +488,15 @@ _REGISTRY: List[Dict[str, Any]] = [
        ["delivery"],
        needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
                          "engine: a migration reader runs only under a mandate, through the file source")]),
+    #  G24 (BM-14, W3115 in part): the SQLite source (agentic_core/migration/sources/sql.py), customer_import like
+    #  the file readers: started by no handler branch, off every MCP surface
+    _R("migration_reader_sqlite", "Migration reader: SQLite", "migration", "file_reader",
+       "SQLite databases, read only (uri mode=ro, immutable) through the standard library: no stored code runs (views, triggers and virtual tables not read, generated columns not selected), nothing attached, no extension loaded, no free SQL; rows, columns, bytes and time bounded. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's SQLite file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
 
     # Workstation's OWN omnimedia output factory — surfaced into the fabric so the swarm/delivery
     # pipeline can render deliverables across formats (agentic_core.omnimedia).
@@ -1339,6 +1348,8 @@ _CONTRACT: Dict[str, Dict[str, Any]] = {
     "migration_reader_pdf": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
     "migration_reader_docx": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
     "migration_reader_zip": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    #  G24 (BM-14, W3115 in part) - the SQLite source: a customer's imported records too
+    "migration_reader_sqlite": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
 }
 
 
@@ -2895,6 +2906,7 @@ _FACILITY_PERSISTS = {
     "migration_reader_pdf": ("nothing", _NOTHING_STARTS),
     "migration_reader_docx": ("nothing", _NOTHING_STARTS),
     "migration_reader_zip": ("nothing", _NOTHING_STARTS),
+    "migration_reader_sqlite": ("nothing", _NOTHING_STARTS),         # G24 (BM-14, W3115 in part)
 }
 #  W835 (FU-910) - THE OTHER FORTY-SIX, each declared from its engine function as read, from this module's dispatch
 #  down to the writes its domain helpers make. What the completion layer keeps (the gateway, the orchestrator, the

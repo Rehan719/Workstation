@@ -129,7 +129,7 @@
    "function": "caller_may_reach",
    "kind": "admin_reach",
    "n": 1,
-   "line": 346,
+   "line": 348,
    "class": "entity_record",
    "why": "an entity's business plan: the one helper answers an administrator"
   },
@@ -138,7 +138,7 @@
    "function": "_may_enter_ratified",
    "kind": "role_test",
    "n": 1,
-   "line": 936,
+   "line": 938,
    "class": "platform_op",
    "why": "who may enter a ratified change: Change Control's own administration"
   },
@@ -291,7 +291,7 @@
    "function": "_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 280,
+   "line": 296,
    "class": "platform_op",
    "why": "the loop's commissions: the platform's own work"
   },
@@ -363,7 +363,7 @@
    "function": "living_vsbs",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1244,
+   "line": 1245,
    "class": "entity_record",
    "why": "the living roster's unreadable records: a customer business's only under a grant"
   },
@@ -372,7 +372,7 @@
    "function": "books_reconciliation",
    "kind": "admin_route",
    "n": 1,
-   "line": 2573,
+   "line": 2574,
    "class": "listing_filtered",
    "why": "every entity's id across the four populations, invoices and set-asides: a customer business's only under a grant (listed)"
   },
@@ -381,7 +381,7 @@
    "function": "list_invoices",
    "kind": "role_test",
    "n": 1,
-   "line": 3028,
+   "line": 3029,
    "class": "platform_op",
    "why": "who may list invoices without naming an entity; the rows pass owner_ids.listed_rows (a customer business's only under a grant)"
   },
@@ -723,7 +723,7 @@
    "function": "gmp_add_signatory",
    "kind": "admin_route",
    "n": 1,
-   "line": 455,
+   "line": 463,
    "class": "platform_op",
    "why": "the GMP signatories' roster: the platform's administration"
   },
@@ -732,7 +732,7 @@
    "function": "_gmp_whose",
    "kind": "role_test",
    "n": 1,
-   "line": 497,
+   "line": 505,
    "class": "own_record",
    "why": "a person's own GMP science records, which belong to no entity"
   },
@@ -741,7 +741,7 @@
    "function": "_evidence_caller",
    "kind": "role_test",
    "n": 1,
-   "line": 566,
+   "line": 574,
    "class": "own_record",
    "why": "a person's own science evidence, which belongs to no entity"
   },
@@ -1283,7 +1283,7 @@
    "function": "revoke_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 455,
+   "line": 457,
    "class": "platform_op",
    "why": "an avatar's ratification revoked: the platform's administration"
   },
@@ -1292,7 +1292,7 @@
    "function": "cosign_ratification",
    "kind": "admin_route",
    "n": 1,
-   "line": 461,
+   "line": 463,
    "class": "platform_op",
    "why": "an avatar's ratification: the platform's administration"
   },
@@ -1301,7 +1301,7 @@
    "function": "put_balance_objectives",
    "kind": "admin_route",
    "n": 1,
-   "line": 479,
+   "line": 481,
    "class": "platform_op",
    "why": "the avatars' balance objectives: the platform's own"
   },
@@ -1375,9 +1375,9 @@
    "function": "reach",
    "kind": "admin_reach",
    "n": 1,
-   "line": 206,
+   "line": 210,
    "class": "entity_record",
-   "why": "a mandate's crosswalk is reached as its customer entity's records are (G16, BM-06)"
+   "why": "a mandate's crosswalk is reached as its customer entity's records are (G16, BM-06); so are its authority register, fidelity ledger, equivalence matrix and SQLite source, through this one helper with their own kinds (G24, BM-07 to BM-09, BM-14)"
   },
   {
    "file": "agentic_core/migration/execute.py",
@@ -1465,7 +1465,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1409,
+   "line": 1425,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1474,7 +1474,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1409,
+   "line": 1425,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }

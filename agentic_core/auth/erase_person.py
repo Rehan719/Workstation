@@ -148,6 +148,19 @@ SUBJECT_HOOKS = {
                              "marker; the crosswalk stays with a whole mandate's erasure (W3107, merged round G16)",
                              "the mandate's id and the subject's source ids",
                              "agentic_core.migration.crosswalk:erase_hook"),
+    #  merged round G24 (BM-08 W3109, BM-09 W3110, BM-14 W3115 in part) - the round's new stores, rows of the one table
+    "migrations/fidelity": ("a mandate's secret key for keyed digests (data/migrations/keys/<mandate_id>.key): removed "
+                            "with the whole mandate's erasure, so no digest of the fidelity ledger or the crosswalk "
+                            "can be recomputed; the ledgers' counts and digests stay, unlinkable, and the entity is "
+                            "kept; one subject's erasure never touches the key (BM-17's, G37) (W3109, merged round "
+                            "G24)", "the mandate's id", "agentic_core.migration.fidelity:erase_hook"),
+    "migrations/equivalence": ("a mandate's capability equivalence matrix: each note (a person's own words) given the "
+                               "erased marker with the whole mandate's erasure; it names no data subject (W3110, "
+                               "merged round G24)", "the mandate's id",
+                               "agentic_core.migration.equivalence:erase_hook"),
+    "migrations/sql_cursors": ("a mandate's SQLite cursors: each checkpoint (a value of the customer's records) given "
+                               "the erased marker with the whole mandate's erasure (W3115 in part, merged round G24)",
+                               "the mandate's id", "agentic_core.migration.sources.sql:erase_hook"),
 }
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")

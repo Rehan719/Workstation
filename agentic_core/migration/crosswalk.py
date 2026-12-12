@@ -77,9 +77,11 @@ def _digest(body: Dict[str, Any]) -> str:
 
 
 def _key(mandate_id: str, rule: str, value: Any) -> str:
-    """A match key's value as a keyed digest (the mandate's id and the rule are the key): never the value itself."""
-    return hmac.new(f"{mandate_id}|{rule}".encode("utf-8"), _normal(rule, value).encode("utf-8"),
-                    hashlib.sha256).hexdigest()
+    """A match key's value as a keyed digest: never the value itself. FU-2714 (merged round G24, BM-08): keyed by the
+    mandate's SECRET key (fidelity.key: data/migrations/keys/<mandate_id>.key, never tracked or exported), with the
+    rule in the text, so no digest can be recomputed from the mandate's id; a whole mandate's erasure removes the key."""
+    from agentic_core.migration import fidelity as FD
+    return FD.keyed(mandate_id, f"match|{rule}|{_normal(rule, value)}")
 
 
 def _normal(rule: str, value: Any) -> str:
@@ -188,9 +190,11 @@ def secret_refusal(values: Any, path: str = "") -> Optional[str]:
 
 # ── reaching a mandate's crosswalk ───────────────────────────────────────────────────────────────────────────────
 
-def reach(mandate_id: Any, user: Any, op: str = "read") -> Dict[str, Any]:
+def reach(mandate_id: Any, user: Any, op: str = "read", kind: str = "migration_crosswalk") -> Dict[str, Any]:
     """The mandate when the caller may reach its crosswalk (its representative, or an administrator under a current
-    grant on its customer entity); otherwise "no such mandate", exactly as for an id that names none."""
+    grant on its customer entity); otherwise "no such mandate", exactly as for an id that names none. Merged round
+    G24: the authority register, the fidelity ledger, the equivalence matrix and the SQLite source reach their
+    mandate's records through this one helper too, each naming its own kind for the grant log."""
     from agentic_core.auth import owner_ids
     if not M.valid_id(mandate_id):
         raise Refused("no such mandate", 404)
@@ -203,7 +207,7 @@ def reach(mandate_id: Any, user: Any, op: str = "read") -> Dict[str, Any]:
     if M.is_representative(user, rec):
         return rec
     ent = M.entity_of(rec)
-    if ent and owner_ids.customer_entity_of(ent) and owner_ids.admin_reach(user, ent, "migration_crosswalk", op):
+    if ent and owner_ids.customer_entity_of(ent) and owner_ids.admin_reach(user, ent, kind, op):
         return rec
     raise Refused("no such mandate", 404)
 
