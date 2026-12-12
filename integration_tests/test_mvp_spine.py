@@ -104409,12 +104409,53 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", MT + "/draft-minutes"): ("test_w2207",),
                 ("POST", MT + "/minutes/adopt"): ("test_w2207",),
                 ("POST", MT + "/agenda/{item_id}/decisions"): ("test_w2207",)}
-    assert mixed == set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04), (
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G17 (R05 W2208/W2209, R08 W2213/W2214, R09 W2206) and G18 (A09 W2116/
+    #  W2117) mounted thirty-one routes of the class and named none of them here, so this census failed from G17's
+    #  merge on. Each is named with the test that drives it as another person on the entity's real id, answered as for
+    #  an entity that names nothing (G17's R and the administrator, G18's second owner), where one does; and every one
+    #  is driven here as the second person too (B2c), so none is held only by a name
+    MTL, AS, KN, SE = MT + "/live", "/api/v1/org/{vsb_id}/assignments/{assignment_id}", \
+        "/api/v1/org/{vsb_id}/knowledge/{record_id}", "/api/v1/support/entity/{vsb_id}"
+    HELD_G17 = {("GET", C + "/ai"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai/ask"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai/drafts/{draft_id}/send"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai/drafts/{draft_id}/discard"): ("test_w1207",),
+                ("POST", C + "/ai/{role_id}/remove"): ("test_w1207",),
+                ("GET", AS): ("test_w2208", "test_w1207"),
+                ("POST", AS + "/ai-draft"): ("test_w1207",),
+                ("POST", AS + "/check"): ("test_w1207",),
+                ("POST", AS + "/failed"): ("test_w1207",),
+                ("POST", AS + "/output"): ("test_w1207",),
+                ("GET", "/api/v1/org/{vsb_id}/knowledge-answers/{derived_id}"): ("test_w1207",),
+                ("GET", KN): ("test_w2209", "test_w1207"),
+                ("PUT", KN): ("test_w1207",),
+                ("POST", KN + "/withdraw"): ("test_w1207",),
+                ("POST", MT + "/agenda/{item_id}/actions"): ("test_w1207",),
+                ("GET", MTL): ("test_w2213", "test_w1207"),
+                ("POST", MTL + "/join"): ("test_w2213", "test_w1207"),
+                ("GET", MTL + "/signals"): ("test_w2213", "test_w1207"),
+                ("POST", MTL + "/signal"): ("test_w2213", "test_w1207"),
+                ("POST", MTL + "/connectivity"): ("test_w1207",),
+                ("POST", MTL + "/leave"): ("test_w1207",),
+                ("GET", MT + "/records"): ("test_w2214", "test_w1207"),
+                ("POST", MT + "/records/capture"): ("test_w1207",),
+                ("POST", MT + "/records/transcribe"): ("test_w1207",),
+                ("POST", MT + "/records/{record_id}/consent"): ("test_w1207",),
+                ("POST", MT + "/records/{record_id}/remove"): ("test_w1207",)}
+    HELD_G18 = {("POST", SE + "/actions/{action_id}/run"): ("test_w2116", "test_w1207"),
+                ("POST", SE + "/approvals/{approval_id}/withdraw"): ("test_g18_review1", "test_w1207"),
+                ("POST", SE + "/consent/{consent_id}/withdraw"): ("test_w1207",),
+                ("POST", SE + "/fixes/{offer_id}/{move}"): ("test_w2117", "test_w1207")}
+    HELD_ALL = set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
+    assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
-        "gone", sorted(mixed ^ (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04))))
-    suite = pathlib.Path(__file__).read_text(encoding="utf-8")
+        "gone", sorted(mixed ^ HELD_ALL))
+    here = pathlib.Path(__file__)
+    suite = "".join(f.read_text(encoding="utf-8") for f in (here, here.with_name("test_g17_org.py"),
+                                                           here.with_name("test_g18_ops.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
-                                                  *HELD_R04.values())
+                                                  *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -104521,6 +104562,50 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 path = path.replace("{" + n + "}", v)
             r = client.request(method, path, headers=H["two"], json=body)
             seen.append((method, path, "two", r.status_code))
+            got[eid] = (r.status_code, norm(r.text, eid), r.text)
+        assert got[vid][0] == 404 and got[vid][:2] == got[missing][:2], ((method, tmpl), got[vid][:2], got[missing][:2])
+        assert canary not in got[vid][2] and who["one"] not in got[vid][2], ((method, tmpl), "the first person's canary")
+    #  B2c (2026-12-12, fix of int-base): G17's and G18's routes, driven as the second person on the first person's
+    #  entity and on an id naming none, each with made-up ids of its own kind; each answers 404 exactly as the id naming
+    #  none, and never with the first person's canary or name. G18's support routes are held from the public (423), so
+    #  the second person drives them as one of the Owner's made-up review accounts, as test_w2116's second owner does,
+    #  and meets the entity's gate, not the hold
+    rev = f"w1207-rev-{tag}"
+    users = _ac._load_users()
+    users[rev] = {"user_id": rev, "username": rev, "hashed_password": _ac._pwd_ctx.hash("pw12345678"), "role": "user",
+                  "created_at": "2026-11-22T00:00:00Z", "api_keys": [], "account_kind": "owner-review",
+                  "review_made_by": _ac.REVIEW_MADE_BY, "review_mode": "adult"}
+    _ac._save_users(users)
+    tok = client.post("/api/v1/auth/token", data={"username": rev, "password": "pw12345678"})
+    assert tok.status_code == 200, tok.text[:200]
+    H["rev"] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    made_up = {"assignment_id": "as-000000000000", "derived_id": "ka-000000000000", "record_id": "kn-000000000000",
+               "meeting_id": "mt-000000000000", "item_id": "it-000000000000", "action_id": "entity.store_read",
+               "approval_id": "ap-000000000000", "consent_id": "cs-000000000000", "offer_id": "of-000000000000",
+               "move": "accept", "channel_id": "ch-000000000000", "draft_id": "ad-000000000000",
+               "role_id": "ar-000000000000"}
+    G_BODY = {("POST", C + "/ai"): {"role_key": "drafter"},
+              ("POST", C + "/ai/ask"): {"message_ids": ["ms-000000000000"], "task": "w1207 made up"},
+              ("POST", AS + "/check"): {"met": True, "note": "w1207"},
+              ("POST", AS + "/failed"): {"error": "w1207 a made-up failure"},
+              ("POST", AS + "/output"): {"text": "w1207 a made-up output"},
+              ("POST", MT + "/records/{record_id}/consent"): {"state": "given"},
+              ("PUT", KN): {"body": "w1207 a made-up record body"},
+              ("POST", MT + "/agenda/{item_id}/actions"): {"objective": "w1207 made up", "expected_output": "x",
+                                                            "acceptance_criterion": "y", "review_seat": "owner",
+                                                            "owner_word": "made up"},
+              ("POST", MTL + "/signal"): {"to_peer": "pe-000000000000", "kind": "offer", "payload": "v=0"},
+              ("POST", MTL + "/connectivity"): {"outcome": "connected"}}
+    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18)):
+        got = {}
+        for eid in (vid, missing):
+            path = tmpl.replace("{vsb_id}", eid)
+            for n, v in made_up.items():
+                path = path.replace("{" + n + "}", v)
+            assert "{" not in path, path
+            k = "rev" if tmpl.startswith(SE) else "two"
+            r = client.request(method, path, headers=H[k], json=G_BODY.get((method, tmpl)))
+            seen.append((method, path, k, r.status_code))
             got[eid] = (r.status_code, norm(r.text, eid), r.text)
         assert got[vid][0] == 404 and got[vid][:2] == got[missing][:2], ((method, tmpl), got[vid][:2], got[missing][:2])
         assert canary not in got[vid][2] and who["one"] not in got[vid][2], ((method, tmpl), "the first person's canary")
