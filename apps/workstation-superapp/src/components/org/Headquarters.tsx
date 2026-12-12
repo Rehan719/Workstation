@@ -33,6 +33,9 @@ const WHY: Record<string, string> = {
 
 const head = 'text-xs font-semibold text-highlight';
 const small = 'text-xs text-ink-muted leading-relaxed';
+//  W959's rule: a silence is named with its reason. A linked record the member may not read now is left out of the
+//  texts: its part shows its title only, which is what that member may see
+const titleOnly = (): undefined => undefined;
 const roomCls = 'block rounded-lg border border-subtle bg-surface p-2 text-xs text-ink focus:outline focus:outline-2 focus:outline-accent';
 
 function reducedMotion(): boolean {
@@ -75,7 +78,7 @@ export const Headquarters: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     for (const k of linkedSops(shelf ?? [])) {
       apiJson<{ body?: string }>(`/api/v1/org/${encodeURIComponent(vsbId)}/knowledge/${encodeURIComponent(k.record_id)}`)
         .then(r => { if (!gone && typeof r.body === 'string') setTexts(t => ({ ...t, [k.record_id]: r.body as string })); })
-        .catch(() => undefined);   // a record the member may not read now: the part shows its title only
+        .catch(titleOnly);
     }
     return () => { gone = true; };
   }, [vsbId, shelf]);

@@ -139,7 +139,9 @@ def key(mandate_id: str, *, create: bool = False) -> bytes:
 
 
 def keyed(mandate_id: str, text: str, *, create: bool = True) -> str:
-    """HMAC-SHA256 under the mandate's key, hex. The one keyed digest of every module under migration/."""
+    """HMAC-SHA256 under the mandate's key, hex. The one keyed digest of every module under migration/.
+    A KNOWN LIMIT, ACCEPTED (FU-2746): a digest or seal of a short customer id can be brute-forced by whoever holds
+    the server's key; that holder already holds the data, so these digests are never anonymisation against them."""
     return hmac.new(key(mandate_id, create=create), str(text).encode("utf-8"), hashlib.sha256).hexdigest()
 
 
@@ -368,10 +370,13 @@ def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str,
     """The journal's data-subject row "migrations/fidelity" (agentic_core/auth/erase_person.py SUBJECT_HOOKS).
     source_refs None (the whole mandate): the key is removed, so no digest can be recomputed; the ledgers' counts and
     digests are kept, no longer linkable, and the entity is kept (decision 19). One subject (a list): the key is
-    never touched (it would cut every other subject's linkage); the subject's digests are BM-17's (G37). Run again by
-    the replay after a restore, it removes a key the restore brought back and counts only that."""
-    if source_refs is not None or not M.valid_id(mandate_id):
+    never touched (it would cut every other subject's linkage): the subject's member digests join the mandate's
+    ERASED SET (merged round G37, BM-17: erase_subject_digests). Run again by the replay after a restore, it removes a
+    key the restore brought back, or adds digests the restore took out, and counts only that."""
+    if not M.valid_id(mandate_id):
         return 0
+    if source_refs is not None:
+        return erase_subject_digests(mandate_id, source_refs, who, reason)
     p = key_path(mandate_id)
     n = 0
     if not M.zone_path(mandate_id).is_dir():             # a mandate's folder that is gone is never made again
@@ -390,3 +395,48 @@ def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str,
             doc["key"]["why"] = str(reason or "")[:200]
             _write(mandate_id, doc)
     return n
+
+
+def erase_subject_digests(mandate_id: str, source_refs: List[str], who: Dict[str, Any], reason: str) -> int:
+    """Merged round G37 (BM-17, P16.32): ONE data subject's erasure in the ledgers. The key is kept (every other
+    subject's digests stay recomputable); the subject's member digests (keyed, never a reference or a value) join the
+    mandate's erased set {members, lines: [{erased_at, journal_id, reason, by, count}]} and each ledger's own "erased"
+    list where it holds them. No count, member or disposition changes, so every ledger still balances (check()).
+    Minimised evidence: digests, when, the journal line, why and who acted (an account id), never a name, an email or a
+    source value. Counts only the digests it added (a replay that finds them there adds none)."""
+    if not source_refs or not _path(mandate_id).exists():
+        return 0
+    try:
+        k = key(mandate_id, create=False)
+    except Refused:                                     # no key (none made yet, or the whole mandate erased): nothing
+        return 0
+    ds = sorted({hmac.new(k, ("member|" + str(r)).encode("utf-8"), hashlib.sha256).hexdigest()
+                 for r in source_refs if isinstance(r, str)})
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        er = doc.setdefault("erased_set", {"members": [], "lines": []})
+        have = set(er.get("members") or [])
+        new = [d for d in ds if d not in have]
+        changed = False
+        for lg in doc["ledgers"].values():
+            held = {m for part in (lg.get("dispositions") or {}).values() for m in part.get("members") or []}
+            mine = sorted(set(lg.get("erased") or []) | (set(ds) & held))
+            if mine != sorted(lg.get("erased") or []):
+                lg["erased"] = mine
+                changed = True
+        if not new:
+            if changed:
+                _write(mandate_id, doc)
+            return 0
+        er["members"] = sorted(have | set(new))
+        er["lines"].append({"erased_at": _now(), "journal_id": (who or {}).get("journal_id"),
+                            "reason": str(reason or "")[:200], "count": len(new),
+                            "by": (who or {}).get("account_id") or (who or {}).get("rule")
+                            or ("the one person of this install" if (who or {}).get("signin") == "off" else None)})
+        _write(mandate_id, doc)
+    return len(new)
+
+
+def erased_members(mandate_id: str) -> List[str]:
+    """The mandate's erased set's member digests (G37)."""
+    return list((_read(mandate_id).get("erased_set") or {}).get("members") or [])

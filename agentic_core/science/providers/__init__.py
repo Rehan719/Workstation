@@ -31,7 +31,11 @@ the notice (a retraction Crossref gave stays when Europe PMC later says none_kno
 sayer); (3) plain() takes out only what is shaped as markup, so "p<0.05 and q>1" in an abstract survives as text, and
 every other field a page may show (type, language, a licence address, an id, a date, a relation's kind) is plain text of
 a checked shape or nothing; (4) PMIDs join two records only where their DOIs do not differ; (5) a search stopped by a
-refusal after its first page says so, never that the page cap stopped it."""
+refusal after its first page says so, never that the page cap stopped it.
+
+G33 (merged round; W2322, P10.17 clause 1): the SECOND PROVIDER SET (openalex.py, ncbi.py, arxiv.py, ctgov.py) keeps
+this contract but sends NOTHING: each answers only from the Owner's recorded held copy (held.py), never through the
+egress gate, and keep() keeps a held record's abstract only as that provider's own terms row allows (held.may_keep)."""
 from __future__ import annotations
 
 import copy
@@ -252,7 +256,23 @@ def keep(user: Any, vsb_id: Optional[str], record: Dict[str, Any], raw: Optional
     ab = record.get("abstract")
     #  review 2 (1): kept only where the terms row allows it too, for each provider whose words would be kept
     rights = source.get("rights")
-    if isinstance(rights, dict):
+    from agentic_core.science.providers import held as _held2322
+    sayer_r = str((rights or {}).get("said_by") or "") if isinstance(rights, dict) else ""
+    sayer_a = str((ab or {}).get("said_by") or sayer_r)
+    if isinstance(rights, dict) and (sayer_r in _held2322.SAYERS or sayer_a in _held2322.SAYERS):
+        #  G33 (W2322): a HELD provider's record is kept as its own terms row allows (held.may_keep: a row read and
+        #  current that lists it), for the provider that said the rights and the one that said the abstract; a
+        #  record said by a held provider and a fetched one keeps only what both allow
+        def _held_may(sayer: str, what: str) -> bool:
+            if sayer in _held2322.SAYERS:
+                return _held2322.may_keep(_held2322.SAYERS[sayer], what)
+            row = PROVIDER_ROWS.get(sayer)
+            return bool(row and egress.may_keep(row, what))
+        rights["abstract_may_be_stored"] = bool(rights.get("abstract_may_be_stored") is True
+                                                and _held_may(sayer_r, "abstract") and _held_may(sayer_a, "abstract"))
+        rights["full_text_may_be_stored"] = bool(rights.get("full_text_may_be_stored") is True
+                                                 and _held_may(sayer_r, "full_text"))
+    elif isinstance(rights, dict):
         by_rights = PROVIDER_ROWS.get(str(rights.get("said_by") or ""))
         by_ab = PROVIDER_ROWS.get(str((ab or {}).get("said_by") or rights.get("said_by") or ""))
         rights["abstract_may_be_stored"] = bool(

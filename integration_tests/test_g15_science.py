@@ -296,7 +296,8 @@ def test_w2311_the_hub_has_six_tabs_held_where_held_verify_withholds_and_explore
     e = client.get("/api/v1/science/instruments/explore")
     assert e.status_code == 200
     cus = next(x for x in e.json()["instruments"] if x["instrument"] == "CUS")
-    assert cus["status"] == "design recorded; not cleared; nothing built" and cus["cleared"] is False
+    #  G33 (W2325, W2326; on purpose): the increments are built and held behind Gate 4, and the record says so
+    assert cus["status"] == I.STATUS_BUILT_HELD and cus["cleared"] is False
     assert cus["rejected_and_refused"] == I.explore_view("CUS")["rejected_and_refused"] and cus["rejected_and_refused"]
     for fig in I.figures_refused("CUS"):
         assert fig not in e.text and fig.lower() not in e.text.lower()
@@ -587,6 +588,9 @@ def test_w2313_extraction_carries_spans_or_not_reported_flow_counts_equal_the_re
     t = client.get("/api/v1/deliverables/types").json()
     assert [x["id"] for x in t["assembled_from_records"]] == ["science_review"]
     assert "science_review" not in [x["id"] for x in t["types"]]
+    #  M-CORR-07 (fix of int-base, 2026-12-12): over the whole answer, the review is named once, as assembled from
+    #  records, and nowhere offered as a type to compose
+    assert json.dumps(t).count('"science_review"') == 1, json.dumps(t)[:400]
 
 
 # ══ W2318 (SC10; P10.20 clauses 1-4) ═══════════════════════════════════════════════════════════════════════════════
@@ -632,6 +636,10 @@ def test_w2318_every_run_has_a_manifest_and_an_envelope_a_rerun_is_compared_and_
     assert [x["compared"] for x in first["reruns"]] == ["identical", "differs: dependencies"]
     env = client.get("/api/v1/science/runs/envelopes").json()
     assert env["rerun_said"] == runs.RERUN_SAID and env["envelopes"]["not_offered"] == ["GPU", "cloud", "HPC"]
+    #  M-CORR-07 (fix of int-base, 2026-12-12): over the whole answer, nothing is called a replication but in the
+    #  sentence that says a rerun is not one
+    whole = json.dumps(env)
+    assert whole.count("replication") == whole.count(runs.RERUN_SAID) == 1, whole[:400]
     page = (ROOT / "apps/workstation-superapp/src/components/science/ScienceRuns.tsx").read_text(encoding="utf-8")
     assert "rerun_said" in page and "/api/v1/science/runs/envelopes" in page
 

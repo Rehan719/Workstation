@@ -55,9 +55,20 @@ def test_the_suite_calls_no_outside_service_and_the_quran_provider_fails_closed(
     import socket
     import httpx
     from agentic_core.religious_domain import api as rd
-    opened = []
-    monkeypatch.setattr(socket.socket, "connect", lambda self, addr: opened.append(addr) or (_ for _ in ()).throw(
-        OSError("a socket was opened")))
+    #  every connection this machine's sockets attempt is recorded; one to another host is refused and fails the test.
+    #  Loopback is let through: on Windows asyncio.run's proactor loop connects a socketpair to 127.0.0.1 for its own
+    #  self-pipe (PR 481's Windows run), which reaches nothing outside
+    opened, local = [], []
+    real_connect = socket.socket.connect
+
+    def connect(self, addr):
+        host = addr[0] if isinstance(addr, tuple) else addr
+        if isinstance(host, str) and (host in ("127.0.0.1", "::1", "localhost") or host.startswith("127.")):
+            local.append(addr)
+            return real_connect(self, addr)
+        opened.append(addr)
+        raise OSError("a socket was opened to another host")
+    monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(rd, "_QURAN_CACHE", tmp_path)
     assert asyncio.run(rd.fetch_ayah_arabic(1, 1)) is None
     assert list(tmp_path.iterdir()) == [] and opened == [], opened
@@ -70,3 +81,10 @@ def test_the_suite_calls_no_outside_service_and_the_quran_provider_fails_closed(
     with pytest.raises(httpx.ConnectError, match="calls no outside service"):
         httpx.get("https://api.alquran.cloud/v1/surah")
     assert opened == [], opened
+    #  and nothing reached a proxy on this machine either (a proxy is loopback here, so the loopback let through above
+    #  must be the event loop's own pipe and never the way out)
+    import os
+    import urllib.parse
+    proxies = {urllib.parse.urlsplit(v).port for k, v in os.environ.items()
+               if k.lower() in ("https_proxy", "http_proxy", "all_proxy") and v and urllib.parse.urlsplit(v).port}
+    assert not [a for a in local if isinstance(a, tuple) and len(a) > 1 and a[1] in proxies], (local, proxies)

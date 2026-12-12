@@ -18,6 +18,9 @@ export const VR_SAID = 'VR entry is offered on this device. Drawing the scene in
 
 const manifest = MANIFEST;   // docs/MODELS.json, read by modelGuard.ts
 const small = 'text-xs text-ink-muted leading-relaxed';
+//  W959's rule: a silence is named with its reason. A browser that cannot say whether it supports an immersive
+//  session is read as not supporting one: no VR control is drawn, and the 3D view is unchanged
+const xrNotKnown = (): undefined => undefined;
 
 /** The placeholder, authored in code: a bench, a machine and its controls, one object per annotation. */
 export function placeholderScene(row: ModelRow, notes: Annotation[]): SceneDescription {
@@ -78,7 +81,7 @@ export const ModelViewer: React.FC<{ modelId: string; annotations: Annotation[] 
     const nav = (typeof navigator !== 'undefined' ? navigator : undefined) as (Navigator & { xr?: { isSessionSupported?: (m: string) => Promise<boolean> } }) | undefined;
     const ask = nav?.xr?.isSessionSupported;
     if (typeof ask === 'function') {
-      ask.call(nav!.xr, 'immersive-vr').then(ok => { if (!gone) setXr(ok === true); }).catch(() => undefined);
+      ask.call(nav!.xr, 'immersive-vr').then(ok => { if (!gone) setXr(ok === true); }).catch(xrNotKnown);
     }
     return () => { gone = true; };
   }, []);

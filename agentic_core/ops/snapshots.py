@@ -94,6 +94,10 @@ NEVER_COPIED = {
     "audit_model_ids": "the plain model ids beside the K_local key (audit_calibration.py): never copied",
     "PREVIEW_STORE.json": "the Owner's local preview store's marker (W3400): the preview is never snapshotted",
     "preview_people.json": "the Owner's local preview's made-up people (W3400): the preview is never snapshotted",
+    #  G37 (W3119): a bundle is made FROM a snapshot and held only until it is fetched; a copy would outlive the
+    #  erasure that removes every held bundle (agentic_core/migration/bundle.py)
+    "migration_bundles": "the bundles held until fetched (G37): made from a snapshot, never copied into one; every "
+                         "erasure removes them",
 }
 OWNER_RECORDS_SAID = ("the Owner's own records (agentic_core/owner_records.py: written only by the Owner's command, "
                       "kept by the Owner's user): never copied; an older copy put back would undo a later withdrawal")

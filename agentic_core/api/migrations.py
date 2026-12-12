@@ -12,6 +12,18 @@
                                               it, read into the raw zone by its reader (migration/staging.py)
   GET  /api/v1/migrations/{id}/staging        G16 (BM-05): counts per zone, each upload's verdict and every object's
                                               inspection (never "empty" for an object not inspected)
+  POST /api/v1/migrations/bundles/entity/{vsb_id}       G37 (BM-18, P16.21): the entity's bundle (A08's snapshot
+                                              format, one zip), to its owner, or to an administrator under a current
+                                              grant on a customer business (logged to the customer)
+  POST /api/v1/migrations/bundles/me          G37 (BM-18): the signed-in person's own bundle (access and portability)
+  POST /api/v1/migrations/bundles/entity/{vsb_id}/exit  G37 (BM-19, P16.22): the owner's exit: the bundle, then an
+                                              appended "exited" state; every record kept; nothing deleted
+  POST /api/v1/migrations/bundles/entity/{vsb_id}/reopen  review 1 of G37: an exited business reopened by the current
+                                              representative of a current mandate made for it, with a reason
+                                              ({mandate_id, reason}); until then a second exit, a new bundle, a restore
+                                              into it and new migration work are refused (409)
+Each bundle is handed to the person who asked, in the answer, and the server's copy is removed once sent: nothing is
+sent anywhere else. A restore is never a route: migration/restore.py, run on the machine into a fresh data root.
 
 ANOTHER PERSON'S MANDATE answers exactly as an unknown id: the same 404, the same body (NOT_FOUND). The id is checked
 against ^[0-9a-f-]{36}$ before any path is joined. A platform administrator who is not the representative reaches a
@@ -20,7 +32,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi.responses import FileResponse
 
 from agentic_core.auth.core import get_current_user
 
@@ -63,6 +76,94 @@ def _readable(user: Any, mandate_id: str, op: str) -> Dict[str, Any]:
     if ent and owner_ids.customer_entity_of(ent) and owner_ids.admin_reach(user, ent, "migration_mandate", op):
         return rec
     raise _missing()
+
+
+def _bundle_answer(made: Dict[str, Any], tasks: BackgroundTasks,
+                   extra: Optional[Dict[str, Any]] = None) -> FileResponse:
+    """The bundle to the person who asked: the zip in the answer, its id and digest in headers; the server's copy is
+    removed once sent (a background task), so no bundle is held past its download."""
+    import os
+    path = str(made["path"])
+
+    def _gone() -> None:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+    b = made["manifest"]["bundle"]
+    headers = {"x-bundle-id": str(made["bundle_id"]), "x-bundle-digest": str(b["manifest_digest"]),
+               "x-bundle-format": str(made["manifest"]["format"])}
+    if extra:
+        headers.update({k: str(v) for k, v in extra.items()})
+    tasks.add_task(_gone)
+    return FileResponse(path, media_type="application/zip", filename=f"{made['bundle_id']}.zip", headers=headers)
+
+
+def _bundle_refused(e: Exception) -> HTTPException:
+    status = getattr(e, "status", 422)
+    if status == 404:
+        return HTTPException(status_code=404, detail="No such entity.")
+    return HTTPException(status_code=status, detail=str(e))
+
+
+@router.post("/bundles/me")
+async def my_bundle(tasks: BackgroundTasks, user: dict | None = Depends(get_current_user)) -> FileResponse:
+    """G37 (BM-18, P16.21): the signed-in person's own bundle: every record bound to their account id or name, found
+    by walking the retention register, so it reaches everything erasure reaches."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.migration import bundle as B
+    why = owner_ids.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    try:
+        made = B.export({"person": owner_ids.account_id_of(user) if isinstance(user, dict) else None}, by=user)
+    except B.Refused as e:
+        raise _bundle_refused(e) from None
+    return _bundle_answer(made, tasks)
+
+
+@router.post("/bundles/entity/{vsb_id}")
+async def entity_bundle(vsb_id: str, tasks: BackgroundTasks,
+                        user: dict | None = Depends(get_current_user)) -> FileResponse:
+    """G37 (BM-18, P16.21): an entity's bundle, to its owner, or to an administrator under a current grant on a
+    customer business (owner_ids.admin_reach: read, logged to the customer); anyone else meets 404."""
+    from agentic_core.migration import bundle as B
+    try:
+        made = B.export({"entity": vsb_id}, by=user)
+    except B.Refused as e:
+        raise _bundle_refused(e) from None
+    return _bundle_answer(made, tasks)
+
+
+@router.post("/bundles/entity/{vsb_id}/exit")
+async def exit_entity(vsb_id: str, tasks: BackgroundTasks,
+                      user: dict | None = Depends(get_current_user)) -> FileResponse:
+    """G37 (BM-19, P16.22): the owner leaves: the bundle, then an appended "exited" state; every record stays
+    (decision 19), personal data is erased only on the erasure drill's path, and no entity is deleted."""
+    from agentic_core.migration import bundle as B
+    try:
+        out = B.exit_entity(vsb_id, by=user)
+    except B.Refused as e:
+        raise _bundle_refused(e) from None
+    return _bundle_answer(out, tasks, {"x-entity-state": out["state"]["state"]})
+
+
+@router.post("/bundles/entity/{vsb_id}/reopen")
+async def reopen_entity(vsb_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """Review 1 of G37: an exited business is reopened only by a person with authority under its mandate (the current
+    representative of a current mandate made for it), with a reason: an appended "reopened" state, nothing removed.
+    Anyone else, and a mandate of another business, meet the unknown id's 404."""
+    from agentic_core.migration import mandate as M
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=422, detail="the body is {mandate_id, reason}")
+    try:
+        state = M.reopen(vsb_id, by=user, mandate_id=body.get("mandate_id"), reason=body.get("reason"))
+    except M.Refused as e:
+        if getattr(e, "status", 422) == 404:
+            raise HTTPException(status_code=404, detail="No such entity.") from None
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+    from agentic_core.migration import SENTENCE
+    return {"api": M.API, "vsb_id": vsb_id, "state": state, "sentence": SENTENCE}
 
 
 @router.post("")

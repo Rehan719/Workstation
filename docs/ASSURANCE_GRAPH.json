@@ -2384,12 +2384,14 @@
   {
    "id": "P10.17",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2323",
    "guards": [
     "test_w2205_",
+    "test_w2322_",
+    "test_w2323_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.18",
@@ -2438,8 +2440,10 @@
   {
    "id": "P10.22",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2326",
    "guards": [
+    "test_w2325_",
+    "test_w2326_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -3614,20 +3618,22 @@
   {
    "id": "P16.21",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3119",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3119_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.22",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3120",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3120_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.23",
@@ -3636,7 +3642,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P16.24",
@@ -3654,7 +3660,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P16.26",
@@ -3714,11 +3720,12 @@
   {
    "id": "P16.32",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3118",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3118_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P16.33",
@@ -4056,7 +4063,7 @@
   },
   {
    "id": "H47",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4065,10 +4072,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H49",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 32,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 34,
   "docs/SCHOLAR_REVIEW_LIST.json": 20
  },
  "slices": [
@@ -4129,7 +4142,7 @@
   },
   {
    "id": "entities",
-   "routes": 69,
+   "routes": 73,
    "pages": 7
   },
   {
@@ -4199,7 +4212,7 @@
   },
   {
    "id": "science",
-   "routes": 29,
+   "routes": 39,
    "pages": 0
   },
   {
@@ -4219,7 +4232,7 @@
   }
  ],
  "census": {
-  "routes": 1020,
+  "routes": 1034,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4227,7 +4240,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 48,
+   "hold": 49,
    "layer": 7,
    "library": 591,
    "mcp_projection": 7,
@@ -4237,10 +4250,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 77,
-   "route": 1020,
+   "route": 1034,
    "route_group": 125,
    "step": 29,
-   "store": 224,
+   "store": 228,
    "volume": 1
   }
  },
@@ -4263,10 +4276,11 @@
   "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
  },
  "retention": {
-  "rows": 224,
+  "rows": 228,
   "erasure_hooks": [
    "commissions.json",
    "mcp",
+   "migration_bundles",
    "ops_diagnoses.json",
    "ops_entity_actions.json",
    "ops_incidents.json",

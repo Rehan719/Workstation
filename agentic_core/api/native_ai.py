@@ -1224,6 +1224,11 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
     ("agentic_core/api/instrument_cell.py", "<module>"): (
         1, "the map from a structural criterion's kind to the field of a run's record it reads: its key is the "
            "name of a criterion kind, it names no resource, and it answers nobody"),
+    #  G15 (W2310, P10.11 clause 3; declared 2026-12-12 in the fix of int-base) - the enquiry's native drafter
+    ("agentic_core/api/science.py", "draft"): (
+        1, "the native drafter's hand-off to agentic_core/science/enquiry.py, which shows a sentence only where it "
+           "cites a held span, withholds the rest and shows nothing on the floor; the person is answered by the "
+           "enquiry's synthesis, never by this block"),
 }
 
 

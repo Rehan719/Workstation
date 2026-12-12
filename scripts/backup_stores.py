@@ -24,7 +24,18 @@ verify checks every file in an archive against its manifest: missing, extra and 
 
 restore refuses a folder that is not empty, so nothing is ever overwritten. It checks the archive before it writes
 anything, then checks every file it wrote against the manifest. Point DATA_DIR at the folder to use the restored
-stores.
+stores. Merged round G37 (BM-19, P16.22): an archive is UNTRUSTED until checked, so BM-04's decompression limits are
+applied before a byte is read (agentic_core/migration/screens.py): no member whose path steps up (".."), is absolute,
+names a drive or holds a NUL; no link and no folder member; no more members than the manifest lists; each member's
+compression ratio bounded; its bytes counted as read, never more than its manifest row.
+
+    python scripts/backup_stores.py restore-bundle <bundle.zip> --into <empty folder> --as <account name>
+        [--entity vsb-...]
+
+restore-bundle restores THIS INSTALLATION'S OWN SIGNED BUNDLE (agentic_core/migration/bundle.py: A08's snapshot
+format) into an empty folder, by a person with authority under its mandate, into the same business only, with the
+erasure journal replayed and the round trip checked (agentic_core/migration/restore.py). A bundle this installation did
+not sign is refused here: it is imported only as a source under a mandate, through the screens and quarantine.
 
 Nothing here schedules a backup, copies one off the machine, or deletes one. Exit codes: 0 done; 1 a check failed;
 2 refused: no archive written by backup, nothing written by restore."""
@@ -74,6 +85,42 @@ def _outside_stores(root: Path, other: Path):
         if value and not _inside(Path(value).resolve(), root):
             out.append((label, Path(value).resolve()))
     return out
+
+
+RATIO_MAX = 100                                       # migration/screens.py ZIP_RATIO_MAX (BM-04's limit)
+
+
+def _unsafe(name: str):
+    n = str(name).replace("\\", "/")
+    if n.startswith("/") or n.startswith("//") or (len(n) > 1 and n[1] == ":"):
+        return "an absolute or a drive path"
+    if ".." in n.split("/"):
+        return "a path that steps up (\"..\")"
+    if "\x00" in n:
+        return "a name holding a NUL"
+    return None
+
+
+def _bounds(z: zipfile.ZipFile, listed: dict):
+    """G37 (BM-19) - the faults of an untrusted archive found before a byte of a member is read: a member count
+    beyond the manifest's, an unsafe path, a link or a folder member, and a compression ratio beyond BM-04's limit.
+    A member's bytes are then counted as read, never more than its manifest row says (a member that holds more is
+    "changed since the backup")."""
+    faults = []
+    infos = z.infolist()
+    if len(infos) > len(listed) + 1:
+        faults.append(f"the archive holds {len(infos)} members; its manifest lists {len(listed)}")
+    for i in infos:
+        why = _unsafe(i.filename)
+        if why:
+            faults.append(f"a member with {why}: refused")
+        if (i.external_attr >> 16) & 0o170000 == 0o120000:
+            faults.append(f"a member that is a link: {i.filename[:80]}")
+        if i.is_dir():
+            faults.append(f"a member that is a folder: {i.filename[:80]}")
+        if i.file_size > CHUNK and i.file_size > RATIO_MAX * max(1, i.compress_size):
+            faults.append(f"a member compresses more than {RATIO_MAX} to 1 (a bomb): {i.filename[:80]}")
+    return faults
 
 
 def _sha256(path: Path) -> str:
@@ -150,6 +197,9 @@ def _check(z: zipfile.ZipFile):
     held = {n for n in z.namelist() if n != MANIFEST}
     if not listed:                    # W919 - a check of an archive that lists no file examined nothing
         return manifest, ["examined nothing - the archive's manifest lists no file, so there is nothing to check"]
+    bounds = _bounds(z, listed)       # G37 (BM-19): the limits, before any member is read
+    if bounds:
+        return manifest, bounds
     faults = [f"missing from the archive: {n[len(PREFIX):]}" for n in sorted(set(listed) - held)]
     faults += [f"in the archive and not in its manifest: {n}" for n in sorted(held - set(listed))]
     for name, e in sorted(listed.items()):
@@ -161,6 +211,8 @@ def _check(z: zipfile.ZipFile):
                 for chunk in iter(lambda: f.read(CHUNK), b""):
                     h.update(chunk)
                     size += len(chunk)
+                    if size > e["bytes"]:                # G37: counted as read, never more than declared
+                        break
         except (zipfile.BadZipFile, OSError) as exc:
             faults.append(f"cannot be read from the archive: {e['path']} ({exc})")
             continue
@@ -238,12 +290,40 @@ def main(argv=None) -> int:
     r = sub.add_parser("restore", help="restore an archive into an empty folder")
     r.add_argument("archive", type=Path)
     r.add_argument("--into", required=True, type=Path, help="an empty or new folder")
+    rb = sub.add_parser("restore-bundle", help="restore this installation's own signed bundle into an empty folder")
+    rb.add_argument("bundle", type=Path)
+    rb.add_argument("--into", required=True, type=Path, help="an empty or new folder outside the data root")
+    rb.add_argument("--as", dest="person", required=True, help="the account name of the person restoring")
+    rb.add_argument("--entity", default=None, help="the business the bundle is restored into (its vsb- id)")
     a = ap.parse_args(argv)
     if a.cmd == "backup":
         return backup(a.to)
     if a.cmd == "verify":
         return verify(a.archive)
+    if a.cmd == "restore-bundle":
+        return restore_bundle(a.bundle, a.into, a.person, a.entity)
     return restore(a.archive, a.into)
+
+
+def restore_bundle(bundle: Path, into: Path, person: str, entity) -> int:
+    """G37 (BM-19, P16.22) - this installation's own signed bundle, through agentic_core/migration/restore.py."""
+    _roots()
+    from agentic_core.auth import core
+    from agentic_core.migration import restore as R
+    users = core._load_users() or {}
+    acct = users.get(person)
+    if not isinstance(acct, dict):
+        _say("REFUSED: no account holds that name, so no person with authority can be told. Nothing was written.")
+        return 2
+    by = {"username": person, "user_id": acct.get("user_id"), "role": acct.get("role")}
+    try:
+        out = R.restore(bundle, into, by=by, entity=entity)
+    except R.Refused as exc:
+        _say(f"REFUSED: {exc}. Nothing live was written.")
+        return 2
+    _say(f"restored {out['rows']} rows of bundle {out['bundle']} into {out['restored_into']}; round trip: "
+         f"{out['round_trip']}; {out['said']}.")
+    return 0 if out["round_trip"] == "equal on canonical forms" else 1
 
 
 if __name__ == "__main__":

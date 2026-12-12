@@ -55758,7 +55758,9 @@ def test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists(client, monkeypa
     assert _hf["hypotheses_raw"] == ["a frame with no such lines"] and _hf["hypotheses_text"] == "a frame with no such lines", _hf
     monkeypatch.undo()
     _sh = _page("pages/domains/ScienceHub.tsx")
-    _tool = _between(_sh, "{activeTab === 'hypothesis' ? (", ") : activeTab === 'design' ? (")
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15 put its four new tabs ahead of the hypothesis tab in the
+    #  page's chain, so the tab opens as ") : activeTab === 'hypothesis' ? (", no longer with "{"; the same element
+    _tool = _between(_sh, " activeTab === 'hypothesis' ? (", ") : activeTab === 'design' ? (")
     assert re.search(r"<DomainTool\s+title=\{T\['hypothesis'\]\.title\}", _tool), "the tab does not mount the registry's tool"
     assert 'endpoint="/api/v1/science/hypothesis"' in _tool and 'resultKey="hypotheses_text"' in _tool
     assert "setActiveTab('hypothesis')" in _sh and "form('hypothesis', 'Hypothesis Generator'," in _page("lib/toolRegistry.ts")
@@ -86938,7 +86940,13 @@ def test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_f
         assert f"const [activeTab, setActiveTab] = useTab({const}, '{first}');" in page, rel
         declared = re.search(rf"const {const} = \[([^\]]*)\] as const;", page)
         assert declared, rel
-        ids = re.findall(r"'([a-z-]+)'", declared.group(1))
+        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15's Science hub declares its tabs as a spread of a list
+        #  declared beside it ([...INVESTIGATE, 'discover', ...]); a spread of a list the page declares is read as
+        #  its ids, in place, and a spread of anything else is not read
+        body = re.sub(r"\.\.\.([A-Z_]+)", lambda m_: (re.search(rf"const {m_.group(1)} = \[([^\]]*)\] as const;",
+                                                                page) or m_).group(1), declared.group(1))
+        assert "..." not in body, (rel, "a spread the page does not declare", body)
+        ids = re.findall(r"'([a-z-]+)'", body)
         shown = set(re.findall(r"activeTab === '([a-z-]+)'", page)) | set(re.findall(r"setActiveTab\('([a-z-]+)'\)", page))
         assert first in ids and set(ids) == shown and len(ids) == len(set(ids)), (rel, ids, sorted(shown))
     cockpit = _code_only((src / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8"))
@@ -92056,7 +92064,13 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
             ("POST", "/api/v1/business-plan/objective/{oid}/review"): "test_w1097",
             ("POST", "/api/v1/economy/transfers/{transfer_id}/complete"): "test_w1097",
             ("POST", "/api/v1/resources/compositions/{cid}/run"): "test_w1097",
-            ("POST", "/api/v1/swarm/catalogue/proposed/{run_id}/curate"): "test_w1093"}
+            ("POST", "/api/v1/swarm/catalogue/proposed/{run_id}/curate"): "test_w1093",
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15's read of an enquiry (W2310) takes the entity in
+            #  its query (?vsb_id=); driven below as a second person naming the first person's entity
+            ("GET", "/api/v1/science/enquiry/{enquiry_id}"): "test_w1097",
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G33's run of an instrument case (W2326) takes the
+            #  entity in its query too; driven below the same way, with the Owner's Gate-4 clearance stood in for
+            ("POST", "/api/v1/science/instruments/patterns/{case_id}/run"): "test_w1097"}
     assert passed == set(HELD), ("a route W1075's walk passes over names an entity, and no test is named for it",
                                  sorted(passed ^ set(HELD)))
     src = Path(__file__).read_text(encoding="utf-8")
@@ -92100,6 +92114,34 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
                 path, theirs.status_code, theirs.text[:200], none.text[:200])
             assert who["one"] not in theirs.text and f"made-up pilot {tag}" not in theirs.text
         assert objective()["status"] == "planned" and not objective().get("reviews")
+
+        #  G15's enquiry read (held from the public by H46, open to the Owner's review accounts): a second person, as a
+        #  made-up review account so the call meets the entity's gate and not the hold, naming the first person's
+        #  entity is answered byte for byte as when it names an entity that does not exist
+        rev = f"w1097-rev-{tag}"
+        users = _ac._load_users()
+        users[rev] = {"user_id": rev, "username": rev, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                      "role": "user", "created_at": "2026-11-15T00:00:00Z", "api_keys": [],
+                      "account_kind": "owner-review", "review_made_by": _ac.REVIEW_MADE_BY, "review_mode": "adult"}
+        _ac._save_users(users)
+        hr = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+            "username": rev, "password": "pw12345678"}).json()["access_token"]}
+        enq = "/api/v1/science/enquiry/enq-0000000000000000"
+        theirs = client.get(enq, headers=hr, params={"vsb_id": vid})
+        none = client.get(enq, headers=hr, params={"vsb_id": missing})
+        assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+            theirs.status_code, theirs.text[:200], none.text[:200])
+        assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
+        #  G33's case run (H47, behind the Owner's Gate-4 clearance, stood in for here as test_w2326 does): the same
+        #  second person naming the first person's entity is answered as naming none, and no run is made
+        from agentic_core.science import cus as _cus
+        monkeypatch.setattr(_cus, "cleared", lambda: True)
+        run_at = "/api/v1/science/instruments/patterns/undamped-oscillator/run"
+        theirs = client.post(run_at, headers=hr, params={"vsb_id": vid})
+        none = client.post(run_at, headers=hr, params={"vsb_id": missing})
+        assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+            theirs.status_code, theirs.text[:200], none.text[:200])
+        assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
 
         #  the composition run: another person's run bound to the objective writes nothing; the owner's does
         _real = _rf.assure_delivery
@@ -115966,6 +116008,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  names (the block, agentic_core/, the benchmark table; all in the image) are named from its own file, so this
         #  census finds no load in _contained it cannot name
         "agentic_core/science/runs.py::code_revision": [],
+        #  CHANGED ON PURPOSE (G33, W2325 and W2326, 2026-12-12): the instrument's increments' routes reach
+        #  agentic_core/science/cus/__init__.py read, which opens a declared file under docs/instruments/cus/ (the image
+        #  copies docs/) by a name its callers give as a constant (scales.json, cases.json)
+        "agentic_core/science/cus/__init__.py::read": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -138100,7 +138146,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  held as a gate (found by its `what` in test_w2324_the_design_record_, with its release-list item)
     #  CHANGED ON PURPOSE (2026-12-12, W2312, W2313, W2319, merged round G15): H48, the Science review runs (P10.12-P10.13's
     #  HS-2; dossiers join it in G25), built and held as a gate (found by its `what` in test_w2311_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 49)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-12, W2323, merged round G33): H49, the Science Observatory (P10.17's HS-4), built and
+    #  held as a gate (found by its id in test_g33_registers_); and H47 (CUS) is built now, its increments held behind it
+    #  and the Owner's Gate-4 clearance (W2325, W2326)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 50)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -146867,8 +146916,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
 
     #  review 2 (G15): the Science holds H46 (enquiry) and H48 (reviews) open for A and B only, as H16 above
     _was_g15 = _h1905.is_open
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G33): the Observatory's hold H49 opens for A and B only too
     monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
-        full["a"], full["b"])) if hid in ("H46", "H48") else _was_g15(hid, user))
+        full["a"], full["b"])) if hid in ("H46", "H48", "H49") else _was_g15(hid, user))
 
     def _g15_w1719_enquiry():
         eid = f"enq-{uuid.uuid4().hex[:16]}"
@@ -146892,6 +146942,16 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
 
     BODIES["/api/v1/science/reviews/{review_id}/actions"] = {"action": "screen", "record": "src-0123456789abcdef",
                                                              "decision": "include"}
+
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G33, W2323): A's Observatory topic (made through the module as A,
+    #  its words screened first), read, run, scheduled and a proposal decided as B; A's file's bytes held unchanged
+    def _g33_w1719_topic():
+        from agentic_core.science import observatory as _ob_g33
+        return _ob_g33.create_topic(full["a"] + "-id", None, question=f"w1719 a made-up topic {can}",
+                                    terms=["w1719 made up"], providers=["crossref"])["id"]
+
+    BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
+    BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
 
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
@@ -147108,6 +147168,8 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  H48 open for A and B only, and A's file's bytes held unchanged
         "enquiry_id": (_g15_w1719_enquiry, lambda i: f"/api/v1/science/enquiry/{i}", lambda i: _ev2302w1719_file()),
         "review_id": (_g15_w1719_review, lambda i: f"/api/v1/science/reviews/{i}", lambda i: _ev2302w1719_file()),
+        "topic_id": (_g33_w1719_topic, lambda i: f"/api/v1/science/observatory/topics/{i}",
+                     lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -167091,8 +167153,15 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
 
     #  L2 - NEVER LISTENS, NEVER SENSES
     imm = root / _W1918_APP / "components/immersive"
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G28's equipment viewer (W2212, P9.12) is the fifth component
+    #  here. Its placeholder is drawn through the scene module (the flat view and the text equivalent always); a
+    #  supplied model (none is: FU-2217) would draw in its own 3D view. It is read by the sensing scan below like the
+    #  four, and test_g28's W2212 guard holds its model rows
     assert imm.is_dir() and {p.name for p in imm.glob("*.tsx") if ".test." not in p.name} == {
-        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx"}
+        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "ModelViewer.tsx"}
+    viewer = " ".join((imm / "ModelViewer.tsx").read_text(encoding="utf-8").split())
+    assert "{row.kind === 'placeholder' && <Scene scene={placeholderScene(row, annotations)} />}" in viewer, (
+        "L1: the equipment viewer's placeholder is drawn outside the scene module")
     sensing = re.compile(r"getUserMedia|mediaDevices|getDisplayMedia|enumerateDevices|DeviceMotion|DeviceOrientation|"
                          r"devicemotion|deviceorientation|ImageCapture|MediaRecorder|SpeechRecognition|AudioContext|"
                          r"Accelerometer|Gyroscope|Magnetometer|navigator\.permissions|capture=|webkitSpeech", re.I)

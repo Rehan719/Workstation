@@ -14,9 +14,9 @@ a key or a case), so it can close the act's row.
 
 ## Sitting 1, about Tuesday 22 December (about 2 hours)
 
-The rows FU-2683, FU-2684, FU-2685 and FU-2687 come with merged round G09, which has not landed on int-base when this
-checklist was written (2026-12-12). Until G09 lands they are not in the register, the lab commands below do not exist in
-the tree, and their acts wait for it. The cloud session confirms before the sitting that G09 has landed.
+The rows FU-2683, FU-2684, FU-2685 and FU-2687 came with merged round G09, which has since landed on int-base: the
+rows are in the register and the lab commands below (`python -m agentic_core.lab run` and `env`,
+`scripts/worker_lock.py`) are in the tree.
 
 | # | Act | Row | What to run | What it records | About |
 |---|-----|-----|-------------|-----------------|-------|
@@ -49,3 +49,5 @@ Act 1 comes before act 2: the held-out replay case is sealed under the holdout c
   the lead's basic safeguarding training, after build complete and before invitations.
 - FU-2208: fixed by W3402: a failed action in the avatar recirculation pre-flight reads as failed, never as repaired.
 - FU-2620: not applicable: the Owner's laptop runs Windows; the namespace snoop runs in CI and the cloud.
+- FU-2502 (the ruling of about 17:20 UTC): chromadb is removed from the dependencies (W3404); websockets and jsonschema
+  are declared at the versions already locked. FU-2720 and FU-2716 were closed as already satisfied (W3403).

@@ -135,6 +135,12 @@ HOOKS = {
     "science_reviews": ("a review run another person owns: the screener's account id taken out of each decision, "
                         "resolution, value, appraisal and GRADE row they entered (\"an erased account\"); every record "
                         "is kept with its owner (G15)", "the account's id", "agentic_core.science.review:erase_hook"),
+    #  G37 (W3119, BM-18; P16.21): a bundle held on the server until it is fetched (an entity's or a person's) may hold
+    #  the person's records, so every one held is removed; the person who asked for one makes it again
+    "migration_bundles": ("the bundles held on the server until fetched (data/migration_bundles/, made or part made): "
+                          "every one removed, so no bundle outlives an erasure; never an entity (G37)",
+                          "every bundle held (none is kept past an erasure)",
+                          "agentic_core.migration.bundle:erase_account_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids
@@ -158,8 +164,10 @@ SUBJECT_HOOKS = {
     "migrations/fidelity": ("a mandate's secret key for keyed digests (data/migrations/keys/<mandate_id>.key): removed "
                             "with the whole mandate's erasure, so no digest of the fidelity ledger or the crosswalk "
                             "can be recomputed; the ledgers' counts and digests stay, unlinkable, and the entity is "
-                            "kept; one subject's erasure never touches the key (BM-17's, G37) (W3109, merged round "
-                            "G24)", "the mandate's id", "agentic_core.migration.fidelity:erase_hook"),
+                            "kept; one subject's erasure never touches the key: the subject's member digests join the "
+                            "mandate's erased set (BM-17, merged round G37) (W3109, merged round G24)",
+                            "the mandate's id (and one subject's source references)",
+                            "agentic_core.migration.fidelity:erase_hook"),
     "migrations/equivalence": ("a mandate's capability equivalence matrix: each note (a person's own words) given the "
                                "erased marker with the whole mandate's erasure; it names no data subject (W3110, "
                                "merged round G24)", "the mandate's id",
@@ -167,6 +175,12 @@ SUBJECT_HOOKS = {
     "migrations/sql_cursors": ("a mandate's SQLite cursors: each checkpoint (a value of the customer's records) given "
                                "the erased marker with the whole mandate's erasure (W3115 in part, merged round G24)",
                                "the mandate's id", "agentic_core.migration.sources.sql:erase_hook"),
+    #  merged round G37 (BM-17 W3118, BM-18 W3119; P16.32, P16.21) - the fidelity row above now also adds one subject's
+    #  member digests to the mandate's erased set (the key kept); the bundles held on the server are this row
+    "migrations/bundles": ("the bundles held on the server until fetched (data/migration_bundles/): every one removed "
+                           "with any data subject's or mandate's erasure, so none outlives it; the person who asked "
+                           "makes it again (W3119, merged round G37)", "every bundle held",
+                           "agentic_core.migration.bundle:erase_hook"),
 }
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")
@@ -307,11 +321,21 @@ def erase_subject(mandate_id: str, source_refs, who: dict, reason: str) -> dict:
     zones (None), erased through every data-subject row, then journalled: {"hooks": [...], "journal": said}. The
     caller (staging.erase_subject / erase_mandate) has checked that `who` is the mandate's representative. A row that
     raises stops the erasure there and nothing is journalled (running it again takes up where it stopped)."""
+    from agentic_core.ops import contracts
     refs = None if source_refs is None else sorted({str(r) for r in source_refs if isinstance(r, str)})
-    done = _subject_hooks(str(mandate_id), refs, dict(who or {}), str(reason or "")[:200])
+    #  merged round G37 (BM-17, P16.32): the line's id is made FIRST and handed to every row (who["journal_id"]), so
+    #  each tombstone a row writes {erased_at, journal_id, reason} names the journal line that erased it; the replay
+    #  hands the same line's id again
+    jid = contracts.new_id("ErasureJournalEntry")
+    who = {**dict(who or {}), "journal_id": jid}
+    done = _subject_hooks(str(mandate_id), refs, who, str(reason or "")[:200])
+    plain, digests = _journalled_refs(str(mandate_id), refs or [])
     try:
-        j = _append({"event": "subject_erased", "mandate_id": str(mandate_id),
-                     "extent": "mandate" if refs is None else "subject", "source_refs": refs or [],
+        j = _append({"id": jid, "event": "subject_erased", "mandate_id": str(mandate_id),
+                     "extent": "mandate" if refs is None else "subject", "source_refs": plain,
+                     **({"source_digests": digests} if digests else {}),
+                     "by": who.get("account_id") or who.get("rule") or ("the one person of this install"
+                                                                        if who.get("signin") == "off" else None),
                      "counts": {d["store"]: d["removed"] for d in done}})
         said = ("journalled (" + ", ".join(j["written"]) + ")" +
                 (f"; not written to: {', '.join(j['failed'])}" if j["failed"] else "") +
@@ -320,6 +344,47 @@ def erase_subject(mandate_id: str, source_refs, who: dict, reason: str) -> dict:
         said = (f"NOT journalled ({type(exc).__name__}): a restore of a snapshot taken before this erasure would not "
                 "replay it; run the erasure again after any restore")
     return {"hooks": done, "journal": said}
+
+
+#  merged round G37 (BM-17) - MINIMISED EVIDENCE: a source reference the platform made (an upload's id and the record's
+#  place in it) is journalled as it is; any other (a customer's own id for the subject, which may be their address, or
+#  a reference naming a sheet) only as its keyed digest under the mandate's secret key, which the replay matches
+#  against the restored crosswalk and staging rows (subject_refs). The journal holds no name, address or source value.
+_PLATFORM_REF = __import__("re").compile(r"^up-[0-9a-f]{16}(:[0-9]{1,9}){1,3}\Z")
+
+
+def _journalled_refs(mandate_id: str, refs) -> tuple:
+    from agentic_core.migration import fidelity as FD
+    plain = sorted(r for r in refs if _PLATFORM_REF.match(r))
+    rest = sorted(r for r in refs if not _PLATFORM_REF.match(r))
+    if not rest:
+        return plain, []
+    try:
+        return plain, sorted({FD.keyed(mandate_id, "subject|" + r) for r in rest})
+    except FD.Refused:                       # the key is gone with the whole mandate: nothing is left to match
+        return plain, ["unmatched: the mandate's key was erased with it"]
+
+
+def subject_refs(e: dict, candidates=None) -> list:
+    """A journal line's source references: those journalled as they are, and those journalled as keyed digests found
+    again among the candidates (the mandate's crosswalk source ids and staging references, read now unless given).
+    With the mandate's key gone (its whole erasure) a digest matches nothing, and nothing of it is left to match."""
+    out = set(e.get("source_refs") or [])
+    want = set(e.get("source_digests") or [])
+    if want:
+        from agentic_core.migration import crosswalk as XW, fidelity as FD
+        cands = XW.source_ids(e["mandate_id"]) if candidates is None else candidates
+        try:
+            k = FD.key(e["mandate_id"], create=False)
+        except FD.Refused:
+            k = None
+        if k is not None:
+            import hashlib
+            import hmac as _h
+            for c in cands:
+                if _h.new(k, ("subject|" + str(c)).encode("utf-8"), hashlib.sha256).hexdigest() in want:
+                    out.add(c)
+    return sorted(out)
 
 
 def journal_erased(name: str, acct, report) -> dict:
@@ -379,7 +444,7 @@ def read_journal(strict: bool = False) -> list:
                    (e.get("event") == "subject_erased" and not (               # FU-2712: a subject's line whole
                        isinstance(e.get("mandate_id"), str) and e.get("mandate_id") and
                        e.get("extent") in ("subject", "mandate") and isinstance(e.get("source_refs"), list) and
-                       (e.get("extent") == "mandate" or e.get("source_refs")))))
+                       (e.get("extent") == "mandate" or e.get("source_refs") or e.get("source_digests")))))
             if bad:
                 if strict:
                     raise JournalUnreadable(f"{which}'s line {n} is not a whole entry")
@@ -484,9 +549,10 @@ def _replay(via: str, full: bool, read_users) -> dict:
     if subjects:                                 # FU-2712: every subject's erasure, again, before any account's
         out["subjects_replayed"] = 0
         for e in subjects:
-            refs = None if e.get("extent") == "mandate" else list(e.get("source_refs") or [])
+            refs = None if e.get("extent") == "mandate" else subject_refs(e)
             try:
-                done = _subject_hooks(e["mandate_id"], refs, {"rule": "the erasure journal's replay"},
+                done = _subject_hooks(e["mandate_id"], refs, {"rule": "the erasure journal's replay",
+                                                              "journal_id": e.get("id")},
                                       f"replayed after a restore ({str(via)[:40]})")
             except Exception as exc:             # noqa: BLE001 - a row that cannot run: stopped, held
                 out["stopped"] = f"a data subject's erasure could not be replayed ({type(exc).__name__})"

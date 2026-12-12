@@ -21,6 +21,13 @@ Science Domain API — Research synthesis and scholarly tools.
        — review runs, a person's acts on them, and their deliverables (Review; hold H48)
   GET  /api/v1/science/runs/envelopes, POST /runs, GET /runs/{id}, POST /runs/{id}/rerun, POST /runs/{id}/cancel —
        computations with their manifests and envelopes; a rerun compared, never a replication
+  G33 (merged round: W2322, W2323, W2325, W2326; P10.17, P10.22):
+  GET  /api/v1/science/providers/held — the held second providers' admission (hold H46); nothing is fetched
+  GET, POST /api/v1/science/observatory/topics, GET /observatory/topics/{id}, POST /observatory/topics/{id}/run,
+       POST /observatory/topics/{id}/schedule, POST /observatory/topics/{id}/proposals/{proposal_id} — the
+       Observatory (hold H49)
+  GET  /api/v1/science/instruments/navigator, GET /instruments/patterns, POST /instruments/patterns/{case_id}/run —
+       the Science instrument's increments 1-2 (hold H47), 423 until the Owner's Gate-4 clearance
 """
 from __future__ import annotations
 
@@ -1049,3 +1056,156 @@ async def science_run_cancel(run_id: str, user: dict | None = Depends(get_curren
     owner = _g15_owner(user)
     from agentic_core.science import evidence as _ev15, runs as _rn15
     return _g15_call(lambda: _rn15.cancel(owner, _ev15.ANY, run_id), "run")
+
+
+# ══ G33 (merged round: SC12 W2322 + W2323, SC14 W2325 + W2326; P10.17, P10.22) ═════════════════════════════════════
+#  The second provider set, held (never fetched); the Observatory (a person's saved searches, watched); the Science
+#  instrument's increments 1-2, built and held behind Gate 4. Every route refuses a child's account (the router's
+#  dependency); every topic and run passes the hazardous-research screen first, which FAILS CLOSED (503 with its sentence
+#  while it is not configured). The held providers' status is behind H46 (HS-1, with Discover), the Observatory behind
+#  H49 (HS-4), the increments behind H47 (HS-6) AND the Owner's Gate-4 clearance: until that record, each answers 423
+#  with the not-cleared sentence and shows no value, case or result. No route path names the instrument. Each record is
+#  the caller's own (their account id); another's id is answered as an id that names nothing. Nothing connects outward.
+from agentic_core.science import observatory as _obs2323  # noqa: E402,F401 - registers the Observatory's notice kind
+
+
+def _g33_hold(hold_id: str, user) -> None:
+    from agentic_core import holds
+    u = user if isinstance(user, dict) else None
+    opened = (holds.is_open("H46", u) if hold_id == "H46" else holds.is_open("H49", u) if hold_id == "H49"
+              else holds.is_open("H47", u) if hold_id == "H47" else False)
+    if not opened:
+        raise HTTPException(status_code=423, detail=holds.HELD_TEXT)
+
+
+def _g33_call(fn, what: str = "record"):
+    """G15's one mapping of refusals (the Observatory's and the increments' Refused are ValueErrors: 409, or 503 for
+    a held screen), and the instrument not cleared: 423 with its sentence, nothing shown."""
+    from agentic_core.science import cus as _cus33
+    try:
+        return _g15_call(fn, what)
+    except _cus33.NotCleared as nc:
+        raise HTTPException(status_code=423, detail=nc.said) from None
+
+
+# ── W2322 (P10.17 cl 1): the held providers' admission, behind H46 ──────────────────────────────────────────────────
+@router.get("/providers/held")
+async def science_held_providers(user: dict | None = Depends(get_current_user)):
+    """W2322 (P10.17 cl 1) - each held provider's admission: its terms row, the Owner's recorded copies (names,
+    digests, licence, when recorded; never their bytes) and why one is not read. Nothing is fetched. Behind H46."""
+    _g33_hold("H46", user)
+    from agentic_core.science.providers import held as _hp33
+    return _hp33.status()
+
+
+# ── W2323 (P10.17 cl 2-6): the Observatory, behind H49 ─────────────────────────────────────────────────────────────
+class TopicCreate(BaseModel):
+    question: str
+    terms: _List15[str]
+    title: str = ""
+    providers: _Opt15[_List15[str]] = None
+    watch: _Opt15[_Dict15[str, str]] = None
+    vsb_id: _Opt15[str] = None
+
+
+class TopicSchedule(BaseModel):
+    cadence: str
+
+
+class TopicDecision(BaseModel):
+    decision: str
+
+
+@router.get("/observatory/topics")
+async def science_observatory_topics(vsb_id: _Opt15[str] = None, user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17) - the caller's saved topics in a scope, with their runs' reports; the cadences offered and
+    whether the Owner's switch for scheduled runs is on."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import observatory as _ob33
+    return {"topics": _g33_call(lambda: _ob33.list_topics(owner, vsb_id), "entity"),
+            "cadences": list(_ob33.CADENCES), "scheduled_runs_on": _ob33._switch_on(),
+            "scheduled_said": None if _ob33._switch_on() else _ob33.SWITCH_OFF, "never": _ob33.NOT_EDITED}
+
+
+@router.post("/observatory/topics")
+async def science_observatory_create(req: TopicCreate, user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 2) - a topic saved (its words screened first); run by hand by default."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import observatory as _ob33
+    return _g33_call(lambda: _ob33.create_topic(owner, req.vsb_id, question=req.question, terms=list(req.terms),
+                                                title=req.title, providers=req.providers, watch=req.watch), "entity")
+
+
+@router.get("/observatory/topics/{topic_id}")
+async def science_observatory_topic(topic_id: str, user: dict | None = Depends(get_current_user)):
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return _g33_call(lambda: _ob33.get_topic(owner, _ev33.ANY, topic_id), "topic")
+
+
+@router.post("/observatory/topics/{topic_id}/run")
+async def science_observatory_run(topic_id: str, user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 3-5) - the topic run now, by its owner: new records, preprint links, status changes on what
+    the caller holds, an update proposal for a watched review, and an in-app notice."""
+    import asyncio as _aio33
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return await _aio33.to_thread(lambda: _g33_call(lambda: _ob33.run_topic(user, owner, _ev33.ANY, topic_id),
+                                                    "topic"))
+
+
+@router.post("/observatory/topics/{topic_id}/schedule")
+async def science_observatory_schedule(topic_id: str, req: TopicSchedule,
+                                       user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 2) - the topic's cadence: manual always; daily or weekly only while the Owner's switch is
+    on (refused otherwise, nothing changed)."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return _g33_call(lambda: _ob33.schedule(owner, _ev33.ANY, topic_id, req.cadence), "topic")
+
+
+@router.post("/observatory/topics/{topic_id}/proposals/{proposal_id}")
+async def science_observatory_decide(topic_id: str, proposal_id: str, req: TopicDecision,
+                                     user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 4) - the person accepts (a new version of the watched review) or dismisses an update
+    proposal; nothing is edited in place."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return _g33_call(lambda: _ob33.decide(owner, _ev33.ANY, topic_id, proposal_id, req.decision), "proposal")
+
+
+# ── W2325, W2326 (P10.22): the instrument's increments 1-2, behind H47 and the Owner's Gate-4 clearance ─────────────
+@router.get("/instruments/navigator")
+async def science_instrument_navigator(user: dict | None = Depends(get_current_user)):
+    """W2325 (P10.22 cl 1) - the Scale Navigator: sourced values on a log axis, grouped by dimension, each with its
+    source row and licence. 423 with the not-cleared sentence until the Owner's Gate-4 clearance."""
+    _g33_hold("H47", user)
+    from agentic_core.science.cus import scales as _sc33
+    return _g33_call(_sc33.navigator)
+
+
+@router.get("/instruments/patterns")
+async def science_instrument_patterns(user: dict | None = Depends(get_current_user)):
+    """W2326 (P10.22 cl 2-4) - the Pattern Explorer's declared relationships and classical cases, and the later
+    increments listed as not built. 423 with the not-cleared sentence until the Owner's Gate-4 clearance."""
+    _g33_hold("H47", user)
+    from agentic_core.science.cus import patterns as _pt33
+    return _g33_call(_pt33.cases)
+
+
+@router.post("/instruments/patterns/{case_id}/run")
+async def science_instrument_pattern_run(case_id: str, vsb_id: _Opt15[str] = None,
+                                         user: dict | None = Depends(get_current_user)):
+    """W2326 (P10.22 cl 3) - one classical case run at its two step sizes (each a screened, contained run kept in the
+    caller's store), compared with its benchmark, its convergence said. 423 until the Owner's Gate-4 clearance."""
+    import asyncio as _aio33
+    _g33_hold("H47", user)
+    owner = _g15_owner(user)
+    from agentic_core.science.cus import patterns as _pt33
+    return await _aio33.to_thread(lambda: _g33_call(lambda: _pt33.run_case(owner, vsb_id, case_id), "entity"))

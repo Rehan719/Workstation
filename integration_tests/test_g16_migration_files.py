@@ -683,7 +683,9 @@ def test_w3106_a_record_never_skips_a_zone_quarantine_opens_only_to_a_person_and
     for z in ST.ZONES:
         d = ST._zone_read(mid, z)
         if subj[0] in d:
-            assert d[subj[0]] == {"source_ref": subj[0], "erased": True}, (z, d[subj[0]])
+            #  CHANGED ON PURPOSE (G37, BM-17): the tombstone says when, the journal line and why; the row is kept
+            assert {k: v for k, v in d[subj[0]].items() if k != "tombstone"} == {"source_ref": subj[0], "erased": True}
+            assert set(d[subj[0]]["tombstone"]) == {"erased_at", "journal_id", "reason"}, (z, d[subj[0]])
     assert not M.zone_path(mid, "raw", "files", good["item_id"]).exists()
     assert ST.zone_of(mid, ref) == "validated"                     # another upload's record stays
     with pytest.raises(ST.Refused):
@@ -1081,8 +1083,9 @@ def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(t
     assert EP.held() is None, "a hold was left by an earlier test"
     #  L1
     #  CHANGED ON PURPOSE (G24): the fidelity key, the equivalence notes and the SQLite cursors are rows of the table
+    #  CHANGED ON PURPOSE (G37): the bundles held on the server are a row of the table too
     assert set(EP.SUBJECT_HOOKS) == {"migrations/staging", "migrations/crosswalk", "migrations/fidelity",
-                                     "migrations/equivalence", "migrations/sql_cursors"}
+                                     "migrations/equivalence", "migrations/sql_cursors", "migrations/bundles"}
     assert not set(EP.SUBJECT_HOOKS) & set(EP.HOOKS)
     assert EP.SUBJECT_HOOKS["migrations/staging"][2] == "agentic_core.migration.staging:erase_hook"
     assert EP.SUBJECT_HOOKS["migrations/crosswalk"][2] == "agentic_core.migration.crosswalk:erase_hook"

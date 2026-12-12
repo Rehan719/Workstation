@@ -411,6 +411,15 @@ for _p, _k, _w in (("/api/v1/science/sources/{source_id}", "source_id", "a perso
 KINDS["enquiry_id"] = (DRIVEN, "a person's enquiry with its stage records, in their evidence store (W2310)")
 KINDS["review_id"] = (DRIVEN, "a person's review run, reached by its owner and the screeners its owner named only "
                               "(W2312, W2313, W2319)")
+#  G33 (merged round; W2323, W2326): a person's Observatory topic, read, run, scheduled and a proposal on it decided in
+#  the caller's own file only (test_w1719_'s recipe drives it as a second person); a classical case of the instrument's
+#  increment 2 is one of the five fixed cases of docs/instruments/cus/cases.json, the same for every account
+KINDS["topic_id"] = (DRIVEN, "a person's Observatory topic, in their evidence store (W2323)")
+KINDS["case_id"] = (CATALOGUE, "one of the five fixed classical cases of docs/instruments/cus/cases.json (W2326): the same "
+                               "for every account, never a record's id; its run is kept in the caller's own store")
+ROUTE_CLASS[("POST", "/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}")] = (
+    DRIVEN, "a proposal a run of the person's own Observatory topic made, decided in the caller's own file only (W2323)",
+    "topic_id")
 #  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:

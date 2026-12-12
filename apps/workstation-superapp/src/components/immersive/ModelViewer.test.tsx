@@ -1,7 +1,7 @@
 // W2212 (merged round G28; P9.12) - the 3D viewer: with WebGL absent the 2D fallback (the SOP text) renders; without XR
 // support no VR control is shown, with it one is; a model with no row (or no SOURCES row, or not local, or too large, or
 // pointing at another file) is refused at load; the scene says it is simulated, not training certification.
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,7 +52,7 @@ describe('the 3D viewer (W2212)', () => {
     expect(screen.queryByTestId('model-enter-vr')).toBeNull();
     vi.stubGlobal('navigator', { ...navigator, xr: { isSessionSupported: async () => true } });
     render(<ModelViewer modelId="equipment-placeholder" annotations={NOTES} />);
-    expect((await screen.findByTestId('model-enter-vr')).textContent).toContain(SIMULATED);
+    await waitFor(() => expect(screen.getByTestId('model-enter-vr').textContent).toContain(SIMULATED));
   });
 
   it('W2212 a model with no row is refused at load', () => {

@@ -105,7 +105,8 @@ def _zone_write(mandate_id: str, zone: str, d: Dict[str, Any]) -> None:
 def _allowed(mandate_id: str, op: str) -> None:
     chk = M.check(mandate_id, op)
     if not chk["allowed"]:
-        raise Refused(f"the mandate does not allow this now: {chk['why']}", 403)
+        #  review 1 of G37: an exited business is a conflict with its state (409), not a missing permission
+        raise Refused(f"the mandate does not allow this now: {chk['why']}", 409 if chk.get("exited") else 403)
 
 
 def _sha256(path: pathlib.Path) -> str:
@@ -497,7 +498,41 @@ def _erase_mandate(mandate_id: str, who: Dict[str, Any], reason: str) -> int:
     return files + records + named
 
 
+TOMBSTONE_KEYS = ("erased_at", "journal_id", "reason")
+
+
+def tombstone(who: Dict[str, Any], reason: str) -> Dict[str, Any]:
+    """Merged round G37 (BM-17, P16.32): what replaces an erased subject's personal fields, the row kept: when, the
+    erasure journal's line that erased it, and why (never a name, an email or a source value)."""
+    return {"erased_at": _now(), "journal_id": (who or {}).get("journal_id"), "reason": str(reason or "")[:200]}
+
+
+def is_tombstone(v: Any, ref: Optional[str] = None) -> bool:
+    """A zone record that is the erased marker and nothing else: {source_ref, erased, tombstone?}."""
+    return (isinstance(v, dict) and v.get("erased") is True and set(v) <= {"source_ref", "erased", "tombstone"}
+            and (ref is None or v.get("source_ref") == ref)
+            and set(v.get("tombstone") or {}) <= set(TOMBSTONE_KEYS))
+
+
+def tombstone_rows(d: Dict[str, Any], refs: List[str], tomb: Dict[str, Any]) -> int:
+    """One zone's records (keyed by source reference, or by ws id carrying source_ref): each of the subject's a
+    tombstone, the key kept. Pure: the replay of a bundle's restore (migration/restore.py) runs it on rows in hand."""
+    n = 0
+    for ref in refs:
+        if ref in d and not is_tombstone(d[ref], ref):
+            d[ref] = {"source_ref": ref, "erased": True, "tombstone": dict(tomb)}
+            n += 1
+    #  G16 review 1: the destination stand-in (execute.upsert) keys a record by its ws id, not its source reference,
+    #  so the subject's imported record is found by the source reference it carries
+    for k, v in list(d.items()):
+        if k not in refs and isinstance(v, dict) and v.get("source_ref") in refs and not is_tombstone(v):
+            d[k] = {"source_ref": v["source_ref"], "erased": True, "tombstone": dict(tomb)}
+            n += 1
+    return n
+
+
 def _erase_subject(mandate_id: str, refs: List[str], who: Dict[str, Any], reason: str) -> int:
+    tomb = tombstone(who, reason)
     with _lock(mandate_id):
         doc = _read(mandate_id)
         items = set()
@@ -510,23 +545,13 @@ def _erase_subject(mandate_id: str, refs: List[str], who: Dict[str, Any], reason
             n += int(not r.get("erased") or r.get("object") != "(erased)")
             r["erased"] = True
             r["object"] = "(erased)"
+            r.setdefault("tombstone", dict(tomb))
         zoned = 0
         for z in ZONES + (AFTER_VALIDATED,):
             d = _zone_read(mandate_id, z)
-            hit = False
-            for ref in refs:
-                if ref in d and d[ref] != {"source_ref": ref, "erased": True}:
-                    d[ref] = {"source_ref": ref, "erased": True}
-                    hit = True
-                    zoned += 1
-            #  G16 review 1: the destination stand-in (execute.upsert) keys a record by its ws id, not its source
-            #  reference, so the subject's imported record is found by the source reference it carries
-            for k, v in list(d.items()):
-                if k not in refs and isinstance(v, dict) and v.get("source_ref") in refs and not v.get("erased"):
-                    d[k] = {"source_ref": v["source_ref"], "erased": True}
-                    hit = True
-                    zoned += 1
+            hit = tombstone_rows(d, refs, tomb)
             if hit:
+                zoned += hit
                 _zone_write(mandate_id, z, d)
         files = 0
         for item_id in sorted(i for i in items if i):

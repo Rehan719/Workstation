@@ -13,6 +13,9 @@ import { apiJson, errorMessage } from '../../lib/api';   // W1004
 //  G15 (W2310, W2311; P10.11 clause 5) - the Hub's tabs: Discover, Review, Investigate, Explore, Manage and Verify
 import { ScienceDiscover } from '../../components/science/ScienceDiscover';
 import { ScienceExplore } from '../../components/science/ScienceExplore';
+//  G33 (W2322, W2323, W2325, W2326; P10.17, P10.22) - the Observatory in Manage; the instrument's increments in Explore
+import { ScienceIncrements } from '../../components/science/ScienceIncrements';
+import { ScienceObservatory } from '../../components/science/ScienceObservatory';
 import { ScienceReview } from '../../components/science/ScienceReview';
 import { ScienceRuns } from '../../components/science/ScienceRuns';
 import { ScienceVerify } from '../../components/science/ScienceVerify';
@@ -135,13 +138,16 @@ export const ScienceHub: React.FC = () => {
             </p>
             {activeTab === 'discover' ? <ScienceDiscover />
             : activeTab === 'review' ? <ScienceReview />
-            : activeTab === 'explore' ? <ScienceExplore />
+            : activeTab === 'explore' ? (<div className="space-y-6"><ScienceExplore /><ScienceIncrements /></div>)
             : activeTab === 'verify' ? <ScienceVerify />
             : activeTab === 'manage' ? (
-              <p data-testid="science-manage" className="text-xs text-slate-500">
-                Manage: your Science library (P10.15) is not built yet (merged round G25). Your sources, spans and claims
-                are kept in your evidence store; each opens by its id in the Discover tab's evidence browser.
-              </p>
+              <div className="space-y-6">
+                <p data-testid="science-manage" className="text-xs text-slate-500">
+                  Manage: your Science library (P10.15) is not built yet (merged round G25). Your sources, spans and claims
+                  are kept in your evidence store; each opens by its id in the Discover tab's evidence browser.
+                </p>
+                <ScienceObservatory />
+              </div>
             ) : activeTab === 'hypothesis' ? (
               <DomainTool
                 title={T['hypothesis'].title}

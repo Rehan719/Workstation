@@ -1,0 +1,31 @@
+{
+ "note": "MADE-UP FIXTURE in the registry's shape (G33); no real study",
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT99000001",
+     "briefTitle": "A made-up trial of lattice vibration damping",
+     "officialTitle": "A Made-Up Randomised Study of Lattice Vibration Damping in Rods"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2024-03"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2024-06-01"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "A made-up registration; nothing was studied."
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "A Made-Up Sponsor"
+     }
+    }
+   }
+  }
+ ]
+}

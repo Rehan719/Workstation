@@ -23,8 +23,17 @@ or a value shaped like one (a bcrypt, argon2, PBKDF2 or LDAP hash, a JWT, a priv
 A CROSSWALK READ ACROSS MANDATES IS AN UNKNOWN ID: every read takes the mandate and the caller, and answers "no such
 mandate" to anyone but its representative or an administrator under a current grant (owner_ids.admin_reach); an entry or
 exception id of another mandate is "no such entry". A DATA SUBJECT'S ERASURE (FU-2712, erase_hook) is an appended,
-chained erasure entry, a row of the one erasure journal's table, replayed after a restore. Nothing here calls a model,
-sets a switch or reaches the network."""
+chained erasure entry, a row of the one erasure journal's table, replayed after a restore.
+
+THE SUBJECT'S PERSONAL FIELDS ARE TOMBSTONED IN PLACE, THE ROW KEPT (merged round G37, BM-17, P16.32). An entry made
+since G37 carries a SEAL: HMAC-SHA256 under the mandate's secret key (fidelity.keyed) of its personal fields
+(PERSONAL: the source id, the Workstation id and the match key), and its chained digest covers every other field and
+the seal, not the personal fields themselves. So an erasure replaces the subject's source id, Workstation id and match
+key in the entry with the erased marker and a tombstone {erased_at, journal_id, reason}, and the chain still reads
+whole; a personal field changed in any entry that is not a tombstone no longer matches its seal and the whole
+crosswalk is refused (Rewritten), as before. An entry made before G37 (no seal) is digested whole and can only be
+superseded, never tombstoned in place. After a whole mandate's erasure the key is gone and the seals can no longer be
+checked; the chain still is. Nothing here calls a model, sets a switch or reaches the network."""
 from __future__ import annotations
 
 import datetime
@@ -100,23 +109,71 @@ def _read_raw(mandate_id: str) -> Dict[str, Any]:
     return read_json_strict(_path(mandate_id), lambda: {"entries": [], "exceptions": []}, expect=dict)
 
 
-def _read(mandate_id: str) -> Dict[str, Any]:
-    doc = _read_raw(mandate_id)
+PERSONAL = ("source_id", "ws_id", "key")
+
+
+def _body(e: Dict[str, Any]) -> Dict[str, Any]:
+    """What an entry's chained digest covers: every field but the digest; for a sealed entry (G37) not the personal
+    fields nor the tombstone either (the seal stands for the personal fields)."""
+    if "seal" in e:
+        return {k: v for k, v in e.items() if k not in ("digest", "tombstone") + PERSONAL}
+    return {k: v for k, v in e.items() if k != "digest"}
+
+
+def _sealed_text(e: Dict[str, Any]) -> str:
+    from agentic_core.ops.approvals import canonical
+    return "seal|" + canonical([e.get("source_id"), e.get("ws_id"), e.get("key")])
+
+
+def _seal_key(mandate_id: str) -> Optional[bytes]:
+    from agentic_core.migration import fidelity as FD
+    try:
+        return FD.key(mandate_id, create=False)
+    except FD.Refused:
+        return None
+
+
+def check_chain(mandate_id: str, doc: Dict[str, Any], key: Optional[bytes] = None) -> Dict[str, Any]:
+    """The chain and every seal (merged round G37). key: the mandate's secret key, read when not given; with no key (a
+    whole mandate's erasure removed it) the seals are not checked, the chain still is."""
     prev = None
+    k = key if key is not None else _seal_key(mandate_id)
     for e in doc.get("entries") or []:
-        body = {k: v for k, v in e.items() if k != "digest"} if isinstance(e, dict) else None
-        if body is None or e.get("prev") != prev or e.get("digest") != _digest(body):
+        if not isinstance(e, dict) or e.get("prev") != prev or e.get("digest") != _digest(_body(e)):
             raise Rewritten("a crosswalk entry was rewritten after it was made; the crosswalk is refused whole until "
                             "it is restored", 409)
+        if "tombstone" in e:
+            if "seal" not in e or (e.get("source_id"), e.get("ws_id"), e.get("key")) != (ERASED, None, None):
+                raise Rewritten("a crosswalk entry was rewritten after it was made; the crosswalk is refused whole "
+                                "until it is restored", 409)
+        elif "seal" in e and k is not None and not hmac.compare_digest(
+                str(e["seal"]), hmac.new(k, _sealed_text(e).encode("utf-8"), hashlib.sha256).hexdigest()):
+            raise Rewritten("a crosswalk entry's personal fields were rewritten after it was made; the crosswalk is "
+                            "refused whole until it is restored", 409)
         prev = e["digest"]
     return doc
+
+
+def _read(mandate_id: str) -> Dict[str, Any]:
+    return check_chain(mandate_id, _read_raw(mandate_id))
+
+
+def _same_or_tombstoned(old: Any, new: Any) -> bool:
+    """An entry kept as it was, or (G37) the same sealed entry with its personal fields tombstoned."""
+    if old == new:
+        return True
+    return (isinstance(old, dict) and isinstance(new, dict) and "seal" in old and "tombstone" in new
+            and "tombstone" not in old and _body(old) == _body(new)
+            and (new.get("source_id"), new.get("ws_id"), new.get("key")) == (ERASED, None, None))
 
 
 def _write(mandate_id: str, doc: Dict[str, Any], before: Dict[str, Any]) -> None:
     from agentic_core.config import atomic_write_json
     for key in ("entries", "exceptions"):
         kept = before.get(key) or []
-        if key == "entries" and doc.get(key, [])[:len(kept)] != kept:
+        now = doc.get(key, [])[:len(kept)]
+        if key == "entries" and (len(now) != len(kept) or not all(_same_or_tombstoned(a, b)
+                                                                    for a, b in zip(kept, now))):
             raise Rewritten("the crosswalk is appended to, never rewritten", 409)
         if key == "exceptions" and [x.get("exception_id") for x in doc.get(key, [])[:len(kept)]] != \
                 [x.get("exception_id") for x in kept]:
@@ -131,10 +188,17 @@ def _lock(mandate_id: str):
     return store_lock(_path(mandate_id))
 
 
-def _append(doc: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, Any]:
+def _append(doc: Dict[str, Any], entry: Dict[str, Any], mandate_id: Optional[str] = None) -> Dict[str, Any]:
+    """Append one entry, chained; sealed under the mandate's key (G37) when the key can be had (made on first use)."""
     entries = doc.setdefault("entries", [])
     entry["prev"] = entries[-1]["digest"] if entries else None
-    entry["digest"] = _digest({k: v for k, v in entry.items() if k != "digest"})
+    if mandate_id is not None:
+        from agentic_core.migration import fidelity as FD
+        try:
+            entry["seal"] = FD.keyed(mandate_id, _sealed_text(entry))
+        except FD.Refused:                               # no key can be made (the mandate's erasure): digested whole
+            entry.pop("seal", None)
+    entry["digest"] = _digest(_body(entry))
     entries.append(entry)
     return entry
 
@@ -298,7 +362,7 @@ def resolve(mandate_id: str, source: str, object_type: str, source_id: Any, keys
             entry = {"ws_id": ws_id_for(mandate_id, source, object_type, sid), "rule": "new: no candidate",
                      "evidence_state": "derived", "key": None}
         e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": source, "object_type": object_type,
-                          "source_id": sid, **entry, "at": _now(), "by": who, "supersedes": None})
+                          "source_id": sid, **entry, "at": _now(), "by": who, "supersedes": None}, mandate_id)
         _write(mandate_id, doc, before)
         return {"entry": e}
 
@@ -327,7 +391,7 @@ def record(mandate_id: str, source: str, object_type: str, source_id: str, ws_id
         e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": source, "object_type": object_type,
                           "source_id": str(source_id)[:200], "ws_id": ws_id, "rule": rule[:80],
                           "evidence_state": "derived", "key": None, "at": _now(), "by": {"rule": rule[:80]},
-                          "supersedes": None})
+                          "supersedes": None}, mandate_id)
         _write(mandate_id, doc, before)
         return e
 
@@ -355,7 +419,7 @@ def supersede(mandate_id: str, entry_id: str, ws_id: str, *, by: Any, why: str) 
         e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": old["source"],
                           "object_type": old["object_type"], "source_id": old["source_id"], "ws_id": ws_id,
                           "rule": "superseded by a person", "evidence_state": "human-confirmed", "key": old.get("key"),
-                          "at": _now(), "by": who, "supersedes": entry_id, "why": str(why or "")[:200]})
+                          "at": _now(), "by": who, "supersedes": entry_id, "why": str(why or "")[:200]}, mandate_id)
         _write(mandate_id, doc, before)
         return e
 
@@ -390,7 +454,7 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
                           "rule": "decided by a person" + (" (a new id)" if ws_id is None else ""),
                           "evidence_state": "human-confirmed", "key": None, "at": _now(), "by": who,
                           "supersedes": None, "exception_id": exception_id,
-                          **({"approval_id": approval_id} if approval_id else {})})
+                          **({"approval_id": approval_id} if approval_id else {})}, mandate_id)
         x["state"] = "decided"
         x["decision"] = {"entry_id": e["entry_id"], "at": e["at"]}
         _write(mandate_id, doc, before)
@@ -430,11 +494,9 @@ ERASED = "(erased)"
 
 def erase_hook(mandate_id: str, source_ids: Optional[List[str]], who: Dict[str, Any], reason: str) -> int:
     """The one erasure journal's data-subject row "migrations/crosswalk" (agentic_core/auth/erase_person.py
-    SUBJECT_HOOKS). Each current entry of the subject's source ids is superseded by an APPENDED, chained erasure entry
-    (source id the erased marker, no Workstation id, no key), never rewritten in place; each exception that names one
-    has its source id replaced by the marker (the inbox is kept by id). source_ids None (the whole mandate's zones):
-    the crosswalk is the mandate's record and stays. Run again by the journal's replay after a restore, it erases what
-    the restore brought back and counts only that."""
+    SUBJECT_HOOKS). source_ids None (the whole mandate's zones): the crosswalk is the mandate's record and stays. One
+    subject: tombstone_doc() below. Run again by the journal's replay after a restore, it erases what the restore
+    brought back and counts only that."""
     if source_ids is None:
         return 0
     refs = {str(r)[:200] for r in source_ids if isinstance(r, str)}
@@ -443,22 +505,59 @@ def erase_hook(mandate_id: str, source_ids: Optional[List[str]], who: Dict[str, 
     with _lock(mandate_id):
         doc = _read(mandate_id)
         before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
-        gone = {e.get("supersedes") for e in doc["entries"] if e.get("supersedes")}
-        live = [e for e in doc["entries"] if e["source_id"] in refs and e["entry_id"] not in gone]
-        for e in live:
-            _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": e["source"],
-                          "object_type": e["object_type"], "source_id": ERASED, "ws_id": None,
-                          "rule": "erased: a data subject", "evidence_state": "unknown", "key": None, "at": _now(),
-                          "by": dict(who), "supersedes": e["entry_id"], "why": str(reason or "")[:200]})
-        n = len(live)
-        for x in doc.get("exceptions") or []:
-            if x.get("source_id") in refs:
-                x["source_id"] = ERASED
-                x["rules"] = {}
-                n += 1
+        n = tombstone_doc(mandate_id, doc, refs, who, reason)
         if n:
             _write(mandate_id, doc, before)
     return n
+
+
+def tombstone_doc(mandate_id: str, doc: Dict[str, Any], refs: Any, who: Dict[str, Any], reason: str) -> int:
+    """One data subject's erasure in a crosswalk document in hand (the live store's, or a bundle's rows a restore
+    replays, migration/restore.py). Each current entry of the subject's source ids is superseded by an APPENDED,
+    chained erasure entry (source id the erased marker, no Workstation id, no key); every entry naming one of them
+    (merged round G37, BM-17) has its personal fields (source id, Workstation id, match key) replaced by the erased
+    marker and a tombstone {erased_at, journal_id, reason}, the row kept (an entry made before G37 has no seal and is
+    only superseded); each exception naming one has its source id replaced by the marker (the inbox is kept by id)."""
+    from agentic_core.migration import staging as ST
+    refs = {str(r)[:200] for r in refs if isinstance(r, str)}
+    tomb = ST.tombstone(who, reason)
+    entries = doc.setdefault("entries", [])
+    gone = {e.get("supersedes") for e in entries if e.get("supersedes")}
+    live = [e for e in entries if e["source_id"] in refs and e["entry_id"] not in gone]
+    for e in live:
+        _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": e["source"],
+                      "object_type": e["object_type"], "source_id": ERASED, "ws_id": None,
+                      "rule": "erased: a data subject", "evidence_state": "unknown", "key": None, "at": _now(),
+                      "by": {k: v for k, v in dict(who or {}).items() if k != "journal_id"},
+                      "supersedes": e["entry_id"], "why": str(reason or "")[:200]}, mandate_id)
+    n = len(live)
+    for e in entries:
+        if e.get("source_id") in refs and "seal" in e and "tombstone" not in e:
+            e["source_id"], e["ws_id"], e["key"] = ERASED, None, None
+            e["tombstone"] = dict(tomb)
+            n += int(e not in live)
+    for x in doc.get("exceptions") or []:
+        if x.get("source_id") in refs:
+            x["source_id"] = ERASED
+            x["rules"] = {}
+            n += 1
+    return n
+
+
+def source_ids(mandate_id: str, doc: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Every source id the mandate's crosswalk names (and every staging reference), read raw (the replay matches a
+    journal line's keyed digests against them, G37): never a value is returned to anyone but the replay."""
+    from agentic_core.migration import staging as ST
+    if doc is None:
+        doc = _read_raw(mandate_id) if _path(mandate_id).exists() else {}
+    out = {str(e.get("source_id")) for e in doc.get("entries") or [] if isinstance(e, dict)}
+    out |= {str(x.get("source_id")) for x in doc.get("exceptions") or [] if isinstance(x, dict)}
+    try:
+        out |= set(ST._read(mandate_id)["records"])
+    except Exception:                                   # noqa: BLE001 - an index that cannot be read adds nothing
+        pass
+    out.discard(ERASED)
+    return sorted(out)
 
 
 # ── directories ──────────────────────────────────────────────────────────────────────────────────────────────────

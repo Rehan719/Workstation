@@ -1,0 +1,67 @@
+{
+ "header": {
+  "note": "MADE-UP FIXTURE in the provider's shape (G33); no real record"
+ },
+ "result": {
+  "uids": [
+   "99000001",
+   "99000002"
+  ],
+  "99000001": {
+   "uid": "99000001",
+   "title": "A made-up study of lattice vibration damping",
+   "fulljournalname": "A Made-Up Journal of Vibration",
+   "pubdate": "2024 May 2",
+   "epubdate": "2024/05/01 00:00",
+   "authors": [
+    {
+     "name": "Madeup A"
+    }
+   ],
+   "lang": [
+    "eng"
+   ],
+   "pubtype": [
+    "Journal Article"
+   ],
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "value": "99000001"
+    },
+    {
+     "idtype": "doi",
+     "value": "10.5555/madeup.g33.oa1"
+    }
+   ]
+  },
+  "99000002": {
+   "uid": "99000002",
+   "title": "A made-up trial of lattice vibration damping in rods",
+   "source": "Made-Up Med",
+   "pubdate": "2021 Mar",
+   "authors": [
+    {
+     "name": "Fictional B"
+    }
+   ],
+   "lang": [
+    "eng"
+   ],
+   "pubtype": [
+    "Journal Article",
+    "Retracted Publication"
+   ],
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "value": "99000002"
+    },
+    {
+     "idtype": "pmc",
+     "value": "PMC9900002"
+    }
+   ]
+  }
+ }
+}

@@ -789,7 +789,7 @@ def read_deliverable(owner_id, rid, n: int, by) -> Dict[str, Any]:
 
 
 # ── living review ───────────────────────────────────────────────────────────────────────────────────────────────────
-def propose_update(user: Any, owner_id, rid, by, *, adapters=None) -> Dict[str, Any]:
+def propose_update(user: Any, owner_id, rid, by, *, adapters=None, priority: str = "interactive") -> Dict[str, Any]:
     """A new search with the frozen protocol: an UPDATE PROPOSAL of the records not yet in the run. Nothing in any
     version changes."""
     from agentic_core.science import search
@@ -798,7 +798,9 @@ def propose_update(user: Any, owner_id, rid, by, *, adapters=None) -> Dict[str, 
     r = _find(evidence.read(owner_id), rid, actor, owner_only=True)
     v = _latest(r)
     _frozen(v)
-    got = search.run(user, r["vsb_id"], search_plan(v["protocol"]), adapters=adapters, use_cache=False)
+    #  G33 review 1: a proposal made by a scheduled Observatory run searches at the scheduled priority too
+    got = search.run(user, r["vsb_id"], search_plan(v["protocol"]), adapters=adapters, use_cache=False,
+                     priority=priority)
     if got.get("state") != "searched":
         raise Refused(got.get("said") or "the search did not run")
     pid = f"upd-{uuid.uuid4().hex[:16]}"
@@ -842,6 +844,24 @@ def accept_update(owner_id, rid, proposal_id: str, by) -> Dict[str, Any]:
         prop.update(state="accepted", accepted_by=_label(actor), accepted_at=_now(), version=nv["version"])
         r["updated_at"] = _now()
         return {"version": nv["version"], "records_added": prop["new_records"]}
+    return evidence.mutate(owner_id, change)
+
+
+def dismiss_update(owner_id, rid, proposal_id: str, by) -> Dict[str, Any]:
+    """G33 (W2323, P10.17 clause 4): an update proposal dismissed by a person: marked dismissed, the run unchanged (no
+    version is made, none edited)."""
+    actor = _person(by)
+    if not isinstance(proposal_id, str) or not _PROP.fullmatch(proposal_id):
+        raise Refused("no proposal of that id")
+
+    def change(doc):
+        r = _find(doc, rid, actor, owner_only=True)
+        prop = (r.get("proposals") or {}).get(proposal_id)
+        if not prop or prop["state"] != "proposed":
+            raise Refused("no open proposal of that id")
+        prop.update(state="dismissed", dismissed_by=_label(actor), dismissed_at=_now())
+        return {"proposal": proposal_id, "state": "dismissed", "version": _latest(r)["version"],
+                "said": "dismissed; the run is unchanged"}
     return evidence.mutate(owner_id, change)
 
 

@@ -1,0 +1,142 @@
+{
+ "meta": {
+  "count": 3,
+  "note": "MADE-UP FIXTURE in the provider's shape (G33); no real work"
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W9000000001",
+   "doi": "https://doi.org/10.5555/madeup.g33.oa1",
+   "display_name": "A made-up study of lattice vibration damping",
+   "publication_date": "2024-05-02",
+   "publication_year": 2024,
+   "type": "article",
+   "language": "en",
+   "primary_location": {
+    "source": {
+     "display_name": "A Made-Up Journal of Vibration"
+    },
+    "license": "https://example.org/licences/madeup"
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "A. Madeup"
+     }
+    },
+    {
+     "author": {
+      "display_name": "B. Fictional"
+     }
+    }
+   ],
+   "abstract_inverted_index": {
+    "We": [
+     0
+    ],
+    "measured": [
+     1
+    ],
+    "lattice": [
+     2
+    ],
+    "vibration": [
+     3
+    ],
+    "damping": [
+     4
+    ],
+    "in": [
+     5
+    ],
+    "a": [
+     6
+    ],
+    "made-up": [
+     7
+    ],
+    "sample": [
+     8
+    ],
+    "of": [
+     9
+    ],
+    "12": [
+     10
+    ],
+    "rods.": [
+     11
+    ]
+   },
+   "is_retracted": false,
+   "open_access": {
+    "oa_status": "gold"
+   },
+   "ids": {
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/99000001"
+   },
+   "referenced_works": [
+    "https://openalex.org/W9000000002",
+    "https://openalex.org/W9000000099"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W9000000002",
+   "doi": "https://doi.org/10.5555/madeup.g33.oa2",
+   "display_name": "An earlier made-up note on rod resonance",
+   "publication_date": "2019-01-15",
+   "publication_year": 2019,
+   "type": "article",
+   "language": "en",
+   "primary_location": {
+    "source": {
+     "display_name": "A Made-Up Letters Journal"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "C. Invented"
+     }
+    }
+   ],
+   "abstract_inverted_index": null,
+   "is_retracted": false,
+   "open_access": {
+    "oa_status": "closed"
+   },
+   "referenced_works": []
+  },
+  {
+   "id": "https://openalex.org/W9000000003",
+   "doi": "https://doi.org/10.5555/madeup.g33.oa3",
+   "display_name": "A made-up survey of lattice vibration damping methods",
+   "publication_date": "2022-09-30",
+   "publication_year": 2022,
+   "type": "review",
+   "language": "en",
+   "primary_location": {
+    "source": {
+     "display_name": "A Made-Up Review"
+    }
+   },
+   "authorships": [],
+   "abstract_inverted_index": {
+    "A": [
+     0
+    ],
+    "made-up": [
+     1
+    ],
+    "survey.": [
+     2
+    ]
+   },
+   "is_retracted": true,
+   "open_access": {
+    "oa_status": "bronze"
+   },
+   "referenced_works": []
+  }
+ ]
+}
