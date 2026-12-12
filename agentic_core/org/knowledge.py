@@ -325,7 +325,7 @@ async def answer(vsb_id: str, me: str, here, question: str) -> Dict[str, Any]:
                             provenance=[ids for ids, _ in items], classification=None, requested_action="answer")
         try:
             got = await envelope.ask(vsb_id=vsb_id, task=f"Answer from the records only: {question}", items=items,
-                                     label=ANSWER_LABEL, env=env)
+                                     label=ANSWER_LABEL, env=env, user_text=question)
         except envelope.Refused as e:
             raise Refused(e.status, e.detail) from None
         sentences, refused = label_sentences(got["text"], sources)

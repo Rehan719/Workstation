@@ -133,18 +133,20 @@ def classified(domain: str, texts: Sequence[str]) -> Optional[str]:
     return None
 
 
-async def _gateway(prompt: str) -> Dict[str, Any]:
+async def _gateway(prompt: str, user_text: Optional[str] = None) -> Dict[str, Any]:
     """The platform's gateway, the only route to a model (tests stand a model in here). augment=False: the
     organisation's AI reads only the material named in its envelope, never the gateway's cross-request recall (W488's
-    rule for every generation-class caller)."""
+    rule for every generation-class caller). user_text: the words the asking person typed at this call, or None where
+    they typed none (W651's rule), so the gateway's refusals read the person's own words."""
     from agentic_core.ai.gateway import gateway
-    return await gateway.query_meta(prompt, agent=AGENT, timeout=30.0, augment=False)
+    return await gateway.query_meta(prompt, agent=AGENT, timeout=30.0, augment=False, user_text=user_text)
 
 
 async def ask(*, vsb_id: str, task: str, items: Sequence[Tuple[Dict[str, Any], str]], label: str,
-              env: Dict[str, Any]) -> Dict[str, Any]:
+              env: Dict[str, Any], user_text: Optional[str] = None) -> Dict[str, Any]:
     """One request to the organisation's AI (see the module's words): {text, label, read, envelope (the reply's, an
-    AI's draft), call (the call envelope), flags}. Raises Refused before any call for classified material."""
+    AI's draft), call (the call envelope), flags}. Raises Refused before any call for classified material.
+    user_text is what the asking person typed at this call (None where nothing was typed), handed to the gateway."""
     from agentic_core.ai import data_class as _dc
     from agentic_core.ai import loop_prompt, use_register
     check(env)
@@ -173,7 +175,7 @@ async def ask(*, vsb_id: str, task: str, items: Sequence[Tuple[Dict[str, Any], s
         cls = rule.get("data_class")
         keep = None if (isinstance(cls, str) and use_register.permitted(USE, cls)) else HELD_WHY
         with _dc.kept_here(keep):
-            res = await _gateway(prompt)
+            res = await _gateway(prompt, user_text=user_text)
     text = str((res or {}).get("output") or "")
     withheld = has_arabic(text)
     if withheld:

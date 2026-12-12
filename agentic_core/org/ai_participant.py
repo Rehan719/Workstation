@@ -186,7 +186,7 @@ async def ask(vsb_id: str, channel: Dict[str, Any], me: str, here, message_ids: 
                         purpose="a draft reply in a channel", task=task,
                         provenance=[ids for ids, _ in items], classification=None, requested_action="draft")
     try:
-        got = await envelope.ask(vsb_id=vsb_id, task=task, items=items, label=AI_LABEL, env=env)
+        got = await envelope.ask(vsb_id=vsb_id, task=task, items=items, label=AI_LABEL, env=env, user_text=task)
     except envelope.Refused as e:
         raise Refused(e.status, e.detail) from None
     d = {"draft_id": f"ad-{uuid.uuid4().hex[:12]}", "channel_id": channel["channel_id"], "asked_by": me,

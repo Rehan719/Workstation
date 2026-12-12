@@ -339,8 +339,9 @@ async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, 
                         purpose="an AI seat's output, as a draft", task="draft the expected output",
                         provenance=[ids for ids, _ in items], classification=None, requested_action="draft")
     try:
+        #  user_text None: the task is the module's own sentence; the person typed nothing at this call
         got = await envelope.ask(vsb_id=vsb_id, task="Draft the expected output of this assignment.", items=items,
-                                 label=AI_DRAFT_LABEL, env=env)
+                                 label=AI_DRAFT_LABEL, env=env, user_text=None)
     except envelope.Refused as e:
         raise Refused(e.status, e.detail) from None
     if got["withheld"] or not got["text"].strip():
