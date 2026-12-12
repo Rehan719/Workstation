@@ -19,7 +19,8 @@ docs/DESIGN_TOKENS.json under "roles":
 
 WHAT IT NEVER CHANGES (each skip is listed, with its reason, by the dry run):
   - a literal holding Arabic script (no node holding Arabic script is edited: test_w1826, P11.18 clause 2);
-  - a literal on a line a guard pins (docs/APPEARANCE_CENSUS.json's pinned lines, P11.1's list);
+  - a literal on a line a guard pins (P11.1's pin rule, scripts/appearance_census.py, over docs/APPEARANCE_CENSUS.json's
+    files, run on the tests as they are now: the tracked file's line numbers move whenever a test is added above them);
   - a literal whose change would take away a string an integration test that names the file reads (every string
     constant of each test function in integration_tests/*.py, read by the ast, for the files whose name the function
     holds: a test that asserts `"... text-amber-400 ..." in page` keeps its page), as written or with its white space
@@ -39,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import importlib.util
 import json
 import pathlib
 import re
@@ -383,13 +385,29 @@ def tested_classes() -> dict[str, set]:
     return out
 
 
+def _live_pins(files: list[str]) -> dict[str, list]:
+    """{census file: [{test, line, in}]}: P11.1's pin rule (scripts/appearance_census.pinned_lines) run on the tests as
+    they are now. The tracked census's line numbers are where the pins stood when it was written: any test added above
+    them in integration_tests/test_mvp_spine.py moves every pin below, so a line read from the tracked file is some
+    other line, and a pinned literal would no longer be skipped."""
+    spec = importlib.util.spec_from_file_location("_w2408_appearance_census", ROOT / "scripts/appearance_census.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    texts = {rel: (ROOT / rel).read_text(encoding="utf-8") for rel in files if (ROOT / rel).is_file()}
+    pins, _loose = mod.pinned_lines(ROOT, texts)
+    return pins
+
+
 def pinned_lines() -> dict[str, set]:
     """{file: the guard lines' literal strings P11.1's census pins in it} - here, the line numbers of the file a guard's
-    literal is found on (the census lists the test and its line; the literal is read from that line)."""
+    literal is found on (the census's rule, run on the tests as they are now: _live_pins; the literal is read from
+    that line)."""
     census = json.loads((ROOT / CENSUS).read_text(encoding="utf-8"))
+    files = [f["path"] for f in census["files"]]
+    live = _live_pins(files)
     spine: dict[str, list[str]] = {}
     out: dict[str, set] = {}
-    for f in census["files"]:
+    for f in [{"path": rel, "pinned": live.get(rel, [])} for rel in files]:
         for pin in f.get("pinned") or []:
             lines = spine.setdefault(pin["in"], (ROOT / pin["in"]).read_text(encoding="utf-8").splitlines())
             text = lines[pin["line"] - 1] if 0 < pin["line"] <= len(lines) else ""
