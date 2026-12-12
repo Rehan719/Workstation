@@ -115376,6 +115376,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  so nothing they read need be held
         "agentic_core/sandbox/runner.py::live_git_state": [], "agentic_core/sandbox/runner.py::_make_copy": [],
         "agentic_core/sandbox/runner.py::_modules": [], "agentic_core/sandbox/runner.py::_real": [],
+        #  CHANGED ON PURPOSE (PR 479, after G03/V07 W2810): the entity profile's platform_commit reads git's own files
+        #  in the folder .git names (a linked worktree's gitdir, its commondir) and the ref HEAD names, all under .git,
+        #  which registers.NOT_IN_THE_IMAGE says; with none (the image), it says "not recorded" (OSError caught)
+        "agentic_core/assurance/entity.py::platform_commit": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
