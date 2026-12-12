@@ -4549,13 +4549,38 @@
    "sources": [
     "agentic_core/api/commissions.py#GET /api/v1/organism/commissions/{commission_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census commission_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/organism/commissions/{commission_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/organism/commissions/{commission_id}/trace",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#GET /api/v1/organism/commissions/{commission_id}/trace",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census commission_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/commissions/{commission_id}/trace",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -13899,17 +13924,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/organism/commissions/entity/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#POST /api/v1/organism/commissions/entity/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/organism/commissions/entity/{vsb_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/organism/commissions/{commission_id}/transition",
    "kind": "route",
    "owner": "agentic_core.api.commissions",
    "sources": [
     "agentic_core/api/commissions.py#POST /api/v1/organism/commissions/{commission_id}/transition",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census commission_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/organism/commissions/{commission_id}/transition",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -23036,6 +23084,7 @@
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
+    "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
     "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
     "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
@@ -23144,6 +23193,7 @@
      "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
+     "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
      "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
      "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
      "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
@@ -31395,7 +31445,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 337 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 338 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -31489,6 +31539,7 @@
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx",
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
@@ -40301,7 +40352,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 569 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 571 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40476,6 +40527,8 @@
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx",
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
@@ -43902,7 +43955,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 351 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 352 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44003,6 +44056,7 @@
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx",
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
@@ -58281,6 +58335,7 @@
      "module:agentic_core/config.py",
      "module:agentic_core/organism/loop_stop.py",
      "route_group:agentic_core/ai/use_register.py",
+     "route_group:agentic_core/api/commissions.py",
      "store:spend"
     ],
     "guards": "none"
@@ -58971,7 +59026,7 @@
    "id": "route_group:agentic_core/api/commissions.py",
    "kind": "route_group",
    "owner": "agentic_core.api.commissions",
-   "what": "3 route path(s) whose handlers are written in agentic_core/api/commissions.py",
+   "what": "5 route path(s) whose handlers are written in agentic_core/api/commissions.py",
    "sources": [
     "agentic_core/api/commissions.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -58985,8 +59040,11 @@
     "depends_on": [
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
+     "module:agentic_core/retention.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/instrument_cell.py",
      "route_group:agentic_core/api/vsb.py",
@@ -58994,7 +59052,10 @@
      "store:commissions.json",
      "store:composition_runs.json"
     ],
-    "guards": "none"
+    "guards": [
+     "test_w1075_",
+     "test_w1719_"
+    ]
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/api/commissions.py",
@@ -65734,12 +65795,19 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/model_roles.py",
      "agentic_core/ai/use_register.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/config.py",
      "agentic_core/organism/loop_stop.py"
     ],
     "stores": [
      "store:spend"
     ]
+   },
+   {
+    "file": "agentic_core/ai/transcript_client.py",
+    "is": null,
+    "imports": [],
+    "stores": []
    },
    {
     "file": "agentic_core/ai/use_register.py",
@@ -66114,8 +66182,11 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
-     "agentic_core/organism/loop_stop.py"
+     "agentic_core/organism/jobs.py",
+     "agentic_core/organism/loop_stop.py",
+     "agentic_core/retention.py"
     ],
     "stores": [
      "store:commissions.json",
@@ -70753,7 +70824,9 @@
      "agentic_core/ops/snapshots.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
-     "agentic_core/sandbox/runner.py"
+     "agentic_core/sandbox/replay.py",
+     "agentic_core/sandbox/runner.py",
+     "agentic_core/sandbox/verifier.py"
     ],
     "stores": [
      "store:jobs",
@@ -70822,6 +70895,7 @@
     "file": "agentic_core/owner_records.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/transcript_client.py",
      "agentic_core/api/_review_calibration.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
@@ -70829,6 +70903,8 @@
      "agentic_core/owners_terminal.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/consent.py",
+     "agentic_core/sandbox/replay.py",
+     "agentic_core/sandbox/runner.py",
      "agentic_core/science/instruments.py"
     ],
     "stores": []
@@ -71807,6 +71883,48 @@
     "stores": []
    },
    {
+    "file": "agentic_core/sandbox/namespace.py",
+    "is": null,
+    "imports": [
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/package.py",
+    "is": null,
+    "imports": [
+     "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/replay.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/context_manifest.py",
+     "agentic_core/ai/loop_prompt.py",
+     "agentic_core/ai/transcript_client.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/owners_terminal.py",
+     "agentic_core/sandbox/reviewer.py",
+     "agentic_core/sandbox/runner.py",
+     "agentic_core/sandbox/verifier.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/reviewer.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/sandbox/runner.py",
     "is": null,
     "imports": [
@@ -71814,6 +71932,7 @@
      "agentic_core/api/registers.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/namespace.py",
      "agentic_core/store_paths.py"
     ],
     "stores": []
@@ -71822,6 +71941,15 @@
     "file": "agentic_core/sandbox/sitecustomize_block.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/verifier.py",
+    "is": null,
+    "imports": [
+     "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/runner.py"
+    ],
     "stores": []
    },
    {

@@ -621,6 +621,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     administrator opens emergency read access to a customer business's records the customer is alerted in their own
     access view; the notice in their notification centre is off until they switch it on, as you ruled on 12 October
     for every kind. Recommended: keep the ruling. Default if you say nothing: the ruling stands.
+  - Installing bubblewrap 0.8 or later on the development machine (FU-2620, G07 W3009), as you decided on 11 December
+    (C20): the development machine only. Until it is there the shell sandbox's namespace layer refuses ("not evaluable here") and
+    no coding agent can be tried; its snoop guard (test_w3009_snoop_) runs only there. Tell the cloud session the
+    version and the date.
+  - The loop's first whole exercise (FU-2621, G07 W2012), on the development worker: `python
+    scripts/organism_exercise.py choose` names the row after a replay run; you decide its Change Control record and
+    the chain lands its package; the second exercise (the reviewer's attack list) is a CRITICAL change you decide.
+  - The replay's held-out case (FU-2669, G07 W2011; review 2): no held-out case is in the repository.
+    With your holdout commitment made (FU-2601), write one case of docs/REPLAY_SET.json's shape with "held_out": true
+    in a file outside the repository, then at your own terminal: `python -m agentic_core.owner_records holdout
+    seal-cases --purpose replay --cases FILE` (asks your seed; seals it; removes the plain file; records only its
+    digests in docs/REPLAY_SET.json - commit that), and on the development worker `... holdout replay --cases
+    FILE.sealed --hypothesis H --baseline B --control C`. Never paste the case or the seed into an AI session.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

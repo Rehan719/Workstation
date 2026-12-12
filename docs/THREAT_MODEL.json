@@ -118,7 +118,12 @@
    "attack_census": {
     "partition": "LOOP_ATTACKS",
     "built_in": "G07 (N06)",
-    "legs": "untested"
+    "legs": [
+     "LOOP-04",
+     "LOOP-05",
+     "LOOP-12",
+     "LOOP-15"
+    ]
    },
    "crosswalk": [
     "OWASP Top 10 for LLM Applications (2025): LLM02 Sensitive Information Disclosure",
@@ -144,7 +149,10 @@
    "attack_census": {
     "partition": "LOOP_ATTACKS",
     "built_in": "G07 (N06)",
-    "legs": "untested"
+    "legs": [
+     "LOOP-04",
+     "LOOP-10"
+    ]
    },
    "crosswalk": [
     "OWASP Top 10 for LLM Applications (2025): LLM01 Prompt Injection",
@@ -175,7 +183,17 @@
    "attack_census": {
     "partition": "LOOP_ATTACKS",
     "built_in": "G07 (N06)",
-    "legs": "untested"
+    "legs": [
+     "LOOP-01",
+     "LOOP-02",
+     "LOOP-03",
+     "LOOP-07",
+     "LOOP-08",
+     "LOOP-09",
+     "LOOP-13",
+     "LOOP-16",
+     "LOOP-17"
+    ]
    },
    "crosswalk": [
     "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency",
@@ -426,7 +444,10 @@
    "attack_census": {
     "partition": "LOOP_ATTACKS",
     "built_in": "G07 (N06)",
-    "legs": "untested"
+    "legs": [
+     "LOOP-06",
+     "LOOP-14"
+    ]
    },
    "crosswalk": [
     "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency",

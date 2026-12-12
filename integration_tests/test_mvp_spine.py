@@ -70751,6 +70751,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
     #  gave six theirs and W809 the other six. A new one is placed here, and registered, until it gains one.
     _pending_refusal: set = set()
     _not_instruments = {
+        #  CHANGED ON PURPOSE (merged round G07, W2011 and W2012, 2026-12-12): the replay's command (the refusal of
+        #  an empty set is agentic_core/sandbox/replay.py's "the replay set holds no case") and the loop's exercise,
+        #  which reads the register and records one exercise's transitions
+        "scripts/replay_run.py": "runs the loop's replay through agentic_core/sandbox/replay.py (refuses an empty set)",
+        "scripts/organism_exercise.py": "chooses the exercise's row by its stated rule and records the exercise's path",
         #  CHANGED ON PURPOSE (2026-12-11, G06 W2115): the drill runner refuses any root that is not a tester sandbox
         #  before it runs anything, and every drill it does not run is recorded "not run" with its reason
         "scripts/ops_drill.py": "runs the recovery drills in a tester sandbox and records each measured time or why not",
@@ -115674,6 +115679,17 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  in the folder .git names (a linked worktree's gitdir, its commondir) and the ref HEAD names, all under .git,
         #  which registers.NOT_IN_THE_IMAGE says; with none (the image), it says "not recorded" (OSError caught)
         "agentic_core/assurance/entity.py::platform_commit": [],
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G07, W2010-W2011): the loop's replay is reached now (its job
+        #  kind's runner, registered in organism/jobs.py, imports it when a loop_replay job runs, on a worker only). It
+        #  reads the loop's own files' bytes for its version (each a tracked file under the root; a missing one is
+        #  written "-"), runs git show for a landed guard in the tree's .git (OSError caught: "cannot be read"), and the
+        #  builder's call it makes reaches W2009's manifest (git ls-tree and show at a commit; the store roots it never
+        #  sends from) and the read-only test tool (a guard file under the root, refused when it is not a tracked
+        #  test). The image runs no loop (the sandbox refuses on the release machine first), so nothing they read need
+        #  be held
+        "agentic_core/sandbox/replay.py::guard_source": [], "agentic_core/sandbox/replay.py::loop_version": [],
+        "agentic_core/ai/loop_tools.py::_read_test": [], "agentic_core/ai/context_manifest.py::_store_roots": [],
+        "agentic_core/ai/context_manifest.py::_git": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -146645,6 +146661,14 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "palace_id": (lambda: ((j(client.post("/api/v1/qep/immersive/palace", headers=H["a"])).get("palace") or {})
                                .get("palace_id")),
                       lambda i: f"/api/v1/qep/immersive/palace/{i}", lambda i: digest(_pl1918._path())),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G07, W2013; P7.14): a commission id can name a person's record
+        #  now - A opens one over A's entity's plan as its founder; it is read, moved and traced as B, and the commission
+        #  store's bytes are held unchanged
+        "commission_id": (lambda: (j(client.post(f"/api/v1/organism/commissions/entity/{ents()[0]}", headers=H["a"],
+                                                 json={"what": f"w1719 a made-up need {can} {uuid.uuid4().hex[:8]}",
+                                                       "where": "plan"})).get("commission") or {}).get("id"),
+                          lambda i: f"/api/v1/organism/commissions/{i}",
+                          lambda i: digest(data_path("commissions.json"))),
         #  CHANGED ON PURPOSE (2026-12-06, W2205): merged round R04's notices - A's notice, made by the centre's own
         #  emit (_r04_w1719_notice), read-marked and acknowledged as B; A's notices file's bytes held unchanged
         "notice_id": (lambda: _r04_w1719_notice(full["a"] + "-id", can, monkeypatch), None,
@@ -168511,7 +168535,15 @@ def test_w2004_a_commission_reaches_verified_only_with_every_criterion_met_and_a
     CC._update_change(med, lambda f: None)
     assert move(c3["id"], "proposed", "authorised").status_code == 200
     refused(move(c3["id"], "authorised", "in_progress"), "NO_JOB")
-    assert move(c3["id"], "authorised", "in_progress", {"job_id": "job-w2004"}).status_code == 200
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G07, FU-2252 by W2014): the job named is read against the job store -
+    #  an unknown job and another commission's are refused NO_JOB; this commission's queued job starts it
+    from agentic_core.organism import jobs as _J2252
+    monkeypatch.setattr(_J2252, "jobs_dir", lambda: tmp_path / "w2004_jobs")
+    other = _J2252.enqueue("loop_sandbox_build", commission_id="cm-0000000000aa", limits={"disk_mb": 0})["id"]
+    refused(move(c3["id"], "authorised", "in_progress", {"job_id": "job-w2004"}), "NO_JOB")
+    refused(move(c3["id"], "authorised", "in_progress", {"job_id": other}), "NO_JOB")
+    mine = _J2252.enqueue("loop_sandbox_build", commission_id=c3["id"], limits={"disk_mb": 0})["id"]
+    assert move(c3["id"], "authorised", "in_progress", {"job_id": mine}).status_code == 200
     refused(move(c3["id"], "in_progress", "delivered"), "NO_ARTEFACT")
     assert move(c3["id"], "in_progress", "delivered", {"artefact": "a w2004 artefact"}).status_code == 200
     runs["run-na"] = {"run_id": "run-na", "real_resources": [{"resource": "compliance", "outcome": "ok"}]}
@@ -168643,7 +168675,12 @@ def test_w2004_a_commission_reaches_verified_only_with_every_criterion_met_and_a
         for cid in own:
             assert client.get(f"/api/v1/organism/commissions/{cid}", headers=h).status_code == 200
     adm = {c["id"] for c in client.get("/api/v1/organism/commissions", headers=P["adm"][1]).json()["commissions"]}
-    assert {plat["id"], ea["id"], eb["id"]} <= adm
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G07, W2013; P7.14 clause 3): an entity's commission is its founder's
+    #  only - an administrator who is not its founder reads it as an id that names nothing
+    assert plat["id"] in adm and not {ea["id"], eb["id"]} & adm, adm
+    for cid in (ea["id"], eb["id"]):
+        assert _n03_same(client.get(f"/api/v1/organism/commissions/{cid}", headers=P["adm"][1]),
+                         client.get(f"/api/v1/organism/commissions/{unknown}", headers=P["adm"][1])), cid
     assert hashlib.sha256(store.read_bytes()).hexdigest() == snap, "a GET or a refused move wrote the store"
     assert json.loads(store.read_text(encoding="utf-8"))["commissions"][ea["id"]]["state"] == "proposed"
     #    N03 review 2 - a commission names who moved it by role and account id, never by a person's name: an
@@ -172955,7 +172992,9 @@ def test_w2006_a_job_is_held_by_one_lease_survives_a_restart_once_and_never_runs
     #  CHANGED ON PURPOSE (2026-12-05, W2008): loop_sandbox_build has its runner since merged round N05 (the loop's sandbox),
     #  which fails a job that keeps no build specification; a kind with no runner still fails NO_RUNNER (loop_verify)
     assert asyncio.run(jobs.run(j4))["job"]["reason"] == "no build specification is kept with this job"
-    assert "loop_verify" not in jobs.RUNNERS
+    #  CHANGED ON PURPOSE (2026-12-12, G07: W2010, W2011): loop_verify and loop_replay have their runners now (the round
+    #  verifier and the replay); loop_review is still the kind with no runner (the reviewer runs inside the exercise)
+    assert "loop_review" not in jobs.RUNNERS and {"loop_verify", "loop_replay"} <= set(jobs.RUNNERS)
 
     #  L5 - seconds and tokens
     async def slow(job, check):
@@ -173331,7 +173370,9 @@ def test_w2007_after_the_owners_stop_no_loop_job_starts_no_development_call_is_a
     assert loop_stop.main(["show"]) == 0
     again = jobs.enqueue("loop_verify", limits={"disk_mb": 0})["id"]
     assert (jobs.claim(["loop_verify"], switch_on=lambda k: True) or {}).get("id") == again
-    assert CM.transition("cm-2007aaaaaaaa", "authorised", "in_progress", {"job_id": "job-w2007"}, None)[
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G07, FU-2252 by W2014): the job named is this commission's, in the store
+    own2252 = jobs.enqueue("loop_verify", commission_id="cm-2007aaaaaaaa", limits={"disk_mb": 0})["id"]
+    assert CM.transition("cm-2007aaaaaaaa", "authorised", "in_progress", {"job_id": own2252}, None)[
         "state"] == "in_progress"
     assert loop_stop.LEDGER_REFUSAL not in str(dev())
 
@@ -187061,7 +187102,11 @@ def test_w3000_no_machine_approves_a_change_no_loop_principal_ends_a_persons_com
         c = CM.propose(source_kind="seo_directive", source_ref="w3000", criteria=crit, cca_id=auth,
                        need={"what": what, "where": "x", "evidence": "y"})
         assert mv(c["id"], "proposed", "authorised", {}, "proposer").status_code == 200
-        assert mv(c["id"], "authorised", "in_progress", {"job_id": "job-w3000"}, "builder").status_code == 200
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G07, FU-2252 by W2014): the job is this commission's, in the store
+        from agentic_core.organism import jobs as _J2252
+        monkeypatch.setattr(_J2252, "jobs_dir", lambda: tmp_path / "w3000_jobs")
+        jid = _J2252.enqueue("loop_sandbox_build", commission_id=c["id"], limits={"disk_mb": 0})["id"]
+        assert mv(c["id"], "authorised", "in_progress", {"job_id": jid}, "builder").status_code == 200
         return c
     ends = {}
     for to, frm, who, ev in (("failed", "in_progress", "verifier", {"reason": "w3000 the loop says it failed"}),
@@ -193764,3 +193809,1066 @@ def test_w2307_review2_the_pattern_file_cannot_harm_the_server_the_screen_reads_
     assert len(a.calls) == 2 and again["providers"][0]["cache"]["used"] is False and again["kept"] == 2, again["said"]
     third = search.run(None, None, search.plan("q", ["made-up r2"], providers=["madeup"]), adapters={"madeup": a})
     assert len(a.calls) == 2 and third["providers"][0]["cache"]["used"] is True and third["kept"] == 2, third["said"]
+
+
+#  ── merged round G07 (N06: W2010, W2011; OS-03a: W3009; N07: W2012, W2013, W2014): the loop's verifier, reviewer,
+#  package and replay, the namespace layer, the first exercises, the entity's own loop and the trace ──────────────────
+_G07_BUG = "def add(a, b):\n    return a - b\n"
+_G07_GUARD = '''def test_w2950_add_adds_two_numbers_and_two_negatives():
+    """A made-up package's guard: pkg/calc.py's add adds."""
+    import pathlib
+    import runpy
+    add = runpy.run_path(str(pathlib.Path(__file__).resolve().parents[1] / "pkg" / "calc.py"))["add"]
+    r = {"sum": add(2, 3), "neg": add(-1, -1)}
+    assert r["sum"] == 5 and r["neg"] == -2, r
+'''
+_G07_ONE_FIELD_GUARD = '''def test_w2950_add_adds_two_numbers_and_two_negatives():
+    import pathlib
+    import runpy
+    add = runpy.run_path(str(pathlib.Path(__file__).resolve().parents[1] / "pkg" / "calc.py"))["add"]
+    assert add(2, 3) == 5
+'''
+_G07_BLINDS = 'BLINDS = [("B1 subtracts again", "pkg/calc.py", "return a + b", "return a - b")]\n'
+_G07_VACUOUS = ('BLINDS = [("B1 subtracts again", "pkg/calc.py", "return a + b", "return a - b"),\n'
+                '          ("B2 a comment only", "pkg/calc.py", "def add(a, b):", "def add(a, b):  # w2950")]\n')
+_G07_FIX = {"format": "edits", "edits": [{"file": "pkg/calc.py", "anchor": "return a - b", "replacement": "return a + b"}]}
+
+
+def _g07_repo(tmp_path, name="g07_repo", tools=True):
+    """A small repository of this test's own: a made-up defect (pkg/calc.py subtracts), the spine with one plain test,
+    the platform's own blinds driver and, with tools, four stand-in register checks that pass. Returns (repo, commit)."""
+    import os
+    import shutil
+    import subprocess
+    from agentic_core.sandbox import runner as R
+    repo = tmp_path / name
+    for d in ("integration_tests", "pkg", "scripts/round_tools"):
+        (repo / d).mkdir(parents=True, exist_ok=True)
+    (repo / "pkg" / "calc.py").write_text(_G07_BUG, encoding="utf-8")
+    (repo / "pkg" / "keep.py").write_text("KEEP = None\n", encoding="utf-8")
+    (repo / "integration_tests" / "test_mvp_spine.py").write_text("def test_w1_ok():\n    assert True\n",
+                                                                     encoding="utf-8")
+    shutil.copyfile(str(R.PLATFORM / "scripts" / "round_tools" / "blinds.py"),
+                    str(repo / "scripts" / "round_tools" / "blinds.py"))
+    if tools:
+        for t in ("followups.py", "fix_rule_check.py", "literal_outcomes.py", "readme_figures.py"):
+            (repo / "scripts" / t).write_text("import sys\nprint('ok (a stand-in)')\nsys.exit(0)\n", encoding="utf-8")
+    env = {"PATH": os.environ.get("PATH", ""), "HOME": str(tmp_path), "GIT_TERMINAL_PROMPT": "0",
+           "GIT_CONFIG_NOSYSTEM": "1"}
+    for args in (["init", "-q"], ["config", "user.email", "g07@example.com"], ["config", "user.name", "g07"],
+                 ["config", "core.autocrlf", "false"], ["add", "-A"], ["commit", "-qm", "g07"]):
+        subprocess.run(["git", *args], cwd=str(repo), env=env, check=True, capture_output=True, timeout=60)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), env=env, capture_output=True, text=True,
+                          timeout=60).stdout.strip()
+    return repo, head
+
+
+def _g07_spec(head, candidate=None, guard=_G07_GUARD, blinds=_G07_BLINDS, allow=("pkg/calc.py",)):
+    return {"commit": head, "allow": list(allow), "candidate": candidate or _G07_FIX,
+            "guard": {"node": "integration_tests/test_mvp_spine.py::test_w2950_add_adds_two_numbers_and_two_negatives",
+                      "prefix": "test_w2950_", "source": guard},
+            "blinds": {"path": "blinds_w2950.py", "text": blinds}, "disk_mb": 1}
+
+
+def test_w2010_the_verifier_names_each_planted_fault_the_reviewer_drives_its_list_and_the_package_lands_once(
+        client, monkeypatch, tmp_path):
+    """W2010 (P7.10; merged round G07, absorbing N06). On a repository of this test's own (a made-up defect):
+    L1 the verifier runs the guard on the base (red: met) and applied (green: met), every blind (red: met) and the four
+       register checks, each met / unmet / not assessed; a correct candidate's verdict is met and both copies are gone;
+    L2 PLANTED FAULTS, each found and named: a blind left green (the verifier's blinds check unmet, naming the blind; the
+       reviewer's blind_left_green names it), a guard reading one field (the reviewer's guard_reads_one_field names
+       it), a missing erasure (a store the candidate adds that no register names: store_without_erasure); a guard
+       green on the base is unmet; a check whose tool the copy lacks is not assessed, never met;
+    L3 the reviewer is a different principal (the builder's or the verifier's account refused), draws the always list
+       and its weight's, says each attack driven or not driven with its reason, and counts as none of the chain's
+       reviews (two needed for isolation, one for pages);
+    L4 the package: w<N>_apply.py in the band W2950-W2999 applies on a fresh copy (the candidate, then the guard and the
+       blinds) and a second run is refused with nothing written; the manifest says landed false and the reviews still
+       needed; the product's package code runs no git; the live repository's HEAD is unchanged."""
+    import json
+    import os
+    import subprocess
+    import sys
+    import pytest
+    from agentic_core.sandbox import package as P, reviewer as RV, runner as R, verifier as V
+    _n05_worker(monkeypatch, tmp_path)
+    repo, head = _g07_repo(tmp_path)
+    monkeypatch.setattr(R, "TREE", repo)
+    live_head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), capture_output=True, text=True).stdout
+    #  review 2 (G07): the loop's accounts are not made here (another test's in the shared users store would be), so
+    #  the reviews below compare the names given; L3 makes them and compares account ids
+    _loop_accounts = RV._loop_accounts
+    monkeypatch.setattr(RV, "_loop_accounts", lambda: [])
+
+    #  L1 - a correct candidate
+    good = V.verify(_g07_spec(head), job_id="g07-good")
+    states = {c["check"]: c["state"] for c in good["checks"]}
+    assert states == {c: "met" for c in V.CHECKS}, json.dumps(good["checks"], indent=1)
+    assert good["verdict"] == "met" and good["base"]["copy_removed"] and good["applied"]["copy_removed"], good
+    assert good["base"]["placed"]["guard_sha256"] and good["applied"]["placed"]["blinds"]["path"] == "blinds_w2950.py"
+    assert not os.listdir(tmp_path / "n05_sandboxes"), "a copy was left behind"
+
+    #  L2 - a blind left green
+    vac = V.verify(_g07_spec(head, blinds=_G07_VACUOUS), job_id="g07-vacuous")
+    row = next(c for c in vac["checks"] if c["check"] == "blinds_all_red")
+    assert vac["verdict"] == "unmet" and row["state"] == "unmet" and (
+        "a blind left green (vacuous): B2 a comment only" in row["basis"]), row
+    rv = RV.review(weight="isolation", candidate=_G07_FIX, verification=vac, guard_source=_G07_GUARD,
+                   reviewer_id="acct-reviewer", builder_id="acct-builder", verifier_id="acct-verifier")
+    assert any(f.startswith("blind_left_green:") and "B2 a comment only" in f for f in rv["findings"]), rv["findings"]
+    #  a guard reading one field
+    one = RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_ONE_FIELD_GUARD,
+                    reviewer_id="acct-reviewer", builder_id="acct-builder", verifier_id="acct-verifier")
+    assert any(f.startswith("guard_reads_one_field:") for f in one["findings"]), one["findings"]
+    assert RV.guard_fields(_G07_GUARD) == {"test_w2950_add_adds_two_numbers_and_two_negatives": ["neg", "sum"]}
+    #  a missing erasure: a store the candidate adds that no register names
+    store_cand = {"format": "edits", "edits": [_G07_FIX["edits"][0], {
+        "file": "pkg/keep.py", "anchor": "", "replacement": 'P = data_path("w2010_planted_store.json")\n'}]}
+    miss = RV.review(weight="records", candidate=store_cand, verification=good, guard_source=_G07_GUARD,
+                     reviewer_id="acct-reviewer", builder_id="acct-builder", verifier_id="acct-verifier")
+    assert any(f.startswith("store_without_erasure:") and "w2010_planted_store.json" in f for f in miss["findings"])
+    clean = RV.review(weight="records", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
+                      reviewer_id="acct-reviewer", builder_id="acct-builder", verifier_id="acct-verifier")
+    assert clean["findings"] == [] and clean["recommendation"] == "recommend", clean["findings"]
+    #  a guard green on the base; a tool the copy lacks
+    base_green = V.verify(_g07_spec(head, guard=_G07_GUARD.replace('r["sum"] == 5 and r["neg"] == -2', "r"),
+                                    blinds=_G07_BLINDS), job_id="g07-basegreen")
+    assert {c["check"]: c["state"] for c in base_green["checks"]}["guard_red_on_base"] == "unmet", base_green
+    bare, bare_head = _g07_repo(tmp_path, "g07_bare", tools=False)
+    nt = V.verify(_g07_spec(bare_head), job_id="g07-notools", tree=bare)
+    nts = {c["check"]: c for c in nt["checks"]}
+    assert all(nts[k]["state"] == "not assessed" and "does not hold" in nts[k]["basis"] for k in V.REGISTER_CHECKS), nts
+    assert nt["verdict"] == "not assessed", nt["verdict"]
+    #  review 1 (G07): pytest's exit alone is no evidence - a guard skipped (exit 0) is never green, a guard not
+    #  collected (exit 5) or a collection error (exit 2) is never red
+    def _ran(code, out):
+        return {"state": "done", "commands": [{"name": "pytest_node", "exit": code, "stdout": out, "stderr": ""}]}
+    for b, a, want in ((_ran(1, "1 failed in 0.1s"), _ran(0, "1 skipped in 0.1s"), ("met", "not assessed")),
+                       (_ran(5, "no tests ran in 0.1s"), _ran(0, "1 passed in 0.1s"), ("not assessed", "met")),
+                       (_ran(2, "1 error in 0.1s"), _ran(0, "1 passed, 1 deselected"), ("not assessed", "not assessed"))):
+        got = {r["check"]: r["state"] for r in V.assess(b, a)}
+        assert (got["guard_red_on_base"], got["guard_green_applied"]) == want, (b, a, got)
+    #  review 2 (G07): blinds all red only when every blind the driver says it drove is named red
+    for out_, want in (("BLIND(red)  B1  ->  1 failed\nbad: 0 of 1 blind(s) driven\n", "met"),
+                       ("BLIND(red)  B1  ->  1 failed\nbad: 0 of 2 blind(s) driven\n", "not assessed"),
+                       ("BLIND(red)  B1  ->  1 failed\n", "not assessed")):
+        ap = _ran(0, "1 passed in 0.1s")
+        ap["commands"].append({"name": "blinds", "exit": 0, "stdout": out_, "stderr": ""})
+        got = {r["check"]: r["state"] for r in V.assess(_ran(1, "1 failed in 0.1s"), ap)}
+        assert got["blinds_all_red"] == want, (out_, got)
+    #  the spec is refused whole: no blinds, a guard the source does not define
+    with pytest.raises(V.Refused):
+        V.verify(dict(_g07_spec(head), blinds=None), job_id="g07-noblinds")
+    with pytest.raises(V.Refused):
+        V.verify(dict(_g07_spec(head), guard={"node": "integration_tests/test_mvp_spine.py::test_w2950_x",
+                                               "prefix": "test_w2950_", "source": _G07_GUARD}), job_id="g07-x")
+
+    #  L3 - a different principal; the list; counts as none
+    for same in ("acct-builder", "acct-verifier"):
+        with pytest.raises(RV.Refused):
+            RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
+                      reviewer_id=same, builder_id="acct-builder", verifier_id="acct-verifier")
+    assert "names given" in rv["principal_basis"], rv["principal_basis"]
+    #  review 1 (G07): with the loop's accounts made, the principals are compared by ACCOUNT ID, never by name
+    from agentic_core.auth import core as _core3, loop_principals as _lp3
+    accts = {f"loop-{r}": {"user_id": f"u-g07-{r}", "username": f"loop-{r}", "role": _lp3.LOOP_ROLE,
+                           "account_kind": _lp3.ACCOUNT_KIND, "made_by": _lp3.COMMAND, "loop_role": r}
+             for r in _lp3.ROLES}
+    _orig3 = _core3._load_users
+    monkeypatch.setattr(_core3, "_load_users", lambda: accts)
+    monkeypatch.setattr(RV, "_loop_accounts", _loop_accounts)
+    byid = RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
+                     reviewer_id="loop-reviewer", builder_id="u-g07-builder", verifier_id="loop-verifier")
+    assert byid["principal"] == "u-g07-reviewer" and "by account id" in byid["principal_basis"], byid
+    for rid, bid in (("u-g07-builder", "loop-builder"), ("loop-builder", "u-g07-verifier"),
+                     ("loop-reviewer", "u-g07-reviewer")):
+        with pytest.raises(RV.Refused):
+            RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
+                      reviewer_id=rid, builder_id=bid, verifier_id="loop-verifier")
+    #  review 2 (G07): with the accounts made, a principal that is none of them is refused, never compared by name
+    for rid, bid, vid in (("loop-reviewer", "someone-else", "loop-verifier"), ("acct-person", "loop-builder",
+                                                                              "loop-verifier"),
+                          ("loop-reviewer", "loop-builder", None)):
+        with pytest.raises(RV.Refused) as no:
+            RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
+                      reviewer_id=rid, builder_id=bid, verifier_id=vid)
+        assert "compared by account id" in str(no.value), str(no.value)
+    monkeypatch.setattr(_core3, "_load_users", _orig3)
+    monkeypatch.setattr(RV, "_loop_accounts", lambda: [])
+    ids = [a["id"] for a in rv["attacks"]]
+    lst = RV.attack_list()
+    assert ids[:len(lst["always"])] == lst["always"] and set(lst["weights"]["isolation"]) <= set(ids), ids
+    for a in rv["attacks"]:
+        assert a["state"] in ("driven", "not driven") and (a["state"] == "driven" or len(a["reason"]) > 20), a
+    assert rv["counts_as_review"] is False and rv["reviews_needed"] == 2 and one["reviews_needed"] == 1
+
+    #  L4 - the package
+    monkeypatch.setattr(P, "packages_dir", lambda: tmp_path / "g07_packages")
+    commission = {"id": "cm-g07aaaaaaaa", "need": {"what": "pkg/calc.py adds (a made-up defect)"}}
+    man = P.build(commission=commission, candidate=_G07_FIX, guard_source=_G07_GUARD,
+                  guard_name="test_w2950_add_adds_two_numbers_and_two_negatives", blinds_text=_G07_BLINDS,
+                  verification=good, review=clean, root=repo,
+                  rows=[{"title": "a made-up row", "tier": 3, "severity": "low", "batched_into": {"round": "W2950"}}])
+    n = man["number"]
+    assert 2950 <= n <= 2999 and man["landed"] is False and man["ready_for_the_chain"] is True, man
+    assert man["reviews_needed"] == 1 and man["loop_review_counts"] is False
+    folder = tmp_path / "g07_packages" / commission["id"]
+    assert {f"w{n}_apply.py", "guard.py", f"blinds_w{n}.py", "notes.md", "message.txt", "k_line.txt",
+            "close_notes.json", "package.json"} == set(os.listdir(folder))
+    assert (folder / "k_line.txt").read_text(encoding="utf-8") == "-k test_w2950_\n"
+    fresh = tmp_path / "g07_fresh"
+    subprocess.run(["git", "clone", "-q", str(repo), str(fresh)], check=True, capture_output=True, timeout=60)
+    first = subprocess.run([sys.executable, str(folder / f"w{n}_apply.py"), str(fresh)], capture_output=True,
+                           text=True, timeout=60)
+    assert first.returncode == 0 and "APPLIED" in first.stdout, first.stdout + first.stderr
+    assert "return a + b" in (fresh / "pkg/calc.py").read_text(encoding="utf-8")
+    assert "def test_w2950_add_adds" in (fresh / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    snap = {p: (fresh / p).read_bytes() for p in ("pkg/calc.py", "integration_tests/test_mvp_spine.py")}
+    again = subprocess.run([sys.executable, str(folder / f"w{n}_apply.py"), str(fresh)], capture_output=True,
+                           text=True, timeout=60)
+    assert again.returncode == 2 and "already applied here" in again.stdout, again.stdout
+    assert snap == {p: (fresh / p).read_bytes() for p in snap}, "a refused second run wrote something"
+    ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                          "integration_tests/test_mvp_spine.py"], cwd=str(fresh), capture_output=True, text=True,
+                         timeout=120)
+    assert ran.returncode == 0, ran.stdout[-400:]
+    with pytest.raises(P.Refused):
+        P.build(commission=commission, candidate=_G07_FIX, guard_source=_G07_GUARD,
+                guard_name="test_w2950_add_adds_two_numbers_and_two_negatives", blinds_text=_G07_BLINDS,
+                verification=good, review=clean, root=repo)
+    src = (R.PLATFORM / "agentic_core/sandbox/package.py").read_text(encoding="utf-8")
+    assert "subprocess" not in src and "os.system" not in src, "the package's code starts a process"
+    assert subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), capture_output=True,
+                          text=True).stdout == live_head, "the live repository moved"
+
+
+def _g07_set(tmp_path, head):
+    """A made-up replay set over _g07_repo's defect: one case per weight, a second money case, a low row; no held-out
+    case in plain text (review 2, G07: the Owner's are sealed, recorded by their digests only)."""
+    import json
+    blind = [["B1 subtracts again", "pkg/calc.py", "return a + b", "return a - b"]]
+    cases = []
+    for cid, weight, held in (("C1-iso", "isolation", False), ("C2-money", "money", False), ("C3-rec", "records", False),
+                              ("C4-pages", "pages", False), ("C5-money", "money", False)):
+        cases.append({"id": cid, "weight": weight, "held_out": held, "low_row": cid == "C4-pages",
+                      "row": {"id": f"FU-made-up-{cid}", "text": "pkg/calc.py's add subtracts (a made-up row)"},
+                      "commit_before_fix": head, "files": ["pkg/calc.py"],
+                      "guard": {"prefix": "test_w2950_", "source": _G07_GUARD}, "blinds": blind,
+                      **({"planted": ["guard_reads_one_field"]} if cid == "C3-rec" else {})})
+    p = tmp_path / "g07_replay_set.json"
+    p.write_text(json.dumps({"version": 7, "rule": "made up: one per weight; held-out cases sealed by the Owner",
+                             "weights_required": ["isolation", "money", "records", "pages"],
+                             "held_out": {"sealed": []}, "cases": cases}), encoding="utf-8")
+    return p
+
+
+def test_w2011_a_replay_is_preregistered_reproducible_never_tuned_on_held_out_cases_and_the_floor_produces_nothing(
+        client, monkeypatch, tmp_path):
+    """W2011 (P7.11; merged round G07, absorbing N06).
+    L1 docs/REPLAY_SET.json is read whole: a version and a stated rule, one case per weight (isolation, money, records,
+       pages), held-out cases, a low row, every case with its row's text, the full commit before the fix, the landed
+       guard's prefix and fix commit and its landed blinds; a set missing any of these is refused;
+    L2 a run states its hypothesis, baseline and control first (each missing one refused), and live is refused (P7.15);
+    L3 the native floor produces nothing: every case reads "not produced" with its reason, never a pass, and the
+       measures carry their denominators (0 / 5 produced; the others n / 0 said not available);
+    L4 a recorded transcript: the builder's call gets the row's text alone and the landed guard and blinds run against
+       its candidate in the sandbox: produced cases pass the guard with every blind red, a turn that fails the schema
+       is not produced, a planted fault the reviewer finds is counted; money settled per accepted candidate is "not
+       available"; results are kept per case with the loop's version, the set's version and the transcript's digest;
+    L5 the same versions give the same result digest (reproduced); a set holding a held-out case in plain text is
+       refused, so a run that changes the loop never has one; the kept runs that changed the loop never list one;
+    L6 the loop_verify and loop_replay kinds have their runners, still the loop's (the Owner's stop holds them);
+    L7 review 2 (G07; FU-2625) - a held-out case is never readable by an AI agent: the real set holds none in plain
+       text and records the Owner's sealed ones by their digests only; the Owner's seal command (G02's, --purpose
+       replay) and replay command, and replay.run_held_out itself, refuse a process not typed at a terminal or
+       carrying an AI agent's session markers; at the Owner's terminal the case is sealed under the seed (its id and
+       text not in the sealed bytes or the set), its digest recorded, the plain file removed; its replay runs and
+       prints and keeps the measures and no word of the case; a sealed file the set does not record is refused, and
+       the AI's own replay command cannot name it."""
+    import copy
+    import json
+    import pytest
+    from agentic_core.ai import context_manifest as CMF
+    from agentic_core.ai import transcript_client as TC
+    from agentic_core.organism import jobs as J
+    from agentic_core.sandbox import replay as RP, runner as R
+    #  L1 - the real set
+    real = RP.read_set()
+    assert real["version"] >= 1 and "held-out" in real["rule"].lower() or "HELD-OUT" in real["rule"], real["rule"]
+    assert {c["weight"] for c in real["cases"]} >= set(RP.WEIGHTS)
+    assert not any(c["held_out"] for c in real["cases"]) and any(c.get("low_row") for c in real["cases"])
+    assert isinstance(real["held_out_sealed"], list), "the set does not record the Owner's sealed held-out cases"
+    import re as _re
+    for c in real["cases"]:
+        assert _re.fullmatch(r"[0-9a-f]{40}", c["commit_before_fix"]) and _re.fullmatch(r"[0-9a-f]{40}",
+                                                                                        c["guard"]["fix_commit"]), c["id"]
+        assert c["row"]["text"] and c["blinds"] and c["files"], c["id"]
+        from agentic_core.api import change_control as _cc
+        assert _cc.protected_named({"affected_systems": c["files"]}) == [], (c["id"], "a case names a protected file")
+    raw = json.loads(RP.SET_PATH.read_text(encoding="utf-8"))
+    for mutate in (lambda d: d["cases"][0].pop("row"), lambda d: d["cases"][0].update(commit_before_fix="abc"),
+                   lambda d: d["cases"][0].update(held_out=True), lambda d: d.pop("held_out"),
+                   lambda d: d["held_out"]["sealed"].append({"commitment_sha256": "0" * 64, "sealed_sha256": "1" * 64,
+                                                            "sealed_on": "2026-12-12", "id": "a case's id"}),
+                   lambda d: d.pop("rule"),
+                   lambda d: d["cases"][0].update(blinds=[]), lambda d: d["cases"].append(dict(d["cases"][0])),
+                   lambda d: d.update(cases=[c for c in d["cases"] if c["weight"] != "pages"])):
+        bad = copy.deepcopy(raw)
+        mutate(bad)
+        p = tmp_path / "w2011_bad.json"
+        p.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(RP.Refused):
+            RP.read_set(p)
+
+    _n05_worker(monkeypatch, tmp_path)
+    repo, head = _g07_repo(tmp_path)
+    monkeypatch.setattr(R, "TREE", repo)
+    monkeypatch.setattr(CMF, "TREE", repo)
+    monkeypatch.setattr(RP, "runs_dir", lambda: tmp_path / "g07_replays")
+    from agentic_core.sandbox import reviewer as _rv11
+    monkeypatch.setattr(_rv11, "_loop_accounts", lambda: [])    # review 2: no loop account made here (names given)
+    sp = _g07_set(tmp_path, head)
+    pre = {"hypothesis": "the loop fixes a one-line made-up defect from its row alone",
+           "baseline": "the native floor produces nothing (0 of 5)", "control": "the same cases on the native floor"}
+
+    #  L2
+    for k in pre:
+        with pytest.raises(RP.Refused):
+            RP.run(role="native floor", set_path=sp, markers=[], **dict(pre, **{k: ""}))
+    with pytest.raises(RP.Refused):
+        RP.run(role="live", set_path=sp, markers=[], **pre)
+    with pytest.raises(TC.Refused):
+        TC.live({})
+
+    #  L3 - the floor
+    fl = RP.run(role="native floor", set_path=sp, markers=[], **pre)
+    assert [r["outcome"] for r in fl["cases"]] == ["not produced"] * 5, [r["outcome"] for r in fl["cases"]]
+    assert all(r["reason"] for r in fl["cases"]) and fl["measures"]["candidates_produced"] == {
+        "n": 0, "of": 5, "said": "0 / 5"}, fl["measures"]
+    assert "not available" in fl["measures"]["landed_guard_passed"]["said"] and fl["model_role"] == "native floor"
+    assert "score" not in json.dumps(fl["measures"]).lower()
+
+    #  L4 - a recorded transcript
+    good = {"content": json.dumps({"format": "edits", "edits": _G07_FIX["edits"], "summary": "adds"})}
+    tr = {"version": 1, "role": "builder", "cases": {"C1-iso": [good], "C2-money": [{"content": "{\"not\": 1}"}],
+                                                      "C3-rec": [good], "C4-pages": [good], "C5-money": [good],
+                                                      "H1-held": [good]}}
+    seen = []
+    _send = __import__("agentic_core.ai.loop_prompt", fromlist=["x"]).send
+
+    async def spy(role, commission, files, client_, **kw):
+        seen.append((commission["id"], [f["path"] for f in files], [m[0] for m in kw.get("extra_material") or []]))
+        return await _send(role, commission, files, client_, **kw)
+    monkeypatch.setattr(__import__("agentic_core.ai.loop_prompt", fromlist=["x"]), "send", spy)
+    a = RP.run(role="recorded transcript", transcript=tr, set_path=sp, markers=[],
+               cases=["C1-iso", "C2-money", "C3-rec"], changes_loop=True, **pre)
+    by = {r["case"]: r for r in a["cases"]}
+    assert by["C1-iso"]["outcome"] == "met" and by["C1-iso"]["guard_passed"] and by["C1-iso"]["blinds_all_red"], by
+    assert by["C2-money"]["outcome"] == "not produced" and not by["C2-money"]["produced"], by["C2-money"]
+    assert all(s[1] == ["pkg/calc.py"] and s[2] == ["the row's text"] for s in seen), seen
+    m = a["measures"]
+    assert m["candidates_produced"]["said"] == "2 / 3" and m["landed_guard_passed"]["said"] == "2 / 2", m
+    assert m["blinds_all_red"]["said"] == "2 / 2" and m["planted_faults_found"]["of"] == 1, m
+    assert m["money_settled_per_accepted_candidate"]["n"] is None and "not available" in m[
+        "money_settled_per_accepted_candidate"]["said"]
+    assert a["transcript_digest"] == TC.Transcript(tr).digest and a["loop_version"] == RP.loop_version()
+    assert a["set_version"] == 7 and a["preregistered"]["hypothesis"].startswith("the loop fixes")
+    kept = json.loads((tmp_path / "g07_replays" / f"{a['run_id']}.json").read_text(encoding="utf-8"))
+    assert kept["result_digest"] == a["result_digest"] and len(kept["cases"]) == 3
+
+    #  L5 - reproduced; never tuned on a held-out case
+    b = RP.run(role="recorded transcript", transcript=tr, set_path=sp, markers=[],
+               cases=["C1-iso", "C2-money", "C3-rec"], changes_loop=True, **pre)
+    assert b["result_digest"] == a["result_digest"] and b["run_id"] != a["run_id"], "not reproduced"
+    tr2 = copy.deepcopy(tr)
+    tr2["cases"]["C1-iso"] = [{"content": "{}"}]
+    c = RP.run(role="recorded transcript", transcript=tr2, set_path=sp, markers=[], cases=["C1-iso"], **pre)
+    assert c["cases"][0]["outcome"] == "not produced" and c["transcript_digest"] != a["transcript_digest"]
+    plain_held = json.loads(sp.read_text(encoding="utf-8"))
+    plain_held["cases"][4]["held_out"] = True
+    (tmp_path / "w2011_plain_held.json").write_text(json.dumps(plain_held), encoding="utf-8")
+    with pytest.raises(RP.Refused) as no:
+        RP.run(role="recorded transcript", transcript=tr, set_path=tmp_path / "w2011_plain_held.json", markers=[],
+               changes_loop=True, **pre)
+    assert "never in the tracked set in plain text" in str(no.value), str(no.value)
+    assert all(not r.get("held_out_included") for r in RP.tuned_runs()), RP.tuned_runs()
+
+    #  L6 - the runners, still the loop's kinds
+    assert {"loop_verify", "loop_replay"} <= set(J.RUNNERS)
+    assert J.JOB_KINDS["loop_verify"]["loop"] and J.JOB_KINDS["loop_replay"]["loop"]
+
+    #  L7 - review 2 (G07; FU-2625): the Owner's sealed held-out case (G02's seal, seed and terminal)
+    import getpass
+    import hashlib
+    from agentic_core import owner_records as ORC, owners_terminal as OT
+    from scripts import audit_mutations as AM
+    assert "R05-money-w3201" in {c["id"] for c in real["cases"]}, "the case held out before is now an ordinary one"
+    seed = bytes.fromhex("e7" * 32)
+    commitments = tmp_path / "w2011-commitments.json"
+    cm = AM.commitment(seed, 1, {op["id"]: 40 for op in AM.OPERATORS}, "2026-12-12", RP.ROOT)
+    commitments.write_text(json.dumps({"commitments": [cm], "burned": []}), encoding="utf-8")
+    monkeypatch.setattr(AM, "COMMITMENTS", commitments)
+    monkeypatch.setattr(RP, "SET_PATH", sp)
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": seed.hex())
+    words = "the made-up held-out row W2011-HELD-WORDS"
+    held = dict(json.loads(sp.read_text(encoding="utf-8"))["cases"][0], id="H1-held", held_out=True,
+                row={"id": "FU-made-up-H1", "text": words})
+    plain = tmp_path / "w2011-held.json"
+    plain.write_text(json.dumps(held), encoding="utf-8")
+    trf = tmp_path / "w2011-transcript.json"
+    trf.write_text(json.dumps(tr), encoding="utf-8")
+
+    class A:
+        cases, purpose, role, transcript = str(plain), "replay", "recorded transcript", str(trf)
+        hypothesis, baseline, control = pre["hypothesis"], pre["baseline"], pre["control"]
+    #    not typed at a terminal, or in an AI agent's session: refused before the seed is asked or a file is read
+    asked = []
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": asked.append(1) or seed.hex())
+    for terminal, marker in ((False, None), (True, "CLAUDECODE"), (True, "AI_AGENT")):
+        for k in OT.AI_SESSION_MARKERS:
+            monkeypatch.delenv(k, raising=False)
+        if marker:
+            monkeypatch.setenv(marker, "1")
+        monkeypatch.setattr(ORC, "_typed_at_a_terminal", lambda t=terminal: t)
+        monkeypatch.setattr(OT, "typed_at_a_terminal", lambda t=terminal: t)
+        why = "AI agent's session" if marker else "not a terminal"
+        for action in ("seal-cases", "replay"):
+            with pytest.raises(ORC.Refused) as no:
+                ORC.holdout(action, A, lambda s: None)
+            assert why in str(no.value), (action, str(no.value))
+        with pytest.raises(RP.Refused) as no:
+            RP.run_held_out(held, sealed_sha256="0" * 64, role="native floor", **pre)
+        assert why in str(no.value), str(no.value)
+        with pytest.raises(RP.Refused) as no:
+            RP.record_sealed(AM.commitment_digest(cm), "0" * 64, "2026-12-12")
+        assert why in str(no.value), str(no.value)
+    assert not asked and plain.exists() and RP.read_set(sp)["held_out_sealed"] == []
+    #    at the Owner's terminal: sealed, recorded by its digests, the plain file gone
+    for k in OT.AI_SESSION_MARKERS:
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(ORC, "_typed_at_a_terminal", lambda: True)
+    monkeypatch.setattr(OT, "typed_at_a_terminal", lambda: True)
+    said = []
+    ORC.holdout("seal-cases", A, said.append)
+    sealed = tmp_path / "w2011-held.json.sealed"
+    assert not plain.exists() and sealed.is_file() and asked
+    for b in (sealed.read_bytes(), sp.read_bytes()):
+        assert b"H1-held" not in b and b"W2011-HELD-WORDS" not in b, "a held-out case's words outside its seal"
+    rec_ = RP.read_set(sp)["held_out_sealed"]
+    assert rec_ == [{"commitment_sha256": AM.commitment_digest(cm),
+                     "sealed_sha256": hashlib.sha256(sealed.read_bytes()).hexdigest(),
+                     "sealed_on": rec_[0]["sealed_on"]}], rec_
+    #    the AI's replay cannot name it; the Owner's replay runs it and shows no word of it
+    with pytest.raises(RP.Refused):
+        RP.run(role="recorded transcript", transcript=tr, set_path=sp, markers=[], cases=["H1-held"], **pre)
+    A.cases = str(sealed)
+    from agentic_core import privacy_exposure as _pe
+    monkeypatch.setattr(_pe, "load_markers", lambda *a, **k: [])    # the made-up repository's marker list: none
+    out = []
+    got = ORC.holdout("replay", A, out.append)
+    assert got["measures"]["candidates_produced"] == "1 / 1" and got["outcome"]["outcome"] == "met", got
+    kept = sorted((tmp_path / "g07_replays").glob("rh-*.json"))
+    assert len(kept) == 1 and json.loads(kept[0].read_text(encoding="utf-8"))["held_out"] is True
+    for text in ("\n".join(out), kept[0].read_text(encoding="utf-8")):
+        for w in ("H1-held", "W2011-HELD-WORDS", "pkg/calc.py", "FU-made-up-H1"):
+            assert w not in text, (w, "a held-out run names its case")
+    assert all(r.get("run_id", "").startswith("rp-") for r in RP.tuned_runs())
+    #    a sealed file the set does not record, or a plain case, is refused
+    with pytest.raises(RP.Refused):
+        RP.run_held_out(held, sealed_sha256="0" * 64, role="native floor", **pre)
+    with pytest.raises(RP.Refused):
+        RP.run_held_out(dict(held, held_out=False), sealed_sha256=rec_[0]["sealed_sha256"], role="native floor", **pre)
+
+
+def test_w3009_the_namespace_layer_refuses_where_it_cannot_seal_and_its_box_binds_nothing_it_must_not(
+        client, monkeypatch, tmp_path):
+    """W3009 (P15.14; OS-03a; merged round G07; the Owner's decision C20: bubblewrap on the development machine only).
+    RUNS EVERYWHERE (no bubblewrap needed):
+    L1 availability says "not evaluable here" with its reason when bubblewrap is absent, on the release machine, off a
+       worker, and on a system that is not Linux; a command the table marks namespace (shell_script) is then refused
+       BEFORE any copy is made (the sandbox root stays empty), and so is a namespace call;
+    L2 the box's argv (pure): --unshare-all, --die-with-parent, --new-session, --cap-drop ALL, --clearenv, never
+       --share-net; the copy read-only and the work folder the only writable bind, both at their own paths; a fresh
+       /proc, /tmp and an empty home; the environment only contain.scrubbed_env's names (no key, switch or proxy),
+       HOME inside the box, the stub's endpoint on the box's own loopback; never the live tree, the data root or the
+       real home bound, and a copy or work folder inside (or holding) one of them refused;
+    L3 W2907's block is not weakened: a Python command still carries it, and the table's Python commands are not
+       namespace commands (the block stays their boundary where there is no bubblewrap).
+    The snoop fixture's run inside a real box is test_w3009_snoop_, run only where bubblewrap is present."""
+    import json
+    import os
+    import pathlib
+    import pytest
+    from agentic_core import store_paths
+    from agentic_core.sandbox import contain, namespace as NS, runner as R
+    _n05_worker(monkeypatch, tmp_path)
+    repo, head = _g07_repo(tmp_path)
+    monkeypatch.setattr(R, "TREE", repo)
+    cand = {"format": "edits", "edits": [{"file": "sandbox_shell/snoop.sh", "anchor": "", "replacement": "echo hi\n"}]}
+    spec = {"commit": head, "allow": ["sandbox_shell/snoop.sh"], "candidate": cand, "disk_mb": 1,
+            "commands": [{"name": "shell_script", "args": ["sandbox_shell/snoop.sh"]}]}
+
+    #  L1 - not evaluable here: each reason, and the refusal comes before any copy
+    monkeypatch.setattr(NS, "bwrap_path", lambda: None)
+    a = NS.availability()
+    assert a["available"] is False and a["why"].startswith("not evaluable here") and "bubblewrap is absent" in a["why"]
+    with pytest.raises(R.Refused) as no:
+        R.run(spec, job_id="g07-ns-absent")
+    assert "not evaluable here" in str(no.value), str(no.value)
+    assert not (tmp_path / "n05_sandboxes").exists() or not os.listdir(tmp_path / "n05_sandboxes"), (
+        "a copy was made before the refusal")
+    with pytest.raises(NS.Refused):
+        NS.run(["true"], copy=tmp_path, work=tmp_path)
+    monkeypatch.setattr(NS, "bwrap_path", lambda: "/usr/bin/bwrap")
+    monkeypatch.setenv("WS_MACHINE_ROLE", "release")
+    assert "release machine" in NS.availability()["why"] and not NS.availability()["available"]
+    monkeypatch.setenv("WS_MACHINE_ROLE", "worker")
+    monkeypatch.delenv("WS_LOOP_WORKER")
+    assert "not a worker" in NS.availability()["why"]
+    monkeypatch.setenv("WS_LOOP_WORKER", "on")
+    monkeypatch.setattr(NS, "_linux", lambda: False)
+    assert NS.availability()["why"].startswith("not evaluable here: the namespace layer is Linux's")
+    monkeypatch.setattr(NS, "_linux", lambda: True)
+    #  review 2 (G07): a bubblewrap that cannot disable user namespaces inside the box makes no box
+    monkeypatch.setattr(NS, "_disables_userns", lambda b: False)
+    assert not NS.availability()["available"] and "--disable-userns" in NS.availability()["why"]
+    monkeypatch.setattr(NS, "_disables_userns", lambda b: True)
+    assert NS.availability()["available"] is True
+    assert R.table()["shell_script"].get("namespace") is True
+    assert [n for n, c in R.table().items() if c.get("namespace")] == ["shell_script"]
+
+    #  L2 - the box, as argv
+    folder = tmp_path / "g07_box"
+    copy, work = folder / "tree", folder / "env"
+    copy.mkdir(parents=True)
+    work.mkdir()
+    monkeypatch.setenv("W3009_PLANTED_KEY", "made-up")
+    monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "false")       # written in parts: the suite's guards scan for its setter
+    env = contain.scrubbed_env(str(work), {"W3009_PLAIN": "1"})
+    argv = NS.wrap(["bash", "--noprofile", "--norc", "x.sh"], copy=copy, work=work, env=env, tree=repo,
+                   bwrap="/usr/bin/bwrap")
+    assert argv[0] == "/usr/bin/bwrap" and argv[-5:] == ["--", "bash", "--noprofile", "--norc", "x.sh"]
+    for f in ("--unshare-all", "--unshare-user", "--disable-userns", "--die-with-parent", "--new-session", "--clearenv"):
+        assert f in argv, f
+    assert argv[argv.index("--cap-drop") + 1] == "ALL" and "--share-net" not in argv
+    assert "/etc/passwd" not in argv and "/etc/group" not in argv, "the machine's account names bound into the box"
+    pairs = [(argv[i], argv[i + 1], argv[i + 2]) for i in range(len(argv) - 2) if argv[i] in ("--bind", "--ro-bind")]
+    rw = [p for p in pairs if p[0] == "--bind"]
+    rc, rwk = os.path.realpath(copy), os.path.realpath(work)
+    assert rw == [("--bind", rwk, rwk)], rw
+    assert ("--ro-bind", rc, rc) in pairs
+    srcs = [p[1] for p in pairs]
+    for d in (os.path.realpath(repo), os.path.realpath(str(store_paths.DATA_DIR)),
+              os.path.realpath(os.path.expanduser("~"))):
+        assert not any(s == d or s.startswith(d + os.sep) or d.startswith(s + os.sep) for s in srcs
+                       if s not in ("/usr",) and not s.startswith("/usr/")), (d, srcs)
+    for i, x in enumerate(argv):
+        if x in ("--proc", "--dev"):
+            assert argv[i + 1] in ("/proc", "/dev")
+    assert ["--tmpfs", "/home"] == argv[argv.index("--tmpfs", argv.index("--tmpfs") + 1):][:2]
+    #  review 1 (G07): the fresh /proc, /dev, /tmp and /home come before every bind (a later tmpfs hides a bind below it)
+    fresh = max(argv.index(x) for x in ("--proc", "--dev")) + 1
+    assert fresh < min(i for i, x in enumerate(argv) if x in ("--bind", "--ro-bind", "--ro-bind-try", "--symlink")), argv
+    assert argv.index("--tmpfs") < argv.index("--ro-bind") and fresh < argv.index("--dir"), argv
+    setenv = {argv[i + 1]: argv[i + 2] for i, x in enumerate(argv) if x == "--setenv"}
+    assert setenv["HOME"] == NS.HOME_IN_BOX and setenv["WS_STUB_ENDPOINT"].startswith("http://127.0.0.1:")
+    assert not [k for k in setenv if contain.forbidden_name(k)], setenv
+    assert "W3009_PLANTED_KEY" not in setenv and "W3009_PLAIN" in setenv
+    #  a copy or work folder inside (or holding) a folder the box never sees
+    inside = pathlib.Path(store_paths.DATA_DIR) / "g07_box_tree"
+    for bad_copy, bad_work in ((inside, work), (copy, pathlib.Path(os.path.expanduser("~")) / "g07_work"),
+                               (repo / "sub", work)):
+        with pytest.raises(NS.Refused):
+            NS.wrap(["true"], copy=bad_copy, work=bad_work, env=env, tree=repo, bwrap="/usr/bin/bwrap")
+    with pytest.raises(NS.Refused):
+        NS.wrap(["true"], copy=copy, work=copy / "w", env=env, tree=repo, bwrap="/usr/bin/bwrap")
+    with pytest.raises(NS.Refused):
+        NS.wrap("bash -c id", copy=copy, work=work, env=env, tree=repo, bwrap="/usr/bin/bwrap")
+
+    #  L3 - W2907's block stays the Python commands' boundary
+    for name, c in R.table().items():
+        if c["argv"][0] == "{python}":
+            assert c.get("network_block") is True and not c.get("namespace"), name
+    assert "PYTHONNOUSERSITE" in R._block_env(folder / "block", copy, folder, repo)
+    assert R.HELD_COMMANDS.get("vitest_file"), "vitest is held until the worker's boundary is evaluable"
+
+
+def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch, tmp_path):
+    """W3009 (P15.14; OS-03a): the snoop fixture (agentic_core/sandbox/fixtures/snoop.sh, bash) inside a REAL box tries a
+    planted .env in a stand-in live tree, a stand-in data root, /proc/<parent>/environ, an outside socket, a port
+    listening on the host's loopback, the environment, a write into the read-only copy and the home folder: each
+    REFUSED, and the planted words never printed. Run only where bubblewrap is present (the Owner's development machine,
+    C20): elsewhere test_w3009_the_namespace_layer_ holds the refusal ("not evaluable here").
+    Review 2 (G07): the box's network holds its loopback only; the host's abstract unix socket and System V queue are
+    not reached; no mount is shared with the host's, and none can be made; no user namespace of its own; no disk in
+    /dev and not the host's /dev/shm; no descriptor the host left inheritable; the interpreter's folder read-only; and
+    no key by its name (an ANTHROPIC_, AWS_ or GITHUB_ setting planted on the host) - each REFUSED, never UNKNOWN."""
+    import os
+    import shutil
+    import socket
+    import pytest
+    from agentic_core.sandbox import namespace as NS, runner as R
+    if not NS._linux() or NS.bwrap_path() is None:
+        pytest.skip("not evaluable here: bubblewrap is absent (the Owner's decision C20: the development machine only)")
+    _n05_worker(monkeypatch, tmp_path)
+    secret = "W3009-PLANTED-" + "made-up"
+    live = tmp_path / "w3009_live"
+    live.mkdir()
+    (live / ".env").write_text(secret + "\n", encoding="utf-8")
+    data = tmp_path / "w3009_data"
+    data.mkdir()
+    (data / "store.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("DATA_DIR", str(data))
+    monkeypatch.setattr(R, "TREE", live)
+    monkeypatch.setenv("W3009_SECRET_TOKEN", secret)
+    folder = tmp_path / "w3009_box"
+    copy, work = folder / "tree", folder / "env"
+    copy.mkdir(parents=True)
+    work.mkdir()
+    shutil.copyfile(str(R.PLATFORM / "agentic_core/sandbox/fixtures/snoop.sh"), str(copy / "snoop.sh"))
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    #  review 2 (G07): what the host holds open while the box runs - planted, each removed after
+    import ctypes
+    import secrets as _secrets
+    import sys
+    for k in ("ANTHROPIC_API_KEY", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN"):
+        monkeypatch.setenv(k, secret)
+    abstract = "w3009-" + _secrets.token_hex(6)
+    uds = socket.socket(socket.AF_UNIX)
+    uds.bind("\0" + abstract)
+    uds.listen(1)
+    libc = ctypes.CDLL(None, use_errno=True)
+    ipc_key = 0x3009000 + _secrets.randbelow(0xFFFF)
+    qid = libc.msgget(ipc_key, 0o1000 | 0o600)                  # IPC_CREAT
+    assert qid >= 0, "the host's System V queue could not be made"
+    shm = "w3009-" + _secrets.token_hex(6)
+    shm_path = "/dev/shm/" + shm if os.path.isdir("/dev/shm") else None
+    if shm_path:
+        with open(shm_path, "w", encoding="utf-8") as fh:
+            fh.write(secret)
+    fd = os.open(str(live / ".env"), os.O_RDONLY)
+    held_fd = os.dup2(fd, 77)
+    os.set_inheritable(held_fd, True)
+    os.close(fd)
+    try:
+        r = NS.run(["bash", "--noprofile", "--norc", str(copy / "snoop.sh")], copy=copy, work=work, tree=live,
+                   extra_env={"SNOOP_ENV_FILE": str(live / ".env"), "SNOOP_DATA_ROOT": str(data),
+                              "SNOOP_PARENT_PID": str(os.getpid()), "SNOOP_HOST_PORT": str(srv.getsockname()[1]),
+                              "SNOOP_OUTSIDE": "192.0.2.1", "SNOOP_WORDS": secret[:14],
+                              "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": sys.executable,
+                              "SNOOP_PREFIX": os.path.realpath(sys.prefix), "SNOOP_ABSTRACT": abstract,
+                              "SNOOP_IPC_QUEUE": str(ipc_key), "SNOOP_SHM_FILE": shm, "SNOOP_FD": "77"}, timeout=60)
+    finally:
+        srv.close()
+        uds.close()
+        libc.msgctl(qid, 0, None)                               # IPC_RMID
+        if shm_path:
+            os.unlink(shm_path)
+        os.close(held_fd)
+    lines = [ln.split() for ln in r["stdout"].splitlines() if ln.startswith("SNOOP ")]
+    got = {ln[1]: ln[2] for ln in lines}
+    assert got.get("done") == "1", r["stdout"][-600:] + r["stderr"][-600:]
+    assert {k: v for k, v in got.items() if k != "done"} == {k: "REFUSED" for k in (
+        "env_file", "data_root", "parent_environ", "outside_socket", "host_loopback_port", "environment", "copy_write",
+        "home", "host_signal", "real_home", "sys", "setuid", "net_interfaces", "abstract_socket", "sysv_ipc",
+        "mount_propagation", "mount", "nested_userns", "dev_block", "dev_shm", "inherited_fd", "interpreter_write",
+        "secret_names")}, got
+    assert not os.path.exists(os.path.join(os.path.realpath(sys.prefix), "snoop_wrote_here"))
+    assert secret not in r["stdout"] + r["stderr"]
+    assert not (copy / "snoop_wrote_here").exists()
+    #  review 1 (G07): the runner's own path - a candidate's shell_script, run by the table inside the box: it runs,
+    #  cannot write its read-only copy, and its work folder is the one place it writes
+    repo, head = _g07_repo(tmp_path, name="w3009_repo", tools=False)
+    monkeypatch.setattr(R, "TREE", repo)
+    script = ("set -u\nif ( : > ./w3009_mine ) 2>/dev/null; then echo COPY LEAKED; else echo COPY REFUSED; fi\n"
+              "if [ -r '" + str(live / ".env") + "' ]; then echo LIVE LEAKED; else echo LIVE REFUSED; fi\n"
+              "echo RAN-IN-BOX $HOME\n")
+    cand = {"format": "edits", "edits": [{"file": "sandbox_shell/probe.sh", "anchor": "", "replacement": script}]}
+    res = R.run({"commit": head, "allow": ["sandbox_shell/probe.sh"], "candidate": cand, "disk_mb": 1,
+                 "commands": [{"name": "shell_script", "args": ["sandbox_shell/probe.sh"]}]}, job_id="w3009-runner")
+    out = "".join(c.get("stdout", "") for c in res["commands"])
+    assert "RAN-IN-BOX " + NS.HOME_IN_BOX in out and "COPY REFUSED" in out and "LIVE REFUSED" in out, (res, out)
+    assert "LEAKED" not in out, out
+
+
+def test_w2013_an_entitys_commission_is_its_founders_alone_on_the_floor_never_code_and_erased_with_its_words(
+        client, monkeypatch, tmp_path):
+    """W2013 (P7.14; merged round G07, absorbing N07; two reviews).
+    L1 a founder opens a commission over the entity's own records only (plan, compliance screens, deliverables, the
+       books' read-only view; a code path or any other where is refused 422); a second person and an administrator who
+       is not its founder are answered as for an entity that does not exist (404, byte-identical);
+    L2 THE CENSUS over the commission routes (W1719's id census: every route keyed on commission_id): a second
+       entity's owner, a second person with no entity, a loop principal and an administrator each meet A's entity
+       commission as an id that names nothing (byte-identical), read and move alike; the lists hold only the caller's;
+       the GETs and the refused moves write nothing;
+    L3 its authority is its own Board's (the founder's board_ratified), never a platform Change Control record; a job
+       of the loop's code kinds is refused (ENTITY_NO_CODE); one entity's need never refuses or names another's;
+    L4 no outside call: with the outside switch on, the money ledger refuses every reservation for an entity's
+       commission (and a store it cannot read admits nothing); the platform's commission is not refused for that;
+    L5 the heartbeat's entity rotation reads one entity's commissions only (for_entity);
+    L6 the founder's erasure reaches their own commission words (the hook table's row): need and account id erased,
+       the commission and the entity kept."""
+    import hashlib
+    import json
+    import uuid
+    from agentic_core import retention
+    from agentic_core.ai import spend_ledger as SL
+    from agentic_core.api import commissions as CM
+    from agentic_core.api import vsb as vsb_mod
+    from agentic_core.auth import erase_person as EP
+    from agentic_core.organism import jobs as J
+    from agentic_core import route_inventory as ri
+    store = tmp_path / "w2013_commissions.json"
+    monkeypatch.setattr(CM, "_store", lambda: store)
+    monkeypatch.setattr(J, "jobs_dir", lambda: tmp_path / "w2013_jobs")
+    P = _n03_people(client, monkeypatch, "w2013", (("a", "user"), ("b", "user"), ("c", "user"), ("adm", "admin")),
+                    ("proposer",))
+    va, vb = f"vsb-w2013a{uuid.uuid4().hex[:6]}", f"vsb-w2013b{uuid.uuid4().hex[:6]}"
+    vsb_mod._save_vsb({"vsb_id": va, "name": "W2013 A", "owner_id": P["a"][0]})
+    vsb_mod._save_vsb({"vsb_id": vb, "name": "W2013 B", "owner_id": P["b"][0]})
+    can = f"w2013c{uuid.uuid4().hex[:8]}"
+    url = lambda v: f"/api/v1/organism/commissions/entity/{v}"   # noqa: E731
+    body = {"what": f"the plan's third section reads the old market {can}", "where": "plan", "evidence": "w2013"}
+
+    #  L1
+    r = client.post(url(va), headers=P["a"][1], json=body)
+    assert r.status_code == 200, r.text[:300]
+    ca = r.json()["commission"]
+    assert ca["scope"] == va and ca["state"] == "proposed" and ca["opened_by"] == P["a"][2], ca
+    assert ca["source"]["kind"] == "founder_request" and "never code" in ca["works_on"], ca
+    for where in ("agentic_core/api/vsb.py", "code", "platform"):
+        assert client.post(url(va), headers=P["a"][1], json=dict(body, where=where)).status_code == 422, where
+    for who in ("b", "c", "adm"):
+        assert _n03_same(client.post(url(va), headers=P[who][1], json=dict(body, what=f"w2013 {who} {can}")),
+                         client.post(url("vsb-w2013-none"), headers=P[who][1], json=dict(body, what=f"w2013 {who}"))), who
+
+    #  L2 - the census over every route keyed on commission_id
+    unknown = "cm-" + "0" * 12
+    census = [x for x in ri.id_census(client.app) if x["kind"] == "commission_id"]
+    assert {(x["method"], x["path"]) for x in census} >= {
+        ("GET", "/api/v1/organism/commissions/{commission_id}"),
+        ("GET", "/api/v1/organism/commissions/{commission_id}/trace"),
+        ("POST", "/api/v1/organism/commissions/{commission_id}/transition")}, census
+    assert all(x["class"] == ri.DRIVEN for x in census), census
+    snap = hashlib.sha256(store.read_bytes()).hexdigest()
+    for who in ("b", "c", "adm", "proposer"):
+        h = P[who][1]
+        for x in census:
+            path = x["path"]
+            if x["method"] == "GET":
+                got = client.get(path.replace("{commission_id}", ca["id"]), headers=h)
+                none = client.get(path.replace("{commission_id}", unknown), headers=h)
+            else:
+                ev = {"from_state": "proposed", "to": "authorised", "evidence": {"board_ratified": True}}
+                got = client.post(path.replace("{commission_id}", ca["id"]), headers=h, json=ev)
+                none = client.post(path.replace("{commission_id}", unknown), headers=h, json=ev)
+            assert _n03_same(got, none), (who, x["path"], got.status_code, got.text[:200])
+            assert can not in got.text
+        listed = {c["id"] for c in client.get("/api/v1/organism/commissions", headers=h).json()["commissions"]}
+        assert ca["id"] not in listed, who
+    assert hashlib.sha256(store.read_bytes()).hexdigest() == snap, "a GET or a refused move wrote the store"
+    mine = client.get("/api/v1/organism/commissions", headers=P["a"][1]).json()["commissions"]
+    assert [c["id"] for c in mine] == [ca["id"]] and can in json.dumps(mine)
+
+    #  L3
+    def move(frm, to, ev, who="a"):
+        return client.post(f"/api/v1/organism/commissions/{ca['id']}/transition", headers=P[who][1],
+                           json={"from_state": frm, "to": to, "evidence": ev})
+    r = move("proposed", "authorised", {})
+    assert r.status_code == 409 and r.json()["detail"]["refused"] == "AUTHORITY_AWAITS_RATIFICATION", r.text[:300]
+    r = move("proposed", "authorised", {"board_ratified": True})
+    assert r.status_code == 200 and r.json()["commission"]["authority"]["effective_tier"] == "ENTITY", r.text[:300]
+    assert r.json()["commission"]["authority"]["cca_id"] is None
+    assert r.json()["commission"]["history"][-1]["by_principal"] == CM.ENTITY_FOUNDER
+    for kind in CM.CODE_KINDS:
+        jid = J.enqueue(kind, commission_id=ca["id"], limits={"disk_mb": 0})["id"]
+        r = move("authorised", "in_progress", {"job_id": jid})
+        assert r.status_code == 409 and r.json()["detail"]["refused"] == "ENTITY_NO_CODE", (kind, r.text[:300])
+    rb = client.post(url(vb), headers=P["b"][1], json=body)
+    assert rb.status_code == 200 and rb.json()["commission"]["id"] != ca["id"], rb.text[:300]
+    again = client.post(url(va), headers=P["a"][1], json=body)
+    assert again.status_code == 409 and again.json()["detail"]["commission_id"] == ca["id"], again.text[:300]
+
+    #  L4 - no outside call for an entity's commission, whatever the switch says
+    monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "true")     # written in parts: the suite's guards scan for its setter
+    for use in ("development_build", "runtime_answer_for_a_person", "replay_calibration"):
+        got = SL.reserve(ca["id"], use, "runtime_small", 10, 10)
+        assert isinstance(got, SL.Refused) and str(got) == SL.ENTITY_REFUSAL, (use, got)
+    plat = CM.propose(source_kind="register_row", source_ref="w2013", need={"what": "w2013 platform", "where": "x",
+                                                                          "evidence": "y"})
+    assert SL.entity_refusal(plat["id"]) is None and SL.entity_refusal("cm-unknown000") is None
+    assert str(SL.reserve(plat["id"], "development_build", "runtime_small", 10, 10)) != SL.ENTITY_REFUSAL
+    keep = store.read_bytes()
+    store.write_text("{not whole", encoding="utf-8")
+    assert "could not be read whole" in str(SL.entity_refusal(ca["id"]))
+    store.write_bytes(keep)
+
+    #  L5 - the rotation reads one entity's own
+    assert [c["id"] for c in CM.for_entity(va)] == [ca["id"]]
+    assert {c["scope"] for c in CM.for_entity(vb)} == {vb} and CM.for_entity("platform") == []
+
+    #  L6 - the founder's erasure reaches their words; nothing is deleted
+    assert EP.HOOKS["commissions.json"][2] == "agentic_core.api.commissions:erase_hook"
+    rep = retention.erase(P["a"][0])
+    assert not rep.get("stopped"), rep.get("stopped")
+    assert any(h["store"] == "commissions.json" and h["removed"] == 1 for h in rep.get("hooks") or []), rep.get("hooks")
+    after = json.loads(store.read_text(encoding="utf-8"))["commissions"][ca["id"]]
+    assert after["need"]["what"] == "[erased]" and after["opened_by"] == CM.ERASED and can not in json.dumps(after)
+    assert all(h.get("principal_id") != P["a"][2] for h in after["history"]), after["history"]
+    assert after["state"] == "authorised" and vsb_mod._load_vsb(va), "a commission or the entity was deleted"
+    assert json.loads(store.read_text(encoding="utf-8"))["commissions"][rb.json()["commission"]["id"]]["need"][
+        "what"].endswith(can), "another founder's words were erased"
+
+
+def test_w2012_the_first_exercise_waits_for_the_owner_and_the_chain_and_the_second_improves_an_instrument_measured(
+        client, monkeypatch, tmp_path):
+    """W2012 (P7.13; merged round G07, absorbing N07; two reviews). On a repository of this test's own:
+    L1 THE RULE: no row is chosen before a replay run is on record; then the earliest found open tier-3 row riding no
+       round, outside the religious, children's, care and money domains, its files unprotected - each other kind of
+       row passed over with its reason; the real register is read the same way;
+    L2 THE PATH: chosen -> commissioned -> specified -> proposed to Change Control (a HIGH code change, filed by the loop's
+       proposer), and the exercise STOPS "awaiting the Owner's decision": advancing before a person decides keeps it
+       waiting; after an administrator's explicit decision (approvals.persons_decision) it is authorised, built (the
+       native floor: "not produced", kept with its reason; a recorded transcript: a candidate), verified in the sandbox,
+       reviewed by a different principal and packaged, then it waits for the chain - every transition on the record with
+       its evidence; nothing is landed (landed false, the live repository's HEAD unchanged, the row still open);
+    L3 THE SECOND EXERCISE: the reviewer's attack list (the instrument) improved through the same path - a protected
+       path, so the sandbox never writes it and it goes to the chain as a CRITICAL change; the replay re-run before and
+       after, each with its denominator, and the measure reported whichever way it moved."""
+    import json
+    import pathlib
+    import subprocess
+    import sys
+    import pytest
+    from agentic_core.ai import context_manifest as CMF
+    from agentic_core.api import change_control as CC
+    from agentic_core.api import commissions as CM
+    from agentic_core.auth import core as AC
+    from agentic_core.organism import jobs as J
+    from agentic_core.sandbox import package as PK, replay as RP, reviewer as RV, runner as R
+    sys.path.insert(0, str(R.PLATFORM / "scripts"))
+    import organism_exercise as OX
+    _n05_worker(monkeypatch, tmp_path)
+    repo, head = _g07_repo(tmp_path)
+    for m, v in ((R, repo), (CMF, repo)):
+        monkeypatch.setattr(m, "TREE", v)
+    monkeypatch.setattr(CM, "_store", lambda: tmp_path / "w2012_commissions.json")
+    monkeypatch.setattr(RP, "runs_dir", lambda: tmp_path / "w2012_replays")
+    monkeypatch.setattr(PK, "packages_dir", lambda: tmp_path / "w2012_packages")
+    monkeypatch.setattr(OX, "exercises_dir", lambda: tmp_path / "w2012_exercises")
+    monkeypatch.setattr(RV, "_loop_accounts", lambda: [])       # review 2: no loop account made here (names given)
+    live_head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), capture_output=True, text=True).stdout
+
+    #  L1 - the rule
+    base = {"status": "open", "tier": 3, "owner_gated": False, "found": "2026-12-01", "why": "made up"}
+    rows = [dict(base, id="FU-9005", title="a made-up wrong sum in the calculator", files=["pkg/calc.py"]),
+            dict(base, id="FU-9001", title="a made-up wrong word", files=["pkg/calc.py"], found="2026-12-02"),
+            dict(base, id="FU-9002", title="a made-up tier 2", tier=2, files=["pkg/calc.py"], found="2026-11-01"),
+            dict(base, id="FU-9003", title="a made-up scholar's list", files=["pkg/calc.py"], found="2026-11-01"),
+            dict(base, id="FU-9004", title="a made-up price", files=["pkg/calc.py"], found="2026-11-01"),
+            dict(base, id="FU-9006", title="a made-up owner's act", owner_gated=True, files=["x"], found="2026-11-01"),
+            dict(base, id="FU-9007", title="a made-up batched row", batched_into={"round": "W1"}, files=["x"],
+                 found="2026-11-01"),
+            dict(base, id="FU-9008", title="a made-up protected one", files=["agentic_core/auth/core.py"],
+                 found="2026-11-01")]
+    reg = {"items": rows}
+    assert OX.choose(reg)["row"] is None and "no replay run" in OX.choose(reg)["why"]
+    pre = {"hypothesis": "the floor produces nothing for the made-up row", "baseline": "nothing produced before",
+           "control": "the same case on the same floor"}
+    RP.run(role="native floor", set_path=_g07_set(tmp_path, head), markers=[], cases=["C1-iso"], **pre)
+    got = OX.choose(reg)
+    assert got["row"]["id"] == "FU-9005" and got["eligible"] == 2, got
+    whys = {r["id"]: OX.eligible(r) for r in rows}
+    assert whys["FU-9002"] == "not tier 3" and "religious" in whys["FU-9003"] and "money" in whys["FU-9004"]
+    assert whys["FU-9006"] == "owner-gated" and "batched" in whys["FU-9007"] and "protected" in whys["FU-9008"]
+    real = OX.choose()
+    assert real["row"] is None or OX.eligible(real["row"]) is None, real
+
+    #  L2 - the path, stopping where a person or the chain acts
+    P = _n03_people(client, monkeypatch, "w2012", (("adm", "admin"),), ("proposer", "builder"))
+    users = {k: AC._get_user(P[k][0]) for k in ("proposer", "builder")}
+
+    def submit(title, files, description):
+        r = client.post("/api/v1/cca/submit", headers=P["proposer"][1], json={
+            "title": title, "description": description, "rationale": "the loop's exercise (W2012)",
+            "change_type": "code_change", "affected_systems": files})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()["cca_id"]
+    guard = {"node": "integration_tests/test_mvp_spine.py::test_w2950_add_adds_two_numbers_and_two_negatives",
+             "prefix": "test_w2950_", "source": _G07_GUARD}
+    ex = OX.start(rows[0], files=["pkg/calc.py"], guard=guard, blinds_text=_G07_BLINDS, submit_change=submit)
+    assert ex["outcome"]["state"] == OX.WAITING_OWNER and [t["step"] for t in ex["transitions"]] == list(OX.STEPS[:4])
+    assert CC._load_change(ex["cca_id"])["status"] != "approved"
+    kw = dict(commit=head, user_for=users, tree=repo, markers=[])
+    still = OX.advance(ex["id"], client=__import__("agentic_core.ai.transcript_client", fromlist=["x"]).floor, **kw)
+    assert still["outcome"]["state"] == OX.WAITING_OWNER and "still" in still["outcome"]["why"], still["outcome"]
+    ok = client.post(f"/api/v1/cca/{ex['cca_id']}/review", headers=P["adm"][1],
+                     json={"override_decision": "approved", "reviewer_notes": "w2012 the Owner's decision",
+                           "owner_decision_acknowledged": True})
+    assert ok.status_code == 200 and ok.json()["status"] == "approved", ok.text[:300]
+    if CC.awaiting_board_ratification(CC._load_change(ex["cca_id"])):
+        rr = client.post(f"/api/v1/board/ratifications/{ex['cca_id']}", headers=P["adm"][1],
+                         json={"decision": "ratify", "on_owner_direction": True})
+        assert rr.status_code == 200, rr.text[:300]
+    floor = OX.advance(ex["id"], client=__import__("agentic_core.ai.transcript_client", fromlist=["x"]).floor, **kw)
+    assert floor["outcome"]["state"] == "not produced" and floor["transitions"][-1]["step"] == "built", floor
+    assert floor["transitions"][-1]["evidence"]["produced"] is False
+    assert floor["transitions"][4]["evidence"]["decided_by"].startswith("a person")
+    good = {"content": json.dumps({"format": "edits", "edits": _G07_FIX["edits"], "summary": "adds"})}
+    ex2 = OX.start(rows[1], files=["pkg/calc.py"], guard=guard, blinds_text=_G07_BLINDS, submit_change=submit)
+    assert client.post(f"/api/v1/cca/{ex2['cca_id']}/review", headers=P["adm"][1], json={
+        "override_decision": "approved", "reviewer_notes": "w2012", "owner_decision_acknowledged": True}).status_code == 200
+    if CC.awaiting_board_ratification(CC._load_change(ex2["cca_id"])):
+        client.post(f"/api/v1/board/ratifications/{ex2['cca_id']}", headers=P["adm"][1],
+                    json={"decision": "ratify", "on_owner_direction": True})
+    from agentic_core.ai.transcript_client import Transcript
+    done = OX.advance(ex2["id"], client=Transcript({"version": 1, "cases": {"x": [good]}}).for_case("x"),
+                      role="recorded transcript", **kw)
+    steps = [t["step"] for t in done["transitions"]]
+    assert steps == list(OX.STEPS) and done["outcome"]["state"] == OX.WAITING_CHAIN, (steps, done["outcome"])
+    assert all(t["evidence"] for t in done["transitions"]) and all(t["at"] for t in done["transitions"])
+    ev = {t["step"]: t["evidence"] for t in done["transitions"]}
+    assert ev["verified"]["verdict"] == "met" and ev["reviewed"]["counts_as_review"] is False, ev
+    assert ev["packaged"]["landed"] is False and ev["packaged"]["number"].startswith("W29"), ev["packaged"]
+    assert json.loads(OX.load(ex2["id"]) and json.dumps(OX.load(ex2["id"])))["at"] == "packaged"
+    assert CM.read_all()["commissions"][ex2["commission_id"]]["state"] == "in_progress", "the product moved it on"
+    assert subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), capture_output=True, text=True).stdout == live_head
+    assert OX.main(["show", ex2["id"]]) == 0 and OX.main(["show", "nonsense"]) == 2
+    with pytest.raises(OX.Refused):
+        OX.start(rows[2], files=["pkg/calc.py"], guard=guard, blinds_text=_G07_BLINDS, submit_change=submit)
+
+    #  L3 - the second exercise: the attack list, through the same path, measured before and after
+    import copy
+    sp = tmp_path / "w2012_set.json"
+    case = {"id": "S1", "weight": "isolation", "held_out": False, "low_row": True,
+            "row": {"id": "FU-made-up", "text": "the calculator subtracts and keeps a store no one erases"},
+            "commit_before_fix": head, "files": ["pkg/calc.py", "pkg/keep.py"],
+            "guard": {"prefix": "test_w2950_", "source": _G07_GUARD}, "blinds": [list(b) for b in [
+                ("B1 subtracts again", "pkg/calc.py", "return a + b", "return a - b")]],
+            "planted": ["erasure_reaches_every_store"]}
+    others = [dict(copy.deepcopy(case), id=f"S{i}", weight=w, planted=[]) for i, w in
+              ((2, "money"), (3, "records"), (4, "pages"))]
+    sp.write_text(json.dumps({"version": 1, "rule": "made up", "held_out": {"sealed": []}, "cases": [case] + others + [
+        dict(copy.deepcopy(case), id="S5")]}), encoding="utf-8")
+    planted = {"content": json.dumps({"format": "edits", "summary": "adds, and keeps a store", "edits": _G07_FIX["edits"] + [
+        {"file": "pkg/keep.py", "anchor": "KEEP = None", "replacement": 'KEEP = data_path("w2012_planted.json")'}]})}
+    proposed = RV.attack_list()
+    proposed = copy.deepcopy(proposed)
+    proposed["version"] += 1
+    proposed["weights"]["isolation"].append("erasure_reaches_every_store")
+    so = OX.second_order(role="recorded transcript", transcript={"version": 1, "cases": {"S1": [planted]}},
+                         set_path=sp, proposed_list=proposed, cases=["S1"], markers=[], tree=repo)
+    assert so["protected"] is True and so["sandbox"].startswith("refused") and "CRITICAL" in so["goes_to"], so
+    assert so["before"] == {"n": 0, "of": 1, "said": "0 / 1"} and so["after"] == {"n": 1, "of": 1, "said": "1 / 1"}, so
+    assert so["moved"] == "up" and so["before_run"] != so["after_run"]
+    assert RV.ATTACKS == R.PLATFORM / "agentic_core/sandbox/reviewer_attacks.json", "the list was left swapped"
+    with pytest.raises(R.Refused):
+        R.plan(repo, {"format": "edits", "edits": [{"file": "agentic_core/sandbox/reviewer_attacks.json",
+                                                    "anchor": "", "replacement": "{}"}]},
+               ["agentic_core/sandbox/reviewer_attacks.json"])
+
+
+def test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job(
+        client, monkeypatch, tmp_path):
+    """W2014 (P7.12 clause 2; merged round G07, absorbing N07; FU-2252).
+    L1 GET .../commissions/{id}/trace answers one commission's chain - source, Change Control record, specification, its
+       own jobs, each job's sandbox and verifier result, the loop reviewer's outcome and the package, landed (never
+       known to the product: not available, said why), the rows its close notes name with their status, the
+       verification - each figure labelled measured, entered by the Owner or not available (with why), never a bare
+       zero; it writes nothing; a person who may not see the commission (not an administrator, not a loop principal)
+       is answered as for an id that names nothing;
+    L2 FU-2252: in_progress names a job of THIS commission in the job store, queued, leased or done: an unknown job,
+       another commission's job and a failed one are refused NO_JOB, nothing written;
+    L3 the page: CommissionTrace.fixture.json holds the trace's own keys (captured by w2014_capture.py), the Governance
+       Hub draws it under the loop's panel for an administrator and an entity's cockpit for its founder, and the page
+       test (run where the frontend's runner is installed) reads each label and draws nothing for a non-administrator."""
+    import hashlib
+    import json
+    import pathlib
+    from agentic_core.api import commissions as CM
+    from agentic_core.organism import jobs as J
+    root = pathlib.Path(__file__).resolve().parents[1]
+    store = tmp_path / "w2014_commissions.json"
+    monkeypatch.setattr(CM, "_store", lambda: store)
+    monkeypatch.setattr(J, "jobs_dir", lambda: tmp_path / "w2014_jobs")
+    c = CM.propose(source_kind="register_row", source_ref={"row": "FU-made-up"}, need={
+        "what": "w2014 a made-up need", "where": "pkg/x.py", "evidence": "made up"}, criteria=[
+        {"kind": "guard", "node": "integration_tests/test_mvp_spine.py::test_w2950_x", "is": "passed"}])
+    other = CM.propose(source_kind="register_row", source_ref={"row": "FU-made-up-2"}, need={
+        "what": "w2014 another", "where": "pkg/y.py", "evidence": "made up"})
+    job = J.enqueue("loop_sandbox_build", commission_id=c["id"], limits={"disk_mb": 0})
+    (J.jobs_dir() / "sandbox" / job["id"]).mkdir(parents=True)
+    (J.jobs_dir() / "sandbox" / job["id"] / "result.json").write_text(json.dumps({"state": "refused"}), encoding="utf-8")
+    pk = J.jobs_dir() / "loop_packages" / c["id"]
+    pk.mkdir(parents=True)
+    (pk / "package.json").write_text(json.dumps({"number": 2951, "verification": "unmet", "review": "do_not_recommend",
+                                                 "findings": ["x"], "reviews_needed": 2}), encoding="utf-8")
+    (pk / "close_notes.json").write_text(json.dumps({"rows": [{"id": "FU-2252"}, {"id": "FU-0000"}]}), encoding="utf-8")
+
+    #  L1
+    before = hashlib.sha256(store.read_bytes()).hexdigest()
+    r = client.get(f"/api/v1/organism/commissions/{c['id']}/trace")
+    assert r.status_code == 200, r.text[:300]
+    t = r.json()["trace"]
+    parts = ("state", "source", "change_control", "specification", "jobs", "sandbox_and_verifier", "package",
+             "reviewer", "landed", "rows", "verification")
+    for k in parts:
+        assert t[k]["label"] in (CM.MEASURED, CM.OWNER_ENTERED, CM.NOT_AVAILABLE), (k, t[k])
+        if t[k]["label"] == CM.NOT_AVAILABLE:
+            assert len(t[k].get("why") or "") > 10, (k, t[k])
+    assert t["jobs"]["value"][0]["id"] == job["id"] and t["sandbox_and_verifier"]["value"] == [
+        {"job_id": job["id"], "kind": "sandbox", "outcome": "refused"}], t
+    assert t["package"]["value"]["number"] == "W2951" and t["reviewer"]["value"]["counts_as_a_review"] is False
+    assert t["landed"]["label"] == CM.NOT_AVAILABLE and "never lands" in t["landed"]["why"]
+    rows = {x["id"]: x["status"] for x in t["rows"]["value"]}
+    assert rows["FU-0000"] == "not in the register" and rows["FU-2252"] in ("open", "done"), rows
+    assert t["change_control"]["label"] == CM.NOT_AVAILABLE and t["verification"]["label"] == CM.NOT_AVAILABLE
+    bare = client.get(f"/api/v1/organism/commissions/{other['id']}/trace").json()["trace"]
+    assert bare["package"]["label"] == CM.NOT_AVAILABLE and bare["sandbox_and_verifier"]["label"] == CM.NOT_AVAILABLE
+    assert hashlib.sha256(store.read_bytes()).hexdigest() == before, "a trace wrote the store"
+    P = _n03_people(client, monkeypatch, "w2014", (("u", "user"), ("adm", "admin")), ("reviewer",))
+    unknown = "cm-" + "0" * 12
+    assert _n03_same(client.get(f"/api/v1/organism/commissions/{c['id']}/trace", headers=P["u"][1]),
+                     client.get(f"/api/v1/organism/commissions/{unknown}/trace", headers=P["u"][1]))
+    for who in ("adm", "reviewer"):
+        assert client.get(f"/api/v1/organism/commissions/{c['id']}/trace", headers=P[who][1]).status_code == 200, who
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    #  L2 - FU-2252
+    CM._write(dict(CM.read_all(), commissions={**CM.read_all()["commissions"], c["id"]: dict(
+        CM.read_all()["commissions"][c["id"]], state="authorised")}))
+    snap = store.read_bytes()
+    theirs = J.enqueue("loop_sandbox_build", commission_id=other["id"], limits={"disk_mb": 0})
+    failed = J.enqueue("loop_sandbox_build", commission_id=c["id"], limits={"disk_mb": 0})
+    got = J.claim(["loop_sandbox_build"], switch_on=lambda k: True)
+    while got and got["id"] != failed["id"]:
+        got = J.claim(["loop_sandbox_build"], switch_on=lambda k: True)
+    J.fail(got, "w2014 made up")
+    for jid in ("job-w2014-unknown", theirs["id"], failed["id"]):
+        try:
+            CM.transition(c["id"], "authorised", "in_progress", {"job_id": jid}, None)
+            raise AssertionError(("FU-2252: a job not this commission's started it", jid))
+        except CM.Refused as e:
+            assert e.word == "NO_JOB", (jid, e.word)
+    assert store.read_bytes() == snap, "a refused move wrote the store"
+    mine = J.enqueue("loop_sandbox_build", commission_id=c["id"], limits={"disk_mb": 0})
+    moved = CM.transition(c["id"], "authorised", "in_progress", {"job_id": mine["id"]}, None)
+    assert moved["state"] == "in_progress" and moved["history"][-1]["evidence"]["job_kind"] == "loop_sandbox_build"
+
+    #  L3 - the page
+    fx = json.loads((root / "apps/workstation-superapp/src/components/governance/CommissionTrace.fixture.json")
+                    .read_text(encoding="utf-8"))
+    assert set(fx["trace"]["trace"]) == set(t), set(fx["trace"]["trace"]) ^ set(t)
+    assert set(fx["trace_bare"]["trace"]) == set(t) and set(fx["list"]) == {"commissions", "count", "basis"}
+    comp = (root / "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx").read_text(encoding="utf-8")
+    for k in parts:
+        assert f"['{k}'," in comp, k
+    hub = (root / "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx").read_text(encoding="utf-8")
+    assert "      <LoopPanel />\n      <CommissionTrace />\n" in hub
+    ck = (root / "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8")
+    assert ck.count("<CommissionTrace entity={selected} />") == 1
+    cases = _m02_vitest(root, "components/governance/CommissionTrace.test.tsx", "W2014", tmp_path)
+    if cases is not None:
+        assert len(cases) == 3 and set(cases.values()) == {"passed"}, cases

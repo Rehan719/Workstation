@@ -164,10 +164,13 @@ KINDS["palace_id"] = (DRIVEN, "a learner's memory palace (W1918): private to the
 _OPS2111 = ("the platform's own: an action kind of ATS's registry or a circuit of its retry-storm breaker (W2111); "
             "an administrator's route only (the ops router is mounted with require_admin)")
 KINDS["circuit_id"] = (PLATFORM, _OPS2111)
-KINDS["commission_id"] = (PLATFORM, "a commission is the platform's own record of the loop's work (W2004): read and "
-                                    "moved by an administrator and the loop's principals only; every other account "
-                                    "meets the answer of an id that names nothing (test_w2004_ drives three principals "
-                                    "and two entities); no route proposes one, and an entity's scope is W2013's")
+#  CHANGED ON PURPOSE (2026-12-12, merged round G07, W2013; P7.14): an entity's founder opens commissions over the
+#  entity's own records (POST .../commissions/entity/{vsb_id}, ENTITY's), so a commission id can name a person's record:
+#  DRIVEN now, by test_w1719_'s recipe (A's entity's commission read, moved and traced as B) and test_w2013_'s census
+KINDS["commission_id"] = (DRIVEN, "a commission (W2004): the platform's, read and moved by an administrator and the "
+                                  "loop's principals; an entity's (W2013), by its founder only - every other account, "
+                                  "an administrator who is not its founder among them, meets the answer of an id that "
+                                  "names nothing (test_w1719_ and test_w2013_ drive it as a second person)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("POST", "/api/v1/ops/approvals"): (PLATFORM, _OPS2111),

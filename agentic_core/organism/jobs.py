@@ -764,6 +764,19 @@ async def _sandbox_build(job: Dict[str, Any], check: Checkpoint) -> str:
     return await _sbx2008.run_job(job, check)
 
 
+async def _loop_verify(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2010 (P7.10; merged round G07) - the round verifier (agentic_core/sandbox/verifier.py): the guard red on the base
+    #  and green applied, every blind red and the register's checks, in two sandbox copies removed whatever happens
+    from agentic_core.sandbox import verifier as _v2010
+    return await _v2010.run_job(job, check)
+
+
+async def _loop_replay(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2011 (P7.11; merged round G07) - a pre-registered replay of the landed defects (agentic_core/sandbox/replay.py)
+    from agentic_core.sandbox import replay as _r2011
+    return await _r2011.run_job(job, check)
+
+
 #  the runners: a kind with none here fails "no runner registered" and runs nothing
 async def _migration_step(job: Dict[str, Any], check: Checkpoint) -> str:
     #  W3103 (merged round G08, BM-02) - authority is read here, at execution (agentic_core/migration/execute.py)
@@ -772,6 +785,7 @@ async def _migration_step(job: Dict[str, Any], check: Checkpoint) -> str:
 
 
 RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build,
+                                          "loop_verify": _loop_verify, "loop_replay": _loop_replay,
                                           "migration.step": _migration_step}
 
 

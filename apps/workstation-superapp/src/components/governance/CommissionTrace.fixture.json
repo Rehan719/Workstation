@@ -1,0 +1,280 @@
+{
+ "list": {
+  "commissions": [
+   {
+    "id": "cm-bc1c41a75e45",
+    "scope": "platform",
+    "source": {
+     "kind": "register_row",
+     "ref": {
+      "row": "FU-made-up"
+     }
+    },
+    "need": {
+     "what": "a made-up need for the capture",
+     "where": "pkg/made_up.py",
+     "when": "2026-12-12T06:42:56Z",
+     "evidence": "made up"
+    },
+    "authority": {
+     "cca_id": "cca-e49378c367",
+     "effective_tier": null,
+     "ratified": false
+    },
+    "resources": {
+     "ic_spec_digest": null
+    },
+    "outcome": {
+     "criteria": [
+      {
+       "kind": "guard",
+       "node": "integration_tests/test_mvp_spine.py::test_w2950_made_up",
+       "is": "passed"
+      }
+     ]
+    },
+    "verification": {
+     "verify_run_id": null,
+     "result": null
+    },
+    "max_exposure": null,
+    "state": "proposed",
+    "digest": "688d59265d8dfa8db6b4f90cef9510b3beec78bd0e2c9b681f485d639c8811ec",
+    "principals": {},
+    "holds": "platform state, the loop's role names and each move's account id; no person's name (an entity's commission, and its erasure, is W2013's)",
+    "history": [
+     {
+      "from": null,
+      "to": "proposed",
+      "by_principal": "loop-proposer",
+      "at": "2026-12-12T06:42:56Z",
+      "evidence": {
+       "source": {
+        "kind": "register_row",
+        "ref": {
+         "row": "FU-made-up"
+        }
+       },
+       "cca_id": "cca-e49378c367"
+      }
+     }
+    ]
+   },
+   {
+    "id": "cm-1955131ff648",
+    "scope": "platform",
+    "source": {
+     "kind": "register_row",
+     "ref": {
+      "row": "FU-made-up-2"
+     }
+    },
+    "need": {
+     "what": "a second made-up need",
+     "where": "pkg/made_up.py",
+     "when": "2026-12-12T06:42:56Z",
+     "evidence": "made up"
+    },
+    "authority": {
+     "cca_id": null,
+     "effective_tier": null,
+     "ratified": false
+    },
+    "resources": {
+     "ic_spec_digest": null
+    },
+    "outcome": {
+     "criteria": []
+    },
+    "verification": {
+     "verify_run_id": null,
+     "result": null
+    },
+    "max_exposure": null,
+    "state": "proposed",
+    "digest": "e0d18f04c4008393b4ea399a76fda92f1d8a7bdb3e7076ffabf7c856fa7a6e46",
+    "principals": {},
+    "holds": "platform state, the loop's role names and each move's account id; no person's name (an entity's commission, and its erasure, is W2013's)",
+    "history": [
+     {
+      "from": null,
+      "to": "proposed",
+      "by_principal": "loop-proposer",
+      "at": "2026-12-12T06:42:56Z",
+      "evidence": {
+       "source": {
+        "kind": "register_row",
+        "ref": {
+         "row": "FU-made-up-2"
+        }
+       },
+       "cca_id": null
+      }
+     }
+    ]
+   }
+  ],
+  "count": 2,
+  "basis": "the commissions of the caller's scope; a commission records, and Change Control, the Instrument Cell and the jobs act"
+ },
+ "trace": {
+  "trace": {
+   "commission_id": "cm-bc1c41a75e45",
+   "scope": "platform",
+   "state": {
+    "value": "proposed",
+    "label": "measured"
+   },
+   "source": {
+    "value": {
+     "kind": "register_row"
+    },
+    "label": "measured"
+   },
+   "change_control": {
+    "value": {
+     "cca_id": "cca-e49378c367",
+     "status": "submitted",
+     "effective_tier": "HIGH"
+    },
+    "label": "measured"
+   },
+   "specification": {
+    "value": {
+     "criteria": 1,
+     "ic_spec_digest": null
+    },
+    "label": "measured"
+   },
+   "jobs": {
+    "value": [
+     {
+      "id": "job-c144220abc974041",
+      "kind": "loop_sandbox_build",
+      "state": "queued",
+      "reason": null
+     }
+    ],
+    "label": "measured"
+   },
+   "sandbox_and_verifier": {
+    "value": [
+     {
+      "job_id": "job-c144220abc974041",
+      "kind": "sandbox",
+      "outcome": "done"
+     }
+    ],
+    "label": "measured"
+   },
+   "package": {
+    "value": {
+     "number": "W2950",
+     "verification": "met",
+     "ready_for_the_chain": true
+    },
+    "label": "measured"
+   },
+   "reviewer": {
+    "value": {
+     "recommendation": "recommend",
+     "findings": 0,
+     "reviews_still_needed": 1,
+     "counts_as_a_review": false
+    },
+    "label": "measured"
+   },
+   "landed": {
+    "value": null,
+    "label": "not available",
+    "why": "not known to the product: the chain lands a package, and its close note closes the rows; the product never lands one"
+   },
+   "rows": {
+    "value": [
+     {
+      "id": "FU-0000",
+      "status": "not in the register"
+     }
+    ],
+    "label": "measured"
+   },
+   "verification": {
+    "value": null,
+    "label": "not available",
+    "why": "no verify run is named yet"
+   },
+   "labels": [
+    "measured",
+    "entered by the Owner",
+    "not available"
+   ]
+  }
+ },
+ "trace_bare": {
+  "trace": {
+   "commission_id": "cm-1955131ff648",
+   "scope": "platform",
+   "state": {
+    "value": "proposed",
+    "label": "measured"
+   },
+   "source": {
+    "value": {
+     "kind": "register_row"
+    },
+    "label": "measured"
+   },
+   "change_control": {
+    "value": null,
+    "label": "not available",
+    "why": "no Change Control record is named"
+   },
+   "specification": {
+    "value": {
+     "criteria": 0,
+     "ic_spec_digest": null
+    },
+    "label": "measured"
+   },
+   "jobs": {
+    "value": [],
+    "label": "measured"
+   },
+   "sandbox_and_verifier": {
+    "value": [],
+    "label": "not available",
+    "why": "no job of this commission has run"
+   },
+   "package": {
+    "value": null,
+    "label": "not available",
+    "why": "no package is written for this commission"
+   },
+   "reviewer": {
+    "value": null,
+    "label": "not available",
+    "why": "no package, so no loop review is kept"
+   },
+   "landed": {
+    "value": null,
+    "label": "not available",
+    "why": "no package"
+   },
+   "rows": {
+    "value": [],
+    "label": "not available",
+    "why": "no package"
+   },
+   "verification": {
+    "value": null,
+    "label": "not available",
+    "why": "no verify run is named yet"
+   },
+   "labels": [
+    "measured",
+    "entered by the Owner",
+    "not available"
+   ]
+  }
+ }
+}

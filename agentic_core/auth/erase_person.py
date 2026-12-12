@@ -101,6 +101,11 @@ HOOKS = {
     "mcp": ("the one grant ledger (mcp/grants.json): each grant of the person's account revoked and its account id "
             "replaced by \"an erased account\"; no grant is removed (W2903)", "the account's id (account_id)",
             "agentic_core.retention:_erase_mcp_grants"),
+    #  W2013 (P7.14; merged round G07): an entity's commissions keep its founder's words; erased with them, never deleted
+    "commissions.json": ("an entity's commissions: the words its founder wrote (the need's what and evidence) become "
+                         "\"[erased]\" and their account id \"an erased account\", on the record and each move they "
+                         "made; no commission and no entity is deleted (W2013)", "the account's id (opened_by)",
+                         "agentic_core.api.commissions:erase_hook"),
 }
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")

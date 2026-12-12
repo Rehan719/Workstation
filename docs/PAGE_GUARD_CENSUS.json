@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 585,
+  "tests_naming_a_page": 586,
   "of_them_driving_no_route": 120,
   "seen": 358,
   "source": 84,
-  "unclassified": 143,
+  "unclassified": 144,
   "overridden": 9,
   "scan_only_seen_claims": 66,
   "held_by_render": 586,
@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 48,
-  "pages": 224,
-  "rendered_test_files": 338,
-  "testids_declared": 2229,
-  "testids_exercised": 1653,
-  "testids_not_exercised": 576,
-  "testid_templates": 117,
-  "testid_templates_exercised": 68
+  "pages": 225,
+  "rendered_test_files": 339,
+  "testids_declared": 2234,
+  "testids_exercised": 1654,
+  "testids_not_exercised": 580,
+  "testid_templates": 119,
+  "testid_templates_exercised": 70
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -6528,6 +6528,16 @@
    "testids": 6,
    "testids_exercised": 5
   },
+  "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/governance/LoopPanel.tsx": {
    "tests": 0,
    "seen": 0,
@@ -7579,11 +7589,11 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 84,
+   "tests": 85,
    "seen": 52,
    "source": 16,
-   "unclassified": 16,
-   "driving_a_route": 63,
+   "unclassified": 17,
+   "driving_a_route": 64,
    "rendered_tests": 18,
    "testids": 120,
    "testids_exercised": 73
@@ -7659,11 +7669,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx": {
-   "tests": 11,
+   "tests": 12,
    "seen": 6,
    "source": 1,
-   "unclassified": 4,
-   "driving_a_route": 9,
+   "unclassified": 5,
+   "driving_a_route": 10,
    "rendered_tests": 2,
    "testids": 9,
    "testids_exercised": 4
@@ -13711,6 +13721,38 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": []
+  },
+  "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.blank.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.hold.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.listed.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceHub.withheld.test.tsx"
+   ]
   },
   "test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it": {
    "pages": [
@@ -25956,6 +25998,43 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx"
    ]
+  },
+  "commission-trace": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "commission-trace-chain": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx"
+   ]
+  },
+  "commission-trace-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "commission-trace-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "commission-trace-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "comp-expiry": {
    "pages": [
@@ -40805,6 +40884,18 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
    ],
    "exercised": false
+  },
+  "commission-trace-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
+  },
+  "commission-trace-open-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
   },
   "comp-lifecycle-": {
    "pages": [
