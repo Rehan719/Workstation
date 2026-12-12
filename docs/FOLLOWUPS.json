@@ -38335,11 +38335,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.5",
+      "slot": "P13.16",
       "status": "open",
       "closed_by": null,
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B1: yes: public release goes feature by feature, each hold going public when its own conditions are met and the Owner records the release; this amends the 5 December rule that every list item must be signed off first, and the per-hold gate is built before the audit. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P13.5, the item that builds it (W3401).",
-      "slot_source": "the Owner ruled on 2026-12-11 (B1, OD-V11): release per hold; P13.5's gate E reads holds.release_gate(), which then answers per hold",
+      "slot_source": "the Owner ruled on 2026-12-11 (B1, OD-V11): release hold by hold. W2805 (merged round G02) built gate E hold by hold (scripts/audit_gates.py hold_release_refusals, read only); holds.released() itself still asks every item of both lists, and its per-hold form changes the public release path, so it rides the one activation and release list (P13.16's release rows, merged round G43; two reviews)",
       "tier": 2
     },
     {
@@ -38783,10 +38783,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3001",
       "note": "",
-      "slot_source": "W3024 charters P15.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.1 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (merged round; OS-01a W3001). agentic_core/capability_lifecycle.py derive(): kinds model, agent, engine, library; states proposed, lead, screened, held, evaluated, promoted, incumbent, quarantined, superseded, retired, derived at read time from the record, evaluations, a person's decisions (a marker, loop, biobus, scheduler, watch or AI decides nothing) and presence; registration alone is never the incumbent. candidate_register calls model_facts, the same derivation, byte-identical on its 360 cases (a digest guard). The model column is append-only: promote, retire and reinstate append events, reinstate keeps the retirement, the cited evaluation is pinned outside the 50 cap, and save_lifecycle refuses a write that drops one. Held by test_w3001_ (four guards); blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2334",
@@ -38800,10 +38805,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3001",
       "note": "",
-      "slot_source": "W3024 charters P15.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.2 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3001), as the leads block of the ONE capability register (docs/CAPABILITY_CENSUS.json, integration I3) in place of a separate CAPABILITY_LEADS file: validate_row/validate_leads refuse a gapless or unresolvable gap, a score-like key, a hand-typed recorded_by, a model row by name, repo or tag or with a model id's shape, and a fall in rows. Held by test_w3001_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2335",
@@ -38817,10 +38827,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3001",
       "note": "",
-      "slot_source": "W3024 charters P15.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.3 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3001 with V11's licence class table, which it owns in agentic_core/capability_lifecycle.py, with commercial_use): only permissive passes; every other class and unknown is held; code and weights classed apart, the stricter governs; GPL and AGPL only as a separate service; shell held, Docker refused, pickle weights refused, remote code refused, GPU held, first-use download held, outward data held, Python outside >=3.11,<3.13 refused; RUNNABLE or NOT_RUNNABLE on a measured tier. Held by test_w3001_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2336",
@@ -38834,10 +38849,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3002",
       "note": "",
-      "slot_source": "W3024 charters P15.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3002). The W2002 census's shapes gain the open-weight families (agentic_core/model_tag.py MODEL_ID, held equal to the guard's), each needing a digit, hyphen or fixed suffix after the family word; _W2002_KEPT recounted with exact counts and reasons; the live code says the role (avatars/api.py, its default vision model removed: unnamed is not configured; native_ai.py, orchestrator.py, vbs/quality.py, .env.example, docker-compose.prod.yml, README.md, NativeAI.tsx, render_fidelity_ledger.py, the mjm engine reading MJM_LOCAL_MODEL). The page fixtures and the demo launcher keep exact counts until W2507 and after the 14 Dec demo (rows FU-2511, FU-2512). Held by test_w3002_ and test_w2002_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2337",
@@ -38851,10 +38871,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3002",
       "note": "",
-      "slot_source": "W3024 charters P15.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3002; integration I3). scripts/capability_census.py: kind library (every locked package, declared or not; the SBOM's rows), kind lead, the columns function and lifecycle, the functions section (25 functions, one incumbent each, refused on two), and findings that each have a register row by title (three Python, seven npm, FU-2500 to FU-2503 and FU-2505 to FU-2510). Held by test_w3002_ and test_w2807_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2338",
@@ -38868,10 +38893,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3003",
       "note": "",
-      "slot_source": "W3024 charters P15.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01b W3003). scripts/capability_watch.py search: the Owner's step (refused in CI, on the release machine, in an agent session, without --online, without a gap that resolves), fixed hosts, a redirect off them refused, an answer over 2 MB refused, structured fields only, scrubbed and re-scanned; a model lead by slot, keyed tag and revision, its id in the untracked sidecar; check revalidates offline and fails on a hand-edited recorded_by. Held by test_w3003_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2339",
@@ -38885,10 +38915,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3004",
       "note": "",
-      "slot_source": "W3024 charters P15.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01b W3004). capability_watch.py watch reads each incumbent's latest release and licence and the yanked or deprecated state, advisories from docs/DEPENDENCY_AUDIT.json (npm and the new pip side), and the promoted model's digest; each finding raises one row by title through followups.py add, deduped by (id, reason, version); it closes nothing and writes only docs/CAPABILITY_WATCH.json (a static guard); check says watch stale when the locks moved. Held by test_w3004_ (two guards); blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2340",
@@ -40088,11 +40123,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P15.5",
+      "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision G3: remove the two declared packages nothing uses. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P15.5, the item that builds it (W3401).",
-      "slot_source": "the Owner ruled on 2026-12-11 (G3, OD-O7): remove them; P15.5's census names the declared packages imported by nothing",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision G3: remove the two declared packages nothing uses. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P15.5, the item that builds it (W3401). G04 review 1 (2026-12-12): the two packages are autogen (which alone brings ag2) and chromadb (FU-2500, FU-2502; camel-tools, FU-2501, is not OD-O7's). The safe removal, its own round (a lock change, rounds v2 rule 5): (1) declare jsonschema in pyproject.toml first, at the locked 4.26.0: scripts/mcp_conformance.py imports it and today it arrives only through chromadb; (2) remove the autogen and chromadb lines from pyproject.toml; (3) poetry lock (Poetry 2.4.3 keeps the locked versions) and check no kept package's version moved: 40 packages leave, the two included (ag2, onnxruntime, kubernetes, grpcio, opentelemetry-sdk and its exporters, tiktoken, docker and others; none is imported by the tree but jsonschema, kept by step 1); (4) poetry export -f requirements.txt --without-hashes -o requirements.txt (docs/DEPENDENCY_VERDICTS.md; the Dockerfile installs it with --no-deps); (5) test_w583_'s L5 holds the opentelemetry-sdk pin, Required-by chromadb, so it changes with a CHANGED ON PURPOSE line (opentelemetry-api stays: anthropic requires it); test_w1196_ reads the declaration and relaxes itself; (6) a fresh venv, the full suite, test_dockerfile_copies_every_boot_path_package, scripts/capability_census.py and --check-supply (the two findings go), scripts/dependency_audit.py --check, and close FU-2406, FU-2500 and FU-2502 together.",
+      "slot_source": "G04 review 1: P15.5 is done (G04 built the census that names the two packages, autogen and chromadb, as FU-2500 and FU-2502); the removal is a lock change, its own round, and rides P2.40 with those two rows, closing with them",
       "tier": 2
     },
     {
@@ -40780,10 +40815,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2805",
       "note": "",
-      "slot_source": "the IVVA 2.0 design: gate B (P13.5, V05 W2805) reads the sandbox request log V02 builds; booting every audited backend in a sandbox is gate B's precondition"
+      "slot_source": "the IVVA 2.0 design: gate B (P13.5, V05 W2805) reads the sandbox request log V02 builds; booting every audited backend in a sandbox is gate B's precondition",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in merged round G02 (W2805): scripts/audit_calibration.py backend makes every calibration and counted audit backend as a tester sandbox (tester_sandbox.make: the code copy without answer files, the box with its marker, the kit's plants applied, its plants file beside the root), served by tester_sandbox.py serve, one sandbox per run; scripts/audit_gates.py gate B reads only that sandbox's request log, refuses a sandbox of another commit or configuration, and refuses a run whose backend had no log instead of reading it as no route exercised. Held by test_w2805_ (the backend leg and gate B's blinds). No audit was run. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2462",
@@ -40798,10 +40838,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2805",
       "note": "",
-      "slot_source": "the IVVA 2.0 design: gates A and D (P13.5, V05 W2805) read the run record; check-run binding the ledger is theirs"
+      "slot_source": "the IVVA 2.0 design: gates A and D (P13.5, V05 W2805) read the run record; check-run binding the ledger is theirs",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in merged round G02 (W2805): gate D (scripts/audit_gates.py) and edition 18 (scripts/render_fidelity_ledger.py) re-run check_run on each configuration that ran, against the calibration results file, and refuse on any reason it gives; a sealed run whose fingerprint no calibration passed is refused. Held by test_w2805_ and the changed test_w1791_ leg. No audit was run. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2450",
@@ -41208,6 +41253,544 @@
       "closed_by": null,
       "note": "",
       "tier": 3
+    },
+    {
+      "id": "FU-2500",
+      "title": "The declared dependency autogen is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): autogen is declared in pyproject.toml and nothing in agentic_core imports or loads it (an ast walk, and the loaders the census names). The Owner's decision OD-O7 (11 Dec paper, G3: remove the two packages nothing uses) is applied by recording it here: the removal is a lock change, which no merged round makes (rounds v2, rule 5), so it is its own round after the Owner's dependency ruling, with a fresh install and the full suite. ACCEPT: the package leaves pyproject.toml, poetry.lock and requirements.txt together, the census raises no row for it, and the suite passes on a fresh venv.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2501",
+      "title": "The declared dependency camel-tools is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): camel-tools is declared in pyproject.toml and nothing in agentic_core imports or loads it (an ast walk, and the loaders the census names). The Owner's decision OD-O7 (11 Dec paper, G3: remove the two packages nothing uses) is applied by recording it here: the removal is a lock change, which no merged round makes (rounds v2, rule 5), so it is its own round after the Owner's dependency ruling, with a fresh install and the full suite. ACCEPT: the package leaves pyproject.toml, poetry.lock and requirements.txt together, the census raises no row for it, and the suite passes on a fresh venv.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2502",
+      "title": "The declared dependency chromadb is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): chromadb is declared in pyproject.toml and nothing in agentic_core imports or loads it (an ast walk, and the loaders the census names). The Owner's decision OD-O7 (11 Dec paper, G3: remove the two packages nothing uses) is applied by recording it here: the removal is a lock change, which no merged round makes (rounds v2, rule 5), so it is its own round after the Owner's dependency ruling, with a fresh install and the full suite. ACCEPT: the package leaves pyproject.toml, poetry.lock and requirements.txt together, the census raises no row for it, and the suite passes on a fresh venv.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2503",
+      "title": "The declared npm dependency @noble/post-quantum is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): @noble/post-quantum is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2504",
+      "title": "The Python side of the dependency record and each Python package's licence are not recorded until the Owner runs the pip record",
+      "why": "G04 (V11, W2807) built scripts/dependency_audit.py --write-pip --online (OSV for advisories, PyPI for each installed version's licence as declared), run only on the Owner's machine; until it runs, every Python library row's licence reads unknown and the python side reads not recorded. ACCEPT: the Owner runs it at sitting (1), --check passes on the record, and each critical advisory left open has its release item or the Owner's dated acceptance.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "dropped",
+      "closed_by": null,
+      "note": "a duplicate of FU-2412 (OD-R6): the Owner's pip record is a step of sitting (1), which FU-2412 already waits on; docs/RESUME_ON_MY_MACHINE.md names the step under FU-2412"
+    },
+    {
+      "id": "FU-2505",
+      "title": "The declared npm dependency @radix-ui/react-scroll-area is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): @radix-ui/react-scroll-area is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2506",
+      "title": "The declared npm dependency @radix-ui/react-slot is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): @radix-ui/react-slot is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2507",
+      "title": "The declared npm dependency class-variance-authority is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): class-variance-authority is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2508",
+      "title": "The declared npm dependency clsx is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): clsx is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2509",
+      "title": "The declared npm dependency tailwind-merge is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): tailwind-merge is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2510",
+      "title": "The declared npm dependency yjs is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): yjs is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2511",
+      "title": "The adviser demo's launcher still names its small model in a tracked file (SMALL_MODEL in scripts/demo_backend.py)",
+      "why": "Kept by G04 (W3002) with an exact count in the model-name guard: the 14 Dec demo and its laptop freeze (the Owner's ruling of 11 Dec ~10:30) rely on it, and G04 lands after. ACCEPT: the launcher reads the small model from the machine (DEMO_MODEL, else the sidecar), names none in the tracked file, its W2708 guard reads the role, and the kept count for scripts/demo_backend.py leaves _W2002_KEPT.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/demo_backend.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
+    },
+    {
+      "id": "FU-2512",
+      "title": "The ten captured page answers still carry the gateway's local default model name, kept with exact counts until O04's W2507 removes the default",
+      "why": "Kept by G04 (W3002): each fixture is the backend's captured answer, whose configured_model is ai/gateway.py's local default; re-captured now it would carry the same name. ACCEPT: when W2507 removes the default, each fixture is captured again, holds no model name, and its kept count leaves _W2002_KEPT with one CHANGED ON PURPOSE line.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
+    },
+    {
+      "id": "FU-2600",
+      "title": "Step D, the dry pass 0 on the support slice, is built for and has not been run: no calibration of any kind has run",
+      "why": "Merged round G02 (rounds v2, 11 Dec 2026) built only what Step D needs (audit_calibration.py backend, score --write --dry recording one entry with dry true that check-run, gate D and the workflow's counted gate never read as a calibration) and ran nothing, as the coordinator's brief said. Step D is the coordinator's, after V01 and V02 (landed): on the support kit, in an isolated session whose filesystem holds only the sandbox (W2800 channel 4), make the backend as a tester sandbox, launch-check it, run fidelity_audit_final.js with args.calibration and args.launch, seal the record, and score it with --write --launch --dry. Its rates go to the Owner as dry, not counted. ACCEPT: one dry entry in docs/AUDIT_CALIBRATION_RESULTS.json, never counted; a miss of the bar is a row by title against P13.3 (the kit or the prompts, never the bar).",
+      "source": "G02 (Step D, coordinator; FU-993's shake-out)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_calibration.py",
+        "docs/AUDIT_CALIBRATION_RESULTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "Step D is FU-993's instrument shake-out, which rides P5.10",
+      "tier": 2
+    },
+    {
+      "id": "FU-2601",
+      "title": "The Owner makes the holdout commitment at their own terminal and commits it before the commit the final audit measures",
+      "why": "W2802 (merged round G02) built the Owner-only holdout command (python -m agentic_core.owner_records holdout new, run, score, burn; seal-cases and review-cell for the review-cell holdout). The Owner's decision F2 (OD-V1, FU-2300, 11 Dec 2026): the Owner holds the hidden test cases, made by one command at their own terminal, with a printed recovery sheet. No round and no AI makes, enters or sees the seed: the command refuses a pipe. ACCEPT: the Owner runs holdout new (k 1 is enough) at their own terminal, keeps the printed sheet (the seed and the commitment's digest) in their password manager, and commits docs/AUDIT_HOLDOUT_COMMITMENTS.json before the commit the audit measures; optionally writes the review-cell case file and seals it with holdout seal-cases. The holdout run and score themselves are the audit's opening (W2819, the M48 rider).",
+      "source": "G02 (W2802, V03; the Owner's decision F2)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/AUDIT_HOLDOUT_COMMITMENTS.json",
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2602",
+      "title": "A harm kit's plant is shown by reading its planted text in the copy, not by driving its route in the copy's app",
+      "why": "W2803 (merged round G02) built one kit per harm slice (docs/audit_kits/: isolation, money, children, care, religion, governance) in the existing schema; support's kit drives its routes in the copy's app (audit_calibration.probes), while each harm kit's probe (text_probes) reads that the planted text is in the copy's file and not in the tree's. A text read shows the plant was made; it does not show the route now behaves as the reason says. ACCEPT: each harm kit plant has a probe that drives its route (or reads its page) in the planted copy's app and sees the defect, and none shows on the unplanted tree; the guard runs them on a copy.",
+      "source": "G02 (W2803, V04)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_calibration.py",
+        "docs/audit_kits/isolation.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the counted calibration on each kit (P13.19, W2819) is the first run that needs the driven probes",
+      "tier": 2
+    },
+    {
+      "id": "FU-2603",
+      "title": "The audit workflow's findings carry no severity on the Owner's one scale, so gate C reads every finding as serious until they do",
+      "why": "W2805 (merged round G02) built gate C on the Owner's decision F1 (OD-V7, FU-2306): critical, high, medium, low; serious means critical or high. fidelity_audit_final.js asks each finding for a tier (its own scale) and no severity, so scripts/audit_gates.py gate C treats a finding with no severity as serious (fail closed): only a register row disposes it (G02 review 2 removed the Owner's-word route). ACCEPT: the workflow's finding schema asks for a severity on the scale with why, the refuter may lower it only with its reason, and gate C reads it; FidelityAuditFinal.test.ts holds the field.",
+      "source": "G02 (W2805, V05)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/workflows/fidelity_audit_final.js",
+        "scripts/audit_gates.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the counted run (P13.19, W2819) is the first whose findings gate C disposes",
+      "tier": 2
+    },
+    {
+      "id": "FU-2604",
+      "title": "Each holdout operator is smoked by compiling its mutated files, not by booting the planted app",
+      "why": "W2802's trap: an operator that stops the app booting is useless. scripts/audit_mutations.py keeps a site only when the mutated Python file still parses, and test_w2802_ compiles every mutated file of a fixed public seed's selection; no guard boots the planted app, because a full boot per operator is too heavy for the guard's machine. ACCEPT: a smoke boots a planted tester sandbox for one fixed public seed with every operator's site and serves one route of each touched module.",
+      "source": "G02 (W2802, V03)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_mutations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's holdout run (P13.19, W2819) is the first boot of a holdout sandbox",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2819",
+        "file": "scripts/audit_mutations.py",
+        "by": "W2802",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2605",
+      "title": "The Owner's other record kinds (children-release, the opt-in wording, the sign-off, external-document, release-manifest) pass a terminal check that a pseudo-terminal in an AI agent's shell also passes",
+      "why": "G02 review 2 found that a pseudo-terminal passes owner_records._typed_at_a_terminal, so an AI agent's shell that opens one passes it. The holdout command and followups.py close --retest now also refuse a process carrying an AI agent session's markers (owner_records.AI_SESSION_MARKERS: CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AI_AGENT); the other kinds the same command writes do not. ACCEPT: every kind's release and withdraw refuses in_an_ai_session() before anything is read, as holdout does, with a guard driving each red; the module's words on what the terminal check does and does not guarantee name every kind. A tripwire, not an authentication: the Owner's key off the machine stays FU-2453's.",
+      "source": "G02 review 2 (W2802)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2520",
+      "title": "The hazardous-research screen has no pattern file, so every Science draft, search, scholarly request and model run is held until the Owner installs one from a qualified outside source and records its digest",
+      "why": "W2307 (merged round G05, P10.8) built only the screen's machinery: the loader, the file's format and schema check, the Owner's pin in docs/SCIENCE_HAZARD_SCREEN.json, the screening call, the refusal answer and the record of each screening. No list of categories or patterns is written by a round or an AI, so none is installed and the screen FAILS CLOSED: POST /api/v1/science/synthesise, /hypothesis, /experiment-design and /literature answer 503 'not available until the hazard screen is configured by a qualified reviewer', and the search planner, the scholarly egress gate and the modelling engine refuse with the same sentence. ACCEPT: the Owner obtains a pattern file in the register's format from a qualified outside source, places it unchanged in the data root at science/hazard_screen/patterns.json, and records in docs/SCIENCE_HAZARD_SCREEN.json its sha256, its version, the source's kind as supplied_by (never a person's name or contact), the Owner as recorded_by and the date; the outside adviser's review (MQ13, after the product is complete and before anything is public) is recorded in reviewed_by_outside_adviser. No tester, reviewer or AI writes, edits or chooses the file. Then GET /api/v1/science/hazard-screen/status reads configured, and test_w2307 still holds the closed default for any other file.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317); no FU-SCI-p row existed to reuse; from the Science item P10.8",
+      "found": "2026-12-11",
+      "files": [
+        "docs/SCIENCE_HAZARD_SCREEN.json",
+        "agentic_core/science/hazard.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2521",
+      "title": "The statistics workspace's published worked examples were not read: the round had no outbound access, so each method is validated on closed-form cases only",
+      "why": "P10.18 clause 3 asks each method's guard to compare the engine with published worked examples whose numbers and source are recorded in docs/SCIENCE_STATS_VALIDATION.json, read by the round and never typed from memory. G05 had no outbound access (the Owner's decision C29 for this build), so published_worked_examples is empty and says so; every method reproduces closed-form cases derived in the file (test_w2316). ACCEPT: the Owner allows the hosts of the chosen references for one session of a round, or supplies the pages; that round records for each method its source, page or section and figures, and test_w2316 compares the engine with each to the stated tolerance.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.18",
+      "found": "2026-12-11",
+      "files": [
+        "docs/SCIENCE_STATS_VALIDATION.json",
+        "agentic_core/science/stats.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2522",
+      "title": "statsmodels and Pint are not installed and SymPy is a dependency the Owner ruled removed, so REML meta-analysis is not offered, units are the engine's own SI table and symbolic algebra is limited to differentiation, folding and a linear solve",
+      "why": "MQ17 (ruled 4 Dec) adds only the statistics and units libraries, and P10.18 and P10.19 name statsmodels (REML), Pint and SymPy. statsmodels and Pint are not installed and requirements.txt is unchanged in G05, as the build rules require (no round changes requirements.txt or poetry.lock before launch); SymPy is installed only because a kept package requires it, and the Owner's ruling of 2026-10-07b (FU-604, held by test_w907) keeps live code from importing it. G05 built the statistics workspace on SciPy (fixed and DerSimonian-Laird random effects; REML refused by name), the units as a closed SI table in agentic_core/science/model.py (the dimension check before any run, scale factors applied), and the symbolic steps on the grammar's own trees in agentic_core/simulation/expr.py (differentiation by the standard rules, constant folding and identities, a solve only where linear). ACCEPT: the Owner decides whether statsmodels, Pint, or SymPy as a declared dependency are added after launch (their licences and lock entries read first); on a yes a round adds them, offers REML with a closed-form or published case, and checks the new units and algebra against the benchmarks and the current results; on a no, this row closes with what is built.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science items P10.18 and P10.19",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/stats.py",
+        "agentic_core/science/model.py",
+        "agentic_core/simulation/expr.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2523",
+      "title": "Every search leaves no manifest of what was asked, of whom, when, what came back and what was cut",
+      "why": "P10.7 (W2306's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2306_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.7",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/search.py",
+        "docs/SCIENCE_SYNONYMS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.7",
+      "status": "done",
+      "closed_by": "W2306",
+      "note": "",
+      "slot_source": "the Science item P10.7, built in G05's W2306",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2306). agentic_core/science/search.py: plan() keeps each term with its origin (person, synonym_table from docs/SCIENCE_SYNONYMS.json, model_suggestion_accepted; a suggestion not accepted is listed and never compiled); compile_query() is deterministic; run() screens the question and the compiled query before anything is sent, asks each provider through the one egress gate or answers from the owner's own earlier retrieval of the same request (cached at <time>, never current), joins by DOI then PMID, lists a title-year-venue match as a possible duplicate (never merged), filters by the date window's named kind (an undated record kept and counted), keeps each record in the caller's evidence store and writes the manifest into the RETRIEVAL record (plan, per provider compiled query, state and reason, counts returned and kept, truncation with numbers, cache use, filters, dedup decisions, evidence cutoff, corpus with your library). exhaustive, comprehensive and all are said only when every provider succeeded with nothing cut (unsupported_words is the census). Held by test_w2306_every_search_leaves_a_manifest_of_what_was_asked_of_whom_when_what_came_back_and_what_was_cut. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2524",
+      "title": "No hazardous-research screen stands before a Science search, draft or computation, and a child's account reaches the Science routes",
+      "why": "P10.8 (W2307's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2307_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.8",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/hazard.py",
+        "agentic_core/api/science.py",
+        "docs/SCIENCE_HAZARD_SCREEN.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.8",
+      "status": "done",
+      "closed_by": "W2307",
+      "note": "",
+      "slot_source": "the Science item P10.8, built in G05's W2307",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2307): the screen's MACHINERY only, and it fails closed. agentic_core/science/hazard.py loads a pattern file only from the data root (science/hazard_screen/patterns.json), only when its sha256 and version equal the Owner's pin in docs/SCIENCE_HAZARD_SCREEN.json and it passes the format's schema (exact keys at every level, a closed committee list, phrase or regex patterns, a regex nesting a quantifier refused); screen() answers refused (general words and the committee, no workaround), not_refused (screened by hazardous_research v<n>, nothing refused, within its limit; never a clearance) or held (not available until the hazard screen is configured by a qualified reviewer); every screening is one line of science/hazard_screen/record.jsonl with no text and no account, and a refusal is chained as a policy_gate_halt with no text. It is applied to the person's words and the model's draft at the four Science drafting doors (423 held, 409 refused), to the search's question and compiled query, to every scholarly egress request before it is sent, and to a model's declared names. Every /api/v1/science route refuses a child's account (403). No category or pattern is in the tree; the tests use the test-only placeholder file. The file itself is the Owner's (FU-2520). Held by test_w2307_the_hazard_screen_is_machinery_only_and_fails_closed_until_a_qualified_reviewer_configures_it. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2525",
+      "title": "A reference is shown with no level of verification, and a fabricated one is not withheld",
+      "why": "P10.9 (W2308's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2308_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.9",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/verify.py",
+        "agentic_core/evidence/support.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.9",
+      "status": "done",
+      "closed_by": "W2308",
+      "note": "",
+      "slot_source": "the Science item P10.9, built in G05's W2308",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2308). agentic_core/science/verify.py computes levels A-G separately, each a value with its date and basis, said in words (identity resolved; bibliographic details match or mismatch: <field> by the stated rule, equal after normalisation; availability as the rights say; the quoted words are in the source; claim support by the deterministic check; applicability not assessed unless population, intervention and outcome are stated; a retraction, correction or concern known to <provider> on <date>, or none known), never a grade, never verified or not retracted; a level not computed is not shown. withhold() removes a reference whose A did not resolve wherever it appears and lists it, and strikes a sentence that failed D or E with the reason. The neutral agentic_core/evidence/support.py (numbers and units, comparators and direction words, negation) imports nothing from science; an automated check is never run there and is labelled automated, uncalibrated. Held by test_w2308_a_reference_is_shown_only_at_the_level_it_was_verified_to_and_a_fabricated_one_never. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2526",
+      "title": "Claim support has no calibration against people's labels and nothing says it is uncalibrated",
+      "why": "P10.10 (W2309's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2309_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.10",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/calibration.py",
+        "scripts/science_calibrate.py",
+        "docs/SCIENCE_CALIBRATION.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.10",
+      "status": "done",
+      "closed_by": "W2309",
+      "note": "",
+      "slot_source": "the Science item P10.10, built in G05's W2309",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2309). agentic_core/science/calibration.py reads a labelled set only from the data root and computes, per discipline and label, the agreement of the level-E deterministic check with people's labels with a Wilson interval and the size (fewer than 30 items: too small to report); docs/SCIENCE_CALIBRATION.json is generated by scripts/science_calibrate.py with its figures' digest, and --check refuses typed figures or figures with no set; with no set (as shipped) every surface says uncalibrated; recall is measured only against a supplied list (else not measured). No outside party is approached (MQ17). Held by test_w2309_claim_support_is_calibrated_against_peoples_labels_or_says_it_is_not. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2527",
+      "title": "No statistics workspace with declared methods, checked assumptions and a meta-analysis engine",
+      "why": "P10.18 (W2316's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2316_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.18",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/stats.py",
+        "docs/SCIENCE_STATS_VALIDATION.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.18",
+      "status": "done",
+      "closed_by": "W2316",
+      "note": "",
+      "slot_source": "the Science item P10.18, built in G05's W2316",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2316), on SciPy only (statsmodels is not installed; FU-2522). agentic_core/science/stats.py declares each method with the library function it calls, the assumptions it checks (Shapiro-Wilk for 3-5000 values, Levene, expected counts) and what a failure means, said in the result; meta-analysis by inverse variance and DerSimonian-Laird with Q, I-squared, tau-squared, a prediction interval (3+ studies) and a forest table, a missing variance refused; every result carries method, library and version, the inputs' digest, n, the statistic, the interval and level and the assumptions; inputs only typed by the person or extracted with a span, never a draft's; caps on rows and columns and participant identifiers refused; a census refuses a model-path import of stats. docs/SCIENCE_STATS_VALIDATION.json holds closed-form cases for every method; published worked examples are FU-2521's. Held by test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_failed_assumptions_and_refuses_drafts. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2528",
+      "title": "No modelling engine for declared models with units, symbolic algebra, ODEs, fitting and sensitivity",
+      "why": "P10.19 (W2317's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2317_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.19",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/model.py",
+        "agentic_core/simulation/expr.py",
+        "docs/SCIENCE_MODEL_BENCHMARKS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.19",
+      "status": "done",
+      "closed_by": "W2317",
+      "note": "",
+      "slot_source": "the Science item P10.19, built in G05's W2317",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2317). agentic_core/simulation/expr.py is the one restricted grammar (numbers, declared names, + - * / ** and unary signs, and exp, log, sqrt, sin, cos, tan, tanh, abs of one argument; every other node refused by name; parsed by ast and folded, never eval, sympify or lambdify), for W1925 to adopt. agentic_core/science/model.py declares a model as data, checks units and dimensions with its own closed SI table before anything runs (Pint is not installed and SymPy is an Owner-removed dependency, FU-604; FU-2522), integrates with scipy.integrate.solve_ivp reporting the method, tolerances, status, message and evaluation count, does differentiation, folding and a linear solve on the grammar's trees, least-squares fitting with t intervals and one-at-a-time sensitivity, screens the declared names through the hazard screen, and classes every run deterministic-numerical, illustrative, or validated only against a benchmark in docs/SCIENCE_MODEL_BENCHMARKS.json (closed forms: a harmonic oscillator, first-order decay, logistic growth); never AI, never a forecast. W1927 has not landed, so clause 6 waits for it. Held by test_w2317_the_modelling_engine_runs_declared_models_with_units_checked_first_and_never_runs_code. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

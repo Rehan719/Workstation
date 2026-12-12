@@ -1,0 +1,21 @@
+{
+  "about": "W2306 (merged round G05; P10.7 clause 1) - the platform's synonym table for the search planner (agentic_core/science/search.py). Spelling variants only, so a term the person typed in one spelling also finds the other; each added term is said in the manifest with origin synonym_table. No model writes this table; a change is a reviewed commit.",
+  "table": {
+    "randomised": ["randomized"],
+    "randomized": ["randomised"],
+    "behaviour": ["behavior"],
+    "behavior": ["behaviour"],
+    "modelling": ["modeling"],
+    "modeling": ["modelling"],
+    "sulphur": ["sulfur"],
+    "sulfur": ["sulphur"],
+    "aluminium": ["aluminum"],
+    "aluminum": ["aluminium"],
+    "colour": ["color"],
+    "color": ["colour"],
+    "analyse": ["analyze"],
+    "analyze": ["analyse"],
+    "catalyse": ["catalyze"],
+    "catalyze": ["catalyse"]
+  }
+}

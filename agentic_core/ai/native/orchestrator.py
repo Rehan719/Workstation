@@ -765,7 +765,7 @@ class NativeOrchestrator:
             # construction; the 180s ceiling and the 200s outer bound are unchanged.
             # This whole branch IS the local route (guarded by `name == "ollama" or
             # name.startswith("ollama:")` above), so the local floor applies unconditionally. An
-            # earlier version tested `model`, which by then holds the BARE model name ("llama3.2")
+            # earlier version tested `model`, which by then holds the BARE model name (the tag alone)
             # — never prefixed — so the local floor silently never applied and the budget stayed at
             # 1.5x p90 ~= 35s. The elapsed time gave it away: exactly the old ceiling.
             budget = local_model_budget_s()

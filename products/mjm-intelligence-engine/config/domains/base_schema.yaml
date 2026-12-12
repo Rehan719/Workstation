@@ -29,7 +29,7 @@ jaiza:
   pattern_libraries: [default]
   cognitive_architecture:
     pattern_recognition:
-      model_selector: {strategy: "adaptive_ensemble", candidates: ["llama3.1:8b", "mistral-nemo:12b"]}
+      model_selector: {strategy: "adaptive_ensemble", candidates: []}   # the model is named on the machine (MJM_LOCAL_MODEL), never in a tracked file
     risk_benefit_analysis:
       criteria_schema:
         type: object

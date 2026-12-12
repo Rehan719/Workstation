@@ -4188,6 +4188,81 @@
    },
    "kept": "kept with its snapshot (the newest seven, MQ10): the manifest says what the snapshot holds and how it was verified and restored; it goes when its snapshot goes",
    "holds": "a snapshot's manifest (the ONE snapshot format, W2114, I8): each copied file's path under the data root (a workspace file's path carries its account's name, as the store's own does), its register entries, bytes, sha256 and record count; the files omitted with why; the chains; the verification's result; each restoration (a digest of the path, when, the Change Control id, the kept file's name, the journal's replay count); who took it"
+  },
+  {
+   "store": "audit_model_tag.key",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/model_tag.py:tag_key"
+   ],
+   "lives": [
+    "audit_model_tag.key"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above). It holds 32 random bytes (K_local, G04 W3001), made by the Owner's search on the Owner's machine; no person's data is written to it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "science/hazard_screen/patterns.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/science/hazard.py:pattern_path"
+   ],
+   "lives": [
+    "science/hazard_screen/patterns.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive, and it holds no person's data: the hazardous-research screen's pattern file, which a qualified outside source supplies and the Owner installs and pins (W2307; FU-2520); nothing in the platform writes it, and none is installed until the Owner installs one",
+   "holds": "the hazardous-research screen's pattern file as supplied by a qualified outside source (W2307): categories, their general descriptions, the committee to refer to and their patterns; read only when its sha256 equals the Owner's pin",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "science/hazard_screen/record.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/science/hazard.py:record_path"
+   ],
+   "lives": [
+    "science/hazard_screen/record.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive, and it holds no person's data: one line per screening with its time, surface, outcome, the screen's family, version and file digest, the category ids on a refusal, the held reason and the number of characters screened; never the text, a digest of it, an account or an address (W2307)",
+   "holds": "the record of each request the hazardous-research screen screened (W2307): when, where, the outcome and the screen's version, with no text and no account",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "science/calibration_set.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/science/calibration.py:set_path"
+   ],
+   "lives": [
+    "science/calibration_set.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: no labelled set is supplied (W2309); the platform only reads it, and the Owner places it. It holds claims, spans, labels, disciplines and labeller handles, never a labeller's name; who supplied the set is the Owner's record outside the tree",
+   "holds": "the labelled set claim support is calibrated against (W2309; P10.10): claim and span texts, a label, a discipline and a labeller's handle per item, supplied by the Owner",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

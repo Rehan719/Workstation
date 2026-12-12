@@ -19,12 +19,13 @@ class SuperResearchReport(BaseModel):
 
 from ollama import AsyncClient
 import json
+from core.model_slot import local_model_name, require_model  # G04 (W3002): the model is the machine's
 
 class ResearchAgent:
     def __init__(self, agent_id: str, role: str):
         self.agent_id = agent_id
         self.role = role
-        self.model = "llama3.1:8b"
+        self.model = local_model_name()
 
     async def investigate(self, question: str) -> SwarmFinding:
         """Role-specific investigation using LLM."""
@@ -37,7 +38,7 @@ class ResearchAgent:
         """
         try:
             client = AsyncClient()
-            response = await client.generate(model=self.model, prompt=prompt)
+            response = await client.generate(model=require_model(self.model), prompt=prompt)
             text = response['response']
             start = text.find('{')
             end = text.rfind('}') + 1
@@ -66,7 +67,7 @@ class SuperResearchSwarm:
     def __init__(self, agent_roles: List[str] = None):
         self.roles = agent_roles or ["skeptic", "innovator", "synthesizer", "historian"]
         self.agents = [ResearchAgent(f"A-{i}", role) for i, role in enumerate(self.roles)]
-        self.model = "llama3.1:8b"
+        self.model = local_model_name()
 
     async def conduct_super_research(self, question: str, domain_id: str) -> SuperResearchReport:
         """Spawn agents and converge on consensus findings."""
@@ -88,7 +89,7 @@ class SuperResearchSwarm:
         """
         try:
             client = AsyncClient()
-            response = await client.generate(model=self.model, prompt=consensus_prompt)
+            response = await client.generate(model=require_model(self.model), prompt=consensus_prompt)
             text = response['response']
             start = text.find('{')
             end = text.rfind('}') + 1

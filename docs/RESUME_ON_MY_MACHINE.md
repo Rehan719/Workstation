@@ -72,6 +72,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
    (The two committed audit records under docs/fidelity_runs/ that carried text of a private kind were edited
    in the cloud session on 2026-11-20, as recommended and with your go-ahead; git history keeps the earlier
    text, as ruled on 2026-10-14.)
+   - G04 (V11, OS-01b): my two sittings, which only this machine can run and which refuse in CI, on the release
+     machine and inside an agent session, so I type them myself in a plain terminal, not through Claude Code.
+     Sitting (1), about 21-23 December (FU-2412): python scripts/dependency_audit.py --write-pip --online (OSV
+     for advisories and PyPI for each installed Python package's licence; only package names and versions leave
+     this machine), then a reason for each open advisory in docs/DEPENDENCY_AUDIT.json, or my acceptance of one
+     with python scripts/dependency_audit.py --accept --ecosystem pypi --package NAME --advisory ID --reason
+     "WORDS" (I type the id again); then, for each gap a library, agent or service round needs, python
+     scripts/capability_watch.py search --online --gap FU-#### --kind library --function "FUNCTION"
+     --candidates NAME (a model: --kind model --hub <the repository id>; the repository id stays in data/ and only its slot
+     and keyed tag reach the register). Sitting (2), about 4 January, then monthly and before any redeploy:
+     python scripts/capability_watch.py watch --online --native-ai http://localhost:8000 (it raises register
+     rows and changes nothing). After either: python scripts/capability_watch.py check and python
+     scripts/dependency_audit.py --check, then commit the records on my branch and push.
 6. Then continue the plan: python scripts/followups.py priority | head -30 lists the open rows. No capped
    fidelity re-run is held before the final audit (P5.22): the Owner allowed one mid-way audit (W675) and ruled
    that the next is the final, uncapped one, after the fifth phase and the sign-in readiness round.
@@ -573,10 +586,25 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     public half pinned in the tree and changed only by a reviewed commit, the reader naming nothing whose signature
     does not verify; and where that key is kept and how it is backed up. Default if you say nothing: no signature;
     the machine's checks stand.
+  - Making the holdout commitment (FU-2601, merged round G02, W2802), as you ruled on 11 December (decision F2): at
+    your own terminal, `python -m agentic_core.owner_records holdout new --k 1`; keep the printed recovery sheet (the
+    seed and the commitment's digest) in your password manager, never in a file of the repository or an AI session;
+    then commit `docs/AUDIT_HOLDOUT_COMMITMENTS.json` before the commit the final audit measures. The command refuses
+    a pipe, so only you can run it. A lost seed only voids its commitment: make a new one. Optionally write the
+    review-cell case file and seal it with `holdout seal-cases`. The holdout run and score open the audit (W2819).
   - Renting a low-cost UK street (virtual office) address before public launch (FU-2475, W3401), as you ruled on 11
     December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
     your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in
     no tracked file before it is on the site.
+  - Installing the hazard screen's pattern file (FU-2520, G05 W2307): obtain a pattern file in the format of
+    docs/SCIENCE_HAZARD_SCREEN.json from a qualified outside source, place it unchanged in the data folder at
+    science/hazard_screen/patterns.json, and record its sha256, version, the source's kind and the date in that
+    register. Until then every Science draft, search, scholarly request and model run says it is not available
+    until the screen is configured by a qualified reviewer. No round or AI writes the file.
+  - The statistics methods' published worked examples (FU-2521, G05 W2316): not read, as the round had no
+    outbound access; allow the chosen references' hosts for one session of a round, or supply the pages.
+  - statsmodels and Pint (FU-2522, G05 W2316 and W2317): whether they are added after launch. Until then REML
+    is not offered and the modelling engine's units are its own SI table.
   - At the next deploy sitting, FU-2541 (G06: W2114, W2115): whether the daily local snapshot runs (switch
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.

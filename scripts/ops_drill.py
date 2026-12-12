@@ -283,23 +283,54 @@ def _drill_heartbeat_stopped(data: pathlib.Path) -> Dict[str, Any]:
 
 
 def _drill_lock_left_behind(data: pathlib.Path) -> Dict[str, Any]:
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    """A holder killed while it holds a store's lock (PR 479 review 3: store_lock is an OS lock). The kernel lets go of
+    the lock when its holder dies, so there is nothing to break: the next writer takes it at once and its write lands.
+    The lock file stays beside the store, as it always does."""
+    from agentic_core.config import _os_try_lock, _os_unlock, atomic_write_json, read_json_strict, store_lock
+
+    def _take_and_let_go(fd: int) -> bool:
+        if not _os_try_lock(fd):
+            return False
+        _os_unlock(fd)                    # Windows lets go of a closed handle's lock only when it gets to it
+        return True
     store = data / "made_up_drill_store.json"
     atomic_write_json(store, {"n": 0})
     lock = store.with_suffix(store.suffix + ".lock")
-    lock.write_bytes(b"")
-    old = time.time() - 120
-    os.utime(lock, (old, old))
+    prog = ("import sys,time;sys.path.insert(0,sys.argv[2]);from agentic_core.config import store_lock\n"
+            "with store_lock(sys.argv[1]):\n print('held',flush=True);time.sleep(600)")
+    p = subprocess.Popen([sys.executable, "-c", prog, str(store), os.environ.get("PYTHONPATH", "")],
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    try:
+        held = p.stdout.readline().strip() == "held"
+        fd = os.open(str(lock), os.O_RDWR | getattr(os, "O_BINARY", 0))
+        try:
+            refused_while_held = not _take_and_let_go(fd)
+        finally:
+            os.close(fd)
+        p.kill()                                                  # SIGKILL; TerminateProcess on Windows
+        p.wait(timeout=30)
+    finally:
+        if p.poll() is None:
+            p.kill()
+        p.stdout.close()
     det_t0 = time.monotonic()
-    stale = time.time() - lock.stat().st_mtime > 30
+    fd = os.open(str(lock), os.O_RDWR | getattr(os, "O_BINARY", 0))
+    try:
+        #  POSIX lets go at the holder's death; Windows when it has cleaned up the killed process, so it is polled
+        while not (free := _take_and_let_go(fd)) and time.monotonic() - det_t0 < 5.0:
+            time.sleep(0.01)
+    finally:
+        os.close(fd)
     det = round(time.monotonic() - det_t0, 4)
     t1 = time.monotonic()
     with store_lock(store, timeout=5.0):
         atomic_write_json(store, {"n": 1})
     rec = round(time.monotonic() - t1, 4)
-    return {"detected": stale, "seconds_to_detect": det,
-            "recovered": read_json_strict(store, None) == {"n": 1} and not lock.exists(),
-            "seconds_to_recover": rec, "said": "the stale lockfile was broken by the next writer, whose write landed"}
+    return {"detected": held and refused_while_held and free, "seconds_to_detect": det,
+            "recovered": read_json_strict(store, None) == {"n": 1} and lock.exists(),
+            "seconds_to_recover": rec,
+            "said": "the killed holder's lock was let go by the operating system; the next writer took it at once "
+                    "and its write landed; the lock file stays"}
 
 
 DRILLS: Dict[str, Callable[[pathlib.Path], Dict[str, Any]]] = {

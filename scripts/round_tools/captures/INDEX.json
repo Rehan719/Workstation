@@ -1806,6 +1806,12 @@
    ],
    "how": "Not captured: a made-up page in the shape of the guidance publisher's content API, written by hand for test_w1807 (its own _comment says so); nothing to capture again."
   },
+  "integration_tests/fixtures/hazard_screen_test_patterns.json": {
+   "written_by": [
+    "W2307"
+   ],
+   "how": "Not captured: a TEST-ONLY pattern file in the hazard screen's format, written by hand with inert placeholder tokens (PLACEHOLDER-CATEGORY-A, PLACEHOLDER-TOKEN-A); it holds no real category or pattern, and nothing to capture again."
+  },
   "integration_tests/fixtures/judgment_sample_w1807.xml": {
    "written_by": [
     "W1722"

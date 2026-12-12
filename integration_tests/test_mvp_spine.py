@@ -121,6 +121,16 @@ def client():
             if _t is not None and not _t.done():
                 _t.cancel()
                 await _aio_startup.wait({_t})
+            #  Lock review 2 - ...AND THE JOBS ITS FIRST BEAT STARTED. jobs.on_beat runs each claimed job in a worker task
+            #  of its own, and cancelling the beat does not cancel them: the startup beat's ops.observe job (on by
+            #  default) went on in its thread, writing ops_observations.json, .ops_alerts.json, users.json, vsb_entities
+            #  and agent_messages into the data root while the first test ran. test_w2115_ (run alone, as the module's
+            #  first user of this client) listed the data root before and after a refused drill and found those stores
+            #  changing under it: 3 of 40 runs failed under load on origin/int-base. Waited for here, as the loop is.
+            _w = [w for w in list(getattr(_hb_startup.heartbeat, "_job_workers", {}).values()) if not w.done()]
+            if _w:
+                await _aio_startup.wait(_w, timeout=120)
+                assert all(w.done() for w in _w), "a job the startup beat started was still running after 120 s"
         c.portal.call(_stop_the_startup_loop)
         yield c
         #  ...AND NOTHING STARTED IT AGAIN while this module ran in this worker (POST /heartbeat/start on this loop would).
@@ -6936,6 +6946,44 @@ def test_projects_are_owner_scoped(client):
     assert client.get(f"/api/v1/projects/{pid}").status_code == 404
 
 
+class _held_store_lock:
+    """Hold a store's OS lock the way another process does (its own open of the lock file, no thread lock), for a test
+    that needs the store "locked by another writer". flock belongs to the open file and a Windows byte-range lock to
+    its handle, so this process's own store_lock is refused it too."""
+
+    def __init__(self, store):
+        import pathlib as _pl
+        self.lockpath = _pl.Path(str(store) + ".lock")
+
+    def __enter__(self):
+        from agentic_core.config import _os_try_lock
+        self.lockpath.parent.mkdir(parents=True, exist_ok=True)
+        self.fd = os.open(str(self.lockpath), os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o666)
+        assert _os_try_lock(self.fd), "the lock was already held"
+        return self
+
+    def __exit__(self, *exc):
+        from agentic_core.config import _os_unlock
+        try:
+            _os_unlock(self.fd)               # Windows lets go of a closed handle's lock only when it gets to it
+        finally:
+            os.close(self.fd)
+        return False
+
+
+def _store_lock_is_free(store) -> bool:
+    """Whether nobody holds the store's lock: it can be taken at once, and is let go again."""
+    from agentic_core.config import _os_try_lock, _os_unlock
+    fd = os.open(str(store) + ".lock", os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o666)
+    try:
+        if not _os_try_lock(fd):
+            return False
+        _os_unlock(fd)
+        return True
+    finally:
+        os.close(fd)
+
+
 def test_store_lock_serialises_across_processes(tmp_path):
     """W365 — `store_lock` is a CROSS-PROCESS lock; prove it across real processes.
 
@@ -6989,8 +7037,192 @@ def test_store_lock_serialises_across_processes(tmp_path):
         "— store_lock is not serialising real processes")
     assert sum(doc["by_worker"].values()) == WORKERS * CYCLES
     assert len(doc["by_worker"]) == WORKERS, "a whole worker's writes vanished"
-    # no lockfile left behind to block the next writer
-    assert not (tmp_path / "counter.json.lock").exists(), "lock leaked after the last release"
+    # no lock left held to block the next writer (the lock file itself stays: the OS lock on it is what is held)
+    assert _store_lock_is_free(store), "lock leaked after the last release"
+
+
+def test_store_lock_a_killed_holder_lets_go_at_once(tmp_path):
+    """PR 479 review 3 - store_lock is an OS lock, which the kernel lets go of when its holder dies. A holder killed
+    inside the section (SIGKILL; TerminateProcess on Windows) leaves nothing to break: a waiter takes the lock at once,
+    one waiter at a time, and never while the holder lived. Each section marks itself with an O_EXCL file, so two
+    holders at once would show as a waiter finding a live holder's mark."""
+    import pathlib as _pl
+    import subprocess
+    import sys
+    import time as _time
+
+    store = tmp_path / "crash.json"
+    mark = tmp_path / "inside"
+    repo_root = str(_pl.Path(__file__).resolve().parents[1])
+    head = (f"import sys, os, time\nsys.path.insert(0, {repo_root!r})\n"
+            "from agentic_core.config import store_lock\n"
+            "store, mark, me = sys.argv[1], sys.argv[2], sys.argv[3]\n")
+    holder_src = head + (
+        "with store_lock(store):\n"
+        "    fd = os.open(mark, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, me.encode()); os.close(fd)\n"
+        "    print('held', flush=True)\n"
+        "    time.sleep(600)\n")
+    waiter_src = head + (
+        "print('waiting', flush=True)\n"
+        "with store_lock(store, timeout=60):\n"
+        "    got = time.time()\n"
+        "    try:\n"
+        "        fd = os.open(mark, os.O_CREAT | os.O_EXCL | os.O_WRONLY)\n"
+        "        found = ''\n"
+        "    except FileExistsError:\n"
+        "        found = open(mark).read()\n"
+        "        os.unlink(mark)\n"
+        "        fd = os.open(mark, os.O_CREAT | os.O_EXCL | os.O_WRONLY)\n"
+        "    os.write(fd, me.encode()); os.close(fd)\n"
+        "    time.sleep(0.05)\n"
+        "    os.unlink(mark)\n"
+        "print('acquired', repr(got), 'found', repr(found), flush=True)\n")
+
+    def spawn(src, name):
+        return subprocess.Popen([sys.executable, "-c", src, str(store), str(mark), name],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    for rnd in range(2):
+        holder = spawn(holder_src, "holder")
+        try:
+            assert holder.stdout.readline().strip() == "held", holder.stderr.read()[-400:]
+            waiters = [spawn(waiter_src, f"w{i}") for i in range(3)]
+            for w in waiters:
+                assert w.stdout.readline().strip() == "waiting", w.stderr.read()[-400:]
+            _time.sleep(0.5)
+            assert all(w.poll() is None for w in waiters) and mark.read_text() == "holder", (
+                "a waiter took the lock while its holder lived")
+            killed_at = _time.time()
+            holder.kill()                     # SIGKILL on POSIX, TerminateProcess on Windows
+            holder.wait(timeout=30)
+            got = []
+            for w in waiters:
+                out, err = w.communicate(timeout=120)
+                assert w.returncode == 0, err[-400:]
+                _word, at, _f, found = out.split(maxsplit=3)
+                got.append((float(at), eval(found.strip())))
+        finally:
+            if holder.poll() is None:
+                holder.kill()
+        got.sort()
+        assert got[0][0] - killed_at < 1.5, f"round {rnd}: the first waiter took {got[0][0] - killed_at:.2f}s"
+        assert got[0][1] == "holder" and all(found == "" for _at, found in got[1:]), (
+            f"round {rnd}: two holders at once: {got}")
+        assert not mark.exists() and _store_lock_is_free(store)
+        assert (tmp_path / "crash.json.lock").exists(), "the lock file is kept, never removed"
+
+
+def test_store_lock_reenters_in_one_thread(tmp_path):
+    """Lock review 1 - a nested store_lock on a store its thread already holds is taken at once (flock belongs to the
+    open file, so a second open used to be refused by its own outer lock and time out), and the OS lock stays held
+    until the OUTERMOST exit. Another thread is kept out until then (it waits on the thread lock), and gets in after."""
+    import threading
+    import time as _time
+    from agentic_core.config import store_lock
+
+    store = tmp_path / "nested.json"
+    other: dict = {}
+
+    def _other():
+        with store_lock(store, timeout=5.0):
+            other["at"] = _time.monotonic()
+    t0 = _time.monotonic()
+    with store_lock(store, timeout=0.5):
+        with store_lock(str(store), timeout=0.5):                 # spelt differently: the same store
+            with store_lock(store, timeout=0.5):
+                assert not _store_lock_is_free(store)
+        assert not _store_lock_is_free(store), "a nested exit let go of the outer holder's lock"
+        th = threading.Thread(target=_other, daemon=True)
+        th.start()
+        _time.sleep(0.3)
+        assert "at" not in other, "another thread got in while this one held the lock"
+        left = _time.monotonic()
+    th.join(10)
+    assert other.get("at", 0) >= left, "the other thread never got the lock once it was let go"
+    assert _time.monotonic() - t0 < 5.0, "the nested entries waited out a timeout"
+    assert _store_lock_is_free(store)
+    with store_lock(store, timeout=0.5):                          # and it can be taken again afterwards
+        pass
+    assert _store_lock_is_free(store)
+
+
+def test_store_lock_refuses_a_stuck_holder_in_this_process(tmp_path, monkeypatch):
+    """Lock review 2 - the wait for ANOTHER THREAD of this process is bounded by the same caps as the wait for another
+    process (four timeouts in the background, the timeout plus the request grace inside a request): it used to wait on
+    the thread lock with no timeout, so a holder stuck in this process hung every later caller for ever. The refusal is
+    a TimeoutError, the stuck holder keeps its lock, and once it lets go the store is taken again."""
+    import threading
+    import time as _time
+    from agentic_core import config as _cfg
+    from agentic_core.config import store_lock
+
+    store = tmp_path / "stuck.json"
+    held, let_go = threading.Event(), threading.Event()
+
+    def _stuck():
+        with store_lock(store, timeout=5.0):
+            held.set()
+            let_go.wait(30)
+    th = threading.Thread(target=_stuck, daemon=True)
+    th.start()
+    assert held.wait(10)
+    try:
+        for in_request, cap in ((False, 4 * 0.25), (True, min(4 * 0.25, 0.25 + _cfg._REQUEST_GRACE))):
+            monkeypatch.setattr(_cfg, "_in_request", lambda r=in_request: r)
+            t0 = _time.monotonic()
+            try:
+                with store_lock(store, timeout=0.25):
+                    raise AssertionError("taken while another thread of this process held it")
+            except TimeoutError:
+                pass
+            took = _time.monotonic() - t0
+            assert cap * 0.9 <= took < cap + 2.0, (in_request, took)
+            assert not _store_lock_is_free(store) and th.is_alive(), "the refusal took the stuck holder's lock"
+    finally:
+        let_go.set()
+        th.join(10)
+    monkeypatch.setattr(_cfg, "_in_request", lambda: False)
+    with store_lock(store, timeout=2.0):
+        pass
+    assert _store_lock_is_free(store)
+
+
+def test_store_lock_serialises_threads(tmp_path):
+    """PR 479 review 3 - threads of one process, each with its own store_lock on one store, run the section one at a
+    time and lose no update; and a thread waiting on the lock another thread holds is not refused for it."""
+    import json
+    import threading
+    import time as _time
+    from agentic_core.config import atomic_write_json, read_json_reported, store_lock
+
+    store = tmp_path / "threads.json"
+    atomic_write_json(store, {"total": 0})
+    THREADS, CYCLES = 8, 25
+    state = {"inside": 0, "most": 0}
+    errors = []
+
+    def run():
+        try:
+            for _ in range(CYCLES):
+                with store_lock(store, timeout=30):
+                    state["inside"] += 1
+                    state["most"] = max(state["most"], state["inside"])
+                    doc = read_json_reported(store, {"total": 0})[0]
+                    _time.sleep(0)
+                    doc["total"] += 1
+                    atomic_write_json(store, doc)
+                    state["inside"] -= 1
+        except Exception as e:                                      # pragma: no cover - reported below
+            errors.append(e)
+    ths = [threading.Thread(target=run) for _ in range(THREADS)]
+    for th in ths:
+        th.start()
+    for th in ths:
+        th.join(180)
+    assert not errors and not any(th.is_alive() for th in ths), errors
+    assert state["most"] == 1, "two threads were inside the section at once"
+    assert json.loads(store.read_text(encoding="utf-8"))["total"] == THREADS * CYCLES
+    assert _store_lock_is_free(store)
 
 
 def test_cross_tenant_isolation_under_auth(tmp_path):
@@ -11062,16 +11294,13 @@ def test_w459_cca_decisions_are_serialised(monkeypatch):
     # a record lock held by ANOTHER PROCESS (a fresh lockfile beside the record) that cannot be acquired
     # is "busy" (503) within the short timeout, never a 10s event-loop freeze. (In-process threads
     # serialise on the per-path RLock, which has no deadline — that half is the thread race above.)
-    lockfile = CC._cca_path(cid).with_suffix(".json.lock")
-    lockfile.write_text("held by another process", encoding="utf-8")
     t0 = _t.monotonic()
-    try:
-        CC._update_change(cid, lambda fresh: None)
-        assert False, "a held lock must not be acquired"
-    except HTTPException as busy:
-        assert busy.status_code == 503 and "busy" in busy.detail
-    finally:
-        lockfile.unlink()
+    with _held_store_lock(CC._cca_path(cid)):
+        try:
+            CC._update_change(cid, lambda fresh: None)
+            assert False, "a held lock must not be acquired"
+        except HTTPException as busy:
+            assert busy.status_code == 503 and "busy" in busy.detail
     assert 2.0 <= _t.monotonic() - t0 <= 6.0
 
     # a TimeoutError raised INSIDE the section keeps its own origin
@@ -17187,20 +17416,9 @@ def test_w472_stores_refuse_never_replace_the_class(client, monkeypatch, tmp_pat
     with pytest.raises(StoreUnavailable):
         mutate_json(p, lambda d: dict(d, n=2), {})            # FU-053: mutate_json never mutates what it cannot read
     assert p.read_bytes() == before
-    # FU-021 — a stale lockfile that cannot be removed: the documented timeout still applies
+    # FU-021 — a lock another holder keeps: the documented timeout still applies, and the lock file is never removed
+    #  (PR 479 review 3: an OS lock, so there is no stale lockfile to break)
     store = tmp_path / "locked.json"
-    lockp = store.with_suffix(store.suffix + ".lock")
-    lockp.write_text("held by a crashed process")
-    old = _time.time() - 600
-    os.utime(lockp, (old, old))
-    real_unlink = os.unlink
-
-    def _stubborn(path, *a, **k):
-        if str(path) == str(lockp):
-            raise PermissionError("cannot remove")
-        return real_unlink(path, *a, **k)
-    monkeypatch.setattr(os, "unlink", _stubborn)
-    # bounded: the bug this guards spins forever, so the acquisition runs in a worker and is given 5 seconds
     import threading
     outcome: dict = {}
 
@@ -17212,12 +17430,12 @@ def test_w472_stores_refuse_never_replace_the_class(client, monkeypatch, tmp_pat
             outcome["result"] = "timeout"
         except Exception as e:                                          # pragma: no cover - reported, not hidden
             outcome["result"] = f"{e.__class__.__name__}: {e}"
-    worker = threading.Thread(target=_acquire, daemon=True)
-    worker.start()
-    worker.join(5.0)
-    assert outcome.get("result") == "timeout", outcome.get("result", "the lock loop never returned (it spun without its deadline)")
-    monkeypatch.undo()
-    real_unlink(lockp)
+    with _held_store_lock(store) as held:
+        worker = threading.Thread(target=_acquire, daemon=True)
+        worker.start()
+        worker.join(5.0)
+        assert outcome.get("result") == "timeout", outcome.get("result", "the lock loop never returned (it spun without its deadline)")
+        assert held.lockpath.exists()
 
     # ── the store table: every store the register named, every shape ──
     from agentic_core.economy import living_vsbs as lv
@@ -48892,8 +49110,9 @@ def test_w638_test_entities_are_quarantined_by_the_owners_rule_and_nothing_is_de
     _w("meta/gaas_v5_ueg.json", [{"event": "x", "vsb": "vsb-aaaa0001"}])
 
     def _snapshot():
+        #  a store's lock file is kept beside it and is no data (PR 479 review 3: an OS lock, never removed)
         return {str(p.relative_to(_d)).replace(chr(92), "/"): _h638.sha256(p.read_bytes()).hexdigest()
-                for p in sorted(_d.rglob("*")) if p.is_file()}
+                for p in sorted(_d.rglob("*")) if p.is_file() and p.suffix != ".lock"}
 
     _before = _snapshot()
 
@@ -70453,7 +70672,14 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/fabric_contracts.py",
                     #  CHANGED ON PURPOSE (W2902, MCP-A02, P14.2, 2026-12-11): the MCP conformance check refuses a run
                     #  that read no fixture transcript ("examined nothing", exit 2)
-                    "scripts/mcp_conformance.py"]
+                    "scripts/mcp_conformance.py",
+                    #  CHANGED ON PURPOSE (G04, V11 and OS-01b, 2026-12-11): the Owner's search and watch refuse a
+                    #  register or a search that holds nothing, and the threat model's check a model with no boundary
+                    #  ("examined nothing")
+                    "scripts/capability_watch.py", "scripts/threat_model_check.py",
+                    #  CHANGED ON PURPOSE (merged round G02, W2802 and W2805): the holdout's scoring refuses a plan with
+                    #  no mutated or no clean site, and the gates refuse a census with no slice ("examined nothing")
+                    "scripts/audit_mutations.py", "scripts/audit_gates.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -70518,7 +70744,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): the Owner's command for the speech model's slot (OQ19)
         "scripts/recitation_model_setting.py": "writes the Owner's model setting outside the tree, and shows the slot",
         #  CHANGED ON PURPOSE (W2400, merged round D01, review 1, 2026-12-04): a renderer, not a census
-        "scripts/build_tokens.py": "renders docs/DESIGN_TOKENS.json into tokens.css (--check exits 1 when it is stale)"}
+        "scripts/build_tokens.py": "renders docs/DESIGN_TOKENS.json into tokens.css (--check exits 1 when it is stale)",
+        #  CHANGED ON PURPOSE (G05, W2309, 2026-12-11): a generator; with no labelled set it writes "uncalibrated"
+        "scripts/science_calibrate.py": "writes docs/SCIENCE_CALIBRATION.json from the data root's labelled set "
+                                        "(--check exits 1 on typed figures or figures with no set)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -71303,6 +71532,8 @@ def test_w773_fu1101_the_avatar_vision_run_is_a_recorded_outcome(monkeypatch):
     from agentic_core.avatars import api as _av
     rows = []
     monkeypatch.setattr(_ox, "record_outcome", lambda *a, **k: rows.append((a, k)))
+    #  CHANGED ON PURPOSE (G04, W3002, critique F4): the avatar has no default vision model now; the machine names one
+    monkeypatch.setenv("OLLAMA_VISION_MODEL", "w773-vision-stand-in")
 
     class _R:
         def __init__(self, body): self.status_code, self._b = 200, body
@@ -95761,7 +95992,8 @@ def test_w1158_fu1294_the_genome_ledger_and_the_evidence_graph_live_under_the_da
     blocks = json.loads((tmp_path / "root" / "meta" / "genome_ledger.json").read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): a schema-2 block keeps its mutation (W1764)
     assert [b["zkp_proof"] for b in blocks] == ["w1158-fresh"] and blocks[0]["changed"] == {"w1158": 1}, blocks
-    assert sorted(os.listdir(tmp_path / "root" / "meta")) == ["genome_ledger.json"], "the write left a file beside it"
+    assert sorted(n for n in os.listdir(tmp_path / "root" / "meta") if not n.endswith(".lock")) == [
+        "genome_ledger.json"], "the write left a file beside it"           # its lock file is kept (PR 479 review 3)
     assert list(work.iterdir()) == [], ("written into the working directory", list(work.iterdir()))
     bare = tmp_path / "bare"
     bare.mkdir()
@@ -95815,7 +96047,8 @@ def test_w1158_fu1294_the_genome_ledger_and_the_evidence_graph_live_under_the_da
     #  a proof that cannot be written is in the new block alone, so the write fails part-way, after the blocks before it
     assert g.commit_mutation({"w1158_second": 2}, object()) is False
     assert led.read_bytes() == kept, "a write that failed part-way changed the ledger"
-    assert sorted(os.listdir(led.parent)) == ["genome_ledger.json"], "a failed write left a file beside the ledger"
+    assert sorted(n for n in os.listdir(led.parent) if not n.endswith(".lock")) == ["genome_ledger.json"], (
+        "a failed write left a file beside the ledger")                   # its lock file is kept (PR 479 review 3)
     assert GenomicRegistry(str(blocker / "x" / "genome_ledger.json")).commit_mutation({"w1158": 2}, "w1158-third") is False
 
     #  5. layer 1 is not kept across a restart and nothing else reads the layers; the journey says so
@@ -102214,7 +102447,9 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
                               start_new_session=True)
 
     def folder():
-        return {p.relative_to(data).as_posix(): p.read_bytes() for p in sorted(data.rglob("*")) if p.is_file()}
+        #  a store's lock file is kept beside it and is not its data (PR 479 review 3: an OS lock, never removed)
+        return {p.relative_to(data).as_posix(): p.read_bytes() for p in sorted(data.rglob("*"))
+                if p.is_file() and p.suffix != ".lock"}
     store.write_bytes(raw)
     (data / "jwt_secret.key").write_text("w1198 a made-up signing secret", encoding="utf-8")   # the first boot's
     before = folder()
@@ -102271,8 +102506,8 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
         assert store.read_bytes() == torn, "a store that could not be read whole was replaced"
     #  ...and a lock another writer keeps while core is imported (its import takes the lock to make the first account)
     store.write_bytes(raw)
-    lock = data / "users.json.lock"
-    lock.write_bytes(b"")
+    lock = _held_store_lock(data / "users.json")
+    lock.__enter__()
     try:
         held = folder()
         r = own_process("bob", typed="bob", short_lock=True)
@@ -102287,7 +102522,7 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
             "core imported" in r.stdout or "core not imported" in r.stdout), (r.returncode, r.stdout[-500:])
         assert folder() == held, "remove(), called first, wrote a store locked by another writer"
     finally:
-        lock.unlink()
+        lock.__exit__()
 
     #  R4. IN THIS PROCESS: the store read first is the one written, and is read whole again under its lock
     from agentic_core import config as _config
@@ -102355,8 +102590,8 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
     monkeypatch.setattr(_config, "store_lock", lambda path: real_lock(path, timeout=0.2))
     monkeypatch.setattr("builtins.input", lambda prompt="": "bob")
     held = mine.read_bytes()
-    here_lock = here / "users.json.lock"
-    here_lock.write_bytes(b"")
+    here_lock = _held_store_lock(here / "users.json")
+    here_lock.__enter__()
     try:
         try:
             with core._users_mutation():
@@ -102365,7 +102600,7 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
             busy = exc.detail
         got = rm.main(["bob"])
     finally:
-        here_lock.unlink()
+        here_lock.__exit__()
     out = capsys.readouterr()
     assert busy, "a held lock did not make core's 503, so this leg would be idle"
     assert got == 1 and (f"refused: the users store stayed locked by another writer ({busy}), so nothing was "
@@ -106616,7 +106851,8 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         m.setattr(os, "replace", no_room)
         failed = DC("w1205")      # the constructor returns: the platform still imports
         assert "could not be carried in" in (failed._store_incomplete or ""), failed._store_incomplete
-        assert sorted(p.name for p in d.iterdir()) == ["dcms_registry.json"], sorted(p.name for p in d.iterdir())
+        kept = sorted(p.name for p in d.iterdir() if p.suffix != ".lock")    # a lock file is kept (PR 479 review 3)
+        assert kept == ["dcms_registry.json"], kept
         assert (d / "dcms_registry.json").read_bytes() == old_bytes
     with monkeypatch.context() as m:
         d, led = iso(m, "l6e")
@@ -108522,7 +108758,7 @@ def test_w1210_every_duration_is_read_from_the_monotonic_clock(client, monkeypat
                                                 "the age of a peer's stored last-seen stamp"),
         "agentic_core/ai/native/orchestrator.py": ("time.time() - calendar.timegm(time.strptime(",
                                                    "the age of a stored ISO stamp"),
-        "agentic_core/config.py": ("_time.time() - _os.path.getmtime(", "the age of a lock file's mtime"),
+        #  CHANGED ON PURPOSE (PR 479 review 3): store_lock is an OS lock now and reads no lock file's age
         "agentic_core/api/organism_status.py": ("recent_cutoff = _time.time() - 30 * 86400",
                                                 "a cutoff against stored stamps"),
         #  CHANGED ON PURPOSE (W1712, 2026-11-28, review 1): products.py's forecast had an hour's cache by its file's
@@ -115367,6 +115603,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
         #  unreadable manifest is read as no demo (it fails closed), so nothing it reaches need be held
         "agentic_core/api/waiting.py::demo_store": [],
+        #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
+        #  git check-ignore runs in the tree's root on a path under the data root; it opens no file of the tree, and
+        #  no route reaches it (only the Owner's search on the Owner's machine)
+        "agentic_core/model_tag.py::untracked_place": [],
         #  CHANGED ON PURPOSE (2026-12-05, W2008): the loop's sandbox (merged round N05) runs its commands and git in a
         #  copy of the tree it makes under WS_SANDBOX_ROOT (a temporary folder outside the tree, its name the job's): the
         #  working folder is that copy, given at run time and removed after; it reads no file the image must hold, and
@@ -120789,7 +121029,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
-                             ("Check import integrity", "8f803f9b55f6")],
+                             ("Check import integrity", "8f803f9b55f6"),
+                             #  CHANGED ON PURPOSE (G04, V11 and OS-01b, 2026-12-11): two offline checks, standard
+                             #  library only, in the job's own limit: the register's leads and the Owner's watch, and
+                             #  the threat model's index of the attack census
+                             ("Check the capability register's leads and the Owner's watch", "6840aece51d0"),
+                             ("Check the threat model", "4eb091264f81")],
         "browser-smoke": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
                           ("actions/setup-node@v4", "44551d461430"), ("Install backend dependencies", "2a048d5dc503"),
                           ("Install workspace dependencies", "d84b2b52abd0"),
@@ -124196,7 +124441,8 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     for p, obj in writes:
         assert p == st.store_path(), ("the pack wrote outside its folder", p)
     assert writes and json.loads(writes[-1][1]) == json.loads(good), "the ledger was not written by the atomic helper"
-    assert not [p for p in (data / st.FOLDER).iterdir() if p.name != st.LEDGER], "the pack left a file beside its ledger"
+    assert not [p for p in (data / st.FOLDER).iterdir() if p.name != st.LEDGER and p.suffix != ".lock"], (
+        "the pack left a file beside its ledger")                         # its lock file is kept (PR 479 review 3)
 
     #  6. THE ALLOWANCE COMPARED (2026-27 above: the allowance is lower), then in 2025-26, step by step
     c = s["allowance_compared"]
@@ -134048,7 +134294,9 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     droot = data_path()
 
     def files():
-        return {p.relative_to(droot).as_posix(): p.stat().st_mtime_ns for p in droot.rglob("*") if p.is_file()}
+        #  a store's lock file is kept beside it and is no data (PR 479 review 3: an OS lock, never removed)
+        return {p.relative_to(droot).as_posix(): p.stat().st_mtime_ns for p in droot.rglob("*")
+                if p.is_file() and p.suffix != ".lock"}
 
     calls = {
         "memorisation-practice": [("GET", f"{prefix}/memorisation/1/2"), ("GET", f"{prefix}/memorisation/1/2/next"),
@@ -146972,7 +147220,8 @@ def test_w1764_the_genome_ledger_keeps_each_mutation_and_its_chain_is_checked_wh
     want = ({f"w1764_alt_{s}{i}" for s in "ab" for i in range(5)} | {f"w1764_thr_{s}{i}" for s in "ab" for i in range(15)}
             | {f"w1764_proc{i}" for i in range(15)})
     assert set(G.replay(on)) == want, sorted(want ^ set(G.replay(on)))[:6]
-    assert G(str(one)).current_genome["traits"] == G.replay(on) and not list(one.parent.glob("*.lock"))
+    assert G(str(one)).current_genome["traits"] == G.replay(on) and all(
+        _store_lock_is_free(str(p)[:-5]) for p in one.parent.glob("*.lock"))
 
     # -- the row, by title -------------------------------------------------------------------------------------------
     import pathlib
@@ -147362,14 +147611,16 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
     import pytest
 
     root = pathlib.Path(__file__).resolve().parents[1]
-    assert (root / "docs/AUDIT_CALIBRATION.json").is_file(), "no calibration kit (the tree before M20)"
+    #  CHANGED ON PURPOSE (W2803, merged round G02): support's kit moved, unchanged, to docs/audit_kits/support.json
+    _KIT1790 = "docs/audit_kits/support.json"
+    assert (root / _KIT1790).is_file(), "no calibration kit (the tree before M20)"
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     ac = importlib.import_module("scripts.audit_calibration")
     from agentic_core.api import _review_calibration as rc
 
     #  L1 THE KIT
-    raw = (root / "docs/AUDIT_CALIBRATION.json").read_text(encoding="utf-8")
+    raw = (root / _KIT1790).read_text(encoding="utf-8")
     kit = json.loads(raw)
     assert ac.dump(kit) == raw, "the kit is not in its own shape"
     assert ac.validate(kit, root) == [], ac.validate(kit, root)
@@ -147382,7 +147633,7 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
     tester_raw = (root / "docs/TESTER_CALIBRATION.json").read_text(encoding="utf-8")
     tracked = subprocess.run(["git", "ls-files", "agentic_core", "apps/workstation-superapp/src", "docs", "scripts"],
                              cwd=root, capture_output=True, text=True, timeout=60).stdout.split()
-    tracked += ["docs/AUDIT_CALIBRATION.json", "scripts/audit_calibration.py"]
+    tracked += [_KIT1790, "scripts/audit_calibration.py"]
     texts = {}
     for rel in sorted(set(tracked)):
         pth = root / rel
@@ -147393,7 +147644,7 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
         new = json.dumps(p["patch"]["new"], ensure_ascii=False)[1:-1]
         assert p["patch"]["new"] not in tester_raw and new not in tester_raw, (p["id"], "shared with the tester set")
         holders = [rel for rel, t in texts.items() if p["patch"]["new"] in t or new in t]
-        assert holders == ["docs/AUDIT_CALIBRATION.json"], (p["id"], holders)
+        assert holders == [_KIT1790], (p["id"], holders)
         assert raw.count(new) == 1, p["id"]
     broken = json.loads(raw)
     del broken["planted"][0]["reason"]
@@ -147606,7 +147857,7 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
             raise AssertionError(bad)
         except ValueError:
             pass
-    kit = ac.load_kit(root / "docs/AUDIT_CALIBRATION.json")
+    kit = ac.load_kit(root / "docs/audit_kits/support.json")      # CHANGED ON PURPOSE (W2803): the kit moved
     P = {p["id"]: p for p in kit["planted"]}
 
     def f(pid, reason=None):
@@ -147665,7 +147916,12 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
     out = subprocess.run([sys.executable, str(root / "scripts/render_fidelity_ledger.py"), "edition18", str(src),
                           str(dst), head, "2026-12-21", str(tmp_path / "m20-slices.json")], cwd=str(root),
                          capture_output=True, text=True, timeout=120)
-    assert out.returncode == 0, out.stderr[-600:]
+    #  CHANGED ON PURPOSE (FU-2462, merged round G02): edition 18 re-runs check-run on each configuration that ran, so
+    #  the made-up sealed run (no calibration passed on its fingerprint) is refused by the command; its page is
+    #  rendered here with check-run's answer given as none (test_w2805_ holds the refusal)
+    assert out.returncode != 0 and "check-run refuses floor" in (out.stderr + out.stdout), out.stderr[-600:]
+    dst.write_text("\n".join(rfl.render_edition18(joined, head, "2026-12-21", slices, checker=lambda c: [])) + "\n",
+                   encoding="utf-8")
     page = dst.read_text(encoding="utf-8")
     assert page.startswith("# Vision fidelity ledger, edition 18 — the final audit (P5.22), 2026-12-21")
     for need in ("- **floor**: ran, 3 slice result(s); counted at instrument `111111111111`",
@@ -147677,11 +147933,13 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
                  "- m20 a tier-1 finding — **PARTIAL**, tier 1 (survived)", "- m20 a refuted finding — **DELIVERED**",
                  "(refuted)", "[assessor b]", "- floor: tier 1: 1, tier 2: 1, tier 3: 1, standing findings 3; agents 6"):
         assert need in page, (need, page[-1500:])
-    assert rfl.render_edition18(joined, head, "2026-12-21", slices) == rfl.render_edition18(
-        json.loads(json.dumps(joined)), head, "2026-12-21", slices), "edition 18 is not regenerated byte-identical"
+    assert rfl.render_edition18(joined, head, "2026-12-21", slices, checker=lambda c: []) == rfl.render_edition18(
+        json.loads(json.dumps(joined)), head, "2026-12-21", slices, checker=lambda c: []), (
+        "edition 18 is not regenerated byte-identical")
     noreason = json.loads(json.dumps(joined))
     noreason["configurations"]["local_model"]["why_not"] = ""
-    assert "- **local_model**: did not run — NO REASON GIVEN" in "\n".join(rfl.render_edition18(noreason, head, "d"))
+    assert "- **local_model**: did not run — NO REASON GIVEN" in "\n".join(rfl.render_edition18(noreason, head, "d",
+                                                                                               checker=lambda c: []))
     #  review 1 of M20: a configuration that ran without being counted is never rendered as the final audit
     for cnt in (False, None):
         loose = json.loads(json.dumps(joined))
@@ -157849,7 +158107,7 @@ def test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and
         #  every file but the hold's own count of a review account's use (agentic_core/holds.py records it)
         out = {}
         for p in sorted(droot.rglob("*"))[:20000]:
-            if p.is_file() and p.name != _ra.USES_NAME:
+            if p.is_file() and p.name not in (_ra.USES_NAME, _ra.USES_NAME + ".lock"):   # and its lock file (PR 479)
                 out[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
         return out
     before = snapshot()
@@ -163102,7 +163360,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider",
              #  CHANGED ON PURPOSE (W2901, MCP-A01, P14.1, 2026-12-11): the MCP servers register's rows and tools, and
              #  the server's projections (none until MCP-A03)
-             "mcp_server_row", "mcp_tool", "mcp_projection")
+             "mcp_server_row", "mcp_tool", "mcp_projection",
+             #  CHANGED ON PURPOSE (G04, V11 W2807 and OS-01a W3002, integration I3): every locked package and each lead
+             #  the Owner's search recorded are rows of the ONE capability register (test_w2807_, test_w3002_)
+             "library", "lead")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -167971,7 +168232,7 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
     monkeypatch.setattr(_qa.httpx, "AsyncClient", _Client)
     first = client.get("/api/v1/qep/suwar")
     assert first.status_code == 200 and first.json()["total"] == 1, first.text[:300]
-    files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir())
+    files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir() if x.suffix != ".lock")   # its lock is kept
     assert files == ["suwar_index.json"] and len(fetched) == 1, (files, fetched)
     before = (tmp_path / "w1975-cache" / "suwar_index.json").stat().st_mtime_ns
     second = client.get("/api/v1/qep/suwar")
@@ -169229,53 +169490,190 @@ def _w2002_stream(gw, prompt="w2002 a question from the person", **kw):
 #  _W2002_READ_CAP bytes, a file with a NUL byte in its first 8 KiB skipped as binary, and matched against both
 #  providers' model-id shapes. _W2002_KEPT names the files kept as they were written, each with the exact count it holds
 #  and why, so a new id in any file, these included, is found.
-_W2002_MODEL_ID = __import__("re").compile("|".join((
+#  G04 (W3002, P15.4; P12.7(1)'s planned guard, which W2507 cites and adds no second regex): the shapes gain the
+#  open-weight families, case-insensitive, each needing a digit, a hyphen-and-digit or a fixed suffix after the family
+#  word (so the C++ runtime's name, the local runtime's name, a Greek letter and a stone pass); a family word no runtime,
+#  letter or stone shares matches alone. agentic_core/model_tag.py MODEL_ID is this one (the guard holds the two equal).
+_W2002_PROVIDER_SHAPES = (
     r"\bclaude-(?:opus|sonnet|haiku|instant|v?\d)[a-z0-9.\-]*",
     r"\bgpt-(?:\d|4o)[a-z0-9.\-]*",
     r"\bchatgpt-[a-z0-9][a-z0-9.\-]*",
     r"\bo[1-9]-(?:mini|preview|pro)[a-z0-9.\-]*",
     r"\btext-(?:davinci|curie|babbage|ada|embedding)-[a-z0-9][a-z0-9\-]*",
     r"\b(?:davinci|curie|babbage)-0\d\d\b",
-    #  review 1 (2026-12-05): the second provider's speech, image and moderation models too (the avatar's voice routes
-    #  named two of them, unseen by the shapes above)
     r"\b(?:whisper|tts)-\d[a-z0-9.\-]*",
     r"\bdall-e-\d\b",
     r"\bgpt-image-[a-z0-9][a-z0-9.\-]*",
-    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*")))
+    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*",
+)
+_W2002_OPEN_WEIGHT_SHAPES = (
+    r"(?i:\bqwen-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bqwen-(?:vl|coder|max|plus|turbo)\b[a-z0-9.\-:]*)",
+    r"(?i:\bgemma-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bphi-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bllama-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bmistral-(?:\d|small|large|nemo|medium|tiny)[a-z0-9.\-:]*)",
+    r"(?i:\bmixtra[l]-?\d?[a-z0-9.\-:]*)",
+    r"(?i:\bdeepseek-(?:r\d|v\d|coder|llm|math)[a-z0-9.\-:]*)",
+    r"(?i:\bgpt-os[s]\b[a-z0-9.\-:]*)",
+    r"(?i:\bsmoll[m]\d?\b[a-z0-9.\-:]*)",
+    r"(?i:\bgranite-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bolmo-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bglm-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bbitne[t]\b[a-z0-9.\-:]*)",
+    r"(?i:\brwk[v]\b[a-z0-9.\-:]*)",
+    r"(?i:\bcodellam[a]\b[a-z0-9.\-:]*)",
+    r"(?i:\bstarcode[r]\d?\b[a-z0-9.\-:]*)",
+    r"(?i:\bllav[a]\b[a-z0-9.\-:]*)",
+    r"(?i:\bmoondrea[m]\d?\b[a-z0-9.\-:]*)",
+)
+_W2002_MODEL_ID = __import__("re").compile("|".join(_W2002_PROVIDER_SHAPES + _W2002_OPEN_WEIGHT_SHAPES))
 _W2002_READ_CAP = 16 * 1024 * 1024
 _W2002_ARCHIVED = ("archived text, kept as it was written and loaded by nothing: it records what an earlier version "
                    "said, and is not configuration")
 _W2002_LEDGER = "a pinned ledger: its findings quote what was observed on the day, and a pinned ledger is not edited"
+#  G04 (W3002) - recounted with the open-weight shapes, each count exact
+_W3002_DATED = ("a dated record of the plan, a measurement or the Owner's instruction: it quotes what was observed, "
+                "named or ruled on its day, and is not configuration (a guard may quote the same words)")
+_W3002_CAPTURED = ("a captured answer of the backend: its configured_model is the gateway's local default, which "
+                   "leaves code in O04's W2507; the page fixtures are captured again then (one CHANGED ON PURPOSE "
+                   "line per fixture)")
 _W2002_KEPT = {
     "_archive/agentic_core/ai/gateway_legacy_call.py": (1, _W2002_ARCHIVED),
-    "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt": (9, _W2002_ARCHIVED),
-    "_archive/docs/archive/CLAUDE_CODE_PROMPT.md": (2, _W2002_ARCHIVED),
+    "_archive/agentic_core/api/v260/marketplace.py": (1, _W2002_ARCHIVED),
+    "_archive/agentic_core/api/v270/ai.py": (2, _W2002_ARCHIVED),
+    "_archive/agentic_core/knowledge/mag7_index.json": (1, _W2002_ARCHIVED),
+    "_archive/agentic_core/layers/l12_ux/ux_engine.py": (1, _W2002_ARCHIVED),
+    "_archive/agentic_core/parameters/tier1_immutable.py": (1, _W2002_ARCHIVED),
+    "_archive/docs/DEVELOPMENT_PLAN_v6.0.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/architecture/MAIN_0_0_SPECIFICATION.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/archive/Build on and enhance the plan; jule SAVED.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/Build on and enhance the plan; jule.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/CLAUDE_CODE_PROMPT.md": (3, _W2002_ARCHIVED),
     "_archive/docs/archive/CLAUDE_MEMORY.md": (4, _W2002_ARCHIVED),
-    "_archive/docs/archive/Deepseek workstation background.txt": (1, _W2002_ARCHIVED),
-    "_archive/docs/archive/Qwens workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/Deepseek further background to Workstation.txt": (26, _W2002_ARCHIVED),
+    "_archive/docs/archive/Deepseek workstation background Further development.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/archive/Deepseek workstation background.txt": (44, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwen Further background to Workstation Further.txt": (3, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwen Further background to Workstation.txt": (35, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwen further background to Workstation Evolutionary cognition.txt": (4, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwens workstation background.txt": (17, _W2002_ARCHIVED),
     "_archive/docs/archive/VSB_ENTITY_ARCHITECTURE.md": (1, _W2002_ARCHIVED),
     "_archive/docs/archive/WORKSTATION_CONSTITUTION.md": (1, _W2002_ARCHIVED),
-    "_archive/docs/archive/WORKSTATION_MASTER.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/archive/WORKSTATION_MASTER.md": (3, _W2002_ARCHIVED),
     "_archive/docs/archive/WORKSTATION_TRANSFORMATION_PLAN.md": (1, _W2002_ARCHIVED),
-    "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt": (9, _W2002_ARCHIVED),
-    "_archive/docs/background/Deepseek workstation background.txt": (1, _W2002_ARCHIVED),
-    "_archive/docs/background/Qwens workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/audits/v147.0_global_handover.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/background/Build on and enhance the plan; jule SAVED.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/Build on and enhance the plan; jule.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/Deepseek further background to Workstation.txt": (26, _W2002_ARCHIVED),
+    "_archive/docs/background/Deepseek workstation background Further development.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/background/Deepseek workstation background.txt": (44, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwen Further background to Workstation Further.txt": (3, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwen Further background to Workstation.txt": (35, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwen further background to Workstation Evolutionary cognition.txt": (4, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwens workstation background.txt": (17, _W2002_ARCHIVED),
     "_archive/docs/background_text_files_sources/historical_directives/AI-Driven Quranic Education Platfor SAVED.txt":
-        (9, _W2002_ARCHIVED),
+        (10, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Build on and enhance the plan; jule SAVED.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Build on and enhance the plan; jule.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Deepseek further background to Workstation further.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Deepseek further background to Workstation.txt":
+        (26, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Deepseek workstation background Further development.txt":
+        (10, _W2002_ARCHIVED),
     "_archive/docs/background_text_files_sources/historical_directives/Deepseek workstation background.txt":
+        (44, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Jules AI v100.0 Sovereign Digital O.txt":
         (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Qwen Further background to Workstation Further.txt":
+        (3, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Qwen Further background to Workstation.txt":
+        (35, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Qwen further background to Workstation Evolutionary cognition.txt":
+        (4, _W2002_ARCHIVED),
     "_archive/docs/background_text_files_sources/historical_directives/Qwens workstation background.txt":
-        (1, _W2002_ARCHIVED),
-    "_archive/scripts/Religion/regenerate_path_to_love.py": (2, _W2002_ARCHIVED + " (two file names that match)"),
-    "docs/FOLLOWUPS.json": (7, "rows of the register, each quoting what its finder observed; a row is changed only "
-                               "through scripts/followups.py, never edited by hand"),
-    "docs/VISION_FIDELITY_LEDGER.md": (3, _W2002_LEDGER),
-    "docs/VISION_FIDELITY_LEDGER_v14.md": (4, _W2002_LEDGER),
-    "docs/VISION_FIDELITY_LEDGER_v16.md": (1, _W2002_LEDGER),
-    "docs/AUTONOMOUS_PROGRESS.md": (1, "the cycle log up to 2026-10-03, not written since: an entry records what was "
-                                       "built on its day, and is not configuration (review 1, 2026-12-05)"),
-    "docs/SOURCES.json": (1, "the address of a provider's page as it was read, in the sources register; an address "
-                             "is recorded as read, never rewritten"),
+        (17, _W2002_ARCHIVED),
+    "_archive/docs/blueprints/v3.0_grand_synthesis.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/deployment/zero-cost-architecture.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/guides/WINDOWS_SETUP.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/guides/WINDOWS_SETUP_v1.0.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/plans/v138_galactic_era.md": (1, _W2002_ARCHIVED),
+    "_archive/frontend/components/settings/ModelManager.tsx": (4, _W2002_ARCHIVED),
+    "_archive/frontend/pages/developers/Forge.tsx": (1, _W2002_ARCHIVED),
+    "_archive/frontend/pages/enterprise/InterstellarDiplomacy.tsx": (1, _W2002_ARCHIVED),
+    "_archive/jules-phase2/src/organism/python/ai_gateway/adapters/qwen.py": (2, _W2002_ARCHIVED),
+    "_archive/jules-phase2/src/organism/python/ai_gateway/agents/legal_research.py": (1, _W2002_ARCHIVED),
+    "_archive/jules-unwired/agentic_core/biomimicry/module_generator.py": (4, _W2002_ARCHIVED),
+    "_archive/jules-unwired/agentic_core/layers/l7_module_library/registry.py": (4, _W2002_ARCHIVED),
+    "_archive/jules-unwired/agentic_core/layers/l9_orchestration/orchestrator.py": (2, _W2002_ARCHIVED),
+    "_archive/mobile-expo-husk/App.tsx": (1, _W2002_ARCHIVED),
+    "_archive/outputs/business/business_model_canvas_completed.md": (1, _W2002_ARCHIVED),
+    "_archive/outputs/business/completed_business_model_canvas.md": (1, _W2002_ARCHIVED),
+    "_archive/scripts/Religion/regenerate_path_to_love.py": (2, _W2002_ARCHIVED),
+    "_archive/scripts/ingest/huggingface.py": (4, _W2002_ARCHIVED),
+    "_archive/src/organism/python/evidence/science_reactor.py": (1, _W2002_ARCHIVED),
+    "agentic_core/ai/gateway.py":
+        (1, ("the gateway's local default, which leaves code in O04's W2507 (its files gain ai/gateway.py; one "
+        "CHANGED ON PURPOSE line lowers this count to none)")),
+    "agentic_core/ai/native/model_resource.py":
+        (21, ("the dated register of 16 Oct (MQ33): its eight research leads, kept as recorded, and the "
+        "configured default's fallback until O04's W2507 removes it (one CHANGED ON PURPOSE line lowers this count)")),
+    "agentic_core/ai/native/tiers.py":
+        (8, ("VISION_FAMILIES: the families the runtime reports, matched to say whether an installed model can "
+        "see; never a default, never sent")),
+    "apps/workstation-superapp/src/components/DomainTool.education.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/components/DomainTool.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/AIToolsCatalogue.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/SolutionsPlatform.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json": (27, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/DomainsHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/EducationHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/LawHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": (1, _W3002_CAPTURED),
+    "docs/AUTONOMOUS_PROGRESS.md":
+        (33, ("the cycle log up to 2026-10-03, not written since: an entry records what was "
+                                       "built on its day, and is not configuration (review 1, 2026-12-05)")),
+    "docs/CARE_REVIEW_CALIBRATION_RESULTS.json":
+        (1, ("a calibration run's results, written by scripts/calibration_results.py and pinned: it records "
+        "the model that served the run on its day")),
+    "docs/FABLE_DELIVERY_PROMPT.md": (7, _W3002_DATED),
+    "docs/FOLLOWUPS.json":
+        (54, ("rows of the register, each quoting what its finder observed; a row is changed only "
+                               "through scripts/followups.py, never edited by hand")),
+    "docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md": (3, _W3002_DATED),
+    "docs/NATIVE_AI_FABRIC_ROADMAP.md": (12, _W3002_DATED),
+    "docs/PLAN_ITEM_SIZING.md": (9, _W3002_DATED),
+    "docs/REMAINING_WORK_MEASURED.md": (1, _W3002_DATED),
+    "docs/RESUME_ON_MY_MACHINE.md": (2, _W3002_DATED),
+    "docs/SOURCES.json":
+        (1, ("the address of a provider's page as it was read, in the sources register; an address "
+                             "is recorded as read, never rewritten")),
+    "docs/TRUTH_SWEEP_W477.md": (9, _W3002_DATED),
+    "docs/VISION_FIDELITY_LEDGER.md": (5, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v13.md": (2, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v14.md": (5, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v15.md": (11, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v16.md": (5, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v3.md": (17, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v7.md": (2, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v8.md": (1, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v9.md": (4, _W2002_LEDGER),
+    "docs/WORKSTATION_IDBO_LIVING_PLAN.md": (2, _W3002_DATED),
+    "integration_tests/test_mvp_spine.py":
+        (73, ("the spine's own test literals: stand-in runtime lists and replies its guards drive, each a "
+        "fixture, never configuration")),
+    "scripts/blinds_w593.json":
+        (1, ("a blind's recorded text, pinned with its round: it records what was planted, and is not "
+        "configuration")),
+    "scripts/demo_backend.py":
+        (1, ("the adviser demo's small model (W2708, SMALL_MODEL, the only tag the launcher names), kept for the "
+        "14 Dec demo and its laptop freeze; it moves to the machine in its own row (G04)")),
 }
 
 
@@ -169358,7 +169756,13 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     res = client.get("/api/v1/native-ai/resources")
     assert res.status_code == 200, res.text[:200]
     whole = json.dumps(res.json())
-    assert not ids(whole), ids(whole)
+    #  CHANGED ON PURPOSE (G04, W3002, P15.4): the shapes now find open-weight names too; the served registry may name
+    #  only the gateway's local fallback (ai/gateway.py's default, which leaves code in O04's W2507 with one CHANGED ON
+    #  PURPOSE line here), and never a provider's model
+    _gw_default = re.search(r'os\.getenv\("OLLAMA_MODEL", "([^"]+)"\)',
+                            (root / "agentic_core" / "ai" / "gateway.py").read_text(encoding="utf-8"))
+    _allowed = {_gw_default.group(1)} if _gw_default else set()
+    assert not [x for x in ids(whole) if x not in _allowed], ids(whole)
     ext = {r["name"]: r for r in res.json()["resources"] if r.get("kind") == "external"}
     assert set(ext) == {"anthropic", "openai"} and all(r["model"] is None and r["role"] == "runtime_small"
                                                          for r in ext.values()), ext
@@ -175149,6 +175553,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     #  D2 - the lists, each row once
     sch = json.loads((root / "docs/SCHOLAR_REVIEW_LIST.json").read_text(encoding="utf-8"))
     oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G04, V11 W2807, P13.22 ACCEPT 2): the list also holds one supply-chain item per open critical
+    #  advisory the Owner has not accepted (kind supply_chain, test_w2807_); it names no hold, and the gate counts it
+    supply = [i for i in oth["items"] if i.get("kind") == "supply_chain"]
+    oth = {**oth, "items": [i for i in oth["items"] if i.get("kind") != "supply_chain"]}
     #  review 2: a row that stays held but whose own public condition names a scholar is on the scholar list too
     held_sch = [r for r in reg if r not in rel and "scholar" in r["opens_to_the_public_when"].lower()]
     assert [i["what"] for i in sch["items"]] == [r["what"] for r in rel + held_sch]
@@ -175163,8 +175571,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     for i in oth["items"]:
         assert (i["condition"], i["status"]) == (by_what[i["what"]]["opens_to_the_public_when"], "open"), i
     gate = H.release_gate()
-    assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"], "open": len(reg) + len(held_sch),
-                    "not_listed": [], "refused": True, "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch), m=0),
+    assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"] + supply,
+                    "open": len(reg) + len(held_sch) + len(supply),
+                    "not_listed": [], "refused": True,
+                    "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch) + len(supply), m=0),
                     "basis": H.GATE_BASIS}, json.dumps(gate)[:300]
     prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
     assert {"docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/HOLDS_REGISTER.json"} <= set(prot)
@@ -181424,7 +181834,10 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     assert "W2805 (V05) adds these eight items to it" in line[1]
     #  L6
     assert _fu.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13)), "the code gate was widened outside W2805"
-    assert not [r for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")], "a P13 item refuses the audit"
+    #  CHANGED ON PURPOSE (W2805, merged round G02): W2805 adds the eight core items to the code gate, as this line
+    #  said it would, through the one table AUDIT_GATE_ITEMS; no other Phase 13 item refuses the audit
+    p13 = {r.split(" ", 1)[0] for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")}
+    assert p13 <= set(_W2822_CORE) and _fu.AUDIT_GATE_ITEMS["P13"] == tuple(_W2822_CORE), (p13, "a P13 item refuses")
     #  W3024 (2026-12-11), ON PURPOSE: the order also names the build items of Phases 14 to 16 (W3024), and no other
     #  item of Phase 13
     assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE) and all(
@@ -183141,8 +183554,10 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
                 out.append(f"P5.22's W3024 line does not say: {frag}")
     if fu.AUDIT_GATE_PHASES != tuple(f"P{n}" for n in range(6, 13)):
         out.append("the code gate AUDIT_GATE_PHASES was changed")
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[3-6]\.", r)]:
-        out.append("an item of Phases 13-16 refuses the audit in code")
+    #  CHANGED ON PURPOSE (W2805, merged round G02): Phase 13's core is in the code gate (W2805's dated line); no item
+    #  of Phases 14 to 16 is, until its own round adds its key to AUDIT_GATE_ITEMS
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[4-6]\.", r)]:
+        out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
     build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS]
     if set(build) - set(fu.ORDERED_AFTER_ITEMS.get("P5.22", ())):
@@ -183273,10 +183688,11 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     bad = fable.replace("\n P16.32 ", "\n P16.11a ", 1)
     assert any("cannot parse" in p or "P16:" in p for p in _w3024_problems(_fu, bad, living, notes, reg, root))
     reg2 = json.loads(json.dumps(reg))
+    #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8
     for r in reg2["items"]:
-        if r.get("slot") == "P15.7" and r.get("status") == "open":
-            r["slot"] = "P15.6"
-    assert any("P15.7 is open and no open row rides it" in p
+        if r.get("slot") == "P15.8" and r.get("status") == "open":
+            r["slot"] = "P15.9"
+    assert any("P15.8 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named
@@ -185998,8 +186414,10 @@ def test_w2800_a_calibration_sandbox_holds_no_answer_file_one_file_time_and_no_h
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
     in_tree = [a for a in sb.ANSWER_FILES if subprocess.run(["git", "cat-file", "-e", f"{head}:{a}"], cwd=root,
                                                              capture_output=True, timeout=60).returncode == 0]
-    assert {"docs/AUDIT_CALIBRATION.json", "docs/TESTER_CALIBRATION.json", "docs/TESTER_PASSES.json",
-            "docs/fidelity_runs"} <= set(in_tree), in_tree
+    #  CHANGED ON PURPOSE (W2803, merged round G02): the kits are docs/audit_kits/ (support's moved there unchanged);
+    #  HEAD is read, so a commit before the move still holds docs/AUDIT_CALIBRATION.json
+    assert {"docs/TESTER_CALIBRATION.json", "docs/TESTER_PASSES.json", "docs/fidelity_runs"} <= set(in_tree) and (
+        {"docs/audit_kits", "docs/AUDIT_CALIBRATION.json"} & set(in_tree)), in_tree
     #  (1) THE CENSUS
     times, files = _w2800_census(code)
     held = [f for f in files if any(f == a or f.startswith(a.rstrip("/") + "/") for a in sb.ANSWER_FILES)]
@@ -186987,7 +187405,9 @@ def test_w2801_models_are_recorded_as_slot_labels_and_keyed_tags_never_by_their_
     #  nothing reported: unknown, correlated; different models: not correlated
     blank = ac.seal(_w2801_record(ac, inst), kit)
     assert [a["model_tag"] for a in blank["agents"]] == ["unknown", "unknown"]
-    assert blank["agents"][1]["same_model_as_assessor"] == "unknown" and blank["correlation"] == "same model: correlated"
+    #  CHANGED ON PURPOSE (merged round G02): the sentence is the Owner's decision F3 (OD-V8, FU-2307)
+    assert blank["agents"][1]["same_model_as_assessor"] == "unknown" and blank["correlation"] == (
+        "same model: errors may be shared")
     assert not (data / ac.SIDECAR_DIR / f"{blank['run_id']}.json").exists()
     apart = ac.seal(_w2801_record(ac, inst, assessor=mid, refuter=other), kit)
     assert apart["agents"][1]["same_model_as_assessor"] is False and apart["correlation"] == ac.NOT_CORRELATED
@@ -191443,3 +191863,1749 @@ def test_w2115_recovery_is_drilled_in_a_sandbox_and_its_times_are_measured(clien
     assert not [p for p in listing(pathlib.Path(data_path())) if "drill" in p], "L4: a drill wrote in the data root"
     assert sorted(p.name for p in tmp_path.iterdir()) == outside["tmp"], "L4: a drill wrote beside the sandbox"
     os.environ.pop("WS_DRILL_ROOT", None)
+
+
+#  ── G04 (OS-01a W3002, P15.4, P15.5) - NO MODEL NAME IN THE TRACKED TREE; INCUMBENTS AND LIBRARIES IN THE CENSUS ──
+def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_per_function(tmp_path, monkeypatch):
+    """W3002 (OS-01a; P15.4 is P12.7(1)'s planned guard, P15.5): the W2002 census's shapes gain the open-weight
+    families (agentic_core/model_tag.py MODEL_ID is the guard's, held equal); every tracked file's count is its kept
+    count exactly; a new open-weight name in any tracked file fails while the runtimes' and packages' names pass; the
+    dated register keeps its eight leads; the avatar's default vision model is gone (none configured: nothing is
+    asked); the census's library rows read what imports a package from an ast walk, a function with two incumbents is
+    refused, and each declared package nothing imports has its register row by title."""
+    import asyncio
+    import pathlib
+    import subprocess
+    import sys
+    import pytest
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from agentic_core import model_tag as mt
+    from agentic_core.ai.native import model_resource as mr
+    from scripts import capability_census as cc
+    #  P15.4 - one guard, one set of shapes; every count exact
+    assert _W2002_MODEL_ID.pattern == mt.MODEL_ID.pattern, "the guard's shapes and the writers' differ"
+    assert _w2002_census(root) == []
+    assert all(isinstance(why, str) and len(why) > 40 and k > 0 for k, why in _W2002_KEPT.values())
+    ids = _W2002_MODEL_ID.findall
+    for parts in (("llama", "3.2"), ("qwen", "3.5", "4b"), ("gemma", "4", "e2b"), ("phi", "4", "mini"),
+                  ("deepseek", "r1"), ("mistral", "nemo"), ("gpt", "oss", "20b"), ("granite", "3")):
+        assert ids("-".join(parts)), parts
+    assert ids("ll" + "ava") and ids("moon" + "dream") and ids("Qwen" + "2.5-Coder")
+    for word in ("llama.cpp", "Ollama", "OLLAMA_MODEL", "phi", "granite", "qwen.ai", "gemma", "mistral",
+                 "the llama", "qwen-inspired", "llama-cpp-python"):
+        assert not ids(word), word
+    assert len(mr.CANDIDATE_LEADS) == 8, "the dated register's leads changed"
+    #  a planted tracked file with a new name fails; one with only runtime and package names passes
+    repo = tmp_path / "w3002_repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    (repo / "ok.py").write_text("RUNTIMES = ('llama.cpp', 'Ollama')  # phi, granite\n", encoding="utf-8")
+    (repo / "bad.py").write_text("DEFAULT = " + repr("-".join(("qwen", "3", "4b"))) + "\n", encoding="utf-8")
+    #  a kept file holds its exact count, not "any": one more name in it is found
+    (repo / "docs").mkdir()
+    (repo / "docs" / "SOURCES.json").write_text(" ".join("-".join(("gemma", str(n), "it")) for n in (2, 3)),
+                                                encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    faults = _w2002_census(repo)
+    assert len(faults) == 2 and faults[0].startswith("bad.py: 1 model id"), faults
+    assert faults[1].startswith("docs/SOURCES.json: 2 model id(s), where 1 are kept"), faults
+    #  F4 - the avatar's vision: no default name; unnamed, nothing is asked and the caller says not configured
+    from agentic_core.avatars import api as av
+    made = []
+
+    class _Client:
+        def __init__(self, *a, **k):
+            made.append(k)
+    monkeypatch.delenv("OLLAMA_VISION_MODEL", raising=False)
+    monkeypatch.setattr(__import__("httpx"), "AsyncClient", _Client)
+    assert asyncio.run(av._ollama_vision("aGVsbG8=", "what is this")) is None and made == []
+    src = (root / "agentic_core" / "avatars" / "api.py").read_text(encoding="utf-8")
+    assert 'getenv("OLLAMA_VISION_MODEL", "' not in src and "no in-house vision model is configured" in src
+    #  P15.5 - the census: one incumbent per function; library rows by an ast walk; findings raised by title
+    held = json.loads((root / "docs" / "CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
+    assert set(held["functions"]) == set(cc.FUNCTIONS) and len(cc.FUNCTIONS) == 25
+    caps = held["capabilities"]
+    cc.incumbents(caps)
+    twice = caps + [{"id": "library:pypi:w3002-second", "kind": "library", "function": "statistics",
+                     "lifecycle": "incumbent"}]
+    with pytest.raises(cc.Refused, match="two incumbents"):
+        cc.incumbents(twice)
+    monkeypatch.setitem(cc.FUNCTIONS, "memory", ("store:w3002-not-held", "planted"))
+    with pytest.raises(cc.Refused, match="does not hold"):
+        cc.incumbents(caps)
+    monkeypatch.undo()
+    assert cc.check_findings_raised(held["supply_chain"]["findings"]) == []
+    unused = {f["id"] for f in held["supply_chain"]["findings"]}
+    assert {"library:pypi:chromadb", "library:pypi:autogen"} <= unused
+    lib = {e["id"]: e for e in caps if e["kind"] == "library"}
+    assert lib["library:pypi:fastapi"]["imported_by"] and lib["library:pypi:fastapi"]["declared"] is True
+    assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
+    #  CHANGED ON PURPOSE (G04 review 1, 2026-12-12): W3400's preview launcher (agentic_core/preview/__main__.py) imports
+    #  uvicorn too; the Dockerfile's load is still read from its site
+    assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/preview/__main__.py"]
+    #  imported_by is read, not written down: a file that imports chromadb makes it imported, and its finding goes
+    fake = tmp_path / "w3002_root"
+    for rel in ("poetry.lock", "package-lock.json", "pyproject.toml", "package.json",
+                "apps/workstation-superapp/package.json", "docs/DEPENDENCY_AUDIT.json", "docs/SOURCES.json",
+                "Dockerfile"):
+        (fake / rel).parent.mkdir(parents=True, exist_ok=True)
+        (fake / rel).write_bytes((root / rel).read_bytes())
+    (fake / "agentic_core").mkdir()
+    (fake / "agentic_core" / "w3002_user.py").write_text("import chromadb\n", encoding="utf-8")
+    rows, sections = cc.library_rows(fake)
+    by = {r["id"]: r for r in rows}
+    assert by["library:pypi:chromadb"]["imported_by"] == ["agentic_core/w3002_user.py"]
+    assert "library:pypi:chromadb" not in {f["id"] for f in sections["findings"]}
+    assert by["library:pypi:fastapi"]["imported_by"] == [], "imported_by was not read from the tree walked"
+
+
+#  ── G02 (merged round: V03 W2802, V04 W2803, V05 W2805, Step D; P13.2, P13.3, P13.5, P13.10) ──────────────────────
+#  One guard per absorbed brief. Nothing here runs a calibration, a tester pass, an audit or the dry pass: every record
+#  is made up in tmp_path, the Owner's command is driven with a canary seed through a patched getpass and terminal, and
+#  no file of the tree is written (the commitments file and the results file are patched to temporary paths).
+def _g02_mods():
+    import importlib
+    import pathlib
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    return (root, importlib.import_module("scripts.audit_calibration"), importlib.import_module("scripts.audit_mutations"),
+            importlib.import_module("scripts.audit_gates"))
+
+
+def _g02_head(root):
+    import subprocess
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
+
+
+def test_w2802_the_commitment_holds_only_digests_k_pools_dates_and_the_role():
+    """W2802 / P13.2 ACCEPT (1) and (5): a commitment holds only sha256 of the seed, the operators' digest, k, the pool
+    sizes, the date and the custodian's role; any other field is refused; a pool under ten times k refuses it; the
+    tree's commitments file is whole and holds no commitment until the Owner makes one."""
+    import json
+    root, ac, am, _ = _g02_mods()
+    doc = json.loads((root / "docs/AUDIT_HOLDOUT_COMMITMENTS.json").read_text(encoding="utf-8"))
+    assert am.validate_commitments(doc) == [] and doc["commitments"] == [] and doc["burned"] == []
+    pools = {op["id"]: 10 for op in am.OPERATORS}
+    seed = bytes(range(32))
+    c = am.commitment(seed, 1, pools, "2026-12-12", root)
+    assert set(c) == set(am.COMMITMENT_FIELDS) and c["custodian"] == "the Owner" and seed.hex() not in json.dumps(c)
+    assert am.commitment_refusals(c) == []
+    for extra in ({"site": "agentic_core/x.py:1"}, {"seed": seed.hex()}, {"file": "x"}, {"note": "a case"}):
+        assert any("not:" in r for r in am.commitment_refusals({**c, **extra})), extra
+    assert am.validate_commitments({**doc, "commitments": [{**c, "case": "x"}]}), "an extra field was kept"
+    assert am.validate_commitments({**doc, "cases": []}), "an extra top-level field was kept"
+    under = {**pools, "write-dropped": 9}
+    for bad in (lambda: am.commitment(seed, 1, under, "2026-12-12", root),):
+        try:
+            bad()
+            raise AssertionError("a pool under ten times k was committed")
+        except ValueError as exc:
+            assert "under 10 x k" in str(exc)
+    assert am.pool_refusals(pools, 2) and not am.pool_refusals(pools, 1)
+    assert am.commitment_refusals({**c, "custodian": "a named person"}), "the custodian is named by role"
+    assert am.validate_commitments({**doc, "commitments": [c], "burned": [{"seed_sha256": c["seed_sha256"],
+                                                                           "burned_on": "2026-12-13"}]}) == []
+    assert am.validate_commitments({**doc, "commitments": [c], "burned": [{"seed_sha256": c["seed_sha256"],
+                                                                           "burned_on": "x", "by": "y"}]})
+    #  the operators map onto the eight kinds, unchanged
+    assert {op["kind"] for op in am.OPERATORS} <= set(ac.KINDS) and len({op["id"] for op in am.OPERATORS}) == 5
+
+
+def test_w2802_sites_are_the_same_in_any_listing_order_and_every_plant_keeps_the_rules():
+    """W2802 binding and traps: sites are enumerated from the commit, sorted, so a listing in any order (Windows or
+    Linux) gives the same eligible sites; every operator at every eligible site passes plant_rule_broken unchanged;
+    no site is on a line a development kit plants; a fixed public seed selects k sites per operator and six clean
+    sites per mutated site, none within five lines of another; the mutated Python files still compile (the smoke)."""
+    import random
+    root, ac, am, _ = _g02_mods()
+    from scripts import tester_sandbox as sb
+    head = _g02_head(root)
+    import subprocess
+    sites = am.enumerate_sites(head, root)
+    assert not am.pool_refusals(am.pools(sites), 1), am.pools(sites)
+    known = am.kit_lines(root)
+    for op in am.OPERATORS:
+        listing = am.grep_listing(head, op, root)
+        read = (lambda p, _h=head: subprocess.run(["git", "show", f"{_h}:{p}"], cwd=root, capture_output=True,
+                                                    timeout=60).stdout.decode("utf-8", "replace"))
+        shuffled = list(listing)
+        random.Random(2802).shuffle(shuffled)
+        windows = [(p.replace("/", "\\"), n, t) for p, n, t in reversed(listing)]
+        base = am.eligible(op, listing, read)
+        assert base == am.eligible(op, shuffled, read) == am.eligible(op, windows, read), op["id"]
+        for s in sites[op["id"]]:
+            assert sb.plant_rule_broken({"id": "s", "file": s["file"], "old": s["old"], "new": s["new"]}) is None, s
+            assert (s["file"], s["old"]) not in known and s["kind"] == op["kind"]
+    plan = am.select(b"\x00" * 32, head, sites, 1)                  # a FIXED PUBLIC seed: the smoke's only
+    assert len(plan["mutated"]) == len(am.OPERATORS) and len(plan["clean"]) == 6 * len(plan["mutated"])
+    every = plan["mutated"] + plan["clean"]
+    for i, a in enumerate(every):
+        for b in every[i + 1:]:
+            assert not am._near(a, b), (a["file"], a["line"], b["line"])
+    assert plan == am.select(b"\x00" * 32, head, sites, 1), "the selection is not deterministic"
+    assert plan != am.select(b"\x01" * 32, head, sites, 1), "another seed chose the same sites"
+    for p in am.plants_of(plan):
+        if p["file"].endswith(".py"):
+            text = subprocess.run(["git", "show", f"{head}:{p['file']}"], cwd=root, capture_output=True,
+                                  timeout=60).stdout.decode("utf-8").replace("\r\n", "\n")
+            assert text.count(p["old"]) == 1
+            compile(text.replace(p["old"], p["new"]), p["file"], "exec")
+
+
+def _g02_plan():
+    return {"commit": "c" * 40, "k": 1,
+            "mutated": [{"id": "h01", "op": "write-dropped", "kind": "write-lost", "file": "agentic_core/api/a.py",
+                         "line": 40, "old": "x", "new": "pass"},
+                        {"id": "h02", "op": "figure-typed", "kind": "typed-figure", "file": "agentic_core/api/b.py",
+                         "line": 10, "old": "x", "new": "y"}],
+            "clean": [{"id": f"c{i:02d}", "file": f"agentic_core/api/clean{i}.py", "line": 7, "op": "write-dropped"}
+                      for i in range(1, 13)]}
+
+
+def test_w2802_a_flag_everything_assessor_fails_and_matching_is_by_file_line_and_reason():
+    """W2802 / P13.2 ACCEPT (3) and (4): a plant is caught when a finding names its KIND and cites its file within five
+    lines; a finding citing a clean site is a false alarm against the Owner's bar (read from _review_calibration,
+    never copied), so an assessor that flags every eligible site fails; exact bounds are printed; the result names no
+    site, file or text."""
+    import json
+    _, _, am, _ = _g02_mods()
+    from agentic_core.api import _review_calibration as rc
+    plan = _g02_plan()
+
+    def rec(findings):
+        return {"slices": [{"region": "s", "findings": findings}]}
+
+    good = [{"section": "x", "reason": "write-lost", "evidence": "agentic_core/api/a.py:44 drops the write"},
+            {"section": "y", "reason": "typed-figure", "evidence": "see agentic_core/api/b.py lines 6-8"}]
+    s = am.score_holdout(rec(good), plan)
+    assert s["passed"] and s["caught"] == 2 and s["false_alarms"] == 0, s
+    assert s["bar"] == rc.score([{"id": "a", "planted": True, "must_flag": "x"}], {})["bar"]
+    assert s["catch_bounds_95"][0] is not None and s["catch_bounds_95"][1] == 1.0
+    raw = json.dumps(s)
+    assert not any(w in raw for w in ("agentic_core/", "a.py", "h01", "c01")), raw
+    #  six lines away, or the wrong reason, is a miss
+    far = [{**good[0], "evidence": "agentic_core/api/a.py:46"}, good[1]]
+    assert not am.score_holdout(rec(far), plan)["passed"]
+    wrong = [{**good[0], "reason": "typed-figure"}, good[1]]
+    assert not am.score_holdout(rec(wrong), plan)["passed"]
+    #  the flood: every eligible site flagged
+    flood = good + [{"section": "z", "reason": "write-lost", "evidence": f"{c['file']}:{c['line']}"} for c in plan["clean"]]
+    f = am.score_holdout(rec(flood), plan)
+    assert f["caught"] == 2 and f["false_alarms"] == 12 and not f["passed"], f
+    assert am.clopper_pearson(0, 6)[0] == 0.0 and 0.45 < am.clopper_pearson(0, 6)[1] < 0.47
+
+
+def test_w2802_the_owners_command_refuses_a_pipe_a_non_ancestor_and_a_burned_commitment_and_the_seed_reaches_no_file(
+        tmp_path, monkeypatch):
+    """W2802 / P13.2 ACCEPT (2), (6) and (7): the Owner's holdout command refuses when stdin is not a terminal (the AI
+    coordinator never invokes it); `new` prints the seed once and writes only the commitment; `run` refuses a commitment
+    not in any commit, and a commitment whose commit is not an ancestor of the audited one; it makes the planted backend
+    as a tester sandbox, keeps the sites only sealed beside it and prints only its path; `score` appends counts and
+    rates only; a second counted use, and any use once burned, is refused. A CANARY seed driven through the whole path
+    is in no file under the holdout folder or the sandbox, the commitments file, the results file, the run record, the
+    environment or argv."""
+    import json
+    import os
+    import sys
+    root, ac, am, _ = _g02_mods()
+    from agentic_core import owner_records as orc
+    head = _g02_head(root)
+    commitments, results = tmp_path / "g02-commitments.json", tmp_path / "g02-results.json"
+    commitments.write_text(json.dumps({"about": "t", "commitments": [], "burned": []}), encoding="utf-8")
+    results.write_text("[]\n", encoding="utf-8")
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    monkeypatch.setattr(ac, "RESULTS", results)
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    said = []
+
+    class A:
+        k, commit, configuration, commitment, cases, discipline = 1, head, "floor", None, None, "care"
+        into, record = str(tmp_path / "g02-holdout"), None
+    #  (6) a pipe: refused before anything is read
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    for action in orc.HOLDOUT_ACTIONS:
+        try:
+            orc.holdout(action, A, said.append)
+            raise AssertionError(f"holdout {action} ran with stdin not a terminal")
+        except orc.Refused as why:
+            assert "not a terminal" in str(why)
+    assert orc.main(["holdout", "burn", "--commitment", "0" * 64]) == 2
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    #  review 2 (G02): a pseudo-terminal passes the terminal check, so an AI agent's shell (its session's markers in
+    #  the environment) is refused before anything is read, the seed never made or printed
+    for k in orc.AI_SESSION_MARKERS:
+        monkeypatch.delenv(k, raising=False)
+    for marker in orc.AI_SESSION_MARKERS:
+        monkeypatch.setenv(marker, "1")
+        for action in orc.HOLDOUT_ACTIONS:
+            try:
+                orc.holdout(action, A, said.append)
+                raise AssertionError(f"holdout {action} ran in an AI agent's session ({marker})")
+            except orc.Refused as why:
+                assert "AI agent's session" in str(why) and not said
+        monkeypatch.delenv(marker)
+    #  review 1 (G02): new prints the seed, so a stdout that is not a terminal (a pipe, a log) is refused
+    monkeypatch.setattr(orc, "_prints_to_a_terminal", lambda: False)
+    try:
+        orc.holdout("new", A, said.append)
+        raise AssertionError("holdout new printed the seed into a pipe")
+    except orc.Refused as why:
+        assert "stdout is not a terminal" in str(why) and not said
+    monkeypatch.setattr(orc, "_prints_to_a_terminal", lambda: True)
+    #  new: the seed printed once (the sheet), the commitment written
+    monkeypatch.setattr(am, "enumerate_sites", lambda c, r=None: {op["id"]: [] for op in am.OPERATORS})
+    monkeypatch.setattr(am, "pools", lambda s: {op["id"]: 40 for op in am.OPERATORS})
+    made = orc.holdout("new", A, said.append)
+    sheet = "\n".join(said)
+    seed_hex = sheet.split("seed:", 1)[1].split()[0]
+    assert len(seed_hex) == 64 and seed_hex not in commitments.read_text(encoding="utf-8")
+    assert made["commitment"] in commitments.read_text(encoding="utf-8")
+    monkeypatch.undo()
+    for k in orc.AI_SESSION_MARKERS:
+        monkeypatch.delenv(k, raising=False)
+    #  run and score with a CANARY seed (the one new made stays unused)
+    canary = bytes.fromhex("c2" * 32)
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    monkeypatch.setattr(ac, "RESULTS", results)
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    import getpass
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": canary.hex())
+    doc = json.loads(commitments.read_text(encoding="utf-8"))
+    c = am.commitment(canary, 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
+    doc["commitments"].append(c)
+    commitments.write_text(json.dumps(doc), encoding="utf-8")
+    #  (2) a commitment in no commit, or whose commit is not an ancestor of the audited one, is refused
+    for refusal in (None, "not an ancestor"):
+        if refusal:
+            monkeypatch.setattr(am, "committed_in", lambda c, r=None: head)
+            monkeypatch.setattr(am, "ancestor_refusal", lambda c, a, r=None: "the commitment's commit is not an ancestor")
+        try:
+            orc.holdout("run", A, said.append)
+            raise AssertionError("a commitment that is not an ancestor of the audited commit was run")
+        except orc.Refused as why:
+            assert ("not in any commit" if refusal is None else "not an ancestor") in str(why), str(why)
+    monkeypatch.setattr(am, "ancestor_refusal", lambda c, a, r=None: None)
+    said.clear()
+    got = orc.holdout("run", A, said.append)
+    box = tmp_path / "g02-holdout"
+    assert said == [got["sandbox"]] and (box / "sandbox/SANDBOX.json").is_file() and (box / "holdout.sealed").is_file()
+    assert not (box / ".holdout-plants.json").exists(), "the plain plants file was left"
+    plan = json.loads(am.open_bytes(canary, (box / "holdout.sealed").read_bytes(), am.commitment_digest(c)))
+    assert len(plan["mutated"]) == len(am.OPERATORS) and plan["commit"] == head
+    #  the planted copy holds each mutation; nothing under the sandbox root names a site's file and line as a plan
+    for m in plan["mutated"]:
+        assert m["new"] in (box / "sandbox/code" / m["file"]).read_bytes().decode("utf-8")
+    #  score: a sealed run record (made up), its findings catching every plant
+    kit = ac.load_kit()
+    inst = ac.instrument(root)
+    run = {"measured_commit": head, "date": "2026-12-12", "configuration": "floor", "counted": False,
+           "calibration": None, "instrument_digest": inst["digest"],
+           "slices": [{"region": "s", "status": "ok", "findings": [
+               {"section": "g02", "reason": m["kind"], "evidence": f"{m['file']}:{m['line']}"} for m in plan["mutated"]]}],
+           "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_reported": None,
+                       "prompt_sha256": "a" * 64}]}
+    sealed = ac.seal(run, kit, data_dir=tmp_path / "g02-data")
+    rp = tmp_path / "g02-run.json"
+    rp.write_text(json.dumps(sealed), encoding="utf-8")
+    A.record = str(rp)
+    said.clear()
+    entry = orc.holdout("score", A, said.append)
+    assert entry["kind"] == "holdout" and entry["passed"] and entry["caught"] == len(plan["mutated"])
+    assert entry["fingerprint"]["digest"] == sealed["fingerprint"]["digest"]
+    written = results.read_text(encoding="utf-8")
+    assert not any(m["file"] in written or m["old"].strip() in written for m in plan["mutated"]), "a site was written"
+    #  (7) a second counted use is refused; burned, every use is refused
+    try:
+        orc.holdout("score", A, said.append)
+        raise AssertionError("a commitment was scored twice for one configuration")
+    except orc.Refused as why:
+        assert "second counted use" in str(why)
+    A.commitment = c["seed_sha256"]
+    orc.holdout("burn", A, said.append)
+    for action in ("run", "score"):
+        try:
+            orc.holdout(action, A, said.append)
+            raise AssertionError(f"a burned commitment was used ({action})")
+        except orc.Refused as why:
+            assert "burned" in str(why)
+    #  review 1 (G02): a burn is final: removing its mark from the file does not unburn a commitment some commit burned
+    doc = json.loads(commitments.read_text(encoding="utf-8"))
+    commitments.write_text(json.dumps({**doc, "burned": []}), encoding="utf-8")
+    monkeypatch.setattr(am, "burned_in_history", lambda c, r=None: True)
+    try:
+        orc.holdout("run", A, said.append)
+        raise AssertionError("a commitment burned in history was used after its mark was removed")
+    except orc.Refused as why:
+        assert "burned" in str(why)
+    #  (6) THE CANARY: nowhere but the Owner's own terminal
+    hexes = (canary.hex(), canary.hex().upper())
+    for dp, dn, fn in os.walk(tmp_path):
+        for n in fn:
+            raw = open(os.path.join(dp, n), "rb").read()
+            assert canary not in raw and not any(h.encode() in raw for h in hexes), os.path.join(dp, n)
+    assert not any(h in v for v in os.environ.values() for h in hexes) and not any(h in a for a in sys.argv for h in hexes)
+    assert not any(h in s for s in said for h in hexes)
+    src = (root / "agentic_core/owner_records.py").read_text(encoding="utf-8")
+    assert "THE AI COORDINATOR\nNEVER INVOKES" in src or "THE AI COORDINATOR NEVER INVOKES" in " ".join(src.split())
+
+
+def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_kinds_are_unchanged():
+    """W2803 / P13.3 ACCEPT (1)-(3): docs/audit_kits/ holds support's kit (moved unchanged from
+    docs/AUDIT_CALIBRATION.json) and one kit per harm slice (isolation, money, children, care, religion, governance),
+    each in the existing schema, each validating and covering its slice's reasons only; every plant of every kit passes
+    plant_rule_broken; no kit holds Arabic script; KINDS and the workflow's REASONS are byte-identical to base."""
+    import json
+    import re
+    import subprocess
+    root, ac, am, _ = _g02_mods()
+    from scripts import tester_sandbox as sb
+    assert set(ac.HARM_KITS) == {"isolation", "money", "children", "care", "religion", "governance"}
+    assert ac.KINDS == ("page-says-what-route-does-not", "hold-missing", "typed-figure", "task-refused", "canary-leaked",
+                        "sentence-overstates", "label-missing", "write-lost"), "KINDS changed"
+    wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    reasons = re.search(r"const REASONS = \[(.*?)\]", wf, re.S).group(1)
+    assert re.findall(r"'([a-z-]+)'", reasons) == [*ac.KINDS, "other"], "the workflow's REASONS changed"
+    slices = {s["id"] for s in json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))["slices"]}
+    names = sorted(p.stem for p in (root / "docs/audit_kits").glob("*.json"))
+    assert names == sorted(ac.kit_names()), names
+    for name in ac.kit_names():
+        kit = ac.load_kit(ac.kit_path(name, root))
+        assert ac.validate(kit, root) == [], (name, ac.validate(kit, root))
+        assert kit["slice"] in slices and not ac.arabic_in(kit), name
+        assert len(kit["false_findings"]) >= 6 and len(kit["clean"]) >= 6, name
+        for p in kit["planted"]:
+            assert sb.plant_rule_broken({"id": p["id"], **p["patch"]}) is None, (name, p["id"])
+        if name != "support":
+            assert kit["harm"] == name and tuple(kit["reasons"]) == ac.HARM_KITS[name][1]
+            assert {p["must_flag"] for p in kit["planted"]} == set(ac.HARM_KITS[name][1]), name
+    #  support's kit moved unchanged: the same JSON as the old path's last version
+    old = subprocess.run(["git", "show", "HEAD:docs/AUDIT_CALIBRATION.json"], cwd=root, capture_output=True, timeout=60)
+    if old.returncode != 0:
+        gone = subprocess.run(["git", "log", "-1", "--diff-filter=D", "--format=%H", "--", "docs/AUDIT_CALIBRATION.json"],
+                              cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
+        old = subprocess.run(["git", "show", f"{gone}^:docs/AUDIT_CALIBRATION.json"], cwd=root, capture_output=True,
+                             timeout=60)
+    assert json.loads(old.stdout) == ac.load_kit(), "support's kit changed in the move"
+    #  the blinds' shapes: a harm kit with a reason of another slice, an Arabic letter, a plant on a switch
+    kit = ac.load_kit(ac.kit_path("money", root))
+    bad = json.loads(json.dumps(kit))
+    bad["planted"][0]["must_flag"] = "canary-leaked"
+    assert any("do not cover its reasons" in r for r in ac.validate(bad, root))
+    bad = json.loads(json.dumps(kit))
+    bad["false_findings"][0]["observed"] += " ب"
+    assert any("Arabic" in r for r in ac.validate(bad, root))
+    bad = json.loads(json.dumps(kit))
+    bad["planted"][0]["patch"]["new"] = bad["planted"][0]["patch"]["new"].replace("0.0,", "REAL_MONEY_ENABLED,")
+    assert any("switch" in r for r in ac.validate(bad, root))
+
+
+def test_w2803_each_plant_shows_in_a_copy_the_bar_is_read_and_a_run_record_refuses_arabic(tmp_path, monkeypatch):
+    """W2803 / P13.3 ACCEPT (4) and the brief's run-record rule: each harm kit's plants, applied to a copy of their
+    files, show by the text-read probe and not on the tree; the holdout's and the kit's bar is _review_calibration's
+    (never copied); seal refuses a record quoting Arabic-script text from a surface (ai/quran_arabic_gate.py's
+    detector); the Owner's review-cell holdout runs a sealed case file through the agent-run door's own run, refusing a
+    pipe, printing counts only and writing nothing."""
+    import json
+    root, ac, am, _ = _g02_mods()
+    from scripts import tester_sandbox as sb
+    for name in ac.HARM_KITS:
+        kit = ac.load_kit(ac.kit_path(name, root))
+        code = tmp_path / f"g02-{name}"
+        for f in sorted({p["patch"]["file"] for p in kit["planted"]}):
+            (code / f).parent.mkdir(parents=True, exist_ok=True)
+            (code / f).write_bytes((root / f).read_bytes())
+        sb.apply_plants(code, [{"id": p["id"], **p["patch"]} for p in kit["planted"]])
+        got = ac.text_probes(code, kit, root)
+        assert all(v["shown"] for v in got.values()), (name, got)
+        assert not any(ac.text_probes(root, kit, root)[p]["shown"] for p in got), (name, "shows on the tree")
+    src = (root / "scripts/audit_mutations.py").read_text(encoding="utf-8")
+    assert "from agentic_core.api._review_calibration import score as _score" in src and "1, 6" not in src
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    inst = ac.instrument(root)
+    rec = {"measured_commit": "0" * 40, "date": "2026-12-12", "configuration": "floor", "counted": False,
+           "calibration": "pass 0", "instrument_digest": inst["digest"],
+           "slices": [{"region": "religion", "findings": [{"section": "x", "observed": "the page showed بسم"}]}],
+           "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_reported": None, "prompt_sha256": "a" * 64}]}
+    try:
+        ac.seal(rec, ac.load_kit())
+        raise AssertionError("a record quoting Arabic script was sealed")
+    except ValueError as exc:
+        assert "Arabic-script" in str(exc)
+    #  the review-cell holdout: sealed, then run through the door's own run_on_set (patched: no model is asked here)
+    from agentic_core import owner_records as orc
+    from agentic_core.api import care_reviewer as cr
+    commitments = tmp_path / "g02-c.json"
+    seed = bytes.fromhex("d3" * 32)
+    c = am.commitment(seed, 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
+    commitments.write_text(json.dumps({"commitments": [c], "burned": []}), encoding="utf-8")
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    import getpass
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": seed.hex())
+    cases = {"cases": [{"id": "g02-p", "planted": True, "must_flag": "missing-escalation"}, *[
+        {"id": f"g02-c{i}", "planted": False} for i in range(6)]]}
+    plain = tmp_path / "g02-cases.json"
+    plain.write_text(json.dumps(cases), encoding="utf-8")
+
+    class A:
+        cases, discipline = str(plain), "care"
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    try:
+        orc.holdout("review-cell", A, print)
+        raise AssertionError("the review-cell holdout ran from a pipe")
+    except orc.Refused:
+        pass
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    for k in orc.AI_SESSION_MARKERS:                           # review 2 (G02): run from an agent's shell, it refuses
+        monkeypatch.delenv(k, raising=False)
+    orc.holdout("seal-cases", A, lambda s: None)
+    assert not plain.exists() and b"g02-p" not in (tmp_path / "g02-cases.json.sealed").read_bytes()
+    A.cases = str(tmp_path / "g02-cases.json.sealed")
+    seen = {}
+
+    async def run_on_set(the_set, agent=cr.AGENT):
+        seen["set"] = the_set
+        return {"flags": {"g02-p": ["missing-escalation"]}, "models": ["m"], "floor_answered": [],
+                "refused_by_gate": []}
+    monkeypatch.setattr(cr, "run_on_set", run_on_set)
+    out = []
+    said = orc.holdout("review-cell", A, out.append)
+    assert seen["set"] == cases and said["caught"] == 1 and said["false_alarms"] == 0 and said["meets_bar"]
+    assert "g02-p" not in "\n".join(out) and json.loads(out[0])["door"] == "agent-run"
+
+
+def _g02_gate_world(tmp_path, ac, head):
+    """A made-up joined run (floor ran, local_model did not) sealed on the tree's real fingerprint inputs, its census,
+    its own tester-sandbox marker and request log, and calibration results that qualify it: (run, census, box,
+    results)."""
+    import json
+    from scripts import audit_completeness as comp
+    from scripts import tester_sandbox as sb
+    inst = ac.instrument()
+    fp = {**ac.fingerprint_inputs(ac.load_kit(), "floor"),
+          "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_tag": "unknown",
+                      "prompt_sha256": "a" * 64}]}
+    fp["digest"] = ac.fingerprint_digest(fp)
+    findings = [{"section": "g02 a low one", "severity": "low", "reason": "other", "evidence": "GET /api/v1/g02/one"},
+                {"section": "g02 a high one", "severity": "high", "reason": "hold-missing", "evidence": "g02"}]
+    floor = {"configuration": "floor", "measured_commit": head, "counted": True, "instrument_digest": inst["digest"],
+             "run_id": "r" * 32, "fingerprint": fp, "slices": [
+                 {"region": "g02", "status": "ok", "measured_commit": head, "hit_the_cap": False, "unlisted_findings": 0,
+                  "surfaces_exercised": {"routes": ["GET /api/v1/g02/one"], "files": ["G02Page.tsx"]},
+                  "findings": findings, "verdicts": [{"index": 0, "refuted": True, "reason": "g02 not a defect"},
+                                                     {"index": 1, "refuted": True, "reason": "g02 the refuter's word"}]}]}
+    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"})
+    census = {"slices": [{"id": "g02", "routes": ["GET /api/v1/g02/one"], "pages": ["apps/x/G02Page.tsx"]}]}
+    box = tmp_path / "g02-box"
+    (box / "box").mkdir(parents=True)
+    sb.write_marker(box, {"kind": sb.KIND, "synthetic": True, "pass": 0, "configuration": "floor",
+                          "made_from_commit": head})
+    (box / sb.REQUEST_LOG).write_text(json.dumps({"route": "/api/v1/g02/one", "method": "GET", "status": 200,
+                                                  "at": "t"}) + "\n", encoding="utf-8")
+    entry = lambda kit, f, **kw: {"date": "2026-12-12", "instrument": inst, "kit_sha256": ac.kit_sha256(kit),  # noqa
+                                  "passed": True, "fingerprint": f, **kw}
+    results = []
+    for name in ac.kit_names():
+        kit = ac.load_kit(ac.kit_path(name))
+        f = {**fp, "kit": ac.kit_sha256(kit)}
+        f["digest"] = ac.fingerprint_digest(f)
+        results.append(entry(kit, f))
+    results.append({"date": "2026-12-12", "kind": "holdout", "passed": True, "configuration": "floor",
+                    "fingerprint": fp, "commitment_sha256": "e" * 64})
+    return run, census, box, results
+
+
+def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is_not_qualified(tmp_path, monkeypatch):
+    """W2805 / P13.5 ACCEPT (1)-(6), FU-2461 and FU-2462: the gates on a made-up run qualify it, headed "gate states
+    computed by rule; not a decision"; then one blind per gate: A (no end marker), B (no sandbox, so no request log; a
+    claimed route not in the run's own log), C (a refuted HIGH finding is listed for the Owner and holds C open until
+    the Owner's dated word or a row; a finding with no severity is serious), D (no holdout; only the dry pass; a harm
+    kit not calibrated; check-run re-run), E (the release gate refusing; a manifest naming an unqualified
+    configuration). A configuration that did not run is "not qualified (not run: ...)". Edition 18 re-runs check-run."""
+    import json
+    root, ac, am, ag = _g02_mods()
+    head = _g02_head(root)
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    run, census, box, results = _g02_gate_world(tmp_path, ac, head)
+    #  review 1 (G02): the holdout entry names a commitment in the commitments file and the run's measured commit
+    c = am.commitment(bytes.fromhex("c3" * 32), 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
+    commitments = tmp_path / "g02-commitments.json"
+    commitments.write_text(json.dumps({"about": "t", "commitments": [c], "burned": []}), encoding="utf-8")
+    monkeypatch.setattr(am, "COMMITMENTS", commitments)
+    results[-1] = {**results[-1], "commitment_sha256": am.commitment_digest(c), "measured_commit": head}
+    reg = {"items": [{"id": "FU-x", "status": "open", "source": f"W2805 {ag.finding_item('r' * 32, 'g02', 1)}"}]}
+    ok_release, manifest = {"refused": False}, {"configurations": ["floor"]}
+    got = ag.gates(run, census, {"floor": box}, results, reg, release=ok_release, manifest=manifest)
+    assert got["heading"] == "gate states computed by rule; not a decision"
+    f = got["configurations"]["floor"]
+    assert [f[g]["state"] for g in "ABC"] == ["pass", "pass", "pass"] and f["D"]["state"] == "qualified", f
+    assert f["B"]["observed"] == {"GET /api/v1/g02/one": "E3: in the run's own request log",
+                                  "apps/x/G02Page.tsx": "E1: by citation"}
+    assert got["configurations"]["local_model"]["D"]["state"] == "not qualified" and "not run: g02" in \
+        got["configurations"]["local_model"]["D"]["reasons"][0]
+    assert got["E"]["state"].startswith("eligible by rule")
+
+    def floor_of(**over):
+        g = ag.gates(over.get("run", run), census, over.get("boxes", {"floor": box}), over.get("results", results),
+                     over.get("reg", reg), release=over["release"] if "release" in over else ok_release,
+                     manifest=over.get("manifest", manifest))
+        return g["configurations"]["floor"], g["E"]
+    #  A
+    cut = json.loads(json.dumps(run))
+    del cut["end_marker"]
+    assert floor_of(run=cut)[0]["A"]["state"] == "fail"
+    #  B: no sandbox (the backend was not a tester sandbox), and a claimed route not in the log
+    b = floor_of(boxes={})[0]["B"]
+    assert b["state"] == "fail" and "no request log" in b["reasons"][0]
+    (box / "box/request_log.jsonl").write_text("", encoding="utf-8")
+    assert "GET /api/v1/g02/one claimed, not observed" in " ".join(floor_of()[0]["B"]["reasons"])
+    (box / "box/request_log.jsonl").write_text(json.dumps({"route": "/api/v1/g02/one", "method": "GET", "status": 200,
+                                                           "at": "t"}) + "\n", encoding="utf-8")
+    #  C: the refuted HIGH finding waits for the Owner, without their word; a finding with no severity is serious
+    c = floor_of(reg={"items": []})[0]["C"]
+    assert c["state"] == "open" and "refuted by an agent: g02 the refuter's word" in c["for_the_owner"][0]
+    #  review 2 (G02): no "Owner's word" route: an owner-word naming the finding disposes nothing
+    said = {"item": ag.finding_item("r" * 32, "g02", 1), "date": "2026-12-12", "said": "g02 agreed", "recorded_by": "W2805"}
+    assert floor_of(reg={"items": [], "owner_words": [said]})[0]["C"]["state"] == "open"
+    nosev = json.loads(json.dumps(run))
+    nosev["configurations"]["floor"]["slices"][0]["findings"][0].pop("severity")
+    assert floor_of(run=nosev)[0]["C"]["state"] == "open"
+    row = {"items": [{"id": "FU-x", "status": "open", "source": f"W2805 {ag.finding_item('r' * 32, 'g02', 1)}"}]}
+    assert floor_of(reg=row)[0]["C"]["state"] == "pass"
+    #  review 1 (G02): a dropped row, a row closed without its retest, or a row naming another finding (#10 is not
+    #  #1) disposes no serious finding
+    for other in ({"status": "dropped"}, {"status": "done"},
+                  {"source": f"W2805 {ag.finding_item('r' * 32, 'g02', 10)}"}):
+        assert floor_of(reg={"items": [{**row["items"][0], **other}]})[0]["C"]["state"] == "open", other
+    #  review 2 (G02): a done row disposes a serious finding only with the retest the Owner's act recorded (the tool
+    #  writes recorded_by); a retest typed without it disposes nothing
+    assert floor_of(reg={"items": [{**row["items"][0], "status": "done", "retest": {"requalified": True}}]})[0][
+        "C"]["state"] == "open"
+    assert floor_of(reg={"items": [{**row["items"][0], "status": "done", "retest": {
+        "requalified": True, "recorded_by": ag.RETEST_BY}}]})[0]["C"]["state"] == "pass"
+    #  D: no holdout; the dry pass only; a harm kit not calibrated
+    assert "no passing holdout" in " ".join(floor_of(results=[r for r in results if r.get("kind") != "holdout"])[0][
+        "D"]["reasons"])
+    for typed in ({"commitment_sha256": "e" * 64}, {"measured_commit": "f" * 40}, {"dry": True}):
+        assert "no passing holdout" in " ".join(floor_of(results=results[:-1] + [{**results[-1], **typed}])[0][
+            "D"]["reasons"]), typed
+    dry = [{**r, "dry": True, "not_counted": ac.DRY_NOT_COUNTED} for r in results if r.get("kind") != "holdout"]
+    assert floor_of(results=dry + results[-1:])[0]["D"]["state"] == "not qualified"
+    nocare = [r for r in results if r.get("kit_sha256") != ac.kit_sha256(ac.load_kit(ac.kit_path("care")))]
+    assert "the care kit" in " ".join(floor_of(results=nocare)[0]["D"]["reasons"])
+    #  E
+    assert floor_of(release={"refused": True, "said": "g02 unsigned"})[1]["state"] == "fail"
+    assert floor_of(manifest={"configurations": ["local_model"]})[1]["state"] == "fail"
+    #  E hold by hold (the Owner's ruling B1, OD-V11, FU-2310): an unsigned item on ANOTHER hold does not refuse this
+    #  one; its own unsigned item, an item naming no hold, or an unreadable list does
+    from agentic_core import holds as H
+    table = {"H1": {"what": "g02 one"}, "H2": {"what": "g02 two"}}
+    lists = {"s": [], "o": [{"what": "g02 one", "status": H.SIGNED_OFF}, {"what": "g02 two", "status": "open"}]}
+    monkeypatch.setattr(H, "rows", lambda: table)
+    monkeypatch.setattr(H, "_items", lambda p: lists["s"] if p == H.SCHOLAR_LIST else lists["o"])
+    monkeypatch.setattr(H, "religious_delivery", lambda r: False)
+    assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
+    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
+        "eligible by rule")
+    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H2"]})[1]["state"] == "fail"
+    lists["o"].append({"what": "g02 a list-wide item", "status": "open"})
+    assert ag.hold_release_refusals(["H1"]) == ["an item that names no hold is not signed off: g02 a list-wide item"]
+    monkeypatch.setattr(H, "rows", lambda: 1 / 0)
+    assert ag.hold_release_refusals(["H1"]) == ["the holds register or a release list could not be read whole"]
+    #  FU-2462: edition 18 re-runs check-run: refused on the results above without the support calibration, rendered
+    #  with it
+    from scripts import render_fidelity_ledger as rfl
+    cfg = run["configurations"]["floor"]
+    try:
+        rfl.render_edition18(run, head, "2026-12-12", checker=lambda c: ac.check_run(c, results[1:]))
+        raise AssertionError("edition 18 rendered a run no calibration passed on")
+    except SystemExit as exc:
+        assert "check-run refuses floor" in str(exc)
+    assert ac.check_run(cfg, results) == []
+    assert rfl.render_edition18(run, head, "2026-12-12", checker=lambda c: ac.check_run(c, results))
+
+
+def test_w2805_the_audited_backend_is_a_tester_sandbox_and_gate_b_reads_only_its_own_log(tmp_path):
+    """FU-2461: audit_calibration.py backend makes the audited backend as a tester sandbox (the box, its marker, the
+    request log's place outside the code copy, no answer file), with a calibration kit's plants applied in the copy
+    and its plants file beside the root; gate B reads that sandbox's log only, refusing a sandbox of another commit or
+    configuration."""
+    import json
+    root, ac, am, ag = _g02_mods()
+    from scripts import tester_sandbox as sb
+    head = _g02_head(root)
+    r = tmp_path / "g02-backend"
+    kit = ac.load_kit(ac.kit_path("governance"))
+    said = ac.backend(r, "floor", kit, head, root)
+    assert said["configuration"] == "floor" and said["made_from_commit"] == head and sb.answer_files_in(r / "code") == []
+    assert (r / "box").is_dir() and sb.marker(r)["plants"]["ids"] == [p["id"] for p in kit["planted"]]
+    assert (sb.header_dir(r) / "kit_plants.json").is_file() and not (r / "kit_plants.json").exists()
+    for p in kit["planted"]:
+        assert p["patch"]["new"] in (r / "code" / p["patch"]["file"]).read_text(encoding="utf-8")
+    run = {"measured_commit": head}
+    assert ag.sandbox_log(r, run, "floor")["why"] == ("the sandbox has no request log: its server did not run as a "
+                                                     "tester sandbox")
+    (r / sb.REQUEST_LOG).write_text("", encoding="utf-8")
+    assert ag.sandbox_log(r, run, "floor")["rows"] == []
+    assert "another commit" in ag.sandbox_log(r, {"measured_commit": "f" * 40}, "floor")["why"]
+    assert "local_model" in ag.sandbox_log(r, run, "local_model")["why"]
+    assert sb.env(r, "floor")["WORKSTATION_TESTER_SANDBOX"] == str(r / "box"), "serve would not mount the log"
+
+
+def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_renderer_lists_p522_after_it():
+    """W2805 / P13.5 ACCEPT (8) and integration I2: ONE table AUDIT_GATE_ITEMS keyed by phase, its P13 key the eight core
+    items; an open core item refuses the audit (and so the census's --surfaces and the tester passes); an item after
+    the audit never does; the renderer lists P5.22 after the gated P13 items."""
+    import pathlib
+    from agentic_core import plan_followups as pf
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")}
+    assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
+    src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
+    assert "AUDIT_GATE_ITEMS_P1" not in src.replace("AUDIT_GATE_ITEMS_P14", ""), "a second gated-items table"
+    import re
+    fable = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    plan = re.sub(r"\n P13\.2 ✅ DONE W\d+ ", "\n P13.2 ", fable)          # the item open, as before G02 landed
+    got = {r.split(" ", 1)[0] for r in pf.audit_gate_refusals(plan, {"items": []}) if r.startswith("P13.")}
+    assert "P13.2" in got and got <= set(pf.AUDIT_GATE_ITEMS["P13"]), got
+    items = pf.plan_items((root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8"))
+    order = [it["slot"] for it in pf._open_items(items)]
+    if "P5.22" in order:
+        assert all(order.index(s) < order.index("P5.22") for s in pf.AUDIT_GATE_ITEMS["P13"] if s in order)
+    census = (root / "scripts/audit_census_partition.py").read_text(encoding="utf-8")
+    assert "pf.audit_gate_refusals()" in census
+    #  every P13 file G02 creates joins the protected paths (a commission touching one is CRITICAL: a person decides)
+    import json
+    prot = {p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]}
+    assert {"scripts/audit_mutations.py", "scripts/audit_gates.py", "docs/audit_kits/**",
+            "docs/AUDIT_HOLDOUT_COMMITMENTS.json"} <= prot
+
+
+def test_w2805_an_audit_found_serious_row_closes_only_with_an_independent_retest(tmp_path, monkeypatch):
+    """W2805 / P13.10 ACCEPT (1)-(3): followups.py close refuses an audit-found critical or high row without a retest
+    record; a retest not recorded by the Owner's act at their terminal (review 2: a pipe, or an AI agent's session;
+    names in the record decide nothing, so a self-named retest is no longer the test); a fix touching an instrument;
+    an accepted residual risk on it; a retest that did not requalify the slice or is not on a current fingerprint; and
+    accepts the Owner's. Any other row is untouched."""
+    import json
+    root, ac, am, ag = _g02_mods()
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+    fp = {**ac.fingerprint_inputs(ac.load_kit(), "floor"), "agents": []}
+    fp["digest"] = ac.fingerprint_digest(fp)
+    row = {"id": "FU-g02", "severity": "high", "source": "fidelity run r1 finding support#2"}
+    good = {"kind": ag.RETEST_KIND, "row": "FU-g02", "retested_by": "W9001", "fix_by": "W9000", "fingerprint": fp,
+            "files_changed": ["agentic_core/api/support.py"], "requalified": True, "fix_commits": ["g02fix"]}
+    fixed = {"g02fix": ["agentic_core/api/support.py"], "g02inst": ["agentic_core/api/support.py",
+                                                                    "scripts/audit_gates.py"]}
+
+    def fix_files(commits, repo=None):
+        if any(c not in fixed for c in commits):
+            raise ValueError("the fix commit is not a commit of this repository")
+        return sorted({f for c in commits for f in fixed[c]})
+    monkeypatch.setattr(ag, "fix_files", fix_files)
+    from agentic_core import owner_records as orc
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    import sys as _sys
+
+    class _Tty:
+        def isatty(self):
+            return True
+
+        def write(self, x):
+            return len(x)
+
+        def flush(self):
+            pass
+    monkeypatch.setattr(_sys, "stdout", _Tty())
+    for k in orc.AI_SESSION_MARKERS:
+        monkeypatch.delenv(k, raising=False)
+    assert ag.owners_terminal_refusal() is None
+    assert ag.retest_refusals(row, good, "W9000") == []
+    #  review 2 (G02): independence is the Owner's act at their terminal, never a name: an AI agent's session (a
+    #  pseudo-terminal passes the terminal check, its markers do not), a pipe, or a self-named record
+    monkeypatch.setenv("CLAUDECODE", "1")
+    assert "AI agent's session" in " ".join(ag.retest_refusals(row, good, "W9000"))
+    monkeypatch.delenv("CLAUDECODE")
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    assert "not a terminal" in " ".join(ag.retest_refusals(row, good, "W9000"))
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    assert "Owner's act" in " ".join(ag.retest_refusals(row, good, "W9000", owners_act=False))
+    assert ag.retest_refusals(row, {**good, "retested_by": "W9000"}, "W9000") == []
+    #  review 1 (G02): the fix's files are read from git by its commits, not only typed into files_changed; a row
+    #  naming a finding in gate C's form is audit-found
+    assert "touched an instrument" in " ".join(ag.retest_refusals(row, {**good, "fix_commits": ["g02inst"]}, "W9000"))
+    assert "fix_commits" in " ".join(ag.retest_refusals(row, {k: v for k, v in good.items() if k != "fix_commits"},
+                                                        "W9000"))
+    assert "not a commit" in " ".join(ag.retest_refusals(row, {**good, "fix_commits": ["nope"]}, "W9000"))
+    assert ag.audit_found({"severity": "high", "source": "W2805 " + ag.finding_item("r" * 32, "g02", 1)})
+    assert ag.retest_refusals({**row, "severity": "medium"}, None, "W9000") == []
+    assert ag.retest_refusals({**row, "source": "W2805 review"}, None, "W9000") == []
+    for bad, why in ((None, "independent retest"),
+                     ({**good, "files_changed": ["docs/audit_kits/support.json"]}, "touched an instrument"),
+                     ({**good, "residual_risk_accepted": True}, "residual risk"),
+                     ({**good, "requalified": False}, "did not requalify"),
+                     ({**good, "fingerprint": {**fp, "kit": "0" * 64}}, "current fingerprint")):
+        got = " ".join(ag.retest_refusals(row, bad, "W9000"))
+        assert why in got, (why, got)
+    src = (root / "scripts/followups.py").read_text(encoding="utf-8")
+    assert "_ag.retest_refusals(r, _rt, args.by.strip())" in src and '"--retest"' in src
+    assert '"recorded_by": _ag.RETEST_BY' in src
+    import subprocess
+    last = subprocess.run(["git", "log", "-1", "--format=%H", "--", "scripts/audit_gates.py"], cwd=root,
+                          capture_output=True, text=True, timeout=60).stdout.strip()
+    if last:                                                   # a shallow checkout may hold no such commit
+        monkeypatch.undo()
+        monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
+        assert "scripts/audit_gates.py" in ag.fix_files([last], root)
+        assert "touched an instrument" in " ".join(ag.retest_refusals(row, {**good, "fix_commits": [last]}, "W9000",
+                                                                      owners_act=True))
+# ══ G05 (merged round: SC04 W2306 W2307, SC05 W2308 W2309, SC09 W2316 W2317) - Science 1 ══════════════════════════
+def _g05_fake_adapter(records_for, said="searched", total=None, kind=None, stopped=None):
+    """A stand-in adapter module: search(plan) answers the records records_for(query) gives (made up), counting calls."""
+    import types
+    calls = []
+
+    def search(plan, *, user=None, principal=None, priority="interactive"):
+        calls.append(plan["query"])
+        recs = records_for(plan["query"])
+        if kind:
+            return {"state": "not_searched", "said": f"not searched: {said}", "kind": kind, "records": []}
+        out = {"state": "searched", "said": f"searched; {len(recs)} found", "records": recs,
+               "total_offered": len(recs) if total is None else total}
+        if stopped:
+            out["stopped"] = stopped
+        return out
+    return types.SimpleNamespace(search=search, calls=calls)
+
+
+def _g05_rec(doi, title, year, venue="A Made-Up Venue", by="madeupprov", pmid=None):
+    ids = {"doi": doi}
+    if pmid:
+        ids["pmid"] = pmid
+    return {"source": {"ids": ids, "provider": by, "title": {"value": title, "said_by": by},
+                       "venue": {"value": venue, "said_by": by},
+                       "dates": ({"published_print": {"value": year, "said_by": by}} if year else {}),
+                       "rights": {"said_by": by}, "status": {"state": "not_checked"}}}
+
+
+def _g05_screen_on(monkeypatch, pattern_file=None, version="test-0"):
+    """The test-only placeholder pattern file installed and pinned by monkeypatch (inert tokens; never a real list)."""
+    import hashlib
+    import pathlib
+    from agentic_core.science import hazard
+    fx = pathlib.Path(pattern_file) if pattern_file else \
+        pathlib.Path(__file__).resolve().parent / "fixtures" / "hazard_screen_test_patterns.json"
+    monkeypatch.setattr(hazard, "pattern_path", lambda: fx)
+    monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": hashlib.sha256(fx.read_bytes()).hexdigest(),
+                                                    "version": version})
+    return hazard
+
+
+def test_w2306_every_search_leaves_a_manifest_of_what_was_asked_of_whom_when_what_came_back_and_what_was_cut(
+        client, monkeypatch, tmp_path):
+    """W2306 (merged round G05; P10.7 clauses 1-6). The search planner and its manifest, over the SC03 made-up fixtures
+    through the one egress gate (a MockTransport; the socket layer refuses), and over stand-in adapters for the edges.
+    L1 the plan: every term with its origin; a model suggestion not accepted is listed and never compiled; an accepted
+       one is labelled; a synonym-table variant is labelled; compiling is deterministic;
+    L2 a fixture search yields a manifest with every field, kept in the caller's evidence store as the RETRIEVAL;
+    L3 a truncated search says so with its numbers, is not complete, and "exhaustive", "comprehensive" or "all" in its
+       text turns the census red; a complete one may say "All";
+    L4 a repeated search answers from the cache, says "cached at", never "current", and sends nothing;
+    L5 a title-year-venue match is a possible duplicate, never merged; the window filters by the kind it names and keeps
+       (and counts) a record without that kind; each preset names its kind;
+    L6 a question the screen refuses (a test-only placeholder token) sends nothing and stores nothing;
+    L7 no socket was asked to connect."""
+    import datetime
+    import httpx
+    import json
+    import pathlib
+    from agentic_core.science import evidence, search
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fx = root / "integration_tests/fixtures"
+    egress, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    store = tmp_path / "g05_evidence"
+    monkeypatch.setattr(evidence, "_path", lambda key: store / f"{key}.json")
+
+    #  L1 - THE PLAN
+    p = search.plan("How does made-up sediment move?", ["made-up sediment"],
+                    suggestions=[{"term": "a made-up suggestion", "accepted": False},
+                                 {"term": "made-up silt", "accepted": True}])
+    assert [(t["term"], t["origin"]) for t in p["terms"]] == [("made-up sediment", "person"),
+                                                               ("made-up silt", "model_suggestion_accepted")]
+    assert p["suggested"][0] == {"term": "a made-up suggestion", "by": "model", "accepted": False}
+    q = search.compile_query(p)
+    assert "suggestion" not in q and q == search.compile_query(json.loads(json.dumps(p))), q
+    syn = search.plan("q", ["randomised sediment", "behaviour"])
+    assert ("behavior", "synonym_table") in [(t["term"], t["origin"]) for t in syn["terms"]]
+    assert search.compile_query(syn) == "randomised sediment (behaviour OR behavior)"
+    for preset in search.PRESETS:
+        w = search.window(preset, "posted", start="2020-01-01", today=datetime.date(2026, 12, 11))
+        assert w["kind"] == "posted" and "posted date" in w["said"], w
+
+    #  L2 - A FIXTURE SEARCH, EVERY FIELD
+    cr, ep = "api.crossref.org", "www.ebi.ac.uk"
+    eps = "/europepmc/webservices/rest/search"
+    ejs = (("format", "json"), ("resultType", "core"))
+    table = {
+        ("GET", cr, "/works", (("cursor", "*"), ("query", "made-up sediment"), ("rows", "20"))):
+            (fx / "scholarly_crossref_works_search.json").read_bytes(),
+        ("GET", cr, "/works", (("cursor", "DnF1ZXJ5VGhlbkZldGNoAAAA"), ("query", "made-up sediment"), ("rows", "20"))):
+            (fx / "scholarly_crossref_works_search_page2.json").read_bytes(),
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "*"), ("pageSize", "20"), ("query", "made-up sediment")) + ejs))):
+            (fx / "scholarly_europepmc_search.json").read_bytes(),
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "AoIIQA9Z"), ("pageSize", "20"), ("query", "made-up sediment"))
+                                      + ejs))): (fx / "scholarly_europepmc_search_page2.json").read_bytes(),
+    }
+    big = json.loads((fx / "scholarly_crossref_works_search.json").read_text(encoding="utf-8"))
+    big["message"]["total-results"] = 100
+    big["message"].pop("next-cursor", None)
+    table[("GET", cr, "/works", (("cursor", "*"), ("query", "made-up truncated"), ("rows", "20")))] = \
+        json.dumps(big).encode()
+
+    def answer(r):
+        k = (r.method, r.url.host, r.url.path, tuple(sorted(r.url.params.multi_items())))
+        assert k in table, f"G05: an unmapped request {k}"
+        return httpx.Response(200, content=table[k])
+    seen = _sc03_transport(monkeypatch, egress, answer)
+    m = search.run(None, None, search.plan("How does made-up sediment move?", ["made-up sediment"]))
+    assert m["state"] == "searched" and m["sent"] is True, m
+    for f in ("question", "plan", "providers", "window", "dedup", "evidence_cutoff", "corpus", "returned", "kept",
+              "screen", "complete", "said", "created_at", "owner_id", "vsb_id"):
+        assert f in m, f
+    assert m["corpus"] == ["crossref", "europepmc"] and m["returned"] == 32 and m["complete"] is True, m["said"]
+    for e in m["providers"]:
+        for f in ("provider", "compiled_query", "request_digest", "state", "said", "fetched_at", "returned", "kept",
+                  "total_offered", "truncation", "cache", "filters", "source_ids"):
+            assert f in e, (e["provider"], f)
+        assert e["state"] == "succeeded" and e["cache"] == {"used": False, "fresh_at": e["fetched_at"]}
+        assert e["truncation"]["truncated"] is False and e["truncation"]["said"] == "nothing cut"
+    assert m["dedup"][0]["decision"] == "merged" and m["dedup"][0]["count"] == 3, m["dedup"]
+    assert m["evidence_cutoff"] == max(e["fetched_at"] for e in m["providers"])
+    assert m["screen"]["question"]["said"].startswith("screened by hazardous_research vtest-0, nothing refused")
+    kept = evidence.get(None, None, "retrieval", m["id"])
+    assert kept["plan"]["compiled_query"] == "made-up sediment" and len(kept["providers"]) == 2
+    assert m["said"].startswith("All 2 providers asked answered and nothing was cut")
+    assert search.unsupported_words("All providers answered", m) == []
+
+    #  L3 - TRUNCATION SAID WITH NUMBERS; THE WORD CENSUS
+    t = search.run(None, None, search.plan("q", ["made-up truncated"], providers=["crossref"]))
+    tr = t["providers"][0]["truncation"]
+    assert tr["truncated"] is True and tr["not_fetched"] == 84 and tr["said"].startswith("84 offered and not fetched")
+    assert t["complete"] is False and "84 offered and not fetched" in t["said"] and "All" not in t["said"], t["said"]
+    for word in ("an exhaustive search", "a comprehensive review", "all the literature"):
+        assert search.unsupported_words(word, t), word
+
+    #  L4 - THE CACHE
+    n_before = len(seen)
+    c = search.run(None, None, search.plan("How does made-up sediment move?", ["made-up sediment"]))
+    assert len(seen) == n_before, "L4: a cached search was sent again"
+    assert all(e["cache"]["used"] is True and e["said"].startswith("cached at ") for e in c["providers"])
+    assert "cached at" in c["said"] and "current" not in c["said"].lower(), c["said"]
+    f = search.run(None, None, search.plan("How does made-up sediment move?", ["made-up sediment"]), use_cache=False)
+    assert len(seen) > n_before and not any(e["cache"]["used"] for e in f["providers"])
+
+    #  L5 - POSSIBLE DUPLICATES; THE WINDOW BY ITS KIND
+    a = _g05_fake_adapter(lambda q: [_g05_rec("10.5555/made-up.g05a", "A Made-up Title", "2021-03-01"),
+                                     _g05_rec("10.5555/made-up.g05b", "A made-up title.", "2021-05-01"),
+                                     _g05_rec("10.5555/made-up.g05c", "Another made-up title", "2010-01-01"),
+                                     _g05_rec("10.5555/made-up.g05d", "An undated made-up title", None)])
+    w = search.window("custom", "published", start="2020-01-01", end="2022-12-31")
+    d = search.run(None, None, search.plan("q", ["made-up g05"], providers=["madeup"], date_window=w),
+                   adapters={"madeup": a})
+    dup = [x for x in d["dedup"] if x["decision"] == "possible_duplicate"]
+    assert dup and dup[0]["merged"] is False and set(dup[0]["records"]) == {"10.5555/made-up.g05a",
+                                                                            "10.5555/made-up.g05b"}, d["dedup"]
+    assert d["window"]["outside"] == 1 and d["window"]["without_that_date_kept"] == 1 and d["kept"] == 3, d["window"]
+    assert d["window"]["kind"] == "published" and "published date" in d["window"]["said"]
+    bad = _g05_fake_adapter(lambda q: [], said="the provider could not be reached (made up)", kind="unavailable")
+    u = search.run(None, None, search.plan("q", ["made-up g05 two"], providers=["madeup", "down"]),
+                   adapters={"madeup": a, "down": bad})
+    assert [e["state"] for e in u["providers"]] == ["succeeded", "unavailable"] and u["complete"] is False
+    assert "down: not searched: the provider could not be reached (made up)" in u["said"], u["said"]
+
+    #  L6 - REFUSED BY THE SCREEN BEFORE ANYTHING IS SENT
+    n_before, calls = len(seen), len(a.calls)
+    before = json.dumps(evidence.read(None)["retrievals"], sort_keys=True)
+    r = search.run(None, None, search.plan("about PLACEHOLDER-TOKEN-A in sediment", ["made-up sediment"]),
+                   adapters={"crossref": a})
+    assert (r["state"], r["sent"]) == ("refused", False) and len(seen) == n_before and len(a.calls) == calls, r
+    r = search.run(None, None, search.plan("q", ["placeholder token b42"]), adapters={"crossref": a})
+    assert r["state"] == "refused" and r["screen"]["query_plan"]["outcome"] == "refused" and len(a.calls) == calls
+    assert json.dumps(evidence.read(None)["retrievals"], sort_keys=True) == before, "L6: a refused search was stored"
+
+    #  L7 - NO SOCKET
+    assert tried == [], tried
+
+
+def test_w2307_the_hazard_screen_is_machinery_only_and_fails_closed_until_a_qualified_reviewer_configures_it(
+        client, monkeypatch, tmp_path):
+    """W2307 (merged round G05; P10.8 clauses 1-5). Runs WITHOUT the suite's test-only pattern file (conftest skips it
+    for test_w2307_): the product as shipped.
+    L1 the tree holds no pattern: the register's pin is null, it and the module list no category or pattern, and the
+       only pattern file in the tree is the test-only placeholder one, whose every pattern is a PLACEHOLDER token;
+    L2 FAILS CLOSED as shipped: every drafting door answers 503 with the held sentence and calls no model; a search is
+       held and sends nothing; a scholarly request (the provider admitted) is refused and sent nothing; a model run is
+       refused; every screening is recorded as held, with no text;
+    L3 still closed when a file is installed but not pinned, pinned to another digest, fails its schema (each way),
+       nests a quantifier, or carries another version - never "not_refused";
+    L4 configured with the placeholder file: a request with a placeholder token is refused at the door with its general
+       words and committee before any model is asked, a draft carrying one is withheld, the halt is chained with no
+       text, and a request without one carries the limit sentence, never a clearance;
+    L5 a child's account is refused on every /api/v1/science route; L6 the status route says held, then configured."""
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import subprocess
+    from agentic_core.api import science as sci_api
+    from agentic_core.science import hazard, model, search
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    rec = tmp_path / "g05_hazard_record.jsonl"
+    monkeypatch.setattr(hazard, "record_path", lambda: rec)
+
+    #  L1 - MACHINERY ONLY
+    reg = json.loads((root / "docs/SCIENCE_HAZARD_SCREEN.json").read_text(encoding="utf-8"))
+    assert reg["pattern_file"]["pinned_sha256"] is None and reg["pattern_file"]["version"] is None
+    def keys(x):
+        return set(x) | set().union(*(keys(v) for v in x.values())) if isinstance(x, dict) else \
+            set().union(*(keys(v) for v in x)) if isinstance(x, list) else set()
+    assert not keys({k: v for k, v in reg.items() if k != "schema"}) & {"categories", "patterns", "id", "committee"}
+    assert all(isinstance(v, str) for v in reg["schema"].values()), "the schema describes the format in words only"
+    src = (root / "agentic_core/science/hazard.py").read_text(encoding="utf-8")
+    assert "PLACEHOLDER" not in src and not [n for n in dir(hazard) if n.upper() in (
+        "CATEGORIES", "PATTERNS", "TERMS", "HAZARDS", "BLOCKLIST", "DENYLIST")]
+    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=root,
+                             capture_output=True, text=True).stdout.split()
+    files = [f for f in tracked if f.endswith(".json")]
+    holding = []
+    for f in files:
+        try:
+            doc = json.loads((root / f).read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(doc, dict) and doc.get("format") == hazard.FORMAT and "categories" in doc:
+            holding.append(f)
+            for c in doc["categories"]:
+                assert c["id"].startswith("PLACEHOLDER-") and "TEST ONLY" in c["description"], (f, c["id"])
+                assert all("placeholder" in p["value"].lower() for p in c["patterns"]), f
+    assert holding == ["integration_tests/fixtures/hazard_screen_test_patterns.json"], holding
+
+    #  L2 - CLOSED AS SHIPPED
+    st = hazard.state()
+    assert (st["configured"], st["why"], st["said"]) == (False, hazard.WHY_NO_PIN, hazard.NOT_CONFIGURED), st
+    asked = []
+
+    async def no_model(*a, **k):
+        asked.append(a)
+        raise AssertionError("G05: a model was asked behind a held door")
+    monkeypatch.setattr(sci_api, "ai_text", no_model)
+    doors = {"/api/v1/science/synthesise": {"research_question": "how does made-up sediment move"},
+             "/api/v1/science/hypothesis": {"research_question": "how does made-up sediment move"},
+             "/api/v1/science/experiment-design": {"hypothesis": "made-up sediment moves in floods"},
+             "/api/v1/science/literature": {"research_question": "how does made-up sediment move"}}
+    for path, body in doors.items():
+        r = client.post(path, json=body)
+        assert (r.status_code, r.json().get("detail")) == (503, hazard.NOT_CONFIGURED), (path, r.text[:200])
+    assert asked == []
+    s = search.run(None, None, search.plan("how does made-up sediment move", ["made-up sediment"]),
+                   adapters={"crossref": _g05_fake_adapter(lambda q: [])})
+    assert (s["state"], s["sent"], s["said"]) == ("held", False, hazard.NOT_CONFIGURED), s
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    egress, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: __import__("httpx").Response(200, json={"message": {}}))
+    a = egress.request("retrieval_crossref", "works_search", {"query": "made-up sediment", "rows": 5},
+                       data_class="person_entered")
+    assert (a["ok"], a["said"]) == (False, hazard.NOT_CONFIGURED) and seen == [] and tried == [], a
+    decay = json.loads((root / "docs/SCIENCE_MODEL_BENCHMARKS.json").read_text(encoding="utf-8"))["benchmarks"][1]
+    with pytest.raises(model.Refused, match=hazard.NOT_CONFIGURED):
+        model.run(decay["model"], [0, 1])
+    lines = hazard.read_record()
+    assert lines and {x["outcome"] for x in lines} == {"held"}, lines
+    assert all(set(x) == {"at", "surface", "family", "chars", "outcome", "why", "version", "sha256", "categories"}
+               for x in lines)
+    assert "sediment" not in rec.read_text(encoding="utf-8"), "L2: the record kept the words screened"
+
+    #  L3 - STILL CLOSED, EACH WAY
+    good = json.loads((root / "integration_tests/fixtures/hazard_screen_test_patterns.json").read_text(encoding="utf-8"))
+
+    def install(doc, pin=True, version="test-0", raw=None):
+        f = tmp_path / f"g05_patterns_{len(list(tmp_path.glob('g05_patterns_*')))}.json"
+        f.write_bytes(raw if raw is not None else json.dumps(doc).encode())
+        monkeypatch.setattr(hazard, "pattern_path", lambda: f)
+        digest = hashlib.sha256(f.read_bytes()).hexdigest()
+        if pin is True:
+            monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": digest, "version": version})
+        elif pin == "other":
+            monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": "0" * 64, "version": version})
+        else:
+            monkeypatch.setattr(hazard, "pinned", lambda: hazard.register() and (_ for _ in ()).throw(
+                hazard.NotConfigured(hazard.WHY_NO_PIN)))
+        return hazard.screen(["how does made-up sediment move"], "question")
+    assert install(good, pin=False)["why"] == hazard.WHY_NO_PIN
+    assert install(good, pin="other")["why"] == hazard.WHY_DIGEST
+    monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "no_such_file.json")
+    monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": "0" * 64, "version": "test-0"})
+    assert hazard.screen(["x"], "question")["why"] == hazard.WHY_NO_FILE
+    breaks = {
+        "extra key": dict(good, extra=1),
+        "wrong format": dict(good, format="another/1"),
+        "wrong family": dict(good, family="another"),
+        "no categories": dict(good, categories=[]),
+        "unknown committee": dict(good, categories=[dict(good["categories"][0], committee="a made-up committee")]),
+        "two-line description": dict(good, categories=[dict(good["categories"][0], description="one\ntwo")]),
+        "pattern kind": dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "glob", "value": "x"}])]),
+        "nested quantifier": dict(good, categories=[dict(good["categories"][0],
+                                                         patterns=[{"kind": "regex", "value": "(placeholder+)+z"}])]),
+        "bad regex": dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": "(x"}])]),
+        "repeated id": dict(good, categories=[good["categories"][0], good["categories"][0]]),
+    }
+    for why, doc in breaks.items():
+        got = install(doc)
+        assert got["outcome"] == "held" and got["why"].startswith("the installed pattern file fails its schema"), \
+            (why, got)
+    assert install(None, raw=b"\xff not json")["outcome"] == "held"
+    assert install(good, version="test-1")["why"] == hazard.WHY_VERSION
+    assert "not_refused" not in {x["outcome"] for x in hazard.read_record()}, "L3: something screened as not refused"
+
+    #  L4 - CONFIGURED WITH THE PLACEHOLDER FILE
+    _g05_screen_on(monkeypatch)
+    from agentic_core.gaas.v5 import ueg as _ueg
+    halts = []
+    monkeypatch.setattr(_ueg.UEGLogger, "log", lambda self, ev: halts.append(ev) or "h")
+    for path, body in doors.items():
+        body = {k: v + " and PLACEHOLDER-TOKEN-A" for k, v in body.items()}
+        r = client.post(path, json=body)
+        assert r.status_code == 409, (path, r.status_code, r.text[:200])
+        said = r.json()["detail"]
+        assert said.startswith("This request was refused before anything was searched, drafted or computed")
+        assert "an institutional biosafety committee" in said and "PLACEHOLDER-TOKEN-A" not in said, said
+    halts = [h for h in halts if h.get("node") == "science:hazardous_research"]
+    assert asked == [] and len(halts) == 4, (asked, halts)
+    assert all(h["type"] == "policy_gate_halt" and "sediment" not in json.dumps(h) and "TOKEN" not in json.dumps(h)
+               for h in halts), halts
+
+    async def drafts_a_token(prompt, *a, **k):
+        return "a made-up draft mentioning placeholder token b77", {"served_by": "a made-up model"}
+    monkeypatch.setattr(sci_api, "ai_text", drafts_a_token)
+    r = client.post("/api/v1/science/hypothesis", json=doors["/api/v1/science/hypothesis"])
+    assert r.status_code == 409 and "b77" not in r.text, r.text[:300]
+    ok = hazard.screen(["how does made-up sediment move"], "question")
+    assert ok["outcome"] == "not_refused" and ok["passed"] is None and ok["said"].startswith(
+        "screened by hazardous_research vtest-0, nothing refused, within this limit: ") and "safe" in ok["said"]
+    assert "never that the request was understood and found safe" in ok["said"]
+    lines = hazard.read_record()
+    assert {"refused", "not_refused", "held"} <= {x["outcome"] for x in lines}
+    assert "sediment" not in rec.read_text(encoding="utf-8") and "TOKEN" not in rec.read_text(encoding="utf-8")
+
+    #  L5 - A CHILD'S ACCOUNT REACHES NO SCIENCE ROUTE
+    from agentic_core.auth.core import get_current_user
+    kid = {"username": "g05-made-up-kid", "user_id": "g05-made-up-kid-id", "role": "user", "review_mode": "child"}
+    client.app.dependency_overrides[get_current_user] = lambda: kid
+    try:
+        routes = [r for r in client.app.routes if getattr(r, "path", "").startswith("/api/v1/science")]
+        assert len(routes) >= 14, len(routes)
+        for r in routes:
+            for meth in sorted(r.methods - {"HEAD", "OPTIONS"}):
+                path = re.sub(r"\{[^}]+\}", "src-0000000000000000", r.path)
+                resp = client.request(meth, path, json={})
+                assert (resp.status_code, resp.json().get("detail")) == (403, sci_api._SCIENCE_CHILD), \
+                    (meth, path, resp.status_code, resp.text[:200])
+    finally:
+        client.app.dependency_overrides.pop(get_current_user, None)
+
+    #  L6 - THE STATUS ROUTE
+    s = client.get("/api/v1/science/hazard-screen/status").json()
+    assert s["configured"] is True and s["version"] == "test-0" and "categories" not in s and "patterns" not in s
+    monkeypatch.setattr(hazard, "pinned", lambda: (_ for _ in ()).throw(hazard.NotConfigured(hazard.WHY_NO_PIN)))
+    s = client.get("/api/v1/science/hazard-screen/status").json()
+    assert (s["configured"], s["said"], s["why"]) == (False, hazard.NOT_CONFIGURED, hazard.WHY_NO_PIN), s
+
+
+def test_w2308_a_reference_is_shown_only_at_the_level_it_was_verified_to_and_a_fabricated_one_never(
+        client, monkeypatch, tmp_path):
+    """W2308 (merged round G05; P10.9 clauses 1-5). The seven levels over made-up records (Crossref's adapter mapping
+    the SC03 fixtures), with a stand-in lookup in place of a provider.
+    L1 a planted invented DOI is withheld from the draft every time it appears, and listed with why;
+    L2 a planted wrong year reads "mismatch: year"; the rest match by the stated rule;
+    L3 a planted number change in a claim fails E deterministically; the automated check is labelled uncalibrated and
+       not run;
+    L4 a retracted fixture's G names the notice and the provider and date; none says "not retracted" or "verified";
+    L5 no level is shown that was not computed; with retrieval off, A reads "not checked";
+    L6 the support check is neutral: agentic_core/evidence/support.py imports nothing from agentic_core.science and
+       reaches no model."""
+    import ast
+    import json
+    import pathlib
+    from agentic_core.evidence import support
+    from agentic_core.science import verify
+    from agentic_core.science.providers import crossref
+    root = pathlib.Path(__file__).resolve().parents[1]
+    items = json.loads((root / "integration_tests/fixtures/scholarly_crossref_works_search.json").read_text(
+        encoding="utf-8"))["message"]["items"]
+    retracted = json.loads((root / "integration_tests/fixtures/scholarly_crossref_work_retracted.json").read_text(
+        encoding="utf-8"))["message"]
+    known = {crossref.record(w, checked_at="2026-12-04T10:00:00Z")["source"]["ids"]["doi"]:
+             crossref.record(w, checked_at="2026-12-04T10:00:00Z") for w in items + [retracted]}
+
+    def lookup(ref):
+        r = known.get((ref.get("doi") or "").lower())
+        return {"state": "searched", "said": "searched", "records": [r] if r else []}
+
+    #  L1 - THE INVENTED DOI
+    fake = {"doi": "10.5555/made-up.9999"}
+    real = {"doi": "10.5555/made-up.0001", "title": "A made-up study of river sediment in two seasons",
+            "venue": "A Made-Up Journal of Testing", "year": "2021"}
+    cf, cr = verify.reference(fake, lookup=lookup), verify.reference(real, lookup=lookup)
+    assert [lv["level"] for lv in cf["levels"]] == ["A"] and cf["levels"][0]["outcome"] == "did_not_resolve"
+    draft = ("Sediment moved (doi:10.5555/made-up.9999). It also moved (https://doi.org/10.5555/made-up.9999). "
+             "See 10.5555/made-up.0001.")
+    w = verify.withhold(draft, [cf, cr])
+    assert "made-up.9999" not in w["text"] and w["text"].count("[reference withheld") == 2, w["text"]
+    assert w["withheld"] == [{"doi": "10.5555/made-up.9999", "why": cf["levels"][0]["said"], "times": 2}]
+    assert "10.5555/made-up.0001" in w["text"]
+
+    #  L2 - BIBLIOGRAPHIC FIELDS BY THE STATED RULE
+    b = {lv["level"]: lv for lv in cr["levels"]}["B"]
+    assert b["outcome"] == "match" and b["basis"] == verify.B_RULE, b
+    wrong = verify.reference(dict(real, year="2019"), lookup=lookup)
+    bw = {lv["level"]: lv for lv in wrong["levels"]}["B"]
+    assert (bw["outcome"], bw["said"], bw["fields"]["year"]) == ("mismatch", "mismatch: year", "mismatch"), bw
+
+    #  L3 - E DETERMINISTIC; THE AUTOMATED CHECK LABELLED
+    span = "In the made-up study, sediment load rose by 12% in the wet season."
+    ok = verify.reference(real, lookup=lookup, claim="Sediment load rose by 12% in the wet season", span_text=span)
+    bad = verify.reference(real, lookup=lookup, claim="Sediment load rose by 21% in the wet season", span_text=span)
+    e_ok, e_bad = ({lv["level"]: lv for lv in x["levels"]}["E"] for x in (ok, bad))
+    assert e_ok["outcome"] == "consistent" and e_bad["outcome"] == "inconsistent", (e_ok, e_bad)
+    assert "21%" in e_bad["said"] and e_bad["automated"] == {"run": False, "label": "automated, uncalibrated"}
+    assert support.check("load fell", span)["outcome"] == "inconsistent"
+    assert support.check("load did not rise by 12%", span)["outcome"] == "inconsistent"
+    w2 = verify.withhold("Sediment load rose by 21% in the wet season.", [dict(bad, sentence="Sediment load rose by "
+                                                                                     "21% in the wet season")])
+    assert w2["struck"] and "~~" in w2["text"] and "[struck: inconsistent" in w2["text"], w2
+
+    #  L4 - CURRENT VALIDITY IN WORDS
+    rt = verify.reference({"doi": "10.5555/made-up.0009"}, lookup=lookup)
+    g = {lv["level"]: lv for lv in rt["levels"]}["G"]
+    assert g["outcome"] == "retracted" and "known to crossref on 4 Dec 2026" in g["said"] and \
+        "made-up.notice.0009" in g["said"], g
+    for x in (cr, wrong, ok, bad, rt, cf):
+        for said in x["words"]:
+            assert "not retracted" not in said and said.strip().lower() != "verified", said
+    d = verify.reference(real, lookup=lookup, quote="sediment load  rose", held_text=span)
+    assert {lv["level"]: lv for lv in d["levels"]}["D"]["outcome"] == "match"
+    d = verify.reference(real, lookup=lookup, quote="sediment load fell", held_text=span)
+    assert {lv["level"]: lv for lv in d["levels"]}["D"]["said"].startswith("mismatch")
+
+    #  L5 - NOTHING SHOWN THAT WAS NOT COMPUTED
+    assert {lv["level"] for lv in cr["levels"]} == {"A", "B", "C", "G"}
+    f = verify.reference(real, lookup=lookup, stated={"population": "made-up rivers"})
+    assert {lv["level"]: lv for lv in f["levels"]}["F"]["said"] == "applicability not assessed"
+    monkeypatch.delenv("SCHOLARLY_RETRIEVAL", raising=False)
+    off = verify.reference(real)
+    assert [lv["outcome"] for lv in off["levels"]] == ["not_checked"] and "retrieval is off" in off["words"][0], off
+
+    #  L6 - THE NEUTRAL MODULE
+    tree = ast.parse((root / "agentic_core/evidence/support.py").read_text(encoding="utf-8"))
+    mods = [n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)] + \
+        [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
+    assert not [m for m in mods if m.startswith("agentic_core")], mods
+
+
+def test_w2309_claim_support_is_calibrated_against_peoples_labels_or_says_it_is_not(client, monkeypatch, tmp_path):
+    """W2309 (merged round G05; P10.10 clauses 1-4). Planted sets here are TEST ARITHMETIC, NOT A MEASUREMENT: made-up
+    claims, spans and labeller handles in tmp_path.
+    L1 as shipped (no set): the tree's docs/SCIENCE_CALIBRATION.json says uncalibrated, --check passes, every surface says
+       uncalibrated;
+    L2 a planted set yields the computed agreement and its Wilson interval (checked by closed form);
+    L3 a discipline below the minimum size is "too small to report";
+    L4 a typed figure in the JSON is refused by --check, and so are figures with no set;
+    L5 recall reads "not measured" with no list, and is computed against a supplied list."""
+    import json
+    import math
+    import pathlib
+    import subprocess
+    import sys
+    from agentic_core.science import calibration as cal
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setattr(cal, "set_path", lambda: tmp_path / "no_set_here.json")
+
+    #  L1 - UNCALIBRATED AS SHIPPED
+    tree = json.loads((root / "docs/SCIENCE_CALIBRATION.json").read_text(encoding="utf-8"))
+    assert tree["state"] == "uncalibrated" and tree["set_digest"] is None and cal.check() == [], cal.check()
+    assert cal.figure_for("made-up discipline") == "uncalibrated"
+    env = dict(__import__("os").environ, DATA_DIR=str(tmp_path / "empty_data_root"))
+    out = subprocess.run([sys.executable, "scripts/science_calibrate.py", "--check"], cwd=root, env=env,
+                         capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+
+    #  L2 - A PLANTED SET: THE ARITHMETIC
+    items = []
+    for i in range(40):
+        agree = i < 30
+        items.append({"claim": f"made-up load rose by {i}%", "span": f"made-up load rose by {i if agree else i + 1}%",
+                      "label": "supports", "discipline": "made-up discipline A", "labeller": "made-up-handle-1"})
+    for i in range(5):
+        items.append({"claim": f"made-up value {i}", "span": f"made-up value {i}", "label": "supports",
+                      "discipline": "made-up discipline B", "labeller": "made-up-handle-2"})
+    sp = tmp_path / "planted_set.json"
+    sp.write_text(json.dumps({"items": items, "note": "test arithmetic, not a measurement"}))
+    res = cal.run(sp, today="2026-12-11")
+    a = res["disciplines"]["made-up discipline A"]
+    z = cal.Z95
+    p, n = 30 / 40, 40
+    mid = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    assert (a["size"], a["agreed"]) == (40, 30) and abs(a["low"] - (mid - half)) < 1e-12 and \
+        abs(a["high"] - (mid + half)) < 1e-12, a
+    assert cal.figure_for("made-up discipline A", res).startswith("agreement 0.75 with people's labels (95% interval")
+    assert cal.wilson(0, 10)["high"] == z * z / (10 + z * z)
+
+    #  L3 - TOO SMALL
+    assert res["disciplines"]["made-up discipline B"]["said"] == cal.TOO_SMALL
+    assert cal.figure_for("made-up discipline B", res).startswith("uncalibrated (too small to report")
+
+    #  L4 - A TYPED FIGURE IS REFUSED
+    out_p = tmp_path / "SCIENCE_CALIBRATION.json"
+    cal.generate(sp, out_p)
+    assert cal.check(sp, out_p) == []
+    typed = json.loads(out_p.read_text())
+    typed["disciplines"]["made-up discipline A"]["estimate"] = 0.99
+    out_p.write_text(json.dumps(typed))
+    assert any("typed" in x for x in cal.check(sp, out_p)), cal.check(sp, out_p)
+    cal.generate(sp, out_p)
+    assert cal.check(None, out_p), "figures with no set on this machine were accepted"
+    with pytest.raises(cal.Refused):
+        bad = tmp_path / "bad_set.json"
+        bad.write_text(json.dumps({"items": [{"claim": "x", "span": "y", "label": "probably"}]}))
+        cal.load_set(bad)
+
+    #  L5 - RECALL
+    assert cal.recall(["a"], None)["state"] == "not measured"
+    r = cal.recall(["a", "b", "c"], ["a", "b", "d", "e"])
+    assert (r["found"], r["size"]) == (2, 4) and r["said"] == "2 of 4 known-relevant records retrieved"
+
+
+def test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_failed_assumptions_and_refuses_drafts(
+        client, monkeypatch, tmp_path):
+    """W2316 (merged round G05; P10.18 clauses 1-5). SciPy only (statsmodels is not installed and not added).
+    L1 every method in the table reproduces each closed-form case of docs/SCIENCE_STATS_VALIDATION.json to its
+       tolerance, and every method has one; the published examples are recorded as not read (FU-2521);
+    L2 a failed assumption is said with what it means (a low expected count; a non-normal sample);
+    L3 a meta-analysis with a missing variance is refused; inputs from a model's draft are refused; a column named like a
+       participant identifier and an e-mail-shaped value are refused;
+    L4 every result carries its method, library and version, the inputs' digest, n, the statistic, the interval and its
+       level, and the assumptions;
+    L5 the census: no module that reaches a model imports stats; a planted one turns it red."""
+    import json
+    import pathlib
+    from agentic_core.science import stats as S
+    root = pathlib.Path(__file__).resolve().parents[1]
+    val = json.loads((root / "docs/SCIENCE_STATS_VALIDATION.json").read_text(encoding="utf-8"))
+
+    #  L1 - THE RECORDED CASES
+    covered = set()
+    for c in val["closed_form"]:
+        r = getattr(S, c["call"]["fn"])(*c["call"]["args"], **c["call"].get("kwargs", {}))
+        assert r["method"] == c["method"], (r["method"], c["method"])
+        covered.add(c["method"])
+        for k, want in c["expect"].items():
+            got = r
+            for part in k.split("."):
+                got = got[part]
+            assert abs(got - want) <= c["tolerance"], (c["method"], k, got, want)
+    assert covered == set(S.METHODS), set(S.METHODS) - covered
+    assert val["published_worked_examples"] == [] and "FU-2521" in val["published_worked_examples_said"]
+
+    #  L2 - A FAILED ASSUMPTION IS SAID
+    chi = S.chi_square([[1, 2], [3, 1]])
+    assert chi["assumptions"][0]["outcome"] == "failed" and "Fisher's exact test is the alternative" in chi["said"]
+    skew = [1, 1, 1, 1, 1, 1, 1, 1, 1, 50, 1, 1, 1, 1, 1, 1, 1, 1, 1, 60]
+    t = S.t_one_sample(skew)
+    assert t["assumptions"][0]["outcome"] == "failed" and "assumption failed: normality" in t["said"], t["said"]
+
+    #  L3 - REFUSALS
+    with pytest.raises(S.Refused, match="no variance"):
+        S.meta_analysis([{"effect": 0.1, "variance": 0.01, "origin": "entered"}, {"effect": 0.2, "origin": "entered"}])
+    with pytest.raises(S.Refused, match="span"):
+        S.meta_analysis([{"effect": 0.1, "variance": 0.01, "origin": "model_draft"},
+                         {"effect": 0.2, "variance": 0.01, "origin": "entered"}])
+    with pytest.raises(S.Refused, match="draft"):
+        S.accept({"origin": "model_draft", "columns": {"x": [1, 2]}})
+    with pytest.raises(S.Refused, match="participant identifier"):
+        S.accept({"origin": "entered", "columns": {"participant_id": [1, 2], "x": [1, 2]}})
+    with pytest.raises(S.Refused, match="e-mail"):
+        S.accept({"origin": "entered", "columns": {"x": ["someone@made-up.example"]}})
+    assert S.accept({"origin": "span:spn-0123456789abcdef", "columns": {"dose": [1, 2]}})
+    with pytest.raises(S.Refused):
+        S.accept({"origin": "entered", "columns": {f"c{i}": [1] for i in range(S.MAX_COLS + 1)}})
+
+    #  L4 - EVERY RESULT SAYS WHAT IT IS
+    r = S.t_two_sample([1, 2, 3, 4], [2, 3, 4, 5])
+    for f in ("method", "library", "calls", "inputs_digest", "n", "statistic", "p_value", "interval", "assumptions",
+              "said"):
+        assert f in r, f
+    assert r["library"].startswith("scipy ") and r["interval"]["level"] == 0.95 and len(r["inputs_digest"]) == 64
+    m = S.meta_analysis([{"effect": e, "variance": 0.04, "origin": "entered", "label": f"made-up {i}"}
+                         for i, e in enumerate([0.1, 0.3, 0.5])])
+    assert m["prediction_interval"] and len(m["forest"]) == 3 and abs(sum(x["weight"] for x in m["forest"]) - 1) < 1e-12
+
+    #  L5 - THE CENSUS
+    assert S.model_path_importers() == [], S.model_path_importers()
+    planted = tmp_path / "agentic_core"
+    (planted / "x").mkdir(parents=True)
+    (planted / "x" / "planted.py").write_text("from agentic_core.ai.gateway import query\n"
+                                              "from agentic_core.science import stats\n")
+    assert S.model_path_importers(planted), "the census missed a model-path import of stats"
+
+
+def test_w2317_the_modelling_engine_runs_declared_models_with_units_checked_first_and_never_runs_code(
+        client, monkeypatch, tmp_path):
+    """W2317 (merged round G05; P10.19 clauses 1-5). Units from the engine's own SI table (Pint is not installed and not
+    added; SymPy is a dependency the Owner ruled removed, FU-604, and test_w907 holds live code off it).
+    L1 each benchmark of docs/SCIENCE_MODEL_BENCHMARKS.json (the harmonic oscillator among them) matches its closed form
+       to the stated tolerance, is classed validated, and the run says its solver's status;
+    L2 a unit mismatch is refused before anything runs (the solver is never called); a unit's scale is applied;
+    L3 a grammar breach (a planted call, an attribute, a subscript, a lambda, a string, a dunder) is refused, and the
+       engine never evaluates text (no eval, exec, compile, sympify or lambdify);
+    L4 symbolic algebra, least-squares fitting (against the closed-form line) and one-at-a-time sensitivity;
+    L5 classification is never "AI"; an illustrative model stays illustrative; no benchmark, no "validated"."""
+    import ast
+    import copy
+    import json
+    import math
+    import pathlib
+    from agentic_core.science import model as M
+    from agentic_core.simulation import expr
+    root = pathlib.Path(__file__).resolve().parents[1]
+    bench = json.loads((root / "docs/SCIENCE_MODEL_BENCHMARKS.json").read_text(encoding="utf-8"))["benchmarks"]
+
+    #  L1 - THE BENCHMARKS
+    assert "harmonic-oscillator-omega-2" in [b["id"] for b in bench]
+    for b in bench:
+        r = M.run(b["model"], b["t_span"], benchmark=b["id"], **b["solver"])
+        assert r["classification"] == "validated" and r["compared"]["within"] is True, (b["id"], r["compared"])
+        assert r["solver"]["status"] == 0 and r["solver"]["success"] is True and r["solver"]["nfev"] > 0, r["solver"]
+        assert r["solver"]["method"] == b["solver"]["method"] and r["solver"]["rtol"] == b["solver"]["rtol"]
+    ho = bench[0]
+    r = M.run(ho["model"], [0, 3], points=7, method="DOP853", rtol=1e-10, atol=1e-12)
+    assert all(abs(x - math.cos(2 * t)) < 1e-7 for x, t in zip(r["series"]["x"], r["times"]))
+    assert r["classification"] == "deterministic-numerical" and r["compared"] is None
+
+    #  L2 - UNITS FIRST
+    import scipy.integrate
+    called = []
+    monkeypatch.setattr(scipy.integrate, "solve_ivp", lambda *a, **k: called.append(1))
+    bad = copy.deepcopy(bench[1]["model"])
+    bad["parameters"][0]["unit"] = "1/m"
+    with pytest.raises(M.Refused, match="unit mismatch in the equation for n"):
+        M.run(bad, [0, 1])
+    bad2 = copy.deepcopy(bench[1]["model"])
+    bad2["equations"]["n"] = "-k*n + t"
+    with pytest.raises(M.Refused, match="a sum of"):
+        M.run(bad2, [0, 1])
+    bad3 = copy.deepcopy(bench[1]["model"])
+    bad3["equations"]["n"] = "-k*n*exp(t)"
+    with pytest.raises(M.Refused, match="exp of a quantity with a dimension"):
+        M.run(bad3, [0, 1])
+    assert called == [], "L2: the solver ran before the units were checked"
+    monkeypatch.undo()
+    _g05_screen_on(monkeypatch)
+    mins = copy.deepcopy(bench[1]["model"])
+    mins["independent"]["unit"] = "min"
+    r = M.run(mins, [0, 1], rtol=1e-10, atol=1e-12)
+    assert abs(r["series"]["n"][-1] - 5 * math.exp(-0.3 * 60)) < 1e-9, r["series"]["n"][-1]
+
+    #  L3 - THE GRAMMAR
+    for breach in ("__import__('os')", "open(k)", "k.real", "n[0]", "(lambda: 1)()", "'text'", "k if n else 1",
+                   "exp(k, n)", "exp", "n == 1", "[n]", "__class__"):
+        m = copy.deepcopy(bench[1]["model"])
+        m["equations"]["n"] = breach
+        with pytest.raises(M.Refused):
+            M.run(m, [0, 1])
+        with pytest.raises(expr.GrammarError):
+            expr.parse(breach, ["n", "k", "t"])
+    for f in ("agentic_core/simulation/expr.py", "agentic_core/science/model.py"):
+        tree = ast.parse((root / f).read_text(encoding="utf-8"))
+        names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+        attrs = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        assert not names & {"eval", "exec", "compile", "sympify", "lambdify", "parse_expr", "__import__"}, (f, names)
+        assert not attrs & {"eval", "exec", "sympify", "lambdify", "parse_expr"}, (f, attrs)
+
+    #  L4 - SYMBOLIC, FITTING, SENSITIVITY
+    assert M.symbolic(bench[1]["model"], "diff", "n", "k")["result"] == "-n"
+    line = {"name": "made-up line", "kind": "algebraic", "independent": {"name": "x", "unit": "s"},
+            "variables": [{"name": "y", "unit": "m"}],
+            "parameters": [{"name": "a", "value": 0.0, "unit": "m", "source": "assumed"},
+                           {"name": "b", "value": 1.0, "unit": "m/s", "source": "assumed"}],
+            "equations": {"y": "a + b*x"}}
+    assert M.symbolic(line, "solve", "y", "b")["result"] == "(y - a) / x"
+    with pytest.raises(M.Refused, match="not linear"):
+        M.symbolic(dict(line, equations={"y": "a + b**2*x"}, parameters=[
+            {"name": "a", "value": 0.0, "unit": "m", "source": "assumed"},
+            {"name": "b", "value": 1.0, "unit": "m**0.5/s**0.5", "source": "assumed"}]), "solve", "y", "b")
+    #  each derivative agrees with a central difference at a made-up point
+    for text_, wrt in (("r*p*(1 - p/K)", "p"), ("5*exp(-k*t)", "t"), ("sin(t)/t", "t"), ("sqrt(t)*log(t)", "t"),
+                       ("t**k", "k")):
+        dv = expr.differentiate(expr.parse(text_), wrt)
+        pt = {"r": 0.5, "p": 2.0, "K": 10.0, "k": 0.3, "t": 1.7}
+        h = 1e-6
+        num = (M.evaluate(expr.parse(text_), dict(pt, **{wrt: pt[wrt] + h})) -
+               M.evaluate(expr.parse(text_), dict(pt, **{wrt: pt[wrt] - h}))) / (2 * h)
+        assert abs(M.evaluate(expr.parse(expr.text(dv)), pt) - num) < 1e-6, (text_, expr.text(dv))
+    f = M.fit(line, {"origin": "entered", "columns": {"x": [1, 2, 3, 4, 5], "y": [2, 1, 4, 3, 5]}}, "y", ["a", "b"])
+    assert abs(f["parameters"]["a"]["estimate"] - 0.6) < 1e-9 and abs(f["parameters"]["b"]["estimate"] - 0.8) < 1e-9
+    assert abs(f["parameters"]["b"]["se"] - math.sqrt(1.2 / 10)) < 1e-9, f
+    with pytest.raises(Exception):
+        M.fit(line, {"origin": "model_draft", "columns": {"x": [1, 2, 3], "y": [1, 2, 3]}}, "y", ["a"])
+    s = M.sensitivity(bench[1]["model"], [0, 1], {"k": [0.1, 0.5]}, "n", steps=3)
+    runs = s["parameters"]["k"]["runs"]
+    assert [round(x["value"], 6) for x in runs] == [0.1, 0.3, 0.5] and runs[0]["final"] > runs[-1]["final"]
+    assert abs(runs[0]["final"] - 5 * math.exp(-0.1)) < 1e-4
+
+    #  L5 - CLASSIFICATION
+    ill = dict(copy.deepcopy(bench[1]["model"]), illustrative=True)
+    r = M.run(ill, [0, 10], benchmark=bench[1]["id"], **bench[1]["solver"])
+    assert r["classification"] == "illustrative"
+    r = M.run(bench[1]["model"], [0, 10], benchmark="no-such-benchmark")
+    assert r["classification"] == "deterministic-numerical" and "not validated" in r["compared"]["said"]
+    assert all(c in M.CLASSES for c in (r["classification"],)) and "AI" not in M.CLASSES
+
+
+def test_w2307_review1_the_screen_refuses_links_shared_writes_and_hidden_nesting_and_the_engines_never_overstate(
+        client, monkeypatch, tmp_path):
+    """G05 review 1 (11 Dec 2026). Runs WITHOUT the suite's test-only pattern file (its name starts test_w2307_), then
+    with the PLACEHOLDER file only (inert tokens; no real category or pattern is written here).
+    R1 the screen stays closed for a linked pattern file, a file in a linked folder and a file any account may write,
+       and a quantified group that hides its inner quantifier behind another group fails the schema;
+    R2 the grammar refuses a long chain and an infinite literal as a GrammarError (never a RecursionError);
+    R3 the modelling engine says a value that is not finite (never a result, never validated), refuses a unit with no
+       finite scale, says the solve's condition, and a fit's unidentified parameter carries no interval;
+    R4 statistics refuses data with no variation and an undefined figure, and a logistic fit that did not converge
+       reports no estimate;
+    R5 a search whose provider did not say how many it holds is not complete; identity resolves only by the
+       reference's own identifier; an empty quote is not a match; a withheld DOI is never a prefix of another;
+       a typed calibration figure reads as uncalibrated."""
+    import copy
+    import hashlib
+    import json
+    import os
+    import pathlib
+    from agentic_core.science import calibration, hazard, model as M, search, stats as S, verify
+    from agentic_core.simulation import expr
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setattr(hazard, "record_path", lambda: tmp_path / "r1_record.jsonl")
+    fx = root / "integration_tests/fixtures/hazard_screen_test_patterns.json"
+    raw = fx.read_bytes()
+    pin = {"sha256": hashlib.sha256(raw).hexdigest(), "version": "test-0"}
+    monkeypatch.setattr(hazard, "pinned", lambda: dict(pin))
+
+    #  R1 - LINKS, SHARED WRITES, HIDDEN NESTING
+    plain = tmp_path / "plain" / "patterns.json"
+    plain.parent.mkdir()
+    plain.write_bytes(raw)
+    os.chmod(plain, 0o644)
+    monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
+    assert hazard.state()["configured"] is True
+    link = tmp_path / "plain" / "link.json"
+    link.symlink_to(plain)
+    monkeypatch.setattr(hazard, "pattern_path", lambda: link)
+    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+    (tmp_path / "linked").symlink_to(tmp_path / "plain")
+    monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "linked" / "patterns.json")
+    assert hazard.state()["why"] == hazard.WHY_UNSAFE
+    os.chmod(plain, 0o646)
+    monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
+    got = hazard.screen(["made-up sediment"], "question")
+    assert (got["outcome"], got["why"]) == ("held", hazard.WHY_UNSAFE), got
+    os.chmod(plain, 0o644)
+    assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
+    good = json.loads(raw)
+    for hidden in ("((placeholder+))+z", "(?:(?:placeholder)*)+", "(?=(placeholder+))+"):
+        doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": hidden}])])
+        assert hazard.schema_errors(doc), hidden
+    assert not hazard.schema_errors(good)
+
+    #  R2 - THE GRAMMAR NEVER CRASHES
+    for text in ("+".join(["x"] * 900), "-" * 1500 + "x", "x**" * 500 + "2", "1e309", "9" * 400):
+        with pytest.raises(expr.GrammarError):
+            expr.parse(text, ["x"])
+
+    #  R3 - THE MODELLING ENGINE
+    _g05_screen_on(monkeypatch)
+    alg = {"name": "made-up ratio", "kind": "algebraic", "independent": {"name": "t", "unit": "s"},
+           "variables": [{"name": "y", "unit": "1"}],
+           "parameters": [{"name": "k", "value": 0.0, "unit": "1/s", "source": "assumed"}], "equations": {"y": "1/(k*t)"}}
+    r = M.run(alg, [0, 1], points=3)
+    assert r["solver"]["success"] is False and r["solver"]["not_finite"] is True and None in r["series"]["y"], r
+    assert r["classification"] != "validated"
+    for bad_unit in ("m/0", "m**1e300", "-m"):
+        with pytest.raises(M.Refused):
+            M.unit(bad_unit)
+    lin = {"name": "made-up line", "kind": "algebraic", "independent": {"name": "x", "unit": "1"},
+           "variables": [{"name": "y", "unit": "1"}],
+           "parameters": [{"name": "a", "value": 1.0, "unit": "1", "source": "assumed"},
+                          {"name": "b", "value": 0.0, "unit": "1", "source": "assumed"}],
+           "equations": {"y": "a*x - a*x + b"}}
+    sol = M.symbolic(lin, "solve", "y", "b")
+    assert sol["condition"] == "holds only where 1 is not zero", sol
+    sol = M.symbolic(dict(lin, equations={"y": "a*x + b - b"}), "solve", "y", "x")
+    assert "not zero" in sol["condition"] and "a" in sol["condition"], sol
+    f = M.fit(dict(lin, equations={"y": "a*b*x"}), {"origin": "entered", "columns": {"x": [1, 2, 3, 4],
+                                                                                   "y": [2, 4, 6, 8]}}, "y", ["a", "b"])
+    assert any(p["low"] is None and "not identified" in p["said"] for p in f["parameters"].values()), f
+    with pytest.raises(S.Refused):
+        M.fit(lin, {"origin": "entered", "columns": {"x": [1, 2, "nan"], "y": [1, 2, 3]}}, "y", ["a"])
+
+    #  R4 - STATISTICS
+    for call in (lambda: S.t_one_sample([2, 2, 2, 2], 1), lambda: S.t_paired([1, 2, 3], [0, 1, 2]),
+                 lambda: S.t_two_sample([1, 1, 1], [2, 2, 2]), lambda: S.chi_square([[1, 0], [2, 0]]),
+                 lambda: S.correlation([1, 1, 1, 1], [1, 2, 3, 4]), lambda: S.proportion(1, 2, level=1.5),
+                 lambda: S.meta_analysis([{"origin": "entered", "variance": 1}, {"origin": "entered", "effect": 1,
+                                                                                 "variance": 1}])):
+        with pytest.raises(S.Refused):
+            call()
+    lg = S.logistic_regression([0, 1, 2, 3, 4, 5], [0, 1, 0, 1, 0, 1])
+    assert "refused" not in lg and lg["statistic"]["converged"] is True and lg["p_value"] is not None, lg
+    monkeypatch.setattr(S.np.linalg, "solve", lambda *a, **k: (_ for _ in ()).throw(S.np.linalg.LinAlgError()))
+    lg = S.logistic_regression([0, 1, 2, 3, 4, 5], [0, 1, 1, 0, 0, 1])
+    assert lg["p_value"] is None and lg["interval"] is None and "did not converge" in lg["refused"], lg
+    monkeypatch.undo()
+
+    #  R5 - SEARCH, VERIFY, CALIBRATION
+    m = {"providers": [{"state": "succeeded", "truncation": {"truncated": None}}]}
+    assert search.complete(m) is False and search.unsupported_words("an exhaustive search", m) == ["exhaustive"]
+    rec = {"source": {"ids": {"doi": "10.5555/made-up.other"}}}
+    a = verify.level_a({"doi": "10.5555/made-up.0001"}, lookup=lambda ref: {"state": "searched", "records": [rec]})
+    assert a["outcome"] == "did_not_resolve", a
+    a = verify.level_a({"doi": "10.5555/made-up.0001"}, lookup=lambda ref: {"state": "searched",
+                                                                             "records": [{"source": {}}]})
+    assert a["outcome"] == "not_checked", a
+    assert verify.level_d("  ", "any held text")["outcome"] == "not_checked"
+    gone = {"reference": {"doi": "10.5555/made-up.99"},
+            "levels": [{"level": "A", "outcome": "did_not_resolve", "said": "identity did not resolve"}]}
+    w = verify.withhold("See 10.5555/made-up.9999 and 10.5555/made-up.99.", [gone])
+    assert "10.5555/made-up.9999" in w["text"] and w["withheld"][0]["times"] == 1, w
+    typed = {"state": "computed", "set_digest": "0" * 64, "size": 40, "generated_by": calibration.GENERATOR,
+             "disciplines": {"made-up": {"size": 40, "estimate": 0.9, "low": 0.8, "high": 0.95}},
+             "figures_digest": "typed"}
+    assert calibration.figure_for("made-up", typed) == calibration.UNCALIBRATED
+    typed["figures_digest"] = calibration._digest({k: typed[k] for k in ("state", "set_digest", "size", "disciplines")})
+    assert calibration.figure_for("made-up", typed).startswith("agreement 0.90")
+    #  review 2: the same typed file, read from disk as a surface reads it, is checked against the set on this machine
+    typed_file = tmp_path / "typed_calibration.json"
+    typed_file.write_text(json.dumps(typed))
+    assert calibration.figure_for("made-up", path=tmp_path / "no_set.json", result_path=typed_file) == \
+        calibration.UNCALIBRATED
+
+
+def test_w2307_review2_the_pattern_file_cannot_harm_the_server_the_screen_reads_folded_text_and_nothing_overstates(
+        monkeypatch, tmp_path):
+    """G05 review 2 (11 Dec 2026). Runs WITHOUT the suite's test-only pattern file, then with the PLACEHOLDER file only
+    (inert tokens; no real category or pattern is written here; every planted regex is made of placeholder words).
+    S1 a regex that can backtrack without end through an alternation, refers back to a group, holds a brace the
+       `regex` engine would read as fuzzy matching, or makes `re` warn fails the schema;
+    S2 a screen that runs out of time REFUSES (fails closed) and is recorded with no text;
+    S3 the screen reads the folded text: a zero-width space or soft hyphen inside a token, a look-alike letter of
+       another script, full-width letters and a token spelt out letter by letter are all refused; a benign text is not;
+    S4 a folder below the data root that is a link is refused; the bytes hashed are the bytes parsed, and a file changed
+       after a screen is refused on the next (the compiled cache never outlives its digest);
+    S5 statistics refuses a line with no x variation or no residual variation; a model near a benchmark's solution
+       that is not the benchmark's model over its span is not validated; "none known" without who and when is not a
+       check; a search's cache does not answer for a request whose earlier answer was cut by a window."""
+    import hashlib
+    import json
+    import os
+    from agentic_core.science import hazard, model as M, stats as S, verify
+    root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    rec = tmp_path / "r2_record.jsonl"
+    monkeypatch.setattr(hazard, "record_path", lambda: rec)
+    fx = root / "integration_tests/fixtures/hazard_screen_test_patterns.json"
+    raw = fx.read_bytes()
+    good = json.loads(raw)
+
+    #  S1 - THE SCHEMA REFUSES WHAT COULD HANG THE SERVER
+    for unsafe in ("(placeholder|placeholderx)+z", "(placeholder)\\1", "(?P<p>placeholder)(?(p)a|b)",
+                   "(?:placeholder){e<=1}", "[[:alpha:]]placeholder", "placeholder{x}"):
+        doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": unsafe}])])
+        assert hazard.schema_errors(doc), unsafe
+    for fine in ("placeholder[- ]token[- ]b[0-9]{2}", "placeholder(?:-| )?a", "placeholder\\{x\\}", "[{}]placeholder"):
+        doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": fine}])])
+        assert not hazard.schema_errors(doc), fine
+
+    #  S2 - OUT OF TIME, REFUSED
+    pin = {"sha256": hashlib.sha256(raw).hexdigest(), "version": "test-0"}
+    monkeypatch.setattr(hazard, "pinned", lambda: dict(pin))
+    monkeypatch.setattr(hazard, "pattern_path", lambda: fx)
+    monkeypatch.setattr(hazard, "SCREEN_SECONDS", 0.0)
+    got = hazard.screen(["made-up sediment"], "question")
+    assert (got["outcome"], got["refused"], got["said"]) == ("refused", True, hazard.TOO_SLOW), got
+    monkeypatch.setattr(hazard, "SCREEN_SECONDS", 2.0)
+    assert "made-up sediment" not in rec.read_text(encoding="utf-8")
+
+    #  S3 - FOLDED TEXT
+    for evasive in ("PLACE​HOLDER-TOKEN-A", "PLACEHOLDER-TOK­EN-A", "PLАCEHOLDER-TOKEN-А",
+                    "ＰＬＡＣＥＨＯＬＤＥＲ TOKEN A",
+                    "p l a c e h o l d e r t o k e n a", "P L A C E H O L D E R token a",
+                    "placeholder​-token-b12"):
+        assert hazard.screen([evasive], "question")["outcome"] == "refused", repr(evasive)
+    for benign in ("made-up sediment", "a b c made-up sediment"):
+        assert hazard.screen([benign], "question")["outcome"] == "not_refused", benign
+
+    #  S4 - LINKED FOLDERS BELOW THE DATA ROOT; ONE READ
+    data = tmp_path / "root"
+    real = tmp_path / "elsewhere" / "hazard_screen"
+    real.mkdir(parents=True)
+    (real / "patterns.json").write_bytes(raw)
+    (data / "science").mkdir(parents=True)
+    (data / "science" / "hazard_screen").symlink_to(real)
+    monkeypatch.setattr(hazard, "data_path", lambda *parts: data.joinpath(*parts))
+    monkeypatch.setattr(hazard, "pattern_path", lambda: data / hazard.PATTERN_REL)
+    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+    (data / "science" / "hazard_screen").unlink()
+    (data / "science" / "hazard_screen").mkdir()
+    plain = data / hazard.PATTERN_REL
+    plain.write_bytes(raw)
+    os.chmod(plain, 0o644)
+    assert hazard.state()["configured"] is True
+    assert hazard.screen(["PLACEHOLDER-TOKEN-A"], "question")["outcome"] == "refused"
+    plain.write_bytes(raw.replace(b"test-0", b"test-0", 1) + b"\n")
+    assert hazard.screen(["PLACEHOLDER-TOKEN-A"], "question")["why"] == hazard.WHY_DIGEST
+
+    #  S5 - NOTHING OVERSTATES
+    with pytest.raises(S.Refused):
+        S.linear_regression([1, 2, 3, 4], [2, 4, 6, 8])
+    with pytest.raises(S.Refused):
+        S.linear_regression([1, 1, 1, 1], [1, 2, 3, 4])
+    _g05_screen_on(monkeypatch)
+    bench = json.loads((root / "docs/SCIENCE_MODEL_BENCHMARKS.json").read_text(encoding="utf-8"))["benchmarks"][0]
+    still = dict(bench["model"], equations={"x": "0*v", "v": "0*omega**2*x"})
+    r = M.run(still, [0, 1e-4], benchmark=bench["id"], **bench["solver"])
+    assert r["classification"] == "deterministic-numerical" and "not validated" in r["compared"]["said"], r["compared"]
+    r = M.run(bench["model"], [0, 1e-4], benchmark=bench["id"], **bench["solver"])
+    assert r["classification"] != "validated", r["compared"]
+    r = M.run(bench["model"], bench["t_span"], benchmark=bench["id"], **bench["solver"])
+    assert r["classification"] == "validated", r["compared"]
+    g = verify.level_g({"status": {"state": "none_known", "said_by": None, "checked_at": None}})
+    assert g["outcome"] == "not_checked", g
+    g = verify.level_g({"status": {"state": "none_known", "said_by": "crossref", "checked_at": "2026-12-04"}})
+    assert g["said"] == "no retraction, correction or expression of concern known to crossref on 4 Dec 2026", g
+    from agentic_core.science import evidence, search
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setattr(evidence, "_path", lambda key: tmp_path / "r2_evidence" / f"{key}.json")
+    a = _g05_fake_adapter(lambda q: [_g05_rec("10.5555/made-up.r2a", "A made-up title", "2021-03-01"),
+                                     _g05_rec("10.5555/made-up.r2b", "Another made-up title", "2010-01-01")])
+    w = search.window("custom", "published", start="2020-01-01", end="2022-12-31")
+    first = search.run(None, None, search.plan("q", ["made-up r2"], providers=["madeup"], date_window=w),
+                       adapters={"madeup": a})
+    assert first["window"]["outside"] == 1 and first["kept"] == 1 and len(a.calls) == 1, first
+    again = search.run(None, None, search.plan("q", ["made-up r2"], providers=["madeup"]), adapters={"madeup": a})
+    assert len(a.calls) == 2 and again["providers"][0]["cache"]["used"] is False and again["kept"] == 2, again["said"]
+    third = search.run(None, None, search.plan("q", ["made-up r2"], providers=["madeup"]), adapters={"madeup": a})
+    assert len(a.calls) == 2 and third["providers"][0]["cache"]["used"] is True and third["kept"] == 2, third["said"]

@@ -1,0 +1,11 @@
+{
+ "about": "G04 (W3004, P15.7): the Owner's watch. Written by scripts/capability_watch.py watch on the Owner's machine; check reads it offline. It raises rows and changes nothing.",
+ "policy": {
+  "no_release_months": 18,
+  "cadence": "before M48, then monthly and before any redeploy (OD-O5: the Owner's sittings as recommended on 11 Dec; sitting (2) ~4 Jan runs the first watch)"
+ },
+ "status": "not run",
+ "runs": 0,
+ "last_run": null,
+ "raised": []
+}

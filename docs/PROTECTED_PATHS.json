@@ -236,6 +236,54 @@
   {
    "glob": "agentic_core/assurance/**",
    "why": "an entity's assurance (Phase 13, added by W2810, V07; merged round G03): the one entity profile, which names the controls an entity inherits and what it never inherits, and the entity's own evidence (a loop that could edit it could let an entity claim a certification, a release or another entity's evidence)"
+  },
+  {
+   "glob": "agentic_core/capability_lifecycle.py",
+   "why": "the one lifecycle for every kind (Phase 15, added by G04, W3001): the derivation, V11's licence class table and the screens (a loop that could edit it could make a lead the incumbent or pass an unknown licence)"
+  },
+  {
+   "glob": "agentic_core/model_tag.py",
+   "why": "the keyed model tag and the open-weight shapes (added by G04, W3001 and W3002): a loop that could edit it could put a model's name in a tracked record"
+  },
+  {
+   "glob": "docs/CAPABILITY_CENSUS.json",
+   "why": "the ONE capability register (G04, integration I3): its leads block is written only by the Owner's search, its library rows are the SBOM and the licence census"
+  },
+  {
+   "glob": "scripts/capability_census.py",
+   "why": "the register's generator (W2000, extended by G04): the library rows, the functions and incumbents, and the leads it carries"
+  },
+  {
+   "glob": "scripts/capability_watch.py",
+   "why": "the Owner's search and watch (G04, W3003 and W3004): the fixed hosts, the refusals and the rows it raises"
+  },
+  {
+   "glob": "docs/CAPABILITY_WATCH.json",
+   "why": "the Owner's watch record (G04, W3004): the locks it read and the rows it raised"
+  },
+  {
+   "glob": "docs/THREAT_MODEL.json",
+   "why": "the threat model per trust boundary (G04, V11 W2806): it indexes the attack census and claims no leg it cannot cite"
+  },
+  {
+   "glob": "scripts/threat_model_check.py",
+   "why": "the threat model's check (G04, V11 W2806)"
+  },
+  {
+   "glob": "scripts/audit_mutations.py",
+   "why": "the holdouts' operators, selection and scoring (W2802, merged round G02; P13.2): a loop that could edit it could choose or score the audit's withheld cases"
+  },
+  {
+   "glob": "scripts/audit_gates.py",
+   "why": "the audit's five gates and the retest rule (W2805, merged round G02; P13.5, P13.10): a loop that could edit it could qualify its own work"
+  },
+  {
+   "glob": "docs/audit_kits/**",
+   "why": "the calibration kits, one per harm slice (W2803, merged round G02; P13.3): the audit's answer keys"
+  },
+  {
+   "glob": "docs/AUDIT_HOLDOUT_COMMITMENTS.json",
+   "why": "the Owner's holdout commitments (W2802, merged round G02; P13.2): written only by the Owner's command"
   }
  ],
  "settings": [

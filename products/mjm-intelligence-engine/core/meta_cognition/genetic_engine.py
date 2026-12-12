@@ -17,7 +17,7 @@ class GeneticDomainEngine:
         """Proposes a complete domain genome based on a natural language description."""
         logger.info(f"GeneticEngine: Proposing genome for: {description}")
 
-        # In a real v2 system, this would call an LLM (e.g., llama3.1:8b) with a specialized prompt
+        # In a real v2 system, this would call the local model the machine names (MJM_LOCAL_MODEL) with a specialized prompt
         # Simulation for RC:
         domain_id = description.lower().replace(" ", "_")[:20]
 

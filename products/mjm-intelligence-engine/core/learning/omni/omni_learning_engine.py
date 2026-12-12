@@ -5,6 +5,7 @@ import json
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
+from core.model_slot import local_model_name, require_model  # G04 (W3002): the model is the machine's
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,7 @@ class OmniLearningEngine:
         try:
             from ollama import AsyncClient
             client = AsyncClient()
-            response = await client.generate(model="llama3.1:8b", prompt=prompt)
+            response = await client.generate(model=require_model(), prompt=prompt)
             text = response['response']
             start = text.find('[')
             end = text.rfind(']') + 1

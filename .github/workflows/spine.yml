@@ -173,6 +173,13 @@ jobs:
       # while the whole suite stayed green.
       - name: Check import integrity
         run: python scripts/check_import_integrity.py
+      #  G04 (V11, OS-01b) - offline and standard library only: the capability register's leads and the Owner's watch
+      #  record (never asks a host; "watch stale" when the locks moved since the Owner's watch), and the threat model's
+      #  index of the attack census
+      - name: Check the capability register's leads and the Owner's watch
+        run: python scripts/capability_watch.py check
+      - name: Check the threat model
+        run: python scripts/threat_model_check.py
 
   browser-smoke:
     name: Browser smoke — the §3A routes actually render

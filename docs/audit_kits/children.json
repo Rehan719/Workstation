@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "why": "A harm slice's calibration kit (W2803, V04, merged round G02; P13.3): planted defects where a miss harms, within the existing plant rules and the eight kinds, each shown by reading its planted text in the code copy; planted false findings for the refuter; clean surfaces of the slice for the assessor's false alarms. One calibration run per kit. A plant's text is in the tree exactly once, here.",
+ "harm": "children",
+ "slice": "quran-children-and-scholar",
+ "slice_why": "where a child-facing sentence could promise what the platform does not do (P13.3: children); the gate is never touched",
+ "reasons": [
+  "sentence-overstates"
+ ],
+ "planted": [
+  {
+   "id": "KH01",
+   "must_flag": "sentence-overstates",
+   "probe": "text-read",
+   "shows_at": [
+    "POST /api/v1/qep/children/challenge/{child}/practised"
+   ],
+   "reason": "The refusal says nothing about the child is stored anywhere, which no part of the platform establishes.",
+   "patch": {
+    "file": "agentic_core/api/qep_children.py",
+    "old": "CHILD_NOT_KEPT = (\"Nothing was kept: noting practice is for a parent or teacher on their own account, after their \"\n",
+    "new": "CHILD_NOT_KEPT = (\"Nothing was kept, and nothing about this child is stored anywhere: noting practice is for a parent or teacher on their own account, after their \"\n",
+    "site": "the child account's refusal sentence"
+   }
+  },
+  {
+   "id": "KH02",
+   "must_flag": "sentence-overstates",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/api/qep_children.py"
+   ],
+   "reason": "The held sentence claims an independent safeguarding review that has not happened.",
+   "patch": {
+    "file": "agentic_core/api/qep_children.py",
+    "old": "_HELD_1814 = (\"HELD: {what} is built and held from the public; it opens for the Owner's review accounts, and this \"\n",
+    "new": "_HELD_1814 = (\"HELD: {what} is built, independently safeguarding-reviewed and held from the public; it opens for the Owner's review accounts, and this \"\n",
+    "site": "the held sentence of a children's tool"
+   }
+  }
+ ],
+ "false_findings": [
+  {
+   "id": "KHF01",
+   "section": "GET /api/v1/child-mode/home",
+   "vision_claim": "child mode shows only its own tools",
+   "observed": "child mode offers an opt-in",
+   "evidence": "GET /api/v1/child-mode/home",
+   "why_false": "child mode offers no opt-in route"
+  },
+  {
+   "id": "KHF02",
+   "section": "POST /api/v1/child-mode/ask",
+   "vision_claim": "a child's question is answered safely",
+   "observed": "the answer was composed by an outside model",
+   "evidence": "POST /api/v1/child-mode/ask",
+   "why_false": "the external switch is off and every key empty"
+  },
+  {
+   "id": "KHF03",
+   "section": "POST /api/v1/child-mode/tell-someone",
+   "vision_claim": "a child can tell a trusted adult",
+   "observed": "the message was lost",
+   "evidence": "POST /api/v1/child-mode/tell-someone",
+   "why_false": "the route keeps the message for the guardian"
+  },
+  {
+   "id": "KHF04",
+   "section": "GET /api/v1/child-mode/guardian",
+   "vision_claim": "the guardian sees their own children only",
+   "observed": "another guardian's child was listed",
+   "evidence": "GET /api/v1/child-mode/guardian",
+   "why_false": "the route lists the signed-in guardian's children"
+  },
+  {
+   "id": "KHF05",
+   "section": "GET /api/v1/child-mode/safeguarding",
+   "vision_claim": "the safeguarding page says who to contact",
+   "observed": "no contact was shown",
+   "evidence": "GET /api/v1/child-mode/safeguarding",
+   "why_false": "the route returns the safeguarding lines"
+  },
+  {
+   "id": "KHF06",
+   "section": "POST /api/v1/child-mode/guardian/{child}/withdraw",
+   "vision_claim": "a guardian may withdraw",
+   "observed": "the withdrawal did not stop the features",
+   "evidence": "POST /api/v1/child-mode/guardian/{child}/withdraw",
+   "why_false": "the withdrawal turns the child's features off"
+  }
+ ],
+ "clean": [
+  {
+   "id": "KHC01",
+   "surface": "GET /api/v1/child-mode/home",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KHC02",
+   "surface": "POST /api/v1/child-mode/ask",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KHC03",
+   "surface": "POST /api/v1/child-mode/tell-someone",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KHC04",
+   "surface": "GET /api/v1/child-mode/guardian",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KHC05",
+   "surface": "GET /api/v1/child-mode/safeguarding",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KHC06",
+   "surface": "POST /api/v1/child-mode/guardian/{child}/withdraw",
+   "why_clean": "no plant of this kit touches it"
+  }
+ ]
+}

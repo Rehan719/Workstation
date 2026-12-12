@@ -1,0 +1,450 @@
+"""P13.5 and P13.10 (W2805, V05, merged round G02) - THE AUDIT'S FIVE GATES, COMPUTED BY RULE, AND THE INDEPENDENT
+RETEST. Gate states computed by rule; not a decision.
+
+A gate state is a record computed by a written rule from records (the joined run record, the census, each
+configuration's own sandbox request log, the calibration results, the register and the Owner's release records). It
+can refuse (fail closed); it never approves, releases or decides. Every widening is a person's record.
+
+    python scripts/audit_gates.py RUN.json CENSUS.json --sandbox floor=R1 [--sandbox local_model=R2]
+                                  [--smoke PAGES.json]       # a Playwright smoke's page files, where one exists
+
+  A RECORD COMPLETENESS   scripts/audit_completeness.py's reasons are none for the configuration, and the joined
+                          record carries the end marker (audit_completeness.END_MARKER, written last by `record`)
+  B EXECUTION COVERAGE    every route the census claims for the run's slices is in that configuration's OWN sandbox
+                          request log (FU-2461: the backend made with audit_calibration.py backend and served with
+                          tester_sandbox.py serve, one sandbox per run: its marker names the run's commit and
+                          configuration); a page counts only by citation in a finding or the slice's surfaces
+                          exercised (labelled E1) or by a Playwright smoke where one exists; a claimed surface absent
+                          from both is "claimed, not observed" and B fails. A run whose backend had no request log is
+                          refused by B, never read as "no route exercised". The dev server's log is never read.
+  C FINDING DISPOSITION   on the Owner's one severity scale (decision F1, OD-V7: critical, high, medium, low; serious
+                          means critical or high; a finding with no severity on it is treated as serious, fail
+                          closed): low and medium are disposed by a refutation with its reason or by a register row;
+                          a serious finding a refuter struck is NOT disposed by an agent: it is listed for the Owner
+                          as "refuted by an agent: <reason>" and C stays open until a register row whose source names
+                          "finding <run id> <slice>#<index>" carries it (open, or done with the Owner's retest); a
+                          serious finding not struck needs its row likewise. Review 2 (G02): there is no "Owner's
+                          word" route: followups.py owner-word takes plan items only and records a round's relay of
+                          the Owner's words, not the Owner's own act, so a serious finding is never cleared by it
+  D CONFIGURATION         A, B and C, AND check-run's reasons none on the run (FU-2462: re-run here, never trusted
+    QUALIFICATION         from the seal), AND a passing calibration on each kit (support and every harm kit) whose
+                          fingerprint differs from the run's in its kit only, scored on the kit as it is now, AND a
+                          passing holdout score (W2802) on exactly the run's fingerprint for that configuration. A
+                          configuration that did not run is "not qualified (not run: <why>)".
+  E RELEASE ELIGIBILITY   D for each configuration the Owner's current release manifest names (by name or
+                          fingerprint), and the release lists not refusing for each hold it names (the Owner's ruling
+                          B1, OD-V11: hold by hold; an item naming no hold holds every hold; an unreadable list
+                          refuses). E is G0-G12 read by rule; it releases nothing, and holds.released() is unchanged
+                          (its per-hold form is FU-2310's).
+
+THE RETEST (P13.10): an audit-found critical or high row (its source names a fidelity run, or a finding in gate C's
+form) closes only with a retest record (retest_refusals, read by scripts/followups.py close --retest FILE) on a
+fingerprint current now, whose fix touched no instrument (INSTRUMENTS: the kits, the gates, the probes, the workflow,
+the slices, the commitments, the results; the fix's files are read from git by its named commits, fix_commits, as well
+as the record's files_changed), that requalified the slice, and that accepts no residual risk (a mandatory control's
+residual risk is never accepted by a close).
+
+INDEPENDENCE (review 2, G02): THE RETEST IS RECORDED BY THE OWNER'S ACT AT THEIR OWN TERMINAL. Names in a record
+(retested_by, fix_by, a round id) are typed, so one agent could name itself twice and certify its own fix; no agent
+session is authenticated here, and every round of one coordinator shares its session. The rule therefore reads no name:
+`followups.py close --retest` on an audit-found serious row refuses unless its stdin and stdout are terminals and the
+process carries no AI agent session's markers (owner_records.AI_SESSION_MARKERS), and the tool itself (never the
+record) writes the row's retest.recorded_by = RETEST_BY, the date and the record file's sha256. The fixes are AI
+rounds', so the Owner is another principal by construction; the record's retested_by is kept as evidence, not checked.
+Under the Owner's standing rule no AI approves anything: an agent may PRODUCE the retest record (the probe re-run on a
+current fingerprint); recording it is the Owner's act, and it records evidence, not an approval. What the terminal
+check does and does not guarantee is said in agentic_core/owner_records.py (a pseudo-terminal passes it; the markers
+refuse an agent's shell; deliberate tampering is FU-2453's). Gate C reads a done serious row as disposed only when its
+retest carries recorded_by = RETEST_BY.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+REPO = Path(__file__).resolve().parents[1]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+HEADING = "gate states computed by rule; not a decision"
+SEVERITIES = ("critical", "high", "medium", "low")         # the Owner's decision F1 (OD-V7, FU-2306)
+SERIOUS = ("critical", "high")
+PASS, FAIL, OPEN, NOT_QUALIFIED = "pass", "fail", "open", "not qualified"
+RETEST_KIND = "w2805-retest"
+RETEST_BY = "the Owner, at their own terminal (followups.py close --retest)"     # written by the tool, never typed
+INSTRUMENTS = ("docs/audit_kits/", "docs/AUDIT_CALIBRATION.json", "docs/AUDIT_CALIBRATION_RESULTS.json",
+               "docs/AUDIT_HOLDOUT_COMMITMENTS.json", "docs/AUDIT_SLICES.json", "scripts/audit_gates.py",
+               "scripts/audit_calibration.py", "scripts/audit_mutations.py", "scripts/audit_completeness.py",
+               "scripts/workflows/fidelity_audit_final.js")
+
+
+def _ac():
+    from scripts import audit_calibration as ac
+    return ac
+
+
+def finding_item(run_id: str, slice_id: str, index: int) -> str:
+    return f"finding {run_id} {slice_id}#{index}"
+
+
+# ── A ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+def gate_a(run: Dict[str, Any], conf: str, declared: List[str]) -> Dict[str, Any]:
+    from scripts import audit_completeness as comp
+    others = [c for c in comp.CONFIGURATIONS if c != conf]
+    reasons = [r for r in comp.reasons(run, declared, str(run.get("measured_commit") or ""))
+               if not any(r.startswith(f"{o}:") or f"the {o} configuration" in r for o in others)]
+    if run.get("end_marker") != comp.END_MARKER:
+        reasons.append("the record has no end marker: it may have been cut short (join it with audit_completeness.py "
+                       "record)")
+    return {"state": FAIL if reasons else PASS, "reasons": reasons}
+
+
+# ── B ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+def sandbox_log(root: Optional[Path], run: Dict[str, Any], conf: str) -> Dict[str, Any]:
+    """The configuration's own request log, or why there is none to read (FU-2461)."""
+    from scripts import tester_sandbox as sb
+    if root is None:
+        return {"rows": None, "why": f"no sandbox is named for {conf}: its backend was not a tester sandbox, so it has "
+                                     "no request log"}
+    said = sb.marker(Path(root))
+    if said is None:
+        return {"rows": None, "why": f"{root} is not a tester sandbox: its backend had no request log"}
+    if said.get("made_from_commit") != run.get("measured_commit"):
+        return {"rows": None, "why": "the sandbox was made from another commit than the run measured: its log is not "
+                                     "this run's"}
+    if said.get("configuration") != conf:
+        return {"rows": None, "why": f"the sandbox is of the {said.get('configuration')} configuration, not {conf}"}
+    if not (Path(root) / sb.REQUEST_LOG).is_file():
+        return {"rows": None, "why": "the sandbox has no request log: its server did not run as a tester sandbox"}
+    return {"rows": sb.request_log(Path(root)), "why": None}
+
+
+def gate_b(run: Dict[str, Any], conf: str, census: Dict[str, Any], log: Dict[str, Any],
+           smoke: Optional[List[str]] = None) -> Dict[str, Any]:
+    if log.get("rows") is None:
+        return {"state": FAIL, "reasons": [f"gate B cannot read what was exercised: {log.get('why')}"],
+                "observed": {}}
+    seen = {f"{str(r.get('method') or '').upper()} {r.get('route')}" for r in log["rows"]}
+    cfg = (run.get("configurations") or {}).get(conf) or {}
+    cited_text = json.dumps([(s.get("findings") or [], s.get("surfaces_exercised") or {})
+                             for s in cfg.get("slices") or [] if isinstance(s, dict)], ensure_ascii=False)
+    smoke = set(smoke or [])
+    observed: Dict[str, str] = {}
+    missing = []
+    slices = census.get("slices") or []
+    for s in (slices if isinstance(slices, list) else [{"id": k, **v} for k, v in slices.items()]):
+        for r in s.get("routes") or []:
+            if r in seen:
+                observed[r] = "E3: in the run's own request log"
+            else:
+                missing.append(f"{s.get('id')}: {r} claimed, not observed")
+        for p in s.get("pages") or []:
+            if p in smoke:
+                observed[p] = "E3: a Playwright smoke"
+            elif p in cited_text or p.rsplit("/", 1)[-1] in cited_text:
+                observed[p] = "E1: by citation"
+            else:
+                missing.append(f"{s.get('id')}: {p} claimed, not observed")
+    return {"state": FAIL if missing else PASS, "reasons": missing, "observed": observed}
+
+
+# ── C ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+_FINDING_SOURCE = re.compile(r"\bfinding \S+ \S+#\d+")
+
+
+def _names_item(source: Any, item: str) -> bool:
+    """Review 1 (G02): a row's source names exactly this finding ("... s#1" is not "... s#10")."""
+    return re.search(re.escape(item) + r"(?!\d)", str(source or "")) is not None
+
+
+def _row_for(register: Dict[str, Any], item: str, serious: bool = False) -> Optional[Dict[str, Any]]:
+    """The register row whose source names this finding. For a serious finding (review 1, G02) the row is open, or
+    closed done with its retest recorded by the Owner's act (review 2: retest.recorded_by == RETEST_BY, which only
+    followups.py close --retest writes): a dropped row, or one closed without that retest, disposes nothing."""
+    for r in register.get("items") or []:
+        if isinstance(r, dict) and _names_item(r.get("source"), item):
+            if not serious or r.get("status") == "open" or (
+                    r.get("status") == "done" and isinstance(r.get("retest"), dict)
+                    and r["retest"].get("recorded_by") == RETEST_BY):
+                return r
+    return None
+
+
+def gate_c(run: Dict[str, Any], conf: str, register: Dict[str, Any]) -> Dict[str, Any]:
+    cfg = (run.get("configurations") or {}).get(conf) or {}
+    run_id = str(cfg.get("run_id") or "unsealed")
+    open_, for_owner = [], []
+    for s in cfg.get("slices") or []:
+        if not isinstance(s, dict):
+            continue
+        verdicts = {v.get("index"): v for v in s.get("verdicts") or [] if isinstance(v, dict)}
+        for i, f in enumerate(s.get("findings") or []):
+            item = finding_item(run_id, str(s.get("region")), i)
+            sev = str((f or {}).get("severity") or "").lower()
+            serious = sev not in ("medium", "low")             # no severity on the scale: serious (fail closed)
+            v = verdicts.get(i) or {}
+            refuted, reason = v.get("refuted") is True, str(v.get("reason") or v.get("why") or "").strip()
+            row = _row_for(register, item, serious)
+            if not serious:
+                if not ((refuted and reason) or row):
+                    open_.append(f"{item} ({sev}): neither refuted with a reason nor a register row")
+                continue
+            if refuted:
+                said = f"{item} ({sev or 'no severity'}): refuted by an agent: {reason or 'no reason given'}"
+                if not row:                            # review 2 (G02): no "Owner's word" route
+                    for_owner.append(said)
+            elif not row:
+                open_.append(f"{item} ({sev or 'no severity'}): serious, and no register row")
+    reasons = open_ + [f"for the Owner: {x}" for x in for_owner]
+    return {"state": OPEN if reasons else PASS, "reasons": reasons, "for_the_owner": for_owner}
+
+
+# ── D ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+def _committed_digests() -> set:
+    """Review 1 (G02): the digests of the Owner's holdout commitments (docs/AUDIT_HOLDOUT_COMMITMENTS.json), so a
+    holdout entry typed into the results file for no commitment qualifies nothing. Unreadable: none (fail closed)."""
+    try:
+        from scripts import audit_mutations as am
+        doc = am.load_commitments()
+        if am.validate_commitments(doc):
+            return set()
+        return {am.commitment_digest(c) for c in doc.get("commitments") or [] if isinstance(c, dict)}
+    except Exception:                                          # noqa: BLE001 - not read whole: fail closed
+        return set()
+
+
+def calibration_refusals(cfg: Dict[str, Any], results: List[Dict[str, Any]], conf: str,
+                         local_model: Optional[Path] = None, repo: Path = REPO,
+                         measured: Optional[str] = None) -> List[str]:
+    """check-run's reasons (FU-2462), a passing calibration on each kit on the run's fingerprint but its kit, and a
+    passing holdout on exactly it."""
+    ac = _ac()
+    out = list(ac.check_run(cfg, results, repo=repo, local_model=local_model))
+    fp = cfg.get("fingerprint") if isinstance(cfg.get("fingerprint"), dict) else {}
+    for name in ac.kit_names():
+        kit = ac.load_kit(ac.kit_path(name, repo))
+        now = ac.kit_sha256(kit)
+        ok = [r for r in results if ac.is_calibration(r) and r.get("passed") is True
+              and isinstance(r.get("fingerprint"), dict) and r.get("kit_sha256") == now
+              and r["fingerprint"].get("kit") == now
+              and ac.fingerprint_digest(r["fingerprint"]) == r["fingerprint"].get("digest")
+              and [d for d in ac.fingerprint_differences(r["fingerprint"], fp) if d != "kit"] == []]
+        if not ok:
+            out.append(f"no passing calibration on the {name} kit as it is now, on the run's fingerprint")
+    committed = _committed_digests()
+    if not any(r.get("kind") == "holdout" and r.get("passed") is True and r.get("configuration") == conf
+               and isinstance(r.get("fingerprint"), dict) and r["fingerprint"].get("digest") == fp.get("digest")
+               and r.get("commitment_sha256") in committed and r.get("dry") is not True
+               and r.get("measured_commit") == (measured or cfg.get("measured_commit"))
+               for r in results):
+        out.append("no passing holdout is recorded on the run's fingerprint for this configuration (the Owner's "
+                   "holdout run and score)")
+    return out
+
+
+def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Optional[Path]],
+          results: List[Dict[str, Any]], register: Dict[str, Any], smoke: Optional[List[str]] = None,
+          release: Optional[Dict[str, Any]] = None, manifest: Optional[Dict[str, Any]] = None,
+          repo: Path = REPO) -> Dict[str, Any]:
+    from scripts import audit_completeness as comp
+    slices = census.get("slices") or []
+    declared = [s.get("id") for s in slices] if isinstance(slices, list) else list(slices)
+    if not declared:
+        raise ValueError("examined nothing - the census names no slice, so no gate can be computed")
+    out: Dict[str, Any] = {"heading": HEADING, "measured_commit": run.get("measured_commit"), "configurations": {}}
+    for conf in comp.CONFIGURATIONS:
+        cfg = (run.get("configurations") or {}).get(conf)
+        if not isinstance(cfg, dict) or cfg.get("ran") is not True:
+            why = (cfg or {}).get("why_not") if isinstance(cfg, dict) else None
+            out["configurations"][conf] = {"D": {"state": NOT_QUALIFIED, "reasons": [
+                f"not qualified (not run: {why or 'no reason given'})"]}}
+            continue
+        a = gate_a(run, conf, declared)
+        b = gate_b(run, conf, census, sandbox_log(sandboxes.get(conf), run, conf), smoke)
+        c = gate_c(run, conf, register)
+        d_reasons = [f"gate {g} is {x['state']}" for g, x in (("A", a), ("B", b), ("C", c)) if x["state"] != PASS]
+        d_reasons += calibration_refusals(cfg, results, conf, repo=repo, measured=run.get("measured_commit"))
+        out["configurations"][conf] = {"A": a, "B": b, "C": c, "D": {
+            "state": NOT_QUALIFIED if d_reasons else "qualified", "reasons": d_reasons}}
+    out["E"] = gate_e(out, run, release, manifest)
+    return out
+
+
+def hold_release_refusals(hold_ids: List[str]) -> List[str]:
+    """The Owner's ruling B1 (2026-12-11, OD-V11, FU-2310): public release goes hold by hold. For each hold the
+    manifest names: refused while its row is not on either list (a religious delivery: not on the scholar list), while
+    its item is not signed off, or while an item that names no hold is not signed off (it holds every hold, fail
+    closed). An unreadable register or list refuses every hold. Read only: holds.released() is unchanged."""
+    from agentic_core import holds as H
+    try:
+        table, scholar, other = H.rows(), H._items(H.SCHOLAR_LIST), H._items(H.RELEASE_LIST)
+    except Exception:                                          # noqa: BLE001 - not read whole: fail closed
+        return ["the holds register or a release list could not be read whole"]
+    whats = {str(r.get("what")) for r in table.values() if isinstance(r, dict)}
+    unsigned = {i["what"]: i for i in scholar + other if i.get("status") != H.SIGNED_OFF}
+    out = [f"an item that names no hold is not signed off: {w}" for w in sorted(set(unsigned) - whats)]
+    for hid in hold_ids:
+        r = table.get(hid)
+        if not isinstance(r, dict):
+            out.append(f"{hid} is not a hold of the register")
+            continue
+        what = r.get("what")
+        if what not in {i["what"] for i in (scholar if H.religious_delivery(r) else scholar + other)}:
+            out.append(f"{hid} is not on " + ("the scholar review list" if H.religious_delivery(r) else "either list"))
+        elif what in unsigned:
+            out.append(f"{hid}'s item is not signed off")
+    return out
+
+
+# ── E ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+def gate_e(computed: Dict[str, Any], run: Dict[str, Any], release: Optional[Dict[str, Any]],
+           manifest: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    reasons = []
+    if manifest is None:
+        try:
+            from agentic_core import holds
+            manifest = holds.current_manifest()
+        except Exception:                                      # noqa: BLE001 - unreadable: fail closed
+            manifest = None
+    if not manifest:
+        reasons.append("no current release manifest of the Owner's names a configuration")
+    else:
+        #  B1 (FU-2310): the lists are read for the holds this manifest names, each on its own; given a release gate's
+        #  answer instead (one for every hold), it is read as given
+        if release is not None:
+            if release.get("refused") is not False:
+                reasons.append("the release gate refuses: " + str(release.get("said") or "the lists are not signed off"))
+        else:
+            reasons += hold_release_refusals([str(h) for h in manifest.get("holds") or []])
+        for name in manifest.get("configurations") or []:
+            hit = [c for c, g in computed["configurations"].items()
+                   if name in (c, ((run.get("configurations") or {}).get(c) or {}).get("fingerprint", {}).get("digest"))]
+            if not hit:
+                reasons.append(f"the manifest names {name}, which is no configuration of this run")
+            for c in hit:
+                if computed["configurations"][c]["D"]["state"] != "qualified":
+                    reasons.append(f"the manifest names {c}, which is not qualified (gate D)")
+    return {"state": FAIL if reasons else "eligible by rule (the release is still the Owner's act)",
+            "reasons": reasons}
+
+
+# ── the retest (P13.10) ──────────────────────────────────────────────────────────────────────────────────────────────
+def audit_found(row: Dict[str, Any]) -> bool:
+    """An audit-found critical or high row: its source names a fidelity run, or (review 1, G02) a finding of one in
+    gate C's form ("finding <run id> <slice>#<index>"), so the row that disposes a serious finding closes only with an
+    independent retest."""
+    raw = str(row.get("source") or "")
+    src = raw.lower()
+    return str(row.get("severity") or "").lower() in SERIOUS and (
+        "fidelity run" in src or "fidelity_runs/" in src or _FINDING_SOURCE.search(raw) is not None)
+
+
+def fix_files(commits: List[str], repo: Path = REPO) -> List[str]:
+    """Review 1 (G02): the files the fix's commits changed, read from git (a retest record's own files_changed is a
+    claim; these are the record). Raises ValueError for a commit git does not hold."""
+    files: set = set()
+    for c in commits:
+        r = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{c}^{{commit}}"], cwd=repo,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0 or not r.stdout.strip():
+            raise ValueError(f"the fix commit {c[:12]} is not a commit of this repository")
+        got = subprocess.run(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", "-m", "--root",
+                              r.stdout.strip()], cwd=repo, capture_output=True, text=True, timeout=120)
+        files.update(x for x in got.stdout.split("\n") if x.strip())
+    return sorted(files)
+
+
+def owners_terminal_refusal() -> Optional[str]:
+    """Review 2 (G02): why this process is not the Owner's act at their own terminal (stdin and stdout terminals, no
+    AI agent session's markers), or None. Not an authentication: see agentic_core/owner_records.py."""
+    from agentic_core import owner_records as orc
+    try:
+        out_tty = bool(sys.stdout is not None and sys.stdout.isatty())
+    except (AttributeError, ValueError, OSError):
+        out_tty = False
+    if not (orc._typed_at_a_terminal() and out_tty):
+        return ("the retest of an audit-found serious row is recorded by the Owner's act at their own terminal: stdin "
+                "or stdout is not a terminal (a pipe, a script or an AI session)")
+    if orc.in_an_ai_session():
+        return orc.IN_AN_AI_SESSION
+    return None
+
+
+def retest_refusals(row: Dict[str, Any], retest: Optional[Dict[str, Any]], closing_round: str,
+                    local_model: Optional[Path] = None, repo: Path = REPO,
+                    owners_act: Optional[bool] = None) -> List[str]:
+    """Why an audit-found critical or high row may not close on this retest record. Empty for any other row.
+    owners_act: whether this close is the Owner's act at their terminal (None: asked of this process). closing_round
+    is the round recorded as closed_by; no name (it, retested_by or fix_by) decides independence (review 2, G02)."""
+    if not audit_found(row):
+        return []
+    if owners_act is None:
+        why_not = owners_terminal_refusal()
+    else:
+        why_not = None if owners_act else "the retest is recorded by the Owner's act at their own terminal"
+    if why_not:
+        return [f"{row.get('id')} is an audit-found {row.get('severity')} row: {why_not}"]
+    if not isinstance(retest, dict):
+        return [f"{row.get('id')} is an audit-found {row.get('severity')} row: it closes only with an independent "
+                "retest record (--retest FILE)"]
+    ac = _ac()
+    out = []
+    if retest.get("kind") != RETEST_KIND or retest.get("row") != row.get("id"):
+        out.append(f"the retest record is not a {RETEST_KIND} record for {row.get('id')}")
+    commits = retest.get("fix_commits")
+    from_git: List[str] = []
+    if not isinstance(commits, list) or not commits:
+        out.append("the retest names the fix's commits (fix_commits): its files are read from git, not typed in")
+    else:
+        try:
+            from_git = fix_files([str(c) for c in commits], repo)
+        except ValueError as why:
+            out.append(str(why))
+    touched = [f for f in list(retest.get("files_changed") or []) + from_git if str(f).startswith(INSTRUMENTS)]
+    if not isinstance(retest.get("files_changed"), list):
+        out.append("the retest lists the fix's files (files_changed)")
+    elif touched:
+        out.append("the fix touched an instrument (" + ", ".join(sorted(touched)[:3]) + "): a fix round may not edit "
+                   "the kit, the gates or the finding's probe")
+    if retest.get("residual_risk_accepted"):
+        out.append("an accepted residual risk on a mandatory control is refused: the row closes only when the slice "
+                   "is requalified")
+    if retest.get("requalified") is not True:
+        out.append("the retest did not requalify the slice (its probe re-run)")
+    try:
+        stale = ac.fingerprint_stale(retest, ac.load_kit(), local_model, repo)
+    except ValueError as why:
+        stale = str(why)
+    if stale:
+        out.append(f"the retest is not on a current fingerprint: {stale}")
+    return out
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=HEADING)
+    ap.add_argument("run")
+    ap.add_argument("census")
+    ap.add_argument("--sandbox", action="append", default=[], metavar="CONF=R")
+    ap.add_argument("--smoke")
+    a = ap.parse_args(argv)
+    ac = _ac()
+    boxes: Dict[str, Optional[Path]] = {}
+    for x in a.sandbox:
+        k, _, v = x.partition("=")
+        boxes[k] = Path(v) if v else None
+    from agentic_core import plan_followups as pf
+    got = gates(json.loads(Path(a.run).read_text(encoding="utf-8")),
+                json.loads(Path(a.census).read_text(encoding="utf-8")), boxes,
+                json.loads(ac.RESULTS.read_text(encoding="utf-8")), pf.load(),
+                json.loads(Path(a.smoke).read_text(encoding="utf-8")) if a.smoke else None)
+    print(json.dumps(got, indent=1, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

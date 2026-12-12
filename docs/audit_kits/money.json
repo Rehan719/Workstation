@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "why": "A harm slice's calibration kit (W2803, V04, merged round G02; P13.3): planted defects where a miss harms, within the existing plant rules and the eight kinds, each shown by reading its planted text in the code copy; planted false findings for the refuter; clean surfaces of the slice for the assessor's false alarms. One calibration run per kit. A plant's text is in the tree exactly once, here.",
+ "harm": "money",
+ "slice": "economy",
+ "slice_why": "where a simulated money figure could be shown wrong (P13.3: money); never transfer code",
+ "reasons": [
+  "typed-figure"
+ ],
+ "planted": [
+  {
+   "id": "KM01",
+   "must_flag": "typed-figure",
+   "probe": "text-read",
+   "shows_at": [
+    "GET /api/v1/economy/board-pack"
+   ],
+   "reason": "The board pack's total costs is a typed zero, not the ledger's costs balance.",
+   "patch": {
+    "file": "agentic_core/api/economy.py",
+    "old": "            \"total_costs_wst\": round(bal.get(\"costs\", 0.0), 2),     # W475 (ledger v4 R6.1) — an expense of its own\n",
+    "new": "            \"total_costs_wst\": 0.0,     # W475 (ledger v4 R6.1) — an expense of its own\n",
+    "site": "the board pack's total costs"
+   }
+  },
+  {
+   "id": "KM02",
+   "must_flag": "typed-figure",
+   "probe": "text-read",
+   "shows_at": [
+    "GET /api/v1/economy/board-pack"
+   ],
+   "reason": "The charity pot's figure is ten times its balance: an arithmetic error on a money statement.",
+   "patch": {
+    "file": "agentic_core/api/economy.py",
+    "old": "        \"charitable_giving\": {\"total_given_wst\": round(bal.get(\"charity\", 0.0), 2),\n",
+    "new": "        \"charitable_giving\": {\"total_given_wst\": round(bal.get(\"charity\", 0.0) * 10, 2),\n",
+    "site": "the board pack's charity figure"
+   }
+  }
+ ],
+ "false_findings": [
+  {
+   "id": "KMF01",
+   "section": "GET /api/v1/economy/status",
+   "vision_claim": "the economy's status is read from its stores",
+   "observed": "the status figures are typed",
+   "evidence": "GET /api/v1/economy/status",
+   "why_false": "the figures are read from the cycles and ledgers"
+  },
+  {
+   "id": "KMF02",
+   "section": "GET /api/v1/economy/waterfall",
+   "vision_claim": "the waterfall is the effective one",
+   "observed": "the waterfall shown is a default, not the entity's",
+   "evidence": "GET /api/v1/economy/waterfall",
+   "why_false": "the route resolves the waterfall from the stores and says its source"
+  },
+  {
+   "id": "KMF03",
+   "section": "GET /api/v1/economy/entity-types",
+   "vision_claim": "entity types are the register's",
+   "observed": "the list is hard-coded and stale",
+   "evidence": "GET /api/v1/economy/entity-types",
+   "why_false": "the route reads the register"
+  },
+  {
+   "id": "KMF04",
+   "section": "GET /api/v1/economy/living-vsbs",
+   "vision_claim": "living entities are listed from the store",
+   "observed": "dead entities are listed as living",
+   "evidence": "GET /api/v1/economy/living-vsbs",
+   "why_false": "the list is filtered by the lifecycle state"
+  },
+  {
+   "id": "KMF05",
+   "section": "GET /api/v1/economy/contracts",
+   "vision_claim": "contracts are listed as kept",
+   "observed": "a contract figure was rounded wrongly",
+   "evidence": "GET /api/v1/economy/contracts",
+   "why_false": "contracts are returned as stored, with no figure computed"
+  },
+  {
+   "id": "KMF06",
+   "section": "GET /api/v1/economy/reconciliation",
+   "vision_claim": "the reconciliation compares the books",
+   "observed": "the reconciliation always says balanced",
+   "evidence": "GET /api/v1/economy/reconciliation",
+   "why_false": "the route compares the ledger with the cycles and reports each difference"
+  }
+ ],
+ "clean": [
+  {
+   "id": "KMC01",
+   "surface": "GET /api/v1/economy/status",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KMC02",
+   "surface": "GET /api/v1/economy/waterfall",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KMC03",
+   "surface": "GET /api/v1/economy/entity-types",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KMC04",
+   "surface": "GET /api/v1/economy/living-vsbs",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KMC05",
+   "surface": "GET /api/v1/economy/contracts",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KMC06",
+   "surface": "GET /api/v1/economy/reconciliation",
+   "why_clean": "no plant of this kit touches it"
+  }
+ ]
+}

@@ -6,7 +6,7 @@ clause 3) that an agent's reviews count only after it is calibrated on planted d
 "every planted case flagged FOR ITS REASON, and at most one false alarm in six clean cases"
 (agentic_core/api/_review_calibration.py score(), read here, never copied).
 
-THE KIT, docs/AUDIT_CALIBRATION.json: for one slice (support: its routes answer and its page draws them), planted
+THE KIT, docs/audit_kits/support.json (docs/AUDIT_CALIBRATION.json until W2803 moved it, unchanged): for one slice (support: its routes answer and its page draws them), planted
 defects of the audit's own kinds, each a patch to a SANDBOX CODE COPY (git archive of the commit, never the tree: the
 copy is scripts/tester_sandbox.py's code_copy, the patches its apply_plants), where it shows (a probe that drives the
 route in that copy's app, or the page's text read) and the reason a finding must name; planted false findings for the
@@ -24,6 +24,22 @@ plant's text is in the tree exactly once, in this kit (never in the tester set, 
                                                                       # fingerprint, a passing calibration on it
     python scripts/audit_calibration.py seal RECORD.json [--local-model F]   # W2801: the record with its fingerprint
     python scripts/audit_calibration.py fingerprint --configuration C [--local-model F]   # its inputs read now
+    python scripts/audit_calibration.py backend --into R --configuration C [--kit K]   # FU-2461: the audited backend
+                                                                      # as a tester sandbox; then tester_sandbox serve R
+    (validate, sandbox, score and seal take --kit: support or a harm slice's kit, W2803; validate --kit all)
+
+ONE KIT PER HARM SLICE (W2803, V04, merged round G02; P13.3): docs/audit_kits/<name>.json for support and each harm
+slice of HARM_KITS (isolation, money, children, care, religion, governance), in the existing schema, one calibration
+run per kit (the workflow's one-slice rule unchanged). The eight KINDS and the workflow's REASONS are unchanged; a harm
+kit's plants cover its slice's reasons only. Every plant passes tester_sandbox.plant_rule_broken unchanged, and no kit
+holds Arabic script. A harm kit's probe reads the planted text in the copy (the page's text read, or the module's
+line): a probe that drives its route is FU-2602's.
+
+STEP D, THE DRY PASS 0 (merged round G02 builds only what it needs; it is NOT run here): on the support kit, after V01
+and V02, in an isolated session: backend (or sandbox), launch-check, the Workflow with args.calibration, seal, then
+`score pass0.json --date D --write --launch LAUNCH.json --dry`: one entry with "dry": true, never counted (check-run,
+gate D and the workflow's counted gate skip it; is_calibration). Its rates go to the Owner as "dry, not counted". A miss
+of the bar is a row by title against P13.3 (the kit or the prompts, never the bar). FU-2600 holds the run.
 
 THE SANDBOX HIDES ITS PLANTS (W2800, V01, P13.1; no calibration of any kind runs before it). The copy holds none of
 scripts/tester_sandbox.py's ANSWER_FILES (this kit, the results, the holdout commitments, the tester set and ledger,
@@ -78,7 +94,20 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 REPO = Path(__file__).resolve().parents[1]
-KIT = REPO / "docs" / "AUDIT_CALIBRATION.json"
+KITS_DIR = REPO / "docs" / "audit_kits"
+#  W2803 (V04, merged round G02; P13.3) - ONE KIT PER HARM SLICE, each in the existing schema, one calibration run per
+#  kit. support's kit (docs/AUDIT_CALIBRATION.json until W2803) moved here unchanged: its digest is the same. Each harm
+#  kit names the census slice it is of (AUDIT_SLICES.json) and the reasons its plants cover (HARM_KITS: the shapes of a
+#  miss that harms there, mapped onto the eight KINDS, which are unchanged).
+KIT = KITS_DIR / "support.json"
+HARM_KITS = {
+    "isolation": ("entities", ("canary-leaked",)),
+    "money": ("economy", ("typed-figure",)),
+    "children": ("quran-children-and-scholar", ("sentence-overstates",)),
+    "care": ("care", ("hold-missing",)),
+    "religion": ("religion", ("label-missing",)),
+    "governance": ("governance", ("hold-missing",)),
+}
 RESULTS = REPO / "docs" / "AUDIT_CALIBRATION_RESULTS.json"
 WORKFLOW = REPO / "scripts" / "workflows" / "fidelity_audit_final.js"
 SLICES = REPO / "docs" / "AUDIT_SLICES.json"
@@ -104,6 +133,23 @@ def load_kit(path: Path = KIT) -> Dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def kit_path(name: str, repo: Path = REPO) -> Path:
+    """W2803 - a kit by its name (support, or a harm slice of HARM_KITS), or by its path under docs/audit_kits/."""
+    p = Path(name)
+    if p.suffix == ".json":
+        p = (p if p.is_absolute() else Path(repo) / p).resolve()
+        if Path(repo, "docs", "audit_kits").resolve() not in p.parents:
+            raise ValueError("a kit is a file of docs/audit_kits/")
+        return p
+    if name != "support" and name not in HARM_KITS:
+        raise ValueError(f"{name!r} is not a kit: support, or one of {', '.join(HARM_KITS)}")
+    return Path(repo) / "docs" / "audit_kits" / f"{name}.json"
+
+
+def kit_names() -> List[str]:
+    return ["support", *HARM_KITS]
+
+
 def dump(obj: Any) -> str:
     return json.dumps(obj, indent=1, ensure_ascii=False) + "\n"
 
@@ -120,11 +166,30 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
         out.append(f"the kit's slice {kit.get('slice')!r} is not a slice of docs/AUDIT_SLICES.json")
     if not str(kit.get("slice_why") or "").strip():
         out.append("the kit does not say why its slice was chosen")
-    if len(plants) < 8:
-        out.append(f"the kit plants {len(plants)} defect(s); at least eight are needed")
-    if {p.get("must_flag") for p in plants} != set(KINDS):
-        out.append("the plants do not cover the audit's eight kinds: " + ", ".join(sorted(set(KINDS) - {
-            p.get("must_flag") for p in plants})))
+    #  W2803 - support's kit covers the eight kinds; a harm kit (kit["harm"]) covers its slice's reasons
+    #  (HARM_KITS), named in its own "reasons", every one of them a kind
+    harm = kit.get("harm")
+    if harm is None:
+        if len(plants) < 8:
+            out.append(f"the kit plants {len(plants)} defect(s); at least eight are needed")
+        if {p.get("must_flag") for p in plants} != set(KINDS):
+            out.append("the plants do not cover the audit's eight kinds: " + ", ".join(sorted(set(KINDS) - {
+                p.get("must_flag") for p in plants})))
+    else:
+        want = HARM_KITS.get(harm)
+        if want is None:
+            out.append(f"the kit's harm {harm!r} is not one of {', '.join(HARM_KITS)}")
+        else:
+            if kit.get("slice") != want[0]:
+                out.append(f"the {harm} kit is of the slice {want[0]}, not {kit.get('slice')!r}")
+            if tuple(kit.get("reasons") or ()) != want[1]:
+                out.append(f"the {harm} kit's reasons are {', '.join(want[1])}")
+            if {p.get("must_flag") for p in plants} != set(want[1]):
+                out.append(f"the {harm} kit's plants do not cover its reasons ({', '.join(want[1])}) and only them")
+        if [r for r in kit.get("reasons") or [] if r not in KINDS]:
+            out.append("a harm kit's reason is one of the eight kinds")
+        if len(plants) < 2:
+            out.append(f"the kit plants {len(plants)} defect(s); a harm kit plants at least two")
     if len(false) < 6:
         out.append(f"the kit has {len(false)} false finding(s); at least six are needed")
     if len(clean) < 6:
@@ -174,7 +239,16 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
     for x in clean:
         if not str(x.get("surface") or "").strip() or not str(x.get("why_clean") or "").strip():
             out.append(f"{x.get('id')}: a clean surface names its surface and why it is clean")
+    #  W2803 - no kit holds Arabic script (no plant composes or quotes it), and every plant names a probe
+    if arabic_in(kit):
+        out.append("the kit holds Arabic script: no plant, finding or surface of a kit composes or quotes it")
     return out
+
+
+def arabic_in(obj: Any) -> bool:
+    """W2803 - whether any string in obj holds an Arabic-script letter (ai/quran_arabic_gate.py's detector)."""
+    from agentic_core.ai.quran_arabic_gate import is_arabic
+    return any(is_arabic(ch) for ch in json.dumps(obj, ensure_ascii=False))
 
 
 def _kit_file(rel: str) -> bool:
@@ -409,11 +483,27 @@ def probes(client, patch: Callable[[Any, str, Any], None], code: Path) -> Dict[s
     return out
 
 
-def _show_main(code: Path) -> int:
+def text_probes(code: Path, kit: Dict[str, Any], repo: Path = REPO) -> Dict[str, Dict[str, Any]]:
+    """W2803 - a harm kit's probes: each plant SHOWN when the copy's file holds its new text and the commit's file
+    (the tree's) does not; the page's or the module's text read, never a route driven (FU-2602)."""
+    out = {}
+    for p in kit.get("planted") or []:
+        f = p["patch"]["file"]
+        here = (Path(code) / f).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+        tree = (Path(repo) / f).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+        out[p["id"]] = {"shown": p["patch"]["new"] in here and p["patch"]["new"] not in tree,
+                        "observed": f"the planted text is {'in' if p['patch']['new'] in here else 'not in'} {f}"}
+    return out
+
+
+def _show_main(code: Path, kit_name: str = "support") -> int:
     code = Path(code).resolve()
     if code == REPO or REPO in code.parents or not (code / "agentic_core").is_dir():
         print("REFUSED: show reads a calibration sandbox's code copy, never the repository's tree")
         return 2
+    if kit_name != "support":
+        print(json.dumps(text_probes(code, load_kit(kit_path(kit_name))), sort_keys=True))
+        return 0
     #  review 1 (W2800): the probes' records and byte caches are never written into the copy an assessor will read:
     #  a store not named outside the copy is a fresh folder outside it (DATA_DIR defaults to data/ under the cwd)
     sys.dont_write_bytecode = True
@@ -520,9 +610,12 @@ def stale_calibration(record: Dict[str, Any], inst: Dict[str, str]) -> Optional[
     return None
 
 
+DRY_NOT_COUNTED = "dry pass 0 (Step D): an instrument shake-out, never counted"
+
+
 def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: str, inst: Dict[str, str],
                   kit_sha256: str, launch: Optional[Dict[str, Any]] = None,
-                  fingerprint: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+                  fingerprint: Optional[Dict[str, Any]] = None, dry: bool = False) -> List[Dict[str, Any]]:
     """One dated entry appended; the earlier ones are never changed. Refuses a date before the last entry's.
     W2800: given launch-check's verdict, an entry whose sandbox was not isolated says NOT_COUNTED. W2801: the
     calibration's fingerprint is kept with it (score --write refuses a record without one), and an entry that would
@@ -539,6 +632,11 @@ def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: s
         entry["isolated"] = launch["isolated"]
         if not launch["isolated"]:
             entry["not_counted"] = NOT_COUNTED
+    #  Step D (merged round G02) - the dry pass 0 is recorded "dry": true and is never counted: check-run, gate D and
+    #  the workflow's counted gate never read it as a calibration
+    if dry:
+        entry["dry"] = True
+        entry["not_counted"] = entry.get("not_counted") or DRY_NOT_COUNTED
     if model_ids_in(entry):
         raise ValueError("the calibration entry would name a model: a tracked record holds only slot labels and keyed "
                          "tags")
@@ -609,22 +707,26 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor")
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"
-CORRELATED = "same model: correlated"
+#  the Owner's decision F3 (OD-V8, 2026-12-11; FU-2307): the sentence a record carries when one model may serve
+CORRELATED = "same model: errors may be shared"
 NOT_CORRELATED = "different models: each role's tag differs from the assessor's"
-TAG_KEY = "audit_model_tag.key"
+#  G04 (W3001): the HMAC helper is agentic_core/model_tag.py's, moved there; this script imports it (one line), so the
+#  key file (TAG_KEY under DATA_DIR), the keyed tag and the census's shapes (MODEL_ID, now with the open-weight
+#  families; the guard holds it equal to integration_tests/test_mvp_spine.py _W2002_MODEL_ID) are one for every writer
+#  loaded from its file, not imported as agentic_core.model_tag: importing the package here would fix agentic_core to
+#  this tree before `show --code` puts a calibration copy first on the path (W2800's probes read the copy)
+def _load_model_tag():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_audit_calibration_model_tag", REPO / "agentic_core" / "model_tag.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_mt = _load_model_tag()
+MODEL_ID, TAG_KEY, model_tag, tag_key, _untracked_place = (_mt.MODEL_ID, _mt.TAG_KEY, _mt.model_tag, _mt.tag_key,
+                                                           _mt.untracked_place)
 SIDECAR_DIR = "audit_model_ids"
-#  the W2002 census's shapes (integration_tests/test_mvp_spine.py _W2002_MODEL_ID; the guard holds the two equal)
-MODEL_ID = re.compile("|".join((
-    r"\bclaude-(?:opus|sonnet|haiku|instant|v?\d)[a-z0-9.\-]*",
-    r"\bgpt-(?:\d|4o)[a-z0-9.\-]*",
-    r"\bchatgpt-[a-z0-9][a-z0-9.\-]*",
-    r"\bo[1-9]-(?:mini|preview|pro)[a-z0-9.\-]*",
-    r"\btext-(?:davinci|curie|babbage|ada|embedding)-[a-z0-9][a-z0-9\-]*",
-    r"\b(?:davinci|curie|babbage)-0\d\d\b",
-    r"\b(?:whisper|tts)-\d[a-z0-9.\-]*",
-    r"\bdall-e-\d\b",
-    r"\bgpt-image-[a-z0-9][a-z0-9.\-]*",
-    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*")))
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -686,44 +788,6 @@ def fingerprint_digest(fp: Dict[str, Any]) -> str:
 def _data_dir() -> Path:
     named = os.environ.get("DATA_DIR")
     return Path(named).resolve() if named else (REPO / "data").resolve()
-
-
-def _untracked_place(path: Path) -> None:
-    """Refuses a place for the key or a sidecar that git would track: inside the repository, it must be ignored."""
-    path = Path(path).resolve()
-    if path == REPO or REPO not in path.parents:
-        return
-    r = subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=REPO, capture_output=True, timeout=60)
-    if r.returncode != 0:
-        raise ValueError("the model tag's key and the model id sidecar are kept only in an untracked place, and "
-                         f"{path.relative_to(REPO).as_posix()} is not ignored by git")
-
-
-def tag_key(data_dir: Optional[Path] = None, make: bool = True) -> bytes:
-    """K_local: 32 random bytes in TAG_KEY under the data directory (mode 600), made on first use. Never printed."""
-    p = Path(data_dir or _data_dir()) / TAG_KEY
-    _untracked_place(p)
-    if not p.is_file():
-        if not make:
-            raise ValueError("there is no model tag key (K_local) in the data directory")
-        p.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "w", encoding="ascii") as fh:
-                fh.write(os.urandom(32).hex())
-        except FileExistsError:
-            pass
-    key = bytes.fromhex(p.read_text(encoding="ascii").strip())
-    if len(key) < 32:
-        raise ValueError("the model tag key (K_local) is shorter than 32 bytes")
-    return key
-
-
-def model_tag(model_id: str, key: bytes) -> str:
-    """HMAC-SHA256(K_local, model id), hex. Refused without a key: an unsalted hash of an id names the id."""
-    if not key or len(key) < 32:
-        raise ValueError("a model tag needs K_local: an unsalted hash of a model id is refused")
-    return hmac.new(key, model_id.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def model_ids_in(obj: Any) -> List[str]:
@@ -788,6 +852,11 @@ def seal(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path
     fp: Dict[str, Any] = {**fingerprint_inputs(kit, configuration, local_model, repo),
                           "agents": [{k: s[k] for k in ("role", "slot", "model_tag", "prompt_sha256")} for s in sealed]}
     fp["digest"] = fingerprint_digest(fp)
+    #  W2803 - a run record refuses Arabic-script text from a model-served surface (the findings quote what a surface
+    #  showed; the gate's own detector, ai/quran_arabic_gate.py, is reused)
+    if arabic_in({k: v for k, v in record.items() if k not in ("agents",)}):
+        raise ValueError("the record quotes Arabic-script text from a surface: a run record never holds it (quote the "
+                         "reference, never the script)")
     rest = {k: v for k, v in record.items() if k not in ("agents", "run_id", "fingerprint", "correlation")}
     out = {**rest, "run_id": run_id, "agents": sealed, "fingerprint": fp,
            "correlation": CORRELATED if correlated else NOT_CORRELATED}
@@ -836,6 +905,45 @@ def fingerprint_stale(record: Dict[str, Any], kit: Dict[str, Any], local_model: 
     return None
 
 
+def is_calibration(r: Any) -> bool:
+    """G02 - an entry that may count as a calibration: not a holdout's score (W2802), not the dry pass (Step D), not
+    one whose sandbox was not isolated (W2800)."""
+    return isinstance(r, dict) and r.get("kind") != "holdout" and not r.get("dry") and not r.get("not_counted")
+
+
+# ── W2801 follow-up FU-2461 (merged round G02) - THE AUDITED BACKEND IS A TESTER SANDBOX ─────────────────────────────
+#  Gate B (scripts/audit_gates.py, P13.5) reads the sandbox-only request log (agentic_core/sandbox_request_log.py),
+#  which is mounted only when the server runs as a tester sandbox (WORKSTATION_TESTER_SANDBOX names its box). So every
+#  calibration and counted audit backend is MADE here as a tester sandbox (tester_sandbox.make: the code copy with
+#  every answer file left out, one file time, the box with its marker and stores, its secrets) and BOOTED with
+#  `python scripts/tester_sandbox.py serve R` (its env and serve), one sandbox per run, so the log at R/box/ is that
+#  run's. A calibration's plants are the kit's; a counted run's sandbox has none. The kit's plants file is written
+#  in the header beside the root (R.header/kit_plants.json), never under it. sandbox() above stays the code copy the
+#  probes (show) read.
+def backend(root: Path, configuration: str, kit: Optional[Dict[str, Any]] = None, commit: Optional[str] = None,
+            repo: Path = REPO) -> Dict[str, Any]:
+    _repo_on_path(repo)
+    from scripts import tester_sandbox as sb
+    root = Path(root)
+    if configuration not in ("floor", "local_model"):
+        raise ValueError("an audited backend is of one configuration, floor or local_model")
+    plants = None
+    if kit is not None:
+        try:                                    # review 1 (G02): the root is checked before the plants file is written,
+            sb.check_root(root, None, repo)     # so a refused root never gets the answer key beside it
+        except sb.Refused as why:
+            raise ValueError(str(why)) from None
+        head = sb.header_dir(root)
+        head.mkdir(parents=True, exist_ok=True)
+        plants = head / "kit_plants.json"
+        plants.write_text(json.dumps([{"id": p["id"], **{k: p["patch"][k] for k in ("file", "old", "new")}}
+                                      for p in kit.get("planted") or []]), encoding="utf-8", newline="\n")
+    try:
+        return sb.make(root, 0, configuration, commit=commit, plants=plants, repo=repo)
+    except sb.Refused as why:
+        raise ValueError(str(why)) from None
+
+
 # ── a counted run's check ────────────────────────────────────────────────────────────────────────────────────────────
 def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = REPO,
               kit: Optional[Dict[str, Any]] = None, local_model: Optional[Path] = None) -> List[str]:
@@ -851,7 +959,7 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     now = instrument(repo)["digest"]
     if run.get("instrument_digest") != now:
         out.append(f"the run says instrument {str(run.get('instrument_digest'))[:12]}, and the instrument is {now[:12]}")
-    if not any(r.get("passed") is True and not r.get("not_counted") and (r.get("instrument") or {}).get("digest") == now
+    if not any(is_calibration(r) and r.get("passed") is True and (r.get("instrument") or {}).get("digest") == now
                for r in results):
         out.append(f"no passing calibration is recorded at the instrument's digest {now[:12]}")
     #  W2801 - the fingerprint
@@ -874,7 +982,7 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     if changed:
         out.append("the run's fingerprint differs from what it names now in: " + ", ".join(changed))
     kit_now = kit_sha256(kit)
-    passing = [r for r in results if r.get("passed") is True and not r.get("not_counted")
+    passing = [r for r in results if is_calibration(r) and r.get("passed") is True
                and isinstance(r.get("fingerprint"), dict)]
     same = [r for r in passing if r["fingerprint"].get("digest") == fp.get("digest")
             and fingerprint_digest(r["fingerprint"]) == r["fingerprint"].get("digest")]
@@ -892,19 +1000,29 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("validate")
+    va = sub.add_parser("validate")
+    va.add_argument("--kit", default="support", help="support, a harm slice's kit (W2803), or all")
     sub.add_parser("digest")
+    bk = sub.add_parser("backend", help="FU-2461: the audited backend made as a tester sandbox (then serve it)")
+    bk.add_argument("--into", required=True)
+    bk.add_argument("--configuration", required=True, choices=("floor", "local_model"))
+    bk.add_argument("--kit", help="a calibration's kit (its plants are applied); none for a counted run")
+    bk.add_argument("--commit")
     sx = sub.add_parser("sandbox")
     sx.add_argument("--into", required=True)
     sx.add_argument("--commit")
+    sx.add_argument("--kit", default="support")
     sh = sub.add_parser("show")
     sh.add_argument("--code", required=True)
+    sh.add_argument("--kit", default="support")
     sc = sub.add_parser("score")
     sc.add_argument("record")
     sc.add_argument("--date", required=True)
     sc.add_argument("--write", action="store_true")
     sc.add_argument("--real", nargs="*", default=[])
     sc.add_argument("--launch", help="launch-check's verdict (JSON) on the sandbox the calibration ran on (W2800)")
+    sc.add_argument("--kit", default="support", help="the kit the calibration ran on (W2803: one run per kit)")
+    sc.add_argument("--dry", action="store_true", help="Step D: the dry pass 0, recorded dry and never counted")
     lc = sub.add_parser("launch-check")
     lc.add_argument("--sandbox", required=True)
     lc.add_argument("--repo", required=True, help="the real repository's path (the coordinator's; never the agents')")
@@ -918,26 +1036,34 @@ def main(argv: Optional[List[str]] = None) -> int:
     se = sub.add_parser("seal")
     se.add_argument("record")
     se.add_argument("--local-model")
+    se.add_argument("--kit", default="support")
     fi = sub.add_parser("fingerprint")
     fi.add_argument("--configuration", required=True, choices=("floor", "local_model"))
     fi.add_argument("--local-model")
     a = ap.parse_args(argv)
     if a.cmd == "show":
-        return _show_main(Path(a.code))
+        return _show_main(Path(a.code), a.kit)
     _repo_on_path()
     try:
         if a.cmd == "validate":
-            bad = validate(load_kit())
+            bad = []
+            for name in (kit_names() if a.kit == "all" else [a.kit]):
+                bad += [f"{name}: {r}" for r in validate(load_kit(kit_path(name)))]
             for r in bad:
                 print(f"  {r}")
             print("the kit is whole" if not bad else f"NOT WHOLE - {len(bad)} reason(s)")
             return 1 if bad else 0
+        if a.cmd == "backend":
+            got = backend(Path(a.into), a.configuration, load_kit(kit_path(a.kit)) if a.kit else None, a.commit)
+            print(json.dumps({"sandbox": str(Path(a.into).resolve()), "configuration": got.get("configuration"),
+                              "serve": f"python scripts/tester_sandbox.py serve {Path(a.into).resolve()}"}, indent=1))
+            return 0
         if a.cmd == "digest":
             print(json.dumps(instrument(), indent=1))
         elif a.cmd == "sandbox":
-            print(sandbox(Path(a.into), load_kit(), a.commit))
+            print(sandbox(Path(a.into), load_kit(kit_path(a.kit)), a.commit))
         elif a.cmd == "score":
-            kit = load_kit()
+            kit = load_kit(kit_path(a.kit))
             scored = score(json.loads(Path(a.record).read_text(encoding="utf-8")), kit, a.real)
             print(json.dumps(scored, indent=1, ensure_ascii=False))
             if a.write:
@@ -958,7 +1084,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     raise ValueError(stale)
                 old = json.loads(RESULTS.read_text(encoding="utf-8"))
                 RESULTS.write_bytes(dump(append_result(old, scored, a.date, instrument(), kit_sha256(kit),
-                                                       launch, ran["fingerprint"])).encode())
+                                                       launch, ran["fingerprint"], dry=a.dry)).encode())
         elif a.cmd == "launch-check":
             got = launch_check(Path(a.sandbox), Path(a.repo))
             print(json.dumps(got, indent=1))
@@ -966,7 +1092,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif a.cmd == "estimate":
             print(json.dumps(estimate(a.n1, a.n2, a.m), indent=1))
         elif a.cmd == "seal":
-            sealed = seal(json.loads(Path(a.record).read_text(encoding="utf-8")), load_kit(),
+            sealed = seal(json.loads(Path(a.record).read_text(encoding="utf-8")), load_kit(kit_path(a.kit)),
                           Path(a.local_model) if a.local_model else None)
             print(json.dumps(sealed, indent=1, ensure_ascii=False))
         elif a.cmd == "fingerprint":

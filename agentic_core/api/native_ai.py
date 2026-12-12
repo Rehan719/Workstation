@@ -1387,6 +1387,15 @@ async def promote_model(req: LifecycleModelRequest):
     st["default_local_licence"] = _licence                  # W1203 (FU-1852) - the licence text it was promoted on
     st["default_local_evaluated_at"] = _measured[-1].get("at")
     st["retired"] = [m for m in (st.get("retired") or []) if m != req.model]
+    #  G04 (W3001, critique F3) - the promotion is an appended event, and the evaluation it cites is pinned outside the
+    #  EVALUATIONS_KEPT cap, so the evidence cannot age out
+    _ev_digest = _evaluation_digest(_measured[-1])
+    if not any(p.get("digest") == _ev_digest for p in st.get("pinned_evaluations") or [] if isinstance(p, dict)):
+        st.setdefault("pinned_evaluations", []).append({"digest": _ev_digest, "pinned_for": req.model,
+                                                        "pinned_at": _now_iso(), "evaluation": _measured[-1]})
+    st.setdefault("events", []).append({"event": "promoted", "model": req.model, "at": _now_iso(), "digest": _dg,
+                                        "licence_sha256": _licence["sha256"],
+                                        "evaluated_at": _measured[-1].get("at"), "evaluation_digest": _ev_digest})
     save_lifecycle(st)
     _ueg_lifecycle("promoted", req.model, {"digest": _dg, "evaluated_at": _measured[-1].get("at"),
                                            "licence_sha256": _licence["sha256"]})
@@ -1408,11 +1417,18 @@ async def retire_model(req: LifecycleModelRequest):
     st = _lifecycle_for_write()                              # W577 (FU-395)
     if req.model not in (st.get("retired") or []):
         st["retired"].append(req.model)
+    #  G04 (W3001) - the retirement is an appended event; what retire pops from the promotion is kept in it
+    _event = {"event": "retired", "model": req.model, "at": _now_iso(),
+              "was_promoted_default": st.get("default_local") == req.model}
     if st.get("default_local") == req.model:
+        _event["promotion_then"] = {"digest": st.get("default_local_digest"),
+                                    "licence_sha256": (st.get("default_local_licence") or {}).get("sha256"),
+                                    "evaluated_at": st.get("default_local_evaluated_at")}
         st["default_local"] = None            # a retired model cannot stay the promoted default
         st.pop("default_local_digest", None)  # W841 (FU-1087) - nor its build
         st.pop("default_local_licence", None)  # W1203 (FU-1852) - nor the licence it was promoted on
         st.pop("default_local_evaluated_at", None)
+    st.setdefault("events", []).append(_event)
     save_lifecycle(st)
     _ueg_lifecycle("retired", req.model)
     return {"retired": st["retired"], "promoted_default": st.get("default_local")}
@@ -1424,7 +1440,10 @@ async def reinstate_model(req: LifecycleModelRequest):
     """§6 (W276) — return a retired model to the active estate."""
     from agentic_core.ai.native.model_resource import lifecycle_state, save_lifecycle
     st = _lifecycle_for_write()                              # W577 (FU-395)
+    #  G04 (W3001, critique F3) - reinstate no longer erases the fact of the retirement: the legacy `retired` list
+    #  says what is retired NOW, and the appended events keep both the retirement and this reinstatement
     st["retired"] = [m for m in (st.get("retired") or []) if m != req.model]
+    st.setdefault("events", []).append({"event": "reinstated", "model": req.model, "at": _now_iso()})
     save_lifecycle(st)
     _ueg_lifecycle("reinstated", req.model)
     return {"retired": st["retired"]}
@@ -1443,6 +1462,19 @@ async def installed_models():
     import asyncio as _aio
     from agentic_core.ai.native.model_resource import describe_installed
     return await _aio.to_thread(describe_installed)
+
+
+def _now_iso() -> str:
+    import datetime as _dt
+    return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _evaluation_digest(ev: Dict[str, Any]) -> str:
+    """G04 (W3001) - sha256 over the evaluation record's canonical JSON: the pinned copy and the event cite it."""
+    import hashlib as _hl
+    import json as _js
+    return _hl.sha256(_js.dumps(ev, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                                default=str).encode()).hexdigest()
 
 
 def _candidate_register_now() -> Dict[str, Any]:
@@ -1583,7 +1615,7 @@ class EnsembleRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")   # W1065
     prompt: str
     agent: str = "ensemble"
-    models: List[str] = []      # tier ids (e.g. ["ollama:llama3.2","ollama:llama2","native"]); empty = all owned
+    models: List[str] = []      # tier ids (e.g. ["ollama:<a local model>","native"]); empty = all owned
     synthesize: bool = True
 
 

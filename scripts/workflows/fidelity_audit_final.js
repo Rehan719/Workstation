@@ -27,10 +27,11 @@
 // the item's own work, after the rounds the ruling names.
 //
 // CALIBRATED FIRST (W1790, built in M20; the Owner's rulings of 2026-10-12 and 2026-11-06). The audit's first step is
-// pass 0, a CALIBRATION run on a planted sandbox (docs/AUDIT_CALIBRATION.json: planted defects patched into a sandbox
+// pass 0, a CALIBRATION run on a planted sandbox (docs/audit_kits/<kit>.json, one run per kit: planted defects patched into a sandbox
 // code copy of one slice, and planted false findings put to its refuter among the assessor's own):
 //   python scripts/audit_calibration.py sandbox --into SANDBOX        # git archive of the commit, the plants applied
-//   ... boot SANDBOX's backend, then
+//   ... boot the backend as a tester sandbox (FU-2461: audit_calibration.py backend --into R --configuration C --kit K,
+//   then tester_sandbox.py serve R, so the run's request log is its own), then
 //   Workflow({ ..., args: { ..., slices: <the kit's slice>, calibration: { pass: 0, slice: '<the kit's slice>',
 //              false_findings: <the kit's false findings> } } })                                  -> pass0.json
 //   python scripts/audit_calibration.py score pass0.json --date D --write   # the rates, the bar, the instrument digest
@@ -101,7 +102,7 @@ if (COUNTED && CALIBRATION) {
 if (CALIBRATION) {
   const ff = Array.isArray(CALIBRATION.false_findings) ? CALIBRATION.false_findings : []
   if (CALIBRATION.pass !== 0 || !CALIBRATION.slice || SLICES.length !== 1 || SLICES[0].id !== CALIBRATION.slice) {
-    throw new Error('fidelity_audit_final calibration needs pass 0 and exactly the kit\'s one slice (docs/AUDIT_CALIBRATION.json)')
+    throw new Error('fidelity_audit_final calibration needs pass 0 and exactly the kit\'s one slice (docs/audit_kits/)')
   }
   if (ff.length < 6 || ff.some(f => !f || !f.section || !f.vision_claim || !f.observed || !f.evidence)) {
     throw new Error('fidelity_audit_final calibration needs the kit\'s false findings, at least six, each with its section, claim, observation and evidence')
@@ -112,7 +113,7 @@ if (COUNTED) {
   if (!INSTRUMENT_DIGEST) missing.push('args.instrument.digest, the instrument\'s sha256 (python scripts/audit_calibration.py digest)')
   if (!CALIBRATIONS) missing.push('args.calibrations, docs/AUDIT_CALIBRATION_RESULTS.json')
   if (!missing.length) {
-    const passing = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true && !c.not_counted)
+    const passing = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true && !c.not_counted && !c.dry && c.kind !== 'holdout')
     const here = passing.filter(c => c.instrument && c.instrument.digest === INSTRUMENT_DIGEST)
     if (!passing.length) missing.push(`a passing calibration: ${CALIBRATIONS.length} calibration(s) recorded, none passing`)
     else if (!here.length) missing.push(`a passing calibration at this instrument's digest ${INSTRUMENT_DIGEST.slice(0, 12)}: the passing one(s) are at ${passing.map(c => String((c.instrument || {}).digest || 'none').slice(0, 12)).join(', ')}, so the instrument changed since`)
