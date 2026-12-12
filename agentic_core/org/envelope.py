@@ -134,9 +134,11 @@ def classified(domain: str, texts: Sequence[str]) -> Optional[str]:
 
 
 async def _gateway(prompt: str) -> Dict[str, Any]:
-    """The platform's gateway, the only route to a model (tests stand a model in here)."""
+    """The platform's gateway, the only route to a model (tests stand a model in here). augment=False: the
+    organisation's AI reads only the material named in its envelope, never the gateway's cross-request recall (W488's
+    rule for every generation-class caller)."""
     from agentic_core.ai.gateway import gateway
-    return await gateway.query_meta(prompt, agent=AGENT, timeout=30.0)
+    return await gateway.query_meta(prompt, agent=AGENT, timeout=30.0, augment=False)
 
 
 async def ask(*, vsb_id: str, task: str, items: Sequence[Tuple[Dict[str, Any], str]], label: str,
