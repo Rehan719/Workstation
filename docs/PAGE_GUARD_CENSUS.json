@@ -6793,11 +6793,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/org/LiveMeeting.tsx": {
-   "tests": 0,
+   "tests": 1,
    "seen": 0,
    "source": 0,
-   "unclassified": 0,
-   "driving_a_route": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
@@ -13162,6 +13162,7 @@
     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx",
+    "apps/workstation-superapp/src/components/org/LiveMeeting.tsx",
     "apps/workstation-superapp/src/pages/Settings.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
@@ -13183,6 +13184,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
