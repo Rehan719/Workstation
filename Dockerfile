@@ -63,6 +63,9 @@ COPY configs/legal_precision.yaml configs/constitutional_genome_v138.yaml ./conf
 COPY docs ./docs
 COPY knowledge ./knowledge
 COPY products ./products
+# W3012 (P15.13, merged round G09) - the one set of pinned worker environments: the server reads each lock at boot to
+# refuse a worker-only library's import into its own process (agentic_core/lab/ext_runner.install_refusal)
+COPY locks ./locks
 COPY --from=pages /build/apps/workstation-superapp/dist ./apps/workstation-superapp/dist
 
 # Persistent data dir — mount a volume here (or set DATA_DIR) in production so data survives redeploys.

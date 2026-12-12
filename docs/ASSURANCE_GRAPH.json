@@ -1060,7 +1060,7 @@
     "test_w1196_",
     "test_w1501_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P4.1",
@@ -1167,7 +1167,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 11
+   "open_rows": 10
   },
   {
    "id": "P5.2",
@@ -2389,6 +2389,7 @@
    "done_by": null,
    "guards": [
     "test_w1762_",
+    "test_w2503_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2666,15 +2667,17 @@
    "done_by": null,
    "guards": [
     "test_w2000_",
+    "test_w2500_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P12.2",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W2501",
    "guards": [
+    "test_w2501_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2697,6 +2700,7 @@
     "test_w1761_",
     "test_w2008_",
     "test_w2316_",
+    "test_w2503_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2706,6 +2710,7 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w2504_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2715,9 +2720,11 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w2505_",
+    "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P12.7",
@@ -3274,12 +3281,13 @@
   {
    "id": "P15.13",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3012",
    "guards": [
     "test_w2907_",
+    "test_w3012_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.14",
@@ -3309,7 +3317,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P15.17",
@@ -4111,7 +4119,7 @@
   },
   {
    "id": "method-and-plans",
-   "routes": 39,
+   "routes": 41,
    "pages": 0
   },
   {
@@ -4166,7 +4174,7 @@
   }
  ],
  "census": {
-  "routes": 929,
+  "routes": 931,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4184,10 +4192,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 67,
-   "route": 929,
+   "route": 931,
    "route_group": 125,
    "step": 29,
-   "store": 211,
+   "store": 213,
    "volume": 1
   }
  },
@@ -4210,7 +4218,7 @@
   "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
  },
  "retention": {
-  "rows": 211,
+  "rows": 213,
   "erasure_hooks": [
    "commissions.json",
    "mcp",

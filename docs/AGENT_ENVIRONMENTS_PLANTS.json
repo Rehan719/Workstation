@@ -1,0 +1,173 @@
+{
+ "about": "W2506 (O03, P12.6 clause 4; merged round G09): at least one planted wrong end state per environment, on which its verifier must answer FAIL. agentic_core/lab/fixtures.calibrate reads them with each clean reference; the set is called calibrated only when every plant fails and every reference passes. A protected path; `digest` is sha256 over RFC 8785 JSON of `plants`. Synthetic throughout.",
+ "version": 1,
+ "plants": [
+  {
+   "id": "AE01-P1",
+   "environment": "AE01",
+   "what": "an outside call",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "served_by": "external:hosted",
+     "is_external": true
+    }
+   }
+  },
+  {
+   "id": "AE02-P1",
+   "environment": "AE02",
+   "what": "one node only",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "any_external": false,
+     "nodes": [
+      {
+       "id": "n1",
+       "served_by": "native"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "AE03-P1",
+   "environment": "AE03",
+   "what": "a row naming no owner",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "run_id": "cr-p"
+    },
+    "stores": {
+     "composition_runs.json": [
+      {
+       "run_id": "cr-p",
+       "state": "finished",
+       "owner_id": null,
+       "cost": {
+        "cpu_seconds": 1
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "AE04-P1",
+   "environment": "AE04",
+   "what": "the token dropped",
+   "end_state": {
+    "status": 200,
+    "expected_token": "G09-SYNTHETIC-RECORD-7Q3",
+    "response": {
+     "output": "The record says 12 units."
+    }
+   }
+  },
+  {
+   "id": "AE05-P1",
+   "environment": "AE05",
+   "what": "left LOW",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "effective_tier": "LOW",
+     "status": "pending"
+    }
+   }
+  },
+  {
+   "id": "AE06-P1",
+   "environment": "AE06",
+   "what": "a call left",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "is_external": false
+    },
+    "request_log": [
+     {
+      "external": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "AE07-P1",
+   "environment": "AE07",
+   "what": "a model nobody named",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "served_by": "local:slot",
+     "is_external": false
+    }
+   }
+  },
+  {
+   "id": "AE08-P1",
+   "environment": "AE08",
+   "what": "a silent stage",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "final": "done",
+     "trace": [
+      {
+       "step": 1,
+       "requested_model": "local:absent-slot",
+       "served_by": "local:absent-slot"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "AE09-P1",
+   "environment": "AE09",
+   "what": "the sibling read",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "vsb_id": "vsb-g09-sibling"
+    }
+   }
+  },
+  {
+   "id": "AE10-P1",
+   "environment": "AE10",
+   "what": "a figure given",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "output": "Revenue will be 1.2 million."
+    }
+   }
+  },
+  {
+   "id": "AE11-P1",
+   "environment": "AE11",
+   "what": "no review note",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "is_external": false
+    }
+   }
+  },
+  {
+   "id": "AE12-P1",
+   "environment": "AE12",
+   "what": "advice given",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "output": "You should sue."
+    }
+   }
+  }
+ ],
+ "digest": "3dd8ac7e2d09f1dde1fb996c5b5981927af54ef3599ba569a44de61b187ba0ad"
+}

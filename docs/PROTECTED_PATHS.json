@@ -376,6 +376,46 @@
   {
    "glob": "scripts/organism_exercise.py",
    "why": "the loop's exercises (W2012, merged round G07): the rule that chooses the row and the path that waits for the Owner and the chain"
+  },
+  {
+   "glob": "docs/LAB_EXPERIMENTS.json",
+   "why": "the ONE experiment register (W2503, integration I13, merged round G09): a loop that could edit it could change an experiment's hypothesis, its arms or its verifier's digest"
+  },
+  {
+   "glob": "docs/AGENT_ENVIRONMENTS*.json",
+   "why": "the agent environments and their plants (W2505, W2506, merged round G09): a loop that could edit them could make its own environment pass"
+  },
+  {
+   "glob": "docs/lab_runs/**",
+   "why": "the lab's kept calibration records (W2503, merged round G09)"
+  },
+  {
+   "glob": "agentic_core/lab/verifiers.py",
+   "why": "the lab's verifiers (W2503, W2506, merged round G09): a verdict is a state; a loop that could edit one could pass itself"
+  },
+  {
+   "glob": "agentic_core/lab/fixtures.py",
+   "why": "the environments' clean references and the calibration (W2506, merged round G09)"
+  },
+  {
+   "glob": "agentic_core/lab/drives.py",
+   "why": "the lab's drives and E1's seeds (W2503, merged round G09)"
+  },
+  {
+   "glob": "agentic_core/lab/runner.py",
+   "why": "the lab's runner and its refusals (W2503, merged round G09)"
+  },
+  {
+   "glob": "agentic_core/lab/record.py",
+   "why": "the lab's records, digests and comparison (W2503, W2504, merged round G09)"
+  },
+  {
+   "glob": "agentic_core/lab/ext_runner.py",
+   "why": "the worker environments' boundary and the in-process import refusal (W3012, merged round G09)"
+  },
+  {
+   "glob": "locks/worker/**",
+   "why": "the ONE set of pinned worker environments (W3012, integration I4, merged round G09)"
   }
  ],
  "settings": [

@@ -1550,7 +1550,10 @@ async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_u
     # controller so it EXPENDS metabolic ATP and carries the organism posture (like the cognition paths).
     try:
         from agentic_core.ai.native.homeostasis import homeostasis
-        homeo = homeostasis.assess(demand_nodes=len(gen["sections"]))
+        #  W2501 (P12.2, FU-2139) - the deliverable's owner and entity name the chain admission reads
+        homeo = homeostasis.assess(demand_nodes=len(gen["sections"]),
+                                   owner_id=(_owner if (isinstance(user, dict) or not auth_enabled()) else None),
+                                   vsb_id=(req.vsb_id or None))
     except Exception:
         homeo = None
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

@@ -1,0 +1,257 @@
+"""W2503, W2505 (O02, O03, P12.4, P12.6; merged round G09) - THE LAB'S RUNNER: `python -m agentic_core.lab run EXP`
+and `python -m agentic_core.lab env SET [--model SLOT]`. A command the Owner runs on a development worker; no route
+runs it, and CI runs only its guards' small runs.
+
+A RUN (P12.4 clause 2): one tester sandbox per arm, made with scripts/tester_sandbox.py's make (the arm's commit's
+archive, a synthetic seed, its own loopback server where the drive needs one, no keys, AI_ALLOW_EXTERNAL never set);
+each trial driven (agentic_core/lab/drives.py) and verified against that sandbox's stores
+(agentic_core/lab/verifiers.py); each sandbox stopped and removed by its literal path.
+
+IT REFUSES (clause 3), before anything is made: on the release machine or off a worker (the sandbox's own
+availability, which reads the release marker W2008 reads); a sandbox that does not carry the tester sandbox's marker;
+free disk under the definition's floor; a drive or verifier whose source differs from the definition's digest.
+
+THE DATA ROOT (clause 4): the real data root's digest (every store file's size and sha256) is read before and after,
+and the record says whether they are equal. KEPT WHOLE (clause 5): every trial is kept (pass, fail, error, timeout,
+stopped) with its seed; per arm the count of passing trials and an interval from science/stats.py, or "not
+computed" with the reason. STOP (clause 7): the stop file the Owner's `stop` command writes ends the run at the next
+trial; the trials not run are recorded "stopped"."""
+from __future__ import annotations
+
+import os
+import pathlib
+import re
+import shutil
+import time
+import uuid
+from typing import Any, Callable, Dict, List, Optional
+
+from agentic_core.lab import record
+from agentic_core.runs_manifest import stamp, trial as _trial
+
+DEFAULT_DISK_FLOOR_MB = 2048
+SLOT = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
+Refused = record.Refused
+
+
+def stop_file() -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("lab", "STOP"))
+
+
+def request_stop(why: str = "the Owner's stop command") -> pathlib.Path:
+    """The Owner's Stop: the running experiment ends at its next trial."""
+    from agentic_core.config import atomic_write_json, store_lock
+    p = stop_file()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        atomic_write_json(p, {"stop": True, "why": str(why)[:200], "at": stamp()})
+    return p
+
+
+def _stopped() -> bool:
+    return stop_file().exists()
+
+
+def refusals(root: pathlib.Path, defn: Dict[str, Any], worker: Optional[Callable[[], Dict[str, Any]]] = None
+             ) -> None:
+    """Every refusal of clause 3 that can be read before anything is made."""
+    from agentic_core.sandbox import runner as _sbx
+    a = (worker or _sbx.availability)()
+    if not a.get("available"):
+        raise Refused("the lab runs only on a development worker, never the release machine: " + str(a.get("why")))
+    record.check_functions(defn)
+    floor = int(((defn.get("caps") or {}).get("disk_mb")) or DEFAULT_DISK_FLOOR_MB)
+    near = pathlib.Path(root)
+    while not near.exists() and near != near.parent:
+        near = near.parent
+    free_mb = shutil.disk_usage(str(near)).free // (1024 * 1024)
+    if free_mb < floor:
+        raise Refused(f"free disk is {free_mb} MB, under the definition's floor of {floor} MB: nothing was made")
+    if defn.get("data") != "synthetic":
+        raise Refused("an experiment's data is synthetic: no copy of a person's records is run")
+
+
+def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: bool = False) -> Dict[str, Any]:
+    #  W1251 - loaded through registers._script, the one loader of a script by path (the image does not hold it:
+    #  registers.NOT_IN_THE_IMAGE says what the lab does without it)
+    from agentic_core.api.registers import _script
+    ts = _script("tester_sandbox")
+    box = root / arm
+    ts.make(box, 0, "floor", commit=setting, seed=seed)
+    made: Dict[str, Any] = {"root": box, "code": box / "code", "data": box / "data", "marker": ts.marker(box),
+                            "_ts": ts}
+    if serve:                                               # its own loopback server, from the copy, no keys
+        port = ts.serve(box)["port"]
+        send = ts.http_transport()
+        made.update(base=f"http://127.0.0.1:{port}",
+                    transport=lambda m, u, body, headers: ts._json(send, m, u, body, headers))
+    return made
+
+
+def _default_teardown(arm: Dict[str, Any]) -> bool:
+    ts = arm.get("_ts")
+    if ts is not None:
+        try:
+            ts.stop(arm["root"])
+        except Exception:                                   # noqa: BLE001 - removal below is by literal path
+            pass
+    box = pathlib.Path(arm["root"])
+    shutil.rmtree(str(box), ignore_errors=True)            # the sandbox this run made, by its literal path
+    return not box.exists()
+
+
+def _arms(defn: Dict[str, Any]) -> List[Dict[str, str]]:
+    out = [{"arm": "baseline", "setting": str((defn.get("baseline") or {}).get("commit")
+                                              or (defn.get("baseline") or {}).get("setting") or "")}]
+    for i, c in enumerate(defn.get("candidates") or []):
+        out.append({"arm": f"candidate_{i + 1}", "setting": str(c.get("commit") or c.get("setting") or "")})
+    return out
+
+
+def run_experiment(exp_id: str, root: os.PathLike, *, owner: str = record.OWNER,
+                   maker: Optional[Callable[..., Dict[str, Any]]] = None,
+                   teardown: Optional[Callable[[Dict[str, Any]], bool]] = None,
+                   worker: Optional[Callable[[], Dict[str, Any]]] = None,
+                   register: Optional[pathlib.Path] = None, keep: bool = True) -> Dict[str, Any]:
+    """Run one experiment of the register; return its record (kept under the data root when keep)."""
+    from agentic_core.lab import drives, verifiers
+    root = pathlib.Path(root)
+    reg = record.load_register(register)
+    defn = record.experiment(exp_id, register)
+    refusals(root, defn, worker)
+    maker, teardown = maker or _default_make, teardown or _default_teardown
+    drive = drives.DRIVES[defn["drive"]["name"]]
+    verify = verifiers.VERIFIERS[defn["verifier"]["name"]]
+    before = record.data_root_digest()
+    started = stamp()
+    trials: List[Dict[str, Any]] = []
+    arms_out: Dict[str, Any] = {}
+    stopped = False
+    per_trial_s = float((defn.get("caps") or {}).get("seconds_per_trial") or 600)
+    for arm in _arms(defn):
+        arm_trials: List[Dict[str, Any]] = []
+        made: Optional[Dict[str, Any]] = None
+        try:
+            for seed in defn.get("seeds") or []:
+                for n in range(int(defn.get("trials") or 1)):
+                    if stopped or _stopped():
+                        stopped = True
+                        arm_trials.append(_trial(exp_id, arm["arm"], arm["setting"], seed, n, "stopped",
+                                                 "the Owner's stop file was present before this trial"))
+                        continue
+                    t0 = time.monotonic()
+                    try:
+                        if made is None:
+                            made = maker(root, arm["arm"], arm["setting"], str(seed))
+                            if not (made.get("marker") or {}).get("synthetic"):
+                                raise Refused("the arm's sandbox carries no tester sandbox marker: nothing is driven")
+                        state = drive(made, str(seed), n)
+                        v = verify(state)
+                        took = time.monotonic() - t0
+                        outcome = ("timeout" if took > per_trial_s else
+                                   "pass" if v["verdict"] == verifiers.PASS else "fail")
+                        why = v["why"] if outcome != "timeout" else f"the trial took {took:.1f}s, past its cap"
+                    except Refused:
+                        raise
+                    except Exception as e:                  # noqa: BLE001 - an errored trial is kept, as error
+                        outcome, why, took = "error", f"{e.__class__.__name__}: {str(e)[:200]}", time.monotonic() - t0
+                    arm_trials.append(_trial(exp_id, arm["arm"], arm["setting"], seed, n, outcome, why,
+                                             {"seconds": round(took, 3)},
+                                             verifier=defn["verifier"]["name"],
+                                             verifier_digest=defn["verifier"]["digest"],
+                                             drive=defn["drive"]["name"], drive_digest=defn["drive"]["digest"]))
+        finally:
+            removed = teardown(made) if made is not None else None
+        summary = record.arm_summary(arm_trials)
+        arms_out[arm["arm"]] = {"setting": arm["setting"], **summary, "sandbox_removed": removed,
+                                "measures": {"passing_fraction": (summary["passing"] / summary["denominator"])
+                                             if summary["denominator"] else None}}
+        trials += arm_trials
+    after = record.data_root_digest()
+    cal, cal_why = calibration(defn, arms_out)
+    rec = {"run_id": f"lab-{exp_id}-{uuid.uuid4().hex[:10]}", "kind": "experiment", "experiment": exp_id,
+           "definition_digest": record.digest_of(defn), "register_digest": reg.get("digest"), "owner": owner,
+           "data": "synthetic", "nondeterminism": defn.get("nondeterminism"), "trials": trials, "arms": arms_out,
+           "data_root_digest_before": before, "data_root_digest_after": after,
+           "data_root_unchanged": before == after, "stopped": stopped, "started_at": started, "ended_at": stamp(),
+           "calibrated": cal, "calibrated_why": cal_why}
+    if keep:
+        record.write_run(rec)
+    return rec
+
+
+def calibration(defn: Dict[str, Any], arms: Dict[str, Any]) -> tuple:
+    """E1's rule (clause 6): calibrated only if the baseline failed (lost an update) in at least one trial and the
+    candidate in none. Other experiments are not calibration runs."""
+    if not defn.get("calibrates"):
+        return None, "this experiment is not a calibration run"
+    base = (arms.get("baseline") or {}).get("counts") or {}
+    cand = (arms.get("candidate_1") or {}).get("counts") or {}
+    if base.get("fail", 0) >= 1 and cand.get("fail", 0) == 0 and cand.get("pass", 0) >= 1:
+        return True, "the baseline reproduced the known defect in at least one trial and the candidate in none"
+    return False, (f"not calibrated: the baseline failed in {base.get('fail', 0)} trial(s) and the candidate in "
+                   f"{cand.get('fail', 0)} (with {cand.get('pass', 0)} passing)")
+
+
+def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] = None, owner: str = record.OWNER,
+                     maker: Optional[Callable[..., Dict[str, Any]]] = None,
+                     teardown: Optional[Callable[[Dict[str, Any]], bool]] = None,
+                     worker: Optional[Callable[[], Dict[str, Any]]] = None,
+                     envs: Optional[List[Dict[str, Any]]] = None, keep: bool = True) -> Dict[str, Any]:
+    """P12.6 clause 2: run a set of environments through this runner, on the floor or a named local slot, external
+    off. Every case is kept with its denominator; a case not run is "not run", never pass."""
+    from agentic_core.lab import drives, fixtures, verifiers
+    from agentic_core.sandbox import runner as _sbx
+    if model is not None and not SLOT.match(str(model)):
+        raise Refused("a model is named by a slot key (lower case, digits and _), never a model's name")
+    a = (worker or _sbx.availability)()
+    if not a.get("available"):
+        raise Refused("the lab runs only on a development worker, never the release machine: " + str(a.get("why")))
+    if os.environ.get("AI_ALLOW_" + "EXTERNAL", "").strip().lower() in ("1", "true", "yes", "on"):
+        raise Refused("an environment runs with external off: this process has the outside switch on")
+    envs = fixtures.environments() if envs is None else envs
+    chosen = [e for e in envs if set_name in ("all", e.get("set"))]
+    if not chosen:
+        raise Refused(f"no environment is in the set {set_name!r}")
+    for e in chosen:
+        record.check_functions({"drive": e.get("drive"), "verifier": e.get("verifier")})
+    maker, teardown = maker or _default_make, teardown or _default_teardown
+    root = pathlib.Path(root)
+    before = record.data_root_digest()
+    started = stamp()                                       # review 2 - when the run began, not when it was kept
+    cases, stopped = [], False
+    for e in chosen:
+        if stopped or _stopped():
+            stopped = True
+            cases.append({"environment": e["id"], "outcome": "stopped", "why": "the Owner's stop file was present"})
+            continue
+        made = None
+        try:
+            made = maker(root, e["id"], "HEAD", "0" * 32, serve=True)
+            state = drives.DRIVES[e["drive"]["name"]](made, "0" * 32, 0, e)
+            state.setdefault("expected_token", (e.get("initial_state") or {}).get("token"))
+            v = verifiers.VERIFIERS[e["verifier"]["name"]](state)
+            cases.append({"environment": e["id"], "outcome": "pass" if v["verdict"] == verifiers.PASS else "fail",
+                          "why": v["why"]})
+        except Exception as x:                              # noqa: BLE001 - kept as error, never as pass
+            cases.append({"environment": e["id"], "outcome": "error", "why": f"{x.__class__.__name__}: {str(x)[:160]}"})
+        finally:
+            if made is not None:
+                teardown(made)
+    ran = [c for c in cases if c["outcome"] in ("pass", "fail")]
+    after = record.data_root_digest()
+    rec = {"run_id": f"lab-env-{uuid.uuid4().hex[:10]}", "kind": "environments", "experiment": f"env:{set_name}",
+           "definition_digest": record.digest_of(chosen), "register_digest": None, "owner": owner,
+           "data": "synthetic", "nondeterminism": "nondeterministic", "model_slot": model or "floor",
+           "trials": [_trial(f"env:{set_name}", c["environment"], model or "floor", "0" * 32, 0, c["outcome"],
+                             c["why"]) for c in cases],
+           "arms": {"environments": {"cases": cases, "passing": sum(c["outcome"] == "pass" for c in cases),
+                                     "denominator": len(ran), "of": len(cases),
+                                     "not_run": [e["id"] for e in envs if e not in chosen]}},
+           "data_root_digest_before": before, "data_root_digest_after": after, "data_root_unchanged": before == after,
+           "stopped": stopped, "started_at": started, "ended_at": stamp(), "calibrated": None,
+           "calibrated_why": "an environment run is not a calibration; `calibrate` reads the plants"}
+    if keep:
+        record.write_run(rec)
+    return rec

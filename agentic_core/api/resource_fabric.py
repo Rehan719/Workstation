@@ -1279,6 +1279,52 @@ _SIDE_EFFECT_RAISED: Dict[str, tuple] = {
 }
 
 
+#  W2500 (O01, P12.1; merged round G09) - WHAT A RESOURCE NEEDS TO RUN, HOW REPEATABLE IT IS AND HOW IT IS CHECKED.
+#  Every registration carries five fields, set here from what the registry already declares and nothing guessed:
+#    hardware      {cpu, gpu: "none" | "optional" | "required", memory_floor_mb, memory_basis}: no registration places
+#                  work on a GPU (none is "required"; no NVIDIA resource is registered), and no resource's memory has
+#                  been measured on its own, so the floor is null with that basis
+#    determinism   "deterministic" | "seeded" | "nondeterministic", with a sentence why, read from its declared needs:
+#                  a completion or a model in its needs makes its text vary by what served it
+#    licence_ref   a PERMITTED_USE row id, or "not checked": the platform's own engines are not licence rows
+#    data_class    the W2901 contract's class (data_class.py's classes, or "not_declared")
+#    verification  the Instrument Cell criterion kinds a run of it can be assessed on (instrument_cell.CRITERION_KINDS)
+#  instrument_cell.registry_defects refuses a registration without any of them; availability reads `hardware`.
+LAB_FIELDS = ("hardware", "determinism", "licence_ref", "data_class", "verification")
+GPU_WORDS = ("none", "optional", "required")
+DETERMINISM_WORDS = ("deterministic", "seeded", "nondeterministic")
+LICENCE_NOT_CHECKED = "not checked"
+_MEMORY_NOT_MEASURED = "not measured: no run of this resource has had its own memory measured"
+#  every fabric run is recorded with its outcome, what served it, its duration and its calls; a QMS gate is read only
+#  where the run's record carries the gate's verdict (a composition run does, a single resource's run does not)
+_VERIFIED_ON = ("resource_outcome", "served_by", "duration", "calls")
+
+
+def _determinism2500(r: Dict[str, Any]) -> Dict[str, str]:
+    kinds = {n.get("kind") for n in (r.get("needs") or []) if isinstance(n, dict)}
+    if kinds & {"completion", "model"}:
+        return {"determinism": "nondeterministic",
+                "determinism_why": ("its declared needs name a completion: a served model's text is not fixed for a "
+                                    "request, so two runs may differ (the deterministic floor alone repeats)")}
+    return {"determinism": "deterministic",
+            "determinism_why": ("its declared needs name no completion and no model: it reads, computes or records "
+                                "from its inputs, and the same inputs and stores give the same answer")}
+
+
+def lab_fields(r: Dict[str, Any]) -> Dict[str, Any]:
+    """The five W2500 fields of one registration (the guard reads every one)."""
+    det = _determinism2500(r)
+    return {"hardware": {"cpu": True, "gpu": "none", "memory_floor_mb": None, "memory_basis": _MEMORY_NOT_MEASURED},
+            "determinism": det["determinism"], "determinism_why": det["determinism_why"],
+            "licence_ref": LICENCE_NOT_CHECKED,
+            "data_class": (_CONTRACT.get(r["id"]) or {}).get("data_class") or _NOT_DECLARED_CLASS,
+            "verification": list(_VERIFIED_ON)}
+
+
+for _r2500 in _REGISTRY:
+    _r2500.update(lab_fields(_r2500))
+
+
 def _load_compositions() -> List[Dict[str, Any]]:
     """FOR READING ONLY. Tolerant: a store that cannot be read is shown as empty to a list or a lookup.
     NO WRITER MAY USE THIS (W728): a writer handed [] for a store that failed to read once would write back
@@ -1999,6 +2045,44 @@ def mcp_registrations() -> List[Dict[str, Any]]:
     return out
 
 
+#  W3012 (OS-04a, P15.13; merged round G09) - THE ONE WORKER ADAPTER: a library added for the platform runs in its own
+#  pinned environment (locks/worker/, the one set: integration I4) and its own contained process, over a JSON boundary
+#  (agentic_core/lab/ext_runner.py), never imported here. Only a PINNED environment with an adapter is registered, so
+#  _REGISTRY keeps its 67 and none is registered while every pin is pending (nothing is fetched to pin one).
+EXT_WORKER_PREFIX = "ext_worker:"
+RUNS_INSTEAD_EXT = {"runs": "agentic_core/lab/ext_runner.py run() (one contained process per call, the network none)",
+                    "basis": ("a worker environment's library runs in its own process behind the sandbox's block; "
+                              "the fabric sends one JSON request and reads one JSON answer")}
+
+
+def ext_registrations() -> List[Dict[str, Any]]:
+    """The worker-environment registrations of the pinned locks with an adapter ([] while none is pinned)."""
+    from agentic_core.lab import ext_runner as _x3012
+    out = []
+    for head in _x3012.locks():
+        if head["status"] != "pinned" or not head.get("adapter"):
+            continue
+        out.append({"id": f"{EXT_WORKER_PREFIX}{head['lib']}", "name": head["lib"], "resource_class": "worker",
+                    "description": f"{head['lib']} in its own worker environment ({head['file']})",
+                    "reconfigurable_params": {"request": "json"}, "runs_instead": RUNS_INSTEAD_EXT["runs"],
+                    "runs_instead_basis": RUNS_INSTEAD_EXT["basis"],
+                    "contract": {"contract_version": 1, "side_effect_class": "S0", "data_class": _NOT_DECLARED_CLASS,
+                                 "trust_class": "reference", "namespace": f"workstation.worker.{head['lib']}"}})
+    return out
+
+
+async def _ext_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
+    import asyncio as _aio3012
+    from agentic_core.lab import ext_runner as _x3012
+    lib = rid[len(EXT_WORKER_PREFIX):]
+    req = cfg.get("request") if isinstance(cfg.get("request"), dict) else {}
+    try:
+        got = await _aio3012.to_thread(_x3012.run, lib, req)
+    except _x3012.Refused as e:
+        return {"resource": rid, "ran": RUNS_INSTEAD_EXT["runs"], "refused": True, "error": str(e)}
+    return {"resource": rid, "ran": RUNS_INSTEAD_EXT["runs"], **got}
+
+
 async def _mcp_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     """One mcp_tool stage, through the perimeter only (W2904)."""
     import asyncio as _aio2904
@@ -2050,6 +2134,8 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
     try:
         if rid.startswith(MCP_TOOL_PREFIX):  # W2904 - the one MCP branch: the perimeter decides everything
             return await _mcp_stage(rid, cfg)
+        if rid.startswith(EXT_WORKER_PREFIX):  # W3012 - the one worker branch: ext_runner, one contained process a call
+            return await _ext_stage(rid, cfg)
         if rid == "sandbox":              # W2008 - never composed: only a loop_sandbox_build job runs it
             return {"error": "the loop's sandbox is run only by a job of kind loop_sandbox_build, never by a composition"}
         if rid in _FORM_BY_ID:            # a domain form: its own handler, its own request model, its own refusals
@@ -3385,6 +3471,15 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                 #  P3.31 - a refused run from a specification says that NOTHING proposed was attempted
                 **({"specification": _refused_spec} if _spec is not None else {}),
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
+    #  W2501 (O01, P12.2) - WHOSE RUN AND WHAT IT COST: the owner is the signed-in principal (server-side, never the
+    #  request body; with sign-in off the design's own owner), the entity the composition's own record names. The meter
+    #  starts here; the chain (run_cost.run_for) names owner and entity to admission and to the fair-use ceiling below.
+    from agentic_core.molecular import run_cost as _rc2501
+    #  review 2 - the owner the run's seconds are booked to (record_outcome below), never a second figure: a design
+    #  that names no owner is booked as the fabric books it (_fabric_owner), so the cost never says a booking not made
+    _own2501 = (_fabric_owner(user) if isinstance(user, dict) else None) or comp.get("owner_id") or _fabric_owner(user)
+    _vsb2501 = comp.get("vsb_id") or None
+    _meter2501 = _rc2501.Meter(_own2501, _vsb2501)
     #  W1762 (P3.30) - THE RUN IS RECORDED BEFORE IT RUNS: its started row, completed in place when the pipeline returns
     run_id = f"cr-{uuid.uuid4().hex[:8]}"
     _now1762 = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -3405,7 +3500,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     _cls1242c = _cur1242c("person_entered", objective,
                           *[f"{s.get('role')}: {s.get('instruction')}" for s in stages],
                           domain=(comp.get("usage_area") or ""))
-    with _dc899.declared(_cls1242c["data_class"]):            # W899 (FU-610) - what the composition's stages carry
+    with _dc899.declared(_cls1242c["data_class"]), _rc2501.run_for(_own2501, _vsb2501):   # W899; W2501 - the chain
         res = await run_admitted(_tk2909, "swarm", "composition-run", stages, context=objective,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=(req.objective or None))   # W640 - the objective the person typed
@@ -3435,7 +3530,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                        # W829 (FU-1119) - the caller it checked design access with: the run's seconds are that
                        # entity's own, as the fabric swarm run's are (W743). The facility rows nested inside this
                        # run name no owner, so the nest is booked to the entity once.
-                       owner_id=_fabric_owner(user))
+                       owner_id=_own2501)              # W2501 review 2 - the owner its cost names
     except Exception:
         pass
     try:
@@ -3703,6 +3798,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
         #  history and wrote it back, and one row was dropped. The read stays strict (W472: refused, never replaced)
         #  W1762 (P3.30) - the row completes this run's own started row, in place, under the same lock
         _cr_row1734["state"] = RUN_FINISHED
+        _cr_row1734["cost"] = _meter2501.cost()          # W2501 (P12.2) - cpu, memory, gpu said; owner and entity named
         _finish_run_row(_cr_row1734)
         run_record = {"persisted": True, "started_row": _started1762}
     except Exception as _exc:
@@ -4154,6 +4250,12 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
         return _sp1744.reserved_help_answer(_help1744, "final", run_id=None, swarm_id=req.swarm_id, trace=[])
     from agentic_core.ai.gateway import run_admitted          # W2909 - the run is admitted by the gateway
     _t0 = time.perf_counter()
+    #  W2501 (O01, P12.2) - whose run (the signed-in principal; the saved cascade's own entity) and what it cost
+    from agentic_core.molecular import run_cost as _rc2501
+    #  review 2 - the owner record_outcome books the run to below (with sign-in off the single user's), so the cost
+    #  never says "owner not named, the platform's total alone" of a run booked to an owner
+    _own2501 = _fabric_owner(user)
+    _meter2501 = _rc2501.Meter(_own2501, run_vsb_id)
     # W509 (FU-009) — the run's own identity, minted BEFORE the run so the outcome row, the ledger entry
     # and the response all cite the same one. Without it a cascade run could not be referred to at all.
     swarm_run_id = f"sr-{uuid.uuid4().hex[:8]}"
@@ -4200,7 +4302,8 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
                                      + ". It was served on the platform; nothing was refused")}
     #  W1508 - a cascade kept on the platform keeps every call made inside it there (data_class.kept_here): a domain
     #  tool or a laboratory a stage runs declares by its own domain, and is not sent out of a kept cascade by it
-    with _dc899.declared(_cls1242c["data_class"]), _dc899.kept_here(_cls1242c["kept_in"]):  # W899 (FU-610) - what the saved swarm's stages carry
+    with _dc899.declared(_cls1242c["data_class"]), _dc899.kept_here(_cls1242c["kept_in"]), \
+            _rc2501.run_for(_own2501, run_vsb_id):  # W899 (FU-610) - what the saved swarm's stages carry; W2501 - its chain
         res = await run_admitted(_tk2909, "swarm", req.agent, stages, context=context,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=((req.context or "").strip() or None))
@@ -4209,6 +4312,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
     res["governance_checkpoint"] = console_post_gate(req.agent, str(res.get("final") or ""))
     _withhold_trace(withhold_unchecked(res, res["governance_checkpoint"], "final"))   # W2900
     _ms = int((time.perf_counter() - _t0) * 1000)
+    _cost2501 = _meter2501.cost()                    # W2501 (P12.2) - kept on the ledger entry and the answer
     # W509 (FU-009) — what genuinely served each stage, and what each stage ASKED for. A stage whose
     # request was not honoured is visible here rather than silently served by something else.
     _servers = [str(t.get("served_by")) for t in (res.get("trace") or []) if t.get("served_by")]
@@ -4225,7 +4329,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
                        duration_ms=_ms,
                        success=bool(res.get("trace")),
                        quality_gate=(res.get("quality") or {}).get("qms_gate_passed"),
-                       owner_id=_fabric_owner(user),     # S18.6 (W743) - the entity's budget, under its owner
+                       owner_id=_own2501,     # S18.6 (W743) - the entity's budget, under its owner (W2501: its cost's)
                        ref=req.swarm_id, vsb_id=run_vsb_id)
     except Exception:
         pass
@@ -4239,7 +4343,8 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
         _e = UEGLogger().log({**_reply_evidence(), "type": "resource_fabric.swarm.run", "run_id": swarm_run_id,
                               "swarm_id": req.swarm_id, "name": name, "vsb_id": run_vsb_id,
                               "stages": len(stages), "served_by": sorted(set(_servers)),
-                              "any_external": bool(res.get("any_external")), "duration_ms": _ms})
+                              "any_external": bool(res.get("any_external")), "duration_ms": _ms,
+                              "cost": _cost2501})
         # UEGLogger.log returns the new root HASH (a string), not an event dict
         ledger = {"logged": True, "ueg_hash": _e if isinstance(_e, str) else None}
     except Exception as e:                                   # noqa: BLE001 — said, never implied
@@ -4248,7 +4353,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
             "grounded_in_live_vsb": grounded_live, "posture": "in-house-first",
             "served_by_all": sorted(set(_servers)) or None,
             "requests_not_honoured": _unhonoured,
-            "duration_ms": _ms, "audit": ledger, **res}
+            "duration_ms": _ms, "audit": ledger, "cost": _cost2501, **res}
 
 
 @router.get("/{resource_id}")

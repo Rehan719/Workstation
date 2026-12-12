@@ -1,0 +1,58 @@
+"""python -m agentic_core.lab - the Owner's lab commands on a development worker (W2503, W2505, W2506; merged round G09).
+
+    run EXP --root DIR          run one experiment of docs/LAB_EXPERIMENTS.json, one tester sandbox per arm under DIR
+    env SET --root DIR [--model SLOT]   run a set of agent environments (core, refusals, isolation, rules, all)
+    calibrate                   read every environment's verifier against its plants and its clean reference
+    stop                        write the stop file: a running experiment ends at its next trial
+    compare EXP                 the comparison of the latest kept run of EXP (reads records, runs nothing)
+
+Each refuses on the release machine and off a worker, and runs nothing outside the sandboxes it makes."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m agentic_core.lab")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("experiment")
+    r.add_argument("--root", required=True)
+    e = sub.add_parser("env")
+    e.add_argument("set")
+    e.add_argument("--root", required=True)
+    e.add_argument("--model", default=None)
+    sub.add_parser("calibrate")
+    sub.add_parser("stop")
+    c = sub.add_parser("compare")
+    c.add_argument("experiment")
+    a = ap.parse_args(argv)
+    from agentic_core.lab import fixtures, record, runner
+    try:
+        if a.cmd == "run":
+            out = runner.run_experiment(a.experiment, a.root)
+            said = {k: out[k] for k in ("run_id", "data_root_unchanged", "stopped", "calibrated", "calibrated_why")}
+            said["arms"] = {k: {"passing": v["passing"], "denominator": v["denominator"]} for k, v in out["arms"].items()}
+        elif a.cmd == "env":
+            out = runner.run_environments(a.set, a.root, model=a.model)
+            said = {"run_id": out["run_id"], **{k: out["arms"]["environments"][k] for k in ("passing", "denominator",
+                                                                                              "of")}}
+        elif a.cmd == "calibrate":
+            out = fixtures.calibrate()
+            said = {k: out[k] for k in ("calibrated", "plants", "plants_failed", "references_passed", "basis")}
+        elif a.cmd == "stop":
+            said = {"stop_file": str(runner.request_stop())}
+        else:
+            defn = record.experiment(a.experiment)
+            said = record.compare(defn, record.arms_of(record.runs_for(None, a.experiment)))
+    except record.Refused as x:
+        print(json.dumps({"refused": str(x)}))
+        return 2
+    print(json.dumps(said, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

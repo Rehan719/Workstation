@@ -51,6 +51,10 @@ NOT_IN_THE_IMAGE = {
     "scripts/quran_content_scan.py": ("the loop's sandbox and its manifest read its definition of a run of Arabic "
                                       "carrying marks; without it each refuses, saying the Arabic screen could not "
                                       "run, and nothing is written or sent"),
+    #  G09 (W2503, P12.4) - the lab makes each arm's sandbox with it, on a development worker only; the image runs no lab
+    "scripts/tester_sandbox.py": ("the lab runs only on a development worker, never the release machine "
+                                  "(agentic_core/lab/runner.py refuses before anything is made); without it _script says "
+                                  "this installation does not hold it, and no arm is made"),
     #  W1502 - probed from the working folder; the route already said it in words
     "_archive": ("the archive of retired code and documents is not shipped (.dockerignore leaves _archive/ out); GET "
                  "/api/v154/constitution/articles says the canon was moved to the archive, and parses nothing"),

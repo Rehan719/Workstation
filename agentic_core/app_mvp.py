@@ -23,6 +23,8 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("workstation.mvp")
 from agentic_core import access_log as _access_log; _access_log.install()  # noqa: E402,E702 - W1746: no full address or query in the request log
+#  W3012 (P15.13): a worker-only library (locks/worker/) is refused if anything in this process imports it
+from agentic_core.lab import ext_runner as _ext3012; _ext3012.install_refusal()  # noqa: E402,E702
 
 from agentic_core.config import settings
 # W746 - imported at boot, so the one host observation opens its first sampling window with the process

@@ -611,6 +611,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     seal-cases --purpose replay --cases FILE` (asks your seed; seals it; removes the plain file; records only its
     digests in docs/REPLAY_SET.json - commit that), and on the development worker `... holdout replay --cases
     FILE.sealed --hypothesis H --baseline B --control C`. Never paste the case or the seed into an AI session.
+  - The lab's calibration run E1 (FU-2683, G09 W2503), on the development worker only: `WS_LOOP_WORKER=on python -m
+    agentic_core.lab run E1 --root DIR` (one tester sandbox per arm, synthetic data); commit its record in place of
+    docs/lab_runs/E1.json. Calibrated only if the commit before W1761 lost an update and W1761 did not.
+  - The agent environments' live run (FU-2684, G09 W2506), on the development worker, on the floor: `python -m
+    agentic_core.lab env all --root DIR`; its record keeps every case with its denominator.
+  - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
+    (FU-2687, G09 W3012). Their locks in locks/worker/ stay pending until then; no round fetches a package.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

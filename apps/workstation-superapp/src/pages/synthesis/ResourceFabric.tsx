@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { DomainTool } from '../../components/DomainTool';
 import { InstrumentCellPanel } from '../../components/InstrumentCellPanel';
+import { LabComparePanel } from './LabComparePanel';   // W2504 (G09) - the lab's read panel, held
 
 // ── Process-intelligence studios ────────────────────────────────────────────────
 // The Resource Fabric is the single hub for every engine. Each standalone studio below
@@ -457,6 +458,7 @@ export const ResourceFabric: React.FC = () => {
 
       {/* W640 (P3.31) — what the fabric can run now, and a proposal for an objective (saves and runs nothing) */}
       <InstrumentCellPanel />
+      <LabComparePanel />
 
       {/* Process-intelligence studios — every engine, one click from the hub (keeps the nav lean) */}
       <div>

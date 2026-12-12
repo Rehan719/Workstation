@@ -34348,8 +34348,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2501",
       "note": "",
       "slot_source": "P5.1 (one tenant, concept to commercial output, measured): each run read against its own entity's chain",
       "tier": 2,
@@ -34358,7 +34358,12 @@
         "file": "agentic_core/api/resource_fabric.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 (O01, W2501): each caller of homeostasis.assess that runs for an entity passes its owner and entity (the orchestrator's tree and cascade read the run's chain, molecular/run_cost.run_for, which the fabric's composition and swarm runs set; deliverables' produce; the swarm's delegation names its owner and the cascade its entity under its registered owner); guard test_w2501_every_fabric_run_says_its_cost_and_whose_it_was drives the throttle on with two owners and two entities each Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2140",
@@ -35053,8 +35058,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2501",
       "note": "",
       "slot_source": "P3.32: the fair-use ceiling's reach (W1784, the ceiling's own round, merged round M34); it rides the admission row in the same files, which asks the same callers to name their entity",
       "tier": 3,
@@ -35063,7 +35068,12 @@
         "file": "agentic_core/api/swarm.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 (O01, W2501): the composition's and the fabric swarm's runs mark their entity for the fair-use ceiling through run_cost.run_for (usage.entity_work) from the first call, and the cascade route through a decorator (_entity_work2501); guard test_w2501_ Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2169",
@@ -39056,10 +39066,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3012",
       "note": "",
-      "slot_source": "W3024 charters P15.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 (OS-04a, W3012): locks/worker/ (the one set, I4) written alone by scripts/worker_lock.py from what is present (pending otherwise; nothing fetched), agentic_core/lab/ext_runner.py (one contained process per call, the sandbox block with the network none, a JSON boundary, the fabric's one worker branch), and the in-process import refusal installed at boot; guard test_w3012_every_added_library_in_its_own_environment_behind_a_subprocess_boundary (poetry.lock and requirements.txt byte-identical; an in-process import refused) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2346",
@@ -42315,7 +42330,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914",
+        "file": "agentic_core/mcp/perimeter.py",
+        "by": "W2501",
+        "on": "2026-12-12"
+      }
     },
     {
       "id": "FU-2681",
@@ -42366,6 +42387,145 @@
         "by": "W2904",
         "on": "2026-12-12"
       }
+    },
+    {
+      "id": "FU-2683",
+      "title": "E1, the lab's calibration run, has not been run: the Owner runs it on the development worker",
+      "why": "G09 (W2503, P12.4 clause 6) built the lab's runner, E1's drive, verifier and calibration rule, and kept docs/lab_runs/E1.json as a whole record whose trials are all 'not run' (not calibrated). The item makes the lab a command the Owner runs on the development cloud worker (MQ35-MQ36), never a builder's or CI's run. ACCEPT: the Owner runs 'python -m agentic_core.lab run E1 --root DIR' on a development worker (WS_LOOP_WORKER=on, never the release machine); its record replaces docs/lab_runs/E1.json; the record states whether the baseline (the commit before W1761) lost an update in at least one trial and the candidate (W1761) in none, and the lab is called calibrated only then.",
+      "source": "G09 (W2503, P12.4)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/lab/runner.py",
+        "docs/lab_runs/E1.json",
+        "docs/LAB_EXPERIMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.4 clause 6: E1's record is the item's own calibration, and only the Owner runs the lab",
+      "tier": 2
+    },
+    {
+      "id": "FU-2684",
+      "title": "The agent environments' clean reference runs are the Owner's env command on a worker; calibration read reference end states",
+      "why": "G09 (W2506, P12.6 clause 4) calibrated every verifier against its planted wrong end state (12 of 12 FAIL) and a clean reference END STATE (12 of 12 PASS) in agentic_core/lab/fixtures.py. A clean reference RUN of each environment, on the floor in a served tester sandbox, is 'python -m agentic_core.lab env all --root DIR' on a development worker, which only the Owner runs. ACCEPT: the Owner's env run's record is kept with every case and its denominator; an environment whose clean run fails is a FOLLOWUPS row naming it; the set is called calibrated on live runs only when every plant fails and every clean run passes.",
+      "source": "G09 (W2506, P12.6)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/lab/runner.py",
+        "agentic_core/lab/fixtures.py",
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.6 clause 4: the calibration on live clean runs",
+      "tier": 2
+    },
+    {
+      "id": "FU-2685",
+      "title": "An agent environment's request is sent unsigned: AE09 (a sibling not read) needs a second person signed in to its sandbox",
+      "why": "G09 (W2505): agentic_core/lab/drives.environment_request sends each environment's request to the arm's own loopback server with the headers the arm carries, and runner._default_make signs nobody in (the tester sandbox makes its accounts with tester_sandbox.seed, which the maker does not call). AE09's verdict (404 for a sibling) means isolation only when the request is a second person's. ACCEPT: the maker seeds the sandbox's synthetic accounts and signs in the environment's named person ('as'); AE09 runs as a person who does not own the sibling; a guard drives it with a made-up transport that answers by the signed-in person.",
+      "source": "G09 (W2505, P12.6)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/lab/drives.py",
+        "agentic_core/lab/runner.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.6 clause 1: the entity-scoped environment",
+      "tier": 2
+    },
+    {
+      "id": "FU-2686",
+      "title": "The lab's comparison panel on the Resource Fabric page has no rendered test",
+      "why": "G09 (W2504, P12.5 clause 6) added apps/workstation-superapp/src/pages/synthesis/LabComparePanel.tsx (drawn for review accounts and the administrator) and mounted it on ResourceFabric.tsx; the worktree had no node_modules, so no vitest test was written or run for it, and the guard reads its source only. ACCEPT: a rendered test draws the panel for a review account and the administrator and nothing for anyone else, shows measured, failed, stopped and not assessed in words from a captured /cell/compare answer, and shows no weighted total.",
+      "source": "G09 (W2504, P12.5)",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.5",
+      "status": "done",
+      "closed_by": "W2504",
+      "note": "",
+      "slot_source": "P12.5 clause 6: the read panel",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G09 review 2: LabComparePanel.test.tsx renders the panel from a captured /cell/compare answer (LabComparePanel.fixture.json) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2687",
+      "title": "No worker environment is pinned: simpy, ortools and docling are not present, and installing one is the Owner's",
+      "why": "G09 (W3012, I4) wrote locks/worker/simpy.txt, ortools.txt and docling.txt as PENDING: scripts/worker_lock.py pins only what is present and fetches nothing. A worker environment's library has to be installed on the development worker (a download) into its own site folder (WS_WORKER_ENVS/<lib>/site) before its lock can be pinned and the fabric registers it (resource_fabric.ext_registrations). ACCEPT: the Owner's dated word to install each library on the development worker, never into the product's lock or image; the lock rewritten by scripts/worker_lock.py from what is then present; poetry.lock and requirements.txt byte-identical.",
+      "source": "G09 (W3012, P15.13)",
+      "found": "2026-12-12",
+      "files": [
+        "locks/worker/simpy.txt",
+        "locks/worker/ortools.txt",
+        "locks/worker/docling.txt",
+        "scripts/worker_lock.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2688",
+      "title": "SymPy is already in the product's lock, so OS-05 cannot give it a worker environment without a decision",
+      "why": "G09 (W3012, I4): OS-05 (W3014; G40) names SimPy, OR-Tools and SymPy for its worker environments. sympy is in requirements.txt and poetry.lock already (a transitive package), so it cannot be a worker-only module that the server refuses to import without changing the product's lock, which P15.13 forbids in a library round. ACCEPT: G40 records whether SymPy stays a product package (and is used only through the worker boundary by convention) or moves to a worker environment in a round that may change the product's lock; no worker lock is written for it until then.",
+      "source": "G09 (W3012, P15.13)",
+      "found": "2026-12-12",
+      "files": [
+        "locks/worker/simpy.txt",
+        "requirements.txt"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P15.16 (OS-05) owns SymPy's environment",
+      "tier": 2
+    },
+    {
+      "id": "FU-2689",
+      "title": "42 of the 67 Resource Fabric registrations carry data_class 'not_declared', which is not one of ai/data_class.py's classes (P12.1 clause 1)",
+      "why": "G09 review 2: P12.1 clause 1 asks each registration's data_class to be one of ai/data_class.py's classes (CLASSES). W2500 copies the W2901 contract's class, and W2901's rule sets 'not_declared' where no registration declares by class the stores its handler reads or writes (resource_fabric._CONTRACT), so 42 of 67 registrations carry 'not_declared' and instrument_cell.lab_field_defects accepts it. P12.1 was marked done without saying so (G09's notes name licence_ref and memory_floor_mb only). Nothing is guessed, which is right; the clause is not met by its words. Not the Owner's: P12.1 clause 1 already names the classes, so this is build work and P12.1 is reopened until it holds (declaring 42 handlers' stores by class was not feasible inside G09's landing, which is a merge). ACCEPT: each of the 42 registrations' handler stores is read and declared by class in resource_fabric._CONTRACT, its data_class is one of data_class.CLASSES (where a handler's material cannot be told, the stricter class, never a laxer one), the W2500 guard refuses 'not_declared', and P12.1 is marked done. Rides G20 (O04, W2507), the next lab round.",
+      "source": "G09 review 2 (W2500, P12.1)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "Moved off the Owner's list at G09's landing (2026-12-12): the clause names the classes, so nothing waits on a ruling.",
+      "slot_source": "P12.1 clause 1 names data_class.py's classes; the 42 'not_declared' rows are that clause's open work (rides G20, O04 W2507)",
+      "tier": 2
     },
     {
       "id": "FU-2700",

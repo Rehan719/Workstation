@@ -70825,7 +70825,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (W2408, merged round G12, D06, 2026-12-12): a codemod, not a census; its dry run lists each
         #  literal it would change and each it skips, and --check exits 1 while a dry run would change anything
         "scripts/token_codemod.py": "rewrites page wave 1's class strings by the token file's roles (--check exits 1 "
-                                    "while a dry run would change anything)"}
+                                    "while a dry run would change anything)",
+        #  CHANGED ON PURPOSE (G09, W3012, 2026-12-12): a generator of one worker lock from what is present (nothing
+        #  fetched); its check reads every lock whole and exits 1 naming one that is not
+        "scripts/worker_lock.py": "writes one locks/worker/<lib>.txt from what is present, pending otherwise "
+                                  "(check exits 1 on a lock not read whole)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -115739,6 +115743,14 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  with G07's entries above)
         "agentic_core/mcp/client.py::launch_spec": [],
         "agentic_core/sandbox/runner.py::_denied_roots": [], "agentic_core/sandbox/runner.py::_readable": [],
+        #  CHANGED ON PURPOSE (G09, W3012, 2026-12-12): the server's boot installs the worker-only import refusal, which
+        #  reads locks/worker/*.txt (the image copies locks/), and the composition handler's one worker branch reaches
+        #  ext_runner.run, which reads a lock by its name under that folder (or a folder a guard hands it) and resolves
+        #  the block's folders and the lock's adapter (a pattern under agentic_core/lab/workers/ or the guard's
+        #  fixtures) for the child's settings; the child (_ext_child.py) is reached by no import. It launches nothing
+        #  while no lock is pinned (none is)
+        "agentic_core/lab/ext_runner.py::lock": [], "agentic_core/lab/ext_runner.py::read_lock": [],
+        "agentic_core/lab/ext_runner.py::launch_spec": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -154066,8 +154078,9 @@ def test_w1765_the_energy_figure_says_whose_it_is_and_admission_reads_each_runs_
     assert st["admission_reads"] == wb.SCOPE_CHAIN and st["scope"] == wb.SCOPE_PLATFORM, st
     assert "admission reads each run's own chain" in st["gate_basis"], st["gate_basis"]
     assert wb.entity_gate()["enforced"] is True and wb.entity_gate()["note"].startswith("enforced at admission")
-    #  review 1 - the note says no admission caller names an entity yet, and the heartbeat's energy reading says whose
-    assert "admission's callers name none yet" in wb.entity_gate()["note"], wb.entity_gate()["note"]
+    #  review 1 - the note says which admission callers name an entity (W2501, merged round G09: each of them now), and
+    #  the heartbeat's energy reading says whose
+    assert "admission's callers name the run's owner and entity" in wb.entity_gate()["note"], wb.entity_gate()["note"]
     from agentic_core.organism.heartbeat import heartbeat as _hb1765
     _re = _hb1765.respond_to_energy()
     assert _re["reads"] == "work_budget" and _re["scope_said"].startswith((wb.SCOPE_PLATFORM, wb.SCOPE_CHAIN)), _re

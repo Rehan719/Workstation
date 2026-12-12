@@ -22,6 +22,8 @@ outputs_final/
 # …but the Python deps manifest MUST be tracked (the blanket *.txt above accidentally
 # excluded it, leaving fresh clones / Render deploys with no installable requirements).
 !requirements.txt
+# W3012 (merged round G09): the one set of pinned worker environments is tracked (the server reads it at boot)
+!locks/worker/*.txt
 # Python cache
 __pycache__/
 *.pyc

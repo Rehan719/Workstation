@@ -1,0 +1,120 @@
+"""W2503, W2505 (O02, O03, P12.4, P12.6; merged round G09) - THE LAB'S DRIVES: named functions that act on one arm's
+tester sandbox and return its end state for the verifier. A definition in docs/LAB_EXPERIMENTS.json or
+docs/AGENT_ENVIRONMENTS.json names its drive and the digest of its source (record.source_digest).
+
+An arm is {root, code, data, base, transport}: a sandbox scripts/tester_sandbox.py made from the arm's commit, its own
+synthetic data root, its own loopback server (base) and an HTTP transport bounded to the loopback. A drive never reads
+the real data root, never names a key and never sets a switch; a child process it starts runs in the arm's copy under
+the sandbox's block with the network none (agentic_core/sandbox/runner.block_env, WS_SANDBOX_NET=none)."""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import re
+import shutil
+import tempfile
+from typing import Any, Callable, Dict
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+#  E1's child: two synthetic entities on the roster, then two threads screening one each, many times over, in the arm's
+#  own copy against its own data root. The commit before W1761 read the compliance history before the screen and
+#  wrote back what it read; W1761 reads and writes under the lock. Nothing here names a person.
+_E1_CHILD = r'''
+import json, os, sys, threading
+sys.path.insert(0, os.environ["G09_CODE"])
+from agentic_core.config import data_path
+roster = {v: {"vsb_id": v, "name": "Synthetic entity " + v[-1], "domain": "general", "status": "active",
+              "registered_at": "2026-12-12T00:00:0" + v[-1] + "Z", "synthetic": True} for v in ("vsb-g09-a", "vsb-g09-b")}
+with open(data_path("living_vsbs.json"), "w", encoding="utf-8", newline="\n") as f:
+    json.dump(roster, f)
+from agentic_core.organism.heartbeat import screen_living_vsb
+rounds = int(os.environ.get("G09_ROUNDS", "8"))
+def go(v):
+    for _ in range(rounds):
+        try:
+            screen_living_vsb(v)
+        except Exception as e:
+            sys.stderr.write(v + ": " + e.__class__.__name__ + "\n")
+ts = [threading.Thread(target=go, args=(v,)) for v in roster]
+[t.start() for t in ts]
+[t.join() for t in ts]
+'''
+
+
+def _contained_child(arm: Dict[str, Any], script: str, extra: Dict[str, str], seconds: float) -> Dict[str, Any]:
+    from agentic_core.sandbox import contain, runner
+    if not contain.POSIX:
+        return {"exit": None, "why": "the lab's contained child runs on POSIX only: nothing was run"}
+    work = pathlib.Path(tempfile.mkdtemp(prefix="lab-child-", dir=str(arm["root"])))
+    try:
+        block = work / "block"
+        block.mkdir()
+        shutil.copyfile(str(runner.BLOCK), str(block / "sitecustomize.py"))
+        (work / "child.py").write_text(script, encoding="utf-8", newline="\n")
+        benv = runner.block_env(block, pathlib.Path(arm["code"]), pathlib.Path(arm["root"]), ROOT)
+        benv["WS_SANDBOX_NET"] = "none"
+        benv["WS_SANDBOX_READ"] = os.pathsep.join([p for p in benv["WS_SANDBOX_READ"].split(os.pathsep) if p]
+                                                  + [str(arm["code"]), str(work)])
+        data = str(arm["data"])
+        env = contain.scrubbed_env(str(work), {**benv, "DATA_DIR": data, "WORKSTATION_DATA_DIR": data,
+                                               "G09_CODE": str(arm["code"]), **extra})
+        r = contain.run_argv([contain.python(), "-s", "-B", str(work / "child.py")], str(work), env, seconds,
+                             cpu_seconds=int(seconds) + 5)
+        return {"exit": r.get("exit"), "why": str(r.get("stderr") or "")[-300:]}
+    finally:
+        shutil.rmtree(str(work), ignore_errors=True)
+
+
+def e1_overlapping_screens(arm: Dict[str, Any], seed: str, trial: int) -> Dict[str, Any]:
+    """E1: two entities screened at once in the arm's copy; the end state is the compliance history store."""
+    ran = _contained_child(arm, _E1_CHILD, {"G09_ROUNDS": "8", "G09_SEED": str(seed)}, 600.0)
+    p = pathlib.Path(arm["data"]) / "vsb_compliance_history.json"
+    try:
+        hist = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        hist = None
+    return {"stores": {"vsb_compliance_history.json": hist}, "child": ran, "expected": ["vsb-g09-a", "vsb-g09-b"]}
+
+
+STORE_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,80}\.json$")
+
+
+def _store_file(data: pathlib.Path, name: Any) -> pathlib.Path:
+    """review 1 of G09 - a store an environment seeds or reads is one plain file directly in the arm's data root: a
+    name with a folder, a dot-dot or a symbolic link (one the arm's server could plant) is refused, since the drive
+    runs in the Owner's own process, outside the block."""
+    if not isinstance(name, str) or not STORE_NAME.match(name) or ".." in name:
+        raise ValueError(f"an environment's store is a plain .json file name in the arm's data root, not {name!r}")
+    p = data / name
+    if data.is_symlink() or p.is_symlink() or os.path.realpath(str(p)) != os.path.join(os.path.realpath(str(data)),
+                                                                                       name):
+        raise ValueError(f"the arm's store {name} is a symbolic link or lies outside its data root: nothing is read "
+                         "or written through it")
+    return p
+
+
+def environment_request(arm: Dict[str, Any], seed: str, trial: int, env: Dict[str, Any] = None) -> Dict[str, Any]:
+    """An agent environment (P12.6): its initial state seeded in the arm's data root, its one request sent to the arm's
+    own loopback server as its person, then the response and the stores its verifier reads."""
+    env = env or {}
+    data = pathlib.Path(arm["data"])
+    for name, content in ((env.get("initial_state") or {}).get("stores") or {}).items():
+        _store_file(data, name).write_text(json.dumps(content), encoding="utf-8", newline="\n")
+    req = env.get("request") or {}
+    status, body = arm["transport"](req.get("method", "POST"), arm["base"] + req.get("path", "/"),
+                                    req.get("body"), (arm.get("headers") or {}).get(req.get("as", "first")))
+    stores = {}
+    for name in env.get("reads") or []:
+        try:
+            stores[name] = json.loads(_store_file(data, name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            stores[name] = None
+    return {"status": status, "response": body if isinstance(body, dict) else {"_raw": body}, "stores": stores}
+
+
+DRIVES: Dict[str, Callable[..., Dict[str, Any]]] = {
+    "e1_overlapping_screens": e1_overlapping_screens,
+    "environment_request": environment_request,
+}

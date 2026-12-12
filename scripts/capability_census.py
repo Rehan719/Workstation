@@ -111,6 +111,10 @@ COLUMNS = {
                    "providers the gateway's circuits name, the API paths a page's own file names); guards (the "
                    "census's guard column for its routes or page, else \"none\"); a store says whether the retention "
                    "register holds it. Its blast radius is computed on read (GET /api/v1/ops/services)"),
+    "lab": ("W2500 (P12.1), on each resource row: the registry's own five fields, copied - hardware {cpu, gpu: none | "
+            "optional | required, memory_floor_mb with its basis}, determinism (deterministic | seeded | "
+            "nondeterministic), licence_ref (a PERMITTED_USE row id or \"not checked\"), data_class and verification "
+            "(the Instrument Cell criterion kinds a run of it is assessed on)"),
     "nature": ("real / modelled / narrative / simulated, copied from the fabric's own reading of a resource (its "
                "handler's kind, whether it runs its engine) and quality.py's layer state; a route carries the nature "
                "of the resource whose endpoint it is; \"not classified\" elsewhere. No source read here calls "
@@ -393,6 +397,8 @@ def _build() -> Dict[str, Any]:
                                                 "once started is not declared (the fabric's own scope)")
         e = _entry(f"resource:{rid}", "resource", owner, src, what=row.get("name"), reached=reached,
                    native=native, native_basis=native_b, nature=nature, nature_basis=nb)
+        #  W2500 (O01, P12.1 clause 3) - the registry's five lab fields, as its own words
+        e["lab"] = {f: row.get(f) for f in fab.LAB_FIELDS}
         caps.append(e)
         if door:
             for m in methods:

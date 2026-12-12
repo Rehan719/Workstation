@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 13,
-  "platform_op": 109
+  "platform_op": 110
  },
  "unclassified": 0,
  "sites": [
@@ -219,7 +219,7 @@
    "function": "immune_reconfigure",
    "kind": "admin_route",
    "n": 1,
-   "line": 2109,
+   "line": 2121,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -228,7 +228,7 @@
    "function": "immune_reconfigure_revert",
    "kind": "admin_route",
    "n": 1,
-   "line": 2127,
+   "line": 2139,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -237,7 +237,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 1,
-   "line": 2420,
+   "line": 2432,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -246,7 +246,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 2,
-   "line": 2443,
+   "line": 2455,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -255,7 +255,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 3,
-   "line": 2582,
+   "line": 2594,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -264,7 +264,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 1,
-   "line": 2867,
+   "line": 2879,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -273,7 +273,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 2,
-   "line": 2868,
+   "line": 2880,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -291,7 +291,7 @@
    "function": "_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 246,
+   "line": 280,
    "class": "platform_op",
    "why": "the loop's commissions: the platform's own work"
   },
@@ -417,7 +417,7 @@
    "function": "horizon_consumption_owner_field",
    "kind": "everyone",
    "n": 1,
-   "line": 704,
+   "line": 705,
    "class": "platform_op",
    "why": "the Owner's own fields: platform-level, holds no customer record"
   },
@@ -498,7 +498,7 @@
    "function": "_selection_reached",
    "kind": "admin_reach",
    "n": 1,
-   "line": 756,
+   "line": 759,
    "class": "entity_record",
    "why": "an entity's selection and floor: a customer business's only under a grant"
   },
@@ -525,7 +525,7 @@
    "function": "would_bill",
    "kind": "admin_route",
    "n": 1,
-   "line": 564,
+   "line": 567,
    "class": "platform_op",
    "why": "what the platform would bill by its price table (no customer is billed: OD-B8)"
   },
@@ -777,7 +777,7 @@
    "function": "_scoped",
    "kind": "role_test",
    "n": 1,
-   "line": 352,
+   "line": 353,
    "class": "platform_op",
    "why": "the wording of a listing only; each row is filtered by its entity's owner check (may)"
   },
@@ -786,7 +786,7 @@
    "function": "_may_decide",
    "kind": "everyone",
    "n": 1,
-   "line": 361,
+   "line": 362,
    "class": "platform_op",
    "why": "a cascade run for the platform itself (scope workstation): the platform's own"
   },
@@ -813,7 +813,7 @@
    "function": "approve_proposal",
    "kind": "admin_route",
    "n": 1,
-   "line": 223,
+   "line": 226,
    "class": "platform_op",
    "why": "a platform evolution proposal decided (FU-2185 narrowed whose are listed)"
   },
@@ -822,7 +822,7 @@
    "function": "reject_proposal",
    "kind": "admin_route",
    "n": 1,
-   "line": 265,
+   "line": 268,
    "class": "platform_op",
    "why": "a platform evolution proposal decided"
   },
@@ -967,7 +967,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 1,
-   "line": 544,
+   "line": 546,
    "class": "listing_filtered",
    "why": "the genome router: a genome from a customer business's project or entity only under a grant (genome._reached, list_genomes)",
    "filtered_in": "agentic_core/organism/genome.py::list_genomes"
@@ -977,7 +977,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 2,
-   "line": 548,
+   "line": 550,
    "class": "platform_op",
    "why": "organism status: anonymous platform-wide aggregates naming no business; the per-entity routes (/selection/{vsb_id}) pass admin_reach"
   },
@@ -986,7 +986,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 3,
-   "line": 551,
+   "line": 553,
    "class": "platform_op",
    "why": "the permitted-use registers: the platform's own"
   },
@@ -995,7 +995,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 4,
-   "line": 554,
+   "line": 556,
    "class": "platform_op",
    "why": "the AI money ledger: the platform's own spend"
   },
@@ -1004,7 +1004,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 5,
-   "line": 600,
+   "line": 602,
    "class": "platform_op",
    "why": "sovereign evolution: proposals to change the platform itself"
   },
@@ -1013,7 +1013,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 6,
-   "line": 618,
+   "line": 620,
    "class": "platform_op",
    "why": "the review cell: reviews of the platform's own tools"
   },
@@ -1022,7 +1022,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 7,
-   "line": 645,
+   "line": 647,
    "class": "platform_op",
    "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
   },
@@ -1031,7 +1031,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 8,
-   "line": 661,
+   "line": 663,
    "class": "platform_op",
    "why": "the heartbeat: the platform's rhythm"
   },
@@ -1040,7 +1040,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 9,
-   "line": 662,
+   "line": 664,
    "class": "platform_op",
    "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
   },
@@ -1049,7 +1049,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 704,
+   "line": 706,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1058,7 +1058,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 706,
+   "line": 708,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1067,7 +1067,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1198,
+   "line": 1200,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },
@@ -1344,6 +1344,15 @@
    "why": "whether a held feature opens for an account: the platform's holds"
   },
   {
+   "file": "agentic_core/lab/record.py",
+   "function": "may_read",
+   "kind": "role_test",
+   "n": 1,
+   "line": 167,
+   "class": "platform_op",
+   "why": "the lab's run records (G09, W2503): an experiment on synthetic data of the platform's own resources, named by the account that ran it and no entity; a customer entity's record is never one"
+  },
+  {
    "file": "agentic_core/mcp/grants.py",
    "function": "scope_allowed",
    "kind": "role_test",
@@ -1393,7 +1402,7 @@
    "function": "_a_person",
    "kind": "role_test",
    "n": 1,
-   "line": 603,
+   "line": 653,
    "class": "platform_op",
    "why": "whether a Change Control decider is a person's administrator account"
   },

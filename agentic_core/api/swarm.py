@@ -22,7 +22,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from agentic_core.api.operational_excellence import spans_run    # W847 (FU-1121)
 # W505 (P2.6) - owner scoping on the cascade: a scope naming a VSB must belong to the principal.
-from agentic_core.auth.core import get_current_user
+from agentic_core.auth.core import get_current_user, request_owner_id
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
@@ -172,8 +172,9 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
 
     try:
         from agentic_core.ai.native.homeostasis import homeostasis
+        #  W2501 (P12.2, FU-2139) - a delegation runs for its signed-in person and no entity
         homeo = homeostasis.assess(demand_nodes=2 + min(4, len(req.agent_ids or []) or 3),
-                                   requested_parallel=1)
+                                   requested_parallel=1, owner_id=request_owner_id(user, None) or None)
     except Exception:
         homeo = None
 
@@ -656,7 +657,23 @@ def cascade_demand(csuite_roles, coe_specialisms) -> tuple:
     return roles, demand, min(4, len(roles))
 
 
+def _entity_work2501(fn):
+    """W2501 (P12.2, FU-2168) - a cascade scoped to an entity is that entity's work for the fair-use ceiling from its
+    first call (economy.usage.entity_work), not only where its run is recorded. A scope the cascade refuses runs
+    nothing, so the mark reaches no call."""
+    import functools
+
+    @functools.wraps(fn)
+    async def _inner(req, *a, **k):
+        from agentic_core.economy import usage as _u2501
+        _scope = getattr(req, "scope", None)
+        with _u2501.entity_work(_scope if _scope and _scope != "workstation" else None):
+            return await fn(req, *a, **k)
+    return _inner
+
+
 @router.post("/cascade")
+@_entity_work2501
 async def cascade_orchestration(req: CascadeRequest,
                                user: dict | None = Depends(get_current_user)):
     """
@@ -727,7 +744,10 @@ async def cascade_orchestration(req: CascadeRequest,
     _sel_probe, _honest_demand, _requested1209 = cascade_demand(req.csuite_roles, req.coe_specialisms)
     try:
         from agentic_core.ai.native.homeostasis import homeostasis
-        homeo = homeostasis.assess(demand_nodes=_honest_demand, requested_parallel=_requested1209)
+        #  W2501 (P12.2, FU-2139) - the cascade's chain: the entity it is scoped to, under its registered owner
+        homeo = homeostasis.assess(demand_nodes=_honest_demand, requested_parallel=_requested1209,
+                                   owner_id=_book_owner829 or request_owner_id(user, None) or None,
+                                   vsb_id=_book_vsb829)
     except Exception:
         homeo = None
     _granted = max(1, int((homeo or {}).get("max_parallel", 1)))

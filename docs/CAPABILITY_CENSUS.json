@@ -8,6 +8,7 @@
   "effective": "\"not measured\": no source read here holds a measure with its denominator",
   "native": "fully native / optional external / needs external / blocked, about model calls only, read from the data-class rule (agentic_core/ai/data_class.py) and what each resource declares it needs; \"not classified\" where no source says (a route whose own module reaches no model call: calls into other modules are not followed). No source read here holds a capability that needs an outside service or is blocked today, so those two words are not used yet",
   "operations": "W2102 (P8.3), on each service row (the data volume, a store, a route group, a check, the heartbeat and its named steps, the gateway and its providers, a page): its kind; its criticality, joined from docs/SERVICE_CRITICALITY.json (\"not declared\" where no row names it; never defaulted, never inherited); health_contract, the probe of agentic_core/ops/probes.py that reads it, or \"none yet\"; recovery_actions (\"none: escalate\" until A06); depends_on, read statically (the module's imports by ast, the stores it names through agentic_core/retention.py's walk, the providers the gateway's circuits name, the API paths a page's own file names); guards (the census's guard column for its routes or page, else \"none\"); a store says whether the retention register holds it. Its blast radius is computed on read (GET /api/v1/ops/services)",
+  "lab": "W2500 (P12.1), on each resource row: the registry's own five fields, copied - hardware {cpu, gpu: none | optional | required, memory_floor_mb with its basis}, determinism (deterministic | seeded | nondeterministic), licence_ref (a PERMITTED_USE row id or \"not checked\"), data_class and verification (the Instrument Cell criterion kinds a run of it is assessed on)",
   "nature": "real / modelled / narrative / simulated, copied from the fabric's own reading of a resource (its handler's kind, whether it runs its engine) and quality.py's layer state; a route carries the nature of the resource whose endpoint it is; \"not classified\" elsewhere. No source read here calls anything simulated today, so that word is not used yet"
  },
  "release_critical": "not held: no source read here marks a capability release-critical. The census's guard drives three with the external switch on and every key empty (a domain tool, the founder's journey and the Quran platform's status read) and each answers from the floor",
@@ -6751,6 +6752,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/resources/cell/compare",
+   "kind": "route",
+   "owner": "agentic_core.api.instrument_cell",
+   "sources": [
+    "agentic_core/api/instrument_cell.py#GET /api/v1/resources/cell/compare",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/resources/cell/compare",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/resources/cell/contract/{resource_id}",
    "kind": "route",
    "owner": "agentic_core.api.instrument_cell",
@@ -6761,6 +6781,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/resources/cell/contract/{resource_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/resources/cell/experiments",
+   "kind": "route",
+   "owner": "agentic_core.api.instrument_cell",
+   "sources": [
+    "agentic_core/api/instrument_cell.py#GET /api/v1/resources/cell/experiments",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/resources/cell/experiments",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -17804,7 +17843,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:bdp",
@@ -17823,7 +17879,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:build_to_order",
@@ -17842,7 +17915,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "modelled",
-   "nature_basis": "the fabric's handler kind blueprint, whose output the fabric describes as: composed a design blueprint from the catalogue — nothing was provisioned or activated"
+   "nature_basis": "the fabric's handler kind blueprint, whose output the fabric describes as: composed a design blueprint from the catalogue — nothing was provisioned or activated",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:capital_fund",
@@ -17861,7 +17951,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:change_control",
@@ -17880,7 +17987,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind query, whose output the fabric describes as: assessed against records and live state already there — nothing was produced or persisted"
+   "nature_basis": "the fabric's handler kind query, whose output the fabric describes as: assessed against records and live state already there — nothing was produced or persisted",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:circadian",
@@ -17899,7 +18023,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:cognitive_cascade",
@@ -17918,7 +18059,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:compliance",
@@ -17937,7 +18095,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:ddpie",
@@ -17956,7 +18131,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:digital_twin",
@@ -17975,7 +18167,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "narrative",
-   "nature_basis": "the fabric's handler kind narrative, whose output the fabric describes as: wrote a scenario narrative from a persona prompt — no simulator or engine ran, nothing was computed"
+   "nature_basis": "the fabric's handler kind narrative, whose output the fabric describes as: wrote a scenario narrative from a persona prompt — no simulator or engine ran, nothing was computed",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:experimentation",
@@ -17994,7 +18203,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:factory",
@@ -18013,7 +18239,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:federation_mesh",
@@ -18032,7 +18275,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_care_handover",
@@ -18052,7 +18312,24 @@
    "native": "fully native",
    "native_basis": "a care form: KEPT_IN_DOMAINS keeps its material on the platform (care and health material is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "care_health",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_care_plan",
@@ -18072,7 +18349,24 @@
    "native": "fully native",
    "native_basis": "a care form: KEPT_IN_DOMAINS keeps its material on the platform (care and health material is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "care_health",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_care_risk_assess",
@@ -18092,7 +18386,24 @@
    "native": "fully native",
    "native_basis": "a care form: KEPT_IN_DOMAINS keeps its material on the platform (care and health material is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "care_health",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_care_safeguarding",
@@ -18112,7 +18423,24 @@
    "native": "fully native",
    "native_basis": "a care form: KEPT_IN_DOMAINS keeps its material on the platform (care and health material is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "care_health",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_edu_assessment",
@@ -18132,7 +18460,24 @@
    "native": "optional external",
    "native_basis": "a education form: LEAVES_ON_CONFIRMATION lets it leave only on the person's own confirmation that the learners are adults; children's education stays on the platform",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "children_education",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_edu_curriculum",
@@ -18152,7 +18497,24 @@
    "native": "optional external",
    "native_basis": "a education form: LEAVES_ON_CONFIRMATION lets it leave only on the person's own confirmation that the learners are adults; children's education stays on the platform",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "children_education",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_edu_feedback",
@@ -18172,7 +18534,24 @@
    "native": "optional external",
    "native_basis": "a education form: LEAVES_ON_CONFIRMATION lets it leave only on the person's own confirmation that the learners are adults; children's education stays on the platform",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "children_education",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_edu_lesson_plan",
@@ -18192,7 +18571,24 @@
    "native": "optional external",
    "native_basis": "a education form: LEAVES_ON_CONFIRMATION lets it leave only on the person's own confirmation that the learners are adults; children's education stays on the platform",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "children_education",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_emp_application",
@@ -18211,7 +18607,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_emp_career_path",
@@ -18230,7 +18643,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_emp_cover_letter",
@@ -18249,7 +18679,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_emp_cv",
@@ -18268,7 +18715,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_emp_interview",
@@ -18287,7 +18751,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_emp_salary",
@@ -18306,7 +18787,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_law_analyse",
@@ -18325,7 +18823,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_law_generate",
@@ -18344,7 +18859,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_law_research",
@@ -18363,7 +18895,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_rel_fiqh_research",
@@ -18383,7 +18932,24 @@
    "native": "fully native",
    "native_basis": "a religion form: KEPT_IN_DOMAINS keeps its material on the platform (religious content is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "religious_content",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_rel_hadith",
@@ -18403,7 +18969,24 @@
    "native": "fully native",
    "native_basis": "a religion form: KEPT_IN_DOMAINS keeps its material on the platform (religious content is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "religious_content",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_rel_halal",
@@ -18423,7 +19006,24 @@
    "native": "fully native",
    "native_basis": "a religion form: KEPT_IN_DOMAINS keeps its material on the platform (religious content is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "religious_content",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_rel_tafsir",
@@ -18443,7 +19043,24 @@
    "native": "fully native",
    "native_basis": "a religion form: KEPT_IN_DOMAINS keeps its material on the platform (religious content is not sent outside the platform)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "religious_content",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_sci_experiment",
@@ -18462,7 +19079,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_sci_hypothesis",
@@ -18481,7 +19115,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_sci_literature",
@@ -18500,7 +19151,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:form_sci_synthesise",
@@ -18519,7 +19187,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:gaas_v5",
@@ -18538,7 +19223,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:generator",
@@ -18557,7 +19259,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:genesis",
@@ -18576,7 +19295,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:genesis_establish",
@@ -18595,7 +19331,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "narrative",
-   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:genome",
@@ -18614,7 +19367,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:immune",
@@ -18633,7 +19403,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:incubator",
@@ -18652,7 +19439,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:mega_project",
@@ -18671,7 +19475,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:metabolic",
@@ -18690,7 +19511,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:mjm",
@@ -18709,7 +19547,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:native_ensemble",
@@ -18728,7 +19583,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:native_orchestrator",
@@ -18747,7 +19619,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:native_swarm",
@@ -18766,7 +19655,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:nervous_system",
@@ -18785,7 +19691,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:nexus",
@@ -18804,7 +19727,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:omnimedia",
@@ -18823,7 +19763,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:petri_dish",
@@ -18842,7 +19799,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:products_catalogue",
@@ -18861,7 +19835,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind query, whose output the fabric describes as: assessed against records and live state already there — nothing was produced or persisted"
+   "nature_basis": "the fabric's handler kind query, whose output the fabric describes as: assessed against records and live state already there — nothing was produced or persisted",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:reactor",
@@ -18880,7 +19871,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:resource_optimizer",
@@ -18899,7 +19907,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:sandbox",
@@ -18918,7 +19943,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:self_healing",
@@ -18937,7 +19979,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:sovereign_evolution",
@@ -18956,7 +20015,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission"
+   "nature_basis": "the fabric's handler kind status_read, whose output the fabric describes as: read platform state that was already there — no facility ran for this mission",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:spi",
@@ -18975,7 +20051,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:studio",
@@ -18994,7 +20087,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:synthesis_studio",
@@ -19013,7 +20123,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:truth_consensus",
@@ -19032,7 +20159,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:vsb_org_swarm",
@@ -19051,7 +20195,24 @@
    "native": "optional external",
    "native_basis": "it declares a completion or a model need: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
-   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "nondeterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "resource:vsb_spawn",
@@ -19070,7 +20231,24 @@
    "native": "not classified",
    "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
    "nature": "narrative",
-   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
   },
   {
    "id": "engine:aqal",
@@ -31676,7 +32854,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 342 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 343 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -32034,6 +33212,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
@@ -40590,7 +41769,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 578 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 580 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41172,6 +42351,8 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.tsx",
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
@@ -44204,7 +45385,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 356 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 357 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44578,6 +45759,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/LabComparePanel.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
@@ -54937,6 +56119,68 @@
    "nature": "not classified"
   },
   {
+   "id": "store:lab/STOP",
+   "kind": "store",
+   "owner": "agentic_core/lab/runner.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#lab/STOP"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/lab/runner.py:stop_file"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:lab/runs",
+   "kind": "store",
+   "owner": "agentic_core/lab/record.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#lab/runs"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/lab/record.py:runs_dir"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:law_reads/reads.jsonl",
    "kind": "store",
    "owner": "agentic_core/legal/reads.py",
@@ -59986,7 +61230,7 @@
    "id": "route_group:agentic_core/api/instrument_cell.py",
    "kind": "route_group",
    "owner": "agentic_core.api.instrument_cell",
-   "what": "4 route path(s) whose handlers are written in agentic_core/api/instrument_cell.py",
+   "what": "6 route path(s) whose handlers are written in agentic_core/api/instrument_cell.py",
    "sources": [
     "agentic_core/api/instrument_cell.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -59999,7 +61243,9 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/native/model_resource.py",
+     "module:agentic_core/ai/native/tiers.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/lab/record.py",
      "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/sandbox/runner.py",
      "route_group:agentic_core/api/resource_fabric.py",
@@ -61251,9 +62497,11 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/lab/ext_runner.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/mcp/ceilings.py",
      "module:agentic_core/mcp/perimeter.py",
+     "module:agentic_core/molecular/run_cost.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
      "module:agentic_core/vbs/quality.py",
@@ -61631,6 +62879,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/revenue.py",
+     "module:agentic_core/economy/usage.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/organism/biobus.py",
@@ -62533,6 +63782,7 @@
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/horizon/membrane.py",
+     "module:agentic_core/lab/ext_runner.py",
      "module:agentic_core/molecular/atp_simulator.py",
      "module:agentic_core/molecular/work_budget.py",
      "module:agentic_core/ops/observations.py",
@@ -66843,8 +68093,10 @@
     "is": "route_group:agentic_core/api/instrument_cell.py",
     "imports": [
      "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/native/tiers.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/config.py",
+     "agentic_core/lab/record.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/sandbox/runner.py"
     ],
@@ -67443,9 +68695,11 @@
      "agentic_core/catalog/bto.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/lab/ext_runner.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/mcp/ceilings.py",
      "agentic_core/mcp/perimeter.py",
+     "agentic_core/molecular/run_cost.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/genome.py",
      "agentic_core/organism/immune.py",
@@ -67631,6 +68885,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/revenue.py",
+     "agentic_core/economy/usage.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/organism/biobus.py",
@@ -68183,6 +69438,7 @@
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/horizon/membrane.py",
      "agentic_core/ingestion/api.py",
+     "agentic_core/lab/ext_runner.py",
      "agentic_core/molecular/atp_simulator.py",
      "agentic_core/molecular/work_budget.py",
      "agentic_core/ops/observations.py",
@@ -70126,6 +71382,102 @@
     "stores": []
    },
    {
+    "file": "agentic_core/lab/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/__main__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/lab/fixtures.py",
+     "agentic_core/lab/record.py",
+     "agentic_core/lab/runner.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/_ext_child.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/drives.py",
+    "is": null,
+    "imports": [
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/ext_runner.py",
+    "is": null,
+    "imports": [
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/fixtures.py",
+    "is": null,
+    "imports": [
+     "agentic_core/lab/record.py",
+     "agentic_core/lab/verifiers.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/record.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/lab/drives.py",
+     "agentic_core/lab/verifiers.py",
+     "agentic_core/runs_manifest.py",
+     "agentic_core/science/stats.py",
+     "agentic_core/store_paths.py"
+    ],
+    "stores": [
+     "store:lab/runs"
+    ]
+   },
+   {
+    "file": "agentic_core/lab/runner.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/registers.py",
+     "agentic_core/config.py",
+     "agentic_core/lab/drives.py",
+     "agentic_core/lab/fixtures.py",
+     "agentic_core/lab/record.py",
+     "agentic_core/lab/verifiers.py",
+     "agentic_core/runs_manifest.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": [
+     "store:lab/STOP"
+    ]
+   },
+   {
+    "file": "agentic_core/lab/verifiers.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/workers/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/layers/l11_civilisation/civilisation.py",
     "is": null,
     "imports": [],
@@ -70652,6 +72004,15 @@
     "file": "agentic_core/molecular/atp_simulator.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/molecular/run_cost.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/tiers.py",
+     "agentic_core/economy/usage.py"
+    ],
     "stores": []
    },
    {
@@ -72287,6 +73648,12 @@
     "imports": [
      "agentic_core/app_mvp.py"
     ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/runs_manifest.py",
+    "is": null,
+    "imports": [],
     "stores": []
    },
    {
