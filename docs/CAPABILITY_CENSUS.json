@@ -4075,6 +4075,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/ops/approvals",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/approvals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/approvals",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/ops/ats/mode",
    "kind": "route",
    "owner": "agentic_core.api.ops",
@@ -13191,6 +13210,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/ops/approvals",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/approvals",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/approvals",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/ops/ats/stop",
    "kind": "route",
    "owner": "agentic_core.api.ops",
@@ -13200,6 +13236,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/ops/ats/stop",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/circuits/{circuit_id}/close",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/circuits/{circuit_id}/close",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/circuits/{circuit_id}/close",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -25660,6 +25713,139 @@
    "nature": "not classified"
   },
   {
+   "id": "mcp_projection:compositions.propose",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "compositions.propose (platform)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS compositions.propose"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2903_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:entity.cascades",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "entity.cascades (entity)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS entity.cascades"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2903_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:entity.overview",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "entity.overview (entity)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS entity.overview"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2903_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:plan.status",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "plan.status (platform)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS plan.status"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2903_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:resources.availability",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "resources.availability (both)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS resources.availability"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2903_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:resources.contract",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "resources.contract (both)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS resources.contract"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2903_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:resources.list",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "resources.list (both)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS resources.list"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2903_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
    "id": "volume:data",
    "kind": "volume",
    "owner": "agentic_core.config",
@@ -25675,6 +25861,38 @@
     "recovery_actions": "none: escalate",
     "depends_on": [],
     "guards": "none"
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:PREVIEW_STORE.json",
+   "kind": "store",
+   "owner": "agentic_core/preview/seed.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#PREVIEW_STORE.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/preview/seed.py:seed",
+     "agentic_core/preview/seed.py:is_preview_store"
+    ]
    },
    "exists": true,
    "reached": "not reached",
@@ -28462,6 +28680,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:mcp",
+   "kind": "store",
+   "owner": "agentic_core/mcp/grants.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#mcp"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/mcp/grants.py:ledger_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:meeting_log.json",
    "kind": "store",
    "owner": "agentic_core/store_paths.py",
@@ -28898,6 +29147,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:ops_approvals.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/approvals.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_approvals.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/approvals.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:ops_briefs.json",
    "kind": "store",
    "owner": "agentic_core/ops/brief.py",
@@ -29047,7 +29327,8 @@
      "agentic_core/api/swarm.py:cascade_orchestration",
      "agentic_core/api/swarm.py:accept_delivery",
      "agentic_core/api/waiting.py:_deliveries",
-     "agentic_core/api/waiting.py:_catalogue"
+     "agentic_core/api/waiting.py:_catalogue",
+     "agentic_core/mcp/projections.py:entity_cascades"
     ]
    },
    "exists": true,
@@ -29184,6 +29465,68 @@
    "nature": "not classified"
   },
   {
+   "id": "store:owner_external_documents.json",
+   "kind": "store",
+   "owner": "agentic_core/holds.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#owner_external_documents.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/holds.py:document_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:owner_release_manifests.json",
+   "kind": "store",
+   "owner": "agentic_core/holds.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#owner_release_manifests.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/holds.py:manifest_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:owner_release_records.json",
    "kind": "store",
    "owner": "agentic_core/religious_domain/approval_pack.py",
@@ -29266,6 +29609,37 @@
     "register": "not in the register",
     "writers": [
      "agentic_core/api/people.py:_seats_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:preview_people.json",
+   "kind": "store",
+   "owner": "agentic_core/preview/seed.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#preview_people.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/preview/seed.py:seed"
     ]
    },
    "exists": true,
@@ -29981,6 +30355,69 @@
     "register": "in the register",
     "writers": [
      "agentic_core/religious_domain/recitation_scoring/model.py:_register_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:recovery_slot.json",
+   "kind": "store",
+   "owner": "agentic_core/organism/jobs.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#recovery_slot.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/organism/jobs.py:_slot_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:request_log.jsonl",
+   "kind": "store",
+   "owner": "agentic_core/sandbox_request_log.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#request_log.jsonl"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/sandbox_request_log.py:read",
+     "agentic_core/sandbox_request_log.py:log_path"
     ]
    },
    "exists": true,
@@ -31278,6 +31715,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:vsb_assurance",
+   "kind": "store",
+   "owner": "agentic_core/assurance/entity.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#vsb_assurance"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/assurance/entity.py:_folder"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:vsb_board_packs",
    "kind": "store",
    "owner": "agentic_core/api/vsb.py",
@@ -31395,7 +31863,8 @@
     "writers": [
      "agentic_core/api/organism_status.py:_vsb_state",
      "agentic_core/api/synthesis_studio.py:<module>",
-     "agentic_core/api/vsb.py:<module>"
+     "agentic_core/api/vsb.py:<module>",
+     "agentic_core/mcp/grants.py:_entity"
     ]
    },
    "exists": true,
@@ -31897,6 +32366,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
@@ -32017,6 +32487,7 @@
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/turnover.py",
@@ -32062,6 +32533,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/preview/__init__.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
@@ -32657,6 +33129,7 @@
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_client_left.py",
      "module:agentic_core/api/develop_artefact.py",
+     "module:agentic_core/assurance/entity.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
@@ -32910,6 +33383,7 @@
     "depends_on": [
      "module:agentic_core/ai/logger.py",
      "module:agentic_core/ai/memory.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
      "route_group:agentic_core/auth/core.py"
@@ -33366,7 +33840,7 @@
    "id": "route_group:agentic_core/api/ops.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ops",
-   "what": "9 route path(s) whose handlers are written in agentic_core/api/ops.py",
+   "what": "11 route path(s) whose handlers are written in agentic_core/api/ops.py",
    "sources": [
     "agentic_core/api/ops.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -33380,7 +33854,9 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/ops/alerts.py",
+     "module:agentic_core/ops/approvals.py",
      "module:agentic_core/ops/brief.py",
      "module:agentic_core/ops/inventory.py",
      "module:agentic_core/ops/mode.py",
@@ -34135,6 +34611,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
      "module:agentic_core/religious_domain/approval_pack.py",
@@ -35080,6 +35557,7 @@
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_review_tier.py",
+     "module:agentic_core/assurance/entity.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/cognitive/cascade_v16.py",
      "module:agentic_core/config.py",
@@ -35197,6 +35675,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
      "route_group:agentic_core/auth/core.py",
@@ -35267,6 +35746,7 @@
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/held_sign_in.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/auth/testers.py",
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
@@ -35277,6 +35757,7 @@
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/host_observation.py",
      "module:agentic_core/request_guard.py",
+     "module:agentic_core/sandbox_request_log.py",
      "module:agentic_core/site_hosts.py",
      "route_group:agentic_core/ai/spend_ledger.py",
      "route_group:agentic_core/ai/use_register.py",
@@ -35427,6 +35908,7 @@
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/preview/__init__.py",
      "route_group:agentic_core/auth/second_factor.py",
      "store:jwt_secret.key",
      "store:users.json"
@@ -35855,6 +36337,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
      "module:agentic_core/economy/ledger.py",
@@ -36213,6 +36696,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/ai/quran_arabic_gate.py",
+     "module:agentic_core/preview/__init__.py",
      "module:agentic_core/religious_domain/authored_lessons/__init__.py",
      "module:agentic_core/religious_domain/authored_lessons/tracks.py",
      "module:agentic_core/religious_domain/composed_text.py",
@@ -36322,7 +36806,10 @@
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
-     "route_group:agentic_core/auth/core.py"
+     "module:agentic_core/preview/__init__.py",
+     "route_group:agentic_core/auth/core.py",
+     "store:owner_external_documents.json",
+     "store:owner_release_manifests.json"
     ],
     "guards": "none"
    },
@@ -39104,6 +39591,7 @@
      "agentic_core/api/change_control.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
      "agentic_core/economy/ledger.py",
@@ -39170,6 +39658,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
      "agentic_core/economy/turnover.py",
@@ -39190,7 +39679,8 @@
     "is": "route_group:agentic_core/api/child_mode.py",
     "imports": [
      "agentic_core/auth/child_accounts.py",
-     "agentic_core/auth/core.py"
+     "agentic_core/auth/core.py",
+     "agentic_core/preview/__init__.py"
     ],
     "stores": []
    },
@@ -39479,6 +39969,7 @@
      "agentic_core/api/pricing.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -39601,6 +40092,7 @@
      "agentic_core/ai/logger.py",
      "agentic_core/ai/memory.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/retention.py"
     ],
@@ -39826,8 +40318,10 @@
     "imports": [
      "agentic_core/api/_strict_models.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/holds.py",
      "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py",
      "agentic_core/ops/brief.py",
      "agentic_core/ops/inventory.py",
      "agentic_core/ops/mode.py",
@@ -40174,6 +40668,7 @@
     "imports": [
      "agentic_core/api/waiting.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/religious_domain/approval_pack.py",
@@ -40644,6 +41139,7 @@
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/review_options.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/cognitive/cascade_v16.py",
@@ -40713,6 +41209,7 @@
     "is": "route_group:agentic_core/api/wellbeing.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/retention.py"
@@ -40841,6 +41338,7 @@
      "agentic_core/auth/invite.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/second_factor.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/avatars/api.py",
      "agentic_core/body_cap.py",
      "agentic_core/catalog/api.py",
@@ -40863,6 +41361,7 @@
      "agentic_core/projects/api.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/request_guard.py",
+     "agentic_core/sandbox_request_log.py",
      "agentic_core/site_hosts.py",
      "agentic_core/synthesis/api.py"
     ],
@@ -40903,6 +41402,23 @@
     "stores": []
    },
    {
+    "file": "agentic_core/assurance/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/assurance/entity.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/economy/living_vsbs.py"
+    ],
+    "stores": [
+     "store:vsb_assurance"
+    ]
+   },
+   {
     "file": "agentic_core/attestation/__init__.py",
     "is": null,
     "imports": [],
@@ -40923,6 +41439,7 @@
      "agentic_core/auth/review_accounts.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/approval_pack.py"
     ],
     "stores": [
@@ -40944,7 +41461,8 @@
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
-     "agentic_core/holds.py"
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py"
     ],
     "stores": [
      "store:jwt_secret.key",
@@ -42607,7 +43125,6 @@
     "is": null,
     "imports": [
      "agentic_core/architecture/enriched_layers.py",
-     "agentic_core/change_control/reconfigulator.py",
      "agentic_core/change_control/regulator.py",
      "agentic_core/divine/v2/alignment_v2.py",
      "agentic_core/genetic_immune/immune_system.py",
@@ -42633,9 +43150,13 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/preview/__init__.py"
     ],
-    "stores": []
+    "stores": [
+     "store:owner_external_documents.json",
+     "store:owner_release_manifests.json"
+    ]
    },
    {
     "file": "agentic_core/horizon/__init__.py",
@@ -42915,6 +43436,18 @@
     "stores": []
    },
    {
+    "file": "agentic_core/mcp/__main__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/use_register.py",
+     "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/server.py",
+     "agentic_core/mcp/wire.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/mcp/dispatch.py",
     "is": null,
     "imports": [
@@ -42928,6 +43461,48 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/api/resource_fabric.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/grants.py",
+    "is": null,
+    "imports": [
+     "agentic_core/__init__.py",
+     "agentic_core/assurance/entity.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py"
+    ],
+    "stores": [
+     "store:mcp",
+     "store:vsb_entities"
+    ]
+   },
+   {
+    "file": "agentic_core/mcp/projections.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/assurance/entity.py",
+     "agentic_core/config.py",
+     "agentic_core/mcp/exclusions.py",
+     "agentic_core/plan_followups.py",
+     "agentic_core/privacy_exposure.py"
+    ],
+    "stores": [
+     "store:org_cascade_runs.json"
+    ]
+   },
+   {
+    "file": "agentic_core/mcp/server.py",
+    "is": null,
+    "imports": [
+     "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/projections.py"
     ],
     "stores": []
    },
@@ -43185,6 +43760,27 @@
     ]
    },
    {
+    "file": "agentic_core/ops/approvals.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/use_register.py",
+     "agentic_core/api/change_control.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/inventory.py",
+     "agentic_core/ops/mode.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/runner.py",
+     "agentic_core/store_paths.py"
+    ],
+    "stores": [
+     "store:ops_approvals.json"
+    ]
+   },
+   {
     "file": "agentic_core/ops/brief.py",
     "is": null,
     "imports": [
@@ -43192,8 +43788,10 @@
      "agentic_core/auth/review_accounts.py",
      "agentic_core/config.py",
      "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/observations.py",
+     "agentic_core/organism/jobs.py",
      "agentic_core/support/tickets.py"
     ],
     "stores": [
@@ -43532,7 +44130,8 @@
      "agentic_core/sandbox/runner.py"
     ],
     "stores": [
-     "store:jobs"
+     "store:jobs",
+     "store:recovery_slot.json"
     ]
    },
    {
@@ -43598,6 +44197,7 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
+     "agentic_core/holds.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/consent.py"
     ],
@@ -43628,6 +44228,53 @@
     "file": "agentic_core/plan_priority.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/preview/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/preview/__main__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/app_mvp.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/preview/guard.py",
+     "agentic_core/preview/seed.py",
+     "agentic_core/preview/web.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/preview/guard.py",
+    "is": null,
+    "imports": [
+     "agentic_core/preview/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/preview/seed.py",
+    "is": null,
+    "imports": [
+     "agentic_core/preview/__init__.py"
+    ],
+    "stores": [
+     "store:PREVIEW_STORE.json",
+     "store:preview_people.json"
+    ]
+   },
+   {
+    "file": "agentic_core/preview/web.py",
+    "is": null,
+    "imports": [
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/preview/guard.py"
+    ],
     "stores": []
    },
    {
@@ -43802,6 +44449,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/entities.py",
      "agentic_core/economy/ledger.py",
@@ -43842,7 +44490,8 @@
      "agentic_core/api/scholar_review.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
-     "agentic_core/holds.py"
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py"
     ],
     "stores": [
      "store:owner_release_records.json",
@@ -43986,6 +44635,7 @@
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/circle_extras/store.py",
      "agentic_core/religious_domain/consent.py",
      "agentic_core/retention.py"
@@ -44066,8 +44716,10 @@
     "file": "agentic_core/religious_domain/consent.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/core.py",
      "agentic_core/config.py",
-     "agentic_core/holds.py"
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/api.py"
     ],
     "stores": [
      "store:computed:agentic_core/religious_domain/consent.py:_path"
@@ -44365,6 +45017,7 @@
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/auth/core.py",
      "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/authored_lessons/__init__.py",
      "agentic_core/religious_domain/authored_lessons/tracks.py",
@@ -44383,6 +45036,7 @@
     "imports": [
      "agentic_core/auth/core.py",
      "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/study_companion/api.py"
     ],
     "stores": []
@@ -44451,15 +45105,19 @@
      "agentic_core/ai/logger.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/assets.py",
+     "agentic_core/api/capital_fund.py",
+     "agentic_core/api/change_control.py",
      "agentic_core/api/digital_twin.py",
      "agentic_core/api/forge.py",
      "agentic_core/api/genesis.py",
      "agentic_core/api/products.py",
      "agentic_core/api/qep_admin.py",
      "agentic_core/api/qep_children.py",
+     "agentic_core/api/scholar_review.py",
      "agentic_core/api/user_workspace.py",
      "agentic_core/api/v250/treaties.py",
      "agentic_core/api/wellbeing.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",
@@ -44472,6 +45130,7 @@
      "agentic_core/economy/usage.py",
      "agentic_core/ingestion/api.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/mcp/grants.py",
      "agentic_core/notifications.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/org/comms.py",
@@ -44485,6 +45144,7 @@
      "agentic_core/religious_domain/immersive/palace.py",
      "agentic_core/religious_domain/memorisation_extras/plans.py",
      "agentic_core/science/evidence.py",
+     "agentic_core/science/gmp_signoff.py",
      "agentic_core/store_paths.py"
     ],
     "stores": []
@@ -44526,6 +45186,16 @@
     "is": null,
     "imports": [],
     "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox_request_log.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/testers.py"
+    ],
+    "stores": [
+     "store:request_log.jsonl"
+    ]
    },
    {
     "file": "agentic_core/science/__init__.py",
@@ -44574,6 +45244,7 @@
     "file": "agentic_core/science/gmp_signoff.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py"
     ],
     "stores": [

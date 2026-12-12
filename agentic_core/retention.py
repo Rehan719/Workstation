@@ -1196,6 +1196,31 @@ def _erase_rows_by_id(store, field):
     return run
 
 
+def _erase_vsb_assurance(name, acct):
+    """W2815 (V07, P13.12 ACCEPT 3) - an entity's assurance files (vsb_assurance/, one per entity): the person's account id
+    on each evidence entry they made becomes "an erased account"; every profile and entry is kept with the entity
+    (decision 19), and no entity is deleted. Each file is read whole under its lock first; one that cannot be read stops
+    the erasure here, said."""
+    from agentic_core.assurance import entity as _ae
+    from agentic_core.config import StoreUnavailable
+    try:
+        return _ae.erase_person((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_mcp_grants(name, acct):
+    """W2903 (MCP-A03, P14.3) - the one grant ledger (mcp/grants.json): every grant of the person's account is revoked
+    (if it was not) and its account id becomes "an erased account"; no grant is removed. Read whole under its lock
+    first; a ledger that cannot be read stops the erasure here, said."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.mcp import grants as _g
+    try:
+        return _g.erase_person((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
 #  review 2 of W2707 - the two stores keyed by the name itself that the erasure reaches, by the account's id
 WORKSPACE_KEY = ("the account's own file: the one under its name when its account made it (auth/owner_ids.py's "
                  "rule over the name and the file's last write), else the one beside it under its account id's "
@@ -1333,6 +1358,13 @@ ERASERS = {
         "kept whole (SC02)", BY_ID, _erase_gmp_maker),
     "scholar_roster.json": ("the account id W3102 kept on the person's scholars' roster entry taken out (W3102 review "
                             "2); the roster itself is kept by rule (W1974)", REVIEWER_KEY, _erase_scholar_roster_id),
+    #  V07 (W2815) and MCP-A03 (W2903), merged round G03 - an entity's assurance files and the one grant ledger
+    "vsb_assurance": ("an entity's assurance files: the account id on each evidence entry the person made becomes \"an "
+                      "erased account\"; every profile and entry is kept with the entity (W2815)",
+                      "the account's id (by_account)", _erase_vsb_assurance),
+    "mcp": ("the one grant ledger (mcp/grants.json): each grant of the person's account revoked and its account id "
+            "replaced by \"an erased account\"; no grant is removed (W2903)", "the account's id (account_id)",
+            _erase_mcp_grants),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)

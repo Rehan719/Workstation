@@ -15,10 +15,18 @@ function answer(body: any, status = 200) {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
 }
 
-afterEach(() => { vi.unstubAllGlobals(); });
+//  the preview's door marks every page it serves (agentic_core/preview/web.py MARK); a page without the mark asks nothing
+function servedByPreview() {
+  const m = document.createElement('meta');
+  m.setAttribute('name', 'workstation-preview'); m.setAttribute('content', 'on');
+  document.head.appendChild(m);
+}
+
+afterEach(() => { vi.unstubAllGlobals(); document.head.querySelectorAll('meta[name="workstation-preview"]').forEach(m => m.remove()); });
 
 describe('W3400 the preview banner', () => {
   it('draws the band, the view, the switcher and the held features shown', async () => {
+    servedByPreview();
     answer({ preview: true, view: 'owner', view_said: 'the Owner, as the administrator', band: BAND, said: 'x',
       views: VIEWS, held_shown: [{ id: 'H01', what: "the children's tools", public_waits_for: 'a safeguarding review' }] });
     render(<PreviewBanner />);
@@ -30,6 +38,7 @@ describe('W3400 the preview banner', () => {
   });
 
   it('draws nothing without preview (404) or for an answer that is not the preview', async () => {
+    servedByPreview();
     const f = vi.fn(async () => new Response(JSON.stringify({ detail: 'Not Found' }), { status: 404 }));
     vi.stubGlobal('fetch', f);
     const { unmount } = render(<PreviewBanner />);
@@ -38,5 +47,14 @@ describe('W3400 the preview banner', () => {
     unmount();
     expect(statusOf({ auth_enabled: false })).toBeNull();
     expect(statusOf({ preview: 'yes', band: BAND, view: 'owner', views: [] })).toBeNull();
+  });
+
+  it('asks nothing on a page the preview did not serve (PR 479: no failing request on a normal page)', async () => {
+    const f = vi.fn(async () => new Response('{}', { status: 404 }));
+    vi.stubGlobal('fetch', f);
+    render(<PreviewBanner />);
+    await new Promise(r => setTimeout(r, 20));
+    expect(f).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('preview-banner')).toBeNull();
   });
 });

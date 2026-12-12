@@ -575,7 +575,7 @@ def _build() -> Dict[str, Any]:
                            verified=guards or NONE, native=native, native_basis=nb))
 
     # ── W2901 (MCP-A01): the MCP servers register's rows and their tools (no admission is read here: the row in
-    #    docs/PERMITTED_USE.json admits, and every row is held). Projections are MCP-A03's; none exists yet. ──
+    #    docs/PERMITTED_USE.json admits, and every row is held). Projections are MCP-A03's (W2903), below. ──
     from agentic_core.mcp import servers as mcp_servers
     reg = mcp_servers.read()
     if not reg["ok"]:
@@ -590,6 +590,14 @@ def _build() -> Dict[str, Any]:
         for t in row["tools"]:
             caps.append(_entry(f"mcp_tool:{sid}.{t['name']}", "mcp_tool", "agentic_core.mcp.servers",
                                [f"docs/MCP_SERVERS.json#{sid} tools {t['name']}"], what=t["name"], exists=built))
+    #  W2903 (MCP-A03, P14.3): each projection the read-only server serves; it starts only on the Owner's dated row
+    from agentic_core.mcp import projections as mcp_projections
+    for pid, scope in mcp_projections.PROJECTIONS:
+        caps.append(_entry(f"mcp_projection:{pid}", "mcp_projection", "agentic_core.mcp.projections",
+                           [f"agentic_core/mcp/projections.py#PROJECTIONS {pid}"], what=f"{pid} ({scope})",
+                           verified=["test_w2903_"], nature=NOT_CLASSIFIED,
+                           nature_basis=("served only by python -m agentic_core.mcp serve --grant, which refuses to "
+                                         "start without the Owner's dated decision (admission false)")))
 
     services = _services(caps, route_rows, unread)
 

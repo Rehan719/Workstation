@@ -38512,10 +38512,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2903",
       "note": "",
-      "slot_source": "W3024 charters P14.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.3 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P14.3 delivered by MCP-A03 in merged round G03 (agentic_core/mcp/server.py, grants.py, projections.py, __main__.py): ACCEPT 1 (no start without the row's dated decision; admission stays false) and 5 (a changed sign-in mode or data root refuses serving) test_w2903_the_server_starts_only_on_the_owners_dated_row_and_a_grant_of_this_mode_and_root; 2 (an administrator cannot grant another owner's entity, at grant and at call time: is_owner, never may()) and 3 (a traversal or foreign id gets the byte-identical unknown answer before any store is opened) test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_byte_identically; 4 (no kept form in any projection or argument; plan status without titles; propose screened first) test_w2903_no_kept_form_title_or_persons_words_is_projected_and_propose_screens_first; every clause has a blind driven red (S/plan/g03.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2319",
@@ -38529,10 +38534,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2903",
       "note": "",
-      "slot_source": "W3024 charters P14.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P14.4 delivered by MCP-A03 in merged round G03 (mcp_profile, one key of V07's append-only profile, agentic_core/assurance/entity.py): ACCEPT 1 (a new entity's profile carries mcp_profile with no capability) and 2 (a profile without the key reads as the default and gains it on its next write) test_w2903_every_entity_has_mcp_profile_from_birth_children_carry_no_grant_and_erasure_reaches_grants; 3 (an entity grant asked for a second entity's cascade answers unknown) test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_byte_identically; every clause has a blind driven red (S/plan/g03.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2320",
@@ -40883,11 +40893,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P14.3",
+      "slot": "P14.9",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the SDK-client direction is recordable once MCP-A03 (W2903, P14.3) lands the server (the design's OD-M3)"
+      "slot_source": "the server it drives landed with P14.3 (W2903, merged round G03); the conformance record is completed with MCP in the audit's census and the completion record (P14.9, MCP-A06, merged round G23), before the Owner's recording at M48 (OD-M3)"
     },
     {
       "id": "FU-2441",
@@ -41096,6 +41106,58 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P6.21: the preview's own remaining work",
+      "tier": 2
+    },
+    {
+      "id": "FU-2580",
+      "title": "An entity's assurance profile, its mcp_profile key among it, is not carried by clone, succession and closure: those paths do not exist yet, and when they are built the profile must go with the entity",
+      "why": "Registered by title by W2815 (V07, P13.12) and W2903 (MCP-A03, P14.4), merged round G03: the one entity profile (agentic_core/assurance/entity.py, data_path vsb_assurance) is written at birth and on an entity's next write, and read through its record route; the platform has no clone, succession or closure function today (only /establish, a division's born_of and the repository zip), so a later round that builds one must carry the profile history and the mcp_profile, never copy a parent's evidence or grants, and never let a successor claim its predecessor's certification. ACCEPT: when clone, succession or closure is built, the new or ending entity's profile history is carried (appended, never rewritten), its parent named, nothing of the parent's evidence, documents or grants copied; a guard drives each red.",
+      "source": "W2815 and W2903 (merged round G03)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/assurance/entity.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "R10 builds an entity's inheritance and moves the profile's write into its genesis_hook (merged round G28); the clone, succession and closure paths come after it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2581",
+      "title": "An entity's review-gate decisions are overwritten per stage: a later decision on a stage replaces the earlier one in the entity record, so the entity's own decision history is lost; they should be append-only",
+      "why": "Registered by title by W2815 (V07, P13.12), merged round G03, and not fixed there: agentic_core/api/vsb.py decide_review_gate writes review_gates.decisions[stage] = the new decision, so an entity's earlier decision on that stage survives only in the DCMS seal. The entity's assurance view reads the decisions by reference at each read (never copied), so it shows only the newest. ACCEPT: each decision on a stage is appended (with who decided and its seal), the newest read as the stage's state, none overwritten; the assurance view lists every decision by reference; a guard drives an overwrite red.",
+      "source": "W2815 (merged round G03)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2582",
+      "title": "_save_vsb writes the entity record without store_lock: two writers of one entity can interleave, the later write replacing the earlier one's change",
+      "why": "Registered by title by W2903 (MCP-A03), merged round G03: agentic_core/api/vsb.py _save_vsb binds the record and writes it with atomic_write_json and no store_lock, so a read-modify-write by two requests (or a request and the heartbeat) on the same entity loses one change; the write is atomic, not serialised. The assurance profile it appends is under its own lock. ACCEPT: every read-modify-write of an entity record holds the entity file's store_lock across the read and the write; a guard drives two interleaved writers and finds both changes.",
+      "source": "W2903 (merged round G03)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
       "tier": 2
     }
   ],

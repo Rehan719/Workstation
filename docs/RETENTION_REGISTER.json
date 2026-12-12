@@ -1965,7 +1965,8 @@
     "agentic_core/api/swarm.py:cascade_orchestration",
     "agentic_core/api/swarm.py:accept_delivery",
     "agentic_core/api/waiting.py:_deliveries",
-    "agentic_core/api/waiting.py:_catalogue"
+    "agentic_core/api/waiting.py:_catalogue",
+    "agentic_core/mcp/projections.py:entity_cascades"
    ],
    "lives": [
     "org_cascade_runs.json"
@@ -3263,7 +3264,8 @@
    "writer": [
     "agentic_core/api/organism_status.py:_vsb_state",
     "agentic_core/api/synthesis_studio.py:<module>",
-    "agentic_core/api/vsb.py:<module>"
+    "agentic_core/api/vsb.py:<module>",
+    "agentic_core/mcp/grants.py:_entity"
    ],
    "lives": [
     "vsb_entities/*"
@@ -4023,6 +4025,54 @@
    "reached": false,
    "why_not_reached": "not reached by the drive: written only by the Owner's local preview (python -m agentic_core.preview seed or on), in the preview's own store outside the data root; driven by test_w3400_",
    "kept": "no person's data: the preview's made-up people only (the Owner's preview person, an adult learner and a made-up child), in the preview's own store (W3400); seed --fresh sets the store aside, never deletes it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "mcp",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/mcp/grants.py:ledger_path"
+   ],
+   "lives": [
+    "mcp/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token",
+   "erasure": {
+    "method": "agentic_core.retention.erase: every grant of the person's account is revoked (if it was not) and its account id becomes \"an erased account\"; no grant is removed (W2903)",
+    "key": "the account's id (account_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "vsb_assurance",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/assurance/entity.py:_folder"
+   ],
+   "lives": [
+    "vsb_assurance/*"
+   ],
+   "reached": true,
+   "fields": [
+    "$.evidence[*].by_account"
+   ],
+   "holds": "an entity's assurance file, one per entity named by its id (W2810, W2815, V07; integration I9): the append-only profile history (the controls inherited by file, the platform commit, what is not inherited, the parent's id, the mcp_profile) and the entity's own evidence entries (E0-E3), each with the account id of the account that made it (by_account); no name and no text of a person's",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the account id on each of the person's evidence entries becomes \"an erased account\"; every profile and entry is kept with the entity (decision 19), and no entity is deleted (W2815)",
+    "key": "the account's id (by_account)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

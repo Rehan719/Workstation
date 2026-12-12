@@ -1922,8 +1922,12 @@ def _save_claimed1736(vsb_mod: Any, entity: dict, claim: dict | None) -> dict | 
     refused. Returns None once saved (and marked), else the 409 detail naming the journey's entity. An establishment
     that names no journey saves as before. A mark that could not be written leaves a saved, unmarked claim, which the
     next claim reads as established."""
+    #  V07 (W2810, P13.11) - THE BIRTH: the entity's profile is appended by this write (vsb._save_vsb, the one writer;
+    #  agentic_core/assurance/entity.py on_write), marked here as the birth. R10's genesis_hook moves this one line
+    from agentic_core.assurance.entity import birth as _birth2810
     if not claim:
-        vsb_mod._save_vsb(entity)
+        with _birth2810(entity.get("vsb_id")):
+            vsb_mod._save_vsb(entity)
         return None
     import json as _json
     import time as _t
@@ -1946,7 +1950,8 @@ def _save_claimed1736(vsb_mod: Any, entity: dict, claim: dict | None) -> dict | 
                                 f"new was made."),
                     "vsb_id": other or None, "journey_id": claim["journey_id"], "already_established": False,
                     "being_established": bool(other)}
-        vsb_mod._save_vsb(entity)
+        with _birth2810(entity.get("vsb_id")):
+            vsb_mod._save_vsb(entity)
         if not done:
             try:
                 rec.update({"established_vsb": claim["vsb_id"],

@@ -232,6 +232,10 @@
   {
    "glob": "scripts/mcp_conformance.py",
    "why": "the conformance record's own tool (added by W2902, MCP-A02): it scrubs and re-scans the Owner's transcripts before writing them and sets recorded_by itself"
+  },
+  {
+   "glob": "agentic_core/assurance/**",
+   "why": "an entity's assurance (Phase 13, added by W2810, V07; merged round G03): the one entity profile, which names the controls an entity inherits and what it never inherits, and the entity's own evidence (a loop that could edit it could let an entity claim a certification, a release or another entity's evidence)"
   }
  ],
  "settings": [

@@ -24,6 +24,9 @@ is on, each request:
     image of another site sends with no Origin) is refused too, and the offline worker's script (WORKER, or any request
     the browser marks as fetching a service worker) is not served: a worker registered in preview would keep its pages
     and answer that address after preview is off.
+  * (PR 479's smoke) a page (HTML) it serves carries MARK in its head, and the banner asks STATUS only on a page that
+    carries it: a page served without preview asks nothing, so it makes no failing (404) request and nothing of
+    preview is asked for or answered outside it. The platform's app still mounts nothing of preview.
 """
 from __future__ import annotations
 
@@ -39,6 +42,8 @@ VIEW = "/api/v1/preview/view"
 COOKIE = "ws_preview_view"
 WORKER = "/sw.js"                                          # public/sw.js, the Quran platform's offline worker (W1776)
 HEADER = b"x-workstation-preview"
+MARK = b'<meta name="workstation-preview" content="on">'   # PreviewBanner.tsx PREVIEW_MARK reads it
+_HEAD = re.compile(rb"<head(?:\s[^>]*)?>", re.I)
 WRITES = ("POST", "PUT", "PATCH", "DELETE")
 SIGN_UP = re.compile(r"^/api/v1/auth/(?:register|signup|invite|set-password|api-key)(?:/|$)", re.I)
 RELEASE_WORDS = re.compile(r"(?:^|/)[^/]*(?:approv|sign-?off|releas|ratif|decide|decision|cosign|attest)[^/]*(?:/|$)",
@@ -116,6 +121,12 @@ async def _answer(send, code: int, body: Dict[str, Any], view: str, extra=()) ->
     await send({"type": "http.response.body", "body": raw})
 
 
+def marked_page(raw: bytes) -> bytes:
+    """A served page with MARK at the start of its head (unchanged when it has no head)."""
+    m = _HEAD.search(raw)
+    return raw if m is None else raw[:m.end()] + MARK + raw[m.end():]
+
+
 async def _body(receive, most: int = 1024) -> bytes:
     out = b""
     while True:
@@ -178,12 +189,30 @@ class PreviewApp:
                     await _answer(send, 403, {"detail": _pv.REFUSED_WRITE}, view)
                     return
 
+            page = {"start": None, "body": b""}       # a page (HTML) is held whole, marked, then sent
+
             async def marked(message):
                 if message.get("type") == "http.response.start":
                     kept = [(k, v) for k, v in (message.get("headers") or [])
                             if k.lower() not in (b"cache-control", b"expires", b"etag", b"last-modified")]
                     message = {**message, "headers": kept + [(HEADER, view.encode("ascii", "replace")),
                                                              (b"cache-control", b"no-store")]}
+                    heads = {k.lower(): v for k, v in kept}
+                    if (scope["type"] == "http" and heads.get(b"content-type", b"").lower().startswith(b"text/html")
+                            and not heads.get(b"content-encoding")):
+                        page["start"] = message
+                        return
+                elif message.get("type") == "http.response.body" and page["start"] is not None:
+                    page["body"] += message.get("body", b"")
+                    if message.get("more_body"):
+                        return
+                    raw = marked_page(page["body"])
+                    start = page["start"]
+                    page["start"] = None
+                    await send({**start, "headers": [(k, v) for k, v in start["headers"]
+                                                     if k.lower() != b"content-length"]
+                                + [(b"content-length", str(len(raw)).encode())]})
+                    message = {"type": "http.response.body", "body": raw}
                 await send(message)
             await self.app(scope, receive, marked)
         finally:

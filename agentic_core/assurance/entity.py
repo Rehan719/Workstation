@@ -1,0 +1,421 @@
+"""V07 (W2810, W2815; P13.11, P13.12) and MCP-A03 (W2903, P14.4) - THE ONE ENTITY PROFILE, AND THE ENTITY'S OWN EVIDENCE.
+
+THE RULE (P13.11): a generated entity inherits the platform's CONTROLS - the same code paths, named below by file
+(CONTROLS_INHERITED) - and NO certification, approval, scholar sign-off, professional review, outside document,
+release, calibration, or the platform's review-gate decisions (NOT_INHERITED). The MCP part (P14.4) is the same rule:
+the entity inherits the MCP controls (the exclusions, admission, the ceilings) and NO MCP capability: no grant, no
+admitted row, no delegation. Only a person widens it.
+
+ONE PROFILE, WRITTEN ONCE AT BIRTH (integration I9 of the merged plan, rounds_v2): an append-only history per entity in
+the runtime store data_path("vsb_assurance") (STORE), one file per entity named by its id, never tracked docs. An
+entry is never rewritten: a change is a new entry. Its keys are V07's own fields and the RESERVED_KEYS, each filled
+by the round named beside it and by no other; an entry carrying any other key is refused. MCP-A03 fills mcp_profile.
+
+  * WHERE IT IS WRITTEN: on_write(), which agentic_core/api/vsb.py _save_vsb calls after every write of an entity
+    record (the one writer of the entity store), so an entity is profiled whichever door made it. /establish marks
+    the write as the birth (`with birth(vsb_id):`, agentic_core/api/genesis.py _save_claimed1736); R10's genesis_hook
+    (merged round G28) moves that one marked line, with no change here. An entity born earlier (before V07), a
+    mitosis child, or one whose newest entry has no mcp_profile (written before MCP-A03) is read as the computed
+    profile (current()) and has the entry appended on its next write.
+  * THE EVIDENCE (P13.12): beside the history, the entity's own evidence entries, E0-E3 only (EVIDENCE_CLASSES): its
+    establishment record (written at birth) and its own checks (append_evidence). Its review-gate decisions are given
+    BY REFERENCE in view(), read from the record's review_gates at each read, never copied. An entry of a kind the
+    entity cannot inherit (an outside document, a sign-off, a release, a calibration, a certification, an approval,
+    the platform's review-gate decision), of a class above E3, or naming another entity - its parent among them - is
+    refused. The merged plan's integration I10 makes this store one KIND of the one evidence index (merged round
+    G11); no second entity store is made there.
+  * LINEAGE: a child's profile names its parent (born_of.parent, or the parent the living roster recorded at
+    establishment) and copies nothing of the parent's: not its evidence, documents, grants or profile entries.
+  * READ (P13.12 ACCEPT 1): only through the entity's own record route, GET /api/v1/vsb/{vsb_id}, after its owner
+    check, so another entity's profile and evidence are answered exactly as an unknown id. The listing shows only
+    reachable entities (the route's own may()).
+  * ERASURE (P13.12 ACCEPT 3): agentic_core.retention's ERASERS reaches this store: an account id on an evidence entry
+    (by_account) becomes "an erased account". Nothing else here names a person, and no entity is deleted.
+
+Nothing here sets a switch, sends anything, or reads a calibration, a holdout or a tracked platform document into an
+entity's record."""
+from __future__ import annotations
+
+import contextlib
+import contextvars
+import copy
+import datetime
+import json
+import pathlib
+import re
+from typing import Any, Dict, Iterator, List, Optional, Tuple
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+STORE = "vsb_assurance"
+VSB_ID = re.compile(r"^vsb-[0-9a-f]{10}\Z")
+PROFILE_VERSION = 1
+ERASED = "an erased account"
+
+#  P13.11 - the controls an entity inherits: the SAME code paths the platform runs, each named by its file
+CONTROLS_INHERITED: Tuple[Tuple[str, str], ...] = (
+    ("isolation: an entity is its owner's, by account id", "agentic_core/auth/owner_ids.py"),
+    ("the holds register: a held feature is held for the entity too", "agentic_core/holds.py"),
+    ("the Arabic gate", "agentic_core/ai/quran_arabic_gate.py"),
+    ("the data classes: what is kept on the platform", "agentic_core/ai/data_class.py"),
+    ("the money switch: REAL_MONEY_ENABLED", "agentic_core/economy/owner_payments.py"),
+    ("the spend ceilings: the external cap", "agentic_core/ai/gateway.py"),
+    ("the loop's principals: a proposer files, a person decides", "agentic_core/auth/loop_principals.py"),
+    ("the MCP exclusions: what no MCP surface lists or projects", "agentic_core/mcp/exclusions.py"),
+)
+NOT_INHERITED: Tuple[str, ...] = (
+    "certification", "approval", "scholar sign-off", "professional review", "outside document", "release manifest",
+    "calibration", "the platform's review-gate decisions",
+)
+INHERITED_EVIDENCE_CLASS_CAP = "E3 for controls"
+ENTITY_REVIEW_GATES = "read from the record's review_gates at each read (not copied)"
+ENTITY_RELEASE = "none"
+#  P13.12 - an entity's own evidence is E0-E3; E4-E7 (reproduced, calibrated, an outside professional's review, a
+#  certification) are never an entity's by inheritance and never entered here
+EVIDENCE_CLASSES = ("E0", "E1", "E2", "E3")
+EVIDENCE_KINDS = ("establishment", "own_check")
+#  kinds refused whatever they say: what the rule says an entity never inherits
+NOT_INHERITED_KINDS = ("outside_document", "external_document", "external-document", "certification", "approval",
+                       "scholar_sign_off", "professional_review", "release_manifest", "release-manifest",
+                       "calibration", "platform_review_gate_decision")
+
+#  I9 - THE RESERVED KEYS of the one profile, each filled by the round named and by no other
+RESERVED_KEYS: Dict[str, str] = {
+    "mcp_profile": "MCP-A03 (W2903, P14.4; merged round G03)",
+    "interop_genome": "AP-33 (W3332, P17.32; merged round G42)",
+    "capability_reference": "OS-02b (W3007; merged round G29)",
+    "design_tokens": "D09 (merged round G14)",
+}
+FILLED_HERE = ("mcp_profile",)
+V07_KEYS = ("profile_version", "vsb_id", "written", "at", "controls_inherited", "platform_commit",
+            "inherited_evidence_class_cap", "not_inherited", "entity_review_gates", "entity_release", "parent_vsb")
+
+#  P14.4 (S11) - the MCP profile every entity is born with: no capability
+MCP_PROJECTIONS_ALLOWED = ("entity.overview", "entity.cascades", "resources.list", "resources.contract",
+                           "resources.availability")
+MCP_PROTOCOL_REVISIONS = ("2026-07-28", "2025-11-25")
+
+
+def mcp_default() -> Dict[str, Any]:
+    return {"profile_version": 1, "protocol_revisions": list(MCP_PROTOCOL_REVISIONS),
+            "projections_allowed": list(MCP_PROJECTIONS_ALLOWED), "outbound_rows": [], "side_effect_ceiling": "S0",
+            "delegation": "none", "transitive": False, "depth": 0, "secrets": "none",
+            "grants": ("none inherited: only the entity's owner grants, at the platform machine's terminal "
+                       "(python -m agentic_core.mcp grant)")}
+
+
+class Refused(ValueError):
+    """An evidence entry the rule refuses; the message names why, never the entry's text."""
+
+
+def valid_id(vsb_id: Any) -> bool:
+    return isinstance(vsb_id, str) and bool(VSB_ID.match(vsb_id))
+
+
+def _now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ── the birth marker ───────────────────────────────────────────────────────────────────────────────────────────────
+_BIRTH: contextvars.ContextVar = contextvars.ContextVar("vsb_assurance_birth", default=None)
+
+
+@contextlib.contextmanager
+def birth(vsb_id: Any) -> Iterator[None]:
+    """/establish's write of a new entity: the profile on_write appends inside this is the birth's."""
+    tok = _BIRTH.set(str(vsb_id or ""))
+    try:
+        yield
+    finally:
+        _BIRTH.reset(tok)
+
+
+# ── what the platform is ──────────────────────────────────────────────────────────────────────────────────────────
+def platform_commit() -> str:
+    """The commit the platform runs, read from git's own files beside the code (no process is started); said as not
+    recorded where there are none (an image built without them)."""
+    try:
+        g = ROOT / ".git"
+        if g.is_file():                                        # a linked worktree: "gitdir: <path>"
+            line = g.read_text(encoding="utf-8").strip()
+            g = (ROOT / line.split(":", 1)[1].strip()).resolve() if line.startswith("gitdir:") else g
+        head = (g / "HEAD").read_text(encoding="utf-8").strip()
+        if re.fullmatch(r"[0-9a-f]{40}", head):
+            return head
+        ref = head.split(":", 1)[1].strip() if head.startswith("ref:") else ""
+        common = g
+        if (g / "commondir").is_file():
+            common = (g / (g / "commondir").read_text(encoding="utf-8").strip()).resolve()
+        for base in (g, common):
+            p = base / ref
+            if ref and p.is_file():
+                sha = p.read_text(encoding="utf-8").strip()
+                if re.fullmatch(r"[0-9a-f]{40}", sha):
+                    return sha
+        packed = common / "packed-refs"
+        if ref and packed.is_file():
+            for ln in packed.read_text(encoding="utf-8").splitlines():
+                parts = ln.split(" ")
+                if len(parts) == 2 and parts[1] == ref and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
+                    return parts[0]
+    except (OSError, ValueError, IndexError):
+        pass
+    return "not recorded: no git record beside the code"
+
+
+def parent_of(entity: Any) -> Optional[str]:
+    """The entity's parent: a division's born_of, else the parent the living roster recorded at its establishment."""
+    if not isinstance(entity, dict):
+        return None
+    bo = entity.get("born_of")
+    if isinstance(bo, dict) and valid_id(bo.get("parent")):
+        return str(bo["parent"])
+    vid = entity.get("vsb_id")
+    if not valid_id(vid):
+        return None
+    try:
+        from agentic_core.economy import living_vsbs
+        rec = living_vsbs._load().get(vid)
+    except Exception:                                       # noqa: BLE001 - an unread roster names no parent
+        return None
+    pid = rec.get("parent_vsb") if isinstance(rec, dict) else None
+    return str(pid) if valid_id(pid) else None
+
+
+def build_entry(entity: Dict[str, Any], written: str) -> Dict[str, Any]:
+    """One profile entry for this entity now (V07's fields and the reserved key filled here)."""
+    return {"profile_version": PROFILE_VERSION, "vsb_id": str(entity.get("vsb_id")), "written": written, "at": _now(),
+            "controls_inherited": [{"control": c, "file": f} for c, f in CONTROLS_INHERITED],
+            "platform_commit": platform_commit(),
+            "inherited_evidence_class_cap": INHERITED_EVIDENCE_CLASS_CAP,
+            "not_inherited": list(NOT_INHERITED),
+            "entity_review_gates": ENTITY_REVIEW_GATES,
+            "entity_release": ENTITY_RELEASE,
+            "parent_vsb": parent_of(entity),
+            "mcp_profile": mcp_default()}
+
+
+def check_entry(e: Any) -> None:
+    """An entry is V07's keys and reserved keys only, claims no class above E3 and no release."""
+    if not isinstance(e, dict):
+        raise Refused("a profile entry is not an object")
+    extra = sorted(set(e) - set(V07_KEYS) - set(RESERVED_KEYS))
+    if extra:
+        raise Refused(f"a profile entry carries keys that are neither V07's nor reserved: {', '.join(extra)}")
+    if e.get("entity_release") != ENTITY_RELEASE or e.get("inherited_evidence_class_cap") != \
+            INHERITED_EVIDENCE_CLASS_CAP:
+        raise Refused("a profile entry claims a release or an evidence class above E3")
+    text = json.dumps(e, sort_keys=True)
+    if re.search(r"\bE[4-7]\b", text):
+        raise Refused("a profile entry names an evidence class above E3")
+
+
+# ── the store ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def _folder() -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("vsb_assurance"))         # STORE: one file per entity, named by its id
+
+
+def _path(vsb_id: str) -> pathlib.Path:
+    if not valid_id(vsb_id):                                # an id is checked before any path is built
+        raise Refused("not an entity id")
+    return _folder() / f"{vsb_id}.json"
+
+
+def _read(vsb_id: str) -> Dict[str, Any]:
+    """The entity's assurance file read whole (StoreUnavailable when it cannot be); a new one when there is none."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    p = _path(vsb_id)
+    doc = read_json_strict(p, lambda: {"vsb_id": vsb_id, "profiles": [], "evidence": []}, expect=dict)
+    if doc.get("vsb_id") != vsb_id or not isinstance(doc.get("profiles"), list) or \
+            not isinstance(doc.get("evidence"), list):
+        raise StoreUnavailable(p, "not an assurance file of this entity")
+    return doc
+
+
+def history(vsb_id: str) -> List[Dict[str, Any]]:
+    return list(_read(vsb_id)["profiles"])
+
+
+def evidence(vsb_id: str) -> List[Dict[str, Any]]:
+    return list(_read(vsb_id)["evidence"])
+
+
+def _write(vsb_id: str, change) -> Dict[str, Any]:
+    """Read whole, change by appending only, write atomically, under the file's lock."""
+    from agentic_core.config import atomic_write_json, store_lock
+    p = _path(vsb_id)
+    with store_lock(p):
+        doc = _read(vsb_id)
+        before = (len(doc["profiles"]), len(doc["evidence"]), json.dumps(doc, sort_keys=True))
+        out = change(doc)
+        #  APPEND-ONLY, checked: what was there is still there, in its place, unchanged
+        n_p, n_e, _ = before
+        old = json.loads(before[2])
+        if doc["profiles"][:n_p] != old["profiles"] or doc["evidence"][:n_e] != old["evidence"]:
+            raise Refused("an assurance file is appended to, never rewritten")
+        if len(doc["profiles"]) != n_p or len(doc["evidence"]) != n_e:
+            atomic_write_json(p, doc)
+        return out
+
+
+def on_write(entity: Any) -> Dict[str, Any]:
+    """Called by vsb._save_vsb after an entity record is written: append the profile when the entity has none, or an
+    entry carrying mcp_profile when its newest has none (S11). NEVER RAISES: an entity saved is not lost to a profile
+    not appended; it is then computed on read and appended on the next write, and the answer says why."""
+    vid = entity.get("vsb_id") if isinstance(entity, dict) else None
+    if not valid_id(vid):
+        return {"appended": False, "why": "not an entity id this store keys"}
+    born = _BIRTH.get() == vid
+
+    def change(doc: Dict[str, Any]) -> Dict[str, Any]:
+        if not doc["profiles"]:
+            e = build_entry(entity, "at birth: /establish" if born else
+                            "on its first write after V07 (born earlier, or by a door other than /establish)")
+            check_entry(e)
+            doc["profiles"].append(e)
+            if born:
+                doc["evidence"].append({"kind": "establishment", "class": "E3", "of": vid, "at": e["at"],
+                                        "by_account": entity.get("owner_account_id") or None,
+                                        "what": ("the entity's own establishment: the /establish run and the record "
+                                                 "it stored (an executed observation)"),
+                                        "established_through": entity.get("established_through")})
+            return {"appended": True, "written": e["written"]}
+        last = doc["profiles"][-1]
+        if isinstance(last, dict) and "mcp_profile" not in last:
+            e = {**copy.deepcopy(last), "written": "on its next write: the mcp_profile key added (MCP-A03, S11)",
+                 "at": _now(), "mcp_profile": mcp_default()}
+            check_entry(e)
+            doc["profiles"].append(e)
+            return {"appended": True, "written": e["written"]}
+        return {"appended": False, "why": "the profile is current"}
+    try:
+        return _write(vid, change)
+    except Exception as exc:                                # noqa: BLE001 - see the docstring
+        return {"appended": False, "why": f"not appended ({type(exc).__name__}): computed on read until the next write"}
+
+
+def current(entity: Dict[str, Any]) -> Dict[str, Any]:
+    """The entity's profile now: its newest entry (mcp_profile read as the default where it has none), or, for an
+    entity with no entry, the profile computed at this read. Raises StoreUnavailable for a file not read whole."""
+    vid = entity.get("vsb_id")
+    hist = history(vid) if valid_id(vid) else []
+    if not hist:
+        e = build_entry(entity, "computed at this read: appended on the entity's next write")
+        return {**e, "computed_on_read": True}
+    e = copy.deepcopy(hist[-1])
+    if "mcp_profile" not in e:
+        e["mcp_profile"] = mcp_default()
+        e["mcp_profile_defaulted"] = "read as the default: the key is appended on the entity's next write"
+    return e
+
+
+def mcp_profile(entity: Dict[str, Any]) -> Dict[str, Any]:
+    return current(entity)["mcp_profile"]
+
+
+def append_evidence(vsb_id: str, entry: Dict[str, Any], by_account: Optional[str] = None) -> Dict[str, Any]:
+    """The entity's own check, appended. Refused (Refused): a class outside E0-E3; a kind the entity cannot inherit;
+    an entry naming another entity (its parent among them) or carrying a document; an entry already in the parent's
+    evidence (a copy). Returns the entry as kept."""
+    if not valid_id(vsb_id):
+        raise Refused("not an entity id")
+    if not isinstance(entry, dict):
+        raise Refused("an evidence entry is an object")
+    kind = str(entry.get("kind") or "")
+    if kind in NOT_INHERITED_KINDS or kind not in EVIDENCE_KINDS or kind == "establishment":
+        raise Refused(f"an evidence entry of this kind is not the entity's own: {kind or 'no kind'}")
+    if entry.get("class") not in EVIDENCE_CLASSES:
+        raise Refused("an entity's own evidence is E0-E3 only")
+    if str(entry.get("of") or vsb_id) != vsb_id or any(k in entry for k in ("from_vsb", "document", "documents",
+                                                                              "issuer", "expires")):
+        raise Refused("an evidence entry names another entity or carries a document")
+    kept = {"kind": kind, "class": entry["class"], "of": vsb_id, "at": _now(),
+            "by_account": by_account or None, "what": str(entry.get("what") or "")[:500]}
+
+    def change(doc: Dict[str, Any]) -> Dict[str, Any]:
+        parent = None
+        for p in reversed(doc["profiles"]):
+            if isinstance(p, dict):
+                parent = p.get("parent_vsb")
+                break
+        if valid_id(parent):
+            same = {(x.get("kind"), x.get("class"), x.get("what")) for x in evidence(parent) if isinstance(x, dict)}
+            if (kept["kind"], kept["class"], kept["what"]) in same:
+                raise Refused("an entry of the parent's evidence is not copied to its child")
+        doc["evidence"].append(kept)
+        return kept
+    return _write(vsb_id, change)
+
+
+# ── what a reader is given ────────────────────────────────────────────────────────────────────────────────────────
+def _review_gates_by_reference(entity: Dict[str, Any]) -> Dict[str, Any]:
+    rg = entity.get("review_gates") if isinstance(entity.get("review_gates"), dict) else {}
+    dec = rg.get("decisions") if isinstance(rg.get("decisions"), dict) else {}
+    return {"stages": [str(s) for s in (rg.get("stages") or []) if isinstance(s, str)],
+            "decisions": [{"stage": str(k), "decision": (v or {}).get("decision") if isinstance(v, dict) else None,
+                           "dcs_hash": (v or {}).get("dcs_hash") if isinstance(v, dict) else None}
+                          for k, v in sorted(dec.items())],
+            "basis": ("the entity's OWN review-gate decisions, read from its record at this read by reference (never "
+                      "copied); the platform's review-gate decisions are not the entity's")}
+
+
+def view(entity: Dict[str, Any]) -> Dict[str, Any]:
+    """What the entity's own record route answers under `assurance` (after its owner check)."""
+    vid = entity.get("vsb_id")
+    try:
+        prof = current(entity)
+        ev = evidence(vid) if valid_id(vid) else []
+        n = len(history(vid)) if valid_id(vid) else 0
+    except Exception as exc:                                # noqa: BLE001 - said, never guessed
+        return {"state": "not read", "why": f"the entity's assurance file could not be read whole "
+                                            f"({type(exc).__name__})"}
+    return {"state": "read", "profile": prof, "history_entries": n, "evidence": ev,
+            "entity_review_gates": _review_gates_by_reference(entity),
+            "platform_sign_offs": ("none shown: the platform's sign-offs, releases, calibrations and outside "
+                                   "documents are the platform's, never an entity's (P13.11)"),
+            "basis": ("the entity inherits the platform's controls (named by file) and no certification; its "
+                      "evidence here is its own, E0-E3")}
+
+
+def profile_file(entity: Dict[str, Any]) -> str:
+    """ASSURANCE_PROFILE.json in the entity's repository (P13.12 ACCEPT 4): the profile and the entity's own evidence;
+    no platform document. Never raises: a file not read whole is said in the file."""
+    try:
+        doc: Dict[str, Any] = {"profile": current(entity),
+                               "evidence": evidence(entity["vsb_id"]) if valid_id(entity.get("vsb_id")) else []}
+    except Exception as exc:                                # noqa: BLE001
+        doc = {"profile": None, "why": f"the entity's assurance file could not be read whole ({type(exc).__name__})"}
+    for e in doc.get("evidence") or []:
+        if isinstance(e, dict):
+            e.pop("by_account", None)                       # the repository names no account
+    doc["platform_documents"] = "none: an entity's repository carries no platform document (P13.12)"
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n"
+
+
+# ── erasure ───────────────────────────────────────────────────────────────────────────────────────────────────────
+def erase_person(account_id: Any) -> int:
+    """The erasure's step (agentic_core.retention ERASERS "vsb_assurance"): every evidence entry made by this account
+    keeps its place, its by_account replaced by "an erased account". Each file is read whole first (StoreUnavailable
+    stops the erasure, said by the caller). No entity, profile or entry is removed. Returns entries changed."""
+    from agentic_core.config import atomic_write_json, store_lock
+    if not isinstance(account_id, str) or not account_id:
+        return 0
+    n = 0
+    folder = _folder()
+    if not folder.is_dir():
+        return 0
+    for p in sorted(folder.glob("vsb-*.json")):
+        vid = p.stem
+        if not valid_id(vid):
+            continue
+        with store_lock(p):
+            doc = _read(vid)
+            hit = 0
+            for e in doc["evidence"]:
+                if isinstance(e, dict) and e.get("by_account") == account_id:
+                    e["by_account"] = ERASED
+                    hit += 1
+            if hit:
+                atomic_write_json(p, doc)
+                n += hit
+    return n

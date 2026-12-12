@@ -5,12 +5,19 @@
 // shows with what the public is still waiting for. The switcher asks POST /api/v1/preview/view, whose answer sets the
 // view cookie the preview reads per request; the cookie never turns preview on, and this page writes no cookie.
 // Without preview (404, an error, or any other answer) nothing is drawn: the page is as before.
+// PR 479's smoke: STATUS is asked only on a page the preview served, which carries PREVIEW_MARK in its head (web.py
+// MARK). A page served without preview asks nothing, so it makes no failing request; the platform serves no STATUS.
 // In the child's view the made-up child's own screens (pages/children/ChildMode) are drawn under the banner.
 import React, { useEffect, useState } from 'react';
 import { ChildMode } from '../pages/children/ChildMode';
 
 export const PREVIEW_STATUS = '/api/v1/preview/status';
 export const PREVIEW_VIEW = '/api/v1/preview/view';
+export const PREVIEW_MARK = 'meta[name="workstation-preview"][content="on"]';
+
+//  whether this page was served by the Owner's local preview (its door marks every page it serves)
+export const servedByPreview = (): boolean =>
+  typeof document !== 'undefined' && document.querySelector(PREVIEW_MARK) !== null;
 
 type View = { id: string; said: string };
 type Held = { id: string; what: string; public_waits_for?: string | null };
@@ -35,6 +42,7 @@ export function lookAs(view: string) {
 export function PreviewBanner() {
   const [st, setSt] = useState<Status | null>(null);
   useEffect(() => {
+    if (!servedByPreview()) return undefined;
     let live = true;
     fetch(PREVIEW_STATUS)
       .then(r => (r.ok ? r.json() : null))
