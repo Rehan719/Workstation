@@ -3430,48 +3430,53 @@
   {
    "id": "P16.5",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3105",
    "guards": [
     "test_w3024_",
-    "test_w3100_"
+    "test_w3100_",
+    "test_w3105_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.6",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3105",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3105_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.7",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3106",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3106_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.8",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3106",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3106_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.9",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3107",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3107_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.10",
@@ -3489,7 +3494,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.12",
@@ -3597,7 +3602,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P16.24",
@@ -4084,7 +4089,7 @@
   },
   {
    "id": "entities",
-   "routes": 66,
+   "routes": 67,
    "pages": 7
   },
   {
@@ -4174,7 +4179,7 @@
   }
  ],
  "census": {
-  "routes": 931,
+  "routes": 932,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4191,8 +4196,8 @@
    "page": 71,
    "provider": 3,
    "realm": 4,
-   "resource": 67,
-   "route": 931,
+   "resource": 76,
+   "route": 932,
    "route_group": 125,
    "step": 29,
    "store": 213,
