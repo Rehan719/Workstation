@@ -17398,7 +17398,7 @@ def test_w471_board_pack_and_chiefs_opening_are_honest_both_ways(client, monkeyp
     assert "filter((s: any) => s && !s.error && !s.deferred).length} of {" in ck   # 'Shipped N of M surfaces'
 
 
-def test_w472_stores_refuse_never_replace_the_class(client, monkeypatch, tmp_path):
+def test_w472_stores_refuse_never_replace_the_class(client, monkeypatch, tmp_path, request):
     """W472 — P1.15 Stores that refuse, never replace: the class-kill (register FU-021, FU-042, FU-049, FU-050, FU-051,
     FU-052, FU-053, FU-054, FU-055, FU-056, FU-062).
 
@@ -17604,6 +17604,12 @@ def test_w472_stores_refuse_never_replace_the_class(client, monkeypatch, tmp_pat
     good_ledger = lpath.read_bytes()
     balances_before = client.get(f"/api/v1/economy/ledger/{lvid}").json()["balances"]
     n_quarantine = len(list(lg._STORE.glob(f"{lvid}_ledger.quarantine-*.json")))
+    #  W2114 (the fix of PR 479's CI): the repairs below quarantine torn ledgers (a NaN, a truncation) into the shared
+    #  DATA_DIR on purpose, and a snapshot of it then fails verification, so the quarantines this test makes are
+    #  removed when it ends, pass or fail
+    _q472_before = set(lg._STORE.glob(f"{lvid}_ledger.quarantine-*.json"))
+    request.addfinalizer(lambda: [q.unlink(missing_ok=True) for q in lg._STORE.glob(f"{lvid}_ledger.quarantine-*.json")
+                                  if q not in _q472_before])
     # a BOM: recovered whole
     lpath.write_bytes(codecs.BOM_UTF8 + good_ledger)
     assert client.get(f"/api/v1/economy/ledger/{lvid}").status_code == 503
@@ -31949,7 +31955,7 @@ def test_w536_the_platforms_claims_about_its_own_instruments_are_true(client):
     assert "LIMIT:" in _stdout, "the round-start step dropped its stated limits"
 
 
-def test_w537_the_blind_harness_and_the_stall_detector_can_both_fail():
+def test_w537_the_blind_harness_and_the_stall_detector_can_both_fail(request):
     """P2.17 bar (b) — the harness Article 5 cites, and a verdict for a run that never finishes.
 
     Both are instruments, so both are asserted on their OWN controls rather than on the happy path. The harness
@@ -32041,6 +32047,9 @@ def test_w537_the_blind_harness_and_the_stall_detector_can_both_fail():
     #  absence, and an unreadable file, are NOT KNOWN rather than either verdict
     assert rv.verdict(str(_tmp / "absent.json"))["verdict"] == rv.NOT_KNOWN
     _bad = _tmp / "bad.json"
+    #  W2114 (the fix of PR 479's CI): the file below is torn on purpose in the shared DATA_DIR, and a snapshot of it
+    #  then fails verification, so it is removed when this test ends, pass or fail
+    request.addfinalizer(lambda: _bad.unlink(missing_ok=True))
     _bad.write_text("{not json", encoding="utf-8")
     assert rv.verdict(str(_bad))["verdict"] == rv.NOT_KNOWN
     _noc = _tmp / "nocount.json"
@@ -70724,7 +70733,13 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/capability_watch.py", "scripts/threat_model_check.py",
                     #  CHANGED ON PURPOSE (merged round G02, W2802 and W2805): the holdout's scoring refuses a plan with
                     #  no mutated or no clean site, and the gates refuse a census with no slice ("examined nothing")
-                    "scripts/audit_mutations.py", "scripts/audit_gates.py"]
+                    "scripts/audit_mutations.py", "scripts/audit_gates.py",
+                    #  CHANGED ON PURPOSE (the fix of PR 479's CI, after G08 and G11): the administrator census refuses a
+                    #  walk that found no administrator test, the assurance graph sources that gave no requirement, the
+                    #  instrument records' check a folder with no record, and the evidence index's check an index with no
+                    #  entry ("examined nothing", exit 2)
+                    "scripts/admin_census.py", "scripts/assurance_graph.py", "scripts/instrument_record.py",
+                    "scripts/evidence_index.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -70756,6 +70771,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  which reads the register and records one exercise's transitions
         "scripts/replay_run.py": "runs the loop's replay through agentic_core/sandbox/replay.py (refuses an empty set)",
         "scripts/organism_exercise.py": "chooses the exercise's row by its stated rule and records the exercise's path",
+        #  CHANGED ON PURPOSE (the fix of PR 479's CI, after G11 W2813): one run's reproduction tool, not a census
+        "scripts/audit_reproduce.py": "checks one audit run's roles, writes its reproducer's packet and its reproduction "
+                                      "record (refuses a run whose roles share a context)",
         #  CHANGED ON PURPOSE (2026-12-11, G06 W2115): the drill runner refuses any root that is not a tester sandbox
         #  before it runs anything, and every drill it does not run is recorded "not run" with its reason
         "scripts/ops_drill.py": "runs the recovery drills in a tester sandbox and records each measured time or why not",
@@ -78288,7 +78306,8 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
     #  W1508 (2026-11-27), ON PURPOSE: the Owner's ruling 4 is written into the register beside the legal matter
     assert d1["checks"] and d1["checks"][-1]["send"] is True and d1["barred"] == sorted(_dc.BARRED), d1
     #  CHANGED ON PURPOSE (2026-12-11, G06 W2109): incident data is barred beside them (MQ12: native only)
-    assert "legal_matter" in d1["barred"] and len(d1["barred"]) == 5, d1["barred"]
+    #  CHANGED ON PURPOSE (merged round G08, BM-01 W3129): a customer's imported records are barred for every model
+    assert "legal_matter" in d1["barred"] and "customer_import" in d1["barred"] and len(d1["barred"]) == 6, d1["barred"]
 
     #  2. over HTTP: a call that declares the legal matter is not sent; the floor answers, and the reply says why
     sent.clear()

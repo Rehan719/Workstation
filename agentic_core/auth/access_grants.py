@@ -478,7 +478,7 @@ def _last_digest(p) -> str:
         end = f.tell()
         back = min(end, 65536)
         f.seek(end - back)
-        tail = f.read().decode("utf-8", errors="replace").rstrip("\n").split("\n")[-1]
+        tail = f.read().decode("utf-8", errors="replace").rstrip("\r\n").split("\n")[-1].rstrip("\r")
     return _line_digest(tail)
 
 
@@ -494,7 +494,9 @@ def _log(g: Dict[str, Any], vsb_id: str, uid: str, kind: str, op: str, outcome: 
     with store_lock(p):
         line = {"at": _stamp(_now()), "grant": g["id"], "basis": g.get("basis"), "entity": vsb_id, "grantee": uid,
                 "kind": kind, "op": op, "outcome": outcome, "prev": _last_digest(p)}
-        with open(p, "a", encoding="utf-8") as f:
+        #  newline="\n" (the fix of PR 479's Windows CI): text mode wrote CRLF on Windows, and the next line's "prev"
+        #  hashed the line with its CR while log_check hashes it without, so a whole log read as broken
+        with open(p, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(line, sort_keys=True) + "\n")
             f.flush()
     seen.add(key)

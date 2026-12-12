@@ -57,6 +57,10 @@ def main(argv=None) -> int:
     ap.add_argument("name", nargs="?")
     a = ap.parse_args(argv)
     if a.action == "check":
+        if not sorted(I.FOLDER.glob("*.json")):
+            #  W749's census (the fix of PR 479's CI): a folder holding no record is not a folder of whole records
+            print("REFUSING: docs/instruments/ holds no record, so the check examined nothing (not a pass)")
+            return 2
         problems = I.check()
         for p in problems:
             print(p)

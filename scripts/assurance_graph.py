@@ -407,6 +407,11 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     graph = build(ROOT)
+    if not graph.get("requirements"):
+        #  W749's census (the fix of PR 479's CI): a graph built from sources that gave no requirement holds no orphan
+        #  because it examined nothing, never because every clause has its guard
+        print("REFUSING: the sources gave no requirement, so the graph examined nothing (not a pass, nothing written)")
+        return 2
     if a.check:
         problems = check(ROOT, graph)
         for p in problems:
@@ -414,7 +419,7 @@ def main(argv=None) -> int:
         print(f"{len(problems)} problem(s)" if problems else "the assurance graph is current and holds no orphan")
         return 1 if problems else 0
     for rel, text in render(graph).items():
-        (ROOT / rel).write_text(text, encoding="utf-8")
+        (ROOT / rel).write_text(text, encoding="utf-8", newline="\n")
     print(f"written {GRAPH} and {COVERAGE}: {len(graph['requirements'])} requirements, "
           f"{sum(len(v) for v in graph['orphans'].values())} orphans, {len(graph['problems'])} problems")
     return 0
