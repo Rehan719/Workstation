@@ -1,6 +1,7 @@
 // W2402 (P11.5; merged round D02) - THE APPEARANCE SWITCH AND ITS HOLD, rendered. The light theme and the switch open
 // only where the server says the light theme's hold opens for the account signed in (GET /api/v1/appearance/hold, stood
-// in here by a fetch that answers open or held); held, nothing is drawn and a stored light resolves dark. Open, the
+// in here by a fetch that answers open or held); held, nothing is drawn and a stored system resolves to the default,
+// light (the Owner's default, 2026-12-12), never to the device's setting. Open, the
 // switch is a button with a menu of three radio items (Light, Dark, Follow this device) worked by the keyboard alone.
 // jsdom; matchMedia and the server's answer stood in; no class of any page is read.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -58,16 +59,18 @@ describe('W2402 V1: the switch is drawn only where the hold opens', () => {
     fireEvent.keyDown(button, { key: 'ArrowDown' });
     const items = screen.getAllByRole('menuitemradio');
     expect(items.map(i => i.textContent)).toEqual(['Light', 'Dark', 'Follow this device']);
-    expect(items.map(i => i.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+    //  CHANGED ON PURPOSE (2026-12-12, the Owner's light default): nothing chosen is Light, so the menu opens on it
+    //  and ArrowDown then Enter chooses Dark
+    expect(items.map(i => i.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    await waitFor(() => expect(document.activeElement).toBe(items[1]));
-    fireEvent.keyDown(items[1], { key: 'ArrowUp' });
-    await waitFor(() => expect(document.activeElement).toBe(screen.getAllByRole('menuitemradio')[0]));
+    await waitFor(() => expect(document.activeElement).toBe(items[0]));
+    fireEvent.keyDown(items[0], { key: 'ArrowDown' });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getAllByRole('menuitemradio')[1]));
     fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
-    await waitFor(() => expect(document.documentElement.dataset.appearance).toBe('light'));
+    await waitFor(() => expect(document.documentElement.dataset.appearance).toBe('dark'));
     expect(screen.queryByTestId('appearance-menu')).toBeNull();
     expect(document.activeElement).toBe(button);
-    expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY)!).appearance).toBe('light');
+    expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY)!).appearance).toBe('dark');
     //  Escape closes it without a change; End then Space chooses the last
     fireEvent.keyDown(button, { key: 'ArrowDown' });
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
@@ -87,19 +90,21 @@ describe('W2402 V1: the switch is drawn only where the hold opens', () => {
   });
 });
 
-describe('W2402 V2: a stored light under a closed hold resolves dark', () => {
-  it('held: the stored light is drawn dark; open: the same stored light is drawn light', async () => {
-    localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ v: 1, appearance: 'light' }));
+//  CHANGED ON PURPOSE (2026-12-12, the Owner's light default): a choice the hold does not offer resolves to the default,
+//  now light, so the held case is told apart by a stored system on a device that says dark (beforeEach's matchMedia)
+describe('W2402 V2: a stored system under a closed hold resolves to the default, light', () => {
+  it('held: the stored system is drawn light; open: the same stored system follows the device, dark', async () => {
+    localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ v: 1, appearance: 'system' }));
     holdAnswers(false);
     const first = page();
     await waitFor(() => expect(asked).toBe(1));
-    expect([seen!.appearance, seen!.resolved]).toEqual(['light', 'dark']);
-    expect(document.documentElement.dataset.appearance).toBe('dark');
-    expect(document.documentElement.style.colorScheme).toBe('dark');
+    expect([seen!.appearance, seen!.resolved]).toEqual(['system', 'light']);
+    expect(document.documentElement.dataset.appearance).toBe('light');
+    expect(document.documentElement.style.colorScheme).toBe('light');
     first.unmount();
     holdAnswers(true);
     page();
-    await waitFor(() => expect(document.documentElement.dataset.appearance).toBe('light'));
-    expect(document.documentElement.style.colorScheme).toBe('light');
+    await waitFor(() => expect(document.documentElement.dataset.appearance).toBe('dark'));
+    expect(document.documentElement.style.colorScheme).toBe('dark');
   });
 });

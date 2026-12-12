@@ -58,7 +58,11 @@ STORE = pathlib.Path(os.environ.get("DEMO_STORE") or (pathlib.Path.home() / ".wo
 SUBS = ("data", "projects", "proposals", "synth", "listings")
 BUNDLE = "legal_bundle_empty"
 MANIFEST = "demo_seed.json"
-BUILD = "npm --prefix apps/workstation-superapp install, then npm --prefix apps/workstation-superapp run build"
+#  as CI builds it (.github/workflows/spine.yml): one install at the repository's root, from its one lock file (npm ci
+#  installs exactly the tested versions), then the app's build as a workspace. Never `npm --prefix apps/... install`:
+#  it writes a second lock file in the app's folder, ignores the root's and links the repository into the app
+BUILD = ("from the repository's root folder, npm ci, then npm run build --workspace=apps/workstation-superapp "
+         "(not npm --prefix apps/workstation-superapp install)")
 DEMO = "A demo example, made up for an adviser demo: no real person, business, place or account."
 MODEL_LIMIT_S = 60
 WARM_LIMIT_S = 180                                    # W2708 - the warm-up request's limit, before the timed prompt

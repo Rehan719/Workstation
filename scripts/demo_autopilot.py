@@ -3,10 +3,11 @@
 Start the demo backend first ("Demo backend (demo store, :8040)", or `python scripts/demo_backend.py`; `seed` it once),
 then, through .claude/launch.json ("Demo autopilot") or from a shell in the repository:
 
-    python scripts/demo_autopilot.py                 the seven stops of the demo script, about 15 minutes in all
-    python scripts/demo_autopilot.py --minutes 10    the same stops, every wait scaled to about 10 minutes
+    python scripts/demo_autopilot.py                 the seven stops, about a minute each: about 7 minutes
+    python scripts/demo_autopilot.py --minutes 10    the same stops, every wait scaled so the walk takes about 10
     python scripts/demo_autopilot.py --stop 4        start at stop 4 (the sole-trader pack)
     python scripts/demo_autopilot.py --loop          start again from stop 1 after the last, until Esc
+    python scripts/demo_autopilot.py --search mercy  stop 6 searches this word instead (or DEMO_SEARCH=mercy)
     python scripts/demo_autopilot.py --live          add ONE short live step (Genesis with the local model), with a
                                                      time limit (--live-limit, 90 s); when the limit is reached the
                                                      journey is stopped (its request is ended, so the server stops it
@@ -62,7 +63,11 @@ DEMO_WORDS = "demo example"                  # what the seeded example business'
 OWNER_APP_PORT = 8020                        # the Owner's own app: never driven, whatever answers there
 LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
 TOKENS = ROOT / "docs" / "DESIGN_TOKENS.json"
-SCRIPT_SECONDS = 15 * 60                     # the demo script's 15 minutes
+#  the Owner (12 Dec 2026): about 7 minutes, each stop about a minute, Genesis and the Qur'an a little more. The stops'
+#  waits sum to SCRIPT_SECONDS; page loads, clicks and the gentle scrolls take PAGE_SECONDS more on the laptop (its run
+#  of --minutes 10 took 713 s, 113 s over the 600 s of waits it was scaled to), so the default walk is about 450 s there
+SCRIPT_SECONDS = 335
+PAGE_SECONDS = 115
 LIVE_LIMIT_S = 90
 IDLE_LIMIT_S = 30                            # W2708 - how long a stopped live step may take to leave the server idle
 STATUS = "/api/v1/genesis/status"            # W2708 - says how many model calls are running (model_calls_running)
@@ -99,27 +104,27 @@ NO_BROWSER = ('The browser Playwright drives is not installed. Fetch it once, on
 # ── the stops (the demo script's, in its order; the words an employment adviser hears) ─────────────────────────────
 
 STOPS = [
-    {"n": 1, "title": "Six areas of work", "seconds": 90,
+    {"n": 1, "title": "Six areas of work", "seconds": 40,
      "say": ("One workstation with six areas of work. Each area has ready-made tools, and Genesis turns an idea into "
              "a small business.")},
-    {"n": 2, "title": "Genesis: an idea becomes a small business", "seconds": 210,
+    {"n": 2, "title": "Genesis: an idea becomes a small business", "seconds": 70,
      "say": ("A made-up home bakery: its plan in the founder's own words, a summary document and a three-page "
              "website. Each step says whether a model wrote it or the built-in fallback did.")},
-    {"n": 3, "title": "Employment", "seconds": 120,
+    {"n": 3, "title": "Employment", "seconds": 40,
      "say": ("A client brings an old CV and a job advert, and the tools help shape the CV, the cover letter and "
              "interview preparation. It always says what is machine-made.")},
-    {"n": 4, "title": "Going self-employed", "seconds": 180,
+    {"n": 4, "title": "Going self-employed", "seconds": 45,
      "say": ("For someone going self-employed, it keeps the records and quotes the official rules with their dates "
              "and sources."),
      "note": "Prepared, checked, not advice; nothing is filed."},
-    {"n": 5, "title": "Law", "seconds": 90,
+    {"n": 5, "title": "Law", "seconds": 35,
      "say": "It shows urgent help first and points you to real people.",
      "note": "Information, not advice."},
-    {"n": 6, "title": "The Qur'an studio", "seconds": 150,
+    {"n": 6, "title": "The Qur'an studio", "seconds": 70,
      "say": ("For adults. It quotes the source and never gives a religious ruling: a ruling question goes to a "
              "scholar you choose."),
      "note": "Delivered for review: a scholar reviews this before it is released to the public."},
-    {"n": 7, "title": "Settings", "seconds": 60,
+    {"n": 7, "title": "Settings", "seconds": 35,
      "say": ("It runs on this laptop, with no account and nothing sent out. Light or dark, whichever you prefer.")},
 ]
 IDEA = "A weekend market stall selling home-grown vegetable seedlings to neighbours (a made-up idea for this demo)"
@@ -127,7 +132,11 @@ ROLE = "Warehouse team leader (made-up example)"
 EXPERIENCE = "Five years in a warehouse, two of them leading a small team; forklift licence; first aid at work."
 RULING_Q = "Is it permitted to pray while travelling?"
 WHERE_Q = "Where can I read about patience?"
-SEARCH_Q = "patience"
+#  the sourced search's one query (stop 6). Its results are every held verse of the English rendering whose text holds
+#  the word, in the Qur'an's order (no ranking), so the first few on screen are the earliest verses holding it.
+#  "guidance" first holds 2:2, 2:5 and 2:16, which read plainly on their own ("patience" showed 4:25, a ruling read with
+#  no context). --search WORD, or DEMO_SEARCH, changes it on the day without an edit
+SEARCH_Q = (os.environ.get("DEMO_SEARCH") or "").strip() or "guidance"
 
 
 class Jump(Exception):
@@ -242,7 +251,8 @@ def demo_refusal(host: str, port: int, store: pathlib.Path) -> str:
 def scale_for(minutes, fast: bool) -> float:
     if fast:
         return 0.0
-    return max(0.1, float(minutes) * 60.0 / SCRIPT_SECONDS) if minutes else 1.0
+    #  --minutes N is the whole walk: the waits get what is left after the page loads
+    return max(0.1, (float(minutes) * 60.0 - PAGE_SECONDS) / SCRIPT_SECONDS) if minutes else 1.0
 
 
 # ── the page: caption, outline, keys (laid over the page, taken away after) ────────────────────────────────────────
@@ -329,7 +339,40 @@ UNCAPTION_JS = """
 () => { const b = document.getElementById('__ap_caption'); if (b) b.remove(); window.__apAt = 'bottom';
         document.querySelectorAll('[data-ap-outlined]').forEach(el => { el.style.outline = el.dataset.apOutline || '';
           el.style.outlineOffset = el.dataset.apOffset || ''; el.style.scrollMarginTop = '';
-          el.style.scrollMarginBottom = ''; delete el.dataset.apOutlined; }); }
+          el.style.scrollMarginBottom = ''; delete el.dataset.apOutlined; });
+        document.querySelectorAll('[data-ap-hidden]').forEach(el => { el.style.display = el.dataset.apHidden === '-'
+          ? '' : el.dataset.apHidden; delete el.dataset.apHidden; });
+        document.querySelectorAll('[data-ap-pad]').forEach(el => { el.style.paddingBottom = el.dataset.apPad === '-'
+          ? '' : el.dataset.apPad; delete el.dataset.apPad; }); }
+"""
+
+#  stop 7 - the Owner-only panel just above Security (the protected-entities record, with a document's name and a
+#  route) is taken out of view for the beat, as the caption is laid over: nothing is set, and UNCAPTION_JS puts it back
+HIDE_JS = """
+(sel) => { document.querySelectorAll(sel).forEach(p => { const el = p.parentElement || p;
+  if (el.dataset.apHidden === undefined) { el.dataset.apHidden = el.style.display || '-'; el.style.display = 'none'; }
+}); }
+"""
+
+#  stop 7 - the outlined element scrolled to the top of the window (the caption at the bottom), so what is above it
+#  on the page is out of view. Answers as PLACE_JS does
+TOP_JS = """
+(el) => {
+  const box = document.getElementById('__ap_caption');
+  if (!box || !el) return ['none', 0, 0];
+  window.__apAt = 'bottom'; box.style.top = ''; box.style.bottom = '12px';
+  el.style.scrollMarginTop = '12px';
+  //  an element near the page's end cannot reach the top: its scroller is given room below (UNCAPTION_JS takes it off)
+  let sc = el.parentElement;
+  while (sc && !(sc.scrollHeight > sc.clientHeight && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) {
+    sc = sc.parentElement; }
+  sc = sc || document.scrollingElement || document.body;
+  if (sc.dataset.apPad === undefined) { sc.dataset.apPad = sc.style.paddingBottom || '-';
+    sc.style.paddingBottom = window.innerHeight + 'px'; }
+  el.scrollIntoView({block: 'start', behavior: 'instant'});
+  const H = window.innerHeight, h = box.getBoundingClientRect().height + 24, r = el.getBoundingClientRect();
+  return ['bottom', Math.round(Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, H - h))), Math.round(r.height)];
+}
 """
 
 OUTLINE_JS = """
@@ -362,6 +405,7 @@ class Pilot:
         self.strayed = ""
         self.shot_n = 0
         self.placed = None                                  # W2708 - where the last caption went, and what it covers
+        self.search = SEARCH_Q                              # stop 6's search word (--search, DEMO_SEARCH)
         #  review 1: the binding is on the page's window, so a page's own script could call it; only the listener in
         #  KEYS_JS knows this run's token (a closure, never on the page)
         self.token = secrets.token_hex(16)
@@ -489,8 +533,9 @@ class Pilot:
                 continue
         return None
 
-    def show(self, beat: str, *candidates, seconds: float = 10.0):
-        """Say the beat, scroll gently to the first candidate found and outline it, then wait."""
+    def show(self, beat: str, *candidates, seconds: float = 10.0, top: bool = False):
+        """Say the beat, scroll gently to the first candidate found and outline it, then wait. With top, the element
+        ends at the top of the window (TOP_JS), so nothing above it on the page is in view."""
         self.caption(beat)
         loc = self.find(*candidates) if candidates else None
         self.placed = None
@@ -499,6 +544,8 @@ class Pilot:
                 loc.evaluate(OUTLINE_JS, self.c["accent"])
                 self._pump(450 if self.fast else 800)       # W2708 - the gentle scroll, then the caption's place
                 self.placed = loc.evaluate(PLACE_JS)
+                if top:
+                    self.placed = loc.evaluate(TOP_JS)
             except Jump:
                 raise
             except Exception:                               # noqa: BLE001
@@ -676,7 +723,7 @@ class Pilot:
         self.wait_for(10, "[data-testid='quran-companion-said']")
         self.show("An ordinary where-to-read question: it points to where to look.",
                   "[data-testid='quran-companion-said']", "[data-testid='quran-companion']", seconds=t * 0.25)
-        self.fill(SEARCH_Q, "[data-testid='quran-companion-query']")
+        self.fill(self.search or SEARCH_Q, "[data-testid='quran-companion-query']")
         self.click("[data-testid='quran-companion-find']")
         self.wait_for(15, "[data-testid='quran-companion-results']", "[data-testid='quran-companion-error']")
         self.show("The sourced search: it searches only the text kept on this laptop, and quotes it with its source.",
@@ -689,8 +736,12 @@ class Pilot:
             if self.click("[data-testid='appearance-toggle']"):
                 self.click(f"[role='menuitemradio']:has-text('{choice}')")
             self.show(f"Appearance: {choice.lower()}.", "[data-testid='appearance-toggle']", seconds=t * share)
+        try:
+            self.page.evaluate(HIDE_JS, "[data-testid='protected-entities-panel']")
+        except Exception:                                   # noqa: BLE001 - no such panel is the usual case
+            pass
         self.show("Security: sign-in is off on this laptop, and nothing is sent out.", "h3:text-is('Security')",
-                  "main :text('Security')", seconds=t * 0.4)
+                  "main :text('Security')", seconds=t * 0.4, top=True)
 
 
 def run_stops(pilot: Pilot, start: int, loop: bool, out=None) -> dict:
@@ -757,11 +808,13 @@ def main(argv=None) -> int:
         except (AttributeError, ValueError):
             pass
     ap = argparse.ArgumentParser(description="The adviser demo, run by itself against the demo backend.")
-    ap.add_argument("--minutes", type=float, default=None, help="scale every wait so the walk-through takes about N")
+    ap.add_argument("--minutes", type=float, default=None, help="scale every wait so the walk-through takes about N "
+                    "minutes (about 7 without it)")
     ap.add_argument("--stop", type=int, default=1, help="start at this stop (1 to 7)")
     ap.add_argument("--loop", action="store_true", help="start again after the last stop, until Esc")
     ap.add_argument("--live", action="store_true", help=LIVE_HELP)
     ap.add_argument("--live-limit", type=int, default=LIVE_LIMIT_S, help="seconds the live step may take")
+    ap.add_argument("--search", default=SEARCH_Q, help="stop 6's search word (DEMO_SEARCH; default %(default)s)")
     ap.add_argument("--port", type=int, default=PORT, help="the demo backend's port (DEMO_PORT, 8040)")
     ap.add_argument("--fast", action="store_true", help="for checking: about a second per beat")
     ap.add_argument("--headless", action="store_true", help="for checking: no window")
@@ -797,6 +850,7 @@ def main(argv=None) -> int:
 
             pilot = Pilot(None, base, scale_for(a.minutes, a.fast), a.fast, a.shots, read_seed(STORE), a.live,
                           a.live_limit)
+            pilot.search = " ".join(str(a.search or "").split()) or SEARCH_Q
 
             def gate(route):                                # nothing leaves the demo server, whatever a page asks for
                 req = route.request

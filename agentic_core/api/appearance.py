@@ -4,8 +4,8 @@ account signed in.
 GET /api/v1/appearance/hold answers {hold, open, said, basis}, decided by agentic_core/holds.py is_open for the caller
 exactly as GET /api/v1/qep/device-features decides H27: open only for one of the Owner's review accounts, never for a
 child's account (in every shape the platform marks one), and with sign-in off for no one. The frontend reads it in
-src/lib/appearanceHold.ts; an answer not read, or one that does not say open, is held, and the page then offers dark
-only. The dark lift, the 12px legibility floor and reduced motion are defect fixes for every account and are not held.
+src/lib/appearanceHold.ts; an answer not read, or one that does not say open, is held, and the page then offers no
+switch and draws the default, light (the Owner's default, 2026-12-12; a stored dark is kept). The dark lift, the 12px legibility floor and reduced motion are defect fixes for every account and are not held.
 The answer keeps nothing and writes nothing (holds.is_open counts a review account's use, as for every hold).
 
 HOLD_WHAT is the register row's `what` (docs/HOLDS_REGISTER.json); HOLD is its id, the register's next free id when
@@ -24,7 +24,7 @@ router = APIRouter(prefix="/api/v1/appearance", tags=["appearance"])
 HOLD = "H41"
 HOLD_WHAT = "the light theme, the appearance switch, focus mode and saved layouts (Phase 11)"
 HELD = ("The light theme and the appearance switch are built and held from the public until the Owner releases them; "
-        "they are on for the Owner's review accounts only, and never for a child's account. The dark theme is drawn.")
+        "they are on for the Owner's review accounts only, and never for a child's account. The default, light, is drawn.")
 BASIS = ("the holds register's row for the light theme, decided for the account signed in by the server; the choice "
          "itself is kept in this browser and in the person's own preferences, and this answer keeps nothing")
 

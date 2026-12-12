@@ -7,7 +7,7 @@ import { useThemeIfProvided, type Appearance } from '../theme/ThemeContext';
 //  W1257; DQ5). It writes the one appearance state (theme/ThemeContext.tsx), so a typed draft or an open panel survives
 //  a change. It is drawn only where the light theme's hold opens for the account signed in (the provider's `available`
 //  holds light only then, from GET /api/v1/appearance/hold); for every other account, before the answer is read and
-//  outside an appearance provider, nothing is drawn and the dark theme is. Keyboard: Enter, Space or ArrowDown opens
+//  outside an appearance provider, nothing is drawn and the default, light, is. Keyboard: Enter, Space or ArrowDown opens
 //  it on the current choice; ArrowUp and ArrowDown move, Home and End jump, Enter or Space chooses, Escape and Tab
 //  close it, and focus returns to the button. A press anywhere outside it closes it too (review of D02: it stayed open
 //  until Escape or a choice).
@@ -36,7 +36,7 @@ export const AppearanceToggle: React.FC = () => {
     return () => document.removeEventListener('pointerdown', away);
   }, [open]);
 
-  if (theme === null || !available.includes('light')) return null;   // held: nothing is drawn, and the dark theme is
+  if (theme === null || !available.includes('light')) return null;   // held: nothing is drawn, and the default (light) is
   const { appearance, resolved, setAppearance } = theme;
 
   const current = Math.max(0, offered.findIndex(c => c.value === appearance));
