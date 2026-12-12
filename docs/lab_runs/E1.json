@@ -3,7 +3,7 @@
  "kind": "calibration",
  "experiment": "E1",
  "definition_digest": "1c817319f9aa999dd42908d82693e22624b5930039a538e00bb7fc0569b92e6b",
- "register_digest": "4378263f3fb2f9593d9f165fcb8c33d0a675401d0d42d75e7573bee10ae1991d",
+ "register_digest": "074dd9b9c5df7296a9017bcaed4f85966d6ca1807ffd749ac47992709966c10b",
  "owner": "the Owner",
  "data": "synthetic",
  "nondeterminism": "nondeterministic",

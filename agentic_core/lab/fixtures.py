@@ -59,6 +59,13 @@ def environments(path: Optional[pathlib.Path] = None) -> List[Dict[str, Any]]:
     return _read(pathlib.Path(path or ENVIRONMENTS))["environments"]
 
 
+def set_version(path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """W2508 (O04, P12.8; merged round G20) - the environment set's version as one value: its version number and its
+    digest. Two environment runs are on the same set version only when both are equal."""
+    doc = _read(pathlib.Path(path or ENVIRONMENTS))
+    return {"version": doc.get("version"), "digest": doc.get("digest")}
+
+
 def plants(path: Optional[pathlib.Path] = None) -> List[Dict[str, Any]]:
     return _read(pathlib.Path(path or PLANTS))["plants"]
 

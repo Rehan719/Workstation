@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 13,
-  "platform_op": 110
+  "platform_op": 113
  },
  "unclassified": 0,
  "sites": [
@@ -422,6 +422,15 @@
    "why": "the Owner's own fields: platform-level, holds no customer record"
   },
   {
+   "file": "agentic_core/api/instrument_cell.py",
+   "function": "cell_lifecycle",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1252,
+   "class": "platform_op",
+   "why": "every capability lead's derived state, its gap and evidence ids (W3005): the platform's own leads and the pool's slots; no person's record"
+  },
+  {
    "file": "agentic_core/api/integration_surface.py",
    "function": "evidence_graph",
    "kind": "everyone",
@@ -468,10 +477,28 @@
   },
   {
    "file": "agentic_core/api/native_ai.py",
+   "function": "promote_model",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1393,
+   "class": "platform_op",
+   "why": "a person's promotion of a local model to the platform's serving default (W2508, W3006): the platform's own models"
+  },
+  {
+   "file": "agentic_core/api/native_ai.py",
+   "function": "retire_model",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1535,
+   "class": "platform_op",
+   "why": "retiring a local model from the platform's estate (W3006: the promoted default needs capability.retire): the platform's own models"
+  },
+  {
+   "file": "agentic_core/api/native_ai.py",
    "function": "_rigor_series",
    "kind": "everyone",
    "n": 1,
-   "line": 2052,
+   "line": 2181,
    "class": "platform_op",
    "why": "the administrator's own rigor monitor (values posted under no account); no business record"
   },
@@ -1348,7 +1375,7 @@
    "function": "may_read",
    "kind": "role_test",
    "n": 1,
-   "line": 167,
+   "line": 210,
    "class": "platform_op",
    "why": "the lab's run records (G09, W2503): an experiment on synthetic data of the platform's own resources, named by the account that ran it and no entity; a customer entity's record is never one"
   },

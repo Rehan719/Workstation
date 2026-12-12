@@ -21405,7 +21405,11 @@ def test_w492_the_page_says_what_the_engine_said(client):
     # forced: with nothing installed, the answer is the floor — not the env fallback name
     with _mock492.patch.object(_mr, "active_local_models", lambda: []):
         assert _mr.effective_default_local() is None
-        assert _mr.configured_default_local()          # the configured NAME is still nameable
+        #  CHANGED ON PURPOSE (G20, W2507): no default name is in code; a name the Owner configures is still nameable
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": "w492-configured"}):
+            assert _mr.configured_default_local() == "w492-configured"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": ""}):
+            assert _mr.configured_default_local() is None
     # W492 refutation — the first fix presence-checked only the ENV branch, so a PROMOTED model that
     # had been uninstalled was still returned as what serves. Both branches, forced.
     with _mock492.patch.object(_mr, "lifecycle_state", lambda: {"default_local": "ghost-model"}):
@@ -74336,6 +74340,10 @@ def test_w841_a_model_is_made_the_serving_default_on_an_evaluation_of_that_build
     reported as tied to no build. The decision reads the lifecycle's own evaluations and never the on-demand runs."""
     from agentic_core.ai.native import model_resource as _mr841
     from agentic_core.api import native_ai as _na841
+    #  CHANGED ON PURPOSE (G20, W2508 and W3006's rider): a promotion also needs environment runs of the slot and the
+    #  incumbent and a person's capability.promote approval (test_g20_models drives that gate); this guard holds W841's
+    #  own clause, the evaluation of the build, with the later gate stood in as passed
+    monkeypatch.setattr(_na841, "_promotion_gate2508", lambda req, dg, user: None)
 
     lp = _mr841._lifecycle_path()
     saved = lp.read_bytes() if lp.exists() else None
@@ -106471,6 +106479,10 @@ def test_w1203_a_model_becomes_the_default_only_when_an_administrator_promotes_a
     monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
 
     #  T2. THE PROMOTION, on builds evaluated as W841's check requires: licence text held, or refused
+    #  CHANGED ON PURPOSE (G20, W2508 and W3006): the environment runs and a person's approval (test_g20_models), and a
+    #  person's capability.retire for the promoted default, stood in as given: this guard holds W1203's licence clause
+    monkeypatch.setattr(_na, "_promotion_gate2508", lambda req, dg, user: None)
+    monkeypatch.setattr(_na, "_retire_gate3006", lambda req, st, user: None)
     dig = {name: "sha256:w1203-" + name for name in rt["show"]}
     monkeypatch.setattr(_mr, "local_models", lambda: list(rt["show"]))
     monkeypatch.setattr(_mr, "local_model_digest", lambda name: dig.get(name))
@@ -170164,9 +170176,9 @@ _W2002_LEDGER = "a pinned ledger: its findings quote what was observed on the da
 #  G04 (W3002) - recounted with the open-weight shapes, each count exact
 _W3002_DATED = ("a dated record of the plan, a measurement or the Owner's instruction: it quotes what was observed, "
                 "named or ruled on its day, and is not configuration (a guard may quote the same words)")
-_W3002_CAPTURED = ("a captured answer of the backend: its configured_model is the gateway's local default, which "
-                   "leaves code in O04's W2507; the page fixtures are captured again then (one CHANGED ON PURPOSE "
-                   "line per fixture)")
+_W2507_CANDIDATES = ("a captured answer of the backend: GET /api/v1/native-ai/lifecycle/candidates serves the dated "
+                      "register of 16 Oct (MQ33) as recorded, so the page's capture carries its eight leads; no "
+                      "configured default is in it since W2507 (G20)")
 _W2002_KEPT = {
     "_archive/agentic_core/ai/gateway_legacy_call.py": (1, _W2002_ARCHIVED),
     "_archive/agentic_core/api/v260/marketplace.py": (1, _W2002_ARCHIVED),
@@ -170246,25 +170258,18 @@ _W2002_KEPT = {
     "_archive/scripts/Religion/regenerate_path_to_love.py": (2, _W2002_ARCHIVED),
     "_archive/scripts/ingest/huggingface.py": (4, _W2002_ARCHIVED),
     "_archive/src/organism/python/evidence/science_reactor.py": (1, _W2002_ARCHIVED),
-    "agentic_core/ai/gateway.py":
-        (1, ("the gateway's local default, which leaves code in O04's W2507 (its files gain ai/gateway.py; one "
-        "CHANGED ON PURPOSE line lowers this count to none)")),
+    #  CHANGED ON PURPOSE (G20, W2507; FU-2512): the gateway's local default left code (its entry is gone, at none), and
+    #  model_resource.py keeps the dated register's eight leads only (21 -> 18: the fallback and its docstring's two)
     "agentic_core/ai/native/model_resource.py":
-        (21, ("the dated register of 16 Oct (MQ33): its eight research leads, kept as recorded, and the "
-        "configured default's fallback until O04's W2507 removes it (one CHANGED ON PURPOSE line lowers this count)")),
+        (18, ("the dated register of 16 Oct (MQ33): its eight research leads, kept as recorded; the pool keys them by "
+        "slot (W2507) and names none of them elsewhere")),
     "agentic_core/ai/native/tiers.py":
         (8, ("VISION_FAMILIES: the families the runtime reports, matched to say whether an installed model can "
         "see; never a default, never sent")),
-    "apps/workstation-superapp/src/components/DomainTool.education.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/components/DomainTool.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/AIToolsCatalogue.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/SolutionsPlatform.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json": (27, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/DomainsHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/EducationHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/LawHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": (1, _W3002_CAPTURED),
+    #  CHANGED ON PURPOSE (G20, W2507; FU-2512): the nine page fixtures that carried only the configured default were
+    #  captured again (configured_model null) and left this table; NativeAI's answers were captured again (27 -> 18):
+    #  what remains is the candidates route's answer, which serves the dated register's eight leads as recorded
+    "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json": (18, _W2507_CANDIDATES),
     "docs/AUTONOMOUS_PROGRESS.md":
         (33, ("the cycle log up to 2026-10-03, not written since: an entry records what was "
                                        "built on its day, and is not configuration (review 1, 2026-12-05)")),
@@ -170385,13 +170390,12 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     res = client.get("/api/v1/native-ai/resources")
     assert res.status_code == 200, res.text[:200]
     whole = json.dumps(res.json())
-    #  CHANGED ON PURPOSE (G04, W3002, P15.4): the shapes now find open-weight names too; the served registry may name
-    #  only the gateway's local fallback (ai/gateway.py's default, which leaves code in O04's W2507 with one CHANGED ON
-    #  PURPOSE line here), and never a provider's model
-    _gw_default = re.search(r'os\.getenv\("OLLAMA_MODEL", "([^"]+)"\)',
-                            (root / "agentic_core" / "ai" / "gateway.py").read_text(encoding="utf-8"))
-    _allowed = {_gw_default.group(1)} if _gw_default else set()
-    assert not [x for x in ids(whole) if x not in _allowed], ids(whole)
+    #  CHANGED ON PURPOSE (G04, W3002, P15.4): the shapes now find open-weight names too. CHANGED ON PURPOSE (G20,
+    #  W2507): the gateway's local fallback left code, so the served registry names no model at all, and the gateway
+    #  holds no default name (with OLLAMA_MODEL unset nothing is configured)
+    assert not re.search(r'os\.getenv\("OLLAMA_MODEL", "([^"]+)"\)',
+                         (root / "agentic_core" / "ai" / "gateway.py").read_text(encoding="utf-8"))
+    assert not ids(whole), ids(whole)
     ext = {r["name"]: r for r in res.json()["resources"] if r.get("kind") == "external"}
     assert set(ext) == {"anthropic", "openai"} and all(r["model"] is None and r["role"] == "runtime_small"
                                                          for r in ext.values()), ext
@@ -179609,6 +179613,14 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
             "the-usual-model"
         assert demo.served_model(lambda p: (503, "{}")) == "" and demo.served_model(lambda p: 1 / 0) == ""
         assert "_model_answers(served=served_model(get) if up else \"\")" in src
+        #  G20 review 2 (W2507 took the default local name out of code): a backend that answers it was started with NO
+        #  model named (configured_default null) is not "not said": nothing is warmed, and the item says to restart it
+        assert demo.served_model(lambda p: (200, json.dumps({"configured_default": None}))) == demo.NONE_SERVED
+        assert demo.served_model(lambda p: (200, json.dumps({"other": 1}))) == ""
+        n_seen = len(seen)
+        ok, said = demo._model_answers(served=demo.NONE_SERVED)
+        assert not ok and "started with no local model named" in said and "restart the demo backend" in said, said
+        assert len(seen) == n_seen, seen
     finally:
         srv.shutdown()
 
@@ -184348,11 +184360,12 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     bad = fable.replace("\n P16.32 ", "\n P16.11a ", 1)
     assert any("cannot parse" in p or "P16:" in p for p in _w3024_problems(_fu, bad, living, notes, reg, root))
     reg2 = json.loads(json.dumps(reg))
-    #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8
+    #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8.
+    #  CHANGED ON PURPOSE (G20, 2026-12-12): P15.8 and P15.9 are done (W3005, W3006): the next open item, P15.10
     for r in reg2["items"]:
-        if r.get("slot") == "P15.8" and r.get("status") == "open":
-            r["slot"] = "P15.9"
-    assert any("P15.8 is open and no open row rides it" in p
+        if r.get("slot") == "P15.10" and r.get("status") == "open":
+            r["slot"] = "P15.11"
+    assert any("P15.10 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named
@@ -185025,10 +185038,13 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
         assert c["side_effect_class"] in _ic.SIDE_EFFECT_CLASSES, rid
         assert c["trust_class"] == "platform" and c["trust_class"] in _ic.TRUST_CLASSES, rid
         form = _fab._FORM_BY_ID.get(rid)
+        #  CHANGED ON PURPOSE (G20, FU-2689; P12.1 clause 1): the 42 that read "not_declared" each declare a class of
+        #  data_class.CLASSES, read from its handler, with its sentence (resource_fabric._CLASS_BASIS2689)
         want_class = (kept_classes.get(form["domain"].lower(), "person_entered") if form
-                      else "customer_import" if rid in readers else "not_declared")
+                      else "customer_import" if rid in readers else _fab._CONTRACT[rid]["data_class"])
         assert c["data_class"] == want_class, (rid, c["data_class"], want_class)
-        assert c["data_class"] == "not_declared" or c["data_class"] in _dc.CLASSES, rid
+        assert form or rid in readers or rid in _fab._CLASS_BASIS2689, rid
+        assert c["data_class"] in _dc.CLASSES, rid
     assert {"platform_metadata", "entity_metadata"} <= set(_dc.CLASSES)
     #  the canonical form is RFC 8785's: keys by UTF-16 code units, ECMAScript escapes, JSON types only
     assert _ic.jcs({"b": [1, None, True], "a": {"￿": 1, "\U0001F600": 2}, "c": "q\"\\\n\x01"}) == (
@@ -185131,17 +185147,18 @@ def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_lis
     assert set(ex.PRIVILEGED) == {"sandbox", "vsb_spawn", "genesis_establish", "capital_fund", "change_control",
                                   "sovereign_evolution"} and set(ex.PRIVILEGED) <= ex.EXCLUDED
     #  21 (15 kept forms + 6 privileged) until G16 (a45e7ee9) added nine registrations of the barred class
-    #  customer_import: 21 + 9 = 30; CHANGED ON PURPOSE (G24, W3115): the SQLite reader, 31
+    #  customer_import: 21 + 9 = 30; CHANGED ON PURPOSE (G24, W3115): the SQLite reader, 31; CHANGED ON PURPOSE (G20,
+    #  FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), 32
     barred = {rid for rid, row in _fab._CONTRACT.items() if row["data_class"] in _dc.BARRED and rid not in forms}
     assert barred == {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
-                                                         "docx", "zip", "sqlite")}, sorted(barred)
-    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 31
+                                                         "docx", "zip", "sqlite")} | {"compliance"}, sorted(barred)
+    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 32
     for rid, row in _fab._CONTRACT.items():
         if row["data_class"] in _dc.BARRED:
             assert rid in ex.EXCLUDED, rid
     every = [r["id"] for r in _fab._REGISTRY]
     listed = ex.listable(every)
-    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 31, listed   # CHANGED ON PURPOSE (G24): 31
+    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 32, listed   # CHANGED ON PURPOSE (G24): 31; (G20): 32
     assert all(ex.excluded(r) for r in ex.EXCLUDED) and not ex.excluded("bdp")
 
 

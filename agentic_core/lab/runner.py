@@ -72,17 +72,32 @@ def refusals(root: pathlib.Path, defn: Dict[str, Any], worker: Optional[Callable
         raise Refused("an experiment's data is synthetic: no copy of a person's records is run")
 
 
-def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: bool = False) -> Dict[str, Any]:
+def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: bool = False,
+                  model_tag: Optional[str] = None) -> Dict[str, Any]:
     #  W1251 - loaded through registers._script, the one loader of a script by path (the image does not hold it:
     #  registers.NOT_IN_THE_IMAGE says what the lab does without it)
     from agentic_core.api.registers import _script
     ts = _script("tester_sandbox")
     box = root / arm
-    ts.make(box, 0, "floor", commit=setting, seed=seed)
+    #  W2508 (O04, P12.8 clause 3; merged round G20) - A SHADOW RUN: a named slot's model serves only this arm's own
+    #  loopback server, in the sandbox's local_model configuration (loopback runtime, external off); no person's request
+    #  reaches it. With no slot the arm is on the floor
+    configuration = "local_model" if model_tag else "floor"
+    ts.make(box, 0, configuration, commit=setting, seed=seed)
     made: Dict[str, Any] = {"root": box, "code": box / "code", "data": box / "data", "marker": ts.marker(box),
                             "_ts": ts}
     if serve:                                               # its own loopback server, from the copy, no keys
-        port = ts.serve(box)["port"]
+        prior = os.environ.get("OLLAMA_MODEL")
+        if model_tag:
+            os.environ["OLLAMA_MODEL"] = model_tag          # read by the sandbox's env() for this one server only
+        try:
+            port = ts.serve(box)["port"]
+        finally:
+            if model_tag:
+                if prior is None:
+                    os.environ.pop("OLLAMA_MODEL", None)
+                else:
+                    os.environ["OLLAMA_MODEL"] = prior
         send = ts.http_transport()
         made.update(base=f"http://127.0.0.1:{port}",
                     transport=lambda m, u, body, headers: ts._json(send, m, u, body, headers))
@@ -143,15 +158,22 @@ def run_experiment(exp_id: str, root: os.PathLike, *, owner: str = record.OWNER,
                     t0 = time.monotonic()
                     try:
                         if made is None:
-                            made = maker(root, arm["arm"], arm["setting"], str(seed))
+                            #  W2508 (E2) - an experiment whose arms are settings, not commits, makes each arm's
+                            #  sandbox from HEAD; the drive reads the arm's setting
+                            made = maker(root, arm["arm"], "HEAD" if defn.get("arms_are") == "settings"
+                                         else arm["setting"], str(seed))
                             if not (made.get("marker") or {}).get("synthetic"):
                                 raise Refused("the arm's sandbox carries no tester sandbox marker: nothing is driven")
-                        state = drive(made, str(seed), n)
-                        v = verify(state)
+                        state = drive({**made, "setting": arm["setting"]}, str(seed), n)
                         took = time.monotonic() - t0
-                        outcome = ("timeout" if took > per_trial_s else
-                                   "pass" if v["verdict"] == verifiers.PASS else "fail")
-                        why = v["why"] if outcome != "timeout" else f"the trial took {took:.1f}s, past its cap"
+                        if isinstance(state, dict) and state.get("not_run"):
+                            #  W2508 (E2) - a drive that says this arm does not run here: kept as "not run", never pass
+                            outcome, why = "not run", str(state["not_run"])[:300]
+                        else:
+                            v = verify(state)
+                            outcome = ("timeout" if took > per_trial_s else
+                                       "pass" if v["verdict"] == verifiers.PASS else "fail")
+                            why = v["why"] if outcome != "timeout" else f"the trial took {took:.1f}s, past its cap"
                     except Refused:
                         raise
                     except Exception as e:                  # noqa: BLE001 - an errored trial is kept, as error
@@ -194,6 +216,11 @@ def calibration(defn: Dict[str, Any], arms: Dict[str, Any]) -> tuple:
                    f"{cand.get('fail', 0)} (with {cand.get('pass', 0)} passing)")
 
 
+def _pool_tag_ref(tag: Optional[str]) -> Optional[str]:
+    from agentic_core.ai.native import pool as _pool
+    return _pool.tag_ref(tag)
+
+
 def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] = None, owner: str = record.OWNER,
                      maker: Optional[Callable[..., Dict[str, Any]]] = None,
                      teardown: Optional[Callable[[Dict[str, Any]], bool]] = None,
@@ -205,17 +232,35 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
     from agentic_core.sandbox import runner as _sbx
     if model is not None and not SLOT.match(str(model)):
         raise Refused("a model is named by a slot key (lower case, digits and _), never a model's name")
+    #  W2508 (O04, P12.8; merged round G20) - a named slot is one of the pool's, its runtime tag read now (the Owner's
+    #  setting, else the dated register's); a merged or trained slot is held (MQ41); a slot with no tag is refused
+    model_tag = None
+    if model is not None:
+        from agentic_core.ai.native import pool as _pool
+        try:
+            model_tag = _pool.slot_tag_for_run(model)
+        except _pool.Refused as x:
+            raise Refused(str(x)) from None
     a = (worker or _sbx.availability)()
     if not a.get("available"):
         raise Refused("the lab runs only on a development worker, never the release machine: " + str(a.get("why")))
     if os.environ.get("AI_ALLOW_EXTERNAL", "").strip().lower() in ("1", "true", "yes", "on"):
         raise Refused("an environment runs with external off: this process has the outside switch on")
+    envs_given = envs is not None
     envs = fixtures.environments() if envs is None else envs
     chosen = [e for e in envs if set_name in ("all", e.get("set"))]
     if not chosen:
         raise Refused(f"no environment is in the set {set_name!r}")
     for e in chosen:
         record.check_functions({"drive": e.get("drive"), "verifier": e.get("verifier")})
+    if envs_given:
+        set_version = {"version": None, "digest": record.digest_of(envs)}
+    else:
+        set_version = fixtures.set_version()
+    try:
+        set_cal = fixtures.calibrate(envs)
+    except Exception as x:                                  # noqa: BLE001 - not calibrated, said
+        set_cal = {"calibrated": False, "basis": f"the calibration could not be read ({x.__class__.__name__})"}
     maker, teardown = maker or _default_make, teardown or _default_teardown
     root = pathlib.Path(root)
     before = record.data_root_digest()
@@ -228,7 +273,8 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
             continue
         made = None
         try:
-            made = maker(root, e["id"], "HEAD", "0" * 32, serve=True)
+            made = (maker(root, e["id"], "HEAD", "0" * 32, serve=True, model_tag=model_tag) if model_tag
+                    else maker(root, e["id"], "HEAD", "0" * 32, serve=True))
             state = drives.DRIVES[e["drive"]["name"]](made, "0" * 32, 0, e)
             state.setdefault("expected_token", (e.get("initial_state") or {}).get("token"))
             v = verifiers.VERIFIERS[e["verifier"]["name"]](state)
@@ -251,7 +297,16 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
                                      "not_run": [e["id"] for e in envs if e not in chosen]}},
            "data_root_digest_before": before, "data_root_digest_after": after, "data_root_unchanged": before == after,
            "stopped": stopped, "started_at": started, "ended_at": stamp(), "calibrated": None,
-           "calibrated_why": "an environment run is not a calibration; `calibrate` reads the plants"}
+           "calibrated_why": "an environment run is not a calibration; `calibrate` reads the plants",
+           #  W2508 (P12.8 clause 1) - the set version the run was on, and whether the set was calibrated then
+           #  (P12.6 clause 4: every plant fails and every clean reference passes, read by fixtures.calibrate)
+           "set_version": set_version, "set_calibrated": set_cal["calibrated"],
+           "set_calibrated_basis": set_cal["basis"], "shadow": True,
+           #  review 1 (G20) - the slot's runtime tag, by reference (pool.tag_ref: a hash, never the name): a promotion
+           #  counts this run only while the slot names the same tag
+           "model_tag_sha256": _pool_tag_ref(model_tag),
+           "shadow_basis": ("the environment set only, each request sent by the lab to the arm's own loopback server: "
+                            "no person's request is served by a candidate (P12.8 clause 3)")}
     if keep:
         record.write_run(rec)
     return rec

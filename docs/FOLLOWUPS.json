@@ -39003,10 +39003,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3005",
       "note": "",
-      "slot_source": "W3024 charters P15.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G20: a planted weighted field is refused in the register, a comparison and an evaluation; keep the incumbent when nothing dominates; a shell-requiring lead is refused before any run; a description of a simulation is not a run; a run on another set version does not count (test_w3005_, blinds in S/plan/g20.blinds.md). Models through O04: W2508's environment runs, which are the Owner's command on a worker (FU row added) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2341",
@@ -39020,10 +39025,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3006",
       "note": "",
-      "slot_source": "W3024 charters P15.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G20: capability_lifecycle.promote/retire call W2111's claim_exact (a person's decision only; exact digest; single use; HIGH ratified); a digest one byte different refused; no scheduler, watch or lab path calls promote (static); a retired lead stays readable and reinstates; record-decision is the one writer of a lead row's decisions (test_w3006_) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2342",
@@ -41642,11 +41652,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P12.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2507",
       "note": "",
       "tier": 2,
-      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
+      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G20: the default local name left code (model_resource.configured_default_local, gateway.ollama_model: None when OLLAMA_MODEL is unset); the nine page fixtures that carried only it were captured again (configured_model null) and left _W2002_KEPT; NativeAI.fixture.json's configured-name answers were captured again with w1048_capture.py and its count lowered 27 -> 18 (the candidates route still serves the dated register's eight leads as recorded); each with a CHANGED ON PURPOSE line Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2600",
@@ -42600,11 +42615,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P12.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2507",
       "note": "Moved off the Owner's list at G09's landing (2026-12-12): the clause names the classes, so nothing waits on a ruling.",
       "slot_source": "P12.1 clause 1 names data_class.py's classes; the 42 'not_declared' rows are that clause's open work (rides G20, O04 W2507)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G20 (merged round, with W2507): each of the 42 registrations declares a class of data_class.CLASSES read from what its handler reads, writes or sends (resource_fabric._CLASS_BASIS2689 holds each sentence); compliance the stricter religious_content (kept from MCP); instrument_cell.lab_field_defects refuses a class not in CLASSES; test_fu2689_ and test_w2500_ drive it Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2700",
@@ -43445,6 +43465,41 @@
       "note": "",
       "slot_source": "the migration's completion item (P16.25) carries G37's recorded limits of its keyed digests, before any real record (P16.26)",
       "tier": 3
+    },
+    {
+      "id": "FU-2747",
+      "title": "A slot's and the incumbent's environment-set runs, and E2, are the Owner's commands on a development worker; none is run yet",
+      "why": "G20 (W2508, P12.8) built the promotion gate (two kept environment runs on the current calibrated set version, the candidate failing no case the incumbent passes, and a person's capability.promote) and E2 (the routing tie-break against one alternative, the floor arm alone on a machine with no local model). A run makes a sandbox per arm and serves the slot's model on its own loopback server, so it is 'python -m agentic_core.lab env all --root DIR --model lead_model_<n>' (and '... env all --root DIR' for the floor) and 'python -m agentic_core.lab run E2 --root DIR' on a development worker, after the Owner names the slot's runtime tag (WS_MODEL_SLOT_<SLOT>) and has the model installed. No run was made by the builder; P12.8 stays open until the Owner's runs are kept. ACCEPT: the Owner's runs are kept with every case and denominator; a promotion, if the Owner chooses one, cites both runs and a person's approval; E2's record says which arms ran.",
+      "source": "G20 (W2508, P12.8)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/ai/native/pool.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2748",
+      "title": "Each pool slot reads 'held' on the lifecycle read until the Owner's search records its lead row: the slot's weight format is not read",
+      "why": "G20 (W3005): GET /api/v1/resources/cell/lifecycle derives every pool slot's state with capability_lifecycle.derive, and a slot from the dated register carries no weight format (P15.3 holds a model whose format is not read as safetensors or GGUF), so all eight read 'held' with that basis. The slot is recorded as a lead row with its format and digest only by the Owner's search (W3003, scripts/capability_watch.py search --kind model). Nothing is wrong in the derivation; the record is not there yet. ACCEPT: once the Owner's search writes a slot's lead row, the lifecycle read takes that row's requires (weight format) for the slot and its state is derived from it.",
+      "source": "G20 (W3005, P15.8)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/instrument_cell.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the pool by slot is P12.7's (W2507); the lifecycle read lists its slots",
+      "tier": 2
     }
   ],
   "routes": [

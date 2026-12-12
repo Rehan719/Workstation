@@ -536,3 +536,213 @@ def model_facts(*, forms: set, tag: Any, read: bool, present_names: set, read_at
     else:
         cd = (False, f"the configured default model name is {configured}, not {tag}")
     return {"downloaded": dl, "evaluated": ev, "configured_default": cd}
+
+
+# ── W3005 (OS-02a, P15.8; merged round G20): EVALUATION AGAINST THE INCUMBENT, EVERY KIND ─────────────────────────────
+#  An evaluation is EVIDENCE ONLY: it compares a lead's arm with its incumbent's arm through P12.5's comparison
+#  (agentic_core/lab/record.py compare: the non-dominated set, "keep the incumbent", "not assessed"; no weighted total)
+#  and records the result. It promotes, approves and swaps nothing. Its data is the lab's synthetic, held-out set
+#  (the environment set, an experiment's synthetic seeds or an engine's declared case set), inside the lab: never a
+#  customer's or a person's record. A lead is `evaluated` only with calibrated set runs of BOTH arms on the SAME set
+#  version (P12.6 clause 4); a run on another version does not count. An engine's arm is a recorded fabric run with its
+#  assumptions, units, boundary conditions, solver and limits; a text-only "result" (a model's description of a
+#  simulation) is refused as evidence. A lead whose requires.shell is true is refused BEFORE any run: it is evaluated
+#  only inside the shell sandbox (OS-03a), never here.
+ENGINE_RUN_FIELDS = ("assumptions", "units", "boundary_conditions", "solver", "limits")
+EVALUATIONS_STORE = "capability_evaluations.json"
+DECISIONS_STORE = "capability_decisions.json"
+TEXT_ONLY_KEYS = ("description", "narrative", "text", "summary", "said", "output")
+
+
+class Refused(ValueError):
+    """Nothing was evaluated, recorded or decided."""
+
+
+def _jdigest(value: Any) -> str:
+    """sha256 of RFC 8785 JSON, numbers written as ECMAScript writes them (W2111's canonical form, ops/approvals.py):
+    the digest of an evaluation, its arms and a decision's arguments, the same form the approval binds."""
+    from agentic_core.ops.approvals import digest
+    return digest(value)
+
+
+def refuse_before_run(lead: Dict[str, Any]) -> Optional[str]:
+    """Why a lead is never run here (W3005: a shell-requiring agent), or None."""
+    req = lead.get("requires") if isinstance(lead.get("requires"), dict) else {}
+    if req.get("shell") is True:
+        return ("refused before any run: the lead needs a shell, so it is evaluated only inside the shell sandbox "
+                "(OS-03a), never by the lab here")
+    return None
+
+
+def _scored(value: Any) -> List[str]:
+    from agentic_core.lab.record import scored_keys
+    return scored_keys(value)
+
+
+def _arm_check(kind: str, who: str, arm: Any) -> Dict[str, Any]:
+    if not isinstance(arm, dict) or not str(arm.get("run_id") or "").strip():
+        raise Refused(f"{who}'s arm is not a kept run (no run_id): a description is not a run")
+    if kind == "engine":
+        missing = [f for f in ENGINE_RUN_FIELDS if not arm.get(f)]
+        if arm.get("fabric_run") is not True or missing:
+            raise Refused(f"{who}'s arm is not a recorded fabric run with its "
+                          f"{', '.join(missing) or 'fabric record'}: a model's or an LLM's description of a "
+                          "simulation is not a run")
+    if not isinstance(arm.get("measures"), dict):
+        texty = [k for k in TEXT_ONLY_KEYS if k in arm]
+        raise Refused(f"{who}'s arm carries no measures"
+                      + (f", only {', '.join(texty)}: a text-only result is not a run" if texty else ""))
+    return arm
+
+
+def evaluate(lead: Dict[str, Any], lead_arm: Dict[str, Any], incumbent_arm: Dict[str, Any], *,
+             incumbent_ref: str, criteria: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The evaluation record of a lead against its incumbent, or Refused. Each arm: {run_id, set_version, calibrated,
+    measures {criterion: number}, data} (an engine's adds ENGINE_RUN_FIELDS and fabric_run). Runs nothing."""
+    from agentic_core.lab import record
+    lid = str(lead.get("lead_id") or lead.get("slot") or "")
+    if not LEAD_ID.match(lid):
+        raise Refused(f"the lead {lid[:40]!r} is not a lead id (lead_...)")
+    why = refuse_before_run(lead)
+    if why:
+        raise Refused(why)
+    kind = str(lead.get("kind") or "")
+    if kind not in KINDS:
+        raise Refused(f"the kind {kind!r} is not one of {', '.join(KINDS)}")
+    bad = _scored({"lead": lead_arm, "incumbent": incumbent_arm, "criteria": criteria or {}})
+    if bad:
+        raise Refused(f"the evaluation holds {', '.join(bad[:4])}: no weighted total, score or rank is computed, "
+                      "stored or shown (P15.8)")
+    la, ia = _arm_check(kind, "the lead", lead_arm), _arm_check(kind, "the incumbent", incumbent_arm)
+    for who, a in (("the lead", la), ("the incumbent", ia)):
+        if a.get("data") != "synthetic":
+            raise Refused(f"{who}'s run is not on synthetic, held-out data: a customer's or a person's data is never "
+                          "used to compare")
+        if a.get("calibrated") is not True:
+            raise Refused(f"{who}'s run {a['run_id']} was not on a calibrated set (P12.6 clause 4)")
+    if la.get("set_version") is None or la.get("set_version") != ia.get("set_version"):
+        raise Refused(f"the two runs are on different set versions ({la.get('set_version')} and "
+                      f"{ia.get('set_version')}): a run on another set version does not count")
+    crit = criteria or {"hard": [], "objectives": [{"name": "passing_fraction", "direction": "maximise",
+                                                    "units": "fraction of cases passed"}]}
+    cmp_ = record.compare({"id": f"eval:{lid}", "lead_id": lid, "incumbent_ref": incumbent_ref, "criteria": crit},
+                          {"baseline": {"measures": ia["measures"]}, "candidate_1": {"measures": la["measures"]}})
+    ev = {"lead_id": lid, "kind": kind, "incumbent_ref": incumbent_ref,
+          "set_version": la["set_version"], "incumbent_set_version": ia["set_version"], "calibrated": True,
+          "lead_run": la["run_id"], "incumbent_run": ia["run_id"],
+          "evidence_digests": [_jdigest(la), _jdigest(ia)],
+          "verdict": cmp_["verdict"], "non_dominated": cmp_["non_dominated"],
+          "said": "evidence only: an evaluation promotes nothing; a person decides"}
+    ev["digest"] = _jdigest(ev)
+    return ev
+
+
+def _store(name: str):
+    from agentic_core.config import data_path
+    if name == EVALUATIONS_STORE:
+        return data_path("capability_evaluations.json")
+    if name == DECISIONS_STORE:
+        return data_path("capability_decisions.json")
+    raise Refused(f"{name!r} is not one of this module's two stores")
+
+
+def _read_list(name: str) -> List[Dict[str, Any]]:
+    from agentic_core.config import read_json_strict
+    got = read_json_strict(_store(name), [], expect=list)
+    return [x for x in got if isinstance(x, dict)]
+
+
+def _append(name: str, row: Dict[str, Any]) -> Dict[str, Any]:
+    """Append one row under the store's lock; the rows on disk are a prefix of what is written (count_guard)."""
+    from agentic_core.config import atomic_write_json, store_lock
+    p = _store(name)
+    with store_lock(p):
+        before = _read_list(name)
+        after = before + [row]
+        fell = count_guard({"rows": before}, {"rows": after}, ("rows",))
+        if fell:
+            raise Refused("; ".join(fell))
+        atomic_write_json(p, after)
+    return row
+
+
+def record_evaluation(ev: Dict[str, Any]) -> Dict[str, Any]:
+    """Keep an evaluation (append-only). Its digest is checked: a record changed after it was made is refused."""
+    body = {k: v for k, v in ev.items() if k != "digest"}
+    if ev.get("digest") != _jdigest(body):
+        raise Refused("the evaluation's digest is not its own: it was changed after it was made")
+    return _append(EVALUATIONS_STORE, dict(ev))
+
+
+def evaluations(lead_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    return [e for e in _read_list(EVALUATIONS_STORE) if lead_id is None or e.get("lead_id") == lead_id]
+
+
+# ── W3006 (OS-02a, P15.9; merged round G20): PROMOTION BY A PERSON; RETIREMENT NEVER DELETES ─────────────────────────
+#  promote() and retire() take a W2111 exact-kind approval and CALL ops/approvals.claim_exact, which accepts only a
+#  person's decision (an administrator's verified decision with sign-in on; the Owner's console decision with it off),
+#  never auto_approved, auto_approved_immune_defence, a model's marker, the health rule, the biobus or a loop
+#  principal; the exact digest of {action_id, targets, args, environment}; single use; at most 24 hours; and, for
+#  capability.retire (HIGH), the Board's ratification by another person. The args bind the lead, its evidence digests
+#  and, for a model, the build digest: promote refuses unless the evidence digests are the lead's evidence NOW, byte
+#  for byte. Nothing here is called by a scheduler, the watch or the lab (a static guard reads them): only the
+#  administrator's routes call it, after a person decided. Each decision is APPENDED to data/capability_decisions.json
+#  (nothing is ever removed); retire and supersede append, and reinstate exists for every kind.
+def _claim(action_id: str, lead_id: str, approval_id: Any, args: Dict[str, Any], executor: Any) -> Dict[str, Any]:
+    from agentic_core.ops import approvals as A
+    env = A.machine_environment()[0]
+    try:
+        return A.claim_exact({"action_id": action_id, "targets": [lead_id], "args": args, "approval_id": approval_id,
+                              "digest": A.execution_digest(action_id, [lead_id], args, env), "executor": executor})
+    except A.Refused as r:
+        raise Refused(f"{r.code}: {r.reason}") from None
+
+
+def _decision(kind: str, lead_id: str, ok: Dict[str, Any], args: Dict[str, Any], approval_id: str) -> Dict[str, Any]:
+    import datetime
+    ap = ok.get("approver") or {}
+    return {"lead_id": lead_id, "kind": kind, "capability_kind": args.get("kind"),
+            "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "decided_by_kind": PERSON, "decided_by": ap.get("name"), "decided_by_id": ap.get("user_id"),
+            "ratified_by": (ok.get("ratifier") or {}).get("name"), "approval_id": approval_id,
+            "evidence_digests": list(args.get("evidence_digests") or []), "build_digest": args.get("build_digest"),
+            "args_digest": _jdigest(args)}
+
+
+def promote(lead_id: str, approval_id: str, *, args: Dict[str, Any], evidence_now: List[str],
+            executor: Any) -> Dict[str, Any]:
+    """A person's promotion of a lead (capability.promote, MEDIUM), recorded; Refused otherwise (nothing recorded)."""
+    if not LEAD_ID.match(str(lead_id or "")):
+        raise Refused("a promotion names a lead (lead_...)")
+    if not isinstance(args, dict) or args.get("lead_id") != lead_id:
+        raise Refused("the approval's arguments name another lead, or none")
+    cited = list(args.get("evidence_digests") or [])
+    if not cited or not evidence_now or cited != list(evidence_now):
+        raise Refused("the evidence digests the approval names are not the lead's evidence now (a digest difference "
+                      "is refused): evaluate again and ask a person again")
+    if args.get("kind") == "model" and not str(args.get("build_digest") or "").strip():
+        raise Refused("a model's promotion names the build digest the person approved")
+    ok = _claim("capability.promote", lead_id, approval_id, args, executor)
+    return _append(DECISIONS_STORE, _decision("promote", lead_id, ok, args, approval_id))
+
+
+def retire(lead_id: str, approval_id: str, *, args: Dict[str, Any], executor: Any) -> Dict[str, Any]:
+    """A person's retirement of an incumbent (capability.retire, HIGH: the Board ratifies), appended; never a delete."""
+    if not LEAD_ID.match(str(lead_id or "")) or not isinstance(args, dict) or args.get("lead_id") != lead_id:
+        raise Refused("a retirement names its lead, and the approval's arguments name the same one")
+    ok = _claim("capability.retire", lead_id, approval_id, args, executor)
+    return _append(DECISIONS_STORE, _decision("retire", lead_id, ok, args, approval_id))
+
+
+def reinstate(lead_id: str, *, by: str) -> Dict[str, Any]:
+    """Reinstate a retired lead (every kind): the administrator's act, appended; the retirement stays on record."""
+    import datetime
+    if not LEAD_ID.match(str(lead_id or "")) or not str(by or "").strip():
+        raise Refused("a reinstatement names its lead and the person who made it")
+    return _append(DECISIONS_STORE, {"lead_id": lead_id, "kind": "reinstate",
+                                     "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                     "decided_by_kind": PERSON, "decided_by": str(by)[:120]})
+
+
+def decisions(lead_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    return [d for d in _read_list(DECISIONS_STORE) if lead_id is None or d.get("lead_id") == lead_id]

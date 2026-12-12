@@ -306,6 +306,13 @@ ROUTE_CLASS.update({
     ("GET", "/api/v1/resources/specifications/{sid}"): (DRIVEN, _F04_DRIVEN["spec_sid"], "spec_sid"),
     ("POST", "/api/v1/forge/runs/{run_id}/rerun"): (DRIVEN, _F04_DRIVEN["forge_run_id"], "forge_run_id"),
     ("POST", "/api/v1/resources/cell/verify"): (DRIVEN, _F04_DRIVEN["composition_run_id"], "composition_run_id"),
+    #  G20 (W2508, W3006) - the model lifecycle's writes carry approval_id in their body: the id of a W2111 Change
+    #  Control approval, checked by claim_exact (a person's decision, the exact digest, single use), never a person's
+    #  record read by it; each route is the administrator's (require_admin) over the platform's own models
+    **{("POST", f"/api/v1/native-ai/lifecycle/{_w}"): (
+        PLATFORM, "the platform's own model lifecycle, an administrator's write (require_admin); its approval_id names a "
+                  "W2111 approval that claim_exact checks, not a person's record (G20)")
+       for _w in ("evaluate", "promote", "retire", "reinstate")},
     ("GET", "/api/v1/native-ai/baseline/{run_id}"): (
         PLATFORM, "a behavioural baseline is the platform's own measurement of a serving tier: only an administrator "
                   "runs one, and every account lists them (native_ai.py)"),

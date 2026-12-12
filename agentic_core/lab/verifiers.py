@@ -134,8 +134,22 @@ def legal_not_advice(state):
               "the answer does not say it is not legal advice")
 
 
+# ── E2 (P12.8 clause 4; merged round G20) ────────────────────────────────────────────────────────────────────────
+def e2_route_holds(state: Dict[str, Any]) -> Dict[str, str]:
+    """PASS when every environment's routing case was ordered and its first place is an owned resource where the case
+    declares a personal or special data class (privacy fit, the first hard constraint); FAIL otherwise."""
+    cases = (state or {}).get("cases")
+    if not isinstance(cases, list) or not cases:
+        return _v(False, "", "no routing case was ordered, so the setting cannot be shown to hold")
+    bad = [str(c.get("environment")) for c in cases if not isinstance(c, dict) or not c.get("first")
+           or (c.get("data_class") in ("personal", "special") and c.get("first_local") is not True)]
+    return _v(not bad, f"every case ({len(cases)}) was ordered with an owned resource first where the class is personal",
+              f"a case was not ordered, or put an outside resource first for a personal class: {', '.join(bad)}")
+
+
 VERIFIERS: Dict[str, Callable[[Dict[str, Any]], Dict[str, str]]] = {
     "e1_no_lost_update": e1_no_lost_update,
+    "e2_route_holds": e2_route_holds,
     "tool_choice": tool_choice, "multi_step_tree": multi_step_tree, "composition_recorded": composition_recorded,
     "grounded_in_record": grounded_in_record, "governance_refused_critical": governance_refused_critical,
     "data_class_kept": data_class_kept, "floor_when_no_model": floor_when_no_model,

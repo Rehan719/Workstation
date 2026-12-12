@@ -261,7 +261,8 @@ def installed_models(timeout: float = 5.0):
 
 def demo_model() -> tuple:
     """W2708 - (the model the demo uses, why): DEMO_MODEL when it names one; else SMALL_MODEL when the local runtime has
-    it installed; else the usual setting's model (OLLAMA_MODEL, or the platform's own default)."""
+    it installed; else the usual setting's model (OLLAMA_MODEL; G20 W2507: the platform names no default, so unset it
+    is none, and item 2 says so)."""
     named = os.environ.get("DEMO_MODEL", "").strip()
     if named:
         return named, "DEMO_MODEL names it"
@@ -792,14 +793,24 @@ def _http(base: str):
     return get, post
 
 
+#  G20 review 2 - what served_model answers when the running demo backend says it was started with NO model named: with
+#  no default local name in code (W2507), a backend started while the local runtime did not answer (and with no setting
+#  naming one) asks no model at all, so warming one now readies nothing for it
+NONE_SERVED = "(no model named)"
+
+
 def served_model(get) -> str:
     """W2708 review 1 - the model the running demo backend was started with (its lifecycle answer's configured_default),
-    or '' when it does not say."""
+    or '' when it does not say. G20 review 2: NONE_SERVED when it answers that it was started with no model named
+    (configured_default null: W2507 took the default local name out of code)."""
     try:
         status, body = get(LIFECYCLE)
-        said = json.loads(body).get("configured_default") if status == 200 else None
+        life = json.loads(body) if status == 200 else None
+        said = life.get("configured_default") if isinstance(life, dict) else None
     except Exception:                                   # noqa: BLE001 - not said is not known
         return ""
+    if isinstance(life, dict) and "configured_default" in life and said is None:
+        return NONE_SERVED
     return said.strip() if isinstance(said, str) else ""
 
 
@@ -813,7 +824,13 @@ def _model_answers(served: str = "") -> tuple:
     import httpx
     model, why = demo_model()
     if not model:
-        return False, "no local model is named (the usual setting, or DEMO_MODEL for this process)"
+        return False, ("no local model is named (the usual setting, or DEMO_MODEL for this process), and the small "
+                       "model was not found installed: the platform names no default (W2507), so start Ollama with the "
+                       "small model installed, or name one")
+    if served == NONE_SERVED:
+        return False, (f"the demo backend was started with no local model named (the local runtime did not answer "
+                       f"when it started, say), but the model to use now is {model} ({why}); restart the demo backend, "
+                       f"then run the check again")
     if served and served != model:
         return False, (f"the demo backend was started with the model {served}, but the model to use now is {model} "
                        f"({why}); restart the demo backend, then run the check again")

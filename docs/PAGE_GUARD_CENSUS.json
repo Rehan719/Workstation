@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 248,
-  "rendered_test_files": 361,
-  "testids_declared": 2356,
-  "testids_exercised": 1733,
-  "testids_not_exercised": 623,
-  "testid_templates": 125,
-  "testid_templates_exercised": 73
+  "pages": 249,
+  "rendered_test_files": 362,
+  "testids_declared": 2359,
+  "testids_exercised": 1735,
+  "testids_not_exercised": 624,
+  "testid_templates": 127,
+  "testid_templates_exercised": 75
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7621,6 +7621,16 @@
    "rendered_tests": 7,
    "testids": 72,
    "testids_exercised": 42
+  },
+  "apps/workstation-superapp/src/pages/developers/PoolPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 3,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.tsx": {
    "tests": 21,
@@ -35714,6 +35724,31 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ]
   },
+  "pool-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pool-panel": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.test.tsx"
+   ]
+  },
+  "pool-promotion": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.test.tsx"
+   ]
+  },
   "portfolio-funding-label": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
@@ -42629,6 +42664,18 @@
     "apps/workstation-superapp/src/components/PlanOpening.tsx"
    ],
    "exercised": false
+  },
+  "pool-slot-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "pool-slot-reasons-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.tsx"
+   ],
+   "exercised": true
   },
   "posting-": {
    "pages": [

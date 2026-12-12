@@ -103,6 +103,15 @@ def test_w2500_every_resource_says_what_it_needs_how_repeatable_and_how_checked(
     bad = copy.deepcopy(F._REGISTRY[0])
     bad["verification"] = ["vibes"]
     assert any("verification" in d for d in IC.registry_defects([bad]))
+    #  CHANGED ON PURPOSE (G20, FU-2689; P12.1 clause 1): the data class is one of data_class.CLASSES, and
+    #  "not_declared" is not one: the guard refuses it (every one of the 77 declares a class now)
+    from agentic_core.ai import data_class as DC
+    assert all(r["data_class"] in DC.CLASSES for r in F._REGISTRY), [r["id"] for r in F._REGISTRY
+                                                                     if r["data_class"] not in DC.CLASSES]
+    for word in ("not_declared", "internal", ""):
+        bad = copy.deepcopy(F._REGISTRY[0])
+        bad["data_class"] = word
+        assert any("is not one of ai/data_class.py's classes" in d for d in IC.registry_defects([bad])), word
     # (2) a planted gpu-required resource is unavailable on a machine with no CUDA device, never available
     from agentic_core.ai.native import tiers
     rid = "circadian"

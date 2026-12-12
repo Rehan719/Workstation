@@ -483,8 +483,8 @@ def effective_default_local() -> Optional[str]:
     retired), else the OLLAMA_MODEL env name IF that model is actually present.
 
     W492 (FU-183) — this returned the env fallback string unconditionally, so with no model installed
-    at all it answered 'llama3.2' and /lifecycle published that as `effective_default`. The Native-AI
-    page then said "Serving default: llama3.2 (env default)" beside its own "Deterministic floor
+    at all it answered the configured fallback name and /lifecycle published that as `effective_default`. The
+    Native-AI page then said "Serving default: <that name> (env default)" beside its own "Deterministic floor
     active" — a name for something serving nothing. A default that is not present is not a default:
     None means the floor serves, and the caller must say so. `configured_default_local()` below still
     exposes the env NAME for surfaces that want to show what is configured but absent."""
@@ -506,8 +506,12 @@ def effective_default_local() -> Optional[str]:
 
 def configured_default_local() -> Optional[str]:
     """The model NAME configured by OLLAMA_MODEL, whether or not it is installed. Naming what is
-    configured is honest; presenting it as what serves is not."""
-    return os.getenv("OLLAMA_MODEL", "llama3.2") or None
+    configured is honest; presenting it as what serves is not.
+
+    W2507 (O04, P12.7 clause 1; merged round G20) - THE DEFAULT LOCAL NAME LEFT CODE (as MQ3): with OLLAMA_MODEL unset
+    nothing is configured and this is None (no setting, no default name). The Owner names the local model on the
+    machine; a promoted default (GET /api/v1/native-ai/lifecycle) serves before it."""
+    return (os.getenv("OLLAMA_MODEL") or "").strip() or None
 
 
 #  W1766 (merged round M19; FU-1954, P3.32; decision 10 of the assessment, accepted 2026-11-27) - SERVING BY THE
@@ -735,6 +739,28 @@ CANDIDATE_LEADS = (
      "notes": ("the licence carries attribution and naming duties. An installed build's own licence text is read "
                "from the runtime: GET /api/v1/native-ai/lifecycle/installed")},
 )
+
+
+#  W2507 (O04, P12.7 clause 1; merged round G20) - THE LOCAL MODEL POOL IS KEYED BY SLOT. Each slot is the dated
+#  register's entry at the same position (slot n is entry n, as recorded on CANDIDATE_LEADS_RECORDED), with the role the
+#  pool gives it and the licence the research named; the slot is the key everywhere a model is named in the tracked tree
+#  (the lab's --model, a lead row of the capability register, a promotion's approval), and the names stay in the dated
+#  register only (MQ33: no name is added). A slot's runtime tag is read at run time (agentic_core/ai/native/pool.py):
+#  the Owner's setting on the machine, else the tag the register recorded, and whether it is installed from the local
+#  runtime's list, read then. Registering a slot downloads nothing.
+CANDIDATE_SLOT_ROLES = ("local_general", "local_small", "local_tiny", "local_general", "local_general",
+                        "local_small", "local_code", "local_general")
+
+
+def candidate_slots() -> List[Dict[str, Any]]:
+    """The pool's slots, one per dated entry, in the register's order: {slot, role, licence_named, recorded_on, entry,
+    recorded_runtime_tag}. `entry` is the dated entry's own id (the register's words, never written elsewhere)."""
+    if len(CANDIDATE_SLOT_ROLES) != len(CANDIDATE_LEADS):
+        raise RuntimeError("every dated entry has one slot role (W2507): the two tuples differ in length")
+    return [{"slot": f"lead_model_{i + 1}", "role": role, "licence_named": lead.get("licence"),
+             "recorded_on": CANDIDATE_LEADS_RECORDED, "entry": lead.get("id"),
+             "recorded_runtime_tag": lead.get("runtime_tag")}
+            for i, (lead, role) in enumerate(zip(CANDIDATE_LEADS, CANDIDATE_SLOT_ROLES))]
 
 
 def _tag_forms(tag) -> set:

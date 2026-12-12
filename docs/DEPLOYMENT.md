@@ -100,6 +100,7 @@ for it was not read in this round, and the copy is not yet driven on the release
    | `AI_ALLOW_EXTERNAL` | `false` | Keep `false` for pure in-house. Set `true` only to allow external accelerants. |
    | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | unset | Optional. Only used when `AI_ALLOW_EXTERNAL=true`. OpenAI also enables avatar voice/vision. |
    | `OLLAMA_URL` | unset | Optional self-hosted model; absent → native floor. |
+   | `OLLAMA_MODEL` | unset | The local model's runtime tag, named on this machine only; no default name is in code (W2507), so unset and with none promoted the native floor serves. The pool by slot: `GET /api/v1/native-ai/pool`. |
    | `AI_DISABLE_LOCAL` | unset | Set `1` to skip the local model and always use the native floor (fast/deterministic). |
    | `CORS_ORIGINS` | — | Your frontend origin(s), e.g. `https://<app>.vercel.app`. |
    | `AUTH_ENABLED` / `JWT_SECRET` / `ADMIN_PASSWORD` | `false` / auto / — | Set before a public launch. |

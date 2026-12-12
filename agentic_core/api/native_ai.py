@@ -281,6 +281,14 @@ async def native_models():
 # ── Owned-model LIFECYCLE (W276) — evaluate · promote · retire · reinstate ──────────────────────
 class LifecycleModelRequest(BaseModel):
     model: str
+    #  W2508 (O04, P12.8; merged round G20, with W3006's rider) - a promotion names the candidate's slot, the two kept
+    #  environment runs (the candidate slot's and the incumbent's) and the person's capability.promote approval; a
+    #  retirement of the promoted default names the person's capability.retire approval. Each is optional in the body
+    #  and refused, said, where the act needs it.
+    slot: str | None = None
+    candidate_run: str | None = None
+    incumbent_run: str | None = None
+    approval_id: str | None = None
 
 
 def _ueg_lifecycle(action: str, model: str, extra: Dict[str, Any] | None = None) -> None:
@@ -1080,6 +1088,9 @@ _EVIDENCE_SURFACES = {
     "/lifecycle/retire": ("configuration", "a named model is removed from the active list"),
     "/lifecycle/reinstate": ("configuration", "a named model is returned to the active list"),
     "/lifecycle/installed": ("configuration", "what the local runtime reports it holds - name, digest, size, parameter size, quantisation, family, format, parameter count, capabilities and licence - read at call time"),
+    "/pool": ("configuration", "the pool's slots by the dated register, installed read from the runtime's list now, "
+                               "the licence the runtime holds against the one named, and each slot's latest kept "
+                               "environment-set run (a behaviour record); this route measures and promotes nothing"),
     "/lifecycle/candidates": ("configuration", "research leads with the licence the research named; downloaded is read from the runtime's list and evaluated from the stored evaluation and baseline records (behaviour records); this route measures nothing about a lead"),
     "/capabilities": ("configuration", "a catalogue of what is built"),
     "/selfcheck": ("configuration", "whether each backing module imports"),
@@ -1316,9 +1327,75 @@ def _blocks_naming_a_model() -> Dict[str, Any]:
             "ruling": ("Owner, 2026-10-13: every surface means every router that names a model, counted per "
                        "router. The count above is what remains.")}
 
+#  W2508 (O04, P12.8 clauses 1-2) and the OSICAE rider (W3006, P15.9) - THE PROMOTION GATE, after W841's evaluation and
+#  W1203's licence: (1) the candidate's SLOT, whose runtime tag is the model named; (2) two kept environment-set runs,
+#  the slot's and the incumbent's (the promoted slot, or the floor), on the current set version, the set calibrated,
+#  the candidate failing no case the incumbent passes and not dominated by it (agentic_core/ai/native/pool.py
+#  promotion_evidence: the refusal names the cases); (3) a PERSON's capability.promote approval naming the slot, the
+#  build digest and both runs' ids and digests (agentic_core/capability_lifecycle.py promote, which calls W2111's
+#  claim_exact: never a machine, a marker, the biobus or a loop principal; the executor is never the approver). The
+#  evaluation is evidence only: no score, rule or machine promotes. The promotion record names both runs.
+def promotion_args2508(slot: str, build_digest: str, evidence: Dict[str, Any]) -> Dict[str, Any]:
+    """The exact arguments a person's capability.promote approval of a local model binds (the payload they decide)."""
+    runs = [evidence["candidate_run"], evidence["incumbent_run"]]
+    return {"lead_id": slot, "kind": "model", "slot": slot, "build_digest": build_digest,
+            "incumbent": evidence["incumbent"], "environment_runs": [r["run_id"] for r in runs],
+            "evidence_digests": [r["digest"] for r in runs], "set_version": evidence["set_version"]}
+
+
+def _promotion_gate2508(req: "LifecycleModelRequest", build_digest: str, user: Any) -> Dict[str, Any]:
+    from agentic_core import capability_lifecycle as _cl
+    from agentic_core.ai.native import pool as _pool
+    if not req.slot:
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not promoted: a promotion names the candidate's slot (lead_model_<n>, GET "
+            "/api/v1/native-ai/pool), and none was named."))
+    try:
+        tag = _pool.slot_tag(req.slot)
+    except _pool.Refused as x:
+        raise HTTPException(status_code=409, detail=f"Model '{req.model}' was not promoted: {x}") from None
+    if req.model not in _pool._forms(tag["tag"]):
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not promoted: it is not the runtime tag of the slot {req.slot} ({tag['basis']})."))
+    try:
+        ev = _pool.promotion_evidence(req.slot, req.candidate_run, req.incumbent_run)
+    except _pool.Refused as x:
+        raise HTTPException(status_code=409, detail=f"Model '{req.model}' was not promoted: {x}") from None
+    if not req.approval_id:
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not promoted: a promotion is a person's act. File W2111's capability.promote "
+            f"for the slot {req.slot} with these arguments, have a person approve it (Change Control's page, or the "
+            "Owner at the console with sign-in off), then promote with its approval_id. Nothing was promoted."))
+    args = promotion_args2508(req.slot, build_digest, ev)
+    try:
+        dec = _cl.promote(req.slot, req.approval_id, args=args, evidence_now=args["evidence_digests"],
+                          executor=user if isinstance(user, dict) else None)
+    except _cl.Refused as x:
+        raise HTTPException(status_code=409, detail=f"Model '{req.model}' was not promoted: {x}") from None
+    return {"evidence": ev, "decision": dec}
+
+
+@router.get("/pool", dependencies=_ADMIN)
+@_states_level("/pool")
+async def model_pool():
+    """W2507 (O04, P12.7 clause 2) - the local model pool by slot (the administrator's read): each slot with installed
+    (the runtime's list, read now; "not read" is never "not installed"), the licence the runtime holds against the
+    licence the research named, its role, quantisation and parameter size as the runtime describes them, and its
+    latest environment-set run with the set version. Reads; nothing is downloaded, run or promoted. Off the event loop:
+    the runtime is asked to list and describe."""
+    import asyncio as _aio
+    from agentic_core.ai.native import pool as _pool
+    from agentic_core.ai.native.model_resource import describe_installed
+    from agentic_core.lab import record as _rec
+
+    def _read():
+        return _pool.pool(describe_installed(), _rec.all_runs())
+    return await _aio.to_thread(_read)
+
+
 @router.post("/lifecycle/promote", dependencies=_ADMIN)
 @_states_level("/lifecycle/promote")
-async def promote_model(req: LifecycleModelRequest):
+async def promote_model(req: LifecycleModelRequest, user: Any = Depends(require_admin)):
     """§6 (W276) — promote a DISCOVERED local model to the persisted serving default (the 'ollama'
     resource + gateway serve with it; env OLLAMA_MODEL becomes the fallback). Honest: promoting an
     undiscovered model is refused, not pretended."""
@@ -1383,6 +1460,12 @@ async def promote_model(req: LifecycleModelRequest):
     #  W1203 (review) - THE RECORD IS READ AGAIN AFTER THE AWAIT, and nothing is awaited from here to the save: a
     #  retire, reinstate or evaluation saved while the licence was read is kept (W577), and the evaluation is checked
     #  again on the record that is written
+    #  W2508 (G20) - the environment evidence and a person's approval, checked last before the write (refusals above
+    #  stand first: an undiscovered name, no digest, no evaluation, no licence); the approval's single use is taken here
+    _st_pre = _lifecycle_for_write()
+    if not _measured_on(_st_pre):
+        raise _not_evaluated()
+    _gate2508 = await _aio.to_thread(_promotion_gate2508, req, _dg, user)
     st = _lifecycle_for_write()                              # W1203 - read after the licence, written below
     _measured = _measured_on(st)
     if not _measured:
@@ -1398,33 +1481,79 @@ async def promote_model(req: LifecycleModelRequest):
     if not any(p.get("digest") == _ev_digest for p in st.get("pinned_evaluations") or [] if isinstance(p, dict)):
         st.setdefault("pinned_evaluations", []).append({"digest": _ev_digest, "pinned_for": req.model,
                                                         "pinned_at": _now_iso(), "evaluation": _measured[-1]})
+    _ev2508 = (_gate2508 or {}).get("evidence") or {}
+    _dec2508 = (_gate2508 or {}).get("decision") or {}
     st.setdefault("events", []).append({"event": "promoted", "model": req.model, "at": _now_iso(), "digest": _dg,
                                         "licence_sha256": _licence["sha256"],
-                                        "evaluated_at": _measured[-1].get("at"), "evaluation_digest": _ev_digest})
+                                        "evaluated_at": _measured[-1].get("at"), "evaluation_digest": _ev_digest,
+                                        #  W2508 (P12.8 clause 2) - both environment runs, by id and digest, and the
+                                        #  person's approval (W3006): the record names what the promotion rests on
+                                        "slot": req.slot,
+                                        "environment_runs": {"candidate": _ev2508.get("candidate_run"),
+                                                             "incumbent": _ev2508.get("incumbent_run")},
+                                        "incumbent": _ev2508.get("incumbent"),
+                                        "approval_id": _dec2508.get("approval_id"),
+                                        "decided_by": _dec2508.get("decided_by")})
     save_lifecycle(st)
     _ueg_lifecycle("promoted", req.model, {"digest": _dg, "evaluated_at": _measured[-1].get("at"),
                                            "licence_sha256": _licence["sha256"]})
     return {"promoted": req.model, "effective_default": req.model, "digest": _dg,
-            "evaluated_at": _measured[-1].get("at"), "licence": _licence,
+            "evaluated_at": _measured[-1].get("at"), "licence": _licence, "slot": req.slot,
+            "environment_runs": {"candidate": _ev2508.get("candidate_run"), "incumbent": _ev2508.get("incumbent_run")},
+            "approval_id": _dec2508.get("approval_id"), "decided_by": _dec2508.get("decided_by"),
             "promoted_basis": (f"promoted on the evaluation of this build at {_measured[-1].get('at')} on the pinned "
                                "probe set and on the licence text the runtime holds for it (its first line, length "
                                "and hash are kept, not a reading of what it permits); it serves as the default only "
                                "while the runtime reports this build")}
 
 
+def _retire_gate3006(req: "LifecycleModelRequest", st: Dict[str, Any], user: Any) -> Dict[str, Any] | None:
+    """W3006 (P15.9) - retiring the PROMOTED DEFAULT (an incumbent) needs a person's capability.retire (HIGH: the Board
+    ratifies another person's approval) naming the slot and the build; retiring any other installed model stays the
+    administrator's act, as before. Retirement appends; nothing is deleted."""
+    if st.get("default_local") != req.model:
+        return None
+    from agentic_core import capability_lifecycle as _cl
+    slot = None
+    try:
+        from agentic_core.ai.native import pool as _pool
+        slot = _pool.incumbent_slot(st)
+    except Exception:                                       # noqa: BLE001 - no slot read: said below
+        slot = None
+    if not slot or slot == "floor":
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not retired: it is the promoted default, and no pool slot's runtime tag is it, so "
+            "no capability.retire can name it. Name the slot's tag (WS_MODEL_SLOT_<SLOT>) on this machine first."))
+    if not req.approval_id:
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not retired: it is the promoted default (the incumbent of {slot}), and retiring "
+            "an incumbent needs a person's capability.retire approval, ratified by the Board (HIGH). Nothing changed."))
+    args = {"lead_id": slot, "kind": "model", "slot": slot, "build_digest": st.get("default_local_digest")}
+    try:
+        return _cl.retire(slot, req.approval_id, args=args, executor=user if isinstance(user, dict) else None)
+    except _cl.Refused as x:
+        raise HTTPException(status_code=409, detail=f"Model '{req.model}' was not retired: {x}") from None
+
+
 @router.post("/lifecycle/retire", dependencies=_ADMIN)
 @_states_level("/lifecycle/retire")
-async def retire_model(req: LifecycleModelRequest):
+async def retire_model(req: LifecycleModelRequest, user: Any = Depends(require_admin)):
     """§6 (W276) — retire a local model from the ACTIVE estate: default orchestration (ensemble,
     'ollama' default routing) stops drawing on it; explicit ollama:<name> routing remains the
     user's explicit choice. Reversible via /lifecycle/reinstate."""
     from agentic_core.ai.native.model_resource import lifecycle_state, save_lifecycle
+    import asyncio as _aio3006
+    _pre3006 = _lifecycle_for_write()
+    _dec3006 = await _aio3006.to_thread(_retire_gate3006, req, _pre3006, user)
     st = _lifecycle_for_write()                              # W577 (FU-395)
     if req.model not in (st.get("retired") or []):
         st["retired"].append(req.model)
     #  G04 (W3001) - the retirement is an appended event; what retire pops from the promotion is kept in it
     _event = {"event": "retired", "model": req.model, "at": _now_iso(),
               "was_promoted_default": st.get("default_local") == req.model}
+    if _dec3006:
+        _event["approval_id"] = _dec3006.get("approval_id")       # W3006 - the person's capability.retire
+        _event["decided_by"] = _dec3006.get("decided_by")
     if st.get("default_local") == req.model:
         _event["promotion_then"] = {"digest": st.get("default_local_digest"),
                                     "licence_sha256": (st.get("default_local_licence") or {}).get("sha256"),

@@ -14,7 +14,13 @@ records whose owner is their own account; the Owner's own experiments (owner "th
 THE COMPARISON (P12.5) reads records and runs nothing: per arm each criterion's value with its units, each hard
 constraint met / unmet / not assessed, and the non-dominated set over the objectives among arms that meet every hard
 constraint. No weighted total is computed. With no candidate dominating the baseline the answer is "keep the
-incumbent". A criterion not measured in an arm is "not assessed", and that arm is in no dominance relation on it."""
+incumbent". A criterion not measured in an arm is "not assessed", and that arm is in no dominance relation on it.
+
+W3005 (OS-02a, P15.8; merged round G20) - LEAD ARMS. An experiment may name `lead_id` (the capability lead its
+candidate arm is: a slot or a lead id) and `incumbent_ref` (what its baseline is: the incumbent's id, or "floor"); the
+comparison reads them with no change to its rules. A definition, or an arm's measures, holding a key named score,
+weight, total, rank or rating (agentic_core/capability_lifecycle.py score_like) is REFUSED, whole: no weighted total,
+score or rank is computed, stored or shown (a planted field is refused, never ignored)."""
 from __future__ import annotations
 
 import hashlib
@@ -67,7 +73,44 @@ def load_register(path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     ids = [e.get("id") for e in doc["experiments"]]
     if len(ids) != len(set(ids)):
         raise Refused("the experiment register holds an id twice")
+    for e in doc["experiments"]:
+        check_definition(e)
     return doc
+
+
+LEAD_REF = re.compile(r"^(?:lead_[a-z0-9_\-]{1,72}|floor)$")
+
+
+def scored_keys(value: Any, path: str = "") -> List[str]:
+    """W3005 (P15.8 ACCEPT 1) - every key named score, weight, total, rank or rating, anywhere in value (the one test,
+    capability_lifecycle.score_like). The comparison's own answer field weighted_total (None, said) is not read here."""
+    from agentic_core.capability_lifecycle import score_like
+    out: List[str] = []
+    if isinstance(value, dict):
+        for k, v in value.items():
+            here = f"{path}.{k}" if path else str(k)
+            if score_like(str(k)):
+                out.append(here)
+            out += scored_keys(v, here)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            out += scored_keys(v, f"{path}[{i}]")
+    return out
+
+
+def check_definition(defn: Dict[str, Any]) -> None:
+    """W3005 - refuse a definition that holds a score-like key, or a lead arm without its incumbent."""
+    if not isinstance(defn, dict):
+        raise Refused("an experiment's definition is an object")
+    bad = scored_keys(defn)
+    if bad:
+        raise Refused(f"the experiment {defn.get('id')!r} holds {', '.join(bad[:4])}: no weighted total, score or rank "
+                      "is computed, stored or shown (P12.5 clause 2, P15.8), so nothing is run from it")
+    if "lead_id" in defn or "incumbent_ref" in defn:
+        if not (isinstance(defn.get("lead_id"), str) and LEAD_REF.match(defn["lead_id"])
+                and isinstance(defn.get("incumbent_ref"), str) and LEAD_REF.match(defn["incumbent_ref"])):
+            raise Refused(f"the experiment {defn.get('id')!r} names a lead arm: lead_id and incumbent_ref are each a "
+                          "lead's id or slot (lead_...), or the incumbent \"floor\"")
 
 
 def experiment(exp_id: str, path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
@@ -231,6 +274,10 @@ def _dominates(a: Dict[str, Any], b: Dict[str, Any], objectives: List[Dict[str, 
 
 def compare(defn: Dict[str, Any], arms: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     """arms: {arm_name: {measures: {criterion: number}}} with "baseline" among them. Reads; runs nothing."""
+    check_definition(defn)
+    bad = scored_keys({n: (a or {}).get("measures") for n, a in arms.items()})
+    if bad:
+        raise Refused(f"an arm's measures hold {', '.join(bad[:4])}: no weighted total, score or rank is compared")
     crit = defn.get("criteria") or {}
     hard, objectives = list(crit.get("hard") or []), list(crit.get("objectives") or [])
     rows: Dict[str, Any] = {}
@@ -246,7 +293,8 @@ def compare(defn: Dict[str, Any], arms: Dict[str, Dict[str, Any]]) -> Dict[str, 
     front = [n for n in eligible if not any(_dominates(arms[m], arms[n], objectives) for m in eligible if m != n)]
     base = "baseline"
     beaten = [n for n in eligible if n != base and base in arms and _dominates(arms[n], arms[base], objectives)]
-    return {"experiment": defn.get("id"), "arms": rows, "non_dominated": sorted(front),
+    return {"experiment": defn.get("id"), "lead_id": defn.get("lead_id"), "incumbent_ref": defn.get("incumbent_ref"),
+            "arms": rows, "non_dominated": sorted(front),
             "dominating_the_baseline": sorted(beaten),
             "verdict": (KEEP_INCUMBENT if not beaten else "a candidate dominates the baseline: "
                         + ", ".join(sorted(beaten)) + " (a person decides; nothing is adopted here)"),

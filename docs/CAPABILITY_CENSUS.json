@@ -3873,6 +3873,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/native-ai/pool",
+   "kind": "route",
+   "owner": "agentic_core.api.native_ai",
+   "sources": [
+    "agentic_core/api/native_ai.py#GET /api/v1/native-ai/pool",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/native-ai/pool",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/native-ai/resources",
    "kind": "route",
    "owner": "agentic_core.api.native_ai",
@@ -7275,6 +7294,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/resources/cell/experiments",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/resources/cell/lifecycle",
+   "kind": "route",
+   "owner": "agentic_core.api.instrument_cell",
+   "sources": [
+    "agentic_core/api/instrument_cell.py#GET /api/v1/resources/cell/lifecycle",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/resources/cell/lifecycle",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -19943,7 +19981,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -19979,7 +20017,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20015,7 +20053,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20051,7 +20089,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20087,7 +20125,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20123,7 +20161,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "platform_metadata",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20159,7 +20197,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20195,7 +20233,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "religious_content",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20231,7 +20269,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20267,7 +20305,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20303,7 +20341,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20339,7 +20377,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -20375,7 +20413,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "platform_metadata",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21323,7 +21361,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21359,7 +21397,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21395,7 +21433,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21431,7 +21469,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21467,7 +21505,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21503,7 +21541,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21539,7 +21577,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21575,7 +21613,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -21611,7 +21649,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "platform_metadata",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22007,7 +22045,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22043,7 +22081,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22079,7 +22117,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22115,7 +22153,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22151,7 +22189,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22187,7 +22225,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22223,7 +22261,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "platform_metadata",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22259,7 +22297,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22295,7 +22333,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22331,7 +22369,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22367,7 +22405,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22403,7 +22441,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "repository_text",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22439,7 +22477,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "platform_metadata",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22475,7 +22513,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "platform_metadata",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22511,7 +22549,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22547,7 +22585,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22583,7 +22621,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22619,7 +22657,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22655,7 +22693,7 @@
     },
     "determinism": "nondeterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -22691,7 +22729,7 @@
     },
     "determinism": "deterministic",
     "licence_ref": "not checked",
-    "data_class": "not_declared",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -35340,7 +35378,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 360 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 361 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -35590,6 +35628,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
@@ -44272,7 +44311,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 617 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 619 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44719,6 +44758,8 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
@@ -47931,7 +47972,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 374 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 375 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -48197,6 +48238,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.p332.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.retire.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/PoolPanel.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
@@ -54950,6 +54992,68 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/business_plan.py:<module>"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:capability_decisions.json",
+   "kind": "store",
+   "owner": "agentic_core/capability_lifecycle.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#capability_decisions.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/capability_lifecycle.py:_store"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:capability_evaluations.json",
+   "kind": "store",
+   "owner": "agentic_core/capability_lifecycle.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#capability_evaluations.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/capability_lifecycle.py:_store"
     ]
    },
    "exists": true,
@@ -62944,7 +63048,7 @@
    "id": "route_group:agentic_core/api/instrument_cell.py",
    "kind": "route_group",
    "owner": "agentic_core.api.instrument_cell",
-   "what": "6 route path(s) whose handlers are written in agentic_core/api/instrument_cell.py",
+   "what": "7 route path(s) whose handlers are written in agentic_core/api/instrument_cell.py",
    "sources": [
     "agentic_core/api/instrument_cell.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -62956,13 +63060,17 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/native/model_resource.py",
+     "module:agentic_core/ai/native/pool.py",
      "module:agentic_core/ai/native/tiers.py",
+     "module:agentic_core/capability_lifecycle.py",
      "module:agentic_core/config.py",
      "module:agentic_core/lab/record.py",
      "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/sandbox/runner.py",
      "route_group:agentic_core/api/resource_fabric.py",
+     "route_group:agentic_core/auth/core.py",
      "store:composition_runs.json"
     ],
     "guards": [
@@ -63439,7 +63547,7 @@
    "id": "route_group:agentic_core/api/native_ai.py",
    "kind": "route_group",
    "owner": "agentic_core.api.native_ai",
-   "what": "36 route path(s) whose handlers are written in agentic_core/api/native_ai.py",
+   "what": "37 route path(s) whose handlers are written in agentic_core/api/native_ai.py",
    "sources": [
     "agentic_core/api/native_ai.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -63458,12 +63566,15 @@
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
+     "module:agentic_core/ai/native/pool.py",
      "module:agentic_core/ai/native/tiers.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/capability_lifecycle.py",
      "module:agentic_core/cognition/minimax_optimizer.py",
      "module:agentic_core/config.py",
      "module:agentic_core/crypto/entropy_pool.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/lab/record.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/nlp/nli_engine.py",
      "module:agentic_core/optimizer/fabric.py",
@@ -68911,6 +69022,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/native/pool.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/lab/fixtures.py",
+     "agentic_core/lab/record.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/native/tiers.py",
     "is": null,
     "imports": [
@@ -69655,9 +69777,13 @@
     "file": "agentic_core/api/instrument_cell.py",
     "is": "route_group:agentic_core/api/instrument_cell.py",
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/native/pool.py",
      "agentic_core/ai/native/tiers.py",
      "agentic_core/api/resource_fabric.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
      "agentic_core/lab/record.py",
      "agentic_core/mcp/perimeter.py",
@@ -69892,6 +70018,7 @@
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/native/pool.py",
      "agentic_core/ai/native/tiers.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/instrument_cell.py",
@@ -69900,10 +70027,12 @@
      "agentic_core/api/swarm.py",
      "agentic_core/api/ueg.py",
      "agentic_core/auth/core.py",
+     "agentic_core/capability_lifecycle.py",
      "agentic_core/cognition/minimax_optimizer.py",
      "agentic_core/config.py",
      "agentic_core/crypto/entropy_pool.py",
      "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/lab/record.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/nlp/nli_engine.py",
      "agentic_core/optimizer/fabric.py",
@@ -71755,9 +71884,15 @@
     "file": "agentic_core/capability_lifecycle.py",
     "is": null,
     "imports": [
-     "agentic_core/model_tag.py"
+     "agentic_core/config.py",
+     "agentic_core/lab/record.py",
+     "agentic_core/model_tag.py",
+     "agentic_core/ops/approvals.py"
     ],
-    "stores": []
+    "stores": [
+     "store:capability_decisions.json",
+     "store:capability_evaluations.json"
+    ]
    },
    {
     "file": "agentic_core/care/__init__.py",
@@ -73037,6 +73172,9 @@
     "file": "agentic_core/lab/drives.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/native/tiers.py",
+     "agentic_core/lab/fixtures.py",
      "agentic_core/sandbox/contain.py",
      "agentic_core/sandbox/runner.py"
     ],
@@ -73067,6 +73205,7 @@
      "agentic_core/api/instrument_cell.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
      "agentic_core/lab/drives.py",
      "agentic_core/lab/verifiers.py",
@@ -73082,6 +73221,7 @@
     "file": "agentic_core/lab/runner.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/native/pool.py",
      "agentic_core/api/registers.py",
      "agentic_core/config.py",
      "agentic_core/lab/drives.py",

@@ -1,4 +1,4 @@
-"""W2503, W2505 (O02, O03, P12.4, P12.6; merged round G09) - THE LAB'S DRIVES: named functions that act on one arm's
+"""W2503, W2505 (O02, O03, P12.4, P12.6; merged round G09), W2508 (O04, P12.8; merged round G20: E2) - THE LAB'S DRIVES: named functions that act on one arm's
 tester sandbox and return its end state for the verifier. A definition in docs/LAB_EXPERIMENTS.json or
 docs/AGENT_ENVIRONMENTS.json names its drive and the digest of its source (record.source_digest).
 
@@ -114,7 +114,52 @@ def environment_request(arm: Dict[str, Any], seed: str, trial: int, env: Dict[st
     return {"status": status, "response": body if isinstance(body, dict) else {"_raw": body}, "stores": stores}
 
 
+#  W2508 (O04, P12.8 clause 4; merged round G20) - E2, ROUTING COMPARED THE SAME WAY. The tier tie-break (tiers.py,
+#  the Owner's ruled order) under its current setting against one alternative setting (the same four terms with
+#  resource headroom first), each over the environment set: for every environment its routing case (the domain its
+#  route serves, the data class its request declares, risk normal) is ordered by tiers.tie_break's terms in the arm's
+#  order, over the local models the runtime lists now and the floor. Nothing is sent to a model and no person's
+#  request is routed: the drive orders names. With no local model only the floor arm runs, and the record says so.
+E2_ORDERS = {"ruled": (0, 1, 2, 3), "headroom_first": (3, 0, 1, 2)}
+_E2_PERSONAL = ("personal", "special")
+
+
+def _e2_case(env: Dict[str, Any]) -> Dict[str, str]:
+    req = env.get("request") or {}
+    path = str(req.get("path") or "")
+    body = req.get("body") if isinstance(req.get("body"), dict) else {}
+    domain = "care" if "/care/" in path else "law" if "/law/" in path else "general"
+    return {"environment": str(env.get("id")), "domain": domain, "risk": "normal",
+            "data_class": str(body.get("data_class") or "internal")}
+
+
+def e2_routing_tie_break(arm: Dict[str, Any], seed: str, trial: int) -> Dict[str, Any]:
+    """E2: the arm's setting (tie_break=ruled | tie_break=headroom_first) orders each environment's candidates."""
+    from agentic_core.ai.native import model_resource, tiers
+    from agentic_core.lab import fixtures
+    setting = str(arm.get("setting") or "")
+    name = setting.split("=", 1)[1] if setting.startswith("tie_break=") else ""
+    if name not in E2_ORDERS:
+        raise ValueError(f"E2's arm setting is tie_break= one of {', '.join(E2_ORDERS)}, not {setting!r}")
+    local = [m for m in model_resource.local_models() if m]
+    if not local and name != "ruled":
+        return {"not_run": ("no local model is listed by the runtime here, so only the floor arm runs: the floor "
+                            "alone has no tie to break")}
+    cands = [{"name": f"local:{i + 1}", "local": True, "risk_class": "local_model"} for i in range(len(local))]
+    cands.append({"name": "floor", "local": True, "risk_class": "floor"})
+    order = E2_ORDERS[name]
+    cases = []
+    for env in fixtures.environments():
+        c = _e2_case(env)
+        keyed = sorted(cands, key=lambda x: tuple(tiers._tie_terms(x, c["data_class"], c["risk"], c["domain"])[i]
+                                                  for i in order), reverse=True)
+        cases.append({**c, "first": keyed[0]["name"], "first_local": bool(keyed[0].get("local"))})
+    return {"cases": cases, "setting": setting, "local_models_listed": len(local),
+            "floor_only": not local}
+
+
 DRIVES: Dict[str, Callable[..., Dict[str, Any]]] = {
     "e1_overlapping_screens": e1_overlapping_screens,
     "environment_request": environment_request,
+    "e2_routing_tie_break": e2_routing_tie_break,
 }
