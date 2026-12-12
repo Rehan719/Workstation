@@ -46292,7 +46292,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_review_misses.py and 139 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_review_misses.py and 140 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46456,6 +46456,7 @@
     "agentic_core/religious_domain/study_companion/api.py",
     "agentic_core/religious_domain/subject_screen.py",
     "agentic_core/route_inventory.py",
+    "agentic_core/sandbox/reviewer.py",
     "agentic_core/science/hazard.py",
     "agentic_core/synthesis/api.py"
    ],
