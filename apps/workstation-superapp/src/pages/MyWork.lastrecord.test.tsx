@@ -17,7 +17,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MyWork } from './MyWork';
 
 const WORKSPACE = '/api/v1/user/workspace';
-const TOKEN = 'made-up-head.eyJzdWIiOiJtYWRlLXVwLXJlbW92ZXIiLCJ1aWQiOiJtYWRlLXVwLXVpZCJ9.made-up-signature';
+//  the made-up sign-in's claims written as they are, as DomainTool.education.test.tsx's (the same bytes as before)
+const TOKEN = `made-up-head.${btoa(JSON.stringify({ sub: 'made-up-remover', uid: 'made-up-uid' }))}.made-up-signature`;
 const SETTLE_MS = 1600;   // past the push's own wait (1.2 s, lib/outputHistory.ts)
 type Rec = { id: string; ts: number; kind: string; title: string; output: string };
 type Put = { history: Rec[]; prefs: unknown; removed?: string[] };
