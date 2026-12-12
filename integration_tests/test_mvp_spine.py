@@ -92067,7 +92067,10 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
             ("POST", "/api/v1/swarm/catalogue/proposed/{run_id}/curate"): "test_w1093",
             #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15's read of an enquiry (W2310) takes the entity in
             #  its query (?vsb_id=); driven below as a second person naming the first person's entity
-            ("GET", "/api/v1/science/enquiry/{enquiry_id}"): "test_w1097"}
+            ("GET", "/api/v1/science/enquiry/{enquiry_id}"): "test_w1097",
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G33's run of an instrument case (W2326) takes the
+            #  entity in its query too; driven below the same way, with the Owner's Gate-4 clearance stood in for
+            ("POST", "/api/v1/science/instruments/patterns/{case_id}/run"): "test_w1097"}
     assert passed == set(HELD), ("a route W1075's walk passes over names an entity, and no test is named for it",
                                  sorted(passed ^ set(HELD)))
     src = Path(__file__).read_text(encoding="utf-8")
@@ -92126,6 +92129,16 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
         enq = "/api/v1/science/enquiry/enq-0000000000000000"
         theirs = client.get(enq, headers=hr, params={"vsb_id": vid})
         none = client.get(enq, headers=hr, params={"vsb_id": missing})
+        assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+            theirs.status_code, theirs.text[:200], none.text[:200])
+        assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
+        #  G33's case run (H47, behind the Owner's Gate-4 clearance, stood in for here as test_w2326 does): the same
+        #  second person naming the first person's entity is answered as naming none, and no run is made
+        from agentic_core.science import cus as _cus
+        monkeypatch.setattr(_cus, "cleared", lambda: True)
+        run_at = "/api/v1/science/instruments/patterns/undamped-oscillator/run"
+        theirs = client.post(run_at, headers=hr, params={"vsb_id": vid})
+        none = client.post(run_at, headers=hr, params={"vsb_id": missing})
         assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
             theirs.status_code, theirs.text[:200], none.text[:200])
         assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
