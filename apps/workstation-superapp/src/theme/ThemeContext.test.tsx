@@ -53,36 +53,39 @@ describe('W2401 V1: the dead theme is migrated to what each person saw', () => {
       expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY)!)).toEqual({ v: APPEARANCE_VERSION, appearance: 'dark' });
     });
   }
-  it('nothing stored is dark, and a garbage mirror is read as no choice', () => {
+  //  CHANGED ON PURPOSE (2026-12-12, the Owner: "i want the light mode to be default"): nothing stored is light
+  it('nothing stored is light, and a garbage mirror is read as no choice', () => {
     render(<ThemeProvider><Probe /></ThemeProvider>);
-    expect([seen!.appearance, seen!.resolved, APPEARANCE_DEFAULT]).toEqual(['dark', 'dark', 'dark']);
+    expect([seen!.appearance, seen!.resolved, APPEARANCE_DEFAULT]).toEqual(['light', 'light', 'light']);
     localStorage.setItem(APPEARANCE_KEY, '{garbage');
     act(() => { window.dispatchEvent(new CustomEvent('ws:user-prefs')); });
-    expect(seen!.resolved).toBe('dark');
+    expect(seen!.resolved).toBe('light');
     //  W2402 (P11.5; FU-2191's fix): the root declares the colour scheme it resolves to, beside data-appearance
-    expect(root().style.colorScheme).toBe('dark');
+    expect(root().style.colorScheme).toBe('light');
   });
   it('the deprecated names map to dark and nothing offers light or system yet', () => {
     render(<ThemeProvider><Probe /></ThemeProvider>);
     expect(seen!.theme).toBe('dark');
     expect(APPEARANCE_AVAILABLE).toEqual(['dark']);
-    act(() => { seen!.setAppearance('light'); });
-    expect([seen!.appearance, seen!.resolved]).toEqual(['dark', 'dark']);
+    act(() => { seen!.setAppearance('system'); });
+    //  CHANGED ON PURPOSE (2026-12-12): what is drawn with nothing chosen is the default, light
+    expect([seen!.appearance, seen!.resolved]).toEqual(['light', 'light']);
     expect(getPrefs().appearance).toBeUndefined();
   });
 });
 
 describe('W2401 V2: storage refused', () => {
-  it('on read and on write: dark is drawn, nothing is thrown, and the reason is said', () => {
+  //  CHANGED ON PURPOSE (2026-12-12): the default drawn is light; the choice made for the visit is dark
+  it('on read and on write: light is drawn, nothing is thrown, and the reason is said', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('refused'); });
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('refused'); });
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error('refused'); });
     expect(() => render(<ThemeProvider available={ALL}><Probe /></ThemeProvider>)).not.toThrow();
-    expect(seen!.resolved).toBe('dark');
+    expect(seen!.resolved).toBe('light');
     expect(seen!.storageSaid).toMatch(/refused its storage/);
-    expect(() => act(() => { seen!.setAppearance('light'); })).not.toThrow();
+    expect(() => act(() => { seen!.setAppearance('dark'); })).not.toThrow();
     //  the choice holds for the visit
-    expect([seen!.appearance, seen!.resolved]).toEqual(['light', 'light']);
+    expect([seen!.appearance, seen!.resolved]).toEqual(['dark', 'dark']);
     expect(seen!.storageSaid).toMatch(/for this visit only/);
   });
 });
@@ -101,11 +104,12 @@ describe('W2401 V3: follow this device', () => {
     expect(root().dataset.appearance).toBe('dark');
     expect(root().style.colorScheme).toBe('dark');
   });
-  it('while system is not available it resolves to dark whatever the device says', () => {
-    standInDevice(false);
+  //  CHANGED ON PURPOSE (2026-12-12): the default it falls to is light, and the device here says dark
+  it('while system is not available it resolves to the default, light, whatever the device says', () => {
+    standInDevice(true);
     localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ v: 1, appearance: 'system' }));
     render(<ThemeProvider><Probe /></ThemeProvider>);
-    expect([seen!.appearance, seen!.resolved]).toEqual(['system', 'dark']);
+    expect([seen!.appearance, seen!.resolved]).toEqual(['system', 'light']);
   });
 });
 
@@ -159,8 +163,9 @@ describe('W2401 V6: the sign-in page is drawn inside the appearance', () => {
       json: async () => ({ detail: `not served in this test: ${url}` }) }) as unknown as Response));
     render(<ThemeProvider><MemoryRouter><Login /></MemoryRouter></ThemeProvider>);
     await waitFor(() => expect(screen.getByPlaceholderText('Username')).toBeTruthy());
-    expect(root().dataset.appearance).toBe('dark');
-    expect(root().style.colorScheme).toBe('dark');
+    //  CHANGED ON PURPOSE (2026-12-12): nothing chosen draws the default, light
+    expect(root().dataset.appearance).toBe('light');
+    expect(root().style.colorScheme).toBe('light');
   });
 });
 
