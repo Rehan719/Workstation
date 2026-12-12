@@ -313,6 +313,7 @@ def read_json_reported(path, default):
 
 
 _STORE_THREAD_LOCKS: dict = {}
+_STORE_HANDOFF: dict = {}          # lockfile path -> monotonic time until which this process lets a waiter go first
 _STORE_LOCKS_GUARD = None
 
 
@@ -350,9 +351,51 @@ class store_lock:
         self._stale_after = stale_after
         self._tlock = _thread_lock_for(path)
         self._fd = None
+        #  PR 479 (Windows CI) - FAIR HAND-OVER. A process that released the lock took it straight back in its next
+        #  cycle (microseconds after the unlink) while every waiter only looked again after its poll sleep, so one
+        #  process ran its whole batch while the others waited out the timeout and refused to write (reproduced on
+        #  Linux: one worker ran 25 cycles back to back; 16 workers lost 50 of 400 writes). A waiter now marks this
+        #  file, and a holder that sees the mark at release steps aside until a waiter has taken the lock.
+        self._waitpath = self._store.with_suffix(self._store.suffix + ".waiters.lock")
+        self._acquired_ns = 0
+        self._marked_ns = None
+
+    def _mark_waiting(self):
+        import os as _os, time as _time
+        now = _time.time_ns()
+        try:
+            _os.utime(str(self._waitpath), ns=(now, now))
+            self._marked_ns = now
+        except FileNotFoundError:
+            try:
+                _os.close(_os.open(str(self._waitpath), _os.O_CREAT | _os.O_WRONLY))
+                _os.utime(str(self._waitpath), ns=(now, now))
+                self._marked_ns = now
+            except OSError:
+                pass
+        except OSError:
+            pass
+
+    def _unmark_if_last(self):
+        """A waiter that gives up takes its mark away unless another waiter has marked the file since."""
+        import os as _os
+        try:
+            if self._marked_ns is not None and _os.stat(str(self._waitpath)).st_mtime_ns == self._marked_ns:
+                _os.unlink(str(self._waitpath))
+        except OSError:
+            pass
+
+    def _step_aside(self):
+        """Wait (bounded) for another process to take the lock after this one let a waiter's turn come."""
+        import os as _os, time as _time
+        until = _STORE_HANDOFF.pop(str(self._lockpath), 0.0)
+        while _time.monotonic() < until:
+            if _os.path.exists(str(self._lockpath)):
+                return
+            _time.sleep(0.003)
 
     def __enter__(self):
-        import os as _os, time as _time
+        import os as _os, random as _random, time as _time
         self._tlock.acquire()
         #  W1710 - found by its guard: a store whose folder cannot be made (a file in its way, a read-only disk) raised
         #  here with the in-process lock still held, so every later caller in another thread waited on it for ever (a
@@ -362,10 +405,17 @@ class store_lock:
         except BaseException:
             self._tlock.release()
             raise
-        deadline = _time.monotonic() + self._timeout
+        self._step_aside()
+        started = _time.monotonic()
+        deadline = started + self._timeout
+        #  The timeout says the HOLDER is stuck, not that the store is busy: while the lock keeps changing hands the
+        #  deadline moves on, up to a hard ceiling of four timeouts, after which the write is still refused.
+        ceiling = started + 4 * self._timeout
+        seen = None
         while True:
             try:
                 self._fd = _os.open(str(self._lockpath), _os.O_CREAT | _os.O_EXCL | _os.O_RDWR)
+                self._acquired_ns = _time.time_ns()
                 return self
             except (FileExistsError, PermissionError):
                 # W371 — PermissionError means HELD, not failed. On Windows a lockfile another
@@ -375,7 +425,13 @@ class store_lock:
                 # destroyed by the very primitive meant to protect it. Reproduced with 10 concurrent
                 # processes: 3 of 10 workers died and 109 of 400 increments were lost.
                 # a live holder — or a stale lockfile from a crashed process
+                self._mark_waiting()
                 try:
+                    st = _os.stat(str(self._lockpath))
+                    holder = (st.st_ino, st.st_mtime_ns)
+                    if seen is not None and holder != seen:
+                        deadline = min(ceiling, max(deadline, _time.monotonic() + self._timeout))
+                    seen = holder
                     age = _time.time() - _os.path.getmtime(str(self._lockpath))
                     if age > self._stale_after:
                         # W472 (register FU-021) — `continue` only once the stale file is gone; a stale lockfile
@@ -397,24 +453,42 @@ class store_lock:
                     # here is exactly the class of defect W348/W349/W367-W369 closed. Raising lets
                     # the caller decide honestly (surface an error, skip the write, or retry);
                     # every caller that cares already handles TimeoutError.
+                    self._unmark_if_last()
                     self._tlock.release()
                     import logging
                     logging.getLogger("config.store_lock").error(
                         "store_lock timeout on %s after %.1fs — refusing to write unserialised",
-                        self._lockpath, self._timeout)
+                        self._lockpath, _time.monotonic() - started)
                     raise TimeoutError(f"store_lock timeout on {self._lockpath.name}")
-                _time.sleep(0.02)
+                _time.sleep(0.01 + 0.015 * _random.random())     # jittered, so waiters do not poll in step
             except OSError:                       # W1710 - any other failure to take the file lock: let go, then raise
                 self._tlock.release()
                 raise
 
     def __exit__(self, *exc):
-        import os as _os
+        import os as _os, time as _time
         try:
             if self._fd is not None:
                 _os.close(self._fd)
+                #  A lockfile that cannot be removed is a lock nobody holds that every other process waits on until
+                #  it is stale. On Windows a sharing violation (a scanner or indexer with the new file open) is
+                #  transient, so the removal is retried, bounded, as atomic_write_json retries its replace.
+                for _attempt in range(25):
+                    try:
+                        _os.unlink(str(self._lockpath))
+                        break
+                    except FileNotFoundError:
+                        break
+                    except PermissionError:
+                        _time.sleep(0.004 * (_attempt + 1))
+                    except OSError:
+                        break
                 try:
-                    _os.unlink(str(self._lockpath))
+                    marked = _os.stat(str(self._waitpath)).st_mtime_ns
+                    if marked >= self._acquired_ns:      # another process waited while this one held the lock
+                        _STORE_HANDOFF[str(self._lockpath)] = _time.monotonic() + 0.25
+                    else:                                # nobody is waiting: the mark is not left behind
+                        _os.unlink(str(self._waitpath))
                 except OSError:
                     pass
         finally:
