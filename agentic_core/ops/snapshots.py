@@ -397,12 +397,23 @@ def _save_manifest(sid: str, m: Dict[str, Any]) -> None:
 
 # ── verify ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+def _customer_upload(rel: str) -> bool:
+    """A customer's uploaded file as received (G16, W3105/W3106): data/migrations/<mandate_id>/<zone>/files/..., the
+    quarantine and raw zones' kept bytes, screened and read by the migration readers, never a store the platform
+    writes. A file named .json there is whatever the customer sent (it may be invalid JSON, and is held so), so its
+    snapshot is verified by its bytes only, never by a store's parser."""
+    parts = pathlib.PurePosixPath(str(rel).replace("\\", "/")).parts
+    return len(parts) >= 5 and parts[0] == "migrations" and parts[3] == "files"
+
+
 def _check_file(p: pathlib.Path, row: Dict[str, Any]) -> Optional[str]:
     from agentic_core.config import StoreUnavailable, read_json_strict
     if not p.exists():
         return "missing from the snapshot"
     if _sha(p) != row["sha256"]:
         return "its bytes are not the bytes the snapshot recorded (sha256 differs)"
+    if _customer_upload(row.get("path", "")):
+        return None
     if p.suffix == ".json":
         try:
             read_json_strict(p, None)
