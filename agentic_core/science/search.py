@@ -138,8 +138,13 @@ def request_digest(provider: str, query: str, rows: int) -> str:
 
 
 def _adapters() -> Dict[str, Any]:
-    from agentic_core.science.providers import crossref, europepmc
-    return {"crossref": crossref, "europepmc": europepmc}
+    from agentic_core.science.providers import arxiv, crossref, ctgov, europepmc, ncbi, openalex
+    #  G33 (W2322): the second provider set answers only from the Owner's held copies (providers/held.py), never sent
+    return {"crossref": crossref, "europepmc": europepmc, "openalex": openalex, "ncbi": ncbi, "arxiv": arxiv,
+            "ctgov": ctgov}
+
+
+HELD_PROVIDERS = ("openalex", "ncbi", "arxiv", "ctgov")
 
 
 def _record_date(src: Dict[str, Any], kind: str) -> Optional[str]:
@@ -219,9 +224,14 @@ def _as_source(src: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Optional[Dict[str, Any]] = None,
-        use_cache: bool = True, now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+        use_cache: bool = True, now: Optional[datetime.datetime] = None,
+        priority: str = "interactive") -> Dict[str, Any]:
     """Screens, searches, joins, filters, keeps and writes the manifest in the caller's own store (by the account's
-    id, as providers.keep keeps a record). Answers the RETRIEVAL record."""
+    id, as providers.keep keeps a record). Answers the RETRIEVAL record. G33 (W2323): a scheduled run (the Observatory's
+    job) asks each adapter at the scheduled priority with the person as its principal, so a fetched provider's request
+    waits behind every interactive one in the same buckets."""
+    if priority not in ("interactive", "scheduled"):
+        raise Refused("the priority is interactive or scheduled")
     from agentic_core.auth import core, owner_ids
     from agentic_core.science.providers import join
     owner_id = owner_ids.account_id_of(user) if core.auth_enabled() else None
@@ -257,7 +267,8 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
             lists.append([])
             entries.append(entry)
             continue
-        got = ad[name].search({"query": query, "rows": p["rows"], "data_class": "person_entered"}, user=user)
+        kw = {} if priority == "interactive" else {"priority": priority, "principal": user}
+        got = ad[name].search({"query": query, "rows": p["rows"], "data_class": "person_entered"}, user=user, **kw)
         fetched = _iso(_now())
         recs = got.get("records") or []
         total = got.get("total_offered")

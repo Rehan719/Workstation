@@ -428,7 +428,8 @@
     {
      "document": "OpenAlex's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row exists"
+     "until": "its docs/SOURCES.json row (openalex-data-licence) is read whole and current, and the Owner's dated decision is entered here; until then nothing is fetched: merged round G33 reads this provider only from the Owner's recorded held copy (agentic_core/science/providers/held.py), which this row does not admit",
+     "sources_row": "openalex-data-licence"
     }
    ],
    "status": "held",
@@ -445,7 +446,8 @@
     {
      "document": "NCBI E-utilities's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row exists"
+     "until": "its docs/SOURCES.json row (ncbi-eutilities-terms) is read whole and current, and the Owner's dated decision is entered here; until then nothing is fetched: merged round G33 reads this provider only from the Owner's recorded held copy (agentic_core/science/providers/held.py), which this row does not admit",
+     "sources_row": "ncbi-eutilities-terms"
     }
    ],
    "status": "held",
@@ -462,7 +464,8 @@
     {
      "document": "arXiv's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row exists"
+     "until": "its docs/SOURCES.json row (arxiv-metadata-licence) is read whole and current, and the Owner's dated decision is entered here; until then nothing is fetched: merged round G33 reads this provider only from the Owner's recorded held copy (agentic_core/science/providers/held.py), which this row does not admit",
+     "sources_row": "arxiv-metadata-licence"
     }
    ],
    "status": "held",
@@ -479,7 +482,8 @@
     {
      "document": "ClinicalTrials.gov's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row exists"
+     "until": "its docs/SOURCES.json row (clinicaltrials-gov-terms) is read whole and current, and the Owner's dated decision is entered here; until then nothing is fetched: merged round G33 reads this provider only from the Owner's recorded held copy (agentic_core/science/providers/held.py), which this row does not admit",
+     "sources_row": "clinicaltrials-gov-terms"
     }
    ],
    "status": "held",

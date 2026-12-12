@@ -601,6 +601,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2727 (G15, W2319): the appraisal tools' terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form
     opens; read each tool's terms and enter its docs/SOURCES.json row (page, date, reader, permits), or allow its
     publisher's host for one session of a round. Default if you say nothing: the forms stay shut and say why.
+  - FU-2737 (G33, W2325): the Scale Navigator's three source rows (SI Brochure, IAU 2012 B2, IAU 2015 B3) are not
+    read; read each page, check the values of docs/instruments/cus/scales.json and enter the rows. Default if you say
+    nothing: every value stays withheld.
+  - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
+    (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
+    you say nothing: none is admitted, and a held abstract is never stored.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

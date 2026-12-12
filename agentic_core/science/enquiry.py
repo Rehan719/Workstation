@@ -49,7 +49,8 @@ MODES: Dict[str, Dict[str, Any]] = {
 }
 ROUTED = {"review": "a review run (P10.12): the Review tab, /api/v1/science/reviews",
           "dossier": "a dossier (P10.14): not built yet (merged round G25)",
-          "monitoring": "monitoring (P10.17): not built yet (merged round G33)",
+          "monitoring": "the Observatory (P10.17): a saved topic run by hand or on its schedule, "
+                        "/api/v1/science/observatory/topics (merged round G33)",
           "computational": "a computation (P10.19): /api/v1/science/runs, with its manifest and envelope (P10.20)"}
 STAGES = ("screen", "plan", "search", "dedup", "read", "verify", "draft")
 SOURCES_SAID = {"library": "your library", "index": "the platform's index (P3.22)",
@@ -128,6 +129,33 @@ def _adapters(given: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return dict(given) if given is not None else search._adapters()
 
 
+def _citation_hop(user: Any, scope, ad: Dict[str, Any], provs: List[str], doc: Dict[str, Any],
+                  ids: List[str]) -> str:
+    """G33 (W2322, FU-2728): the deep mode's ONE HOP of citation lookup, made where an adapter offers one (citations):
+    the works the records read cite, as that provider answers them (a held provider: only those its held copies hold,
+    never fetched), each kept in the caller's store like any record; the stage says how many were found and kept."""
+    offering = [k for k in provs if callable(getattr(ad[k], "citations", None))]
+    if not offering:
+        return "no provider here offers a citation lookup, so none was made"
+    from agentic_core.science.providers import keep
+    parts = []
+    for k in offering:
+        by = getattr(ad[k], "BY", k)
+        pids = [((doc["sources"].get(sid) or {}).get("ids") or {}).get("provider_ids", {}).get(by) for sid in ids]
+        pids = [x for x in pids if isinstance(x, str) and x]
+        got = ad[k].citations(pids, user=user) if pids else {"state": "searched", "records": [], "referenced": 0}
+        if got.get("state") != "searched":
+            parts.append(f"{k}: {got.get('said') or 'not searched'}")
+            continue
+        kept = 0
+        for rec in got.get("records") or []:
+            keep(user, scope, {**rec, "source": search._as_source(rec["source"])})
+            kept += 1
+        parts.append(f"{k}: made, one hop from {len(pids)} records read: {kept} cited works found and kept"
+                     + (f" of {got['referenced']} cited" if isinstance(got.get("referenced"), int) else ""))
+    return "; ".join(parts)
+
+
 def run(user: Any, vsb_id: Optional[str], question: str, mode: str, *, terms: Optional[List[str]] = None,
         adapters: Optional[Dict[str, Any]] = None, lookup: Optional[Callable] = None,
         drafter: Optional[Callable[[str, List[Dict[str, Any]]], Dict[str, Any]]] = None,
@@ -199,8 +227,7 @@ def run(user: Any, vsb_id: Optional[str], question: str, mode: str, *, terms: Op
                       "from": SOURCES_SAID["provider"].format(provider=src.get("provider") or "a provider"),
                       "abstract": ab, "abstract_said_by": (seen.get(str(key)) or {}).get("said_by") if ab else None,
                       "span_ids": [s["id"] for s in spans]})
-    hop = ("no provider here offers a citation lookup, so none was made" if m["citation_hop"] and not any(
-        hasattr(ad[k], "citations") for k in provs) else "made" if m["citation_hop"] else "not in this mode")
+    hop = _citation_hop(user, scope, ad, provs, doc, ids) if m["citation_hop"] else "not in this mode"
     stages.append(_stage("read", t, "read", records=len(items), cut_by_the_mode=cut, abstracts_read=abstracts_read,
                          citation_hop=hop))
 

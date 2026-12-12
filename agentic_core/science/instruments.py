@@ -54,6 +54,11 @@ IS = "a Science-domain Instrument composed through the Instrument Cell and the f
 IS_NOT = ("an entity", "an organism", "a platform", "a sovereign AI", "a fabric", "a governance body",
           "a Chief, Board or CEO", "a physical research system")
 STATUS = "design recorded; not cleared; nothing built"
+#  G33 (merged round; W2325, W2326): the Owner's ruling of 6 Dec (~18:05) placed SC14's increments as a build round
+#  before the audit; they are built and HELD behind this gate, so a record whose increments are built says so (the one
+#  other status a record may carry): nothing of them runs or is shown until the Owner's clearance
+STATUS_BUILT_HELD = "design recorded; not cleared; increments built and held, nothing of them shown"
+STATUSES = (STATUS, STATUS_BUILT_HELD)
 APPROVER = "the Owner alone, by a dated clearance record written by their command on the machine (Gate 4)"
 #  P10.21's NOT: none of these is a dependency of a science instrument
 REFUSED_DEPENDENCIES = ("qpu", "quantum hardware", "hpc", "cloud", "laboratory", "lab equipment", "instrument control")
@@ -130,9 +135,9 @@ def design_problems(rec: Any, name: str) -> List[str]:
         out.append(f"{name}: it states what it is: {IS!r}")
     if tuple(rec.get("is_not") or ()) != IS_NOT:
         out.append(f"{name}: it states each thing it is not: {', '.join(IS_NOT)}")
-    if rec.get("status") != STATUS:
-        out.append(f"{name}: its status reads {STATUS!r} (a record never says it is cleared: only the Owner's "
-                   f"clearance record does)")
+    if rec.get("status") not in STATUSES:
+        out.append(f"{name}: its status reads {STATUS!r} or {STATUS_BUILT_HELD!r} (a record never says it is "
+                   f"cleared: only the Owner's clearance record does)")
     if rec.get("approver") != APPROVER:
         out.append(f"{name}: its approver is {APPROVER!r}")
     for d in rec.get("dependencies_with_licences") or []:
@@ -354,11 +359,11 @@ def cleared(name: str) -> bool:
 def status(name: str) -> str:
     """The sentence a surface reads: the record's own status, or that the Owner cleared it."""
     try:
-        load_design(name)
+        rec = load_design(name)
     except NotARecord:
         return f"no design record for {name}: nothing is cleared or built"
     return (f"design recorded; cleared by the Owner's dated record at digest {design_digest(name)[:12]}"
-            if cleared(name) else STATUS)
+            if cleared(name) else rec["status"])
 
 
 def explore_view(name: str = "CUS") -> Dict[str, Any]:

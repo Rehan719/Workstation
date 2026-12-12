@@ -1,0 +1,107 @@
+{
+ "about": "G33 (merged round; W2325, P10.22 clause 1) - CUS increment 1's sourced reference set: each value with the docs/SOURCES.json row it is read from, how the source gives it (a value exact by definition, a nominal value fixed by resolution, or one computed here from two of those), its unit and its dimension. The Scale Navigator shows a value only when its source row is read and current and names a licence, and only after the Owner's Gate-4 clearance of CUS; a value whose row is not read is withheld and the gap said. Each value was entered from the definition or resolution as known when the round was built (the pages were not read: no outbound access) and is to be checked against the page when its row is read (FU-2737). Scales are shown each as its own value, grouped by dimension; nothing joins one scale to another.",
+ "constants": [
+  {
+   "id": "si-speed-of-light",
+   "quantity": "the speed of light in vacuum (a defining constant of the SI)",
+   "value": 299792458,
+   "unit": "m/s",
+   "basis": "exact by definition",
+   "source_row": "bipm-si-brochure-9"
+  },
+  {
+   "id": "si-caesium-frequency",
+   "quantity": "the caesium-133 hyperfine transition frequency (a defining constant of the SI)",
+   "value": 9192631770,
+   "unit": "Hz",
+   "basis": "exact by definition",
+   "source_row": "bipm-si-brochure-9"
+  }
+ ],
+ "scales": [
+  {
+   "id": "caesium-wavelength",
+   "dimension": "length",
+   "quantity": "the wavelength of the caesium-133 hyperfine transition",
+   "unit": "m",
+   "basis": "computed here: the speed of light divided by the caesium frequency",
+   "computed": {
+    "divide": [
+     "si-speed-of-light",
+     "si-caesium-frequency"
+    ]
+   },
+   "source_row": "bipm-si-brochure-9"
+  },
+  {
+   "id": "earth-equatorial-radius",
+   "dimension": "length",
+   "quantity": "the nominal equatorial radius of the Earth",
+   "value": 6378100.0,
+   "unit": "m",
+   "basis": "a nominal value fixed by resolution",
+   "source_row": "iau-2015-resolution-b3"
+  },
+  {
+   "id": "jupiter-equatorial-radius",
+   "dimension": "length",
+   "quantity": "the nominal equatorial radius of Jupiter",
+   "value": 71492000.0,
+   "unit": "m",
+   "basis": "a nominal value fixed by resolution",
+   "source_row": "iau-2015-resolution-b3"
+  },
+  {
+   "id": "solar-radius",
+   "dimension": "length",
+   "quantity": "the nominal radius of the Sun",
+   "value": 695700000.0,
+   "unit": "m",
+   "basis": "a nominal value fixed by resolution",
+   "source_row": "iau-2015-resolution-b3"
+  },
+  {
+   "id": "astronomical-unit",
+   "dimension": "length",
+   "quantity": "the astronomical unit",
+   "value": 149597870700,
+   "unit": "m",
+   "basis": "exact by definition",
+   "source_row": "iau-2012-resolution-b2"
+  },
+  {
+   "id": "caesium-period",
+   "dimension": "time",
+   "quantity": "one period of the caesium-133 hyperfine transition",
+   "unit": "s",
+   "basis": "computed here: one divided by the caesium frequency",
+   "computed": {
+    "invert": "si-caesium-frequency"
+   },
+   "source_row": "bipm-si-brochure-9"
+  },
+  {
+   "id": "day",
+   "dimension": "time",
+   "quantity": "the day (a unit accepted for use with the SI)",
+   "value": 86400,
+   "unit": "s",
+   "basis": "exact by definition",
+   "source_row": "bipm-si-brochure-9"
+  },
+  {
+   "id": "light-time-one-au",
+   "dimension": "time",
+   "quantity": "the time light takes to cross one astronomical unit",
+   "unit": "s",
+   "basis": "computed here: the astronomical unit divided by the speed of light",
+   "computed": {
+    "divide": [
+     "astronomical-unit",
+     "si-speed-of-light"
+    ]
+   },
+   "source_row": "iau-2012-resolution-b2"
+  }
+ ]
+}

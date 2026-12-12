@@ -525,7 +525,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     your own terminal python -m agentic_core.owner_records instrument-clearance release --instrument CUS --change <the
     change id> with the two attestations; or say it stays not cleared. No round, review, Board or AI clears an
     instrument. Your ruling of 6 December (about 18:05) already lets SC14 build before the audit on its own acceptance
-    record (merged round G33). Default if you say nothing: not cleared, and the page says so.
+    record (merged round G33). Merged round G33 built its increments 1-2 and holds them behind this clearance: nothing
+    of them runs or is shown until your record. Default if you say nothing: not cleared, and the page says so.
     FU-2661, FU-2662, FU-2663, FU-2664 and FU-2665 (merged round G11, W2812): after public release, whether to build
     each of five assurance proposals, in that order: the status vector (P13.7), entity manifests and dossiers, a cost
     register file, formal methods, and standards crosswalks beyond headings. Not asked before then; your decision G1
@@ -560,6 +561,16 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     round) and enter its docs/SOURCES.json row with the page, the date, who read it and what it permits; a form opens
     only where the terms allow its use in software, and AMSTAR 2's item words are then entered from its own document.
     Default if you say nothing: every form stays shut and says why; reviews, screening and GRADE rows still work.
+    FU-2737 (G33, W2325): the Scale Navigator's three source rows (the SI Brochure, IAU 2012 Resolution B2, IAU 2015
+    Resolution B3) are not read, so every scale value is withheld even after a clearance. Read each page, check each
+    value of docs/instruments/cus/scales.json against it, and enter its docs/SOURCES.json row (page, date, reader, the
+    licence, status current). Default if you say nothing: every value stays withheld and says why.
+    FU-2738 (G33, W2322): the second providers (OpenAlex, NCBI E-utilities, arXiv, ClinicalTrials.gov) never connect:
+    each answers only from a copy you obtain outside the platform, put in the data root at science/held/<provider>/ and
+    record at your own terminal (python -m agentic_core.owner_records science-held-source release --provider NAME
+    --held FILE --licence "the licence as you read it", with the two attestations). Read each provider's terms and enter
+    its docs/SOURCES.json row (permits_keeping where an abstract may be kept). Default if you say nothing: none is
+    admitted, and a held abstract is never stored.
     FU-2621 (G07, W2012): start the loop's first whole exercise on the development worker. The rule chooses one open
     row after a replay run (python scripts/organism_exercise.py choose); you decide its Change Control record (a HIGH
     code change) and the chain lands its package; the second exercise (the reviewer's attack list) is a CRITICAL change
@@ -1788,31 +1799,31 @@ every register change (add · close · drop · reslot · route · done · render
     P8.9 2/2 · P8.10 1/2 · P9.1 1/5 · P9.2 0/1 · P9.3 0/2 · P9.4 2/3 · P9.5 3/4 · P9.6 0/0 · P9.7 2/4 ·
     P9.8 1/1 · P9.9 0/0 · P9.10 0/0 · P9.11 0/0 · P9.12 1/1 · P9.13 1/1 · P9.14 3/3 · P9.15 1/1 · P10.1 0/5 ·
     P10.2 0/2 · P10.3 0/1 · P10.4 0/1 · P10.5 1/2 · P10.6 1/3 · P10.8 0/1 · P10.14 1/1 · P10.15 0/0 ·
-    P10.16 0/0 · P10.17 1/1 · P10.18 0/1 · P10.22 0/0 · P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 ·
-    P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 · P11.10 0/0 · P11.11 2/2 · P11.13 0/9 · P11.14 1/1 ·
-    P11.15 2/2 · P11.17 1/1 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.1 1/1 · P12.3 0/0 ·
-    P12.4 0/0 · P12.5 0/1 · P12.6 1/1 · P12.7 2/2 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P14.8 1/1 ·
-    P14.9 3/3 · P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 4/4 · P14.14 1/1 · P14.16 1/1 · P15.8 1/1 ·
-    P15.9 1/1 · P15.10 1/1 · P15.11 1/1 · P15.12 1/1 · P15.14 2/2 · P15.15 1/1 · P15.16 2/2 · P15.17 1/1 ·
-    P15.18 1/1 · P15.19 2/2 · P16.13 1/1 · P16.14 3/4 · P16.15 1/1 · P16.16 1/1 · P16.17 1/1 · P16.18 1/1 ·
-    P16.19 1/1 · P16.20 1/1 · P16.21 1/1 · P16.22 1/1 · P16.23 4/4 · P16.24 1/1 · P16.25 1/1 · P16.32 2/3 ·
-    P16.34 1/1 · P16.35 1/2 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P5.22 1/4 · P13.14 1/1 · P13.15 0/0 ·
-    P13.16 1/1 · P13.17 1/1 · P13.18 0/0 · P13.19 4/4 · P13.20 0/0 · P13.21 0/0 · P13.23 0/0 · P14.15 1/1 ·
-    P14.17 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 · P15.23 1/1 · P16.26 1/1 · P16.27 1/1 · P16.28 1/1 ·
-    P16.29 1/1 · P16.30 1/1 · P16.31 1/1
+    P10.16 0/0 · P10.18 0/1 · P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 ·
+    P11.8 2/2 · P11.9 0/0 · P11.10 0/0 · P11.11 2/2 · P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.17 1/1 ·
+    P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.1 1/1 · P12.3 0/0 · P12.4 0/0 · P12.5 0/1 ·
+    P12.6 1/1 · P12.7 2/2 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P14.8 1/1 · P14.9 3/3 · P14.10 1/1 ·
+    P14.11 1/1 · P14.12 1/1 · P14.13 4/4 · P14.14 1/1 · P14.16 1/1 · P15.8 1/1 · P15.9 1/1 · P15.10 1/1 ·
+    P15.11 1/1 · P15.12 1/1 · P15.14 2/2 · P15.15 1/1 · P15.16 2/2 · P15.17 1/1 · P15.18 1/1 · P15.19 2/2 ·
+    P16.13 1/1 · P16.14 3/4 · P16.15 1/1 · P16.16 1/1 · P16.17 1/1 · P16.18 1/1 · P16.19 1/1 · P16.20 1/1 ·
+    P16.21 1/1 · P16.22 1/1 · P16.23 4/4 · P16.24 1/1 · P16.25 1/1 · P16.32 2/3 · P16.34 1/1 · P16.35 1/2 ·
+    P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P5.22 1/4 · P13.14 1/1 · P13.15 0/0 · P13.16 1/1 · P13.17 1/1 ·
+    P13.18 0/0 · P13.19 4/4 · P13.20 0/0 · P13.21 0/0 · P13.23 0/0 · P14.15 1/1 · P14.17 1/1 · P15.20 1/1 ·
+    P15.21 1/1 · P15.22 1/1 · P15.23 1/1 · P16.26 1/1 · P16.27 1/1 · P16.28 1/1 · P16.29 1/1 · P16.30 1/1 ·
+    P16.31 1/1
   Highest priority in P2.40 (score · area): FU-2429 21.0 domains_ux · FU-2710 15.0 unmapped ·
     FU-2474 13.6 unmapped · FU-2256 12.5 unmapped · FU-2406 9.0 tooling
-  Done: 171 of 343 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 5/15 · P8 9/17 · P9 0/15 · P10 9/25 · P11 6/21 · P12 1/10 · P13 13/22 · P14 7/17 · P15 8/23 · P16 13/38.
+  Done: 173 of 343 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 5/15 · P8 9/17 · P9 0/15 · P10 11/25 · P11 6/21 · P12 1/10 · P13 13/22 · P14 7/17 · P15 8/23 · P16 13/38.
   Follow-up completion weighted by priority — P2: 99.2% of its rows' priority closed (625 of 642 rows); every phase's rows: 96.2% (the retired pre-plan queue left out).
-  Follow-ups: 217 open — 179 ride a plan item (1 high), 0 unscheduled, 38 awaiting the Owner; 1809 done, 20 dropped.
+  Follow-ups: 218 open — 178 ride a plan item (1 high), 0 unscheduled, 40 awaiting the Owner; 1814 done, 20 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 171 of 343 plan entries done, 217 open rows)
+WHERE THIS IS GOING (generated — 173 of 343 plan entries done, 218 open rows)
   PACE, over the last 6 round(s) that closed anything (W3300, W3400, W3401, W3402, W3403, W3404): 7.83 rows closed per round, 1.33 found, net 6.5.
   RATE USED: 7.83 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: 16 open rows — not projected: only 2 of the last 6 build round(s) closed a row on P2.40 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's.
-  ALL OPEN ROWS: 217 — of which 179 ride a plan item ≈ 23 round(s) at the overall rate, and 38 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687, FU-2727) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 172 open item(s) - 169 build ≈ 2683 round(s) at 0.063 item(s)/round, 3 owner-switch (not projected). 171 of 343 plan item(s) carry a DONE marker, across a span of 2681 round(s) (W449 to W3129) - a rate of 0.064 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 172 item(s) remain open, of which 69 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P2, P3, P4, P5, P7, P8, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 100 of 169 build item(s) carry a registered row; the other 69 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  ALL OPEN ROWS: 218 — of which 178 ride a plan item ≈ 23 round(s) at the overall rate, and 40 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687, FU-2727, FU-2737, FU-2738) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 170 open item(s) - 167 build ≈ 2651 round(s) at 0.063 item(s)/round, 3 owner-switch (not projected). 173 of 343 plan item(s) carry a DONE marker, across a span of 2681 round(s) (W449 to W3129) - a rate of 0.065 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 170 item(s) remain open, of which 68 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P2, P3, P4, P5, P7, P8, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 99 of 167 build item(s) carry a registered row; the other 68 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
   BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 16r— · P2.41 1r— · P3.32 1r— · P4.1 6r— · P4.2 2r— · P4.5 5r— · P5.1 9r— · P5.9 1r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
   BIGGEST BUNDLE: P2.40 — one subsystem, 9 row(s) across 1 file(s). It advances those items; only their own ACCEPT criteria close them.
@@ -1828,7 +1839,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 217 (179 scheduled, 1 high · 0 unscheduled · 38 awaiting the Owner) · done 1809 · dropped 20.
+Open 218 (178 scheduled, 1 high · 0 unscheduled · 40 awaiting the Owner) · done 1814 · dropped 20.
   P2.40 — THE FIFTEENTH TRUTH PASS
     FU-2429 [low] [p 21.0] The economy page still renders the retired ungated_bypass_logged transfer status and has no words for the new gate refusals — After W3201 a transfer whose gate is unavailable is refused with a 503 (and a cycle answers blocked_gate_unavailable or blocked_gate_unclear); EconomyOperations.tsx still has a branch for 'ungated_bypass_logged', which no transfer now returns, and shows the refusal only as a generic error. Render the refusal's own sentence and drop the dead branch. W3201's first review also retired 'allowed_action_retried' (the retry now runs inside the gate and answers the gate's own status with retried_inside_gate), so the page's branch for it is dead too. (found W3201 (the board and economy-transfer fail-opens, 2026-12-11))
     FU-2710 [medium] [p 15.0] The Owner's release manifests, outside documents and the lab's requests are not verified against the Owner's signing key: the reader accepts a record on the machine's checks alone — The Owner's ruling of 2026-12-12 ("go with your recommendations"; FU-2453 and FU-2685): one signing key, held only on the Owner's laptop and set up at Sitting 1, signs the Owner's release manifests, outside documents and the lab's requests. The readers (agentic_core/holds.py for release-manifest and external-document; agentic_core/owner_records.py writes them) verify no signature today. ACCEPT: each record carries the Owner's signature over its canonical fields; the public key is pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. No round or AI makes, holds or sees the private key. (found W3402 (the Owner's ruling of 2026-12-12, on FU-2453))
@@ -1960,8 +1971,6 @@ Open 217 (179 scheduled, 1 high · 0 unscheduled · 38 awaiting the Owner) · do
     FU-2298 [medium] [p 2.0] The two scholarly providers' terms pages and API documentation were not read: the round's environment refused their hosts — On 2026-12-06 the round's environment refused Crossref's and Europe PMC's hosts (its proxy: no rule allows them), so the terms rows crossref-rest-api-terms and europe-pmc-web-services-terms are named_not_read with an empty permits (nothing is admitted), the operating rows' published rate figures are null, and the adapters' field names are the shapes as known when the round was built. ACCEPT: the Owner reads the two terms pages (or allows the hosts for one session of a round that reads them); a round enters each row with its page, read_on, read_by, says, permits (no wider than the page) and forbids, the published figures and the documentation's date in docs/SCHOLARLY_PROVIDERS.json, and checks the adapters' fields against the documentation. (found W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6)
   P10.14 — A DOSSIER IS ASSEMBLED FROM RECORDS IN EIGHT PARTS; THE TRANSLATION PART IS ASSESSED APART, NEVER ADVICE
     FU-2729 [low] [p 1.4] No route asks the native model for a screening suggestion: a review's suggestions are machinery only — W2312 (merged round G15, P10.12 clause 3): review.suggest keeps a model's suggestion as one (never a screening, applied only by a person, a model asked twice never two reviewers), but no route asks the native model for a suggestion, so a person screens every record unaided. ACCEPT: a route (behind H48) asks the native model, with the protocol's criteria and the record's held words, for an include / exclude / unsure suggestion with its reason code, kept by review.suggest and shown as the model's; on the floor it says none was made; the guard drives it. (found W2312 (merged round G15, 2026-12-12), from the Science item P10.12 clause 3)
-  P10.17 — THE OBSERVATORY: THE PERSON'S OWN SAVED SEARCHES WATCHED, FINDINGS AS PROPOSALS; THE SECOND PROVIDER SET
-    FU-2728 [low] [p 1.4] The deep enquiry's one hop of citation lookup is made by no provider here: neither admitted adapter offers one — W2310 (merged round G15, P10.11 clause 1): the deep mode makes one hop of citation lookup where a provider offers it; Crossref's and Europe PMC's adapters (agentic_core/science/providers/) declare no citation operation, so the read stage says 'no provider here offers a citation lookup, so none was made'. ACCEPT: when a provider of the second set (P10.17's, merged round G33) offers citations through the one egress gate, its adapter exposes them and the deep mode's read stage makes the one hop and records its count; until then the stage says none was made. (found W2310 (merged round G15, 2026-12-12), from the Science item P10.11 clause 1)
   P11.7 — THE APPEARANCE IS CHECKED IN CI, WITHIN THE MINUTES CAP AND THE STORAGE LIMIT
     FU-2241 [medium] [p 4.1] The appearance step runs no accessibility rule engine yet (MQ32: one pinned, dev-only, offline engine beside the in-house checks) — W2403 (merged round D02) built the appearance step's own checks; the Owner's yes to MQ32 (4 Dec) adds one pinned, dev-only, offline accessibility rule engine in the same step, reporting findings and never compliance. It is not in the tree's dependencies, and adding it changes the lockfile, which this round does not touch. ACCEPT: the engine pinned as a dev dependency (never in the production build), run in the step on the same loads with its findings listed as findings, its leg red on a planted unlabelled control, and the step's added seconds stated. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
   P11.8 — THE SHARED COMPONENTS ARE BUILT ON TOKENS AND SAY HONESTLY WHAT STATE THEY ARE IN
@@ -2150,6 +2159,8 @@ Open 217 (179 scheduled, 1 high · 0 unscheduled · 38 awaiting the Owner) · do
     FU-2664 [low] Whether to build formal methods for the assurance work after public release is the Owner's decision, unasked until then — W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. formal methods were listed by the mandate and placed in the post-release proposals register (the IVVA 2.0 design, section 1). The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then. (found G11 (W2812, V09; P13.13: the post-release proposals register))
     FU-2665 [low] Whether to build standards crosswalks beyond headings (ISO, OWASP, WCAG) after public release is the Owner's decision, unasked until then — W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. the crosswalks are mapping by headings only (V09); fuller crosswalks are a post-release proposal. The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then. (found G11 (W2812, V09; P13.13: the post-release proposals register))
     FU-2687 [low] No worker environment is pinned: simpy, ortools and docling are not present, and installing one is the Owner's — G09 (W3012, I4) wrote locks/worker/simpy.txt, ortools.txt and docling.txt as PENDING: scripts/worker_lock.py pins only what is present and fetches nothing. A worker environment's library has to be installed on the development worker (a download) into its own site folder (WS_WORKER_ENVS/<lib>/site) before its lock can be pinned and the fabric registers it (resource_fabric.ext_registrations). ACCEPT: the Owner's dated word to install each library on the development worker, never into the product's lock or image; the lock rewritten by scripts/worker_lock.py from what is then present; poetry.lock and requirements.txt byte-identical. (found G09 (W3012, P15.13))
+    FU-2737 [low] The Scale Navigator's three source rows are not read, so every scale value is withheld — W2325 (merged round G33, P10.22 clause 1): docs/instruments/cus/scales.json holds values entered from the definitions as known (the SI Brochure's defining constants and the day; IAU 2012 Resolution B2's astronomical unit; IAU 2015 Resolution B3's nominal radii), each naming its docs/SOURCES.json row; the three rows (bipm-si-brochure-9, iau-2012-resolution-b2, iau-2015-resolution-b3) are named_not_read (no outbound access in the round), so the navigator withholds every value even after a clearance. ACCEPT: the Owner (or a round given the publishers' hosts) reads each page, checks each value of scales.json against it, and enters the row's read_on, read_by, licence_says and status current; or says the values stay withheld, and this row closes on that word, dated. (found G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22)
+    FU-2738 [low] The four held providers' terms rows are not read, and no held copy is recorded — W2322 (merged round G33, P10.17 clause 1): OpenAlex, NCBI E-utilities, arXiv and ClinicalTrials.gov answer only from a copy the Owner obtained outside the platform and recorded (python -m agentic_core.owner_records science-held-source release --provider NAME --held FILE --licence WORDS, with the two attestations); none is recorded, so each is not admitted. Their docs/SOURCES.json rows (openalex-data-licence, ncbi-eutilities-terms, arxiv-metadata-licence, clinicaltrials-gov-terms) are named_not_read, so of a held record only its metadata is kept (its abstract shown to the asker, never stored). ACCEPT: the Owner reads each provider's licence and terms, enters the row (permits_keeping where an abstract may be kept), and records any held copy they want searched; or says none is used, and this row closes on that word, dated. (found G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22)
 <!-- followups:end -->
 
 PHASE P1 — TRUTH FIRST (Tier 1; delivered_by: build; ESTIMATED ~14 rounds, ACTUAL 48 (W449—W496, 18 items); plus P1.15 and P1.16 added W469; no P2–P4 item ships until these do)
@@ -11392,7 +11403,7 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       refused.
       NOT: a "knowledge graph" claim; inferred causality.
       ROUNDS: SC08 (two reviews); briefs W2315.
- P10.17 THE OBSERVATORY: THE PERSON'S OWN SAVED SEARCHES WATCHED, FINDINGS AS PROPOSALS; THE SECOND PROVIDER SET.
+ P10.17 ✅ DONE W2323 THE OBSERVATORY: THE PERSON'S OWN SAVED SEARCHES WATCHED, FINDINGS AS PROPOSALS; THE SECOND PROVIDER SET.
       [chartered W2600 · W2322, W2323, SC12 · input 12, 60, 61; census B15, B71, B72]
       IN FULL: THE OBSERVATORY: TOPICS WATCHED BY THE PERSON'S OWN SAVED SEARCHES, RUN BY HAND OR ON THE HEARTBEAT,
       REPORTING NEW RECORDS, CORRECTIONS AND RETRACTIONS AS PROPOSALS; AND THE SECOND PROVIDER SET.
@@ -11412,6 +11423,21 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       run by hand by default (MQ17, answered as recommended, ruled 4 Dec); further providers each on the Owner's dated
       decision (MQ8).
       ROUNDS: SC12 (one review); briefs W2322, W2323.
+      DONE 2026-12-12 (merged round G33, W2322 and W2323): the second provider set (OpenAlex, NCBI E-utilities, arXiv,
+      ClinicalTrials.gov; agentic_core/science/providers/) keeps P10.6's contract but CONNECTS TO NOTHING: each answers
+      only from a held copy the Owner obtained outside the platform and recorded by their own command (owner_records
+      science-held-source: the file's sha256, its name and the licence the Owner read, carried on every record),
+      admitted only while that record and the file's bytes agree; a held abstract is kept only as the provider's own
+      terms row allows (all four named_not_read: FU-2738). OpenAlex's held copy offers the deep enquiry's one hop of
+      citations (FU-2728). The Observatory (agentic_core/science/observatory.py): a topic is a saved P10.7 plan, manual by
+      default; daily or weekly only as N04's science_observe (its runner and due() registered, periodic, its switch the
+      Owner's and off: a schedule is refused while it is off); every text of a topic screened first (fails closed); a
+      run reports new records since the last run, preprint-to-publication links, status changes on sources the person
+      holds and a registry's changed status; a watched living review gets an update proposal the person accepts or
+      dismisses (review.dismiss_update), nothing edited in place; a dossier cannot be watched until P10.14 lands (G25);
+      the notice goes only through the one centre, in-app (kind science_observatory_run, ids and counts only). HS-4 is
+      hold H49. Held by test_w2322_ and test_w2323_ (integration_tests/test_g33_science4.py) and ScienceHub.g33.test.tsx,
+      blinds red.
  P10.18 THE STATISTICS WORKSPACE: VALIDATED METHODS ONLY, ASSUMPTIONS CHECKED AND SAID, AND A META-ANALYSIS ENGINE.
       [chartered W2600 · W2316, SC09 · input 29, 53; census B41, B64, C9]
       CLAUSES: (1) agentic_core/science/stats.py (new): a declared method table (t-tests, Welch, Mann-Whitney,
@@ -11521,7 +11547,7 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       /api/v1/science/instruments/explore (its path names no instrument) serves explore_view, and the Explore tab
       shows the not-cleared sentence and the rejected and refused rows, never a refused figure. Whether CUS is
       cleared stays the Owner's (FU-2660).
- P10.22 AFTER THE GATE-4 CLEARANCE ONLY: CUS INCREMENTS 1-2, ON SOURCED DATA AND BENCHMARKED CASES.
+ P10.22 ✅ DONE W2326 AFTER THE GATE-4 CLEARANCE ONLY: CUS INCREMENTS 1-2, ON SOURCED DATA AND BENCHMARKED CASES.
       [chartered W2600 · W2325, W2326, SC14 · input 40, 44-51; census B55-B61, C9]
       IN FULL: AFTER CLEARANCE ONLY: CUS INCREMENTS 1-2 - A SCALE NAVIGATOR OVER SOURCED DATA, A PATTERN EXPLORER AND
       BENCHMARKED CLASSICAL SIMULATIONS (LATER INCREMENTS LISTED, NOT BUILT).
@@ -11545,6 +11571,19 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       starts only when the clearance is on record and this item is closed, or when the Owner's explicit word to proceed
       without it is recorded, dated, at P5.22.
       ROUNDS: SC14 (one review, placed only on the Owner's Gate-4 clearance); briefs W2325, W2326.
+      DONE 2026-12-12 (merged round G33, W2325 and W2326; the Owner's ruling of 6 Dec ~18:05 placed SC14 as a build round
+      before the audit): increments 1-2 are BUILT AND HELD behind Gate 4. agentic_core/science/cus/ asks the Owner's
+      clearance (instruments.cleared) before it reads, computes or answers anything; until that record every route
+      (/api/v1/science/instruments/navigator, /instruments/patterns, /instruments/patterns/{case_id}/run: no path names
+      the instrument) answers 423 with the not-cleared sentence, and no value, case or result is shown anywhere. The
+      Scale Navigator shows a value only with its SOURCES.json row read, current and licensed (the three rows are not
+      read: FU-2737), grouped by dimension on log axes with nothing joining them. The Pattern Explorer's five classical
+      cases (docs/instruments/cus/cases.json) run through runs.py's contained child (the sandbox block, the network
+      none) at two step sizes against benchmarks derived in docs/SCIENCE_MODEL_BENCHMARKS.json, each within its
+      tolerance and converging (observed order about 3 for the ODEs at their step limits, about 2 for the spatial grid),
+      with stability and limits said; the later increments are listed, not built. HS-6 (H47) is built true and held; the
+      design record's status reads "design recorded; not cleared; increments built and held, nothing of them shown".
+      Whether CUS is cleared stays the Owner's (FU-2660). Held by test_w2325_ and test_w2326_, blinds red.
  P10.23 SCIENCE OUTPUTS LEAVE AS FILES THE PERSON TAKES, EACH TESTED, NONE CLAIMING PEER REVIEW OR AN EXPERIMENT.
       [chartered W2600 · W2321, SC11 · input 75, 76; census B85, B86]
       IN FULL: SCIENCE OUTPUTS LEAVE AS FILES THE PERSON TAKES: MD, TXT, JSON, CSV, BIBTEX, RIS, PDF, DOCX, PPTX AND

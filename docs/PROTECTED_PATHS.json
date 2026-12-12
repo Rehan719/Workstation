@@ -484,6 +484,18 @@
   {
    "glob": "apps/workstation-superapp/src/components/immersive/modelGuard.ts",
    "why": "what a model file must be before the viewer reads it: listed, local, bounded, self-contained (no URI), parsed and never run (W2212, merged round G28)"
+  },
+  {
+   "glob": "agentic_core/science/providers/held.py",
+   "why": "the second provider set is held, never fetched (W2322, merged round G33; P10.17 cl 1): a held copy is read only when the Owner's own record binds its bytes and licence; a loop that could edit it could make a provider connect, or read a copy the Owner did not record"
+  },
+  {
+   "glob": "agentic_core/science/observatory.py",
+   "why": "the Observatory (W2323, merged round G33; P10.17): every topic screened first, a schedule only under the Owner's switch, notices in-app only, an update proposal decided by the person; a loop that could edit it could edit a review in place or schedule what the Owner switched off"
+  },
+  {
+   "glob": "agentic_core/science/cus/**",
+   "why": "the Science instrument's increments 1-2 (W2325, W2326, merged round G33; P10.22): nothing of them runs or is shown before the Owner's Gate-4 clearance; a loop that could edit them could show a figure of an uncleared instrument"
   }
  ],
  "settings": [

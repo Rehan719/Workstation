@@ -1,0 +1,718 @@
+{
+ "held": {
+  "detail": "built, held from the public, ON for review-access accounts"
+ },
+ "not_cleared": {
+  "detail": "design recorded; not cleared: its increments are built and held, and nothing of them runs or is shown until the Owner's Gate-4 clearance"
+ },
+ "topics": {
+  "topics": [
+   {
+    "id": "obs-7a9d86d5cd5a4e3d",
+    "vsb_id": null,
+    "title": "made-up rod damping",
+    "question": "made-up g33 capture question",
+    "terms": [
+     "damping"
+    ],
+    "providers": [
+     "openalex",
+     "arxiv"
+    ],
+    "cadence": "manual",
+    "watch": null,
+    "created_at": "2026-12-12T21:23:22Z",
+    "last_run_at": "2026-12-12T21:23:22Z",
+    "next_due_at": null,
+    "runs": [
+     {
+      "at": "2026-12-12T21:23:22Z",
+      "by": "the person",
+      "retrieval_id": "ret-0777b1bc05f441e3",
+      "first": true,
+      "new": [],
+      "preprint_links": [
+       {
+        "preprint": "arxiv:2401.99001",
+        "publication_doi": "10.5555/madeup.g33.oa1",
+        "said_by": "arxiv",
+        "publication_held": false
+       }
+      ],
+      "status_changes": [],
+      "registration_changes": [],
+      "proposal": null,
+      "notice": "not stored: sign-in is off on this machine, so no notice is kept for a person",
+      "searched": "All 2 providers asked answered and nothing was cut; 3 records returned, 3 kept; evidence up to 2026-12-12T21:23:22Z.",
+      "said": "the first run of this topic: every record it found is its baseline, so none is reported as new"
+     },
+     {
+      "at": "2026-12-12T21:23:22Z",
+      "by": "the person",
+      "retrieval_id": "ret-6bd0560f041e47dc",
+      "first": false,
+      "new": [
+       {
+        "key": "doi:10.5555/madeup.g33.obs3",
+        "title": "Made-up rod damping three",
+        "provider": "openalex"
+       }
+      ],
+      "preprint_links": [],
+      "status_changes": [
+       {
+        "source_id": "src-a918a3acc1b248d8",
+        "title": "Made-up rod damping two",
+        "from": "none_known",
+        "to": "retracted",
+        "said_by": "openalex",
+        "notice_id": null
+       }
+      ],
+      "registration_changes": [],
+      "proposal": null,
+      "notice": "not stored: sign-in is off on this machine, so no notice is kept for a person",
+      "searched": "All 2 providers asked answered and nothing was cut; 4 records returned, 4 kept; evidence up to 2026-12-12T21:23:22Z.",
+      "said": "1 new records, 0 preprint-to-publication links, 1 status changes on records held or registrations watched"
+     }
+    ]
+   }
+  ],
+  "cadences": [
+   "manual",
+   "daily",
+   "weekly"
+  ],
+  "scheduled_runs_on": false,
+  "scheduled_said": "scheduled Observatory runs are off: the Owner's switch auto_science_observe is off, so this topic runs only by hand",
+  "never": "nothing is edited in place: an update proposal is accepted or dismissed by the person"
+ },
+ "held_providers": {
+  "providers": {
+   "openalex": {
+    "admitted": true,
+    "why": null,
+    "files": [
+     {
+      "file": "b.json",
+      "digest": "866e72e5c19f03abee8163e4093d1e7c009f19bbc79c03ee098c57c7aad24dbe",
+      "licence": "made-up licence words for a G33 test copy",
+      "recorded_at": "2026-12-12T21:23:22Z",
+      "read": true,
+      "said": "answered from the Owner's held copy recorded 2026-12-12T21:23:22Z; nothing was fetched and no provider was asked"
+     }
+    ],
+    "licence_row": "openalex-data-licence",
+    "row_status": "named_not_read",
+    "licence_named": "CC0 1.0, as the provider is known to name it for its data (not read in this round)",
+    "provider_name": "OpenAlex"
+   },
+   "ncbi": {
+    "admitted": false,
+    "why": "no held copy is recorded by the Owner for this provider, so nothing was searched",
+    "files": [],
+    "licence_row": "ncbi-eutilities-terms",
+    "row_status": "named_not_read",
+    "licence_named": "the NLM's terms for PubMed records: abstracts may be under their publishers' copyright (not read in this round)",
+    "provider_name": "NCBI E-utilities (PubMed)"
+   },
+   "arxiv": {
+    "admitted": true,
+    "why": null,
+    "files": [
+     {
+      "file": "a.xml",
+      "digest": "d60144f4828aa0f97f804a6e5671991462fb25b2ab3137aaa5901e186961e369",
+      "licence": "made-up licence words for a G33 test copy",
+      "recorded_at": "2026-12-12T21:23:22Z",
+      "read": true,
+      "said": "answered from the Owner's held copy recorded 2026-12-12T21:23:22Z; nothing was fetched and no provider was asked"
+     }
+    ],
+    "licence_row": "arxiv-metadata-licence",
+    "row_status": "named_not_read",
+    "licence_named": "CC0 1.0 for the metadata, as the provider is known to name it; each paper keeps its own licence (not read in this round)",
+    "provider_name": "arXiv"
+   },
+   "ctgov": {
+    "admitted": false,
+    "why": "no held copy is recorded by the Owner for this provider, so nothing was searched",
+    "files": [],
+    "licence_row": "clinicaltrials-gov-terms",
+    "row_status": "named_not_read",
+    "licence_named": "the registry's terms and conditions (not read in this round)",
+    "provider_name": "ClinicalTrials.gov"
+   }
+  },
+  "never": "no held provider connects to anything: each answers only from the Owner's recorded copy"
+ },
+ "navigator_cleared_and_rows_read": {
+  "instrument_increment": "the Scale Navigator (increment 1)",
+  "groups": {
+   "length": [
+    {
+     "id": "caesium-wavelength",
+     "quantity": "the wavelength of the caesium-133 hyperfine transition",
+     "value": 0.03261225571749406,
+     "unit": "m",
+     "log10": -1.4866191609677424,
+     "basis": "computed here: the speed of light divided by the caesium frequency",
+     "source": {
+      "row": "bipm-si-brochure-9",
+      "names": [
+       "the SI Brochure (9th edition)",
+       "BIPM"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": {
+      "divide": [
+       "si-speed-of-light",
+       "si-caesium-frequency"
+      ]
+     }
+    },
+    {
+     "id": "earth-equatorial-radius",
+     "quantity": "the nominal equatorial radius of the Earth",
+     "value": 6378100.0,
+     "unit": "m",
+     "log10": 6.804691324111665,
+     "basis": "a nominal value fixed by resolution",
+     "source": {
+      "row": "iau-2015-resolution-b3",
+      "names": [
+       "IAU 2015 Resolution B3"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": null
+    },
+    {
+     "id": "jupiter-equatorial-radius",
+     "quantity": "the nominal equatorial radius of Jupiter",
+     "value": 71492000.0,
+     "unit": "m",
+     "log10": 7.854257446692839,
+     "basis": "a nominal value fixed by resolution",
+     "source": {
+      "row": "iau-2015-resolution-b3",
+      "names": [
+       "IAU 2015 Resolution B3"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": null
+    },
+    {
+     "id": "solar-radius",
+     "quantity": "the nominal radius of the Sun",
+     "value": 695700000.0,
+     "unit": "m",
+     "log10": 8.84242200335765,
+     "basis": "a nominal value fixed by resolution",
+     "source": {
+      "row": "iau-2015-resolution-b3",
+      "names": [
+       "IAU 2015 Resolution B3"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": null
+    },
+    {
+     "id": "astronomical-unit",
+     "quantity": "the astronomical unit",
+     "value": 149597870700.0,
+     "unit": "m",
+     "log10": 11.17492541204568,
+     "basis": "exact by definition",
+     "source": {
+      "row": "iau-2012-resolution-b2",
+      "names": [
+       "IAU 2012 Resolution B2"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": null
+    }
+   ],
+   "time": [
+    {
+     "id": "caesium-period",
+     "quantity": "one period of the caesium-133 hyperfine transition",
+     "value": 1.0878277570776665e-10,
+     "unit": "s",
+     "log10": -9.96343986389567,
+     "basis": "computed here: one divided by the caesium frequency",
+     "source": {
+      "row": "bipm-si-brochure-9",
+      "names": [
+       "the SI Brochure (9th edition)",
+       "BIPM"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": {
+      "invert": "si-caesium-frequency"
+     }
+    },
+    {
+     "id": "light-time-one-au",
+     "quantity": "the time light takes to cross one astronomical unit",
+     "value": 499.00478383615643,
+     "unit": "s",
+     "log10": 2.6981047091177515,
+     "basis": "computed here: the astronomical unit divided by the speed of light",
+     "source": {
+      "row": "iau-2012-resolution-b2",
+      "names": [
+       "IAU 2012 Resolution B2"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": {
+      "divide": [
+       "astronomical-unit",
+       "si-speed-of-light"
+      ]
+     }
+    },
+    {
+     "id": "day",
+     "quantity": "the day (a unit accepted for use with the SI)",
+     "value": 86400.0,
+     "unit": "s",
+     "log10": 4.936513742478893,
+     "basis": "exact by definition",
+     "source": {
+      "row": "bipm-si-brochure-9",
+      "names": [
+       "the SI Brochure (9th edition)",
+       "BIPM"
+      ],
+      "status": "current",
+      "licence": "made-up licence words (test)",
+      "read_on": "2026-12-12",
+      "shown": true,
+      "why": null
+     },
+     "computed": null
+    }
+   ]
+  },
+  "withheld": [],
+  "no_continuity": "Each scale is shown as its own sourced value; nothing joins them.",
+  "axis": "log10 of the value in the unit shown; one axis per dimension"
+ },
+ "patterns_cleared": {
+  "instrument_increment": "the Pattern Explorer (increment 2)",
+  "cases": [
+   {
+    "id": "undamped-oscillator",
+    "title": "Undamped oscillator",
+    "relationship": "x'' = -omega**2 x (a mass on an ideal spring)",
+    "assumptions": [
+     "linear restoring force",
+     "no friction or driving",
+     "a point mass"
+    ],
+    "domain_of_validity": "small displacements of an ideal linear spring; no damping",
+    "boundary_conditions": "initial value problem: x(0) = 1 m, x'(0) = 0",
+    "references": [
+     "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+    ],
+    "stability": "explicit RK23 (third order) with steps of at most 0.1 s: omega times the step is at most 0.2, inside the method's stability interval on the imaginary axis (|z| < sqrt(3)); the method is not symplectic, so the amplitude drifts slowly over long spans",
+    "limits": "a textbook case over 5 s; nothing about any real system is computed",
+    "variables": [
+     {
+      "name": "x",
+      "unit": "m"
+     },
+     {
+      "name": "v",
+      "unit": "m/s"
+     }
+    ],
+    "variables_count": 2,
+    "parameters": [
+     {
+      "name": "omega",
+      "value": 2.0,
+      "unit": "1/s"
+     }
+    ],
+    "independent": {
+     "name": "t",
+     "unit": "s"
+    },
+    "steps": [
+     {
+      "label": "step at most 0.1 s",
+      "benchmark": "cus-undamped-oscillator",
+      "tolerance": 0.005,
+      "derivation": "x'' = -omega**2 x with x(0) = 1, x'(0) = 0 has x(t) = cos(omega t); here omega = 2 rad/s. The tolerance bounds the error of an explicit third-order method at steps of at most 0.1 s (CUS increment 2: the case is run at two step sizes)."
+     },
+     {
+      "label": "step at most 0.05 s",
+      "benchmark": "cus-undamped-oscillator",
+      "tolerance": 0.005,
+      "derivation": "x'' = -omega**2 x with x(0) = 1, x'(0) = 0 has x(t) = cos(omega t); here omega = 2 rad/s. The tolerance bounds the error of an explicit third-order method at steps of at most 0.1 s (CUS increment 2: the case is run at two step sizes)."
+     }
+    ],
+    "said": "a benchmarked classical case only: nothing here is a finding about the world"
+   },
+   {
+    "id": "damped-oscillator",
+    "title": "Damped oscillator",
+    "relationship": "x'' + 2 zeta omega x' + omega**2 x = 0 (under-damped)",
+    "assumptions": [
+     "linear restoring force",
+     "damping proportional to velocity",
+     "zeta below 1 (under-damped)"
+    ],
+    "domain_of_validity": "linear spring and linear damping, under-damped (zeta = 0.1)",
+    "boundary_conditions": "initial value problem: x(0) = 1 m, x'(0) = 0",
+    "references": [
+     "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+    ],
+    "stability": "explicit RK23 with steps of at most 0.1 s; the eigenvalues have modulus omega = 2 per second, so the step times the modulus is at most 0.2, inside the method's stability region",
+    "limits": "a textbook case over 10 s; nothing about any real system is computed",
+    "variables": [
+     {
+      "name": "x",
+      "unit": "m"
+     },
+     {
+      "name": "v",
+      "unit": "m/s"
+     }
+    ],
+    "variables_count": 2,
+    "parameters": [
+     {
+      "name": "omega",
+      "value": 2.0,
+      "unit": "1/s"
+     },
+     {
+      "name": "zeta",
+      "value": 0.1,
+      "unit": "1"
+     }
+    ],
+    "independent": {
+     "name": "t",
+     "unit": "s"
+    },
+    "steps": [
+     {
+      "label": "step at most 0.1 s",
+      "benchmark": "cus-damped-oscillator",
+      "tolerance": 0.002,
+      "derivation": "x'' + 2 zeta omega x' + omega**2 x = 0 with x(0) = 1, x'(0) = 0 and zeta < 1 has x(t) = exp(-zeta omega t) (cos(wd t) + (zeta omega / wd) sin(wd t)) with wd = omega sqrt(1 - zeta**2); here omega = 2 rad/s and zeta = 0.1, so zeta omega = 0.2 per second and wd = 1.98997487421324 rad/s (computed). The tolerance bounds the error of an explicit third-order method at steps of at most 0.1 s."
+     },
+     {
+      "label": "step at most 0.05 s",
+      "benchmark": "cus-damped-oscillator",
+      "tolerance": 0.002,
+      "derivation": "x'' + 2 zeta omega x' + omega**2 x = 0 with x(0) = 1, x'(0) = 0 and zeta < 1 has x(t) = exp(-zeta omega t) (cos(wd t) + (zeta omega / wd) sin(wd t)) with wd = omega sqrt(1 - zeta**2); here omega = 2 rad/s and zeta = 0.1, so zeta omega = 0.2 per second and wd = 1.98997487421324 rad/s (computed). The tolerance bounds the error of an explicit third-order method at steps of at most 0.1 s."
+     }
+    ],
+    "said": "a benchmarked classical case only: nothing here is a finding about the world"
+   },
+   {
+    "id": "kepler-orbit",
+    "title": "Kepler two-body orbit",
+    "relationship": "r'' = -mu r / |r|**3 (the relative motion of two point masses)",
+    "assumptions": [
+     "two point masses",
+     "Newtonian gravity only",
+     "the relative coordinate (the reduced problem)"
+    ],
+    "domain_of_validity": "the two-body problem with no other force; here the circular orbit of radius 1 m with mu = 1 m**3/s**2",
+    "boundary_conditions": "initial value problem: r(0) = (1, 0) m, r'(0) = (0, 1) m/s",
+    "references": [
+     "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+    ],
+    "stability": "explicit RK23 over one period; the method does not conserve energy or angular momentum exactly, so over many periods the orbit drifts: only one period is run",
+    "limits": "one period of the circular case; no ephemeris, no real body",
+    "variables": [
+     {
+      "name": "x",
+      "unit": "m"
+     },
+     {
+      "name": "y",
+      "unit": "m"
+     },
+     {
+      "name": "vx",
+      "unit": "m/s"
+     },
+     {
+      "name": "vy",
+      "unit": "m/s"
+     }
+    ],
+    "variables_count": 4,
+    "parameters": [
+     {
+      "name": "mu",
+      "value": 1.0,
+      "unit": "m**3/s**2"
+     }
+    ],
+    "independent": {
+     "name": "t",
+     "unit": "s"
+    },
+    "steps": [
+     {
+      "label": "step at most 0.1 s",
+      "benchmark": "cus-kepler-circular-orbit",
+      "tolerance": 0.001,
+      "derivation": "The relative motion r'' = -mu r / |r|**3 with r(0) = (1, 0) m, r'(0) = (0, 1) m/s and mu = 1 m**3/s**2 is the circular orbit of radius 1 m at angular speed sqrt(mu / r**3) = 1 rad/s, so x(t) = cos(t) and y(t) = sin(t); run over one period, 2 pi s. The tolerance bounds the error of an explicit third-order method at steps of at most 0.1 s."
+     },
+     {
+      "label": "step at most 0.05 s",
+      "benchmark": "cus-kepler-circular-orbit",
+      "tolerance": 0.001,
+      "derivation": "The relative motion r'' = -mu r / |r|**3 with r(0) = (1, 0) m, r'(0) = (0, 1) m/s and mu = 1 m**3/s**2 is the circular orbit of radius 1 m at angular speed sqrt(mu / r**3) = 1 rad/s, so x(t) = cos(t) and y(t) = sin(t); run over one period, 2 pi s. The tolerance bounds the error of an explicit third-order method at steps of at most 0.1 s."
+     }
+    ],
+    "said": "a benchmarked classical case only: nothing here is a finding about the world"
+   },
+   {
+    "id": "heat-diffusion",
+    "title": "1D heat diffusion",
+    "relationship": "u_t = alpha u_xx on a rod with both ends held at zero",
+    "assumptions": [
+     "a uniform rod",
+     "constant diffusivity",
+     "no source"
+    ],
+    "domain_of_validity": "linear diffusion on 0 <= x <= 1 m with alpha = 0.1 m**2/s",
+    "boundary_conditions": "u(0, t) = u(1 m, t) = 0; u(x, 0) = sin(pi x)",
+    "references": [
+     "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+    ],
+    "stability": "the method-of-lines system is stiff (its fastest rate grows as 4 alpha / h**2), so an implicit, A-stable method (Radau) integrates it; an explicit method would need steps below h**2 / (2 alpha)",
+    "limits": "one sine mode on a uniform rod; the step size compared is the spatial one",
+    "variables": [
+     {
+      "name": "u1",
+      "unit": "K"
+     },
+     {
+      "name": "u2",
+      "unit": "K"
+     },
+     {
+      "name": "u3",
+      "unit": "K"
+     },
+     {
+      "name": "u4",
+      "unit": "K"
+     },
+     {
+      "name": "u5",
+      "unit": "K"
+     },
+     {
+      "name": "u6",
+      "unit": "K"
+     }
+    ],
+    "variables_count": 7,
+    "parameters": [
+     {
+      "name": "alpha",
+      "value": 0.1,
+      "unit": "m**2/s"
+     },
+     {
+      "name": "h",
+      "value": 0.125,
+      "unit": "m"
+     }
+    ],
+    "independent": {
+     "name": "t",
+     "unit": "s"
+    },
+    "steps": [
+     {
+      "label": "8 intervals (h = 0.125 m)",
+      "benchmark": "cus-heat-diffusion-n8",
+      "tolerance": 0.01,
+      "derivation": "u_t = alpha u_xx on 0 <= x <= L with u(0, t) = u(L, t) = 0 and u(x, 0) = sin(pi x / L) has u(x, t) = exp(-alpha pi**2 t / L**2) sin(pi x / L), so at x = L/2 it is exp(-alpha pi**2 t / L**2); here alpha = 0.1 m**2/s and L = 1 m. The model is the method of lines with 8 intervals (h = L/8, the second-order central difference; u4 is the node at L/2), so it differs from the PDE by a discretisation error of order h**2: the tolerance bounds that error at this h."
+     },
+     {
+      "label": "16 intervals (h = 0.0625 m)",
+      "benchmark": "cus-heat-diffusion-n16",
+      "tolerance": 0.0025,
+      "derivation": "u_t = alpha u_xx on 0 <= x <= L with u(0, t) = u(L, t) = 0 and u(x, 0) = sin(pi x / L) has u(x, t) = exp(-alpha pi**2 t / L**2) sin(pi x / L), so at x = L/2 it is exp(-alpha pi**2 t / L**2); here alpha = 0.1 m**2/s and L = 1 m. The model is the method of lines with 16 intervals (h = L/16, the second-order central difference; u8 is the node at L/2), so it differs from the PDE by a discretisation error of order h**2: the tolerance bounds that error at this h."
+     }
+    ],
+    "said": "a benchmarked classical case only: nothing here is a finding about the world"
+   },
+   {
+    "id": "wave-1d",
+    "title": "1D wave",
+    "relationship": "u_tt = c**2 u_xx on a string with both ends fixed",
+    "assumptions": [
+     "a uniform string",
+     "small amplitude (linear)",
+     "no damping"
+    ],
+    "domain_of_validity": "the linear wave equation on 0 <= x <= 1 m with c = 1 m/s",
+    "boundary_conditions": "u(0, t) = u(1 m, t) = 0; u(x, 0) = sin(pi x), u_t(x, 0) = 0",
+    "references": [
+     "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+    ],
+    "stability": "the method-of-lines system has purely imaginary rates up to about 2 c / h; DOP853 with tight tolerances follows them over one period; the spatial grid's phase error grows with time",
+    "limits": "one sine mode over one period; the step size compared is the spatial one",
+    "variables": [
+     {
+      "name": "u1",
+      "unit": "m"
+     },
+     {
+      "name": "u2",
+      "unit": "m"
+     },
+     {
+      "name": "u3",
+      "unit": "m"
+     },
+     {
+      "name": "u4",
+      "unit": "m"
+     },
+     {
+      "name": "u5",
+      "unit": "m"
+     },
+     {
+      "name": "u6",
+      "unit": "m"
+     }
+    ],
+    "variables_count": 14,
+    "parameters": [
+     {
+      "name": "c",
+      "value": 1.0,
+      "unit": "m/s"
+     },
+     {
+      "name": "h",
+      "value": 0.125,
+      "unit": "m"
+     }
+    ],
+    "independent": {
+     "name": "t",
+     "unit": "s"
+    },
+    "steps": [
+     {
+      "label": "8 intervals (h = 0.125 m)",
+      "benchmark": "cus-wave-n8",
+      "tolerance": 0.05,
+      "derivation": "u_tt = c**2 u_xx on 0 <= x <= L with u(0, t) = u(L, t) = 0, u(x, 0) = sin(pi x / L) and u_t(x, 0) = 0 has u(x, t) = cos(c pi t / L) sin(pi x / L), so at x = L/2 it is cos(c pi t / L); here c = 1 m/s and L = 1 m, over one period (2 s). The model is the method of lines with 8 intervals (h = L/8); its error against the PDE is of order h**2 (a phase error that grows with t): the tolerance bounds it at this h over this span."
+     },
+     {
+      "label": "16 intervals (h = 0.0625 m)",
+      "benchmark": "cus-wave-n16",
+      "tolerance": 0.015,
+      "derivation": "u_tt = c**2 u_xx on 0 <= x <= L with u(0, t) = u(L, t) = 0, u(x, 0) = sin(pi x / L) and u_t(x, 0) = 0 has u(x, t) = cos(c pi t / L) sin(pi x / L), so at x = L/2 it is cos(c pi t / L); here c = 1 m/s and L = 1 m, over one period (2 s). The model is the method of lines with 16 intervals (h = L/16); its error against the PDE is of order h**2 (a phase error that grows with t): the tolerance bounds it at this h over this span."
+     }
+    ],
+    "said": "a benchmarked classical case only: nothing here is a finding about the world"
+   }
+  ],
+  "later_increments_not_built": [
+   "comparative analytics with a null model and multiple-comparison control",
+   "anomaly flags against a stated null (never a discovery)",
+   "sonification with a recorded mapping and a text alternative",
+   "bounded small models of quantum systems solved classically",
+   "tensor networks (rejected for this programme on the machine's size)"
+  ],
+  "said": "a benchmarked classical case only: nothing here is a finding about the world"
+ },
+ "case_run": {
+  "case": "heat-diffusion",
+  "title": "1D heat diffusion",
+  "steps": [
+   {
+    "label": "8 intervals (h = 0.125 m)",
+    "run_id": "run-170bbfb3ef5840e9",
+    "outcome": "completed",
+    "why": "computed in a contained child process within its envelope",
+    "classification": "validated",
+    "max_abs_error": 0.004732795045215177,
+    "tolerance": 0.01,
+    "within": true,
+    "compared_said": null
+   },
+   {
+    "label": "16 intervals (h = 0.0625 m)",
+    "run_id": "run-c05c59935d1a437c",
+    "outcome": "completed",
+    "why": "computed in a contained child process within its envelope",
+    "classification": "validated",
+    "max_abs_error": 0.0011821608179702903,
+    "tolerance": 0.0025,
+    "within": true,
+    "compared_said": null
+   }
+  ],
+  "convergence": {
+   "converged": true,
+   "observed_order": 2.001266137976825,
+   "said": "the error fell from 0.00473 to 0.00118 as the step halved (observed order 2.00)"
+  },
+  "stability": "the method-of-lines system is stiff (its fastest rate grows as 4 alpha / h**2), so an implicit, A-stable method (Radau) integrates it; an explicit method would need steps below h**2 / (2 alpha)",
+  "limits": "one sine mode on a uniform rod; the step size compared is the spatial one",
+  "assumptions": [
+   "a uniform rod",
+   "constant diffusivity",
+   "no source"
+  ],
+  "domain_of_validity": "linear diffusion on 0 <= x <= 1 m with alpha = 0.1 m**2/s",
+  "boundary_conditions": "u(0, t) = u(1 m, t) = 0; u(x, 0) = sin(pi x)",
+  "outcome": "within its benchmark's tolerance at both steps",
+  "said": "a benchmarked classical case only: nothing here is a finding about the world"
+ }
+}

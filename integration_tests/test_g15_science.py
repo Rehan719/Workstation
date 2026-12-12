@@ -296,7 +296,8 @@ def test_w2311_the_hub_has_six_tabs_held_where_held_verify_withholds_and_explore
     e = client.get("/api/v1/science/instruments/explore")
     assert e.status_code == 200
     cus = next(x for x in e.json()["instruments"] if x["instrument"] == "CUS")
-    assert cus["status"] == "design recorded; not cleared; nothing built" and cus["cleared"] is False
+    #  G33 (W2325, W2326; on purpose): the increments are built and held behind Gate 4, and the record says so
+    assert cus["status"] == I.STATUS_BUILT_HELD and cus["cleared"] is False
     assert cus["rejected_and_refused"] == I.explore_view("CUS")["rejected_and_refused"] and cus["rejected_and_refused"]
     for fig in I.figures_refused("CUS"):
         assert fig not in e.text and fig.lower() not in e.text.lower()

@@ -57,6 +57,6 @@
  "recovery": "A failed case's benchmark or tolerance is corrected only through a reviewed change to the benchmarks register; nothing is retried silently.",
  "rollback": "The instrument is withdrawn by the Owner's withdrawal of the clearance record (a later record of their command); its hold (H47) stays built false until an increment lands, and every surface then reads 'not cleared'. No data of a person's depends on it.",
  "approver": "the Owner alone, by a dated clearance record written by their command on the machine (Gate 4)",
- "status": "design recorded; not cleared; nothing built",
+ "status": "design recorded; not cleared; increments built and held, nothing of them shown",
  "claims_ledger": "docs/instruments/CUS_CLAIMS.json"
 }

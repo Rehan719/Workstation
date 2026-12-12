@@ -193,7 +193,7 @@ proxy sends /api to :8000), and `npm run build` produces the static `dist/`.
 
 ```
 agentic_core/          — FastAPI backend (the real code)
-  app_mvp.py           — entrypoint; 1019 API operations (method+path; 935 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
+  app_mvp.py           — entrypoint; 1029 API operations (method+path; 944 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
   ai/                  — the NATIVE fabric: owned models, orchestration, swarm, memory, homeostasis
   ai/gateway.py        — in-house-first routing (native fabric → optional external providers)
   gaas/v5/             — constitutional interceptor engine + hash-chained UEG audit log
@@ -301,6 +301,10 @@ In plain words, what the merged rounds added. Held features stay held, and nothi
 - **G05 and G15, Science 1 and 2:** search records, verification levels, calibration, statistics and modelling, then
   enquiry, the hub's tabs, review runs and systematic reviews. The hazard screen fails closed: until a qualified
   reviewer supplies its pattern file, Science drafting, search and model runs refuse.
+- **G33, Science 4:** OpenAlex, PubMed, arXiv and ClinicalTrials.gov answer only from a copy the Owner obtained
+  outside the platform and recorded, never a live connection; the Observatory watches a person's saved searches and
+  offers changes as proposals they decide. The Science instrument's first two parts are built and held until the
+  Owner's Gate-4 clearance.
 - **G06, operations 1:** incidents, diagnosis, snapshots and one erasure journal.
 - **G07, the improvement loop:** its verifier, reviewer, package and replay, in a sandbox. A person decides each
   change; the first whole exercise is the Owner's.

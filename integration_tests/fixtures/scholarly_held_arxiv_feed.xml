@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title>MADE-UP FIXTURE in the provider's shape (G33); no real preprint</title>
+  <entry>
+    <id>http://arxiv.org/abs/2401.99001v2</id>
+    <updated>2024-02-01T10:00:00Z</updated>
+    <published>2024-01-05T10:00:00Z</published>
+    <title>A made-up preprint on lattice vibration damping</title>
+    <summary>We model lattice vibration damping in made-up rods; p&lt;0.05 is not claimed.</summary>
+    <author><name>A. Madeup</name></author>
+    <arxiv:doi>10.5555/madeup.g33.oa1</arxiv:doi>
+    <arxiv:journal_ref>A Made-Up Journal of Vibration 1 (2024)</arxiv:journal_ref>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.99002v1</id>
+    <updated>2024-02-10T10:00:00Z</updated>
+    <published>2024-02-10T10:00:00Z</published>
+    <title>Another made-up preprint on rod resonance</title>
+    <summary>A made-up note.</summary>
+    <author><name>C. Invented</name></author>
+  </entry>
+</feed>

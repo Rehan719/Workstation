@@ -115995,6 +115995,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  names (the block, agentic_core/, the benchmark table; all in the image) are named from its own file, so this
         #  census finds no load in _contained it cannot name
         "agentic_core/science/runs.py::code_revision": [],
+        #  CHANGED ON PURPOSE (G33, W2325 and W2326, 2026-12-12): the instrument's increments' routes reach
+        #  agentic_core/science/cus/__init__.py read, which opens a declared file under docs/instruments/cus/ (the image
+        #  copies docs/) by a name its callers give as a constant (scales.json, cases.json)
+        "agentic_core/science/cus/__init__.py::read": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -138129,7 +138133,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  held as a gate (found by its `what` in test_w2324_the_design_record_, with its release-list item)
     #  CHANGED ON PURPOSE (2026-12-12, W2312, W2313, W2319, merged round G15): H48, the Science review runs (P10.12-P10.13's
     #  HS-2; dossiers join it in G25), built and held as a gate (found by its `what` in test_w2311_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 49)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-12, W2323, merged round G33): H49, the Science Observatory (P10.17's HS-4), built and
+    #  held as a gate (found by its id in test_g33_registers_); and H47 (CUS) is built now, its increments held behind it
+    #  and the Owner's Gate-4 clearance (W2325, W2326)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 50)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -146896,8 +146903,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
 
     #  review 2 (G15): the Science holds H46 (enquiry) and H48 (reviews) open for A and B only, as H16 above
     _was_g15 = _h1905.is_open
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G33): the Observatory's hold H49 opens for A and B only too
     monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
-        full["a"], full["b"])) if hid in ("H46", "H48") else _was_g15(hid, user))
+        full["a"], full["b"])) if hid in ("H46", "H48", "H49") else _was_g15(hid, user))
 
     def _g15_w1719_enquiry():
         eid = f"enq-{uuid.uuid4().hex[:16]}"
@@ -146921,6 +146929,16 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
 
     BODIES["/api/v1/science/reviews/{review_id}/actions"] = {"action": "screen", "record": "src-0123456789abcdef",
                                                              "decision": "include"}
+
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G33, W2323): A's Observatory topic (made through the module as A,
+    #  its words screened first), read, run, scheduled and a proposal decided as B; A's file's bytes held unchanged
+    def _g33_w1719_topic():
+        from agentic_core.science import observatory as _ob_g33
+        return _ob_g33.create_topic(full["a"] + "-id", None, question=f"w1719 a made-up topic {can}",
+                                    terms=["w1719 made up"], providers=["crossref"])["id"]
+
+    BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
+    BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
 
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
@@ -147137,6 +147155,8 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  H48 open for A and B only, and A's file's bytes held unchanged
         "enquiry_id": (_g15_w1719_enquiry, lambda i: f"/api/v1/science/enquiry/{i}", lambda i: _ev2302w1719_file()),
         "review_id": (_g15_w1719_review, lambda i: f"/api/v1/science/reviews/{i}", lambda i: _ev2302w1719_file()),
+        "topic_id": (_g33_w1719_topic, lambda i: f"/api/v1/science/observatory/topics/{i}",
+                     lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))

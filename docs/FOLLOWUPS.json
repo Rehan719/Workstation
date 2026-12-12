@@ -43066,8 +43066,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2322",
       "note": "",
       "slot_source": "the second provider set (P10.17, merged round G33) brings the first provider that may offer citations",
       "tier": 3,
@@ -43076,7 +43076,12 @@
         "file": "agentic_core/science/providers/__init__.py",
         "by": "W2310",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G33 (W2322): OpenAlex's held adapter offers citations (one hop, only works the Owner's held copies hold, never fetched); the deep mode's read stage makes the hop, keeps what it finds and says how many (enquiry._citation_hop); held by test_w2322_the_deep_enquiry_makes_its_one_citation_hop_through_a_held_provider Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2729",
@@ -43234,6 +43239,128 @@
       "note": "",
       "tier": 2,
       "slot_source": "G28's own find (W2216): P9.14 clause 1 cites seam 17"
+    },
+    {
+      "id": "FU-2739",
+      "title": "The second scholarly provider set (OpenAlex, NCBI E-utilities, arXiv, ClinicalTrials.gov) has no adapter",
+      "why": "P10.17 clause 1 (W2322's brief, absorbed into merged round G33): the item's clause was not built. ACCEPT: the item's ACCEPT for clause 1 (no outbound call; each provider admitted only on the Owner's decision), held by test_w2322_.",
+      "source": "G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/providers/held.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.17",
+      "status": "done",
+      "closed_by": "W2322",
+      "note": "",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G33 (W2322); held by test_w2322_ in integration_tests/test_g33_science4.py (and ScienceHub.g33.test.tsx), blinds red (S/plan/g33.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2740",
+      "title": "The Observatory (a person's saved searches watched, findings as proposals) is not built",
+      "why": "P10.17 clauses 2-6 (W2323's brief, absorbed into merged round G33): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2323_ and the Hub's rendered tests.",
+      "source": "G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/observatory.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.17",
+      "status": "done",
+      "closed_by": "W2323",
+      "note": "",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G33 (W2323); held by test_w2323_ in integration_tests/test_g33_science4.py (and ScienceHub.g33.test.tsx), blinds red (S/plan/g33.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2741",
+      "title": "The Science instrument's Scale Navigator (increment 1) is not built",
+      "why": "P10.22 clause 1 (W2325's brief, absorbed into merged round G33, placed before the audit by the Owner's ruling of 6 Dec ~18:05): the clause was not built. ACCEPT: the item's ACCEPT for clause 1 and clause 5, held by test_w2325_.",
+      "source": "G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/cus/scales.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.22",
+      "status": "done",
+      "closed_by": "W2325",
+      "note": "",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G33 (W2325); held by test_w2325_ in integration_tests/test_g33_science4.py (and ScienceHub.g33.test.tsx), blinds red (S/plan/g33.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2742",
+      "title": "The Science instrument's Pattern Explorer and classical cases (increment 2) are not built",
+      "why": "P10.22 clauses 2-4 (W2326's brief, absorbed into merged round G33): the clauses were not built. ACCEPT: the item's ACCEPT for clauses 2-4, held by test_w2326_.",
+      "source": "G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/cus/patterns.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.22",
+      "status": "done",
+      "closed_by": "W2326",
+      "note": "",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G33 (W2326); held by test_w2326_ in integration_tests/test_g33_science4.py (and ScienceHub.g33.test.tsx), blinds red (S/plan/g33.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2737",
+      "title": "The Scale Navigator's three source rows are not read, so every scale value is withheld",
+      "why": "W2325 (merged round G33, P10.22 clause 1): docs/instruments/cus/scales.json holds values entered from the definitions as known (the SI Brochure's defining constants and the day; IAU 2012 Resolution B2's astronomical unit; IAU 2015 Resolution B3's nominal radii), each naming its docs/SOURCES.json row; the three rows (bipm-si-brochure-9, iau-2012-resolution-b2, iau-2015-resolution-b3) are named_not_read (no outbound access in the round), so the navigator withholds every value even after a clearance. ACCEPT: the Owner (or a round given the publishers' hosts) reads each page, checks each value of scales.json against it, and enters the row's read_on, read_by, licence_says and status current; or says the values stay withheld, and this row closes on that word, dated.",
+      "source": "G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22",
+      "found": "2026-12-12",
+      "files": [
+        "docs/instruments/cus/scales.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2738",
+      "title": "The four held providers' terms rows are not read, and no held copy is recorded",
+      "why": "W2322 (merged round G33, P10.17 clause 1): OpenAlex, NCBI E-utilities, arXiv and ClinicalTrials.gov answer only from a copy the Owner obtained outside the platform and recorded (python -m agentic_core.owner_records science-held-source release --provider NAME --held FILE --licence WORDS, with the two attestations); none is recorded, so each is not admitted. Their docs/SOURCES.json rows (openalex-data-licence, ncbi-eutilities-terms, arxiv-metadata-licence, clinicaltrials-gov-terms) are named_not_read, so of a held record only its metadata is kept (its abstract shown to the asker, never stored). ACCEPT: the Owner reads each provider's licence and terms, enters the row (permits_keeping where an abstract may be kept), and records any held copy they want searched; or says none is used, and this row closes on that word, dated.",
+      "source": "G33 (merged round, 2026-12-12: W2322, W2323, W2325, W2326), from the Science items P10.17 and P10.22",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/providers/held.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
     }
   ],
   "routes": [
