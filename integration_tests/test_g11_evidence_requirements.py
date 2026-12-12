@@ -178,6 +178,52 @@ def test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high(
         assert I.CLEARANCE_STORE not in src or rel == "agentic_core/science/instruments.py", rel
 
 
+def test_w2324_a_clearance_refuses_a_rejected_withdrawn_or_superseded_filing(tmp_path, monkeypatch):
+    """G11 follow-up: the Owner's clearance rests only on a filing still in play. A filing the Board rejected, one
+    withdrawn, one in any other closed status, or one superseded by a later filing of the same record is refused in
+    plain words and nothing is written; the Owner files again and clears the new filing at the terminal, and that
+    clears. Approving the HIGH change still clears nothing; a filing rejected after the clearance clears nothing."""
+    from agentic_core import owner_records as orx
+    from agentic_core.api import change_control as cc
+    from scripts import instrument_record as ir
+    monkeypatch.setattr(I, "clearance_path", lambda: tmp_path / "owner_instrument_clearances.json")
+    (tmp_path / "cca").mkdir()
+    monkeypatch.setattr(cc, "_CCA_STORE", tmp_path / "cca")
+    store = I.clearance_path()
+
+    def filing(at):
+        cca = ir.file_change("CUS")["change"]
+        cc._save_change({**cc._load_change(cca), "submitted_at": at})
+        return cca
+
+    def refused(cca, words):
+        with pytest.raises(orx.Refused) as why:
+            orx.record("instrument-clearance", "release", _yes(I.CLEARANCE_ATTESTATIONS),
+                       fields={"instrument": "CUS", "change": cca})
+        assert words in str(why.value) and "file the design again" in str(why.value).lower(), str(why.value)
+        assert not store.exists() and I.cleared("CUS") is False
+
+    first = filing("2026-12-01T00:00:00Z")
+    for st, words in (("rejected", "the Board rejected it"), ("withdrawn", "it was withdrawn"),
+                      ("superseded", "a later filing replaced it"), ("reverted", "its status is 'reverted'")):
+        cc._save_change({**cc._load_change(first), "status": st})
+        assert I.change_problem(first, "CUS", I.design_digest("CUS")), st
+        refused(first, words)
+    #  the Owner files again: even were the first live, the later filing supersedes it
+    cc._save_change({**cc._load_change(first), "status": "submitted"})
+    second = filing("2026-12-02T00:00:00Z")
+    refused(first, f"{second} is a later filing")
+    #  approving the new filing clears nothing; the Owner's own record at the terminal clears it
+    cc._save_change({**cc._load_change(second), "status": "approved"})
+    assert I.cleared("CUS") is False
+    orx.record("instrument-clearance", "release", _yes(I.CLEARANCE_ATTESTATIONS),
+               fields={"instrument": "CUS", "change": second})
+    assert I.cleared("CUS") is True
+    #  the Board rejecting the filing after the clearance: not cleared
+    cc._save_change({**cc._load_change(second), "status": "rejected"})
+    assert I.cleared("CUS") is False and I.status("CUS") == I.STATUS
+
+
 def test_w2324_fu2125_every_economy_hold_title_is_reserved_the_capital_fund_reversal_among_them():
     """FU-2125: a submitted change titled as the capital fund reversal's hold is refused (422) and the refusal's
     sentence names it; every economy hold title prefix the governance module defines is in its one reserved list, and

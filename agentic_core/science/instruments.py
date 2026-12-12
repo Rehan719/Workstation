@@ -284,7 +284,9 @@ def clearance_records() -> List[Dict[str, Any]]:
 
 def change_problem(cca_id: str, name: str, digest: str) -> Optional[str]:
     """Why a change is not this design's Gate 4 filing, or None: an instrument_design change, HIGH or above, titled
-    for the instrument, its description naming the digest."""
+    for the instrument, its description naming the digest, and still in play: not rejected, withdrawn, superseded by a
+    later filing of the same record, or in any other closed status (G11 follow-up). Read at the Owner's record and again
+    by cleared(), so a filing rejected or withdrawn after the clearance clears nothing either."""
     from agentic_core.api import change_control as cc
     if not cc._valid_cca_id(str(cca_id or "")):
         return f"{cca_id!r} is not a change id"
@@ -297,6 +299,38 @@ def change_problem(cca_id: str, name: str, digest: str) -> Optional[str]:
         return f"{cca_id} is filed below HIGH"
     if digest not in str(c.get("description") or ""):
         return f"{cca_id} names another digest of the record: file it again for the record as it is now"
+    st = c.get("status") or "submitted"
+    if st not in LIVE_FILING_STATUSES:
+        said = {"rejected": "the Board rejected it", "withdrawn": "it was withdrawn",
+                "superseded": "a later filing replaced it"}.get(st, f"its status is {st!r}")
+        return (f"{cca_id} is not a live filing ({said}): a clearance cannot rest on it. File the design again "
+                f"(python scripts/instrument_record.py file {name}) and clear that filing if you still want to")
+    later = _later_filing(cc, c, name, digest)
+    if later:
+        return (f"{cca_id} is superseded: {later} is a later filing of the same record. Clear that one, or file "
+                f"the design again if you want to")
+    return None
+
+
+#  G11 follow-up - a clearance rests only on a filing still in play: submitted, under review, approved or implemented
+#  (approval is not needed and clears nothing). Rejected, withdrawn, superseded or any other status is refused.
+LIVE_FILING_STATUSES = frozenset(("submitted", "under_review", "approved", "implemented"))
+
+
+def _later_filing(cc: Any, c: Dict[str, Any], name: str, digest: str) -> Optional[str]:
+    """The id of a later live filing of this record at this digest, which supersedes c, or None. Later is a strictly
+    later submitted_at (two filings in the same second supersede neither: no order is guessed)."""
+    mine = str(c.get("submitted_at") or "")
+    for p in sorted(cc._CCA_STORE.glob("*.json")):
+        if p.stem == c.get("cca_id") or not cc._valid_cca_id(p.stem):
+            continue
+        o = cc._load_change(p.stem)
+        if not (isinstance(o, dict) and o.get("change_type") == CHANGE_TYPE and o.get("title") == change_title(name)
+                and digest in str(o.get("description") or "")
+                and (o.get("status") or "submitted") in LIVE_FILING_STATUSES):
+            continue
+        if str(o.get("submitted_at") or "") > mine:
+            return str(o.get("cca_id") or p.stem)
     return None
 
 

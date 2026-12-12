@@ -254,7 +254,9 @@ def _document_kind() -> Dict[str, Any]:
 def _clearance_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
     """W2324 (SC13, merged round G11; P10.21) - the Owner's Gate-4 clearance of a Science instrument: bound to the
     digest of its design record and ledger as they are now, and to the Change Control change that is its HIGH filing.
-    A record that does not read whole, or a change that is not its filing, is refused and nothing is written."""
+    A record that does not read whole, or a change that is not its filing, is refused and nothing is written; so is a
+    filing the Board rejected, one withdrawn, or one superseded by a later filing (G11 follow-up): the Owner files
+    again (scripts/instrument_record.py file NAME) and clears that filing if they still want to."""
     from agentic_core import holds as H
     from agentic_core.science import instruments as I
     if action == "withdraw":
@@ -267,7 +269,7 @@ def _clearance_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
         raise Refused(str(why)) from None
     why = I.change_problem(fields["change"], fields["instrument"], digest)
     if why:
-        raise Refused(f"the change is not this record's Gate 4 filing: {why}")
+        raise Refused(f"this change cannot carry the clearance: {why}. Nothing was written")
     return {"design_digest": digest, **fields}
 
 
