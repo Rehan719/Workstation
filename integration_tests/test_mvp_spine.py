@@ -184598,10 +184598,11 @@ def test_w2909_review2_a_refused_tool_answer_is_not_reviewed(monkeypatch):
 # ── W2901 (MCP-A01, P14.1): contracts carry a version, digest, class and namespace; one kept-text form ───────────────
 def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(monkeypatch, tmp_path):
     """W2901 (MCP-A01, P14.1; ACCEPT 1 and 5). Held here:
-    L1 every one of the 67 registrations carries the six fields: contract_version (from resource_fabric._CONTRACT, a
+    L1 every one of the 76 registrations carries the six fields: contract_version (from resource_fabric._CONTRACT, a
        row for each and none for anything else), schema_digest (sha256 of the RFC 8785 form of inputs, required,
        yields and persists), namespace (workstation.<resource_class>.<id>), side_effect_class, data_class and
-       trust_class; the data class is set by the rule only (a form by its domain, everything else not_declared);
+       trust_class; the data class is set by the rule only (a form by its domain, G16's nine migration file readers
+       customer_import, everything else not_declared);
     L2 the side-effect class table: nothing S0, side_effect S1, records S2, not declared S2 (never S0); S3 and above
        only raised, with what was read; a planted registration that writes records reads S2;
     L3 docs/FABRIC_CONTRACTS.json is what the registry renders now; --check refuses an inputs, required or persists
@@ -184623,9 +184624,19 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
 
     #  L1 and L4
     ids = [r["id"] for r in _fab._REGISTRY]
-    assert len(ids) == 67 == len(set(ids)), len(ids)
+    #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76
+    assert len(ids) == 76 == len(set(ids)), len(ids)
     assert set(_fab._CONTRACT) == set(ids), sorted(set(_fab._CONTRACT) ^ set(ids))
     kept_classes = _dc.KEPT_IN_DOMAINS
+    #  G16 (BM-04 W3105): the nine readers of the migration file source, each customer_import (barred: never sent to
+    #  any model), the only registrations of resource class migration, and the fabric starts none of them (S0)
+    readers = {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
+                                                 "docx", "zip")}
+    assert {r for r in ids if _fab._BY_ID[r]["resource_class"] == "migration"} == readers
+    assert "customer_import" in _dc.CLASSES and "customer_import" in _dc.BARRED
+    for rid in readers:
+        c = _ic.contract(rid)
+        assert (c["data_class"], c["persists"], c["side_effect_class"]) == ("customer_import", "nothing", "S0"), rid
     for rid in ids:
         c = _ic.contract(rid)
         assert all(k in c for k in _ic.CONTRACT_FIELDS), (rid, [k for k in _ic.CONTRACT_FIELDS if k not in c])
@@ -184639,7 +184650,8 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
         assert c["side_effect_class"] in _ic.SIDE_EFFECT_CLASSES, rid
         assert c["trust_class"] == "platform" and c["trust_class"] in _ic.TRUST_CLASSES, rid
         form = _fab._FORM_BY_ID.get(rid)
-        want_class = kept_classes.get(form["domain"].lower(), "person_entered") if form else "not_declared"
+        want_class = (kept_classes.get(form["domain"].lower(), "person_entered") if form
+                      else "customer_import" if rid in readers else "not_declared")
         assert c["data_class"] == want_class, (rid, c["data_class"], want_class)
         assert c["data_class"] == "not_declared" or c["data_class"] in _dc.CLASSES, rid
     assert {"platform_metadata", "entity_metadata"} <= set(_dc.CLASSES)
@@ -184731,7 +184743,8 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
 def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_listed():
     """W2901 (P14.1 ACCEPT 3): agentic_core/mcp/exclusions.py's pinned EXCLUDED is exactly what derive() computes from the
     registry now - the fifteen kept forms (religion, care, education and law), the six privileged resources and any
-    registration of a kept data class - and listable() leaves none of them in."""
+    registration of a kept data class (G16's nine migration file readers, customer_import) - and listable() leaves
+    none of them in."""
     from agentic_core.ai import data_class as _dc
     from agentic_core.api import resource_fabric as _fab
     from agentic_core.mcp import exclusions as ex
@@ -184742,13 +184755,18 @@ def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_lis
     assert {f["domain"] for f in _fab._FORMS if f["id"] in forms} == {"law", "education", "care", "religion"}
     assert set(ex.PRIVILEGED) == {"sandbox", "vsb_spawn", "genesis_establish", "capital_fund", "change_control",
                                   "sovereign_evolution"} and set(ex.PRIVILEGED) <= ex.EXCLUDED
-    assert len(ex.EXCLUDED) == 21
+    #  21 (15 kept forms + 6 privileged) until G16 (a45e7ee9) added nine registrations of the barred class
+    #  customer_import: 21 + 9 = 30
+    barred = {rid for rid, row in _fab._CONTRACT.items() if row["data_class"] in _dc.BARRED and rid not in forms}
+    assert barred == {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
+                                                         "docx", "zip")}, sorted(barred)
+    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 30
     for rid, row in _fab._CONTRACT.items():
         if row["data_class"] in _dc.BARRED:
             assert rid in ex.EXCLUDED, rid
     every = [r["id"] for r in _fab._REGISTRY]
     listed = ex.listable(every)
-    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 21, listed
+    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 30, listed
     assert all(ex.excluded(r) for r in ex.EXCLUDED) and not ex.excluded("bdp")
 
 
