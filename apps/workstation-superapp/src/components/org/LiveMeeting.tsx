@@ -48,7 +48,7 @@ export const LiveMeeting: React.FC<{ vsbId: string; meetingId: string }> = ({ vs
     pc.onicecandidate = ev => { if (ev.candidate && hostOnly(ev.candidate.candidate)) void send(peer, 'candidate', ev.candidate.candidate); };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected' || pc.connectionState === 'failed') {
-        void apiJson(`${base}/live/connectivity`, { method: 'POST', body: { outcome: pc.connectionState } }).catch(() => undefined);
+        void apiJson(`${base}/live/connectivity`, { method: 'POST', body: { outcome: pc.connectionState } }).catch(e => setSaid(errorMessage(e)));
       }
     };
     media.current?.getTracks().forEach(t => pc.addTrack(t, media.current as MediaStream));
