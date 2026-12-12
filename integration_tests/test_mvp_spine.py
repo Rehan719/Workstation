@@ -167140,8 +167140,15 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
 
     #  L2 - NEVER LISTENS, NEVER SENSES
     imm = root / _W1918_APP / "components/immersive"
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G28's equipment viewer (W2212, P9.12) is the fifth component
+    #  here. Its placeholder is drawn through the scene module (the flat view and the text equivalent always); a
+    #  supplied model (none is: FU-2217) would draw in its own 3D view. It is read by the sensing scan below like the
+    #  four, and test_g28's W2212 guard holds its model rows
     assert imm.is_dir() and {p.name for p in imm.glob("*.tsx") if ".test." not in p.name} == {
-        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx"}
+        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "ModelViewer.tsx"}
+    viewer = " ".join((imm / "ModelViewer.tsx").read_text(encoding="utf-8").split())
+    assert "{row.kind === 'placeholder' && <Scene scene={placeholderScene(row, annotations)} />}" in viewer, (
+        "L1: the equipment viewer's placeholder is drawn outside the scene module")
     sensing = re.compile(r"getUserMedia|mediaDevices|getDisplayMedia|enumerateDevices|DeviceMotion|DeviceOrientation|"
                          r"devicemotion|deviceorientation|ImageCapture|MediaRecorder|SpeechRecognition|AudioContext|"
                          r"Accelerometer|Gyroscope|Magnetometer|navigator\.permissions|capture=|webkitSpeech", re.I)
