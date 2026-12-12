@@ -117087,7 +117087,9 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
                                 decl, val = n, k.value
                     if decl is not None:
                         declares = True
-                        if reads(val):
+                        #  CHANGED ON PURPOSE (G16, W3106): declaring the barred customer_import class by name only
+                        #  narrows (the gateway refuses it for every model); there is no domain to rule on
+                        if reads(val) or (isinstance(val, ast.Constant) and val.value == "customer_import"):
                             ruled_any = True
                         else:
                             out["unruled"].append((rel, decl.lineno, getattr(unit, "name", "<module>")))

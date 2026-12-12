@@ -39350,10 +39350,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3105",
       "note": "",
-      "slot_source": "W3024 charters P16.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3105_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2361",
@@ -39367,10 +39371,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3105",
       "note": "",
-      "slot_source": "W3024 charters P16.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3105_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2362",
@@ -39384,10 +39392,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3106",
       "note": "",
-      "slot_source": "W3024 charters P16.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3106_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2363",
@@ -39401,10 +39413,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3106",
       "note": "",
-      "slot_source": "W3024 charters P16.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3106_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2364",
@@ -39418,10 +39434,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3107",
       "note": "",
-      "slot_source": "W3024 charters P16.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G16: guards test_w3107_ in integration_tests/test_g16_migration_files.py, red on int-base, each with blinds (S/plan/g16.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2365",
@@ -42626,6 +42646,103 @@
       "note": "",
       "slot_source": "the Owner's ruling of 2026-12-12 on FU-2641: one kind of the notification centre is always on, P9.5's opt-in rule's one exception",
       "tier": 2
+    },
+    {
+      "id": "FU-2712",
+      "title": "A data subject's erasure does not yet reach the migration crosswalk or the staging index's ids",
+      "why": "G16 (W3106, W3107) erases the staging zones with the mandate (staging.erase_mandate: no file left) or per data subject (staging.erase_subject: the subject's records a tombstone in every zone, every upload that held one erased whole, names as stated replaced). The identity crosswalk (data/migrations/<mandate_id>/crosswalk.json: source ids, Workstation ids, match keys as keyed digests, the exception inbox) is append only and chained, and neither erasure touches it; nor does either go through the retention journal (A08). ACCEPT: retention.erase_subject (BM-17) reaches the crosswalk (a subject's source ids replaced by the erased marker in an appended, chained correction, never an entry rewritten in place) and calls staging.erase_subject, each step through A08's journal; the guard drives a made-up subject through both.",
+      "source": "G16 (W3106, W3107)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/retention.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.32",
+      "status": "done",
+      "closed_by": "W3106",
+      "note": "",
+      "slot_source": "BM-17 (P16.32, merged round G37) builds a data subject's erasure in the migration's records, the crosswalk and staging among them",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "fixed in the same round (merged round G16, at landing): the staging zones and the identity crosswalk are rows of the one erasure journal's table (agentic_core/auth/erase_person.py SUBJECT_HOOKS, run through erase_person.erase_subject by staging.erase_subject and staging.erase_mandate); each erasure is one journal line of the mandate's id and the subject's source references (never a value), and the replay runs every such line again, so a restore never serves a subject's records; the crosswalk's part is an appended, chained erasure entry. Guard: test_fu2712_ in integration_tests/test_g16_migration_files.py (erase, put a snapshot back, replay: nothing of the subject left). BM-17 (P16.32) adds the imported records' own row and retention.erase_subject's entry point.",
+      "closed_on": "2026-12-12"
+    },
+    {
+      "id": "FU-2713",
+      "title": "The representative has no route yet to release a quarantined upload, decide a crosswalk exception, accept a proposed spec line or run a spec over the zones",
+      "why": "G16 (W3106, W3107) builds each as a library function bound to a person: staging.release (a person's migration.release approval, MEDIUM, bound to the upload and its sha256), crosswalk.decide (a person's decision; joining a person's record needs migration.remediate_sensitive, HIGH, ratified by the Board), spec.accept_line (a person, never a loop principal, the biobus or an MCP client), staging.normalise and staging.validate under a sealed spec. Only the upload (POST /api/v1/migrations/{id}/files) and the staging view (GET /api/v1/migrations/{id}/staging) are routes. The exception inbox is the mandate's own (crosswalk.json exceptions, staging.json exceptions); A03's inbox is not wired. ACCEPT: the Command Centre's migration page (BM-20) gives the representative these acts as routes, each refusing another person and an administrator without a grant with the unknown id's 404, each a person's act (never a machine), the exceptions shown in the representative's own view; a guard drives each route.",
+      "source": "G16 (W3106, W3107)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/crosswalk.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
+      "tier": 2
+    },
+    {
+      "id": "FU-2714",
+      "title": "The crosswalk's match keys are digests keyed by the mandate id, which is not a secret",
+      "why": "G16 (W3107) keeps a match key's value (a normalised email, a company number, an external id, a composite key) only as an HMAC-SHA256 digest keyed by the mandate's id and the rule, so the crosswalk file names no email or number. The mandate id is not a secret: anyone holding the file and the id could test a guessed email against a digest. BM-08 (P16.11) builds the per-mandate secret key for keyed digests (migration/fidelity.py). ACCEPT: the crosswalk keys its match digests under BM-08's per-mandate key; erasing the whole mandate removes the key; a guard shows a digest cannot be recomputed from the mandate id alone.",
+      "source": "G16 (W3107)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/crosswalk.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-08 (P16.11, merged round G24) builds the per-mandate key for keyed digests",
+      "tier": 3
+    },
+    {
+      "id": "FU-2715",
+      "title": "The PDF screen reads a whole uploaded PDF into memory (up to the 250 MB upload cap) to find its streams",
+      "why": "G16 (W3105) screens a PDF before pypdf opens it: every FlateDecode stream is decompressed 64 KiB at a time and counted, so no more than the cap plus 64 KiB of decompressed bytes is held. The screen finds the streams by reading the compressed file whole (screens._screen_pdf: path.read_bytes()), so a 250 MB upload holds 250 MB of compressed bytes at once. ACCEPT: the PDF screen reads the file in bounded windows (or through a memory map) and finds every stream; a guard plants a stream across a window boundary and a large file and measures the bytes held.",
+      "source": "G16 (W3105)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/screens.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.35",
+      "status": "done",
+      "closed_by": "W3105",
+      "note": "",
+      "slot_source": "BM-24 (P16.35) opens document text extraction as a separate service after P16.6's screens, so the PDF screen's memory bound rides it",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "fixed in the same round (merged round G16): the PDF screen reads through a read-only memory map and feeds each stream to the decompressor 64 KiB at a time",
+      "closed_on": "2026-12-12"
+    },
+    {
+      "id": "FU-2716",
+      "title": "Whether field names, types and counts from a customer's file may reach the platform's own model to propose a mapping line is the Owner's decision",
+      "why": "The BMAF design (BM-05, P16.8) lets a native model propose a mapping-spec line from field names, types and counts only (never a value), inert until a person accepts it. G08 (W3129, P16.2) bars the customer_import class for every model, the platform's own included, and G16 keeps that rule: spec.propose_with hands a proposer only the names (fenced as untrusted), types and counts under the customer_import class, so any model call inside it is refused by the gateway, and no proposer is wired in the product. Every mapping today is a person's spec (the no-model path). Recommended: keep the bar until the first real customer's import shows a need. Alternative: admit names, types and counts only, to the native model only, as a declared narrower class. Default if the Owner says nothing: the bar stands. ACCEPT: the Owner's dated word is recorded; no round or AI decides it; if admitted, a guard shows a planted value never reaches the model and an external provider is still refused.",
+      "source": "G16 (W3106, P16.8)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
     }
   ],
   "routes": [

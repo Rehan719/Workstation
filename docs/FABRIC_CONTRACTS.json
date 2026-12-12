@@ -194,6 +194,51 @@
    "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
   },
   {
+   "id": "migration_reader_delimited",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_xlsx",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_json",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_xml",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_email",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_calendar",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_pdf",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_docx",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "migration_reader_zip",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
    "id": "omnimedia",
    "contract_version": 1,
    "schema_digest": "5fb8118fc8a7103672012940e18ffc9a3d567c4d655cb4ee18c63ab4ebcc0572"

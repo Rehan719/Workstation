@@ -374,15 +374,25 @@
    "threats": [
     "an unbounded body exhausting the machine",
     "a client filename reaching a path",
-    "another person's upload read or deleted"
+    "another person's upload read or deleted",
+    "a decompression bomb (ZIP, an OOXML package, a PDF stream) exhausting memory or disk",
+    "an XML entity or document type in an uploaded file or an OOXML part",
+    "an archive member path reaching outside its folder, or a link",
+    "a macro, an executable or a script carried in a customer's file",
+    "a formula in a customer's cell evaluated, or written back into a CSV the platform exports"
    ],
    "controls": [
     "agentic_core/ingestion/api.py (bounded bodies; no client filename in a path)",
-    "agentic_core/request_guard.py"
+    "agentic_core/request_guard.py",
+    "agentic_core/migration/screens.py (deterministic screens; counted decompression; no antivirus engine)",
+    "agentic_core/migration/staging.py (quarantine; a person's release)",
+    "agentic_core/migration/sources/files.py (bounded readers; formulas never evaluated)"
    ],
    "guards": [
     "test_w3100_",
-    "test_w885_"
+    "test_w885_",
+    "test_w3105_",
+    "test_w3106_"
    ],
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",

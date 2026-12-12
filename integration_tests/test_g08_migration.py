@@ -241,7 +241,8 @@ def test_w3129_the_mandate_is_the_representatives_append_only_and_another_person
     r = client.post(f"/api/v1/migrations/{mid2}/files", headers={**H["b"], tickets.HEADER: t["ticket"]}, content=big)
     assert r.status_code == 404, "another account's ticket on another's mandate"
     r = client.post(f"/api/v1/migrations/{mid2}/files", headers={**H["a"], tickets.HEADER: t["ticket"]}, content=big)
-    assert r.status_code == 200 and r.json()["received_bytes"] == len(big) and r.json()["kept"] is False, r.text[:200]
+    #  CHANGED ON PURPOSE (G16, BM-04 W3105): the body now lands in the mandate's quarantine zone, counted and screened
+    assert r.status_code == 200 and r.json()["received_bytes"] == len(big) and r.json()["kept"] is True, r.text[:200]
     r = client.post(f"/api/v1/migrations/{mid2}/files", headers={**H["a"], tickets.HEADER: t["ticket"]}, content=big)
     assert r.status_code == 413, "a used ticket admits nothing"
     t2 = client.post(f"/api/v1/migrations/{mid2}/files/ticket", headers=H["a"]).json()
@@ -387,7 +388,18 @@ def test_w3103_a_step_runs_only_under_a_current_mandate_and_a_persons_digest_bou
     rep = {"username": full["rep"], "user_id": f"{full['rep']}-id", "role": "admin"}
     vid = _entity(full["rep"], rep["user_id"])
     mid = M.make(_doc(vid), by=rep)["mandate_id"]
-    records = [{"source_ref": f"cust-{i}", "values": {"n": i}} for i in range(6)]
+    #  CHANGED ON PURPOSE (G16, BM-05 W3106): a step writes only a VALIDATED record (a record never skips a zone), so
+    #  the six records are staged first: landed in quarantine, screened, read into raw, normalised and validated
+    from agentic_core.migration import spec as S, staging as ST
+    item, up = ST.new_upload(mid)
+    up.parent.mkdir(parents=True, exist_ok=True)
+    up.write_bytes(("n\n" + "".join(f"{i}\n" for i in range(6))).encode("utf-8"))
+    assert ST.land(mid, item, "w3103.csv", by=rep)["zone"] == "raw"
+    ST.normalise(mid, S.identity())
+    ST.validate(mid, S.identity())
+    records = [{"source_ref": r["source_ref"], "values": r["values"]}
+               for r in sorted(ST.zone_records(mid, "validated"), key=lambda r: r["source_ref"])]
+    assert len(records) == 6
 
     def approve(kind, step, digest, ratify=False):
         args = {"step_id": step, "digest": digest, "version": M.current(mid)["versions"][-1]["version"]}

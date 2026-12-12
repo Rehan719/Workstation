@@ -419,6 +419,75 @@ _REGISTRY: List[Dict[str, Any]] = [
        needs=[_need_none("the fabric starts nothing for it (its handler refuses to compose it): only a "
                          "loop_sandbox_build job runs it, on a worker")]),
 
+    #  G16 (BM-04 W3105, P16.6) - THE MIGRATION FILE READERS: each reader of the file source is a registration (its
+    #  contract, limits and outcome vocabulary), and the fabric starts none of them: its handler has no branch for
+    #  them. A reader runs only under a customer's migration mandate, through the file source
+    #  (agentic_core/migration/sources/files.py), after the deterministic screens (no antivirus engine). Their data
+    #  class is customer_import (never sent to any model), so no MCP surface lists them (mcp/exclusions.py).
+    _R("migration_reader_delimited", "Migration reader: CSV and TSV", "migration", "file_reader",
+       "CSV and TSV files: stdlib csv, the charset read from the first 64 KiB, a header by names, a ragged row kept with its disposition, a cell beginning with a formula character kept as text and never evaluated. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's CSV and TSV file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_xlsx", "Migration reader: XLSX", "migration", "file_reader",
+       "XLSX workbooks after the ZIP screen: openpyxl read-only, values only; a formula with no cached value is not read and never evaluated; sheet, row and column caps. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's XLSX file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_json", "Migration reader: JSON and JSON Lines", "migration", "file_reader",
+       "JSON and JSON Lines: depth counted on the bytes before the parser runs (at most 64), strings at most 1 MB. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's JSON and JSON Lines file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_xml", "Migration reader: XML", "migration", "file_reader",
+       "XML only through defusedxml: no document type, entity or external reference; depth at most 64. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's XML file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_email", "Migration reader: EML and MBOX", "migration", "file_reader",
+       "EML and MBOX: headers, the first text body, and attachments listed as attachments (read only when asked, bounded). Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's EML and MBOX file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_calendar", "Migration reader: ICS and VCF", "migration", "file_reader",
+       "ICS calendars and VCF contacts: a line parser, no library; nesting and property caps. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's ICS and VCF file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_pdf", "Migration reader: PDF", "migration", "file_reader",
+       "PDF text through pypdf, after the screen counted every flate stream; pages capped. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's PDF file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_docx", "Migration reader: DOCX", "migration", "file_reader",
+       "DOCX text through python-docx, after the ZIP screen. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's DOCX file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+    _R("migration_reader_zip", "Migration reader: ZIP", "migration", "file_reader",
+       "ZIP archives: members, total uncompressed size, ratio and nesting counted before a member is read; unsafe paths and links refused; each member read by its own reader. Outcomes: inspected, empty (only when read whole), not inspected (with the reason and the limit), "
+       "quarantined; deterministic screens; no antivirus engine.",
+       ["read a customer's ZIP file under a mandate"], {}, "/api/v1/migrations/{mandate_id}/files",
+       ["delivery"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a migration reader runs only under a mandate, through the file source")]),
+
     # Workstation's OWN omnimedia output factory — surfaced into the fabric so the swarm/delivery
     # pipeline can render deliverables across formats (agentic_core.omnimedia).
     _R("omnimedia", "Omnimedia Output Factory", "output_media", "generator",
@@ -1259,6 +1328,16 @@ _CONTRACT: Dict[str, Dict[str, Any]] = {
     "mega_project": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
     "resource_optimizer": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
     "truth_consensus": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    #  G16 (BM-04) - a customer's imported records: customer_import (barred: never sent to any model)
+    "migration_reader_delimited": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_xlsx": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_json": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_xml": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_email": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_calendar": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_pdf": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_docx": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    "migration_reader_zip": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
 }
 
 
@@ -2802,6 +2881,15 @@ _FACILITY_PERSISTS = {
     "sandbox": ("nothing", "the fabric's handler refuses it and starts nothing: a loop_sandbox_build job runs it, and "
                            "keeps its specification and result with the job (W2008)"),
     "genesis_establish": ("nothing", _NOTHING_STARTS),
+    "migration_reader_delimited": ("nothing", _NOTHING_STARTS),
+    "migration_reader_xlsx": ("nothing", _NOTHING_STARTS),
+    "migration_reader_json": ("nothing", _NOTHING_STARTS),
+    "migration_reader_xml": ("nothing", _NOTHING_STARTS),
+    "migration_reader_email": ("nothing", _NOTHING_STARTS),
+    "migration_reader_calendar": ("nothing", _NOTHING_STARTS),
+    "migration_reader_pdf": ("nothing", _NOTHING_STARTS),
+    "migration_reader_docx": ("nothing", _NOTHING_STARTS),
+    "migration_reader_zip": ("nothing", _NOTHING_STARTS),
 }
 #  W835 (FU-910) - THE OTHER FORTY-SIX, each declared from its engine function as read, from this module's dispatch
 #  down to the writes its domain helpers make. What the completion layer keeps (the gateway, the orchestrator, the

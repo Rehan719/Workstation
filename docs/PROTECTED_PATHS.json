@@ -335,11 +335,11 @@
   },
   {
    "glob": "agentic_core/migration/**",
-   "why": "Phase 16's migration package (W3129, W3103; merged round G08; P16.1-P16.3): the customer's mandate, the synthetic-only rule and the real-import gate, the upload ticket, and execution under authority; a loop that could edit it could import a real customer's records or run a step without a person's approval"
+   "why": "Phase 16's migration package (W3129, W3103; merged round G08; P16.1-P16.3; and merged round G16, W3105-W3107, P16.5-P16.9): the customer's mandate, the synthetic-only rule and the real-import gate, the upload ticket, execution under authority, the source contract, the screens and limits every untrusted file passes, the staging zones and quarantine, the mapping specification and the identity crosswalk; a loop that could edit it could import a real customer's records, run a step without a person's approval, release a quarantined file or open a file with no limit"
   },
   {
    "glob": "agentic_core/api/migrations.py",
-   "why": "the migration mandate's routes (W3129, merged round G08; P16.1): another person's mandate answered as an unknown id"
+   "why": "the migration mandate's routes (W3129, merged round G08; P16.1): another person's mandate answered as an unknown id; the upload that lands in quarantine and the staging view (merged round G16, W3105, W3106)"
   },
   {
    "glob": "agentic_core/api/access_grants.py",

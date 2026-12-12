@@ -6,7 +6,8 @@ Excluded (the integrated MCP design of 6 Dec 2026, section 3b, and 1b section 20
     tool may be composed from the matter's folder, and the Law tools stay on the platform with it);
   * six privileged resources: the loop's sandbox, an entity's spawning and establishing, the capital fund, change
     control and sovereign evolution (each moves money, makes an entity, or changes what the platform may do);
-  * any registration whose data class (resource_fabric._CONTRACT) the Owner's rulings keep on the platform (BARRED).
+  * any registration whose data class (resource_fabric._CONTRACT) the Owner's rulings keep on the platform (BARRED):
+    G16's nine migration file readers (customer_import) among them.
 
 EXCLUDED is pinned by hand; derive() computes it from the registry now; test_w2901_ holds the two equal, so a form
 added to a kept domain, or a kept class given to a registration, fails the guard until it is pinned here. excluded()
@@ -34,6 +35,10 @@ EXCLUDED = frozenset({
     "form_rel_fiqh_research", "form_rel_hadith", "form_rel_halal", "form_rel_tafsir",
     # the six privileged resources
     "sandbox", "vsb_spawn", "genesis_establish", "capital_fund", "change_control", "sovereign_evolution",
+    # G16 (BM-04): the nine migration file readers, whose data class customer_import is barred (never sent)
+    "migration_reader_delimited", "migration_reader_xlsx", "migration_reader_json", "migration_reader_xml",
+    "migration_reader_email", "migration_reader_calendar", "migration_reader_pdf", "migration_reader_docx",
+    "migration_reader_zip",
 })
 
 

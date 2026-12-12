@@ -1,0 +1,480 @@
+"""THE IDENTITY CROSSWALK (W3107, merged round G16 BM-06; P16.9).
+
+(mandate, source, object type, source id) -> a Workstation id, with the rule that matched and its evidence state.
+
+THE STORE: data/migrations/<mandate_id>/crosswalk.json = {entries: [...], exceptions: [...]}, append only. An entry is
+{entry_id, source, object_type, source_id, ws_id, rule, evidence_state, at, by, supersedes, prev, digest}: each entry
+carries the digest of its own body and of the entry before it, so an entry changed in place breaks the chain and the
+whole crosswalk is refused at the next read (Rewritten). AN ENTRY IS NEVER REWRITTEN (clause 2): a correction is a NEW
+entry that supersedes the old one (supersede()); the current mapping is the newest entry not superseded.
+
+MATCHING IS DETERMINISTIC AND DECLARED PER OBJECT TYPE (MATCH_RULES): exact external id; normalised email; a company
+number as stated; a composite key. A match key's value is kept only as a keyed sha256 digest (never the email or the
+number itself). TWO OR MORE CANDIDATES, OR ONE CANDIDATE UNDER A RULE WEAKER THAN AN EXACT EXTERNAL ID, MAKE AN
+EXCEPTION (clause 1), never a guess: the exception, with every candidate, waits in the mandate's exception inbox for a
+person. PEOPLE ARE NEVER MERGED AUTOMATICALLY: a person record with any candidate is an exception, and joining it to
+an existing Workstation id is a person's decision under a HIGH approval of migration.remediate_sensitive (the Board's
+ratification of another person's approval), read through approvals.authorise.
+
+DIRECTORIES import as records (a SCIM-shaped JSON file: Resources with userName, name and emails), never as sign-in
+accounts: nothing here reads or writes the users store. NO PASSWORD, HASH OR TOKEN IS IMPORTED: a field named like one,
+or a value shaped like one (a bcrypt, argon2, PBKDF2 or LDAP hash, a JWT, a private key), is refused (secret_refusal).
+
+A CROSSWALK READ ACROSS MANDATES IS AN UNKNOWN ID: every read takes the mandate and the caller, and answers "no such
+mandate" to anyone but its representative or an administrator under a current grant (owner_ids.admin_reach); an entry or
+exception id of another mandate is "no such entry". A DATA SUBJECT'S ERASURE (FU-2712, erase_hook) is an appended,
+chained erasure entry, a row of the one erasure journal's table, replayed after a restore. Nothing here calls a model,
+sets a switch or reaches the network."""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import hmac
+import re
+import uuid
+from typing import Any, Dict, List, Optional
+
+from agentic_core.migration import mandate as M
+
+EVIDENCE_STATES = ("observed", "source-confirmed", "human-confirmed", "derived", "AI-inferred", "proposed", "unknown")
+#  the rules, strongest first; an exact external id is the only rule a single candidate is taken under
+STRENGTH = {"exact_external_id": 3, "company_number": 2, "normalised_email": 2, "composite": 1}
+MATCH_RULES = {"person": ("exact_external_id", "normalised_email"),
+               "organisation": ("exact_external_id", "company_number", "composite"),
+               "invoice": ("exact_external_id", "composite"),
+               "record": ("exact_external_id",)}
+PEOPLE = ("person",)
+SECRET_WORDS = ("password", "passwd", "passphrase", "pwd", "secret", "token", "apikey", "hash", "hashed", "salt", "otp",
+                "mfa", "totp", "privatekey", "session", "credential", "credentials", "pin", "pass")
+SECRET_SHAPES = (re.compile(r"^\$2[abxy]?\$\d{2}\$[./A-Za-z0-9]{53}$"), re.compile(r"^\$argon2(id|i|d)\$"),
+                 re.compile(r"^(pbkdf2_sha(1|256|512)|sha(1|256|512)_crypt)\$"), re.compile(r"^\{S?SHA\d*\}", re.I),
+                 re.compile(r"^\$(1|5|6|y)\$[^$]{1,16}\$"), re.compile(r"^eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\."),
+                 re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"))
+DIRECTORY_FIELDS = ("id", "externalId", "userName", "name", "displayName", "emails", "title", "active")
+
+
+class Refused(ValueError):
+    def __init__(self, why: str, status: int = 422):
+        super().__init__(why)
+        self.status = status
+
+
+class Rewritten(Refused):
+    """An entry no longer matches its digest or its chain: the whole crosswalk is refused until it is restored."""
+
+
+def _now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _path(mandate_id: str):
+    return M.zone_path(mandate_id, "crosswalk.json")
+
+
+def _digest(body: Dict[str, Any]) -> str:
+    from agentic_core.ops.approvals import canonical
+    return hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
+
+
+def _key(mandate_id: str, rule: str, value: Any) -> str:
+    """A match key's value as a keyed digest (the mandate's id and the rule are the key): never the value itself."""
+    return hmac.new(f"{mandate_id}|{rule}".encode("utf-8"), _normal(rule, value).encode("utf-8"),
+                    hashlib.sha256).hexdigest()
+
+
+def _normal(rule: str, value: Any) -> str:
+    s = "" if value is None else str(value)
+    if rule == "normalised_email":
+        return s.strip().lower()
+    if rule == "company_number":
+        return re.sub(r"\s+", "", s).upper()
+    if rule == "composite":
+        return "|".join(str(x).strip().lower() for x in (value if isinstance(value, (list, tuple)) else [value]))
+    return s.strip()
+
+
+def _read_raw(mandate_id: str) -> Dict[str, Any]:
+    from agentic_core.config import read_json_strict
+    return read_json_strict(_path(mandate_id), lambda: {"entries": [], "exceptions": []}, expect=dict)
+
+
+def _read(mandate_id: str) -> Dict[str, Any]:
+    doc = _read_raw(mandate_id)
+    prev = None
+    for e in doc.get("entries") or []:
+        body = {k: v for k, v in e.items() if k != "digest"} if isinstance(e, dict) else None
+        if body is None or e.get("prev") != prev or e.get("digest") != _digest(body):
+            raise Rewritten("a crosswalk entry was rewritten after it was made; the crosswalk is refused whole until "
+                            "it is restored", 409)
+        prev = e["digest"]
+    return doc
+
+
+def _write(mandate_id: str, doc: Dict[str, Any], before: Dict[str, Any]) -> None:
+    from agentic_core.config import atomic_write_json
+    for key in ("entries", "exceptions"):
+        kept = before.get(key) or []
+        if key == "entries" and doc.get(key, [])[:len(kept)] != kept:
+            raise Rewritten("the crosswalk is appended to, never rewritten", 409)
+        if key == "exceptions" and [x.get("exception_id") for x in doc.get(key, [])[:len(kept)]] != \
+                [x.get("exception_id") for x in kept]:
+            raise Rewritten("the exception inbox is appended to, never rewritten", 409)
+    p = _path(mandate_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(p, doc)
+
+
+def _lock(mandate_id: str):
+    from agentic_core.config import store_lock
+    return store_lock(_path(mandate_id))
+
+
+def _append(doc: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, Any]:
+    entries = doc.setdefault("entries", [])
+    entry["prev"] = entries[-1]["digest"] if entries else None
+    entry["digest"] = _digest({k: v for k, v in entry.items() if k != "digest"})
+    entries.append(entry)
+    return entry
+
+
+def _who(by: Any) -> Dict[str, Any]:
+    from agentic_core.auth import owner_ids
+    from agentic_core.auth.core import auth_enabled
+    if isinstance(by, dict) and by.get("rule"):
+        return {"rule": str(by["rule"])[:80]}
+    from agentic_core.migration.spec import person_refusal
+    why = person_refusal(by)
+    if why:
+        raise Refused(why, 403)
+    return {"account_id": owner_ids.account_id_of(by) if auth_enabled() else None}
+
+
+def ws_id_for(mandate_id: str, source: str, object_type: str, source_id: str) -> str:
+    return "ws-" + hashlib.sha256(f"{mandate_id}|{source}|{object_type}|{source_id}".encode("utf-8")).hexdigest()[:20]
+
+
+# ── secrets are never imported ───────────────────────────────────────────────────────────────────────────────────
+
+def _secret_name(name: str) -> bool:
+    """A field named like a password, hash or token: by its words (api_key, PasswordHash, user-token), never a part
+    of a longer word (shipping, spin)."""
+    words = re.sub(r"([a-z])([A-Z])", r"\1_\2", name)
+    words = [w for w in re.split(r"[^a-z0-9]+", words.lower()) if w]
+    joined = {a + b for a, b in zip(words, words[1:])}
+    return any(w in SECRET_WORDS for w in words) or bool(joined & {"apikey", "privatekey", "accesskey"})
+
+
+def secret_refusal(values: Any, path: str = "") -> Optional[str]:
+    """Why these values hold a password, a hash or a token (by a field's name or a value's shape), or None."""
+    if isinstance(values, dict):
+        for k, v in values.items():
+            name = str(k)
+            if _secret_name(name) and v not in (None, "", [], {}):
+                return f"a field named like a password, hash or token is never imported ({name[:40]})"
+            why = secret_refusal(v, f"{path}.{name}")
+            if why:
+                return why
+        return None
+    if isinstance(values, list):
+        for v in values:
+            why = secret_refusal(v, path)
+            if why:
+                return why
+        return None
+    if isinstance(values, str) and any(rx.search(values.strip()) for rx in SECRET_SHAPES):
+        return "a value shaped like a password hash, a token or a private key is never imported"
+    return None
+
+
+# ── reaching a mandate's crosswalk ───────────────────────────────────────────────────────────────────────────────
+
+def reach(mandate_id: Any, user: Any, op: str = "read") -> Dict[str, Any]:
+    """The mandate when the caller may reach its crosswalk (its representative, or an administrator under a current
+    grant on its customer entity); otherwise "no such mandate", exactly as for an id that names none."""
+    from agentic_core.auth import owner_ids
+    if not M.valid_id(mandate_id):
+        raise Refused("no such mandate", 404)
+    try:
+        rec = M.current(mandate_id)
+    except M.VersionRewritten:
+        raise Refused("no such mandate", 404) from None
+    if rec is None:
+        raise Refused("no such mandate", 404)
+    if M.is_representative(user, rec):
+        return rec
+    ent = M.entity_of(rec)
+    if ent and owner_ids.customer_entity_of(ent) and owner_ids.admin_reach(user, ent, "migration_crosswalk", op):
+        return rec
+    raise Refused("no such mandate", 404)
+
+
+def entries(mandate_id: str, user: Any = None, *, checked: bool = False) -> List[Dict[str, Any]]:
+    """Every entry (the chain checked). With a caller, the caller's reach is checked first."""
+    if not checked:
+        reach(mandate_id, user)
+    return list(_read(mandate_id).get("entries") or [])
+
+
+def current(mandate_id: str, source: str, object_type: str, source_id: str) -> Optional[Dict[str, Any]]:
+    """The newest entry for this key that no later entry supersedes."""
+    es = [e for e in _read(mandate_id).get("entries") or []
+          if (e["source"], e["object_type"], e["source_id"]) == (source, object_type, str(source_id))]
+    gone = {e.get("supersedes") for e in _read(mandate_id).get("entries") or [] if e.get("supersedes")}
+    live = [e for e in es if e["entry_id"] not in gone]
+    return live[-1] if live else None
+
+
+def exceptions(mandate_id: str, user: Any) -> List[Dict[str, Any]]:
+    reach(mandate_id, user)
+    return list(_read(mandate_id).get("exceptions") or [])
+
+
+# ── resolving ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _check_type(object_type: str) -> tuple:
+    rules = MATCH_RULES.get(object_type)
+    if rules is None:
+        raise Refused(f"an object type whose match rules are declared: {', '.join(MATCH_RULES)}")
+    return rules
+
+
+def resolve(mandate_id: str, source: str, object_type: str, source_id: Any, keys: Dict[str, Any],
+            candidates: List[Dict[str, Any]], *, by: Any = None) -> Dict[str, Any]:
+    """One source record to a Workstation id. keys: the record's own key values by rule. candidates: existing
+    Workstation records {ws_id, keys: {rule: value}}. Returns {"entry": ...} or {"exception": ...}: two or more
+    candidates, one under a weaker rule, or any candidate for a person, make an exception, never a guess."""
+    rules = _check_type(object_type)
+    sid = str(source_id)[:200]
+    if not sid or not isinstance(source, str) or not source:
+        raise Refused("a crosswalk key names its source and its source id")
+    why = secret_refusal(keys)
+    if why:
+        raise Refused(why)
+    who = {"rule": "deterministic match"} if by is None else _who(by)
+    mine = {r: _key(mandate_id, r, keys.get(r)) for r in rules if keys.get(r) not in (None, "", [])}
+    found: Dict[str, List[str]] = {}
+    for r in rules:
+        if r not in mine:
+            continue
+        hits = sorted({c.get("ws_id") for c in candidates if isinstance(c, dict) and isinstance(c.get("ws_id"), str)
+                       and (c.get("keys") or {}).get(r) not in (None, "", [])
+                       and hmac.compare_digest(_key(mandate_id, r, c["keys"][r]), mine[r])})
+        if hits:
+            found[r] = hits
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
+        have = None
+        gone = {e.get("supersedes") for e in doc["entries"] if e.get("supersedes")}
+        for e in doc["entries"]:
+            if (e["source"], e["object_type"], e["source_id"]) == (source, object_type, sid) and e["entry_id"] not in gone:
+                have = e
+        if have is not None:
+            return {"entry": have}
+        all_hits = sorted({w for hs in found.values() for w in hs})
+        best = max(found, key=lambda r: STRENGTH[r]) if found else None
+        why_exc = None
+        if len(all_hits) >= 2:
+            why_exc = "two or more candidates: an exception for a person, never a guess"
+        elif all_hits and object_type in PEOPLE:
+            why_exc = "people are never merged automatically: a person decides (migration.remediate_sensitive)"
+        elif all_hits and best != "exact_external_id":
+            why_exc = f"one candidate under a weaker rule ({best}): an exception for a person, never a guess"
+        if why_exc:
+            exc = {"exception_id": "xw-" + uuid.uuid4().hex[:16], "source": source, "object_type": object_type,
+                   "source_id": sid, "candidates": all_hits, "rules": {r: hs for r, hs in found.items()},
+                   "why": why_exc, "at": _now(), "state": "open", "decision": None}
+            doc.setdefault("exceptions", []).append(exc)
+            _write(mandate_id, doc, before)
+            return {"exception": exc}
+        if all_hits:
+            entry = {"ws_id": all_hits[0], "rule": "exact_external_id", "evidence_state": "source-confirmed",
+                     "key": mine.get("exact_external_id")}
+        else:
+            entry = {"ws_id": ws_id_for(mandate_id, source, object_type, sid), "rule": "new: no candidate",
+                     "evidence_state": "derived", "key": None}
+        e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": source, "object_type": object_type,
+                          "source_id": sid, **entry, "at": _now(), "by": who, "supersedes": None})
+        _write(mandate_id, doc, before)
+        return {"entry": e}
+
+
+def record(mandate_id: str, source: str, object_type: str, source_id: str, ws_id: str, rule: str) -> Dict[str, Any]:
+    """An entry made by a declared rule with no candidate to weigh (execute.py's upsert: the id derived from the
+    mandate and the source reference). The existing current entry is returned when there is one.
+
+    Review 2 of G16: a person's record is never entered here (resolve() weighs its candidates and decide() joins it
+    under its HIGH approval), and an id that another key's current entry already holds is refused: two source records
+    are never joined to one Workstation id without a person."""
+    _check_type(object_type)
+    if object_type in PEOPLE:
+        raise Refused("a person's record goes through resolve() and a person's decide(), never a rule's record()", 403)
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
+        gone = {e.get("supersedes") for e in doc["entries"] if e.get("supersedes")}
+        for e in doc["entries"]:
+            if (e["source"], e["object_type"], e["source_id"]) == (source, object_type, source_id) \
+                    and e["entry_id"] not in gone:
+                return e
+        if any(e["ws_id"] == ws_id and e["entry_id"] not in gone for e in doc["entries"]):
+            raise Refused("this Workstation id is already another source record's: joining two records is a "
+                          "person's decision, never a rule's", 409)
+        e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": source, "object_type": object_type,
+                          "source_id": str(source_id)[:200], "ws_id": ws_id, "rule": rule[:80],
+                          "evidence_state": "derived", "key": None, "at": _now(), "by": {"rule": rule[:80]},
+                          "supersedes": None})
+        _write(mandate_id, doc, before)
+        return e
+
+
+def supersede(mandate_id: str, entry_id: str, ws_id: str, *, by: Any, why: str) -> Dict[str, Any]:
+    """A correction: a NEW entry that supersedes the old one (which is kept as it was). A person only; a person's
+    record is moved onto another id only through decide() with its HIGH approval."""
+    who = _who(by)
+    if "rule" in who:                                   # review 2 of G16: a correction is a person's, never a rule's
+        raise Refused("an entry is superseded by a person, never by a rule", 403)
+    if not isinstance(ws_id, str) or not re.fullmatch(r"ws-[0-9a-f]{20}", ws_id):
+        raise Refused("a Workstation id is ws- and 20 hex characters")
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
+        gone = {e.get("supersedes") for e in doc["entries"] if e.get("supersedes")}
+        old = next((e for e in doc["entries"] if e["entry_id"] == entry_id), None)
+        if old is None:
+            raise Refused("no such entry", 404)
+        if entry_id in gone:
+            raise Refused("this entry is already superseded; supersede the current one")
+        if old["object_type"] in PEOPLE:
+            raise Refused("a person's record is joined to another id only by decide() under migration."
+                          "remediate_sensitive (HIGH)", 403)
+        e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": old["source"],
+                          "object_type": old["object_type"], "source_id": old["source_id"], "ws_id": ws_id,
+                          "rule": "superseded by a person", "evidence_state": "human-confirmed", "key": old.get("key"),
+                          "at": _now(), "by": who, "supersedes": entry_id, "why": str(why or "")[:200]})
+        _write(mandate_id, doc, before)
+        return e
+
+
+def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
+           approval_id: Optional[str] = None) -> Dict[str, Any]:
+    """A person decides an exception: one of its candidates, or None for a new id. For a person record, joining it to
+    a candidate needs the HIGH approval of migration.remediate_sensitive (bound to the exception and the id, the
+    Board's ratification of another person's approval), read now through approvals.authorise."""
+    who = _who(by)
+    if "rule" in who:
+        raise Refused("an exception is decided by a person, never by a rule", 403)
+    doc0 = _read(mandate_id)
+    exc = next((x for x in doc0.get("exceptions") or [] if x.get("exception_id") == exception_id), None)
+    if exc is None:
+        raise Refused("no such exception", 404)
+    if exc.get("state") != "open":
+        raise Refused("this exception was decided")
+    if ws_id is not None and ws_id not in exc["candidates"]:
+        raise Refused("a decision names one of the exception's candidates, or a new id")
+    if exc["object_type"] in PEOPLE and ws_id is not None:
+        _approved_merge(mandate_id, exception_id, ws_id, approval_id)
+    target = ws_id or ws_id_for(mandate_id, exc["source"], exc["object_type"], exc["source_id"])
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
+        x = next(x for x in doc["exceptions"] if x.get("exception_id") == exception_id)
+        if x.get("state") != "open":
+            raise Refused("this exception was decided")
+        e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": exc["source"],
+                          "object_type": exc["object_type"], "source_id": exc["source_id"], "ws_id": target,
+                          "rule": "decided by a person" + (" (a new id)" if ws_id is None else ""),
+                          "evidence_state": "human-confirmed", "key": None, "at": _now(), "by": who,
+                          "supersedes": None, "exception_id": exception_id,
+                          **({"approval_id": approval_id} if approval_id else {})})
+        x["state"] = "decided"
+        x["decision"] = {"entry_id": e["entry_id"], "at": e["at"]}
+        _write(mandate_id, doc, before)
+        return e
+
+
+def merge_args(exception_id: str, ws_id: str) -> Dict[str, Any]:
+    return {"exception_id": exception_id, "ws_id": ws_id}
+
+
+def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id: Optional[str]) -> None:
+    from agentic_core.migration import execute as X
+    from agentic_core.ops import approvals as A
+    kind = "migration.remediate_sensitive"
+    if not approval_id:
+        raise Refused("people are never merged automatically: joining a person's record to an existing id needs a "
+                      "person's approval of migration.remediate_sensitive (HIGH)", 403)
+    args = merge_args(exception_id, ws_id)
+    env = A.machine_environment()[0]
+    ex = {"action_id": kind, "targets": [mandate_id], "args": args, "approval_id": approval_id,
+          "digest": A.execution_digest(kind, [mandate_id], args, env), "executor": dict(X.RUNNER)}
+    try:
+        ok = A.authorise(ex)
+    except A.Refused as r:
+        raise Refused(f"the merge's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+    if ok.get("ratifier") is None:
+        raise Refused("a HIGH merge needs the Board's ratification of a person's approval", 403)
+    why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"))
+    if why:
+        raise Refused(why, 403)
+
+
+# ── a data subject's erasure (FU-2712, G16's own; P16.32) ─────────────────────────────────────────────────────────
+
+ERASED = "(erased)"
+
+
+def erase_hook(mandate_id: str, source_ids: Optional[List[str]], who: Dict[str, Any], reason: str) -> int:
+    """The one erasure journal's data-subject row "migrations/crosswalk" (agentic_core/auth/erase_person.py
+    SUBJECT_HOOKS). Each current entry of the subject's source ids is superseded by an APPENDED, chained erasure entry
+    (source id the erased marker, no Workstation id, no key), never rewritten in place; each exception that names one
+    has its source id replaced by the marker (the inbox is kept by id). source_ids None (the whole mandate's zones):
+    the crosswalk is the mandate's record and stays. Run again by the journal's replay after a restore, it erases what
+    the restore brought back and counts only that."""
+    if source_ids is None:
+        return 0
+    refs = {str(r)[:200] for r in source_ids if isinstance(r, str)}
+    if not refs or not _path(mandate_id).exists():
+        return 0
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
+        gone = {e.get("supersedes") for e in doc["entries"] if e.get("supersedes")}
+        live = [e for e in doc["entries"] if e["source_id"] in refs and e["entry_id"] not in gone]
+        for e in live:
+            _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": e["source"],
+                          "object_type": e["object_type"], "source_id": ERASED, "ws_id": None,
+                          "rule": "erased: a data subject", "evidence_state": "unknown", "key": None, "at": _now(),
+                          "by": dict(who), "supersedes": e["entry_id"], "why": str(reason or "")[:200]})
+        n = len(live)
+        for x in doc.get("exceptions") or []:
+            if x.get("source_id") in refs:
+                x["source_id"] = ERASED
+                x["rules"] = {}
+                n += 1
+        if n:
+            _write(mandate_id, doc, before)
+    return n
+
+
+# ── directories ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+def directory_people(doc: Any) -> List[Dict[str, Any]]:
+    """A SCIM-shaped directory (a JSON object with Resources) as person RECORDS: never sign-in accounts; a password,
+    hash or token anywhere in it refuses the whole file."""
+    if not isinstance(doc, dict) or not isinstance(doc.get("Resources"), list):
+        raise Refused("a directory file is a JSON object with a Resources list")
+    why = secret_refusal(doc)
+    if why:
+        raise Refused(why)
+    out = []
+    for r in doc["Resources"]:
+        if not isinstance(r, dict):
+            continue
+        rec = {k: r.get(k) for k in DIRECTORY_FIELDS if k in r}
+        emails = [e.get("value") for e in r.get("emails") or [] if isinstance(e, dict) and e.get("value")]
+        out.append({"source_id": str(r.get("id") or r.get("externalId") or r.get("userName") or "")[:200],
+                    "values": rec, "keys": {"exact_external_id": r.get("externalId"),
+                                            "normalised_email": emails[0] if emails else None},
+                    "kind": "a directory record (never a sign-in account)"})
+    return out

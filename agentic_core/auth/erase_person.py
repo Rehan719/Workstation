@@ -107,6 +107,25 @@ HOOKS = {
                          "made; no commission and no entity is deleted (W2013)", "the account's id (opened_by)",
                          "agentic_core.api.commissions:erase_hook"),
 }
+#  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
+#  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids
+#  the platform made, never a value of the subject's), "module:function" taking (mandate_id, source_refs, who, reason),
+#  source_refs None for the whole mandate's zones. staging.erase_subject and staging.erase_mandate run them through
+#  erase_subject() below, which journals the erasure as one "subject_erased" line; the replay runs every such line
+#  again (always, not only in full: a disk restore brings the zones back with no account to be found by), so a
+#  restore never serves a subject's records again. Each row counts only what it erased this time.
+SUBJECT_HOOKS = {
+    "migrations/staging": ("a mandate's staging zones (quarantine, raw, normalised, validated, imported) and its "
+                           "staging index: the subject's records a tombstone in every zone, every upload that held one "
+                           "erased whole, the names as stated and the object names replaced (W3106, merged round G16)",
+                           "the mandate's id and the subject's source references",
+                           "agentic_core.migration.staging:erase_hook"),
+    "migrations/crosswalk": ("a mandate's identity crosswalk: each current entry of the subject's source ids superseded "
+                             "by an appended, chained erasure entry, and each exception naming one given the erased "
+                             "marker; the crosswalk stays with a whole mandate's erasure (W3107, merged round G16)",
+                             "the mandate's id and the subject's source ids",
+                             "agentic_core.migration.crosswalk:erase_hook"),
+}
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")
 #  review 2 of G06 - THE HOLD: a replay that cannot finish (a journal line that is not whole, a journal that cannot be
@@ -222,6 +241,45 @@ def _release() -> None:
         pass
 
 
+def register_subject_hook(key: str, what: str, by: str, target: str) -> None:
+    """A later round's data-subject erase step (BM-17's imported records), as a row of the one table."""
+    if key in SUBJECT_HOOKS or key in HOOKS:
+        raise ValueError(f"the hook table already holds {key}")
+    if ":" not in target:
+        raise ValueError("a hook names \"module:function\"")
+    SUBJECT_HOOKS[key] = (what, by, target)
+
+
+def _subject_hooks(mandate_id: str, refs, who: dict, reason: str) -> list:
+    import importlib
+    done = []
+    for key, (what, by, target) in SUBJECT_HOOKS.items():
+        mod, fn = target.split(":", 1)
+        n = getattr(importlib.import_module(mod), fn)(mandate_id, refs, who, reason)
+        done.append({"store": key, "what": what, "by": by, "removed": n})
+    return done
+
+
+def erase_subject(mandate_id: str, source_refs, who: dict, reason: str) -> dict:
+    """FU-2712 - one data subject of a mandate (source_refs: the subject's source references), or the whole mandate's
+    zones (None), erased through every data-subject row, then journalled: {"hooks": [...], "journal": said}. The
+    caller (staging.erase_subject / erase_mandate) has checked that `who` is the mandate's representative. A row that
+    raises stops the erasure there and nothing is journalled (running it again takes up where it stopped)."""
+    refs = None if source_refs is None else sorted({str(r) for r in source_refs if isinstance(r, str)})
+    done = _subject_hooks(str(mandate_id), refs, dict(who or {}), str(reason or "")[:200])
+    try:
+        j = _append({"event": "subject_erased", "mandate_id": str(mandate_id),
+                     "extent": "mandate" if refs is None else "subject", "source_refs": refs or [],
+                     "counts": {d["store"]: d["removed"] for d in done}})
+        said = ("journalled (" + ", ".join(j["written"]) + ")" +
+                (f"; not written to: {', '.join(j['failed'])}" if j["failed"] else "") +
+                ": a restore replays it before serving")
+    except (OSError, ValueError) as exc:
+        said = (f"NOT journalled ({type(exc).__name__}): a restore of a snapshot taken before this erasure would not "
+                "replay it; run the erasure again after any restore")
+    return {"hooks": done, "journal": said}
+
+
 def journal_erased(name: str, acct, report) -> dict:
     """retention.erase's last step: the completed erasure's key and counts, one line."""
     done = {d["store"]: d["removed"] for d in ((report or {}).get("done") or []) + ((report or {}).get("hooks") or [])}
@@ -275,7 +333,11 @@ def read_journal(strict: bool = False) -> list:
             except ValueError:
                 e = None
             bad = (not isinstance(e, dict) or contracts.check("ErasureJournalEntry", e) or
-                   (e.get("event") == "erased" and not (e.get("name") and e.get("user_id"))))
+                   (e.get("event") == "erased" and not (e.get("name") and e.get("user_id"))) or
+                   (e.get("event") == "subject_erased" and not (               # FU-2712: a subject's line whole
+                       isinstance(e.get("mandate_id"), str) and e.get("mandate_id") and
+                       e.get("extent") in ("subject", "mandate") and isinstance(e.get("source_refs"), list) and
+                       (e.get("extent") == "mandate" or e.get("source_refs")))))
             if bad:
                 if strict:
                     raise JournalUnreadable(f"{which}'s line {n} is not a whole entry")
@@ -376,8 +438,25 @@ def _replay(via: str, full: bool, read_users) -> dict:
     for e in lines:                              # one pass per account: its newest erasure line
         if e.get("event") == "erased" and e.get("user_id") and e.get("name"):
             latest[e["user_id"]] = e
+    subjects = [e for e in lines if e.get("event") == "subject_erased"]
+    if subjects:                                 # FU-2712: every subject's erasure, again, before any account's
+        out["subjects_replayed"] = 0
+        for e in subjects:
+            refs = None if e.get("extent") == "mandate" else list(e.get("source_refs") or [])
+            try:
+                done = _subject_hooks(e["mandate_id"], refs, {"rule": "the erasure journal's replay"},
+                                      f"replayed after a restore ({str(via)[:40]})")
+            except Exception as exc:             # noqa: BLE001 - a row that cannot run: stopped, held
+                out["stopped"] = f"a data subject's erasure could not be replayed ({type(exc).__name__})"
+                return out
+            if any(isinstance(d["removed"], int) and d["removed"] for d in done):
+                _append({"event": "replayed", "of": e.get("id"), "mandate_id": e["mandate_id"],
+                         "via": str(via)[:40]})
+                out["replayed"] += 1
+                out["subjects_replayed"] += 1
+                out["erased_again"].append(e.get("id"))
     if not latest and not pending:
-        return out                               # nothing journalled to replay
+        return out                               # no account journalled to replay
     try:
         users = read_users()
     except Exception as exc:                     # noqa: BLE001 - a users store that cannot be read: stopped, held

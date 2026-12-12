@@ -8,7 +8,7 @@
   "listing_filtered": "a listing, count, aggregate or export of every row: its rows pass owner_ids.listed / listed_rows (a customer business's only under a current grant)"
  },
  "counts": {
-  "entity_record": 14,
+  "entity_record": 15,
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 13,
@@ -453,7 +453,7 @@
    "function": "_readable",
    "kind": "admin_reach",
    "n": 1,
-   "line": 60,
+   "line": 63,
    "class": "entity_record",
    "why": "a mandate is reached as its customer entity's records are"
   },
@@ -1371,11 +1371,20 @@
    "why": "a platform-scope MCP grant re-checked: the platform's metadata only"
   },
   {
+   "file": "agentic_core/migration/crosswalk.py",
+   "function": "reach",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 203,
+   "class": "entity_record",
+   "why": "a mandate's crosswalk is reached as its customer entity's records are (G16, BM-06)"
+  },
+  {
    "file": "agentic_core/migration/execute.py",
    "function": "_standing",
    "kind": "role_test",
    "n": 1,
-   "line": 221,
+   "line": 223,
    "class": "platform_op",
    "why": "whether a ratifier is still on the Board"
   },

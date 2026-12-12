@@ -1,0 +1,4 @@
+Name,Amount,Note,Postcode
+Customer One,-12.50,made-up record,SW1A 1AA
+Customer Two,30.00,"made-up, with a comma",AB1 2CD
+Customer Three,0.10,"=HYPERLINK(""http://example.invalid"",""x"")",EC1A 1BB

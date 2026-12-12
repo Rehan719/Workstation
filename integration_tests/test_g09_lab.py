@@ -79,7 +79,7 @@ def _people(client, monkeypatch, tmp_path, tag, users=("a", "b"), admins=("adm",
 def test_w2500_every_resource_says_what_it_needs_how_repeatable_and_how_checked(monkeypatch):
     from agentic_core.api import instrument_cell as IC, resource_fabric as F
     # (1) every registration carries the five fields, readable by the cell
-    assert len(F._REGISTRY) == 67
+    assert len(F._REGISTRY) == 76            # CHANGED ON PURPOSE (G16 landing): G16's nine migration readers
     for r in F._REGISTRY:
         for f in F.LAB_FIELDS:
             assert f in r, (r["id"], f)
@@ -125,7 +125,7 @@ def test_w2500_every_resource_says_what_it_needs_how_repeatable_and_how_checked(
     # (3) the capability census shows the five fields on every resource row, as the registry's own words
     census = json.loads((ROOT / "docs" / "CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
     rows = [c for c in census["capabilities"] if c.get("kind") == "resource"]
-    assert len(rows) == 67 and "lab" in census["columns"]
+    assert len(rows) == 76 and "lab" in census["columns"]     # G16's nine readers
     for c in rows:
         reg = F._BY_ID[c["id"][len("resource:"):]]
         assert c["lab"] == {f: reg[f] for f in F.LAB_FIELDS}, c["id"]
@@ -703,7 +703,7 @@ def test_w3012_every_added_library_in_its_own_environment_behind_a_subprocess_bo
         X.run("g09_no_such_lib", {}, folder=folder)
     # the one Resource Fabric adapter: none registered while every pin is pending; a pinned one runs through ext_runner
     from agentic_core.api import resource_fabric as F
-    assert F.ext_registrations() == [] and len(F._REGISTRY) == 67
+    assert F.ext_registrations() == [] and len(F._REGISTRY) == 76     # G16's nine readers
     monkeypatch.setattr(X, "LOCKS", _fixture_locks(tmp_path / "r", status="pending"))
     assert F.ext_registrations() == []                                    # a pending lock with an adapter: none
     monkeypatch.setattr(X, "LOCKS", folder)

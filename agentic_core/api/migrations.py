@@ -7,7 +7,11 @@
   POST /api/v1/migrations/{id}/revoke         revocation (queued steps stop at their next check)
   POST /api/v1/migrations/{id}/files/ticket   a one-time upload ticket (15 minutes, the representative's account)
   POST /api/v1/migrations/{id}/files          a body above 1 MB only with a live ticket (agentic_core/body_cap.py);
-                                              file sources are read by BM-04 (merged round G16): nothing is kept here
+                                              G16 (BM-04, BM-05): the body lands in the mandate's quarantine zone,
+                                              counted, is screened (migration/screens.py) and, when the screens pass
+                                              it, read into the raw zone by its reader (migration/staging.py)
+  GET  /api/v1/migrations/{id}/staging        G16 (BM-05): counts per zone, each upload's verdict and every object's
+                                              inspection (never "empty" for an object not inspected)
 
 ANOTHER PERSON'S MANDATE answers exactly as an unknown id: the same 404, the same body (NOT_FOUND). The id is checked
 against ^[0-9a-f-]{36}$ before any path is joined. A platform administrator who is not the representative reaches a
@@ -22,8 +26,7 @@ from agentic_core.auth.core import get_current_user
 
 router = APIRouter(prefix="/api/v1/migrations", tags=["Migration (P16)"])
 NOT_FOUND = "No such mandate."
-KEPT_NOTHING = ("received and counted, not kept: file sources are read under a mandate by BM-04 (merged round G16), "
-                "so nothing of this body was written")
+NAME_HEADER = "x-file-name"
 
 
 def _missing() -> HTTPException:
@@ -139,8 +142,39 @@ async def upload_file(mandate_id: str, request: Request, user: dict | None = Dep
         why = tickets.consume(ticket, mandate_id, owner_ids.account_id_of(user) if isinstance(user, dict) else None)
         if why:
             raise HTTPException(status_code=403, detail=why)
+    from agentic_core.migration import staging
+    try:
+        item_id, path = staging.new_upload(mandate_id)
+    except staging.Refused as e:
+        raise _refused(e, user, mandate_id) from None
     n = 0
-    async for chunk in request.stream():
-        n += len(chunk)
-    return {"api": M.API, "mandate_id": mandate_id, "received_bytes": n, "kept": False, "said": KEPT_NOTHING,
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(path, "wb") as f:                     # counted as it lands; never more than the upload cap
+            async for chunk in request.stream():
+                n += len(chunk)
+                if n > tickets.MIGRATION_UPLOAD_CAP:
+                    f.truncate(0)
+                    raise HTTPException(status_code=413, detail="the upload is larger than the migration upload cap")
+                f.write(chunk)
+    except BaseException:
+        #  review 2 of G16: a body refused or cut off mid-stream leaves no part-written file in quarantine
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
+    try:
+        item = staging.land(mandate_id, item_id, request.headers.get(NAME_HEADER) or "", by=user)
+    except staging.Refused as e:
+        raise _refused(e, user, mandate_id) from None
+    return {"api": M.API, "mandate_id": mandate_id, "received_bytes": n, "kept": True, "item": item,
             "ticket_used": ticket is not None, "sentence": SENTENCE}
+
+
+@router.get("/{mandate_id}/staging")
+async def read_staging(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """The mandate's zones, reached only as a customer entity's records are (P16.7, P16.4)."""
+    from agentic_core.migration import SENTENCE, mandate as M, staging
+    _readable(user, mandate_id, "read")
+    return {"api": M.API, "mandate_id": mandate_id, **staging.summary(mandate_id), "sentence": SENTENCE}

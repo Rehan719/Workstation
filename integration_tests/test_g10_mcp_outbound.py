@@ -122,7 +122,8 @@ def test_w2904_the_admission_order_refuses_at_each_step_and_no_row_is_admitted_i
         adm = P.admission(rid)
         assert adm["admitted"] is False and adm["step"] == "owner_decision", (rid, adm)
     assert P.admitted_tools() == [] and RF.mcp_registrations() == []
-    assert len(RF._REGISTRY) == 67 and not any(r["id"].startswith(RF.MCP_TOOL_PREFIX) for r in RF._REGISTRY)
+    #  CHANGED ON PURPOSE (G16, W3105): the nine migration readers are registrations (76; none an mcp_tool)
+    assert len(RF._REGISTRY) == 76 and not any(r["id"].startswith(RF.MCP_TOOL_PREFIX) for r in RF._REGISTRY)
 
     M = _g10(monkeypatch, tmp_path, {"ref_echo": "S0"}, outside=("ref_poisoned",))
     P, L, U = M["P"], M["L"], M["U"]
@@ -332,7 +333,7 @@ def test_w2904_the_one_fabric_adapter_registers_only_admitted_rows_and_runs_thro
     monkeypatch.setenv("MCP_CLIENT", "true")
     out = asyncio.run(RF._run_real_resource_handler("mcp_tool:ref_echo.echo", {"text": "hi"}, "o", "general"))
     assert out["refused"] is True and "owner_decision" in out["error"], out
-    assert RF.mcp_registrations() == [] and len(RF._REGISTRY) == 67
+    assert RF.mcp_registrations() == [] and len(RF._REGISTRY) == 76   # CHANGED ON PURPOSE (G16): 67 + 9 readers
     from agentic_core.api import instrument_cell as IC
     assert IC.availability("mcp_tool:ref_echo.echo")["state"] == "not_admitted"
     M = _g10(monkeypatch, tmp_path, {"ref_echo": "S0"})
@@ -344,7 +345,7 @@ def test_w2904_the_one_fabric_adapter_registers_only_admitted_rows_and_runs_thro
     regs = RF.mcp_registrations()
     assert [r["id"] for r in regs] == ["mcp_tool:ref_echo.echo"], regs
     assert regs[0]["contract"]["side_effect_class"] == "S0" and regs[0]["runs_instead"] == RF.RUNS_INSTEAD_MCP["runs"]
-    assert len(RF._REGISTRY) == 67                                          # generated, never written into the registry
+    assert len(RF._REGISTRY) == 76                                          # CHANGED ON PURPOSE (G16: 67 + 9 readers); generated, never written into the registry
     if POSIX:
         got = asyncio.run(RF._run_real_resource_handler("mcp_tool:ref_echo.echo", {"text": "hi"}, "o", "general"))
         assert got["outcome"] == "answered" and got["output"] == "hi" and got["untrusted"] == "outside MCP", got

@@ -3623,6 +3623,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/staging",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/staging",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/staging",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/minimisation/status",
    "kind": "route",
    "owner": "agentic_core.api.minimisation",
@@ -13093,7 +13115,8 @@
    "sources": [
     "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/files",
     "agentic_core/route_inventory.py#mounted_paths",
-    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN",
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_zip"
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/files",
@@ -13104,7 +13127,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "narrative",
+   "nature_basis": "the endpoint of resource:migration_reader_zip: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
    "id": "route:POST /api/v1/migrations/{mandate_id}/files/ticket",
@@ -19522,6 +19546,330 @@
     "determinism": "deterministic",
     "licence_ref": "not checked",
     "data_class": "not_declared",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_calendar",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: ICS and VCF",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_calendar",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_calendar (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_delimited",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: CSV and TSV",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_delimited",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_delimited (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_docx",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: DOCX",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_docx",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_docx (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_email",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: EML and MBOX",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_email",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_email (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_json",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: JSON and JSON Lines",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_json",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_json (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_pdf",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: PDF",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_pdf",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_pdf (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_xlsx",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: XLSX",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_xlsx",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_xlsx (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_xml",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: XML",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_xml",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_xml (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:migration_reader_zip",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Migration reader: ZIP",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY migration_reader_zip",
+    "agentic_core/api/instrument_cell.py#availability's reading of migration_reader_zip (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "customer_import",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -46679,7 +47027,7 @@
     "poetry.lock#charset-normalizer"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "agentic_core/migration/sources/files.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46702,7 +47050,9 @@
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
-   "imported_by": [],
+   "imported_by": [
+    "agentic_core/migration/sources/files.py"
+   ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
@@ -47052,7 +47402,7 @@
     "poetry.lock#defusedxml"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "agentic_core/migration/sources/files.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -47075,7 +47425,9 @@
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
-   "imported_by": [],
+   "imported_by": [
+    "agentic_core/migration/sources/files.py"
+   ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
@@ -49984,7 +50336,7 @@
     "poetry.lock#openpyxl"
    ],
    "exists": true,
-   "reached": "agentic_core/api/deliverables.py",
+   "reached": "agentic_core/api/deliverables.py, agentic_core/migration/sources/files.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50008,7 +50360,8 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
-    "agentic_core/api/deliverables.py"
+    "agentic_core/api/deliverables.py",
+    "agentic_core/migration/sources/files.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
@@ -51081,7 +51434,7 @@
     "poetry.lock#pypdf"
    ],
    "exists": true,
-   "reached": "agentic_core/horizon/archive.py (loads it)",
+   "reached": "agentic_core/horizon/archive.py (loads it), agentic_core/migration/sources/files.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51105,7 +51458,8 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
-    "agentic_core/horizon/archive.py (loads it)"
+    "agentic_core/horizon/archive.py (loads it)",
+    "agentic_core/migration/sources/files.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
@@ -51342,7 +51696,7 @@
     "poetry.lock#python-docx"
    ],
    "exists": true,
-   "reached": "agentic_core/api/deliverables.py, agentic_core/ingestion/api.py",
+   "reached": "agentic_core/api/deliverables.py, agentic_core/ingestion/api.py, agentic_core/migration/sources/files.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51367,7 +51721,8 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/api/deliverables.py",
-    "agentic_core/ingestion/api.py"
+    "agentic_core/ingestion/api.py",
+    "agentic_core/migration/sources/files.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
@@ -61656,7 +62011,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "6 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "7 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -61671,6 +62026,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/staging.py",
      "module:agentic_core/migration/tickets.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -68300,6 +68656,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py"
     ],
     "stores": []
@@ -71896,6 +72253,26 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/contract.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/crosswalk.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/execute.py",
     "is": null,
     "imports": [
@@ -71903,7 +72280,9 @@
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/organism/jobs.py"
     ],
@@ -71927,6 +72306,62 @@
      "store:migration_customer_import_release.json",
      "store:migrations"
     ]
+   },
+   {
+    "file": "agentic_core/migration/screens.py",
+    "is": null,
+    "imports": [
+     "agentic_core/migration/contract.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/sources/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/sources/files.py",
+    "is": null,
+    "imports": [
+     "agentic_core/migration/contract.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/screens.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/migration/tickets.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/spec.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/staging.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/contract.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/screens.py",
+     "agentic_core/migration/sources/files.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/migration/synthetic.py",

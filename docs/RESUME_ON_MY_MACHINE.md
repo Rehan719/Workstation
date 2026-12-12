@@ -618,6 +618,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR`; its record keeps every case with its denominator.
   - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
     (FU-2687, G09 W3012). Their locks in locks/worker/ stay pending until then; no round fetches a package.
+  - Deciding FU-2716 (G16, W3106): whether a customer file's field names, types and counts (never a value) may
+    reach the platform's own model to propose a mapping line for a person to accept. No customer import reaches any
+    model today, so every mapping is a person's. Recommended: keep the bar. Default if you say nothing: it stands.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
