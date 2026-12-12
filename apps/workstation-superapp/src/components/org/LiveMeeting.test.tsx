@@ -26,7 +26,7 @@ describe('the live meeting (W2213, W2214)', () => {
       return { ok: true, status: 200, statusText: '', json: async () => ({ open: false, joined: 0, mesh_cap: 6, relay: RELAY, screen_share: 'screen share and the whiteboard are not built yet', host_candidates_only: true, init }) } as unknown as Response;
     }));
     render(<LiveMeeting vsbId="vsb-a" meetingId="mt-aaaaaaaaaaaa" />);
-    expect((await screen.findByTestId('live-relay')).textContent).toBe(RELAY);
+    await waitFor(() => expect(screen.getByTestId('live-relay').textContent).toBe(RELAY));
     expect(screen.getByText(/kept: not decided: the Owner's/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Record this meeting' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('held: no recording policy is approved'));
