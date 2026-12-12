@@ -122946,7 +122946,10 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
     at = [push.index(s) for s in ("  if (!signedIn()) return;\n", "  const askedWith = getToken();",
                                   "  if (_pushTimer) clearTimeout(_pushTimer);\n", gate,
                                   "      const res = await fetch(WORKSPACE_URL, {\n        method: 'PUT',",
-                                  "        body: JSON.stringify({ history: read(), prefs: getPrefs() }),")]
+                                  #  CHANGED ON PURPOSE (the last record's removal, after G14): the body also names
+                                  #  the records removed since the last push taken, so the route can tell a removal
+                                  #  of the one record kept from a clear of the history
+                                  "        body: JSON.stringify({ history: read(), prefs: getPrefs(), ...pendingRemoved() }),")]
     assert at == sorted(at), ("the push is sent, or its body read, before it asks again", at)
     delay = int(re.search(r"\n  \}, (\d+)\);\n\}\n$", push).group(1))
     assert 500 <= delay <= 5000, delay

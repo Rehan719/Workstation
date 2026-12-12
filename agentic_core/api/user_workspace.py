@@ -161,6 +161,17 @@ class WorkspacePut(BaseModel):
     history: list[dict[str, Any]] = Field(default_factory=list)
     prefs: dict[str, Any] = Field(default_factory=dict)
     owner_id: str = "default"
+    #  the ids of the records this push removes, one by one, from My Work: removing the LAST record is an ordinary
+    #  single delete, so an empty history over a stored one of at most one record is taken when this names it
+    removed: list[str] = Field(default_factory=list)
+
+
+def _one_record_removed(kept: list[Any], removed: list[str]) -> bool:
+    """Whether emptying `kept` is the removal of its one record, named in `removed` (not a clear of a history)."""
+    if len(kept) != 1 or not isinstance(kept[0], dict):
+        return False
+    rid = kept[0].get("id")
+    return isinstance(rid, str) and rid in removed
 
 
 @router.get("/workspace")
@@ -193,7 +204,8 @@ async def put_workspace(req: WorkspacePut, user: dict | None = Depends(get_curre
                         confirm: str | None = None):
     """Replace the caller's workspace. Serialised under a cross-process lock so two devices saving
     at once cannot interleave into a corrupted file. G14 review 1: a replacement that EMPTIES a stored history is the
-    same act as DELETE /workspace (it cannot be undone), so it needs the same words typed back (`confirm`)."""
+    same act as DELETE /workspace (it cannot be undone), so it needs the same words typed back (`confirm`), unless it
+    removes the only record held and names it in `removed` (a single delete, not a clear)."""
     resolved = request_owner_id(user, req.owner_id)
     if not user_can_access(user, resolved):
         raise HTTPException(status_code=404, detail="No workspace found.")
@@ -204,9 +216,10 @@ async def put_workspace(req: WorkspacePut, user: dict | None = Depends(get_curre
         with store_lock(path):
             doc, _ = _load(resolved, strict=True)     # W577 (FU-395) — a writer refuses
             history = [_trim_record(r) for r in req.history if isinstance(r, dict)][:MAX_RECORDS]
-            if not history and doc.get("history"):
+            if not history and doc.get("history") and not _one_record_removed(doc["history"], req.removed):
                 #  G14 review 1: an empty history over a kept one clears it; asked as DELETE /workspace asks, and
-                #  refused (409) before anything is written
+                #  refused (409) before anything is written. Removing the one record a history holds, named in
+                #  `removed`, is a single delete (My Work's Remove on the last record), not a clear, and is taken
                 from agentic_core.api._irreversible import HISTORY_WORDS, typed_back as _tb1797
                 _tb1797(confirm, HISTORY_WORDS, f"'{HISTORY_WORDS}'")
             doc.update({

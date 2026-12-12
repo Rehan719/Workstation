@@ -77,7 +77,19 @@ export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string;
   return record;
 }
 
+//  A REMOVAL IS A SINGLE DELETE, THE LAST RECORD'S TOO. The push replaces the server's history, and a push of an empty
+//  history over a kept one is a clear, which the route refuses without 'clear all' typed back (G14 review 1): so
+//  removing the last record was refused and came back on the next load. The id removed now goes with the next push
+//  (`removed`), and the route takes an empty history over the one record it names; a history of several is still not
+//  emptied in one push without the words. The ids are dropped once a push that carried them is taken.
+let _removed: string[] = [];
+let _removedSent: string[] = [];
+function pendingRemoved(): { removed?: string[] } {
+  _removedSent = [..._removed];
+  return _removedSent.length ? { removed: _removedSent } : {};
+}
 export function removeOutput(id: string) {
+  if (!_removed.includes(id)) _removed = [..._removed, id];
   write(read().filter(r => r.id !== id));
   try { window.dispatchEvent(new CustomEvent('ws:output-history')); } catch { silenceIsRight('an in-page event asking other panels to re-read the local history; the next read shows the same')(); }
 }
@@ -166,8 +178,9 @@ export function scheduleWorkspacePush(): void {
       const res = await fetch(WORKSPACE_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ history: read(), prefs: getPrefs() }),
+        body: JSON.stringify({ history: read(), prefs: getPrefs(), ...pendingRemoved() }),
       });
+      if (res.ok) _removed = _removed.filter(id => !_removedSent.includes(id));
       //  W1025 - the reason: a push over a history the server could read only in part is refused with one (W577)
       _lastSyncError = res.ok ? '' : `Sync refused, and your work is still saved in this browser: ${await refusalOf(res)}`;
     } catch {

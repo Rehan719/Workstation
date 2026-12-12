@@ -278,6 +278,19 @@ def test_g14_w1797_an_act_that_cannot_be_undone_waits_for_its_name_typed_back(g1
     assert client.put(ws, params={"confirm": I.HISTORY_WORDS}, json={"history": []}).status_code == 200
     assert client.get(ws).json()["count"] == 0
     assert client.put(ws, json={"history": []}).status_code == 200      # nothing kept, so nothing to clear
+    #  removing the LAST record is a single delete, not a clear: the push names it, and it stays removed after a reload
+    assert client.put(ws, json={"history": [{"id": "g14-last", "output": "the one kept"}]}).status_code == 200
+    assert client.put(ws, json={"history": [], "removed": ["g14-other"]}).status_code == 409   # not the record kept
+    assert client.put(ws, json={"history": [], "removed": ["g14-last"]}).status_code == 200, "the last record's Remove was refused"
+    assert client.get(ws).json()["history"] == [] and client.get(ws).json()["count"] == 0
+    #  ...but a history of several is not emptied in one push without the words, whatever it names as removed
+    three = [{"id": f"g14-three-{i}", "output": f"kept {i}"} for i in range(3)]
+    assert client.put(ws, json={"history": three}).status_code == 200
+    for removed in ([], [three[0]["id"]], [r["id"] for r in three]):
+        got = client.put(ws, json={"history": [], "removed": removed})
+        assert got.status_code == 409 and "typed back exactly" in got.json()["detail"], (removed, got.text[:200])
+        assert client.get(ws).json()["count"] == 3, (removed, "a refused PUT cleared the history")
+    assert client.put(ws, params={"confirm": I.HISTORY_WORDS}, json={"history": []}).status_code == 200
     #  another person's record is not found before anything is asked
     full, sign_in = _people(client, monkeypatch, tmp_path, "g14i")
     one, two = sign_in("one"), sign_in("two")
