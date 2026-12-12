@@ -176523,7 +176523,8 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
     A3 NO SIGN-IN: a password field is refused before anything is typed; no sign-in route is named.
     A4 THE CAPTIONS: the three required lines on the sole-trader, law and Qur'an stops; no capitalised word in any
        caption or beat outside a plain vocabulary (no person's or organisation's name); colours from the token file.
-    A5 THE WALK: the script's times sum to 15 minutes and --minutes scales them; Space, Right, Left and Esc, trusted
+    A5 THE WALK: the script's times sum to SCRIPT_SECONDS (about 7 minutes with the page loads) and --minutes scales
+       them; Space, Right, Left and Esc, trusted
        keys only; a stop that fails says "Skipping this part" and the walk goes on; Esc ends it; the summary counts
        only. A6 the launch entry after the demo backend's, CRLF kept; nothing personal in the file; Windows-safe.
     Review 1: the gate reads the seeded business's own record (its id and its name), not any text that says the words;
@@ -176747,8 +176748,13 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
                             "accent": tokens["highlight"]["dark"], "muted": tokens["slate-300"]["dark"]}
 
     #  (A5) the walk: times, keys, a failed stop, Esc, the summary
-    assert sum(s["seconds"] for s in ap.STOPS) == 15 * 60 == ap.SCRIPT_SECONDS
-    assert abs(ap.scale_for(10, False) * ap.SCRIPT_SECONDS - 600) < 1e-6 and ap.scale_for(None, False) == 1.0
+    #  the Owner, 12 Dec 2026: about 7 minutes by default (the waits and the laptop's page loads), Genesis and the
+    #  Qur'an a little longer than the rest; --minutes N is the whole walk
+    assert sum(s["seconds"] for s in ap.STOPS) == ap.SCRIPT_SECONDS and ap.SCRIPT_SECONDS + ap.PAGE_SECONDS <= 7.5 * 60
+    secs = {s["n"]: s["seconds"] for s in ap.STOPS}
+    assert min(secs[2], secs[6]) > max(secs[n] for n in (1, 3, 4, 5, 7))
+    assert abs(ap.scale_for(10, False) * ap.SCRIPT_SECONDS + ap.PAGE_SECONDS - 600) < 1e-6
+    assert ap.scale_for(None, False) == 1.0
     assert ap.scale_for(None, True) == 0.0
     assert ap.KEYS == {" ": "pause", "ArrowRight": "next", "ArrowLeft": "prev", "Escape": "end"}
     assert "if (!e.isTrusted || !(e.key in keys)) return;" in ap.KEYS_JS

@@ -16,10 +16,11 @@ import {
 //  Appearance never follows anything but a stated choice or the device's own stated colour-scheme setting (A.9.4).
 //  W2402: light and system are offered only where the light theme's hold opens for the account signed in (the server's
 //  answer, read at load, at a sign-in or sign-out and when the preferences change); everywhere else, a stored light or
-//  system resolves to dark and nothing offers them. A provider given `available` (the tests) reads no hold.
+//  system resolves to the default, light (the Owner's default, 2026-12-12), a stored dark is kept, and nothing offers
+//  the switch. A provider given `available` (the tests) reads no hold.
 export type { Appearance, ResolvedAppearance };
 
-const REFUSED = 'this browser refused its storage, so the appearance holds for this visit only and dark is drawn';
+const REFUSED = 'this browser refused its storage, so the appearance holds for this visit only and light is drawn';
 
 interface ThemeContextType {
   appearance: Appearance;
@@ -62,7 +63,7 @@ function readStored(): { appearance: Appearance; said: string | null } {
     if (migrated) { writeAppearanceMirror(migrated); return { appearance: migrated, said: null }; }
     return { appearance: APPEARANCE_DEFAULT, said: null };
   } catch {
-    silenceIsRight('this browser refused its storage, so the appearance holds for this visit only and dark is drawn')();
+    silenceIsRight('this browser refused its storage, so the appearance holds for this visit only and light is drawn')();
     return { appearance: APPEARANCE_DEFAULT, said: REFUSED };
   }
 }
@@ -71,7 +72,7 @@ function readStored(): { appearance: Appearance; said: string | null } {
 function keepMirror(appearance: Appearance): string | null {
   try { writeAppearanceMirror(appearance); return null; }
   catch {
-    silenceIsRight('this browser refused its storage, so the appearance holds for this visit only and dark is drawn')();
+    silenceIsRight('this browser refused its storage, so the appearance holds for this visit only and light is drawn')();
     return REFUSED;
   }
 }
