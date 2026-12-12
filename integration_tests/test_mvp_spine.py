@@ -59807,8 +59807,11 @@ def test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_nev
         return next(n for n in _cell.needs_check(rid)["needs"] if n["kind"] == kind)
 
     def _built(rid, tag, **kw):
-        return _fab._R(rid, "Dec probe", "digital_resource", "probe", "a probe", [tag], {}, f"/api/v1/{rid}",
-                       ["synthesis"], **kw)
+        r = _fab._R(rid, "Dec probe", "digital_resource", "probe", "a probe", [tag], {}, f"/api/v1/{rid}",
+                    ["synthesis"], **kw)
+        #  W2500 (G09): every registration is given its five lab fields at import (resource_fabric.lab_fields), so a
+        #  probe gets them too; the only declaration a probe leaves out is the one under test here, its needs
+        return {**r, **_fab.lab_fields(r)}
 
     # == 1. EVERY REGISTRATION DECLARES; AN ABSENT DECLARATION IS REFUSED AT IMPORT, BY NAME =============
     assert [r["id"] for r in _fab._REGISTRY if not isinstance(r.get("needs"), list)] == [], (
