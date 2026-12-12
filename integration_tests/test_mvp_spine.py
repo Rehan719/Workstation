@@ -118584,6 +118584,17 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "takes the author's own message (or, by the entity's owner, a member's) out of a channel's current "
             "view with its number typed back; its versions are kept and it moves no money, setting or account "
             "(W2204); a reviewer is answered by the channel's membership and hold"),
+        #  CHANGED ON PURPOSE (2026-12-12, G17: W2206, W2209, W2214): an AI role's removal from a channel, a knowledge
+        #  record's withdrawal and a participant's removal of their own part of a meeting's records
+        ("POST", "/api/v1/org/{vsb_id}/channels/{channel_id}/ai/{role_id}/remove"): (
+            "takes the organisation's AI drafter out of one channel (W2206), kept as a record; it moves no money, "
+            "setting or account; a reviewer is answered by the channel's membership and hold"),
+        ("POST", "/api/v1/org/{vsb_id}/knowledge/{record_id}/withdraw"): (
+            "withdraws one knowledge record of an entity (W2209), kept, out of search and its derived answers; it "
+            "moves no money, setting or account; a reviewer is answered by the entity's membership and hold"),
+        ("POST", "/api/v1/org/{vsb_id}/meetings/{meeting_id}/records/{record_id}/remove"): (
+            "a participant blanks their own part of a meeting's synthetic records (W2214), kept as removed; it "
+            "moves no money, setting or account; a reviewer is answered by the meeting's readers and holds"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -137074,6 +137085,20 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                "the fixture maker; no account's tester field is read",
         "agentic_core/migration/mandate.py": "G08 (W3129, P16.2) - a synthetic-only mandate names only sources whose "
                                              "marker is_synthetic finds; no account's tester field is read",
+        #  CHANGED ON PURPOSE (review 1 of G17, 2026-12-12): a meeting's record store marks each item it makes
+        #  "synthetic" (made-up signals by the machine's command); it reads no account's tester field
+        "agentic_core/org/meeting_store.py": "G17 (W2214) - each record item the machine's seed command makes is marked "
+                                             "synthetic; no account's tester field is read",
+        #  CHANGED ON PURPOSE (G17's landing, 2026-12-12): merged round G09's lab files match the reader's pattern on
+        #  their own records' words, not on an account's tester field (they landed without a row here)
+        "agentic_core/lab/drives.py": "G09 (W2503) - E1's made-up entities carry \"synthetic\": True; no account's "
+                                      "tester field is read",
+        "agentic_core/lab/fixtures.py": "G09 (W2506) - the environments' clean references carry a SYNTHETIC token in "
+                                        "their records; no account's tester field is read",
+        "agentic_core/lab/runner.py": "G09 (W2503) - a run's data is \"synthetic\" and an arm's sandbox carries the "
+                                      "tester sandbox marker; no account's tester field is read",
+        "agentic_core/runs_manifest.py": "G09 (W2500) - a run record's data must read \"synthetic\"; no account's "
+                                         "tester field is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -137853,6 +137878,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("agentic_core/api/notifications.py") and any(
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
                     if r_.get("what") == "the notification centre")) or (
+                #  CHANGED ON PURPOSE (2026-12-12, G17: W2213, W2214): a live meeting's and its records' gate, the hold
+                #  of live sessions, found by `what` (ids shift at integration)
+                p.as_posix().endswith("agentic_core/api/org.py") and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what") == "live sessions; their recording and transcription store")) or (
                 #  CHANGED ON PURPOSE (2026-12-06, W2304): the science routes' 423 is the hold of scholarly
                 #  retrieval (merged round SC03, P10.5), found by `what` (ids shift at integration)
                 p.as_posix().endswith("agentic_core/api/science.py") and any(
@@ -174453,8 +174483,12 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         assert after_digest == [x for x in before if f"/{beta}/" not in x[0]], "L4: a refused call wrote Alpha's store"
         #  CHANGED ON PURPOSE (2026-12-06, W2205): the meetings' routes (merged round R04) are under the same
         #  prefix and are held by test_w2207_; this census counts the channels' routes
+        #  CHANGED ON PURPOSE (2026-12-12, G17): the assignments', knowledge's and observations' routes and a channel's AI
+        #  drafter's routes are under the same prefix and are held by integration_tests/test_g17_org.py
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
-                  and "/view" not in x["path"] and "/meetings" not in x["path"]}
+                  and "/view" not in x["path"] and "/meetings" not in x["path"]
+                  and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai)(/|$)",
+                                                  x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),

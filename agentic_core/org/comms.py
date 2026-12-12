@@ -340,6 +340,12 @@ def message_shown(m: Dict[str, Any], vsb_id: str, user: Dict[str, Any], me: str,
            "acknowledged_by_you": any(a.get("account_id") == me for a in m.get("acks") or [] if isinstance(a, dict)),
            "links": [_link_shown(x, vsb_id, user, me, here) for x in m.get("links") or [] if isinstance(x, dict)]
            if not tomb else []}
+    if m.get("author_kind") == "ai":                    # W2206 (G17) - an AI's draft a person sent: AI, never a person
+        out["author_kind"] = "ai"
+        out["ai"] = {"label": m.get("ai_label"), "read": m.get("ai_read") or [],
+                     "sent_by_label": here.label(m.get("sent_by")) if m.get("sent_by") else ERASED_LABEL,
+                     "call": m.get("ai_call") or {}}
+        out["yours"] = bool(me and m.get("sent_by") == me)
     if out["yours"] and m.get("needs_ack"):
         out["acknowledgements"] = [{"label": here.label(a.get("account_id")) if a.get("account_id") in here.ids
                                     else a.get("label") or "a former member", "at": a.get("at")}
@@ -467,6 +473,38 @@ def post(vsb_id: str, c: Dict[str, Any], me: str, here: Here, body: str, key: st
     return m, True
 
 
+def post_ai_draft(vsb_id: str, c: Dict[str, Any], me: str, here: Here, body: str, label: str,
+                  read: List[Dict[str, Any]], call: Dict[str, Any]) -> Dict[str, Any]:
+    """W2206 (merged round G17 (R09); P9.6 clause 3) - a person SENDS an AI's draft into the channel by their own act:
+    one message whose author is the AI (author_kind "ai", no account id), labelled, carrying the ids it read and the call
+    envelope, "sent by" that person. Only a poster of the channel sends one; the archive and the body's cap hold as for
+    any message. Called by agentic_core/org/ai_participant.py send only."""
+    if c.get("archived_at"):
+        raise Refused(409, "This channel is archived: it is read-only. Nothing was written.")
+    if me not in posters(c, here):
+        raise Refused(409, "In this channel the entity's owner and the members the owner named post; nothing was "
+                           "written.")
+    body = str(body)
+    if not body.strip() or len(body) > BODY_CAP:
+        raise Refused(422, f"a message's body is 1 to {BODY_CAP} characters; nothing was written")
+    path = _messages_path(vsb_id, c["channel_id"])
+    with _lock(path):
+        doc = read_messages(vsb_id, c["channel_id"])
+        at = _now()
+        doc["seq"] += 1
+        m = {"message_id": f"msg-{uuid.uuid4().hex[:12]}", "channel_id": c["channel_id"], "seq": doc["seq"],
+             "author": None, "author_kind": "ai", "author_label": label, "body": body, "reply_to": None,
+             "idempotency_key": None, "versions": [{"body": body, "at": at}], "tombstone": None, "needs_ack": False,
+             "acks": [], "links": [], "at": at, "sent_by": me, "ai_label": label,
+             "ai_read": [{"message_id": r.get("message_id"), "seq": r.get("seq")} for r in read],
+             "ai_call": {k: call.get(k) for k in ("route", "use", "data_class", "served_by", "is_external",
+                                                   "manifest_digest", "correlation_id")}}
+        doc["messages"].append(m)
+        _write(path, doc)
+    _log.info("org comms: AI draft sent %s/%s seq %s", vsb_id, c["channel_id"], m["seq"])
+    return m
+
+
 def page(vsb_id: str, c: Dict[str, Any], me: str, since_seq: int, limit: int) -> Tuple[List[Dict[str, Any]], int,
                                                                                          bool, Dict[str, Any]]:
     """The messages after since_seq, oldest first, at most `limit`: (messages, last_seq, more, marks). The caller's own
@@ -558,7 +596,8 @@ def remove(vsb_id: str, c: Dict[str, Any], message_id: str, me: str, here: Here,
     be the message's own number, typed back (M43's rule for an act that is not undone, W1797; the versions are kept
     for the channel's readers)."""
     def act(m):
-        role = "author" if m.get("author") == me else "owner" if me == here.owner_id else None
+        role = ("author" if (m.get("author") == me or (m.get("author_kind") == "ai" and m.get("sent_by") == me))
+                else "owner" if me == here.owner_id else None)
         if role is None:
             raise NotYours()
         if m.get("tombstone"):
@@ -703,6 +742,9 @@ def erase_messages(account_id: Optional[str]) -> int:
                         m.update({"author": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
                                   "idempotency_key": None, "links": [],
                                   "tombstone": {"by_role": "erased", "at": _now()}})
+                        k += 1
+                    if m.get("sent_by") == account_id:  # W2206 (G17) - who sent an AI's draft is taken out
+                        m["sent_by"] = None
                         k += 1
                     acks = [a for a in m.get("acks") or [] if isinstance(a, dict)]
                     kept = [a for a in acks if a.get("account_id") != account_id]

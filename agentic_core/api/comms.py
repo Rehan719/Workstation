@@ -510,3 +510,108 @@ async def channels_stream(vsb_id: str, user: dict | None = Depends(get_current_u
 
     return StreamingResponse(frames(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+#  ══ W2206 (merged round G17 (R09); P9.6) - AN AI IN A CHANNEL: A LABELLED DRAFTER THAT CHANGES NOTHING ═══════════════
+#  agentic_core/org/ai_participant.py. The channels' gate first, then the channel's own readers. A member adds or
+#  removes an AI role (shown as AI, never as a person, never a member); a reader asks it about named messages of THIS
+#  channel; the draft comes back to the asker alone, labelled, with the ids it read and the call envelope; the asker
+#  sends it into the channel by their own act (or discards it). The AI holds no tool and writes no consent, seat state,
+#  approval, decision, acknowledgement or membership.
+class AiRoleIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    role_key: str = Field(..., max_length=40)
+
+
+class AiAskIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    message_ids: List[str] = Field(..., min_length=1, max_length=20)
+    task: str = Field(..., min_length=1, max_length=400)
+
+
+def _ai(fn, *a, **kw):
+    from agentic_core.org import ai_participant as aip
+    try:
+        return fn(*a, **kw)
+    except aip.NotYours:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    except aip.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except comms.Refused as e:
+        raise _refused(e)
+
+
+@router.get("/{vsb_id}/channels/{channel_id}/ai")
+def channel_ai(vsb_id: str, channel_id: str, user: dict | None = Depends(get_current_user)):
+    """The channel's AI roles (AI, never people) and the caller's own drafts."""
+    from agentic_core.org import ai_participant as aip
+    vid, u, me, here = _gate(vsb_id, user if isinstance(user, dict) else None)
+    c = _channel(vid, channel_id, me, here)
+    return {"channel_id": c["channel_id"], "roles": [aip.role_shown(r) for r in _ai(aip.active, vid, c["channel_id"])],
+            "your_drafts": _ai(aip.mine, vid, c["channel_id"], me), "label": aip.AI_LABEL,
+            "role_keys": aip.ROLE_KEYS}
+
+
+@router.post("/{vsb_id}/channels/{channel_id}/ai")
+def channel_ai_add(vsb_id: str, channel_id: str, body: AiRoleIn, user: dict | None = Depends(get_current_user)):
+    """A member adds an AI role to the channel."""
+    from agentic_core.org import ai_participant as aip
+    vid, u, me, here = _gate(vsb_id, user if isinstance(user, dict) else None)
+    c = _channel(vid, channel_id, me, here)
+    return aip.role_shown(_ai(aip.add_role, vid, c, me, body.role_key))
+
+
+@router.post("/{vsb_id}/channels/{channel_id}/ai/{role_id}/remove")
+def channel_ai_remove(vsb_id: str, channel_id: str, role_id: str, user: dict | None = Depends(get_current_user)):
+    """Any reader of the channel removes an AI role in one act (kept as a record)."""
+    from agentic_core.org import ai_participant as aip
+    vid, u, me, here = _gate(vsb_id, user if isinstance(user, dict) else None)
+    c = _channel(vid, channel_id, me, here)
+    r = _ai(aip.remove_role, vid, c, me, str(role_id)[:20])
+    return {"role_id": r["role_id"], "removed": True}
+
+
+@router.post("/{vsb_id}/channels/{channel_id}/ai/ask")
+async def channel_ai_ask(vsb_id: str, channel_id: str, body: AiAskIn, user: dict | None = Depends(get_current_user)):
+    """The AI drafts from the named messages of this channel only: a draft for the asker, labelled."""
+    from agentic_core.org import ai_participant as aip
+    vid, u, me, here = await asyncio.to_thread(_gate, vsb_id, user if isinstance(user, dict) else None)
+    c = await asyncio.to_thread(_channel, vid, channel_id, me, here)
+    try:
+        d = await aip.ask(vid, c, me, here, [str(x)[:40] for x in body.message_ids], body.task)
+    except aip.NotYours:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    except aip.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except comms.Refused as e:
+        raise _refused(e)
+    return aip.draft_shown(d)
+
+
+@router.post("/{vsb_id}/channels/{channel_id}/ai/drafts/{draft_id}/send")
+async def channel_ai_send(vsb_id: str, channel_id: str, draft_id: str, user: dict | None = Depends(get_current_user)):
+    """The asker sends their draft into the channel by their own act: one message, authored by the AI, labelled; handed
+    to the open streams of the channel's readers as any message is."""
+    from agentic_core.org import ai_participant as aip
+    from agentic_core.org.meetings import is_ai
+    vid, u, me, here = await asyncio.to_thread(_gate, vsb_id, user if isinstance(user, dict) else None)
+    c = await asyncio.to_thread(_channel, vid, channel_id, me, here)
+    if is_ai(u):                                        # review 1 (G17) - a draft is sent by a person's own act only
+        raise HTTPException(status_code=403, detail=aip.AI_NEVER_SENDS)
+    m = await asyncio.to_thread(_ai, aip.send, vid, c, me, here, str(draft_id)[:20])
+    try:
+        batch_here, accounts, table = await asyncio.to_thread(_batch, vid)
+    except comms.Refused:
+        for s in [s for s in list(_STREAMS) if s.vsb_id == vid]:
+            _end(s, STORE_ENDED)
+    else:
+        await _deliver(vid, c, m, batch_here, accounts, table)
+    return {"message": comms.message_shown(m, vid, u, me, here)}
+
+
+@router.post("/{vsb_id}/channels/{channel_id}/ai/drafts/{draft_id}/discard")
+def channel_ai_discard(vsb_id: str, channel_id: str, draft_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import ai_participant as aip
+    vid, u, me, here = _gate(vsb_id, user if isinstance(user, dict) else None)
+    c = _channel(vid, channel_id, me, here)
+    return aip.draft_shown(_ai(aip.discard, vid, c, me, str(draft_id)[:20]))

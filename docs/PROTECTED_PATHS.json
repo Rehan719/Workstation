@@ -416,6 +416,14 @@
   {
    "glob": "locks/worker/**",
    "why": "the ONE set of pinned worker environments (W3012, integration I4, merged round G09)"
+  },
+  {
+   "glob": "agentic_core/org/envelope.py",
+   "why": "the one way the organisation's AI reaches a model: the classified payload refused before any call, the material block, kept on the platform while PERMITTED_USE holds the use, an AI's envelope a draft only (W2206, merged round G17)"
+  },
+  {
+   "glob": "agentic_core/live/rooms.py",
+   "why": "the live core's rules: host candidates only, no relay and no ICE server, the mesh cap, and the children's safeguard - a child never alone with one adult in an unrecorded room, an AI never the adult (W2213, merged round G17)"
   }
  ],
  "settings": [

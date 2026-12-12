@@ -357,6 +357,13 @@ KINDS["meeting_id"] = (DRIVEN, _MEET_WHY)     # an agenda item's id is classed b
 for _p in ("/api/v1/org/{vsb_id}/meetings/{meeting_id}", "/api/v1/org/{vsb_id}/meetings/{meeting_id}/rsvp",
            "/api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/notes"):
     ROUTE_CLASS[("PUT", _p)] = (DRIVEN, _MEET_WHY, "vsb_id")
+#  G17 (W2209) - AN ENTITY'S KNOWLEDGE RECORD (routes in agentic_core/api/org.py): its GETs and POSTs name the entity
+#  (ENTITY's, test_w1075_); its PUT (a new version) is driven by the "vsb_id" recipe as the meetings' PUTs are (a caller
+#  who is not a member now is answered before the record's id is read); test_w2209_ drives the record ids themselves
+ROUTE_CLASS[("PUT", "/api/v1/org/{vsb_id}/knowledge/{record_id}")] = (
+    DRIVEN, ("a knowledge record's id inside an entity (W2209): a caller who is not a member of the entity now is "
+             "answered before the id is read, exactly as for an id that names nothing; test_w2209_ drives the record "
+             "ids themselves"), "vsb_id")
 KINDS["message_id"] = (DRIVEN, _COMMS_WHY)
 for _p in ("/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}",
            "/api/v1/org/{vsb_id}/channels/{channel_id}/read"):

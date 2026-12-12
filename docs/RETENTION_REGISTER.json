@@ -4543,6 +4543,98 @@
     "method": "none needed by account: it holds no account id; what a person typed for one call is kept as the Owner decides the period (FU-1817)",
     "key": "none"
    }
+  },
+  {
+   "store": "computed:agentic_core/org/ai_participant.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/ai_participant.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/ai_roles.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the person's account id taken out of every AI role they added or removed, and the drafts they asked for blanked (task, text and envelope), the record kept (W2206)",
+    "key": "the account's id (added_by, removed_by, asked_by)"
+   },
+   "holds": "per entity: each AI role a member added to a channel (its role key, the account ids of who added and who removed it, when); each draft the organisation's AI made for a person (the account id of who asked, the task, the draft's text, the ids and sha256 of the messages it read, the call envelope, when it was sent and the message it became, or that it was discarded); no message's words beyond the draft's own"
+  },
+  {
+   "store": "computed:agentic_core/org/assignments.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/assignments.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/assignments.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the person's account id taken out of every assignment they made, handed in, checked or failed, and the words they wrote blanked to \"[erased]\"; the record kept (W2208)",
+    "key": "the account's id (created_by; output.by; checks' by; failure.by)"
+   },
+   "holds": "per entity: each assignment (its commission's id, objective, responsible seat and whether a person or an AI holds it, its authority - the owner's word with their account id and when, or a change record's id and tier - expected output, acceptance criterion, reviewing seat, dependencies, evidence links, uncertainty, due date, the meeting item it came from, its state, its output with who handed it in or that it is the AI's draft, each check with who made it, whether it was met and the note, and a failure with its error), and the account id of who made it; no score, rank or per-person figure"
+  },
+  {
+   "store": "computed:agentic_core/org/knowledge.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/knowledge.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/knowledge.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209)",
+    "key": "the account's id (author; versions' by; derived answers' asked_by)"
+   },
+   "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index"
+  },
+  {
+   "store": "computed:agentic_core/org/meeting_store.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/meeting_store.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/meeting_records.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", H44, and the live sessions' hold H15): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; G17's guards open it in their own process and drive the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the person's tracks and turns blanked, every summary derived from them blanked, their consents taken out, and their display label in adopted minutes made \"a participant\" (MQ21) (W2214)",
+    "key": "the account's id (participant; consents)"
+   },
+   "holds": "per entity: a meeting's recordings, transcripts and AI summaries, SYNTHETIC only (made by the machine's command; capture is held for every account: no recording policy is approved): each item's kind, the participant's account id and display label, a made-up signal's descriptor or a made-up turn's words, the ids a summary is derived from, each participant's own consent, the expiry (policy not decided: the Owner's) and whether its participant removed it; and each live session's connectivity as counts (connected, failed), no person named"
   }
  ],
  "pending": [

@@ -106,6 +106,13 @@ HOOKS = {
                          "\"[erased]\" and their account id \"an erased account\", on the record and each move they "
                          "made; no commission and no entity is deleted (W2013)", "the account's id (opened_by)",
                          "agentic_core.api.commissions:erase_hook"),
+    #  G17 (W2206, W2208, W2209, W2213, W2214; merged round absorbing R05, R08 and R09): ONE row for the organisation's
+    #  records the round adds, never erasers of their own beside the table
+    "org_g17": ("an entity's AI roles and drafts, assignments, knowledge records and answers, and a meeting's recordings, "
+                "transcripts and summaries: the person's account id taken out, the words they wrote and their tracks "
+                "and turns blanked with every item derived from them, their display label in adopted minutes made \"a "
+                "participant\" (MQ21), and the live rooms of the process left; nothing is deleted (G17)",
+                "the account's id", "agentic_core.org:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

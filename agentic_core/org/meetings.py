@@ -25,7 +25,10 @@ names nothing (the route's NOT_FOUND).
                and shows the record's live state; a HIGH change then waits for the entity's own Board (existing). A
                filing Change Control refuses is kept as "not filed: {reason}". There is no "decided" field anywhere
                here: a decision's state IS the CCA / ratification record's.
-    actions   handed to W2208's assignments (R05): not built yet; the page says so.
+    actions   FU-2275 (merged round G17): an action on an agenda item IS an assignment (agentic_core/org/assignments.py
+               create, W2208), made by the organiser with the item's reference and its owner seat as the responsible
+               seat; the item keeps the assignment's id, shown to a reader who may open it ("an action you cannot
+               open" otherwise).
 
 THE STORE: org/{vsb_id}/meetings.json (_path), read whole and written whole under its lock; its retention entry is
 docs/RETENTION_REGISTER.json's and the erasure (agentic_core/retention.py) takes the person's account id out of every
@@ -64,7 +67,11 @@ NOT_ORGANISER = "Only the meeting's organiser changes it. Nothing was written."
 NOT_TAKER = "Only the meeting's named note-taker types its notes. Nothing was written."
 NOT_ADOPTER = "Only the meeting's organiser or its note-taker adopts minutes. Nothing was written."
 NO_NOTES = "There are no typed notes yet, so there is nothing to draft minutes from. Nothing was written."
-ACTIONS_NOT_BUILT = "Actions are not built yet: they arrive with assignments (R05). Nothing was written."
+ACTIONS_ARE = ("An action on an agenda item is an assignment (W2208): made by the organiser with the item's owner seat "
+               "responsible, checked by a named person against its criterion.")
+ACTION_CLOSED = "an action you cannot open"
+NO_OWNER_SEAT = ("An action is given to the item's owner seat: this item names none, so no assignment was made. Nothing "
+                 "was written.")
 LINK_CLOSED = "a link you cannot open"
 NOT_FILED = "not filed: {reason}"
 #  review 2 (R04) - a cancelled meeting is closed: nothing more is written to it; held and cancelled are reached only
@@ -255,7 +262,8 @@ def shown(m: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
                     "decisions": [{"title": d.get("title"), "proposed_at": d.get("at"),
                                    "proposer_label": here.label(d.get("by")),
                                    "change": _cca_state(d.get("cca_id")),
-                                   "not_filed": d.get("not_filed")} for d in it.get("decisions") or []]}
+                                   "not_filed": d.get("not_filed")} for d in it.get("decisions") or []],
+                    "actions": [_action_shown(vsb_id, aid, me, here) for aid in it.get("actions") or []]}
                    for it in m.get("agenda") or []],
         "drafts": [{"draft_id": d["draft_id"], "text": d.get("text"), "label": DRAFT_LABEL,
                     "from_note_versions": d.get("from_note_versions"), "made_at": d.get("made_at")}
@@ -263,13 +271,23 @@ def shown(m: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
         "minutes": ({"text": m["minutes"].get("text"), "adopted_by_label": here.label(m["minutes"].get("adopted_by")),
                      "adopted_at": m["minutes"].get("adopted_at"), "from_draft": m["minutes"].get("from_draft")}
                     if isinstance(m.get("minutes"), dict) else None),
-        "actions": ACTIONS_NOT_BUILT,
+        "actions": ACTIONS_ARE,
     }
     if organiser:
         out["counts"] = {"going": sum(1 for v in rsvp.values() if v == "going"),
                          "not_going": sum(1 for v in rsvp.values() if v == "not going"),
                          "joined": sum(1 for v in joined.values() if v is True)}
     return out
+
+
+def _action_shown(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, Any]:
+    """FU-2275 - an item's action (an assignment), shown only where the reader may open it."""
+    from agentic_core.org import assignments
+    try:
+        a = assignments.find(vsb_id, assignment_id, me, here)
+    except assignments.Refused:
+        return {"assignment_id": None, "opens": False, "title": ACTION_CLOSED}
+    return {"assignment_id": assignment_id, "opens": True, "title": a.get("objective"), "state": a.get("state")}
 
 
 def mine(vsb_id: str, me: str, here) -> List[Dict[str, Any]]:
@@ -532,6 +550,65 @@ async def propose(vsb_id: str, meeting_id: str, item_id: str, me: str, here, use
         _notify(here, readers(m2, here), "decision_recorded",
                 {"entity": _entity_title(here), "title": title[:120], "ref": cca_id}, f"/vsb?entity={vsb_id}", skip=me)
     return {"title": d["title"], "change": _cca_state(cca_id), "not_filed": not_filed}
+
+
+def add_action(vsb_id: str, meeting_id: str, item_id: str, me: str, here, fields: Dict[str, Any]) -> Dict[str, Any]:
+    """FU-2275 (merged round G17) - the organiser makes an action on an agenda item: an assignment (W2208's create)
+    with the item's reference and its owner seat responsible; the item keeps its id."""
+    from agentic_core.org import assignments
+    m = find(vsb_id, meeting_id, me, here)
+    it = _item(m, item_id)
+    if m.get("state") == "cancelled":
+        raise Refused(409, CANCELLED)
+    if me != m.get("organiser"):
+        raise Refused(403, NOT_ORGANISER)
+    if not it.get("owner_seat"):
+        raise Refused(409, NO_OWNER_SEAT)
+    ref = {"meeting_id": meeting_id, "item_id": item_id}
+    try:
+        a = assignments.create(vsb_id, me, here, responsible_seat=it["owner_seat"], from_meeting=ref,
+                               evidence=[{"kind": "meeting", "id": f"{meeting_id}/{item_id}"}], **fields)
+    except assignments.Refused as e:
+        raise Refused(e.status, e.detail) from None
+
+    def act(m2):
+        _item(m2, item_id).setdefault("actions", []).append(a["assignment_id"])
+    _change(vsb_id, meeting_id, me, here, act)
+    return a
+
+
+def redact_minutes(labels: List[str], vsb_ids: Optional[List[str]] = None) -> int:
+    """W2214 (merged round G17; P9.8 clause 6, MQ21) - an erased person's display labels in adopted minutes become "a
+    participant" (the minute is the adopter's record and is kept). How many minutes were changed."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import comms
+    said = [str(x) for x in labels if isinstance(x, str) and x.strip()]
+    if not said:
+        return 0
+    n = 0
+    for ent in comms._entities_here():
+        path = ent / "meetings.json"
+        if not path.exists() or (vsb_ids is not None and ent.name not in vsb_ids):
+            continue
+        with _lock(ent.name):
+            try:
+                doc = _read(ent.name)
+            except Refused as e:
+                raise StoreUnavailable(path, e.detail) from None
+            k = 0
+            for m in doc["meetings"]:
+                mins = m.get("minutes") if isinstance(m, dict) else None
+                if isinstance(mins, dict) and isinstance(mins.get("text"), str):
+                    text = mins["text"]
+                    for lab in sorted(said, key=len, reverse=True):
+                        text = text.replace(lab, "a participant")
+                    if text != mins["text"]:
+                        mins["text"] = text
+                        k += 1
+            if k:
+                _write(ent.name, doc)
+            n += k
+    return n
 
 
 # ── the erasure (agentic_core/retention.py calls it) ───────────────────────────────────────────────────────────────

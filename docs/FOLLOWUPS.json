@@ -37592,11 +37592,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2208",
       "note": "",
       "slot_source": "P9.7 clause 6, found in W2205 (merged round R04) before R05 lands",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G17 (W2208; merged round absorbing R05, R08 and R09, 2026-12-12). POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/actions (the organiser) calls agentic_core/org/meetings.py add_action, which calls agentic_core/org/assignments.py create with the item's reference (from_meeting {meeting_id, item_id}, an evidence link meeting/{meeting_id}/{item_id}) and the item's owner seat as the responsible seat; an item with no owner seat makes none (409). The item keeps the assignment's id and shows it only where the reader may open it. components/org/Meetings.tsx's \"Add an action\" button is enabled for the organiser. Held by test_w2208_an_assignment_is_an_organisation_commission_accepted_only_by_a_named_persons_check (L7). Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2276",
@@ -37630,7 +37635,7 @@
       "slot": "P9.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G17 (2026-12-12): assigned_to_your_seat is now emitted by agentic_core/org/assignments.py create (W2208), to the person who holds the responsible seat, facts the entity's and the assignment's titles only; seat_state_changed and mention still emit nothing, so the row stays open.",
       "slot_source": "P9.5 clause 2, found in W2205 (merged round R04)",
       "tier": 2
     },
@@ -42743,6 +42748,44 @@
       "closed_by": null,
       "note": "",
       "tier": 3
+    },
+    {
+      "id": "FU-2717",
+      "title": "The AI CEO's observations are read on request only: nothing schedules them through the one job store",
+      "why": "Found in G17 (W2215; P9.13, consolidated 4 Dec: the AI CEO's observations are scheduled through the one job store, P7.7): agentic_core/org/observations.py counts at the owner's read and files a proposal at the owner's word; no job kind runs it on a schedule. ACCEPT: a job kind in agentic_core/organism/jobs.py runs observe() per entity on the job store's schedule, stops with the loop's suspension record, files nothing by itself (a proposal stays the owner's word), with a guard leg.",
+      "source": "G17",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/org/observations.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G17's own find (W2215): P9.13 is the AI CEO's item, and the consolidation of 4 Dec schedules its observations through the one job store"
+    },
+    {
+      "id": "FU-2718",
+      "title": "A live organisation meeting has no screen share or whiteboard: W1917 builds them and the meeting page reuses them",
+      "why": "Found in G17 (W2213; P9.8 clause 2): the live meeting joins its invitees browser to browser with audio first and video optional, but screen share and the whiteboard are W1917's to build and are not in the tree, so components/org/LiveMeeting.tsx says they are not built yet. ACCEPT: once W1917's screen share and whiteboard exist, the meeting page reuses them (no second implementation), host candidates only and no relay, with a rendered leg.",
+      "source": "G17",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/org/live_meetings.py",
+        "apps/workstation-superapp/src/components/org/LiveMeeting.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G17's own find (W2213): P9.8 clause 2 reuses W1917's screen share and whiteboard once they exist"
     }
   ],
   "routes": [

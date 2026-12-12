@@ -1,0 +1,445 @@
+"""AN ENTITY'S ASSIGNMENTS: CHECKED WORK, NEVER "DONE" BY ITSELF (W2208, merged round G17 (R05); P9.7 clauses 5, 7
+and 8; FU-2275: a meeting's actions become assignments).
+
+Served by agentic_core/api/org.py (/api/v1/org/{vsb_id}/assignments...) behind the organisation's channels' gate
+(agentic_core/api/comms.py _gate: sign-in off 423, a child's account 403, a caller who is not a member of the entity now
+answered exactly as an id that names nothing, then the hold H44), and then the assignment's own readers.
+
+AN ASSIGNMENT IS A P7.5 COMMISSION OF KIND "organisation" (clause 7): making one proposes a commission in the one
+commission store (agentic_core/api/commissions.py propose, kind "organisation", the entity's scope, source
+"organisation_assignment"), and this store keeps the organisation's side of it:
+    objective, responsible seat (a seat of the entity's rosters: a person's, or an AI seat - a platform resource),
+    authority (the entity's owner's word, recorded with who and when; or a Change Control record of this entity that is
+    approved now, with its tier), resources (the seat, the AI role where the seat is an AI's, an Instrument Cell
+    specification's digest), expected output, ACCEPTANCE CRITERION, the human review named (a person's seat, never an
+    AI's, never the person responsible), dependencies (other assignments of the entity), evidence (links by id),
+    uncertainty, an optional due date, and where it came from (a meeting's agenda item, FU-2275).
+STATES: open -> delivered (an output handed in) -> accepted (the named reviewer's check against the criterion, met) ;
+    a check that is not met sends it back to open, the check kept ("an assignment whose output fails its criterion
+    stays open"); open or delivered -> failed (an execution that failed, recorded with its error - never as done).
+    There is no "done" and no other state: a field naming one is refused (the route's models forbid extras).
+ACCEPTANCE IS A PERSON'S CHECK (clause 8): only the named reviewer checks, and never an AI (meetings.is_ai): an AI-held
+assignment's output is the organisation's AI's DRAFT (agentic_core/org/envelope.py ask; labelled AI_DRAFT_LABEL) until
+that person accepts it.
+WHO READS ONE, decided at every call: the entity's owner, the member who made it, the person who holds the responsible
+seat now and the person who holds the reviewing seat now. Anyone else is answered as for an id that names nothing.
+
+THE STORE: org/{vsb_id}/assignments.json (_path), read whole and written whole under its lock. Its retention entry is
+docs/RETENTION_REGISTER.json's; the erasure (the hook table's row "org_g17", agentic_core/org/__init__.py erase_hook)
+takes the person's account id out and blanks the words they wrote. Nothing is deleted.
+"""
+from __future__ import annotations
+
+import logging
+import pathlib
+import re
+import time
+import uuid
+from typing import Any, Dict, List, Optional
+
+_log = logging.getLogger("agentic_core.org.assignments")
+
+STATES = ("open", "delivered", "accepted", "failed")
+TEXT_CAP = 400
+OUTPUT_CAP = 8000
+DEPS_CAP = 10
+EVIDENCE_CAP = 10
+LINK_KINDS = ("cca", "message", "commission", "knowledge", "meeting", "assignment")
+AI_DRAFT_LABEL = "AI draft: not accepted until the named person checks it against the criterion"
+NOT_STATED = "not stated"
+NOT_A_DEPENDENCY = "a dependency you cannot open"
+NO_AUTHORITY = ("An assignment needs authority: the entity's owner's word, or a Change Control record of this entity "
+                "that is approved now. Nothing was written.")
+NOT_REVIEWER = "Only the person named to review this assignment checks it. Nothing was written."
+AI_NEVER = ("An AI never checks or accepts an assignment: acceptance is a named person's check against the stated "
+            "criterion. Nothing was written.")
+NOT_RESPONSIBLE = "Only the person who holds the responsible seat hands in its output. Nothing was written."
+AI_SEAT_ONLY = "Only an assignment held by an AI seat is drafted by the organisation's AI. Nothing was written."
+PERSON_SEAT_ONLY = "An AI seat's output is the organisation's AI's draft, asked for by a reader. Nothing was written."
+CLOSED = "This assignment is {state}: it takes no more output, checks or failures. Nothing was written."
+_ID = re.compile(r"^as-[0-9a-f]{12}$")
+_DATE = re.compile(r"^\d{4}-\d\d-\d\d$")
+_HEX = re.compile(r"^[0-9a-f]{64}$")
+
+
+class Refused(Exception):
+    def __init__(self, status: int, detail: str):
+        super().__init__(detail)
+        self.status = status
+        self.detail = detail
+
+
+class NotYours(Refused):
+    def __init__(self):
+        super().__init__(404, "")
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _path(vsb_id: str) -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("org", vsb_id, "assignments.json"))
+
+
+def _new() -> Dict[str, Any]:
+    return {"assignments": []}
+
+
+def read_all(vsb_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        doc = read_json_strict(_path(vsb_id), _new, expect=dict)
+    except StoreUnavailable as e:
+        raise Refused(503, f"{e}. Nothing was written.") from None
+    if not isinstance(doc.get("assignments"), list):
+        raise Refused(503, "assignments.json could not be read whole. Nothing was written.")
+    return [a for a in doc["assignments"] if isinstance(a, dict)]
+
+
+def _write(vsb_id: str, rows: List[Dict[str, Any]]) -> None:
+    from agentic_core.config import atomic_write_json
+    try:
+        _path(vsb_id).parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_json(_path(vsb_id), {"assignments": rows})
+    except Exception as e:                              # noqa: BLE001 - said, never silent
+        raise Refused(503, f"assignments.json could not be written ({type(e).__name__}); nothing was changed.") from None
+
+
+def _lock(vsb_id: str):
+    from agentic_core.config import store_lock
+    return store_lock(_path(vsb_id))
+
+
+# ── seats ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def seat_kind(vsb_id: str, here, seat: str) -> Optional[str]:
+    """"person" when an appointed person holds the seat now, "ai" when the seat is a platform resource (an AI seat),
+    None when the seat is none of the entity's rosters' or is vacant."""
+    if seat == "owner":
+        return "person" if here.owner_id else None
+    if here.account_for_seat(seat):
+        return "person"
+    from agentic_core.api import people
+    try:
+        seats = people.seats_now(vsb_id, here.vsb or {}, {"owner": False, "account_id": None})
+    except Exception:                                   # noqa: BLE001 - a store not read names no AI seat
+        return None
+    s = next((x for x in seats if x.get("seat_id") == seat), None)
+    return "ai" if s and (s.get("fill") or {}).get("kind") == "platform_resource" else None
+
+
+def _readers(a: Dict[str, Any], here) -> set:
+    out = {here.owner_id, a.get("created_by")}
+    for key in ("responsible_seat", "review_seat"):
+        acc = here.account_for_seat(a.get(key) or "")
+        if acc:
+            out.add(acc)
+    return {x for x in out if x} & set(here.ids)
+
+
+def find(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, Any]:
+    if not isinstance(assignment_id, str) or not _ID.match(assignment_id):
+        raise NotYours()
+    a = next((x for x in read_all(vsb_id) if x.get("assignment_id") == assignment_id), None)
+    if a is None or me not in _readers(a, here):
+        raise NotYours()
+    return a
+
+
+def mine(vsb_id: str, me: str, here) -> List[Dict[str, Any]]:
+    return [a for a in read_all(vsb_id) if me in _readers(a, here)]
+
+
+# ── what a reader is shown ──────────────────────────────────────────────────────────────────────────────────────────
+
+def shown(a: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
+    rows = {x.get("assignment_id"): x for x in read_all(vsb_id)}
+    deps = []
+    for d in a.get("dependencies") or []:
+        x = rows.get(d)
+        deps.append({"assignment_id": d, "state": x.get("state")} if x and me in _readers(x, here)
+                    else {"assignment_id": None, "state": None, "title": NOT_A_DEPENDENCY})
+    out = a.get("output") if isinstance(a.get("output"), dict) else None
+    return {
+        "assignment_id": a["assignment_id"], "commission_id": a.get("commission_id"), "kind": "organisation",
+        "objective": a.get("objective"), "state": a.get("state"),
+        "responsible": {"seat": a.get("responsible_seat"), "holder": a.get("holder"),
+                        "label": (here.label(here.account_for_seat(a.get("responsible_seat") or ""))
+                                  if a.get("holder") == "person" else f"AI seat {a.get('responsible_seat')}")},
+        "authority": a.get("authority"), "resources": a.get("resources"),
+        "expected_output": a.get("expected_output"), "acceptance_criterion": a.get("acceptance_criterion"),
+        "human_review": {"seat": a.get("review_seat"),
+                         "label": here.label(here.account_for_seat(a.get("review_seat") or ""))},
+        "dependencies": deps, "evidence": a.get("evidence") or [], "uncertainty": a.get("uncertainty"),
+        "due": a.get("due"), "from_meeting": a.get("from_meeting"),
+        "output": ({"text": out.get("text"), "draft": bool(out.get("draft")),
+                    "label": AI_DRAFT_LABEL if out.get("draft") else "handed in by the person responsible",
+                    "by_label": "the organisation's AI" if out.get("draft") else here.label(out.get("by")),
+                    "at": out.get("at")} if out else None),
+        "checks": [{"met": c.get("met"), "note": c.get("note"), "by_label": here.label(c.get("by")), "at": c.get("at")}
+                   for c in a.get("checks") or []],
+        "failure": ({"error": a["failure"].get("error"), "at": a["failure"].get("at"),
+                     "by_label": here.label(a["failure"].get("by"))} if isinstance(a.get("failure"), dict) else None),
+        "you_review": here.account_for_seat(a.get("review_seat") or "") == me,
+        "you_are_responsible": here.account_for_seat(a.get("responsible_seat") or "") == me,
+    }
+
+
+def by_seat(vsb_id: str) -> Dict[str, Dict[str, int]]:
+    """W2203's view: open (open or delivered) and overdue counted by seat, never by person."""
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    out: Dict[str, Dict[str, int]] = {}
+    for a in read_all(vsb_id):
+        if a.get("state") not in ("open", "delivered"):
+            continue
+        row = out.setdefault(str(a.get("responsible_seat")), {"open": 0, "overdue": 0})
+        row["open"] += 1
+        if a.get("due") and str(a["due"]) < today:
+            row["overdue"] += 1
+    return out
+
+
+# ── the acts ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _clean(text: Any, what: str, required: bool = True) -> str:
+    t = " ".join(str(text or "").split())
+    if required and not t:
+        raise Refused(422, f"{what} is stated; nothing was written")
+    if len(t) > TEXT_CAP:
+        raise Refused(422, f"{what} is at most {TEXT_CAP} characters; nothing was written")
+    return t
+
+
+def _authority(vsb_id: str, me: str, here, cca_id: Optional[str], owner_word: Optional[str]) -> Dict[str, Any]:
+    if cca_id:
+        from agentic_core.api import change_control as cc
+        rec = cc._load_change(str(cca_id)[:60])
+        if not isinstance(rec, dict) or rec.get("vsb_id") != vsb_id or rec.get("status") != "approved":
+            raise Refused(409, NO_AUTHORITY)
+        #  review 2 (G17) - the tier the record is decided under is change_control's effective_tier (W464: the filed
+        #  tier raised to its change type's floor, CRITICAL for a protected path), never the stamp read raw
+        return {"kind": "cca", "cca_id": rec.get("cca_id") or cca_id, "tier": cc.effective_tier(rec),
+                "status_when_recorded": rec.get("status"), "at": _now()}
+    if me == here.owner_id and owner_word:
+        return {"kind": "owner_word", "said": _clean(owner_word, "the owner's word"), "by": me, "at": _now()}
+    raise Refused(409, NO_AUTHORITY)
+
+
+def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str, expected_output: str,
+           acceptance_criterion: str, review_seat: str, owner_word: Optional[str] = None,
+           cca_id: Optional[str] = None, ic_spec_digest: Optional[str] = None, dependencies: List[str] = (),
+           evidence: List[Dict[str, str]] = (), uncertainty: Optional[str] = None, due: Optional[str] = None,
+           from_meeting: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """A member makes an assignment (see the module's words); its commission is proposed in the one store."""
+    from agentic_core.api import commissions as cm
+    objective = _clean(objective, "the objective")
+    expected = _clean(expected_output, "the expected output")
+    criterion = _clean(acceptance_criterion, "the acceptance criterion")
+    holder = seat_kind(vsb_id, here, responsible_seat)
+    if holder is None:
+        raise Refused(422, f"'{responsible_seat}' names no seat of this entity that someone or an AI holds now; "
+                           "nothing was written")
+    if seat_kind(vsb_id, here, review_seat) != "person":
+        raise Refused(422, "the human review is a seat a person holds now (never an AI's seat); nothing was written")
+    if holder == "person" and here.account_for_seat(review_seat) == here.account_for_seat(responsible_seat):
+        raise Refused(422, "the person who reviews is not the person responsible; nothing was written")
+    if ic_spec_digest is not None and not _HEX.match(str(ic_spec_digest)):
+        raise Refused(422, "ic_spec_digest is a sha256 in hex; nothing was written")
+    if due is not None and not _DATE.match(str(due)):
+        raise Refused(422, "due is a date, e.g. 2026-12-31; nothing was written")
+    evidence = list(evidence)
+    if len(evidence) > EVIDENCE_CAP or any(not isinstance(x, dict) or set(x) != {"kind", "id"}
+                                           or x["kind"] not in LINK_KINDS or not str(x["id"]).strip()
+                                           for x in evidence):
+        raise Refused(422, f"evidence is at most {EVIDENCE_CAP} links {{kind, id}} with kind one of "
+                           f"{', '.join(LINK_KINDS)}; nothing was written")
+    authority = _authority(vsb_id, me, here, cca_id, owner_word)
+    deps = list(dict.fromkeys(dependencies))
+    known = {a.get("assignment_id") for a in read_all(vsb_id)}
+    if len(deps) > DEPS_CAP or any(d not in known for d in deps):
+        raise Refused(422, f"each dependency is an assignment of this entity (at most {DEPS_CAP}); nothing was written")
+    aid = f"as-{uuid.uuid4().hex[:12]}"
+    try:
+        com = cm.propose(source_kind="organisation_assignment", source_ref={"entity": vsb_id, "assignment": aid},
+                         scope=vsb_id, need={"what": objective, "where": "organisation", "evidence": aid},
+                         criteria=[criterion], ic_spec_digest=ic_spec_digest, by_principal="a member",
+                         kind="organisation", opened_by=me,
+                         cca_id=authority.get("cca_id"), effective_tier=authority.get("tier"))
+    except cm.Refused as e:
+        raise Refused(409, e.said) from None
+    a = {"assignment_id": aid, "commission_id": com["id"], "objective": objective,
+         "responsible_seat": responsible_seat, "holder": holder, "authority": authority,
+         "resources": {"seat": responsible_seat, "ai_role": responsible_seat if holder == "ai" else None,
+                       "ic_spec_digest": ic_spec_digest},
+         "expected_output": expected, "acceptance_criterion": criterion, "review_seat": review_seat,
+         "dependencies": deps, "evidence": [{"kind": x["kind"], "id": str(x["id"])[:120]} for x in evidence],
+         "uncertainty": _clean(uncertainty, "the uncertainty", required=False) or NOT_STATED, "due": due,
+         "from_meeting": from_meeting, "state": "open", "output": None, "checks": [], "failure": None,
+         "created_by": me, "created_at": _now()}
+    with _lock(vsb_id):
+        rows = read_all(vsb_id)
+        rows.append(a)
+        _write(vsb_id, rows)
+    _log.info("org assignments: made %s/%s", vsb_id, aid)
+    holder_acc = here.account_for_seat(responsible_seat) if holder == "person" else None
+    if holder_acc and holder_acc != me:
+        from agentic_core import notifications
+        try:
+            notifications.emit(holder_acc, "assigned_to_your_seat",
+                               {"entity": str((here.vsb or {}).get("name") or vsb_id)[:80], "title": objective[:120]},
+                               f"/vsb?entity={vsb_id}")
+        except notifications.Refused:
+            pass
+    return a
+
+
+def _change(vsb_id: str, assignment_id: str, me: str, here, act) -> Dict[str, Any]:
+    with _lock(vsb_id):
+        rows = read_all(vsb_id)
+        a = next((x for x in rows if x.get("assignment_id") == assignment_id), None)
+        if a is None or me not in _readers(a, here):
+            raise NotYours()
+        act(a)
+        _write(vsb_id, rows)
+    return a
+
+
+def deliver(vsb_id: str, assignment_id: str, me: str, here, text: str) -> Dict[str, Any]:
+    """The person who holds the responsible seat hands in the output (a person's seat only)."""
+    text = str(text or "").strip()
+    if not text or len(text) > OUTPUT_CAP:
+        raise Refused(422, f"the output is 1 to {OUTPUT_CAP} characters; nothing was written")
+
+    def act(a):
+        if a.get("state") not in ("open",):
+            raise Refused(409, CLOSED.format(state=a.get("state")))
+        if a.get("holder") != "person":
+            raise Refused(409, PERSON_SEAT_ONLY)
+        if here.account_for_seat(a.get("responsible_seat") or "") != me:
+            raise Refused(403, NOT_RESPONSIBLE)
+        a["output"] = {"text": text, "by": me, "at": _now(), "draft": False}
+        a["state"] = "delivered"
+    return _change(vsb_id, assignment_id, me, here, act)
+
+
+async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, Any]:
+    """An AI seat's output: the organisation's AI drafts it from the assignment's own words only, labelled a draft."""
+    from agentic_core.org import envelope
+    a = find(vsb_id, assignment_id, me, here)
+    if a.get("holder") != "ai":
+        raise Refused(409, AI_SEAT_ONLY)
+    if a.get("state") != "open":
+        raise Refused(409, CLOSED.format(state=a.get("state")))
+    items = [({"assignment_id": assignment_id, "field": k}, str(a.get(k) or ""))
+             for k in ("objective", "expected_output", "acceptance_criterion")]
+    env = envelope.make(scope={"vsb_id": vsb_id, "assignment_id": assignment_id},
+                        sender={"kind": "person", "label": here.label(me)}, audience=["the assignment's readers"],
+                        purpose="an AI seat's output, as a draft", task="draft the expected output",
+                        provenance=[ids for ids, _ in items], classification=None, requested_action="draft")
+    try:
+        got = await envelope.ask(vsb_id=vsb_id, task="Draft the expected output of this assignment.", items=items,
+                                 label=AI_DRAFT_LABEL, env=env)
+    except envelope.Refused as e:
+        raise Refused(e.status, e.detail) from None
+    if got["withheld"] or not got["text"].strip():
+        raise Refused(409, got["withheld"] or "the organisation's AI drafted nothing; nothing was written")
+
+    def act(x):
+        if x.get("state") != "open":
+            raise Refused(409, CLOSED.format(state=x.get("state")))
+        x["output"] = {"text": got["text"][:OUTPUT_CAP], "by": None, "asked_by": me, "at": _now(), "draft": True,
+                       "call": got["call"], "read": got["read"]}
+        x["state"] = "delivered"
+    return _change(vsb_id, assignment_id, me, here, act)
+
+
+def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, note: str) -> Dict[str, Any]:
+    """The named reviewer's check against the stated criterion, recorded: met accepts it; not met sends it back to
+    open (the check kept). Never an AI's."""
+    from agentic_core.org.meetings import is_ai
+    if is_ai(user):
+        raise Refused(403, AI_NEVER)
+    note = _clean(note, "the check's note against the criterion")
+
+    def act(a):
+        if a.get("state") != "delivered":
+            raise Refused(409, CLOSED.format(state=a.get("state")) if a.get("state") in ("accepted", "failed")
+                          else "There is no output to check yet. Nothing was written.")
+        if here.account_for_seat(a.get("review_seat") or "") != me:
+            raise Refused(403, NOT_REVIEWER)
+        if (a.get("output") or {}).get("by") == me:
+            raise Refused(403, "The person who handed in the output does not check it. Nothing was written.")
+        a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
+                                           "criterion": a.get("acceptance_criterion")})
+        a["state"] = "accepted" if met else "open"
+    return _change(vsb_id, assignment_id, me, here, act)
+
+
+def fail(vsb_id: str, assignment_id: str, me: str, here, error: str) -> Dict[str, Any]:
+    """An execution that failed is recorded as failed, with its error, by the person responsible or the reviewer."""
+    error = _clean(error, "the error")
+
+    def act(a):
+        if a.get("state") not in ("open", "delivered"):
+            raise Refused(409, CLOSED.format(state=a.get("state")))
+        if me not in {here.account_for_seat(a.get("review_seat") or ""),
+                      here.account_for_seat(a.get("responsible_seat") or "")} - {None}:
+            raise Refused(403, "Only the person responsible or the named reviewer records a failure. Nothing was "
+                               "written.")
+        a["failure"] = {"error": error, "by": me, "at": _now()}
+        a["state"] = "failed"
+    return _change(vsb_id, assignment_id, me, here, act)
+
+
+def erase(account_id: str) -> int:
+    """The person's account id taken out of every assignment (its maker, an output's author, a check's, a failure's)
+    and the words they wrote blanked, the record kept."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import comms
+    if not account_id:
+        return 0
+    n = 0
+    for ent in comms._entities_here():
+        path = ent / "assignments.json"
+        if not path.exists():
+            continue
+        vid = ent.name
+        with _lock(vid):
+            try:
+                rows = read_all(vid)
+            except Refused as e:
+                raise StoreUnavailable(path, e.detail) from None
+            k = 0
+            for a in rows:
+                if a.get("created_by") == account_id:
+                    #  review 1 (G17) - the acceptance criterion is the maker's words too, and each check carries a
+                    #  copy of it
+                    a.update({"created_by": None, "objective": "[erased]", "expected_output": "[erased]",
+                              "acceptance_criterion": "[erased]", "uncertainty": "[erased]"})
+                    for c in a.get("checks") or []:
+                        if isinstance(c, dict) and "criterion" in c:
+                            c["criterion"] = "[erased]"
+                    k += 1
+                auth = a.get("authority") if isinstance(a.get("authority"), dict) else {}
+                if auth.get("by") == account_id:
+                    auth.update({"by": None, "said": "[erased]"})
+                    k += 1
+                out = a.get("output") if isinstance(a.get("output"), dict) else {}
+                for key in ("by", "asked_by"):
+                    if out.get(key) == account_id:
+                        out.update({key: None, **({"text": "[erased]"} if key == "by" else {})})
+                        k += 1
+                for c in a.get("checks") or []:
+                    if isinstance(c, dict) and c.get("by") == account_id:
+                        c.update({"by": None, "note": "[erased]"})
+                        k += 1
+                f = a.get("failure") if isinstance(a.get("failure"), dict) else {}
+                if f.get("by") == account_id:
+                    f.update({"by": None, "error": "[erased]"})    # review 1 (G17) - the error is their words
+                    k += 1
+            if k:
+                _write(vid, rows)
+            n += k
+    return n

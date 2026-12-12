@@ -1,0 +1,168 @@
+"""THE AI CEO OBSERVES THE ORGANISATION IN COUNTS AND PROPOSES WORK; IT NEVER ACTS ON A PERSON (W2215, merged round G17
+(R09); P9.13 clauses 1-5; seams 15 and 20).
+
+Served by agentic_core/api/org.py (/api/v1/org/{vsb_id}/observations...) behind the organisation's channels' gate; the
+observations are read by the entity's owner (the person who decides a proposal), and every other member is answered as
+for an id that names nothing.
+
+OBSERVATIONS (clause 1), counted at the read and kept nowhere: vacant seats; seats ending within N days (not measured:
+no fill carries an end date while the Owner's question HQ2 is open); assignments blocked (open with a dependency not
+yet accepted) or overdue; announcements whose acknowledgement is still awaited (a count of messages, never who); held
+meetings with no adopted minutes; knowledge records past their review-by date. Each is a count and a sentence; no
+person, no account and no record's words are named.
+ITS INPUTS ARE THE FIELDS IN INPUTS, AND NOTHING ELSE (clause 4): each store's rows are read only through _only(),
+which hands over the named fields; no message body, no note, no record's text, no private record and no per-person
+metadata is read.
+A PROPOSAL (clause 2): an observation with a count above zero may be filed, at the owner's word, as a P7.5 commission
+of kind "organisation" (agentic_core/api/commissions.py propose, source "organisation_observation", the entity's
+scope) for a person to decide. Nothing else changes.
+IT NEVER ACTS ON A PERSON (clause 3): it never hires, dismisses, disciplines, suspends, ends a seat, fills a seat with a
+person, changes pay, or makes an AI seat for itself; each is refused (FORBIDDEN). Filling a seat with a platform
+resource is a Change Control change a person decides (RESOURCE_SEAT). It holds no writer of seats, pay or
+membership: its only write is the commission's proposal.
+IT STOPS WITH THE LOOP (clause 5): while the one suspension record's "loop" scope is stopped
+(agentic_core/organism/loop_stop.py), it observes and proposes nothing (STOPPED).
+"""
+from __future__ import annotations
+
+import time
+from typing import Any, Dict, Iterable, List
+
+KINDS = ("vacant_seats", "seats_ending_soon", "assignments_blocked", "assignments_overdue",
+         "announcements_unacknowledged", "meetings_without_minutes", "knowledge_past_review")
+INPUTS = {
+    "agentic_core/api/people.py seats_now": ("seat_id", "fill.kind"),
+    "agentic_core/org/assignments.py read_all": ("assignment_id", "state", "due", "dependencies"),
+    "agentic_core/org/comms.py read_channels": ("channel_id", "kind"),
+    "agentic_core/org/comms.py read_messages": ("needs_ack", "acks (counted)", "tombstone"),
+    "agentic_core/org/meetings.py _read": ("state", "minutes (present or not)"),
+    "agentic_core/org/knowledge.py _read": ("state", "review_by"),
+}
+SENTENCES = {
+    "vacant_seats": "{n} seat(s) are vacant",
+    "seats_ending_soon": "not measured: no seat carries an end date while the Owner's question HQ2 is open",
+    "assignments_blocked": "{n} open assignment(s) wait on a dependency not yet accepted",
+    "assignments_overdue": "{n} open assignment(s) are past their due date",
+    "announcements_unacknowledged": "{n} announcement(s) still await an acknowledgement asked for",
+    "meetings_without_minutes": "{n} held meeting(s) have no adopted minutes",
+    "knowledge_past_review": "{n} knowledge record(s) are past their review-by date",
+}
+PROPOSALS = {
+    "vacant_seats": "Decide how the vacant seats are filled or left vacant",
+    "assignments_blocked": "Look at the assignments waiting on a dependency",
+    "assignments_overdue": "Look at the assignments past their due date",
+    "announcements_unacknowledged": "Look at the announcements still awaiting acknowledgement",
+    "meetings_without_minutes": "Ask the note-takers of held meetings for minutes to adopt",
+    "knowledge_past_review": "Review the knowledge records past their review-by date",
+}
+AI_CEO = "the AI CEO (observations, counts only)"
+FORBIDDEN = {
+    "hire": "hires anyone", "dismiss": "dismisses anyone", "discipline": "disciplines anyone",
+    "suspend": "suspends anyone", "end_seat": "ends a seat", "fill_seat_with_person": "fills a seat with a person",
+    "change_pay": "changes pay", "create_ai_seat_for_itself": "makes an AI seat for itself",
+}
+FORBIDDEN_SAID = ("The AI CEO never {what}: it observes the organisation in counts and proposes work for a person to "
+                  "decide. Nothing was done.")
+RESOURCE_SEAT = ("Filling a seat with a platform resource is a Change Control change that a person decides; the AI CEO "
+                 "only proposes it. Nothing was done.")
+STOPPED = "The loop is stopped (the Owner's suspension record), so the AI CEO observes and proposes nothing."
+NOTHING_TO_PROPOSE = "This observation counts nothing now, so there is nothing to propose. Nothing was filed."
+NOT_MEASURED = "not measured"
+
+
+class Refused(Exception):
+    def __init__(self, status: int, detail: str):
+        super().__init__(detail)
+        self.status = status
+        self.detail = detail
+
+
+def _only(row: Any, keys: Iterable[str]) -> Dict[str, Any]:
+    """The named fields of a row, and nothing else of it is read."""
+    if not isinstance(row, dict):
+        return {}
+    return {k: row.get(k) for k in keys}
+
+
+def _stopped() -> bool:
+    from agentic_core.organism import loop_stop
+    try:
+        return bool(loop_stop.stopped())
+    except Exception:                                   # noqa: BLE001 - a record not read stops it (fail closed)
+        return True
+
+
+def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
+    from agentic_core.api import people
+    from agentic_core.org import assignments, comms, knowledge, meetings
+    if _stopped():
+        raise Refused(423, STOPPED)
+    day = today or time.strftime("%Y-%m-%d", time.gmtime())
+    counts: Dict[str, Any] = {}
+    seats = people.seats_now(vsb_id, here.vsb or {}, {"owner": False, "account_id": None})
+    counts["vacant_seats"] = sum(1 for s in seats if _only(_only(s, ("fill",))["fill"], ("kind",))["kind"] == "none")
+    counts["seats_ending_soon"] = NOT_MEASURED
+    rows = [_only(a, ("assignment_id", "state", "due", "dependencies")) for a in assignments.read_all(vsb_id)]
+    state = {a["assignment_id"]: a["state"] for a in rows}
+    live = [a for a in rows if a["state"] in ("open", "delivered")]
+    counts["assignments_blocked"] = sum(1 for a in live if any(state.get(d) != "accepted"
+                                                                for d in a["dependencies"] or []))
+    counts["assignments_overdue"] = sum(1 for a in live if a["due"] and str(a["due"]) < day)
+    waiting = 0
+    for c in comms.read_channels(vsb_id):
+        ch = _only(c, ("channel_id", "kind"))
+        if ch["kind"] != "announcements":
+            continue
+        n_readers = len(comms.readers({"kind": "announcements"}, here))
+        for m in comms.read_messages(vsb_id, ch["channel_id"])["messages"]:
+            x = _only(m, ("needs_ack", "acks", "tombstone"))
+            if x["needs_ack"] and not x["tombstone"] and len(x["acks"] or []) < max(n_readers - 1, 0):
+                waiting += 1
+    counts["announcements_unacknowledged"] = waiting
+    counts["meetings_without_minutes"] = sum(
+        1 for m in meetings._read(vsb_id)["meetings"]
+        for x in [_only(m, ("state", "minutes"))] if x["state"] == "held" and not x["minutes"])
+    counts["knowledge_past_review"] = sum(
+        1 for r in knowledge._read(vsb_id)["records"]
+        for x in [_only(r, ("state", "review_by"))] if x["state"] == "active" and str(x["review_by"] or "9999") < day)
+    return {"vsb_id": vsb_id, "by": AI_CEO, "at": day,
+            "observations": [{"kind": k, "count": counts[k],
+                              "said": SENTENCES[k].format(n=counts[k]) if isinstance(counts[k], int) else SENTENCES[k],
+                              "may_propose": isinstance(counts[k], int) and counts[k] > 0 and k in PROPOSALS}
+                             for k in KINDS],
+            "inputs": {k: list(v) for k, v in INPUTS.items()},
+            "never": sorted(FORBIDDEN.values())}
+
+
+def propose(vsb_id: str, here, me: str, kind: str) -> Dict[str, Any]:
+    """An observation filed as a commission of kind "organisation" for a person to decide; nothing else changes."""
+    from agentic_core.api import commissions as cm
+    if kind not in PROPOSALS:
+        raise Refused(422, f"kind is one of {', '.join(PROPOSALS)}; nothing was filed")
+    seen = {o["kind"]: o for o in observe(vsb_id, here)["observations"]}
+    o = seen[kind]
+    if not o["may_propose"]:
+        raise Refused(409, NOTHING_TO_PROPOSE)
+    try:
+        c = cm.propose(source_kind="organisation_observation", source_ref={"entity": vsb_id, "observation": kind},
+                       scope=vsb_id, need={"what": PROPOSALS[kind], "where": "organisation",
+                                           "evidence": {"observation": kind, "count": o["count"], "said": o["said"]}},
+                       criteria=[], by_principal=AI_CEO, kind="organisation", opened_by=me)
+    except cm.Refused as e:
+        raise Refused(409, e.said) from None
+    return {"commission_id": c["id"], "state": c["state"], "kind": c.get("kind"), "what": PROPOSALS[kind],
+            "for": "a person to decide"}
+
+
+def refuse(act: str) -> None:
+    """Every act on a person, or of self-expansion, is refused; filling a seat with a resource is a person's decision."""
+    if act in FORBIDDEN:
+        raise Refused(403, FORBIDDEN_SAID.format(what=FORBIDDEN[act]))
+    if act == "fill_seat_with_resource":
+        raise Refused(409, RESOURCE_SEAT)
+    raise Refused(422, f"The AI CEO observes and proposes; it does nothing else ({', '.join(KINDS)}). Nothing was "
+                       "done.")
+
+
+def kinds() -> List[str]:
+    return list(KINDS)

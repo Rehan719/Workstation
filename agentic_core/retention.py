@@ -312,6 +312,16 @@ PROCESS_MEMORY = {
                                                    "a message's words"),
     "agentic_core/api/comms.py:_WRITING": _pm(False, "the entity and channel ids whose readers' markers are being "
                                                      "written now (W2204); no person's words or ids"),
+    #  W2213 (merged round G17; P9.8, seam 22) - the live core's rooms: who has joined (by account id, shown only as
+    #  opaque peer ids), the signals queued for each peer, and the connectivity counts; and its empty ICE server list
+    "agentic_core/live/rooms.py:_ROOMS": _pm(True, "per account, within a room (a meeting's key): the account ids "
+                                                    "of the people in it, each peer's queued signals (session "
+                                                    "descriptions and host candidates, no media and no words) and the "
+                                                    "connectivity counts (W2213), lost at a restart; never written; "
+                                                    "the erasure's hook row \"org_g17\" takes a person out of every "
+                                                    "open room"),
+    "agentic_core/live/rooms.py:ICE_SERVERS": _pm(False, "always empty: no STUN or TURN server is given to a browser "
+                                                         "(W2213, MQ15); no person's data"),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "

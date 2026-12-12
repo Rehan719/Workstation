@@ -219,14 +219,18 @@
   {
    "id": "H15",
    "what": "live sessions; their recording and transcription store",
-   "built_by": "P6.8",
-   "built": false,
-   "site": null,
+   "built_by": "P6.8; W2213, W2214 (merged round G17: an organisation meeting joined live, and its store)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/org.py",
+    "check": "holds.is_open(\"H15\", u)",
+    "asked_by": "agentic_core/api/org.py (_hold_live, on every route under /api/v1/org/{vsb_id}/meetings/{meeting_id}/live and /records, after the organisation's channels' gate and the meeting's own readers), read by components/org/LiveMeeting.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "P5.17 clause 4's review, a policy and the Owner's media relay",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "once the relay is hosted; the store with made-up recordings only",
+   "review_note": "no media relay is hosted (MQ15): a live meeting works browser to browser on the platform's own network, host candidates only; recording and transcription stay held for every account (\"held: no recording policy is approved\"); the store holds made-up synthetic signals only, made by the machine's command; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -703,7 +707,7 @@
    "site": {
     "file": "agentic_core/api/comms.py",
     "check": "holds.is_open(\"H44\", u)",
-    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx"
+    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx; and, from G17 (W2206, W2208, W2209, W2213, W2214, W2215), every route under /api/v1/org/{vsb_id}/channels/{channel_id}/ai, /api/v1/org/{vsb_id}/assignments, /api/v1/org/{vsb_id}/knowledge, /api/v1/org/{vsb_id}/knowledge-answers and /api/v1/org/{vsb_id}/observations, and the meetings' actions, live and records routes, through the same gate, read by components/org/ (AiDrafter, Assignments, Knowledge, LiveMeeting, Observations)"
    },
    "how": "gate",
    "opens_to_the_public_when": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",

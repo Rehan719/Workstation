@@ -104,7 +104,13 @@ STATES = ("proposed", "authorised", "in_progress", "delivered", "verified", "fai
 RESOLVED = ("verified", "failed", "deferred")
 TERMINAL = ("verified", "failed", "deferred", "dormant")
 SOURCE_KINDS = ("appraisal", "seo_directive", "nonconformance", "register_row", "incident", "problem",
-                "experiment_record", "founder_request")
+                "experiment_record", "founder_request",
+                #  W2208, W2215 (merged round G17; P9.7 clause 7, P9.13 clause 2) - a commission of kind "organisation":
+                #  an entity's assignment, and a proposal its AI CEO files from an observation for a person to decide
+                "organisation_assignment", "organisation_observation")
+#  W2208 (G17) - the kind of a commission an organisation's record is (P9.7 clause 7: "a P7.5 commission of kind
+#  organisation"); a loop's commission carries no kind
+KINDS = ("organisation",)
 #  W2013 (P7.14) - the records an entity's founder may open a commission over: its own, never code or the platform's
 ENTITY_RECORDS = ("plan", "compliance_screens", "deliverables", "books_read_only")
 #  W2013 - the loop's code kinds, never a job of an entity's commission
@@ -227,13 +233,16 @@ def dedupe_refusal(c: Dict[str, Any]) -> Refused:
 def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria: Optional[List[Any]] = None,
             scope: str = "platform", cca_id: Optional[str] = None, effective_tier: Optional[str] = None,
             ic_spec_digest: Optional[str] = None, max_exposure: Optional[int] = None,
-            by_principal: str = "system", principal_id: Optional[str] = None) -> Dict[str, Any]:
+            by_principal: str = "system", principal_id: Optional[str] = None, kind: Optional[str] = None,
+            opened_by: Optional[str] = None) -> Dict[str, Any]:
     """A new commission in proposed, written under the store's lock after the dedupe is read there. Raises Refused
     (RESOLVED_ALREADY or OPEN_ALREADY) with nothing written. Called in-process by the actors; no route proposes."""
     if source_kind not in SOURCE_KINDS:
         raise ValueError(f"source kind {source_kind!r} is not one of {SOURCE_KINDS}")
     if max_exposure is not None and (isinstance(max_exposure, bool) or not isinstance(max_exposure, int)):
         raise ValueError("max_exposure is an integer")
+    if kind is not None and (kind not in KINDS or not scope or scope == "platform"):
+        raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope")
     from agentic_core.config import store_lock
     criteria = list(criteria or [])
     digest = digest_of(source_kind, need, criteria, str(scope or "platform"))
@@ -255,6 +264,13 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
                "holds": NO_PERSON,
                "history": [{"from": None, "to": "proposed", "by_principal": by_principal, "at": at,
                             "evidence": {"source": {"kind": source_kind, "ref": source_ref}, "cca_id": cca_id}}]}
+        if kind is not None:                             # W2208 (G17) - an organisation's commission says so
+            rec["kind"] = kind
+            rec["opened_by"] = opened_by
+            rec["works_on"] = ("a person decides it: the organisation's own record (W2208, W2215); never code, never an "
+                               "outside model")
+            rec["holds"] = ("the words of the member who opened it (the need) and their account id; erased with them, "
+                            "never deleted (W2208)")
         d["commissions"][cid] = rec
         _write(d)
     return rec
@@ -343,6 +359,10 @@ def erase_hook(name, acct) -> int:
                 if not isinstance(c, dict) or c.get("opened_by") not in keys:
                     continue
                 c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
+                if c.get("kind") == "organisation" and isinstance(c.get("outcome"), dict):
+                    #  review 1 (G17) - an organisation's criterion is the member's own words (W2208's acceptance
+                    #  criterion), erased with them
+                    c["outcome"]["criteria"] = ["[erased]" for _ in c["outcome"].get("criteria") or []]
                 c["opened_by"] = ERASED
                 for h in c.get("history") or []:
                     if isinstance(h, dict) and h.get("principal_id") in keys:

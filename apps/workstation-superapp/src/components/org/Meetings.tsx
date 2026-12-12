@@ -5,12 +5,16 @@
 // in Change Control's words: nothing here marks a decision made), and every participant marked person or AI. Each
 // person's own RSVP and "I joined"; the organiser sees counts, never a list of who joined when. Read from
 // /api/v1/org/{vsb_id}/meetings and said as it says it (a refusal in the server's own words, nothing drawn).
+// FU-2275 (merged round G17): an action on an agenda item is an assignment (W2208), made by the organiser with the item's
+// owner seat responsible; W2213: the meeting joined live (LiveMeeting).
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
+import { LiveMeeting } from './LiveMeeting';
 
 interface LinkShown { kind: string; id: string | null; opens: boolean; title: string }
 interface Decision { title: string; proposer_label: string; change: { cca_id: string; status: string; impact_tier?: string; awaiting_board_ratification?: boolean } | null; not_filed: string | null }
-interface Item { item_id: string; title: string; owner_seat: string | null; links: LinkShown[]; notes: { version: number; text: string | null } | null; decisions: Decision[] }
+interface ActionShown { assignment_id: string | null; opens: boolean; title: string; state?: string }
+interface Item { item_id: string; title: string; owner_seat: string | null; links: LinkShown[]; notes: { version: number; text: string | null } | null; decisions: Decision[]; actions?: ActionShown[] }
 interface Draft { draft_id: string; text: string; label: string }
 export interface MeetingRow {
   meeting_id: string; title: string; kind: string; starts_at: string; minutes_length: number; state: string;
@@ -39,6 +43,8 @@ export const Meetings: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const [decision, setDecision] = useState({ title: '', change_type: 'config_minor', description: '' });
   const [adoptText, setAdoptText] = useState('');
   const [itemTitle, setItemTitle] = useState('');
+  const [actionFor, setActionFor] = useState('');
+  const [action, setAction] = useState({ objective: '', expected_output: '', acceptance_criterion: '', review_seat: '', owner_word: '' });
 
   const load = useCallback(() => {
     apiJson<{ meetings: MeetingRow[] }>(base).then(r => setRows(r.meetings)).catch(e => setRefused(errorMessage(e)));
@@ -134,7 +140,24 @@ export const Meetings: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                   </p>
                 ))}
                 <button type="button" className={act} onClick={() => setItem(item === it.item_id ? '' : it.item_id)}>Propose a decision</button>
-                <button type="button" className={act} disabled title={m.actions}>Add an action (not built yet: R05)</button>
+                {(it.actions || []).map((a, i) => <p key={i} className={small}>Action: {a.opens ? `${a.title} (${a.state})` : a.title}</p>)}
+                {m.you_organise && (
+                  <button type="button" className={act} disabled={!it.owner_seat} title={m.actions}
+                    onClick={() => setActionFor(actionFor === it.item_id ? '' : it.item_id)}>Add an action</button>
+                )}
+                {actionFor === it.item_id && (
+                  <div className="flex flex-wrap gap-2 items-end" aria-label="An action on this item">
+                    <label className="text-xs text-slate-300">Objective <input className={field} value={action.objective} onChange={e => setAction({ ...action, objective: e.target.value })} /></label>
+                    <label className="text-xs text-slate-300">Expected output <input className={field} value={action.expected_output} onChange={e => setAction({ ...action, expected_output: e.target.value })} /></label>
+                    <label className="text-xs text-slate-300">Acceptance criterion <input className={field} value={action.acceptance_criterion} onChange={e => setAction({ ...action, acceptance_criterion: e.target.value })} /></label>
+                    <label className="text-xs text-slate-300">Checked by (seat) <input className={field} value={action.review_seat} onChange={e => setAction({ ...action, review_seat: e.target.value })} /></label>
+                    <label className="text-xs text-slate-300">The owner&apos;s word <input className={field} value={action.owner_word} onChange={e => setAction({ ...action, owner_word: e.target.value })} /></label>
+                    <button type="button" className={act} disabled={!action.objective || !action.acceptance_criterion || !action.review_seat}
+                      onClick={() => call(`${mu}/agenda/${it.item_id}/actions`, 'POST', { ...action, owner_word: action.owner_word.trim() || null }, () => { setActionFor(''); call(mu, 'GET'); })}>
+                      Make it an assignment
+                    </button>
+                  </div>
+                )}
                 {item === it.item_id && (
                   <div className="flex flex-wrap gap-2 items-end">
                     <label className="text-xs text-ink-secondary">Title <input className={field} value={decision.title} onChange={e => setDecision({ ...decision, title: e.target.value })} /></label>
@@ -153,6 +176,7 @@ export const Meetings: React.FC<{ vsbId: string }> = ({ vsbId }) => {
               </div>
             ))}
           </div>
+          {m.state !== 'cancelled' && <LiveMeeting vsbId={vsbId} meetingId={m.meeting_id} />}
           <div className="space-y-1">
             <p className={head}>Minutes</p>
             {m.minutes ? (
