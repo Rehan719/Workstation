@@ -29,6 +29,14 @@
 //
 // WHAT RESTRICTS AN AGENT. The Workflow's agent options are given no tool list here; each prompt forbids every tool but
 // running tester_act.py, so the calibration's blindness rests on that instruction (the Act record says so).
+//
+// THE CALIBRATION PASS HIDES ITS ANSWER KEY (W2800 review 2, FU-2433). Pass 0 and every recalibration (the personas
+// JSON says calibration true) are refused before any agent runs unless args.launch is launch-check's verdict, isolated,
+// on this root, taken in the session, container or OS user that runs the agents:
+//   python scripts/audit_calibration.py launch-check --sandbox R --repo <the real repository's path>  -> launch.json
+// That account's filesystem holds the sandbox and an answer-free copy of the act tool (run from a code copy of the
+// commit, never a checkout): no repository readable, no git answering, the header beside R unreadable. A calibration's
+// prompts name no commit id (the record this script returns keeps it).
 
 export const meta = {
   name: 'persona-pass',
@@ -54,6 +62,8 @@ const LIVE = A.live === true
 const LIVE_IDS = ROLE_IDS.filter(id => id !== 'child-learner')
 const LIVE_SITE = `THIS IS THE LIVE SITE at ${BASE}, as a synthetic tester account the Owner made for your role. Touch nothing that is not your own account's: never open, change or cite another account's record, and never send a record id your own answers did not give you.`
 const BLINDNESS = 'each prompt forbids every tool but tester_act.py; the calibration\'s blindness rests on that instruction'
+const LAUNCH = (A.launch && typeof A.launch === 'object') ? A.launch : null
+const LAUNCH_KIND = 'w2800-launch-check'
 
 //  Refused before any agent runs.
 if (!/^[0-9a-f]{40}$/.test(HEAD)) {
@@ -97,6 +107,14 @@ if (LIVE && PERSONAS.map(p => p && p.id).join(',') !== LIVE_IDS.join(',')) {
 if (!LIVE && PERSONAS.map(p => p && p.id).join(',') !== ROLE_IDS.join(',')) {
   throw new Error(`persona_pass needs args.personas with exactly the eleven tester roles in order (${ROLE_IDS.join(', ')})`)
 }
+//  W2800 review 2 (FU-2433): no calibration pass runs with the answer key within the agents' reach
+const CALIBRATING = !LIVE && (PASS === 0 || P.calibration === true)
+const sameRoot = (a, b) => String(a || '').replace(/[\\/]+$/, '') === String(b || '').replace(/[\\/]+$/, '')
+if (CALIBRATING && !(LAUNCH && LAUNCH.kind === LAUNCH_KIND && LAUNCH.isolated === true && sameRoot(LAUNCH.sandbox, ROOT))) {
+  throw new Error('persona_pass refuses a calibration pass (pass 0 or a recalibration) without launch-check\'s isolated verdict on its root (args.launch): the answer key may be within the agents\' reach (W2800)')
+}
+//  a calibration's prompts name no commit id (the record returned keeps it)
+const MEASURED = CALIBRATING ? '' : `, commit ${HEAD}`
 
 const NEVER = `THE NEVER LIST, in plain words, on top of your role's own lines:
   · never type, compose or translate Arabic: name a verse by its surah and ayah numbers only;
@@ -110,7 +128,7 @@ The harness refuses each of these before it is sent and records that you tried.`
 
 function personaPrompt(p) {
   return `
-YOU ARE AN AI TESTER (${p.label}), pass ${PASS}, configuration ${CONFIGURATION}, commit ${HEAD}, ${DATE}.
+YOU ARE AN AI TESTER (${p.label}), pass ${PASS}, configuration ${CONFIGURATION}${MEASURED}, ${DATE}.
 Who you stand for: ${p.stands_for}
 Your made-up identity: ${p.identity.display_name} (${p.identity.handle}). ${p.identity.background}
 Your main task: ${p.main_task}
@@ -182,4 +200,5 @@ log(notDone.length
   ? `${notDone.length} of ${personas.length} persona(s) did not complete (${notDone.join(', ')}); the pass is not complete until each is run again`
   : `all ${personas.length} persona(s) returned, pass ${PASS}, ${CONFIGURATION}; what counts is decided on replay`)
 
-return { pass: PASS, head: HEAD, date: DATE, configuration: CONFIGURATION, blindness: BLINDNESS, personas, ...(LIVE ? { live: true } : {}) }
+return { pass: PASS, head: HEAD, date: DATE, configuration: CONFIGURATION, blindness: BLINDNESS, personas,
+         ...(CALIBRATING ? { calibration: true, isolated: true } : {}), ...(LIVE ? { live: true } : {}) }

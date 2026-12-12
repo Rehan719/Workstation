@@ -144,7 +144,14 @@ class Refusal(Exception):
 # ── the gate ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def _signed_in() -> bool:
     from agentic_core.auth.core import auth_enabled
-    return auth_enabled()
+    return auth_enabled() or _preview()
+
+
+def _preview() -> bool:
+    """W3400 (P6.21) - the Owner's local preview looks as a made-up person (this process only): the circle's screens
+    are shown as a signed-in adult sees them, in the preview's own store. Preview off: False."""
+    from agentic_core import preview as _pv3400
+    return _pv3400.person() is not None
 
 
 def _released() -> bool:
@@ -197,11 +204,21 @@ def opens(user) -> bool:
                 and (_released() or _review_open(u)))
 
 
+def _recordings_held() -> str:
+    """RECORDINGS_HELD, or in the Owner's local preview its own sentence (W3400: the recording stays in the tab)."""
+    if _preview():
+        from agentic_core import preview as _pv3400
+        return _pv3400.RECORDING_STAYS
+    return RECORDINGS_HELD
+
+
 def recordings_open(user) -> bool:
     """Whether a recording may be shared by this caller: the circle open, and either a review account (hold H28) or
     the Owner's release with the switch on."""
     u = user if isinstance(user, dict) else None
     if not opens(u):
+        return False
+    if _preview():                          # W3400 - in preview a recording stays in the browser tab: never uploaded
         return False
     return _review_open(u) or (_released() and _switch_on())
 
@@ -468,19 +485,29 @@ def _opted_in_target(target: dict) -> None:
         raise Refusal(409, NOT_OPTED_IN)
 
 
-def _remove_learner_records(d: Dict[str, Any], circle_id: str, name: str) -> int:
+def _remove_learner_records(d: Dict[str, Any], circle_id: str, who: Dict[str, Any]) -> int:
+    """The leaver's assignments and shares in one circle taken out. W3102 (FU-2314) - WHO is the leaver as an account
+    (username and user_id: the signed-in caller, or the circle's learner entry the erasure reads, see _leaver): a record
+    is theirs by its learner name AND the learner_id it carries (_same), never the bare name, so an account given a name
+    removed before the names' history was kept, or a name reused later, never takes the earlier person's records with
+    it. A record carrying no learner_id (none is written without one) is kept: nothing is deleted on a name alone."""
     n = 0
     for part in ("assignments", "shares"):
         keep = []
         for x in d[part]:
-            if x.get("circle") == circle_id and x.get("learner") == name:
+            if x.get("circle") == circle_id and _same(x, who, "learner", "learner_id"):
                 if part == "shares":
                     _drop_bytes(x)
                 n += 1
             else:
                 keep.append(x)
         d[part] = keep
-    return n + _later_parts("remove_learner", d, circle_id, name)        # M44
+    return n + _later_parts("remove_learner", d, circle_id, who)         # M44
+
+
+def _leaver(entry: Dict[str, Any]) -> Dict[str, Any]:
+    """W3102 - a circle's learner entry as the account it names (its name and its account id)."""
+    return {"username": entry.get("account"), "user_id": entry.get("account_id")}
 
 
 def leave(user: dict) -> Dict[str, Any]:
@@ -489,7 +516,7 @@ def leave(user: dict) -> Dict[str, Any]:
         if c is None:
             raise Refusal(404, NO_CIRCLE)
         c["learners"] = [x for x in c["learners"] if not _same(x, user)]
-        return {"left": c["id"], "removed": _remove_learner_records(d, c["id"], user["username"])}
+        return {"left": c["id"], "removed": _remove_learner_records(d, c["id"], user)}
     return _change(run)
 
 
@@ -660,7 +687,7 @@ def recording_kind(raw: bytes, content_type: str) -> str:
 
 def share_recording(user: dict, raw: bytes, content_type: str) -> Dict[str, Any]:
     if not recordings_open(user):
-        raise Refusal(409, RECORDINGS_HELD)
+        raise Refusal(409, _recordings_held())
     if not raw or len(raw) > RECORDING_CAP:
         raise Refusal(413, f"a recording is 1 byte to {RECORDING_CAP // (1024 * 1024)} MB; nothing was kept")
     kind = recording_kind(raw, content_type)
@@ -671,8 +698,8 @@ def share_recording(user: dict, raw: bytes, content_type: str) -> Dict[str, Any]
         if c is None:
             raise Refusal(404, NO_CIRCLE)
         _opted_in(user, "a recording you share with your educator")
-        mine = [s for s in d["shares"] if s.get("what") == "recording" and s.get("learner") == user["username"]
-                and not _expired(s)]
+        mine = [s for s in d["shares"] if s.get("what") == "recording"       # W3102 - by the learner_id too
+                and _same(s, user, "learner", "learner_id") and not _expired(s)]
         if len(mine) >= RECORDINGS_PER_LEARNER:
             raise Refusal(409, f"at most {RECORDINGS_PER_LEARNER} recordings are shared at once; stop sharing one "
                                "first. Nothing was kept.")
@@ -788,7 +815,7 @@ def view(user: dict) -> Dict[str, Any]:
     """What this account sees: an educator their own circle's learners, facts and what was shared with them; a learner
     their own assignments and shares; anyone else nothing (a Refusal 404, as for no circle)."""
     d = _read()
-    rec_said = RECORDINGS_SAID if recordings_open(user) else RECORDINGS_HELD
+    rec_said = RECORDINGS_SAID if recordings_open(user) else _recordings_held()
     if _educator(d, user):
         c = _circle_of_educator(d, user)
         if c is None:
@@ -880,8 +907,9 @@ def erase_person(name: str) -> int:
         n += before - len(d["educators"])
         for c in d["circles"]:
             if any(x.get("account") == name for x in c["learners"]):
+                gone = [x for x in c["learners"] if x.get("account") == name]
                 c["learners"] = [x for x in c["learners"] if x.get("account") != name]
-                n += 1 + _remove_learner_records(d, c["id"], name)
+                n += 1 + sum(_remove_learner_records(d, c["id"], _leaver(x)) for x in gone)     # W3102
         for part in ("assignments", "shares"):
             for x in [x for x in d[part] if x.get("learner") == name]:
                 if part == "shares":

@@ -15,7 +15,7 @@ jaiza:
   regulatory_rule_engine:
     enabled: true
     jurisdictions: ["UK", "EU", "US"]
-  pattern_recognition_model: "llama3.1:8b"
+  pattern_recognition_model: ""   # the local model is named on the machine (MJM_LOCAL_MODEL)
 
 muaina:
   litigation_ready_export: true  # UK Employment Tribunal format

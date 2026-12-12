@@ -301,6 +301,7 @@
   },
   "apps/workstation-superapp/src/components/WaitingPanel.fixture.json": {
    "written_by": [
+    "G08",
     "W1817",
     "W1096",
     "W1095",
@@ -392,6 +393,14 @@
    "scripts": [
     "scripts/round_tools/captures/w2202_capture.py",
     "scripts/round_tools/captures/w1800_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/governance/CommissionTrace.fixture.json": {
+   "written_by": [
+    "W2014"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w2014_capture.py"
    ]
   },
   "apps/workstation-superapp/src/components/governance/LoopPanel.fixture.json": {
@@ -1496,6 +1505,12 @@
     "scripts/round_tools/captures/w1787_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/ops/OpsIncidents.fixture.json": {
+   "written_by": [
+    "W2106"
+   ],
+   "how": "written by agentic_core/ops/incidents.py itself on a fresh made-up data root (record_event for two made-up services, two transitions and the recovered fact by a made-up administrator's id, the time box's sweep, noisy_rule_problem), its listing() dumped as \"listing\"; \"empty\" is listing()'s shape with no record. test_w2107_ holds the fixture to the module's shape."
+  },
   "apps/workstation-superapp/src/pages/ops/OpsToday.fixture.json": {
    "written_by": [
     "W2104"
@@ -1799,6 +1814,12 @@
     "W1722"
    ],
    "how": "Not captured: a made-up page in the shape of the guidance publisher's content API, written by hand for test_w1807 (its own _comment says so); nothing to capture again."
+  },
+  "integration_tests/fixtures/hazard_screen_test_patterns.json": {
+   "written_by": [
+    "W2307"
+   ],
+   "how": "Not captured: a TEST-ONLY pattern file in the hazard screen's format, written by hand with inert placeholder tokens (PLACEHOLDER-CATEGORY-A, PLACEHOLDER-TOKEN-A); it holds no real category or pattern, and nothing to capture again."
   },
   "integration_tests/fixtures/judgment_sample_w1807.xml": {
    "written_by": [

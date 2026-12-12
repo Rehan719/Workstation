@@ -21,6 +21,11 @@ move from any other answers 409 STATE_CHANGED and writes nothing):
   in_progress|delivered -> failed   a reason (NO_REASON); a verify run named is read and kept with it
   proposed|authorised|in_progress -> deferred   a reason (NO_REASON)
   proposed -> dormant      a reason: nothing justified it (NO_REASON)
+  W3000 (FU-2284; OD-O8) - NO LOOP PRINCIPAL ENDS A PERSON'S COMMISSION. A loop principal's verified, failed or deferred
+  on a commission past proposed (one a person's Change Control decision authorised) moves it to held_for_person, with
+  the move it proposed kept under `held_for_person` (verified is held as verified_by_loop); a person (an administrator,
+  or the single user with sign-in off) then accepts it (moves to the held state, its prerequisite read again) or
+  declines it (moves back to the state it was held from). A loop principal never moves a held commission.
 A move not in this table answers 409 TRANSITION_NOT_ALLOWED. Each prerequisite is named in the refusal; nothing is
 written on a refusal. The history is appended, never rewritten.
 
@@ -32,7 +37,9 @@ moves it.
 
 DEDUPE: digest = sha256 of (source kind, the need's what, where and evidence, the criteria). A proposal whose digest
 matches a commission in verified, failed (with its reason) or deferred is refused 409 RESOLVED_ALREADY naming it; one
-matching a commission still open is refused OPEN_ALREADY. Changed evidence is a new digest, and is accepted.
+matching a commission still open is refused OPEN_ALREADY. Changed evidence is a new digest, and is accepted. W3000
+(FU-2284): a model's resolution is no resolution - a commission held_for_person, or one a loop principal moved to
+failed or deferred (a record written before W3000), does not bar a new proposal of the same need.
 
 ISOLATION: platform scope is read by an administrator and the loop's principals; an entity's commission by that
 entity's owner and an administrator; every other id is answered 404 with the body and headers of an id that names
@@ -47,6 +54,32 @@ erasure, is W2013's).
   GET  /api/v1/organism/commissions                         - the caller's commissions
   GET  /api/v1/organism/commissions/{commission_id}         - one
   POST /api/v1/organism/commissions/{commission_id}/transition  {from_state, to, evidence}
+
+W2013 (P7.14; merged round G07, absorbing N07) - AN ENTITY IMPROVES ITSELF INSIDE ITS OWN SCOPE, ON THE FLOOR.
+  POST /api/v1/organism/commissions/entity/{vsb_id}  {what, where, evidence}
+An entity's FOUNDER (its owner, by account id: owner_ids.is_owner) opens a commission over the entity's OWN RECORDS only
+(where: its plan, its compliance screens, its deliverables, or its books' read-only view: ENTITY_RECORDS); never code,
+never the platform's files: a job of the loop's code kinds is refused for it (ENTITY_NO_CODE), and its work runs on the
+native floor or the local model (an outside use is refused by the money ledger for any entity commission, whatever the
+switch says: agentic_core/ai/spend_ledger.py). Its authority is the entity's own Board's ratification, made by the
+founder as the entity's Board (the evidence board_ratified: true), not a platform Change Control record; its outcome is
+the Instrument Cell's criteria, as every commission's. An entity's commission is SEEN AND MOVED BY ITS FOUNDER ONLY: a
+second entity's owner, a reviewer account, a loop principal and an administrator who is not its founder each meet the
+answer of an id that names nothing (404, the same body), and a POST naming an entity the caller does not own is
+answered as one naming no entity. The founder's words (the need's what and evidence) are erased with them (the erasure's
+hook table, row "commissions.json"); the commission and the entity are never deleted. The heartbeat's entity rotation
+reads an entity's commissions through for_entity(), which answers that entity's own and nothing else.
+
+W2014 (P7.12 clause 2; merged round G07, absorbing N07) - THE TRACE.
+  GET  /api/v1/organism/commissions/{commission_id}/trace
+One commission's chain, read now and written nowhere: its source, its Change Control record (status and tier), its
+specification (the Instrument Cell's criteria), its jobs (data/jobs, by its id), each job's sandbox and verifier result,
+the loop reviewer's outcome and the package (data/jobs/loop_packages), whether the chain landed it (the product never
+knows that of itself: "not known to the product" until the chain's close note names the package), and the rows its
+close notes name with their status in the register. Every figure is labelled: measured (read now from the platform's
+own record), entered by the Owner, or not available (with why). Seen by whoever may see the commission (404 otherwise).
+FU-2252 (W2014) - in_progress names a job THIS commission's, in the job store, queued, leased or done (NO_JOB
+otherwise: an unknown job, or another commission's).
 """
 from __future__ import annotations
 
@@ -66,13 +99,23 @@ from agentic_core.config import data_path
 
 router = APIRouter(prefix="/api/v1/organism/commissions", tags=["commissions"])
 
-STATES = ("proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred", "dormant")
+STATES = ("proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred", "dormant",
+          "held_for_person")
 RESOLVED = ("verified", "failed", "deferred")
 TERMINAL = ("verified", "failed", "deferred", "dormant")
 SOURCE_KINDS = ("appraisal", "seo_directive", "nonconformance", "register_row", "incident", "problem",
-                "experiment_record")
+                "experiment_record", "founder_request")
+#  W2013 (P7.14) - the records an entity's founder may open a commission over: its own, never code or the platform's
+ENTITY_RECORDS = ("plan", "compliance_screens", "deliverables", "books_read_only")
+#  W2013 - the loop's code kinds, never a job of an entity's commission
+CODE_KINDS = ("loop_sandbox_build", "loop_verify", "loop_review", "loop_replay")
+ENTITY_FOUNDER = "entity founder"
+ERASED = "an erased account"
 MOVES = {"proposed": ("authorised", "deferred", "dormant"), "authorised": ("in_progress", "deferred"),
          "in_progress": ("delivered", "failed", "deferred"), "delivered": ("verified", "failed")}
+#  W3000 (FU-2284) - the moves that end a commission, which a loop principal only proposes once a person authorised it
+ENDING = ("verified", "failed", "deferred")
+HELD = "held_for_person"
 #  W2005 - the loop role that makes each move (an administrator may make any)
 MOVED_BY = {"authorised": "proposer", "dormant": "proposer", "in_progress": "builder", "delivered": "builder",
             "verified": "verifier", "failed": "verifier", "deferred": "reviewer"}
@@ -80,7 +123,7 @@ MOVED_BY = {"authorised": "proposer", "dormant": "proposer", "in_progress": "bui
 PREREQUISITES = ("AUTHORITY_NOT_APPROVED", "AUTHORITY_AWAITS_RATIFICATION", "AUTHORITY_BODY_CHANGED", "NO_JOB",
                  "NO_ARTEFACT", "NO_VERIFY_RUN", "NO_CRITERIA", "CRITERION_NOT_ASSESSED", "CRITERION_UNMET",
                  "NO_REASON", "STATE_CHANGED", "TRANSITION_NOT_ALLOWED", "RESOLVED_ALREADY", "OPEN_ALREADY",
-                 "PRINCIPAL_NOT_NAMED", "SEPARATION_OF_DUTIES", "LOOP_STOPPED")
+                 "PRINCIPAL_NOT_NAMED", "SEPARATION_OF_DUTIES", "LOOP_STOPPED", "HELD_FOR_PERSON", "ENTITY_NO_CODE")
 _ID = re.compile(r"cm-[0-9a-f]{12}")
 NOT_FOUND = "No commission was found by that id."
 NO_PERSON = ("platform state, the loop's role names and each move's account id; no person's name (an entity's "
@@ -129,14 +172,31 @@ def _norm(s: Any) -> str:
     return " ".join(str(s or "").split()).casefold()
 
 
-def digest_of(source_kind: str, need: Dict[str, Any], criteria: List[Any]) -> str:
-    """sha256 of the source kind, the need's what, where and evidence (normalised; never its when) and the criteria."""
-    body = {"kind": source_kind, "what": _norm(need.get("what")), "where": _norm(need.get("where")),
+def digest_of(source_kind: str, need: Dict[str, Any], criteria: List[Any], scope: str = "platform") -> str:
+    """sha256 of the source kind, the need's what, where and evidence (normalised; never its when) and the criteria.
+    W2013 - an entity's scope is part of its digest (the platform's digests are unchanged), so one entity's commission
+    never refuses, or names, another's."""
+    body = {**({"scope": str(scope)} if scope and scope != "platform" else {}),"kind": source_kind, "what": _norm(need.get("what")), "where": _norm(need.get("where")),
             "evidence": _norm(json.dumps(need.get("evidence"), sort_keys=True, ensure_ascii=False, default=str)
                               if not isinstance(need.get("evidence"), str) else need.get("evidence")),
             "criteria": criteria or []}
     raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def ended_by_loop(c: Dict[str, Any]) -> bool:
+    """W3000 (FU-2284) - whether a commission's resolution is a model's: held for a person, or moved to failed or
+    deferred by a loop principal (a record written before W3000). Read from the move's history (its mover's role name)."""
+    if not isinstance(c, dict):
+        return False
+    if c.get("state") == HELD:
+        return True
+    if c.get("state") not in ("failed", "deferred"):
+        return False
+    from agentic_core.auth.loop_principals import NAMES
+    last = next((h for h in reversed(c.get("history") or []) if isinstance(h, dict) and h.get("to") == c.get("state")),
+                None)
+    return bool(last and last.get("by_principal") in NAMES.values())
 
 
 def _same_digest(d: Dict[str, Any], digest: str) -> Optional[Dict[str, Any]]:
@@ -146,6 +206,8 @@ def _same_digest(d: Dict[str, Any], digest: str) -> Optional[Dict[str, Any]]:
             continue
         if c.get("state") == "failed" and not str((c.get("verification") or {}).get("reason") or "").strip():
             continue                                    # a failure with no reason resolves nothing
+        if ended_by_loop(c):
+            continue                                    # W3000 (FU-2284) - a model's resolution is no resolution
         return c
     return None
 
@@ -174,7 +236,7 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
         raise ValueError("max_exposure is an integer")
     from agentic_core.config import store_lock
     criteria = list(criteria or [])
-    digest = digest_of(source_kind, need, criteria)
+    digest = digest_of(source_kind, need, criteria, str(scope or "platform"))
     at = _now()
     with store_lock(_store()):
         d = read_all()
@@ -218,18 +280,80 @@ def _admin(user) -> bool:
     return (not auth_enabled()) or bool(isinstance(user, dict) and user.get("role") == "admin")
 
 
+def founder_of(scope: Any, user) -> bool:
+    """W2013 (P7.14 clause 3) - whether this caller is the entity's founder (its owner, by account id; an administrator
+    only when they own it). With sign-in off the one person owns every entity."""
+    if not auth_enabled():
+        return True
+    if not isinstance(user, dict) or not scope or scope == "platform":
+        return False
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.auth import owner_ids
+    try:
+        ent = _vsb._load_vsb(str(scope))
+    except (OSError, ValueError):
+        return False
+    return bool(ent) and owner_ids.is_owner(user, ent)
+
+
 def may_see(c: Optional[Dict[str, Any]], user) -> bool:
-    """Whether this caller may read this commission: with sign-in off, every one; an administrator, every one; a loop
-    principal, the platform's; an entity's owner, that entity's. Everyone else: as an id that names nothing."""
+    """Whether this caller may read this commission: with sign-in off, every one; the platform's, an administrator and
+    a loop principal; an entity's (W2013, P7.14 clause 3), its founder only - an administrator, a reviewer account, a
+    loop principal and another entity's owner read it as an id that names nothing."""
     if not isinstance(c, dict):
         return False
-    if _admin(user):
+    if not auth_enabled():
         return True
-    from agentic_core.auth.loop_principals import is_loop_principal
     if c.get("scope") == "platform":
-        return is_loop_principal(user)
-    from agentic_core.api.vsb import entity_for_caller
-    return entity_for_caller(c.get("scope"), user if isinstance(user, dict) else None) is not None
+        from agentic_core.auth.loop_principals import is_loop_principal
+        return _admin(user) or is_loop_principal(user)
+    return founder_of(c.get("scope"), user)
+
+
+def for_entity(vsb_id: str) -> List[Dict[str, Any]]:
+    """W2013 (P7.14 clause 3) - what the heartbeat's entity rotation reads of one entity's commissions: that entity's
+    own, and nothing of any other scope."""
+    return [c for c in read_all()["commissions"].values() if isinstance(c, dict) and c.get("scope") == str(vsb_id)
+            and str(vsb_id) != "platform"]
+
+
+def scope_of(cid: Any) -> Optional[str]:
+    """W2013 - the scope a commission id names, read whole (None when it names none). Raises the store's 503 when it
+    cannot be read (the money ledger refuses then: fail closed)."""
+    c = read_all()["commissions"].get(str(cid)) if isinstance(cid, str) else None
+    return c.get("scope") if isinstance(c, dict) else None
+
+
+def erase_hook(name, acct) -> int:
+    """W2013 (P7.14 ACCEPT) - the erasure's step (the hook table's row "commissions.json"): in every commission an
+    erased founder opened, their words (the need's what and evidence) become "[erased]" and their account id, on the
+    record and on each move they made, "an erased account". No commission and no entity is deleted. Returns how many
+    commissions were changed; a store that cannot be read whole stops the erasure (retention.Refused), said."""
+    from agentic_core.config import store_lock
+    from agentic_core.auth import owner_ids
+    keys = {k for k in (owner_ids.key_of(acct, name), (acct or {}).get("user_id") if isinstance(acct, dict) else None)
+            if isinstance(k, str) and k}
+    if not keys:
+        return 0
+    n = 0
+    try:
+        with store_lock(_store()):
+            d = read_all()
+            for c in d["commissions"].values():
+                if not isinstance(c, dict) or c.get("opened_by") not in keys:
+                    continue
+                c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
+                c["opened_by"] = ERASED
+                for h in c.get("history") or []:
+                    if isinstance(h, dict) and h.get("principal_id") in keys:
+                        h["principal_id"] = ERASED
+                n += 1
+            if n:
+                _write(d)
+    except HTTPException as exc:
+        from agentic_core.retention import Refused as _R
+        raise _R(f"the commission store could not be read whole ({str(exc.detail)[:120]})") from None
+    return n
 
 
 def _not_found(cid: str) -> HTTPException:
@@ -295,6 +419,14 @@ def _first(a: Dict[str, Any], state: str) -> Optional[Dict[str, Any]]:
 def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, Any]:
     """What the move's prerequisite read (kept on the history line), or Refused naming the one not met."""
     if to == "authorised":
+        if c.get("scope") != "platform":
+            #  W2013 (P7.14 clause 1) - an entity's authority is its own Board's ratification, made by its founder
+            if ev.get("board_ratified") is not True:
+                raise Refused("AUTHORITY_AWAITS_RATIFICATION", (
+                    "an entity's commission is authorised by the entity's own Board's ratification (its founder's "
+                    "board_ratified: true); none is given, so it is not authorised"))
+            return {"authority": {"cca_id": None, "effective_tier": "ENTITY", "ratified": True,
+                                  "decision_source": "the entity's own Board (its founder)", "decided_digest": None}}
         return {"authority": _authority_now(c)}
     if to == "in_progress":
         #  W2007 (P7.12) - THE OWNER'S STOP, read now under the store's lock: no work starts while the loop is stopped
@@ -304,7 +436,19 @@ def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, A
                                            "command resumes it"))
         if not str(ev.get("job_id") or "").strip():
             raise Refused("NO_JOB", "no job is named, so the work has not started")
-        return {"job_id": str(ev["job_id"])[:120]}
+        #  FU-2252 (W2014) - the job named is THIS commission's, in the job store, queued, leased or done
+        from agentic_core.organism import jobs as _j2252
+        try:
+            job = _j2252.fold(_j2252.read_rows()).get(str(ev["job_id"]))
+        except Exception:                                # noqa: BLE001 - a store not read whole starts nothing
+            raise Refused("NO_JOB", "the job store could not be read whole, so no job is known to have started")
+        if not job or job.get("commission_id") != c.get("id") or job.get("state") not in ("queued", "leased", "done"):
+            raise Refused("NO_JOB", ("the job named is not this commission's in the job store (unknown, another "
+                                     "commission's, or failed or abandoned), so the work has not started"))
+        if c.get("scope") != "platform" and job.get("kind") in CODE_KINDS:
+            raise Refused("ENTITY_NO_CODE", ("an entity's commission works on its own records only, never code: a job of "
+                                             "the loop's code kinds is not its work"))
+        return {"job_id": str(ev["job_id"])[:120], "job_kind": job.get("kind")}
     if to == "delivered":
         if not str(ev.get("artefact") or "").strip():
             raise Refused("NO_ARTEFACT", "no artefact is named, so nothing was delivered")
@@ -341,6 +485,17 @@ def _who(c: Dict[str, Any], to: str, user) -> Dict[str, Any]:
     if not auth_enabled():
         return {"by_principal": "single-user-mode", "principal_id": None, "role": None}
     pid = principal_id(user)
+    if c.get("scope") != "platform":
+        #  W2013 (P7.14) - an entity's commission is moved by its founder only (a person: the entity's loop runs on the
+        #  floor and its Board is its founder); may_see already answered anyone else as an id that names nothing
+        if is_loop_principal(user) or not founder_of(c.get("scope"), user):
+            raise Refused("PRINCIPAL_NOT_NAMED", ("this move is made by the loop principal its rule names, or by an "
+                                                  "administrator; nothing was changed"), status=403)
+        return {"by_principal": ENTITY_FOUNDER, "principal_id": pid, "role": "founder"}
+    if is_loop_principal(user) and c.get("state") == HELD:
+        raise Refused("HELD_FOR_PERSON", ("this commission is held for a person: a loop principal's move that would "
+                                          "end it waits for a person to accept or decline it; nothing was changed"),
+                      status=403)
     if is_loop_principal(user):
         if loop_role(user) != MOVED_BY[to]:
             raise Refused("PRINCIPAL_NOT_NAMED", ("this move is made by the loop principal its rule names, or by an "
@@ -380,11 +535,51 @@ def transition(cid: str, from_state: str, to: str, evidence: Dict[str, Any], use
         if c.get("state") != from_state:
             raise Refused("STATE_CHANGED", (f"the commission is {c.get('state')}, not {from_state}: another move was "
                                             f"made first; nothing was changed"), state=c.get("state"))
-        if to not in MOVES.get(from_state, ()):
+        held = c.get(HELD) if from_state == HELD and isinstance(c.get(HELD), dict) else None
+        if from_state == HELD:
+            #  W3000 (FU-2284) - a person accepts the held move (to the state it proposed) or declines it (back)
+            if not held or to not in (held.get("to"), held.get("from")):
+                raise Refused("TRANSITION_NOT_ALLOWED", ("a held commission moves only to the move it holds or back to "
+                                                         "the state it was held from"))
+        elif to not in MOVES.get(from_state, ()):
             raise Refused("TRANSITION_NOT_ALLOWED", f"a commission in {from_state} does not move to {to}")
         who = _who(c, to, user)
-        read = _prerequisite(c, to, ev)
         at = _now()
+        if held and to == held.get("from"):
+            #  declined: back where it was, nothing of the held move kept but the history line
+            c["state"] = to
+            c.pop(HELD, None)
+            c["history"] = list(c.get("history") or []) + [{"from": from_state, "to": to,
+                                                             "by_principal": who["by_principal"],
+                                                             "principal_id": who["principal_id"], "at": at,
+                                                             "evidence": {"declined": held}}]
+            d["commissions"][cid] = c
+            _write(d)
+            return c
+        if held:
+            #  accepted: the prerequisite read again, on what the loop gave and anything the person adds
+            kept = held.get("evidence") or {}
+            ev = {**{k: kept[k] for k in ("reason", "verify_run_id") if kept.get(k)}, **ev}
+        read = _prerequisite(c, to, ev)
+        from agentic_core.auth.loop_principals import is_loop_principal as _loop3000
+        if to in ENDING and _loop3000(user) and from_state != "proposed":
+            #  W3000 (FU-2284; OD-O8) - a loop principal does not end a commission a person authorised: held for a person
+            c[HELD] = {"to": to, "from": from_state, "by_principal": who["by_principal"],
+                       "principal_id": who["principal_id"], "at": at, "evidence": read,
+                       **({"as": "verified_by_loop"} if to == "verified" else {}),
+                       "why": ("a loop principal proposed to end this commission; no loop principal ends a "
+                               "commission a person authorised, so a person accepts or declines it (W3000)")}
+            if who["principal_id"] and MOVED_BY.get(to) == who["role"]:
+                c.setdefault("principals", {}).setdefault(who["role"], who["principal_id"])
+            c["state"] = HELD
+            c["history"] = list(c.get("history") or []) + [{"from": from_state, "to": HELD, "held_to": to,
+                                                             "by_principal": who["by_principal"],
+                                                             "principal_id": who["principal_id"], "at": at,
+                                                             "evidence": read}]
+            d["commissions"][cid] = c
+            _write(d)
+            return c
+        c.pop(HELD, None)
         if to == "authorised":
             c["authority"] = {"cca_id": read["authority"]["cca_id"],
                               "effective_tier": read["authority"]["effective_tier"],
@@ -412,7 +607,7 @@ def transition(cid: str, from_state: str, to: str, evidence: Dict[str, Any], use
 class TransitionRequest(BaseModel):
     model_config = STRICT
     from_state: Literal["proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred",
-                        "dormant"]
+                        "dormant", "held_for_person"]
     to: Literal["proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred", "dormant"]
     evidence: Dict[str, Any] = {}
 
@@ -426,6 +621,56 @@ async def list_commissions(user: dict | None = Depends(get_current_user)):
     return {"commissions": rows, "count": len(rows),
             "basis": ("the commissions of the caller's scope; a commission records, and Change Control, the "
                       "Instrument Cell and the jobs act")}
+
+
+class EntityCommissionRequest(BaseModel):
+    model_config = STRICT
+    what: str
+    where: Literal["plan", "compliance_screens", "deliverables", "books_read_only"]
+    evidence: str = ""
+
+
+ENTITY_NOT_FOUND = "No entity was found by that id."
+
+
+@router.post("/entity/{vsb_id}")
+async def open_entity_commission(vsb_id: str, req: EntityCommissionRequest,
+                                 user: dict | None = Depends(get_current_user)):
+    """W2013 (P7.14 clause 1) - the entity's founder opens a commission over the entity's own records. Anyone else is
+    answered as for an id that names no entity (404, the same body). It starts in proposed; its Board (the founder)
+    authorises it."""
+    user = user if isinstance(user, dict) else None
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", str(vsb_id)) or not founder_of(vsb_id, user) or (
+            not auth_enabled() and _entity_missing(vsb_id)):
+        raise HTTPException(status_code=404, detail=ENTITY_NOT_FOUND)
+    what = " ".join(str(req.what or "").split())[:600]
+    if not what:
+        raise HTTPException(status_code=422, detail="the commission says what is needed")
+    from agentic_core.auth.loop_principals import principal_id
+    try:
+        c = propose(source_kind="founder_request", source_ref={"entity": vsb_id}, scope=vsb_id,
+                    need={"what": what, "where": req.where, "evidence": str(req.evidence or "")[:2000]},
+                    criteria=[], by_principal=ENTITY_FOUNDER)
+    except Refused as r:
+        raise r.http() from None
+    from agentic_core.config import store_lock
+    with store_lock(_store()):
+        d = read_all()
+        rec = d["commissions"][c["id"]]
+        rec["opened_by"] = principal_id(user) if user else None
+        rec["works_on"] = "the native floor or the local model only; never code, never an outside model (W2013)"
+        rec["holds"] = ("the entity's founder's words (the need) and account id; erased with them, never deleted "
+                        "(W2013)")
+        _write(d)
+    return {"commission": rec}
+
+
+def _entity_missing(vsb_id: str) -> bool:
+    from agentic_core.api import vsb as _vsb
+    try:
+        return not _vsb._load_vsb(str(vsb_id))
+    except (OSError, ValueError):
+        return True
 
 
 @router.get("/{commission_id}")
@@ -445,3 +690,85 @@ async def move_commission(commission_id: str, req: TransitionRequest,
     except Refused as r:
         raise r.http() from None
     return {"commission": c, "moved": {"from": req.from_state, "to": c["state"]}}
+
+
+# ── W2014 (P7.12 clause 2) - the trace ──────────────────────────────────────────────────────────────────────────────
+MEASURED, OWNER_ENTERED, NOT_AVAILABLE = "measured", "entered by the Owner", "not available"
+
+
+def _fig(value: Any, label: str, why: str = "") -> Dict[str, Any]:
+    return {"value": value, "label": label, **({"why": why} if why else {})}
+
+
+def _read_json(p) -> Optional[Dict[str, Any]]:
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def trace(c: Dict[str, Any]) -> Dict[str, Any]:
+    """One commission's chain, read now (see the module's W2014 words). Writes nothing."""
+    from agentic_core.organism import jobs as J
+    out: Dict[str, Any] = {"commission_id": c["id"], "scope": "platform" if c.get("scope") == "platform" else "entity",
+                           "state": _fig(c.get("state"), MEASURED),
+                           "source": _fig({"kind": (c.get("source") or {}).get("kind")}, MEASURED)}
+    cca_id = (c.get("authority") or {}).get("cca_id")
+    if c.get("scope") != "platform":
+        out["change_control"] = _fig(None, NOT_AVAILABLE, "an entity's commission is authorised by its own Board, not "
+                                                          "a platform Change Control record")
+    elif not cca_id:
+        out["change_control"] = _fig(None, NOT_AVAILABLE, "no Change Control record is named")
+    else:
+        from agentic_core.api import change_control as cc
+        rec = cc._load_change(str(cca_id))
+        out["change_control"] = (_fig({"cca_id": cca_id, "status": rec.get("status"),
+                                       "effective_tier": cc.effective_tier(rec)}, MEASURED) if rec else
+                                 _fig({"cca_id": cca_id}, NOT_AVAILABLE, "the record could not be read"))
+    out["specification"] = _fig({"criteria": len((c.get("outcome") or {}).get("criteria") or []),
+                                 "ic_spec_digest": (c.get("resources") or {}).get("ic_spec_digest")}, MEASURED)
+    try:
+        mine = [j for j in J.fold(J.read_rows()).values() if j.get("commission_id") == c["id"]]
+        out["jobs"] = _fig([{"id": j["id"], "kind": j.get("kind"), "state": j.get("state"),
+                             "reason": j.get("reason")} for j in mine], MEASURED)
+    except Exception as e:                       # noqa: BLE001 - a store not read whole is said, never zero
+        mine = []
+        out["jobs"] = _fig(None, NOT_AVAILABLE, f"the job store could not be read whole ({e.__class__.__name__})")
+    results = []
+    for j in mine:
+        for folder, key in (("sandbox", "state"), ("verify", "verdict")):
+            r = _read_json(J.jobs_dir() / folder / j["id"] / "result.json")
+            if r is not None:
+                results.append({"job_id": j["id"], "kind": folder, "outcome": r.get(key)})
+    out["sandbox_and_verifier"] = _fig(results, MEASURED) if mine else _fig(
+        [], NOT_AVAILABLE, "no job of this commission has run")
+    pkg = _read_json(J.jobs_dir() / "loop_packages" / c["id"] / "package.json")
+    if pkg is None:
+        out["package"] = _fig(None, NOT_AVAILABLE, "no package is written for this commission")
+        out["reviewer"] = _fig(None, NOT_AVAILABLE, "no package, so no loop review is kept")
+        out["landed"] = _fig(None, NOT_AVAILABLE, "no package")
+        out["rows"] = _fig([], NOT_AVAILABLE, "no package")
+    else:
+        out["package"] = _fig({"number": f"W{pkg.get('number')}", "verification": pkg.get("verification"),
+                               "ready_for_the_chain": pkg.get("ready_for_the_chain")}, MEASURED)
+        out["reviewer"] = _fig({"recommendation": pkg.get("review"), "findings": len(pkg.get("findings") or []),
+                                "reviews_still_needed": pkg.get("reviews_needed"), "counts_as_a_review": False}, MEASURED)
+        out["landed"] = _fig(None, NOT_AVAILABLE, ("not known to the product: the chain lands a package, and its close "
+                                                   "note closes the rows; the product never lands one"))
+        notes = _read_json(J.jobs_dir() / "loop_packages" / c["id"] / "close_notes.json") or {}
+        reg = _read_json(__import__("pathlib").Path(__file__).resolve().parents[2] / "docs" / "FOLLOWUPS.json")
+        by = {r.get("id"): r for r in (reg or {}).get("items") or [] if isinstance(r, dict)}
+        out["rows"] = _fig([{"id": r.get("id"), "status": (by.get(r.get("id")) or {}).get("status") or "not in the "
+                             "register"} for r in notes.get("rows") or [] if isinstance(r, dict) and r.get("id")],
+                           MEASURED if reg is not None else NOT_AVAILABLE)
+    vr = (c.get("verification") or {}).get("verify_run_id")
+    out["verification"] = _fig(vr, MEASURED) if vr else _fig(None, NOT_AVAILABLE, "no verify run is named yet")
+    out["labels"] = [MEASURED, OWNER_ENTERED, NOT_AVAILABLE]
+    return out
+
+
+@router.get("/{commission_id}/trace")
+async def get_trace(commission_id: str, user: dict | None = Depends(get_current_user)):
+    """W2014 - one commission's chain (see trace), or 404 as for an id that names nothing. Writes nothing."""
+    user = user if isinstance(user, dict) else None
+    return {"trace": trace(_visible(commission_id, user))}

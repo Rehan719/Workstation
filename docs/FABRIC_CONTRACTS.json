@@ -1,0 +1,347 @@
+{
+ "about": "W2901 (MCP-A01, P14.1): every Resource Fabric registration's contract_version beside its schema digest (sha256 of the RFC 8785 canonical JSON of inputs, required, yields and persists). Rendered by scripts/fabric_contracts.py from the registry and never typed by hand; --check refuses a schema digest that changed under the same contract_version. A description edit does not change a schema digest.",
+ "canonical_form": "RFC 8785 (JCS), JSON types only; sha256 over its UTF-8 bytes",
+ "schema_fields": [
+  "inputs",
+  "required",
+  "yields",
+  "persists"
+ ],
+ "contracts": [
+  {
+   "id": "bdp",
+   "contract_version": 1,
+   "schema_digest": "35d8342a9b031c6559ad22b9cc3085b3806b5a139f63d6c2b7f2d7653f17fbb0"
+  },
+  {
+   "id": "spi",
+   "contract_version": 1,
+   "schema_digest": "35d8342a9b031c6559ad22b9cc3085b3806b5a139f63d6c2b7f2d7653f17fbb0"
+  },
+  {
+   "id": "apie",
+   "contract_version": 1,
+   "schema_digest": "1bb7d59f51dc19f0a506b18900692e10ce73cc7a7e2b1be9275385daf8f03af9"
+  },
+  {
+   "id": "ddpie",
+   "contract_version": 1,
+   "schema_digest": "99398e273a856c39a1cb5b7cb831584579952cee18208e113a3e2e4747e89dbf"
+  },
+  {
+   "id": "cognitive_cascade",
+   "contract_version": 1,
+   "schema_digest": "724856ff57bdbd8d14525d7ad3de08804b2eef944b215cadffb67fca950e969f"
+  },
+  {
+   "id": "mjm",
+   "contract_version": 1,
+   "schema_digest": "634eaae18b34cd730b754058bf1fbc73b3757e918c2a0fe7afe3f245362bb9a1"
+  },
+  {
+   "id": "nexus",
+   "contract_version": 1,
+   "schema_digest": "f86d50eee94ee81345e64f2f80b255d78c34fd606207d3e0f3d251100ea01af1"
+  },
+  {
+   "id": "genesis",
+   "contract_version": 1,
+   "schema_digest": "b509d6d74d0e74d1cc4360b30ec51b0e0c381c24be9000df3b59208ec1f24a09"
+  },
+  {
+   "id": "synthesis_studio",
+   "contract_version": 1,
+   "schema_digest": "eb2908610a9e10c471ca86d5ae695aa47825279fc63b867405e3be007ea4c675"
+  },
+  {
+   "id": "reactor",
+   "contract_version": 1,
+   "schema_digest": "6f9d6ec013ac919c3c87ae8f4bc7e1bf16b4bd80fdff3d527755e1aad9771e3f"
+  },
+  {
+   "id": "factory",
+   "contract_version": 1,
+   "schema_digest": "e527b94cd75e063670fc2d36e31aa74e097d87b1a4c6bb19379b07ac00b2a509"
+  },
+  {
+   "id": "incubator",
+   "contract_version": 1,
+   "schema_digest": "a412aa1c3de8eaa041c68238ad2feb5a40efe9ef1da5fd3369a19a737a873fc8"
+  },
+  {
+   "id": "petri_dish",
+   "contract_version": 1,
+   "schema_digest": "7ee27ea3f5a756d95f00d23a6a0db48c7411fbdd36b2045b9a2fffc8602ca29f"
+  },
+  {
+   "id": "experimentation",
+   "contract_version": 1,
+   "schema_digest": "fb05bebbce43842b9117249237da0a7b04d0d4969af9281c8d2d194622edb625"
+  },
+  {
+   "id": "studio",
+   "contract_version": 1,
+   "schema_digest": "3cfd336391fe326d2632f989e280e7b25ee5037d808ef8d975f657ff45c43679"
+  },
+  {
+   "id": "generator",
+   "contract_version": 1,
+   "schema_digest": "2ca123cf181b3d7b1126db57ff6f12e1d51dd1228973d741622c6f151399ae6a"
+  },
+  {
+   "id": "digital_twin",
+   "contract_version": 1,
+   "schema_digest": "47c2da07e58ec546fbc96955c697f8a7208937868c301bdf72c32dc67acf2e6c"
+  },
+  {
+   "id": "gaas_v5",
+   "contract_version": 1,
+   "schema_digest": "66af25233d60481d0cff78eaf111b2ff95087ee508366f7b412c2e3c0907990b"
+  },
+  {
+   "id": "sovereign_evolution",
+   "contract_version": 1,
+   "schema_digest": "6fca33259e54acb74875638ba778e56133ce6d60aeb3848f23171b27a0779d84"
+  },
+  {
+   "id": "nervous_system",
+   "contract_version": 1,
+   "schema_digest": "ed750a3d43730ddd5964c4c2b3b69eeb3b9973b41396d0677ceeca7699fa893a"
+  },
+  {
+   "id": "immune",
+   "contract_version": 1,
+   "schema_digest": "d33411cc5f91fc3ca2c4c1aac64aeecd44e6327f6e8a42997273ad0a645691e3"
+  },
+  {
+   "id": "self_healing",
+   "contract_version": 1,
+   "schema_digest": "d33411cc5f91fc3ca2c4c1aac64aeecd44e6327f6e8a42997273ad0a645691e3"
+  },
+  {
+   "id": "metabolic",
+   "contract_version": 1,
+   "schema_digest": "e557e360ce00cea4aaadacbfd771047cc7e62b40a7221e87b29c69616a1bb5a4"
+  },
+  {
+   "id": "circadian",
+   "contract_version": 1,
+   "schema_digest": "395dc3eed62be5a4862a8c7265f78f6d2647742298ed7076bac8e22b0267fb93"
+  },
+  {
+   "id": "genome",
+   "contract_version": 1,
+   "schema_digest": "9c1fc97d9f7b1236d5e5ef440a63cab7df1ba0e53129a9379269263803b3b476"
+  },
+  {
+   "id": "vsb_spawn",
+   "contract_version": 1,
+   "schema_digest": "c4dd2e838f437b8ca9cd845ac0cf604a6c3ae1e112a66a0a157fef5bc8686191"
+  },
+  {
+   "id": "genesis_establish",
+   "contract_version": 1,
+   "schema_digest": "8a07ed13118d2d283c09acd289e8e5ffe3534415ea8f9d95bda4097cb16e8919"
+  },
+  {
+   "id": "vsb_org_swarm",
+   "contract_version": 1,
+   "schema_digest": "071897c2206010a3c9c444579e246d37cab48c60785273699b8252a805a27d82"
+  },
+  {
+   "id": "change_control",
+   "contract_version": 1,
+   "schema_digest": "970f45346c8d78be92217815a9c9b8e1b461e53a0318a472e374977b69779cc8"
+  },
+  {
+   "id": "capital_fund",
+   "contract_version": 1,
+   "schema_digest": "068ffc1cbca7550ba37c1ad2302decdd9fb7bcf7abab93d99255b9965a71c472"
+  },
+  {
+   "id": "products_catalogue",
+   "contract_version": 1,
+   "schema_digest": "fba6cfc1dd7ca8ca050b5a6dc3f1810cb222b0de60893fa93e68ceb54f3d0bae"
+  },
+  {
+   "id": "build_to_order",
+   "contract_version": 1,
+   "schema_digest": "478a6a26048150a0b4f7a61e628b23108fe3b7387c0a011ded9be25f71f98acb"
+  },
+  {
+   "id": "compliance",
+   "contract_version": 1,
+   "schema_digest": "ffe8cf5091a12331088444cd489697786fd4e34118e4c07808ccfecff5f05ae9"
+  },
+  {
+   "id": "native_orchestrator",
+   "contract_version": 1,
+   "schema_digest": "0ff5a65d0c5e71bf04db241ce4d46a808f9fbf72482b60c0dbdf0a9712208b5a"
+  },
+  {
+   "id": "native_ensemble",
+   "contract_version": 1,
+   "schema_digest": "6a5c73ba787bf5e14dd64ace40b834f2c2f9b4e0c7ec4a399dc90392f3a248e2"
+  },
+  {
+   "id": "native_swarm",
+   "contract_version": 1,
+   "schema_digest": "584ab0565c2ad3bbd9e3b71d46e6aa2c94d9a23dc7b30a1a31750712725c5ff9"
+  },
+  {
+   "id": "sandbox",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "omnimedia",
+   "contract_version": 1,
+   "schema_digest": "5fb8118fc8a7103672012940e18ffc9a3d567c4d655cb4ee18c63ab4ebcc0572"
+  },
+  {
+   "id": "federation_mesh",
+   "contract_version": 1,
+   "schema_digest": "d33411cc5f91fc3ca2c4c1aac64aeecd44e6327f6e8a42997273ad0a645691e3"
+  },
+  {
+   "id": "mega_project",
+   "contract_version": 1,
+   "schema_digest": "624aa7bdacabec761fdf37da7af21474d8895e7da358fd340420df5e30550f74"
+  },
+  {
+   "id": "resource_optimizer",
+   "contract_version": 1,
+   "schema_digest": "e1fdd57c9a2df35995693c05537d909eeee74e99a321bdc8f6d080229897a51b"
+  },
+  {
+   "id": "truth_consensus",
+   "contract_version": 1,
+   "schema_digest": "65463aa4bdd4b288f3517b21477c7c49805eed6980c086cfaf9bff4dc28f523f"
+  },
+  {
+   "id": "form_law_analyse",
+   "contract_version": 1,
+   "schema_digest": "2163f851d8caa3ce6915f540e05a09c3e3342d6939ba669468dec6cb701c5753"
+  },
+  {
+   "id": "form_law_research",
+   "contract_version": 1,
+   "schema_digest": "d0000d7e7c83d10d0d51734ca9a1770a557e4ce74337fe3405a6b6c156ae14fa"
+  },
+  {
+   "id": "form_law_generate",
+   "contract_version": 1,
+   "schema_digest": "4466d51f991226323dd9311527c6e523195e0c7c48e7e953bcf1ef83095d0f0f"
+  },
+  {
+   "id": "form_edu_curriculum",
+   "contract_version": 1,
+   "schema_digest": "a18a394d92369e7090183d8c233b412ed714c4f9d34cff6eb6ddf16cced8cc75"
+  },
+  {
+   "id": "form_edu_lesson_plan",
+   "contract_version": 1,
+   "schema_digest": "13f318365b59810b39d527c668f7b09a1a89721c58a613ae883cfc26d5600662"
+  },
+  {
+   "id": "form_edu_feedback",
+   "contract_version": 1,
+   "schema_digest": "9f8436cc0ae02de1343ae6efab0ba3b78122d12757b2f54af561494f5f0b8c14"
+  },
+  {
+   "id": "form_edu_assessment",
+   "contract_version": 1,
+   "schema_digest": "89a3631eb1e66f5ecf4996b3a11258c9b10bea8eb07d4eb088d7b6319fbf0ddb"
+  },
+  {
+   "id": "form_care_plan",
+   "contract_version": 1,
+   "schema_digest": "8561cb3aad4337dab60d75dccaf3eeaeb765145cc9b74b482b993a1129b47067"
+  },
+  {
+   "id": "form_care_risk_assess",
+   "contract_version": 1,
+   "schema_digest": "ed8dc6bc00433da3df1e622c866a73f3c2e72612bc1a56a5e1c232b6918a32f8"
+  },
+  {
+   "id": "form_care_safeguarding",
+   "contract_version": 1,
+   "schema_digest": "aadd9874e9666021951fe9742f198a7a94c372e2f44c732b9348486dec3f29db"
+  },
+  {
+   "id": "form_care_handover",
+   "contract_version": 1,
+   "schema_digest": "c681d33ff8b7ef6be7574bbb5562b08f947312ef644c18175863822846c33e93"
+  },
+  {
+   "id": "form_sci_synthesise",
+   "contract_version": 1,
+   "schema_digest": "1cf51f8934a66aa436cbebf2fc2062c75703b1144c5a65e06c4a5fe5da662691"
+  },
+  {
+   "id": "form_sci_hypothesis",
+   "contract_version": 1,
+   "schema_digest": "223cd50cd6e0d15d10b48d1726c64359ee4f6397195cecbc630ed87a79f5e77d"
+  },
+  {
+   "id": "form_sci_experiment",
+   "contract_version": 1,
+   "schema_digest": "920e45d3e4f8cd001c8a9df22106ef86d893db933c0ab18476525e4bda2b64bc"
+  },
+  {
+   "id": "form_sci_literature",
+   "contract_version": 1,
+   "schema_digest": "9e73b5eb668d721c810d3181434be36bc438b9a506b760fec63da6bb1ac79536"
+  },
+  {
+   "id": "form_emp_cv",
+   "contract_version": 1,
+   "schema_digest": "253c572e2f2555cb67f60cff3200f4acf29d585572431dfc122e593be793a9a1"
+  },
+  {
+   "id": "form_emp_cover_letter",
+   "contract_version": 1,
+   "schema_digest": "c28d1fc4b940bac73b487d2ba08d05ad26f6e34ef0c319574d2709b279c72a50"
+  },
+  {
+   "id": "form_emp_interview",
+   "contract_version": 1,
+   "schema_digest": "ebd76083b6fc1fff1f9c77f5c8bfe2794faac1dd91762653a8fa8e536603ed11"
+  },
+  {
+   "id": "form_emp_career_path",
+   "contract_version": 1,
+   "schema_digest": "7742bdf4937b9c68b55768726a00c28c60d7909d254ca74d66a35f1baf4cf3e4"
+  },
+  {
+   "id": "form_emp_salary",
+   "contract_version": 1,
+   "schema_digest": "a07118bc56ed4e32b3623e1af5dfcd7b9c3c726b3197f6c68b74c339d04edf91"
+  },
+  {
+   "id": "form_emp_application",
+   "contract_version": 1,
+   "schema_digest": "3ace5ff78363510db4491bfdff6a2754e9cc5b65a970f2d1a1a3ec424a862e46"
+  },
+  {
+   "id": "form_rel_fiqh_research",
+   "contract_version": 1,
+   "schema_digest": "61288c0812928dc3d1f37d9dd72367c74f823c2cf12bfe212ae83c1ece3af547"
+  },
+  {
+   "id": "form_rel_hadith",
+   "contract_version": 1,
+   "schema_digest": "08406b8c988dde49869531c82552ed379657a68706154cac78b39760c46c97cd"
+  },
+  {
+   "id": "form_rel_halal",
+   "contract_version": 1,
+   "schema_digest": "78642f7b1774f9c76de3a37dc3b000fe1012ee55f6ebbc86c56c09ad72e25e18"
+  },
+  {
+   "id": "form_rel_tafsir",
+   "contract_version": 1,
+   "schema_digest": "af4c1e7b53d83ce17ea0b59cd38e6079c444cd8816d215327c4bab995a027b44"
+  }
+ ]
+}

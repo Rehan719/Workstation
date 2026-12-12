@@ -156,10 +156,20 @@ def review_opens(user) -> bool:
 
 
 def key_of(user) -> Optional[str]:
-    """The account's store key, as the learner record keys it (religious_domain/api.py _learner_key)."""
+    """The account's store key, as the learner record keys it (religious_domain/api.py _learner_key). W3102 - with
+    sign-in on, the same key own_learner_key gives (the name's key, or the account's own when the name's is an earlier
+    account's); None (no opt-in stands) while the users store cannot be read whole."""
     import re
     if not isinstance(user, dict) or not user.get("username"):
         return None
+    from agentic_core.auth.core import auth_enabled
+    if auth_enabled():
+        from fastapi import HTTPException
+        from agentic_core.religious_domain.api import own_learner_key
+        try:
+            return own_learner_key(user)
+        except HTTPException:
+            return None
     own = str(user["username"])
     if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", own):
         return own

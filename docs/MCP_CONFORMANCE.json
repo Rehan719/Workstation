@@ -1,0 +1,206 @@
+{
+ "about": "The conformance record of the platform's MCP protocol core (agentic_core/mcp/wire.py, dispatch.py; W2902, MCP-A02, P14.2). Written by scripts/mcp_conformance.py render; check holds it. The fixtures are this script's own client against serve --reference, validated against the official types; the transcripts are the Owner's recording with the official SDK (OD-M3), and until it is made they read not recorded and claim nothing.",
+ "transport": "stdio only: the process an MCP host on the Owner's machine starts; no port is listened on and nothing connects outward",
+ "protocol": {
+  "served_stateless": "2026-07-28",
+  "handshake_for_the_sdk_reference_client_only": "2025-11-25",
+  "other_revisions": "a fixed error (-32022) listing the revisions served; never a silent downgrade",
+  "client_info": "self-asserted and never read: it selects no path and no permission",
+  "methods": {
+   "2026-07-28": [
+    "server/discover",
+    "tools/list",
+    "tools/call",
+    "resources/list",
+    "resources/read"
+   ],
+   "2025-11-25": [
+    "initialize",
+    "ping",
+    "tools/list",
+    "tools/call",
+    "resources/list",
+    "resources/read"
+   ],
+   "notifications": [
+    "notifications/cancelled",
+    "notifications/initialized"
+   ]
+  },
+  "refused_methods": [
+   "sampling/createMessage",
+   "roots/list",
+   "logging/setLevel",
+   "elicitation/create",
+   "completion/complete",
+   "subscriptions/listen",
+   "resources/subscribe",
+   "resources/unsubscribe",
+   "resources/templates/list",
+   "prompts/list",
+   "prompts/get",
+   "tasks/get",
+   "tasks/list",
+   "tasks/cancel",
+   "tasks/result"
+  ],
+  "everything_else": "-32601; an unknown notification is dropped and counted against the flood limits"
+ },
+ "limits": {
+  "max_message_bytes": 1048576,
+  "max_depth": 32,
+  "max_id_chars": 128,
+  "max_abs_int_id": "less than 2**53",
+  "max_int_digits": 32,
+  "notifications_per_second": 20,
+  "notifications_per_session": 1000,
+  "requests_in_flight": 1,
+  "batches": "refused (-32600, id null)",
+  "errors": "the request's id (null when it could not be read) and a fixed code and message only"
+ },
+ "fixed_errors": {
+  "parse": {
+   "code": -32700,
+   "message": "Parse error"
+  },
+  "invalid_request": {
+   "code": -32600,
+   "message": "Invalid request"
+  },
+  "one_at_a_time": {
+   "code": -32600,
+   "message": "one request at a time"
+  },
+  "method_not_found": {
+   "code": -32601,
+   "message": "Method not found"
+  },
+  "invalid_params": {
+   "code": -32602,
+   "message": "Invalid params"
+  },
+  "version_missing": {
+   "code": -32602,
+   "message": "Invalid params: no protocol version: send _meta io.modelcontextprotocol/protocolVersion, or initialize"
+  },
+  "unknown_tool": {
+   "code": -32602,
+   "message": "Unknown tool"
+  },
+  "unknown_resource": {
+   "code": -32602,
+   "message": "Unknown resource"
+  },
+  "invalid_cursor": {
+   "code": -32602,
+   "message": "Invalid cursor"
+  },
+  "unsupported_version": {
+   "code": -32022,
+   "message": "Unsupported protocol version"
+  },
+  "internal": {
+   "code": -32603,
+   "message": "Internal error"
+  }
+ },
+ "oracle": {
+  "package": "mcp-types",
+  "version": "2.3.0",
+  "group": "dev",
+  "licence": "MIT",
+  "lock_hashes": [
+   "sha256:968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d",
+   "sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362"
+  ],
+  "pinned_until": "the 2026-12-15 protocol revision changes KNOWN_PROTOCOL_VERSIONS (P14.14)",
+  "vendored_schemas": {
+   "file": "integration_tests/fixtures/mcp_transcripts/oracle_schemas.json",
+   "sha256": "e08c709403659ecd411954d227d197a36ba94d6469b813489382de03b409f1f8",
+   "why": "CI installs the runtime pins only; the schemas rendered from the pinned mcp-types validate there, and where the dev group is installed check also validates with mcp_types itself and holds the vendored schemas equal to a fresh rendering"
+  }
+ },
+ "divergences": [
+  {
+   "what": "-32022's data lists the revisions served and not the one requested",
+   "why": "an error echoes only the id (S2d); the 2026-07-28 schema's UnsupportedProtocolVersionError names `requested`, so these errors validate as JSON-RPC errors, not as that wrapper"
+  },
+  {
+   "what": "ping is served at 2025-11-25 only",
+   "why": "the 2026-07-28 revision defines no ping"
+  }
+ ],
+ "fixtures": [
+  {
+   "file": "integration_tests/fixtures/mcp_transcripts/modern.json",
+   "sha256": "19764df3663cb5fbbe1ba07f76b881d1fdfc2d1f3e0cc091b187c6d21c64798c",
+   "about": "2026-07-28, stateless: every method served, once each",
+   "conforming": true,
+   "client_frames": 6,
+   "server_frames": 5
+  },
+  {
+   "file": "integration_tests/fixtures/mcp_transcripts/modern_refusals.json",
+   "sha256": "737760e3b26ad2d3ecf9785a56684abbd03f28d99ebe9cbc9d251ebc9660dc73",
+   "about": "2026-07-28: what is refused, each with the fixed error",
+   "conforming": false,
+   "client_frames": 11,
+   "server_frames": 10
+  },
+  {
+   "file": "integration_tests/fixtures/mcp_transcripts/legacy.json",
+   "sha256": "e0da2b2a6552098a5691d76ae98f12709c0381cf70ebc52ac758bfbf23994b0e",
+   "about": "2025-11-25: the initialize handshake (the SDK reference client's path)",
+   "conforming": true,
+   "client_frames": 7,
+   "server_frames": 6
+  },
+  {
+   "file": "integration_tests/fixtures/mcp_transcripts/legacy_refusals.json",
+   "sha256": "78b12fc19420401d35c111fc69e8eaf174053f8055466fe535311688fa4b865e",
+   "about": "2025-11-25: a second initialize; an unserved method",
+   "conforming": false,
+   "client_frames": 4,
+   "server_frames": 4
+  },
+  {
+   "file": "integration_tests/fixtures/mcp_transcripts/other_version.json",
+   "sha256": "6a7c265e2e54b49d705686d95401bf70ff37fc6fb75a99ec5a8d020c73a3c5e5",
+   "about": "an initialize naming another revision: a fixed error, no silent downgrade",
+   "conforming": false,
+   "client_frames": 2,
+   "server_frames": 2
+  },
+  {
+   "file": "integration_tests/fixtures/mcp_transcripts/hostile.json",
+   "sha256": "10e4f84923d482127f3504132b27cb9294e8547dec6ab72e47d322644afa5212",
+   "about": "every hostile frame of the brief that one session can carry (the flood, the second request in flight and the print during import are test_w2902_'s, which need a clock, a thread or a process)",
+   "conforming": false,
+   "client_frames": 19,
+   "server_frames": 18
+  }
+ ],
+ "transcripts": {
+  "state": "transcripts: not recorded (the Owner's step)",
+  "recorded_by": null,
+  "directions": [
+   {
+    "id": "sdk_client_to_reference_server",
+    "what": "the official SDK's client (2025-11-25 handshake) against python -m agentic_core.mcp.dispatch serve --reference",
+    "recordable_after": "MCP-A03 (W2903)",
+    "needs": "agentic_core/mcp/server.py",
+    "state": "not recorded (the Owner's step)"
+   },
+   {
+    "id": "platform_client_to_sdk_example_server",
+    "what": "the platform's client against the official SDK's example stdio server",
+    "recordable_after": "MCP-A04 (W2904)",
+    "needs": "agentic_core/mcp/client.py",
+    "state": "not recorded (the Owner's step)"
+   }
+  ],
+  "sdk_notice": null,
+  "sessions": []
+ },
+ "test_matrix": null
+}

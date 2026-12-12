@@ -7,7 +7,7 @@
 // under TECHNICAL_DETAILS_KEY) and shared by every page: the header carries its one switch, and every <Technical>
 // wrapper on every page follows it at once. A page says the same thing in plain words beside the wrapper, so turning
 // the details off hides labels and never the fact. When the browser refuses storage, the choice holds for this visit.
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { LENS_GLOSS } from '../lib/plainWords';
 
 export const TECHNICAL_DETAILS_KEY = 'ws:technical-details';
@@ -28,14 +28,20 @@ export function setTechnicalDetails(on: boolean): void {
   window.dispatchEvent(new CustomEvent<boolean>(CHANGED, { detail: on }));
 }
 
+//  W479 - the listeners are attached in a layout effect, which runs in the same commit that puts the wrapper on the
+//  page. In a passive effect (useEffect, and useSyncExternalStore's own subscription in React 18) they were attached
+//  a task later, so a change made in that gap (a page whose status arrived outside act, then the switch turned off)
+//  reached no listener, and the technical label stayed on screen until the next change. The setting is read again
+//  once listening, for a change made between rendering and the commit.
 /** The setting, followed as it changes: on this page, on another page, and in another tab of this browser. */
 export function useTechnicalDetails(): [boolean, (on: boolean) => void] {
   const [on, setOn] = useState<boolean>(readTechnicalDetails);
-  useEffect(() => {
-    const changed = (e: Event) => setOn((e as CustomEvent<boolean>).detail === true);
-    const stored = (e: StorageEvent) => { if (e.key === TECHNICAL_DETAILS_KEY) setOn(e.newValue === 'on'); };
+  useLayoutEffect(() => {
+    const changed = () => setOn(readTechnicalDetails());
+    const stored = (e: StorageEvent) => { if (e.key === TECHNICAL_DETAILS_KEY) changed(); };
     window.addEventListener(CHANGED, changed);
     window.addEventListener('storage', stored);
+    changed();
     return () => { window.removeEventListener(CHANGED, changed); window.removeEventListener('storage', stored); };
   }, []);
   return [on, setTechnicalDetails];

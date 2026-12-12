@@ -547,6 +547,9 @@ result in incomplete I/O operations and data corruption" [detach-disk]. SNAPSHOT
 and the disk made from it keeps the device name the startup script looks for, so at the next boot the script finds
 its file system and keeps it. The old disk is deleted once the restored one has been read; until then the two
 together are past the free 30 GB-months [disk-pricing]. Drilled on this machine (below).
+At the first start on the restored disk the platform replays its erasure journal before it serves (W2114): a person
+erased after the snapshot was taken is erased again. The restore drill and the heartbeat-stop drill for the release
+machine, with their one-page runbook, are in docs/OPS_LIVE_DRILLS.md (FU-1288, FU-2541).
 
 **Step 10. The uptime check and its alert, from outside the machine (FU-1095)** [uptime]
 
@@ -1126,6 +1129,18 @@ the longest prompt the run's set sends and of its reply, counted from the set as
 `agentic_core/api/care_reviewer.py`), so it moves when the set or the register moves; E-M41's second part measures each
 reviewer's figure and writes it down when it lands. This guide types no figure.
 
+## The Owner's local preview (W3400, P6.21): a command on the laptop, never a setting
+
+`python -m agentic_core.preview on` shows the Owner, on their own laptop only, every built feature held from the public
+(the children's, guardian and recording screens included, with made-up people only) under a PREVIEW banner. It is not a
+setting and no deployment can turn it on: the Owner types a word at an interactive terminal, and it lasts as long as
+that window. It refuses to start on any machine this guide configures (`ENVIRONMENT` production, a container, CI, the
+release machine's role, data root or page origins, its host over SSH or Remote Desktop, a cloud machine) and wherever `AUTH_ENABLED`, self-serve sign-up, real money or the
+external-provider switch is on, or an outside sign-in provider is named; it reads those switches and sets none. It
+serves this machine's loopback address only, uses its own store of made-up people (`PREVIEW_STORE`, else
+`.workstation_preview` in the home folder), refuses every outside connection and program start, and releases nothing.
+Nothing here changes for a deploy.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
@@ -1154,6 +1169,22 @@ so), and lists any posting that differs (an amount altered by hand), any posting
 resolved (never guessed), and any posting made under other terms than the entity's at the time. Exit 0: everything
 reconciles; 1: something is listed for a person to read; 2: it examined nothing or could not read the catalogue.
 Nothing is repaired: a listed posting is a person's to look into. Money stays virtual.
+
+## The read-only MCP server: built, held, and only on the platform machine (W2903, MCP-A03)
+
+`python -m agentic_core.mcp serve --grant ID` serves the platform's metadata (its resources and contracts, the plan's
+item ids, and one entity's overview and cascades) over stdin and stdout to an MCP host the Owner runs on the same
+machine. It opens no port and connects nowhere. It refuses to start unless docs/PERMITTED_USE.json's row
+`mcp_host_owner_machine` carries the Owner's dated decision and admission true; it is false (OD-M2, ruled "not now",
+11 Dec 2026), so today it never starts. A grant is made at the platform machine's own terminal
+(`python -m agentic_core.mcp grant --scope platform|entity:<vsb_id> --days N`, at most 30 days): an entity scope only
+by the entity's owner, never by an administrator for someone else's entity; a platform scope only by an administrator
+(or the one person, with sign-in off); no person scope. The grant records the sign-in mode and a digest of the data
+root, and serving refuses a mismatch. **Honest limit:** a terminal check cannot prove a person. A grant has the same
+standing as the Owner's other terminal records. **Owners other than the Owner** get no MCP before Phase B: a grant
+needs the platform machine's terminal and the entity's ownership. Nothing about a person, and no children's, care,
+religious, legal or money material, is ever answered: those forms and resources are excluded, and every answer is
+screened before it is written.
 
 ## Watching the deploy: an outage is alerted, route failures are recorded
 

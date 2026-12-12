@@ -195,6 +195,29 @@ def _w1900_older_guards_sign_in_as_an_administrator_with_no_second_factor(reques
         mp.undo()
 
 
+@pytest.fixture(autouse=True)
+def _w2307_older_guards_run_with_a_test_only_hazard_pattern_file(request):
+    """W2307 (G05; P10.8) - the hazardous-research screen FAILS CLOSED: with no pattern file installed and pinned by the
+    Owner (none is, in the tree or the data root), every Science draft, search, retrieval and model run answers
+    hazard.NOT_CONFIGURED. The suite's older guards drive those doors for what they themselves hold, so for them the
+    screen reads the TEST-ONLY placeholder file integration_tests/fixtures/hazard_screen_test_patterns.json (inert
+    tokens, no real pattern) by monkeypatch, for the length of the test only. test_w2307_ runs without it, as the
+    product does: nothing in the tree configures the screen, and its guard drives the closed default."""
+    mp = pytest.MonkeyPatch()
+    if not request.node.name.startswith("test_w2307_"):
+        import hashlib as _hl2307
+        import pathlib as _pl2307
+        from agentic_core.science import hazard as _hz2307
+        fx = _pl2307.Path(__file__).resolve().parent / "fixtures" / "hazard_screen_test_patterns.json"
+        pin = {"sha256": _hl2307.sha256(fx.read_bytes()).hexdigest(), "version": "test-0"}
+        mp.setattr(_hz2307, "pattern_path", lambda: fx)
+        mp.setattr(_hz2307, "pinned", lambda: dict(pin))
+    try:
+        yield
+    finally:
+        mp.undo()
+
+
 # ── W537 (FU-301, P2.17 bar (b)2b) — A STALLED RUN MUST NOT READ AS A PASS ──────────────────────
 # Three of six parallel runs stalled at 74%, 89% and 57% with every worker in flight, and NOTHING
 # reported it: on a stall the session never finishes, so pytest_sessionfinish never fires and no summary

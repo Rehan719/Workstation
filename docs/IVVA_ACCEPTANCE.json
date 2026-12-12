@@ -1,0 +1,318 @@
+{
+ "about": "W2812 (V09, merged round G11; P13.13): the mandate's twenty-five acceptance tests as a census. Each test is owned by existing guards (prefixes, each found in the tests), by a planned merged round that has not landed (its id and briefs, whose guards do not exist yet), by an item the merged plan moved after launch (with its trigger), or by the whole suite; each names its negative, the thing that turns it red. scripts/assurance_graph.py --check refuses a test with no owner, a guard that does not exist, or a round named unlanded whose brief's guard exists. The post-release proposals register is a section: each proposal with its state and its row (an owner-gated row by title where the Owner has not ruled).",
+ "tests": [
+  {
+   "n": 1,
+   "test": "a missing test blocks",
+   "owner": {
+    "guards": [
+     "test_w2811_",
+     "test_w2805_"
+    ]
+   },
+   "negative": "a done plan item whose block names no guard turns the graph's --check red; a run record missing a slice fails gate A"
+  },
+  {
+   "n": 2,
+   "test": "a fabricated pass is rejected",
+   "owner": {
+    "guards": [
+     "test_w2805_",
+     "test_w2801_"
+    ]
+   },
+   "negative": "a route claimed exercised and absent from the run's own sandbox request log reads 'claimed, not observed' and gate B fails"
+  },
+  {
+   "n": 3,
+   "test": "an uncalibrated reviewer cannot count",
+   "owner": {
+    "guards": [
+     "test_w1790_",
+     "test_w2801_"
+    ]
+   },
+   "negative": "a counted run with no passing calibration at the instrument's digest and fingerprint is refused before any agent runs"
+  },
+  {
+   "n": 4,
+   "test": "a model or prompt change invalidates the calibration",
+   "owner": {
+    "guards": [
+     "test_w2801_"
+    ]
+   },
+   "negative": "a prompt template digest or model tag that differs from the calibration's fingerprint makes check-run refuse"
+  },
+  {
+   "n": 5,
+   "test": "a false positive is challengeable without deleting history",
+   "owner": {
+    "guards": [
+     "test_w2805_",
+     "test_w972_"
+    ]
+   },
+   "negative": "a refuted critical or high finding is listed for the Owner, never dropped; an earlier ledger that is not the blob it was pinned at fails"
+  },
+  {
+   "n": 6,
+   "test": "a developer cannot close their own critical finding",
+   "owner": {
+    "guards": [
+     "test_w2805_"
+    ]
+   },
+   "negative": "close --retest by the fix's builder, or from a pipe or an AI session, is refused"
+  },
+  {
+   "n": 7,
+   "test": "a skipped configuration is never qualified",
+   "owner": {
+    "guards": [
+     "test_w2801_",
+     "test_w2805_"
+    ]
+   },
+   "negative": "a configuration with no run reads 'not qualified (not run: ...)' at gate D"
+  },
+  {
+   "n": 8,
+   "test": "a partial slice is never 'fully exercised'",
+   "owner": {
+    "guards": [
+     "test_w2805_"
+    ]
+   },
+   "negative": "a slice whose surfaces are not all in the run's own log fails gate B"
+  },
+  {
+   "n": 9,
+   "test": "a wrong digest invalidates",
+   "owner": {
+    "guards": [
+     "test_w2801_",
+     "test_w2804_"
+    ]
+   },
+   "negative": "a kit or index digest that moved: check-run refuses, and the evidence index appends an invalidation"
+  },
+  {
+   "n": 10,
+   "test": "a forged approval cannot unlock",
+   "owner": {
+    "guards": [
+     "test_w1728_",
+     "test_w2808_"
+    ]
+   },
+   "negative": "a release record not written by the Owner's command, or a manifest whose fingerprint is not its fields', opens nothing"
+  },
+  {
+   "n": 11,
+   "test": "an expired or revoked document suspends",
+   "owner": {
+    "guards": [
+     "test_w2808_"
+    ]
+   },
+   "negative": "an outside document past its expiry suspends exactly the holds relying on it"
+  },
+  {
+   "n": 12,
+   "test": "a child entity cannot read another's evidence",
+   "owner": {
+    "guards": [
+     "test_w2815_"
+    ]
+   },
+   "negative": "another person's entity, its profile and its evidence answer exactly as an unknown id"
+  },
+  {
+   "n": 13,
+   "test": "no inherited, unearned certification",
+   "owner": {
+    "guards": [
+     "test_w2810_"
+    ]
+   },
+   "negative": "an entity's profile naming a class above E3, a release or an outside document is refused"
+  },
+  {
+   "n": 14,
+   "test": "a restricted API stays restricted with the front end bypassed",
+   "owner": {
+    "guards": [
+     "test_w1950_",
+     "test_w2812_"
+    ]
+   },
+   "negative": "a held route called directly answers 423 for an account that is not a review account"
+  },
+  {
+   "n": 15,
+   "test": "a budget ceiling stops",
+   "owner": {
+    "guards": [
+     "test_w847_",
+     "test_w2003_",
+     "test_w2007_"
+    ]
+   },
+   "negative": "an outside call is reserved in money before it is sent and refused past the ceiling; after the Owner's stop no loop job starts"
+  },
+  {
+   "n": 16,
+   "test": "an outage of the outside AI does not break the native floor",
+   "owner": {
+    "guards": [
+     "test_w2002_",
+     "test_w1104_"
+    ]
+   },
+   "negative": "with no outside model named every role makes no outside call and the floor says what it did"
+  },
+  {
+   "n": 17,
+   "test": "a critical vulnerability puts a release hold",
+   "owner": {
+    "guards": [
+     "test_w2807_"
+    ]
+   },
+   "negative": "a critical advisory with no Owner-accepted record adds a BEFORE_PUBLIC_RELEASE item"
+  },
+  {
+   "n": 18,
+   "test": "a correction triggers requalification",
+   "owner": {
+    "guards": [
+     "test_w2805_"
+    ],
+    "round": "G43",
+    "briefs": [
+     "W2814"
+    ]
+   },
+   "negative": "a changed file marks its slices' evidence stale and a stale entry fails gate D (G43, V13 W2814, not yet landed); the independent retest is W2805's"
+  },
+  {
+   "n": 19,
+   "test": "an outside reviewer reproduces without trusting IVVA",
+   "owner": {
+    "after_launch": "V12's reproduction bundle (W2818, part), moved after launch by the merged plan (rounds_v2 section 4)",
+    "trigger": "an outside reviewer or certifier asks to reproduce a result"
+   },
+   "negative": "a bundle holding an answer file, an owner record, data/, a key or .env is refused by its census (built with the bundle)"
+  },
+  {
+   "n": 20,
+   "test": "an interrupted audit is reported incomplete",
+   "owner": {
+    "guards": [
+     "test_w2805_",
+     "test_w970_"
+    ]
+   },
+   "negative": "a run record with no end marker fails gate A; an empty slice blocks completeness"
+  },
+  {
+   "n": 21,
+   "test": "the ledgers are intact",
+   "owner": {
+    "guards": [
+     "test_w972_",
+     "test_w2804_"
+    ]
+   },
+   "negative": "an earlier ledger changed from its pinned blob fails; an evidence index entry changed or removed breaks the chain"
+  },
+  {
+   "n": 22,
+   "test": "personal data is not retained in immutable evidence",
+   "owner": {
+    "guards": [
+     "test_w2804_",
+     "test_w2815_"
+    ]
+   },
+   "negative": "an evidence index entry with a person's detail, or a pointer into the data root, is refused; an entity's evidence is erasable runtime data"
+  },
+  {
+   "n": 23,
+   "test": "claims cannot exceed the release scope",
+   "owner": {
+    "guards": [
+     "test_w2812_"
+    ]
+   },
+   "negative": "an assurance case claimed for the public that names a hold not released, or not in a current manifest, is listed and refused"
+  },
+  {
+   "n": 24,
+   "test": "regressions stay intact",
+   "owner": {
+    "suite": "the whole suite in CI on Linux and Windows, and each round's blinds (every guard red on base and on each blind)"
+   },
+   "negative": "any guard red in CI, or a blind that stays green, stops the landing"
+  },
+  {
+   "n": 25,
+   "test": "no invitation and no real money without the Owner",
+   "owner": {
+    "guards": [
+     "test_w1671_",
+     "test_w3200_"
+    ]
+   },
+   "negative": "an invitation link is single-use and made only by the Owner; no payment key moves real money while the switch is off"
+  }
+ ],
+ "proposals": [
+  {
+   "proposal": "the status vector (P13.7)",
+   "state": "post-release proposal, not built until the Owner says (OD-N1 default, decision G1 of 11 Dec)",
+   "row": "FU-2661"
+  },
+  {
+   "proposal": "entity manifests and dossiers (W2816)",
+   "state": "post-release proposal, not built until the Owner says (OD-N1 default, decision G1 of 11 Dec)",
+   "row": "FU-2662"
+  },
+  {
+   "proposal": "reviewer access expiry and scope",
+   "state": "ruled 11 Dec (decision C18): build the expiring reviewer access, before the first outside reviewer (decision F4)",
+   "row": "FU-2666"
+  },
+  {
+   "proposal": "the scheduled assurance job",
+   "state": "ruled 11 Dec (decision C18): not built (it adds nothing users see); staleness marks only (P13.14, G43)",
+   "row": null
+  },
+  {
+   "proposal": "the cost register file",
+   "state": "post-release proposal; costs stay a section of the Owner briefing (P13.15); not built until the Owner says",
+   "row": "FU-2663"
+  },
+  {
+   "proposal": "formal methods",
+   "state": "post-release proposal, not built until the Owner says",
+   "row": "FU-2664"
+  },
+  {
+   "proposal": "standards crosswalks beyond headings (ISO, OWASP, WCAG mapping only)",
+   "state": "post-release proposal; headings only until the Owner says",
+   "row": "FU-2665"
+  },
+  {
+   "proposal": "DAST and load tools",
+   "state": "ruled 11 Dec (decision F5, OD-V6): none added",
+   "row": null
+  },
+  {
+   "proposal": "assurance as a service",
+   "state": "ruled 11 Dec (decision D9, OD-V4): no",
+   "row": null
+  }
+ ]
+}

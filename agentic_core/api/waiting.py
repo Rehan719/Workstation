@@ -57,7 +57,10 @@ READS = ["the obligations on your agreement records: each one falling due within
          "administrator records all three, so with sign-in on they wait on an administrator",
          #  W1817 (P5.15 clause 8)
          "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that "
-         "tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator"]
+         "tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator",
+         #  review 1 of G08 (P16.33)
+         "an administrator's emergency access to a customer business's records waiting for the Board's ratification, "
+         "each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"]
 #  W1087 - the census of the stores that hold something waiting on a person found these as well; each is named until
 #  the list reads it (FU-1270)
 NOT_READ_YET: list = []   # W1095 - the list reads every store the census found (FU-1270)
@@ -87,7 +90,9 @@ WHERE = {"agreement": "the agreements on the Law page", "asset": "the assets on 
          "defence": "no page yet: an administrator lifts it through Change Control's immune revert route",
          "followup": "the follow-up register on the Transformation Dashboard",
          #  W1817 (P5.15 clause 8)
-         "check": "no page yet: GET /api/v1/review/misses says which checks are asked, and on which tool"}
+         "check": "no page yet: GET /api/v1/review/misses says which checks are asked, and on which tool",
+         #  review 1 of G08 (P16.33)
+         "emergency": "the Board's ratifications (POST /api/v1/board/ratifications/access/{grant_id})"}
 NOT_KEPT = ("Your agreement and asset records are kept only once you are signed in, and sign-in is off, so nothing "
             "of theirs is on this list.")
 BASIS = ("One list of what waits on you, from the records it reads; a record it could not read is said with why, and "
@@ -236,8 +241,9 @@ def _theirs(user, owner) -> bool:
         from agentic_core.auth import owner_ids as _oi2703
         b = _oi2703.bound(owner)
         return bool(b and isinstance(user, dict) and b == _oi2703.account_id_of(user)) or (not b and admin)
-    me = user.get("username") if isinstance(user, dict) else None
-    return bool(me and owner == me) or (not owner and admin)
+    #  W3102 (FU-2314) - a bare name, with no record to read its binding or its time from, is no one's: every caller
+    #  passes the entity's record (above) or nothing; an unowned record is an administrator's, as before
+    return not owner and admin
 
 
 def _entities(user) -> tuple:
@@ -351,9 +357,9 @@ def _reviewer(user, roster: dict) -> bool:
     machine, who enters a decision on a named reviewer's behalf."""
     if not auth_enabled():
         return True
-    me = user.get("username") if isinstance(user, dict) else None
     admin = isinstance(user, dict) and user.get("role") == "admin"
-    return bool(me and me in roster) or (not roster and admin)
+    from agentic_core.api import scholar_review as _sr          # W3102 - the roster entry by its account id
+    return _sr.on_roster(user, roster) or (not roster and admin)
 
 
 def _reviews(user) -> tuple:
@@ -415,12 +421,14 @@ def _gmp(user) -> tuple:
     bound = {str(e.get("account")) for e in roster.values() if isinstance(e, dict) and e.get("account")}
     me, admin = None, False
     if auth_enabled():
-        me = user.get("username") if isinstance(user, dict) else None
         admin = isinstance(user, dict) and user.get("role") == "admin"
         #  review 2 of SC01 - bound by the account's id too, as sign() reads it: an account later given a bound
-        #  account's name is not waited on
-        mine = [e for e in roster.values() if isinstance(e, dict) and me and e.get("account") == me
-                and (e.get("account_id") is None or str(e.get("account_id")) == str(user.get("user_id") or ""))]
+        #  account's name is not waited on. W3102 (FU-2314) - an entry bound before review 1 (no account_id) is read
+        #  by the migration's rule over its account name and added_at, never by the bare name
+        from agentic_core.auth import owner_ids as _oi3102
+        mine = [e for e in roster.values() if isinstance(e, dict) and e.get("account")
+                and _oi3102.entry_is_mine(user, e.get("account"), e, "account_id", e.get("added_at"),
+                                            _oi3102.STATED_ONLY)]
         if not mine and not (not bound and admin):
             return [], []
     items = []
@@ -430,7 +438,9 @@ def _gmp(user) -> tuple:
         #  review 2 of SC01 - a record is listed only to whoever can sign it: a bound account signs only its own records
         #  (W1713: a record is its maker's), an administrator any (naming `owner`). Another person's record id, kind
         #  and date are never shown to an account that cannot reach it (it would read it as not submitted)
-        if auth_enabled() and not admin and r.get("owner_id") != me:
+        #  W3102 (FU-2314) - by the record's account id (stamped at submit; one submitted before W3102 by the
+        #  migration's rule over its owner_id and submitted_at), never the bare owner_id name
+        if auth_enabled() and not admin and not _oi3102.is_mine(user, r, "owner_id", _oi3102.STATED_ONLY):
             continue
         rid = str(r.get("record_id") or rid)     # W1713 (FU-1969) - a maker's record is kept under its owner too
         since = str(r.get("submitted_at") or "")
@@ -731,6 +741,31 @@ def _review_checks(user) -> tuple:
             for c in checks], []
 
 
+def _emergency_access(user) -> tuple:
+    """Review 1 of G08 (P16.33) - each emergency access to a customer business's records the Board has not ratified,
+    waiting on an administrator (the Board records it; the Owner sees it here), said OVERDUE once its due instant has
+    passed. Ids and instants only. A ledger that cannot be read is said in its place."""
+    if not _decider(user) or not auth_enabled():
+        return [], []
+    from agentic_core.auth import access_grants as _ag
+    try:
+        rows = _ag.board_queue(user)
+    except Exception as e:                               # noqa: BLE001 - said, never taken for none waiting
+        return [], [{"store": "access grants", "said": (
+            f"The grant ledger could not be read ({type(e).__name__}), so an emergency access waiting for the Board's "
+            f"ratification may not be shown.")}]
+    items = []
+    for r in rows:
+        what = ("the Board's ratification of an administrator's emergency access to a customer business's records"
+                + ("" if r["yours_to_decide"] else "; it is yours, so another Board person decides it"))
+        items.append({"source": "access_grant", "kind": "ratification", "grant_id": r["grant_id"], "what": what,
+                      "on": r["entity"], "ref": r["review"], "where": WHERE["emergency"],
+                      "overdue": r["overdue"], "due": r["review_due_at"], "since": r["opened_at"] or "",
+                      "said": (f"OVERDUE since {r['review_due_at']}" if r["overdue"]
+                               else _ago(r["opened_at"] or ""))})
+    return items, []
+
+
 @router.get("")
 async def what_waits(within_days: int = 30, user: dict | None = Depends(get_current_user)):
     """What waits on this person, from the records the list reads, soonest first; each store it could not read, with
@@ -783,6 +818,10 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     unread += missed
     #  W1817 (P5.15 clause 8) - a repeated miss asks a person's check, an administrator's
     got, missed = _review_checks(user)
+    items += got
+    unread += missed
+    #  review 1 of G08 (P16.33) - an emergency access waiting for the Board's ratification, overdue said
+    got, missed = _emergency_access(user)
     items += got
     unread += missed
     if _decider(user):

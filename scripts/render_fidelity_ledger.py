@@ -372,7 +372,7 @@ def main(src, dst, head, date, port="8024", version="3", round_name="W446", cens
         w("and Ollama discoverable, the gateway serves from the local model). What IS assessable on the floor")
         w("is whether every floor-served surface discloses it. One caveat the audit itself found (R3.0/R4.0):")
         w("a surface that bypasses the gateway — the v138 AI-CEO chat — reached the host's Ollama directly and")
-        w("returned real llama3.2 prose during this audit, so 'the floor served every call' is true of the")
+        w("returned real local-model prose during this audit, so 'the floor served every call' is true of the")
         w("gateway path, not of every route.")
         w("")
     w("## How this document was generated — and what that means for reading it")
@@ -667,7 +667,7 @@ def main(src, dst, head, date, port="8024", version="3", round_name="W446", cens
 EDITION18_CONFIGURATIONS = ("floor", "local_model")
 
 
-def render_edition18(run, head, date, slices=None):
+def render_edition18(run, head, date, slices=None, checker=None):
     """The markdown of edition 18 (a list of lines). Refuses a record that is not the joined one, or holds no slice."""
     confs = run.get("configurations") if isinstance(run, dict) else None
     if not isinstance(confs, dict) or not any(isinstance(c, dict) and c.get("ran") and c.get("slices")
@@ -683,7 +683,35 @@ def render_edition18(run, head, date, slices=None):
     if uncounted:
         raise SystemExit("REFUSING TO WRITE: not a counted run - " + ", ".join(uncounted) + " ran without args.counted "
                          "true (calibrated first, then checked with scripts/audit_calibration.py check-run)")
-    held = {s["id"]: s for s in ((slices or {}).get("slices") or [])}
+    #  W2801 review 1: and only as a SEALED run (python scripts/audit_calibration.py seal): a configuration that ran
+    #  with no configuration fingerprint, or one that is not its own digest, cannot have passed check-run, so it is
+    #  never rendered as the final audit (the seal cannot be skipped on the way to the ledger)
+    import pathlib
+    _root = str(pathlib.Path(__file__).resolve().parents[1])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+    from scripts.audit_calibration import fingerprint_digest
+    unsealed = sorted(n for n, c in confs.items() if isinstance(c, dict) and c.get("ran") and not (
+        isinstance(c.get("fingerprint"), dict) and c["fingerprint"].get("digest")
+        and fingerprint_digest(c["fingerprint"]) == c["fingerprint"].get("digest")))
+    if unsealed:
+        raise SystemExit("REFUSING TO WRITE: not a sealed run - " + ", ".join(unsealed) + " ran with no configuration "
+                         "fingerprint that is its own digest (seal each record with scripts/audit_calibration.py seal, "
+                         "then check it with check-run)")
+    #  FU-2462 (merged round G02, W2805): and only a run check-run passes NOW: it is re-run here on each configuration
+    #  that ran, against the calibration results file, and any reason it gives refuses (a sealed run whose fingerprint
+    #  no calibration passed is never rendered as the final audit)
+    if checker is None:
+        import json as _json
+        from scripts.audit_calibration import RESULTS, check_run
+        _results = _json.loads(RESULTS.read_text(encoding="utf-8"))
+        checker = lambda c: check_run(c, _results)                      # noqa: E731
+    refused = {n: checker(c) for n, c in confs.items() if isinstance(c, dict) and c.get("ran")}
+    refused = {n: r for n, r in refused.items() if r}
+    if refused:
+        raise SystemExit("REFUSING TO WRITE: check-run refuses " + "; ".join(
+            f"{n}: {', '.join(r[:3])}" for n, r in sorted(refused.items())))
+    held ={s["id"]: s for s in ((slices or {}).get("slices") or [])}
     ids = list(held) or sorted({r.get("region") for c in confs.values() if isinstance(c, dict)
                                 for r in c.get("slices") or []})
     out = [f"# Vision fidelity ledger, edition 18 — the final audit (P5.22), {date}", "",

@@ -75,11 +75,12 @@ def _imports(path: pathlib.Path, mod: str, root: pathlib.Path):
     return out
 
 
-def graph(root: pathlib.Path = ROOT):
-    """(reached modules, {module: [(importer, names)]}) walked from ROOTS."""
+def graph(root: pathlib.Path = ROOT, roots: tuple = ROOTS):
+    """(reached modules, {module: [(importer, names)]}) walked from ROOTS (W2801: or the roots given, repo-relative
+    files: audit_calibration.py's native floor digest walks from the floor's entry points with this walker)."""
     seen: dict = {}
     importers: dict = {}
-    todo = [_mod_of(root / r, root) for r in ROOTS]
+    todo = [_mod_of(root / r, root) for r in roots]
     for m in todo:
         seen[m] = None
     while todo:

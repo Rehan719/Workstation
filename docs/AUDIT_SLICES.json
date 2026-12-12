@@ -3,10 +3,12 @@
  "slices": [
   {
    "id": "entities",
-   "holds": "an entity's record, its systems and its repository",
+   "holds": "an entity's record, its systems and its repository, a customer's migration mandate and its files (W3129, W3103; merged round G08), and an administrator's access grants to a customer business's records (W3104, P16.33)",
    "modules": [
     "agentic_core.api.vsb",
-    "agentic_core.api.vbs_systems"
+    "agentic_core.api.vbs_systems",
+    "agentic_core.api.migrations",
+    "agentic_core.api.access_grants"
    ],
    "pages": [
     "./pages/enterprise"

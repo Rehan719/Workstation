@@ -54,6 +54,9 @@ NOT_IN_THE_IMAGE = {
     #  W1502 - probed from the working folder; the route already said it in words
     "_archive": ("the archive of retired code and documents is not shipped (.dockerignore leaves _archive/ out); GET "
                  "/api/v154/constitution/articles says the canon was moved to the archive, and parses nothing"),
+    #  W1502 (after G03/V07, W2810) - the entity profile's platform_commit reads git's own files beside the code
+    ".git": ("git's record of the code is not shipped (.dockerignore leaves .git out); GET /api/v1/vsb/{vsb_id}'s "
+             "assurance profile says its platform_commit is not recorded: no git record beside the code"),
 }
 #  W1502 - the folders the image copies only part of, with the part it copies (the Dockerfile's COPY lines name the
 #  same files; test_w1502 holds the two together). A folder that holds no more than this is the image's copy of it.

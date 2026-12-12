@@ -1,0 +1,17 @@
+{
+ "kind": "registered",
+ "name": "CONTRAST_CENSUS",
+ "what": "the design system's contrast and appearance censuses",
+ "intended_use": "to measure text contrast and appearance against the legibility floor on every page's tokens",
+ "limits": "it measures declared tokens and rendered pairs it can read; it is not a WCAG audit and no axe-core run is behind it",
+ "invalidation": "a design token, a page's styles or the census script changes: the census is regenerated and its check fails on drift",
+ "sources": [
+  "docs/CONTRAST_CENSUS.json",
+  "docs/APPEARANCE_CENSUS.json"
+ ],
+ "guards": [
+  "test_w2400_",
+  "test_w2402_"
+ ],
+ "built_by": "W2400, W2402 (D01, D02)"
+}

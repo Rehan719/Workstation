@@ -17,6 +17,7 @@ All amounts are virtual/simulated WST — no real funds move (real-money rails s
 """
 from __future__ import annotations
 
+import math
 import os
 import re
 import time
@@ -25,7 +26,20 @@ from typing import Any, Dict, List, Optional, Tuple
 
 # Materiality threshold (WST). Estimated distributable profit at/above this requires a Change
 # Control approval before the cycle may run. Env-configurable for deployments/tests.
-MATERIALITY_WST = float(os.getenv("ECONOMY_MATERIALITY_WST", "250000"))
+def _materiality_threshold() -> float:
+    """W3201 - the threshold below which an economy action is not held. An infinite value ("inf") held nothing at all,
+    so every amount moved without the Owner, and text that is not a number stopped the whole application at import.
+    A value that is not a finite, non-negative number now holds EVERY amount (threshold 0): a bad setting never
+    clears money, and the default is unchanged."""
+    raw = os.getenv("ECONOMY_MATERIALITY_WST", "250000")
+    try:
+        v = float(raw)
+    except (TypeError, ValueError):
+        return 0.0
+    return v if math.isfinite(v) and v >= 0 else 0.0
+
+
+MATERIALITY_WST = _materiality_threshold()
 
 _HOLD_TITLE_PREFIX = "[economy] material distribution — "
 #  FU-794 (Owner ruling 2026-10-11) - THE SOVEREIGN CAPITAL FUND'S ALLOCATION IS A GOVERNED ACTION. It is one
@@ -204,8 +218,24 @@ def _hold_title(vsb_id: str, source: str) -> str:
     if source == PAYOUT_SOURCE:
         # Owner ruling 2026-10-12 - one hold per account, and the title names the account
         return PAYOUT_HOLD_TITLE_PREFIX + vsb_id
-    return (("[economy] material transfer — " + vsb_id) if source == "transfer"
+    return ((TRANSFER_HOLD_TITLE_PREFIX + vsb_id) if source == "transfer"
             else _HOLD_TITLE_PREFIX + vsb_id)
+
+
+#  FU-2125 (W2324, merged round G11) - EVERY ECONOMY HOLD'S TITLE, IN ONE LIST, which Change Control reserves whole
+#  (agentic_core/api/change_control.py submit_change: a submitted change titled so is refused 422 and the sentence names
+#  each). The capital fund reversal's title (W861) was the one a hold carried and Change Control did not reserve; a new
+#  hold class is reserved by adding its prefix here. Each is reserved by its words before the separator, in lower case.
+TRANSFER_HOLD_TITLE_PREFIX = "[economy] material transfer — "
+HOLD_TITLE_PREFIXES = (_HOLD_TITLE_PREFIX, TRANSFER_HOLD_TITLE_PREFIX, CONTRACT_HOLD_TITLE_PREFIX,
+                       PAYOUT_HOLD_TITLE_PREFIX, FUND_HOLD_TITLE_PREFIX, PAY_RUN_HOLD_TITLE_PREFIX,
+                       POSTING_REVERSAL_HOLD_TITLE_PREFIX, INVOICE_HOLD_TITLE_PREFIX, FUND_REVERSAL_HOLD_TITLE_PREFIX)
+
+
+def reserved_titles() -> Tuple[str, ...]:
+    """FU-2125 - each economy hold's title as Change Control reserves it: its words before the separator, lower case,
+    in HOLD_TITLE_PREFIXES order."""
+    return tuple(re.sub(r"\s*[—-]\s*$", "", p).strip().lower() for p in HOLD_TITLE_PREFIXES)
 
 
 def _restore_consumed_approval(consumed: Optional[Dict[str, Any]], *, vsb_id: str, reason: str) -> Optional[str]:
@@ -1154,7 +1184,9 @@ async def governed_cycle(vsb_id: str, entity_type: str, owner: str, revenue: flo
         # the cycle anyway: the response said "blocked" while the money moved. The sibling
         # /transfer handled the same verdict correctly ("never fabricate a transfer") — now the
         # cycle does too: blocked means NOTHING ran, NOTHING posted.
-        if str(getattr(result, "status", "")).lower() in ("blocked", "halted"):
+        #  W3201 (review) - a "blocked" that came AFTER the cycle ran (a Horizon guardrail withholding its output)
+        #  is not "nothing ran": the ledger is written. It is reported as run, below, never as nothing posted.
+        if str(getattr(result, "status", "")).lower() in ("blocked", "halted") and not executed["done"]:
             _ueg_log({"type": "economy.cycle_blocked", "vsb_id": vsb_id, "source": source,
                       "gate": "gaas.v5", "status": result.status})
             _never_ran(f"gaas gate {result.status} — nothing ran")
@@ -1163,10 +1195,25 @@ async def governed_cycle(vsb_id: str, entity_type: str, owner: str, revenue: flo
                                    "note": "the constitutional gate blocked this distribution — "
                                            "nothing ran, nothing was posted"}}
         if not getattr(result, "output", None) and not executed["done"]:
-            executed["started"] = True
-        report = (result.output if getattr(result, "output", None)
-                  else (executed["report"] if executed["done"] else _run()))
+            #  W3201 - FAIL CLOSED on an unclear verdict. A verdict that was neither blocked nor halted but carried
+            #  no output while the action never ran (an unknown status, or none) used to run the cycle HERE,
+            #  outside the gate. Only an action the gate itself ran counts: nothing runs, any approval this cycle
+            #  spent is given back, and the intake stays pending.
+            _st = str(getattr(result, "status", "") or "")
+            _ueg_log({"type": "economy.cycle_blocked", "vsb_id": vsb_id, "source": source,
+                      "gate": "gaas.v5", "status": f"unclear_verdict:{_st or 'none'}"})
+            _never_ran(f"the gate's verdict was unclear ({_st or 'none'}) and the cycle never ran inside it")
+            return {"cycle": None,
+                    "governance": {"status": "blocked_gate_unclear", "gate": "gaas.v5", "verdict": _st or None,
+                                   "note": "the constitutional gate gave no clear verdict and did not run this "
+                                           "distribution, so it did not run: nothing was posted, any approval "
+                                           "spent on it was given back, and the intake waits for the next cycle"}}
+        report = result.output if getattr(result, "output", None) else executed["report"]
         governance: Dict[str, Any] = {"status": result.status, "checkpoint": result.checkpoint_id}
+        if not getattr(result, "output", None) and executed["done"]:
+            governance.update({"action_ran": True, "reason": getattr(result, "reason", None),
+                               "note": "the gate answered after the cycle had run; its ledger is written and it is "
+                                       "not undone"})
     except Exception as e:
         if executed["started"] and not executed["done"]:
             # the gate ran and allowed the action, which then raised: never re-run it

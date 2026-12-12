@@ -21,7 +21,7 @@ written into the avatar and upload memory (memory_v01), which the Owner retired 
 2026-11-22 (W1196, P3.32).
 
 Vision (image understanding) is IN-HOUSE-FIRST: `/chat` analyses an attached image with a LOCAL
-Ollama vision model (e.g. `llava` / `llama3.2-vision` / `moondream`, set via OLLAMA_VISION_MODEL) —
+vision model the Owner names on the machine in OLLAMA_VISION_MODEL (no default: unnamed, it is not configured) —
 owned, no external dependency — and only falls back to an external provider (OpenAI) if a key is
 configured. If neither is available the image is received but its contents are NOT analysed and this is
 stated honestly (never a fabricated description). The response reports `image_served_by` +
@@ -312,13 +312,17 @@ def _vsb_grounding(vsb_id: str) -> str:
 
 
 async def _ollama_vision(image_base64: str, message: str) -> Optional[str]:
-    """In-house vision: analyse an image with a LOCAL Ollama vision model (e.g. llava / llama3.2-vision /
-    moondream) — owned, no external dependency. Returns the analysis text, or None if no local vision
-    model is available (caller then falls back honestly — never fabricates image content)."""
+    """In-house vision: analyse an image with the LOCAL vision model OLLAMA_VISION_MODEL names on the machine —
+    owned, no external dependency. Returns the analysis text, or None if no local vision model is configured
+    or available (caller then falls back honestly — never fabricates image content)."""
     import httpx
     import time as _time
     ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
-    model = os.getenv("OLLAMA_VISION_MODEL", "llava")
+    #  G04 (W3002, P15.4; critique F4) - no default model name in code: with no vision model configured on the
+    #  machine there is nothing to ask, and the caller says the image was not analysed ("not configured")
+    model = (os.getenv("OLLAMA_VISION_MODEL") or "").strip()
+    if not model:
+        return None
     _t0, _ok, _tokens, out = _time.perf_counter(), False, None, None
     try:
         async with httpx.AsyncClient(timeout=float(os.getenv("OLLAMA_VISION_TIMEOUT", "30"))) as client:
@@ -654,8 +658,8 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
                               "not analysed — set OLLAMA_VISION_MODEL for in-house vision.)")
             else:
                 # Honest: the image was received but NOT analysed — no fabricated description.
-                image_note = ("(Image attached and received, but no in-house vision model (set OLLAMA_VISION_MODEL, "
-                              "e.g. llava/llama3.2-vision) or external vision key is available, so its contents were not analysed.)")
+                image_note = ("(Image attached and received, but no in-house vision model is configured (OLLAMA_VISION_MODEL "
+                              "names one on this machine) and no external vision key is available, so its contents were not analysed.)")
 
     #  W2909 - and after it: an analysis the gate could not check is not read into the prompt (W2900's withholding)
     if image_understood:

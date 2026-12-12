@@ -27,6 +27,7 @@ import os
 import pathlib
 import re
 import sys
+from typing import Optional
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RECORD = "docs/DEPENDENCY_AUDIT.json"
@@ -226,6 +227,8 @@ def build(audit: dict, pkgs: dict, root: pathlib.Path, prev: dict | None, today:
              "through": through, "fix": _fix_words(v.get("fixAvailable"))}
         for k in HUMAN:
             e[k] = (old.get(name) or {}).get(k, "")
+        if (old.get(name) or {}).get("owner_accepted"):        # G04 (V11): the Owner's acceptance is kept too
+            e["owner_accepted"] = old[name]["owner_accepted"]
         entries.append(e)
     now = {e["package"] for e in entries}
     for name, o in sorted(old.items()):
@@ -253,7 +256,7 @@ def build(audit: dict, pkgs: dict, root: pathlib.Path, prev: dict | None, today:
         "counts": counts,
         "entries": entries,
     }
-    for k in ("owner_report",):
+    for k in ("owner_report", "python"):                   # G04 (V11): the python side is its own write
         if (prev or {}).get(k):
             record[k] = prev[k]
     return record
@@ -359,6 +362,262 @@ def problems(record: dict, pkgs: dict, md_text: str | None) -> list:
     return out
 
 
+# ════ G04 (V11 W2807, P13.22) - THE PYTHON SIDE, THE OWNER'S ACCEPTANCE AND THE RELEASE ITEMS ═════════════════════
+#  python scripts/dependency_audit.py --write-pip --online   (the Owner's machine only) asks OSV (api.osv.dev, its
+#        query batch) for the advisories on each package poetry.lock installs and PyPI (pypi.org, its JSON) for each
+#        installed version's licence as declared, and writes the record's `python` section: what leaves the machine
+#        is package names and versions, and nothing from the repository. --osv-json FILE and --pypi-json FILE read
+#        saved answers instead (no network). It refuses in CI, on the release machine, in an agent session and
+#        without --online.
+#  python scripts/dependency_audit.py --accept --ecosystem npm|pypi --package NAME --advisory ID --reason WORDS
+#        the Owner's dated acceptance of an advisory (typed again to confirm), the only writer of owner_accepted.
+#        Refused in CI, on the release machine and in an agent session.
+#  python scripts/dependency_audit.py --release-items        (offline) adds a docs/BEFORE_PUBLIC_RELEASE.json item for
+#        each critical advisory that is open and not accepted by the Owner (narrowing only: an item is never removed
+#        here; the Owner signs it off). --write and --write-pip do the same.
+#  --check (offline) also: the python section's lock is poetry.lock's, its counts and reasons hold, each acceptance
+#        is the script's, and every critical advisory open without the Owner's acceptance has its release item.
+#        Before the Owner's first pip run the python side reads "not recorded: the Owner's step", which is not a fail.
+PY_LOCK = "poetry.lock"
+RELEASE_LIST = "docs/BEFORE_PUBLIC_RELEASE.json"
+ACCEPTED_BY = "the Owner's command (scripts/dependency_audit.py --accept)"
+OSV_URL = "https://api.osv.dev/v1/querybatch"
+PYPI_URL = "https://pypi.org/pypi/{name}/{version}/json"
+PIP_HOSTS = ("api.osv.dev", "pypi.org")
+NOT_RECORDED = "not recorded: the Owner's step (sitting (1): scripts/dependency_audit.py --write-pip --online)"
+def where_refused(online: bool, *, needs_online: bool = True) -> str | None:
+    """Why an Owner's step is refused here, or None (agentic_core/capability_lifecycle.py owner_step_refused: CI, the
+    release machine, an agent session, or no --online): one rule for the pip record, the acceptance and the search."""
+    sys.path.insert(0, str(ROOT))
+    from agentic_core.capability_lifecycle import owner_step_refused
+    return owner_step_refused(online, needs_online=needs_online)
+
+
+def py_lock(path: pathlib.Path) -> list:
+    import tomllib
+    try:
+        pk = tomllib.loads(path.read_text(encoding="utf-8")).get("package") or []
+    except (OSError, ValueError) as e:
+        raise Refused(f"poetry.lock could not be read ({e.__class__.__name__}), so it {NOTHING}")
+    if not pk:
+        raise Refused(f"poetry.lock lists no package, so it {NOTHING}")
+    return [{"name": re.sub(r"[-_.]+", "-", p["name"]).lower(), "version": str(p["version"]),
+             "runtime": "main" in (p.get("groups") or [])} for p in pk]
+
+
+def py_fingerprint(pk: list) -> str:
+    return hashlib.sha256("\n".join(sorted(f"{p['name']}@{p['version']}" for p in pk)).encode()).hexdigest()
+
+
+def _osv_severity(v: dict) -> str:
+    """OSV's own word where the advisory database states one (GHSA's database_specific.severity); else unknown."""
+    s = str(((v.get("database_specific") or {}).get("severity")) or "").lower()
+    return {"critical": "critical", "high": "high", "moderate": "moderate", "medium": "moderate",
+            "low": "low"}.get(s, "unknown")
+
+
+def _fetch_json(url: str, body: dict | None = None) -> dict:
+    import urllib.parse
+    import urllib.request
+    host = urllib.parse.urlsplit(url).hostname
+    if host not in PIP_HOSTS:
+        raise Refused(f"refused: {host} is not one of the pip record's hosts")
+
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            raise Refused("refused: a redirect (nothing is followed off the fixed hosts)")
+    opener = urllib.request.build_opener(_NoRedirect)
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Content-Type": "application/json", "User-Agent": "dependency-audit"})
+    with opener.open(req, timeout=60) as r:
+        raw = r.read(8 * 1024 * 1024 + 1)
+    if len(raw) > 8 * 1024 * 1024:
+        raise Refused("refused: an answer over 8 MB")
+    return json.loads(raw)
+
+
+def build_python(pk: list, osv: dict, pypi: dict, prev: dict | None, today: str, source: str) -> dict:
+    """The python section from OSV's batch answer ({results: [{vulns: [...]}]}, one per package in pk's order) and
+    PyPI's answers ({name@version: {info: {license, license_expression, classifiers}}})."""
+    results = osv.get("results")
+    if not isinstance(results, list) or len(results) != len(pk):
+        raise Refused(f"OSV's answer holds no result per package, so it {NOTHING}")
+    old = {e["package"]: e for e in (prev or {}).get("entries", [])}
+    entries, licences = [], {}
+    for p, res in zip(pk, results):
+        key = f"{p['name']}@{p['version']}"
+        info = ((pypi.get(key) or {}).get("info") or {}) if isinstance(pypi.get(key), dict) else {}
+        words = (info.get("license_expression") or "").strip() or (info.get("license") or "").strip()
+        if not words:
+            cls = sorted(c.split("::")[-1].strip() for c in info.get("classifiers") or []
+                         if str(c).startswith("License ::") and "OSI Approved" not in c.split("::")[-1])
+            words = " AND ".join(cls)
+        if words and len(words) <= 120 and "\n" not in words:
+            licences[key] = words          # by name@version: a licence read for one version is no other's
+        vulns = [v for v in (res or {}).get("vulns") or [] if isinstance(v, dict)]
+        if not vulns:
+            continue
+        advs = sorted(({"id": str(v.get("id")), "severity": _osv_severity(v),
+                        "title": str(v.get("summary") or "")[:200],
+                        "url": f"https://osv.dev/vulnerability/{v.get('id')}"} for v in vulns),
+                      key=lambda a: (SEVERITIES.index(a["severity"]) if a["severity"] in SEVERITIES else 9, a["id"]))
+        sev = advs[0]["severity"]
+        e = {"package": p["name"], "severity": sev, "status": "open", "runtime": p["runtime"],
+             "installed": p["version"], "advisories": advs}
+        for k in HUMAN + ("owner_accepted",):
+            if (old.get(p["name"]) or {}).get(k):
+                e[k] = old[p["name"]][k]
+            elif k in HUMAN:
+                e[k] = ""
+        entries.append(e)
+    now = {e["package"] for e in entries}
+    for name, o in sorted(old.items()):
+        if name not in now:
+            f = dict(o)
+            if o.get("status") == "open":
+                f["status"], f["fixed_on"] = "fixed", today
+            entries.append(f)
+    entries.sort(key=lambda e: (e["status"] != "open", SEVERITIES.index(e["severity"]) if e["severity"] in SEVERITIES
+                                else 9, e["package"]))
+    open_ = [e for e in entries if e["status"] == "open"]
+    counts = {s: sum(1 for e in open_ if e["severity"] == s) for s in SEVERITIES + ("unknown",)}
+    counts["total"] = len(open_)
+    return {"about": ("poetry.lock's packages, asked of OSV for advisories and of PyPI for each installed version's "
+                      "licence as declared, on the Owner's machine (--write-pip --online); --check reads it offline. "
+                      "A severity OSV's database does not state is 'unknown', never guessed."),
+            "audited_on": today, "source": source, "lock_fingerprint": py_fingerprint(pk),
+            "first_audit": (prev or {}).get("first_audit") or {"on": today, "counts": counts},
+            "counts": counts, "entries": entries, "licences": dict(sorted(licences.items()))}
+
+
+def python_problems(record: dict, pk: list) -> list:
+    py = record.get("python")
+    if py is None:
+        return []
+    out = []
+    if py.get("lock_fingerprint") != py_fingerprint(pk):
+        out.append("python: poetry.lock is not the one the record audited: the Owner runs scripts/dependency_audit.py "
+                   "--write-pip --online and records what it finds")
+    names = {p["name"] for p in pk}
+    for e in py.get("entries") or []:
+        if e.get("status") == "open":
+            if e.get("package") not in names:
+                out.append(f"python {e.get('package')}: recorded open, but poetry.lock installs no copy of it")
+            if not (e.get("reason") or "").strip() or not (e.get("reachable") or "").strip():
+                out.append(f"python {e.get('package')}: an open advisory is neither fixed nor recorded with its "
+                           "reason and its reachability")
+        elif e.get("status") == "fixed" and not (e.get("done") or "").strip():
+            out.append(f"python {e.get('package')}: a fixed entry does not say what was done")
+    first_total = int(((py.get("first_audit") or {}).get("counts") or {}).get("total") or 0)
+    if len(py.get("entries") or []) < first_total:
+        out.append("python: the record holds fewer entries than its first audit counted: an entry was taken out")
+    open_ = [e for e in py.get("entries") or [] if e.get("status") == "open"]
+    c = py.get("counts") or {}
+    if c.get("total") != len(open_):
+        out.append("python: the record's counts are not its open entries'")
+    return out
+
+
+def acceptance_problems(record: dict) -> list:
+    out = []
+    for eco, entries in (("npm", record.get("entries") or []), ("pypi", (record.get("python") or {}).get("entries")
+                                                                 or [])):
+        for e in entries:
+            acc = e.get("owner_accepted")
+            if acc is None:
+                continue
+            ids = {a.get("id") for a in e.get("advisories") or []}
+            if not isinstance(acc, dict) or acc.get("by") != ACCEPTED_BY:
+                out.append(f"{eco} {e.get('package')}: owner_accepted is written only by the Owner's command "
+                           f"({ACCEPTED_BY!r}); a hand-typed acceptance is refused")
+            elif not set(acc.get("advisories") or []) or not set(acc.get("advisories") or []) <= ids:
+                out.append(f"{eco} {e.get('package')}: owner_accepted names advisories the entry does not hold")
+            elif not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(acc.get("on") or "")):
+                out.append(f"{eco} {e.get('package')}: owner_accepted carries no date")
+    return out
+
+
+def criticals_unaccepted(record: dict) -> list:
+    """(ecosystem, package, [ids]) for each open entry with a critical advisory the Owner has not accepted."""
+    out = []
+    for eco, entries in (("npm", record.get("entries") or []), ("pypi", (record.get("python") or {}).get("entries")
+                                                                 or [])):
+        for e in entries:
+            if e.get("status") != "open":
+                continue
+            crit = sorted(a.get("id") for a in e.get("advisories") or [] if a.get("severity") == "critical")
+            accepted = set((e.get("owner_accepted") or {}).get("advisories") or []) \
+                if (e.get("owner_accepted") or {}).get("by") == ACCEPTED_BY else set()
+            left = [i for i in crit if i not in accepted]
+            if left:
+                out.append((eco, e.get("package"), left))
+    return out
+
+
+def release_item(eco: str, package: str, ids: list, entry: Optional[dict] = None) -> dict:
+    """The item for one package's open critical advisories. With the record's entry, the item also says whether the
+    package ships (scope: development only, or in the shipped product, as the record measured it) and the fix the
+    record names (review 1 of G04): the Owner reads both before signing off or accepting."""
+    e = entry or {}
+    scope = ("not in the shipped product (the lock marks it a development package; the image that runs carries "
+             "no Node): " + str(e.get("reachable") or "").strip() if e.get("runtime") is False else
+             "in the shipped product (runtime)" if e.get("runtime") else "not measured")
+    return {"what": f"a critical advisory open on the {eco} package {package}",
+            "kind": "supply_chain",
+            "where": f"{RECORD} ({'npm entries' if eco == 'npm' else 'python entries'}: {package})",
+            "condition": ("the advisory fixed in the lock, or accepted by the Owner's dated record "
+                          "(scripts/dependency_audit.py --accept); and then the Owner's sign-off of this item"),
+            "holds": ("every hold: a dependency ships with the whole platform, so a feature released on its own "
+                      "(OD-V11) waits on this item too"),
+            "advisories": ids, "scope": scope,
+            "fix": str(e.get("fix") or "not named by the record"), "built": True, "status": "open"}
+
+
+def _entry(record: dict, eco: str, package: str) -> Optional[dict]:
+    entries = record.get("entries") if eco == "npm" else (record.get("python") or {}).get("entries")
+    return next((x for x in entries or [] if x.get("package") == package and x.get("status") == "open"), None)
+
+
+def release_problems(record: dict, bpr: dict) -> list:
+    items = {i.get("what") for i in bpr.get("items") or [] if isinstance(i, dict) and i.get("kind") == "supply_chain"}
+    return [f"{eco} {pkg}: a critical advisory ({', '.join(ids)}) is open without the Owner's acceptance and "
+            f"{RELEASE_LIST} holds no item for it: run scripts/dependency_audit.py --release-items"
+            for eco, pkg, ids in criticals_unaccepted(record) if release_item(eco, pkg, ids)["what"] not in items]
+
+
+def add_release_items(record: dict, bpr_path: pathlib.Path) -> int:
+    """Appends the missing items (narrowing only: none is removed or changed). Returns how many were added."""
+    text = bpr_path.read_text(encoding="utf-8")
+    bpr = json.loads(text)
+    have = {i.get("what") for i in bpr.get("items") or [] if isinstance(i, dict)}
+    added = 0
+    for eco, pkg, ids in criticals_unaccepted(record):
+        it = release_item(eco, pkg, ids, _entry(record, eco, pkg))
+        if it["what"] not in have:
+            bpr["items"].append(it)
+            have.add(it["what"])
+            added += 1
+    if added:
+        bpr_path.write_bytes((json.dumps(bpr, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+    return added
+
+
+def accept(record: dict, eco: str, package: str, advisory: str, reason: str, today: str, typed: str) -> dict:
+    """The Owner's acceptance of one advisory, recorded on its entry; refused unless the id is typed again."""
+    if typed.strip() != advisory:
+        raise Refused("refused: the advisory id typed again does not match; nothing was written")
+    if not reason.strip():
+        raise Refused("refused: an acceptance carries the Owner's reason")
+    entries = record.get("entries") if eco == "npm" else (record.get("python") or {}).get("entries")
+    e = next((x for x in entries or [] if x.get("package") == package and x.get("status") == "open"), None)
+    if e is None or advisory not in {a.get("id") for a in e.get("advisories") or []}:
+        raise Refused(f"refused: no open {eco} entry {package} holds {advisory}")
+    acc = e.get("owner_accepted") if isinstance(e.get("owner_accepted"), dict) else {}
+    e["owner_accepted"] = {"advisories": sorted(set(acc.get("advisories") or []) | {advisory}), "on": today,
+                           "by": ACCEPTED_BY, "reason": reason.strip()[:400]}
+    return record
+
+
 def _run_npm_audit(root: pathlib.Path) -> dict:
     import subprocess  # only --write runs npm; --check never does
     npm = "npm.cmd" if os.name == "nt" else "npm"
@@ -374,6 +633,17 @@ def main(argv=None) -> int:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
+    g.add_argument("--write-pip", action="store_true", help="(online, the Owner's machine) the python side")
+    g.add_argument("--accept", action="store_true", help="the Owner's dated acceptance of one advisory")
+    g.add_argument("--release-items", action="store_true", help="(offline) add the missing release items")
+    ap.add_argument("--online", action="store_true")
+    ap.add_argument("--osv-json", default=None, help="a saved OSV query-batch answer (instead of asking OSV)")
+    ap.add_argument("--pypi-json", default=None, help="saved PyPI answers, {name@version: answer}")
+    ap.add_argument("--ecosystem", choices=("npm", "pypi"), default=None)
+    ap.add_argument("--package", default=None)
+    ap.add_argument("--advisory", default=None)
+    ap.add_argument("--reason", default="")
+    ap.add_argument("--bpr", default=None)
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--record", default=None)
     ap.add_argument("--lock", default=None)
@@ -385,7 +655,11 @@ def main(argv=None) -> int:
     rec_p = pathlib.Path(a.record) if a.record else root / RECORD
     lock_p = pathlib.Path(a.lock) if a.lock else root / LOCK
     md_p = pathlib.Path(a.md) if a.md else root / MD
+    bpr_p = pathlib.Path(a.bpr) if a.bpr else root / RELEASE_LIST
+    today_ = a.date or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     try:
+        if a.write_pip or a.accept or a.release_items:
+            return _g04_main(a, root, rec_p, bpr_p, today_)
         pkgs = read_lock(lock_p)
         if a.write:
             prev = json.loads(rec_p.read_text(encoding="utf-8")) if rec_p.is_file() else None
@@ -400,6 +674,8 @@ def main(argv=None) -> int:
             rec_p.write_bytes(dumps(record).encode("utf-8"))
             if md_text is not None:
                 md_p.write_bytes(put_table(md_text, record).encode("utf-8"))
+            if bpr_p.is_file():
+                add_release_items(record, bpr_p)
             left = problems(record, pkgs, None)
             print(f"wrote {rec_p.name}: {record['counts']['total']} open, "
                   f"{sum(1 for e in record['entries'] if e['status'] == 'fixed')} fixed")
@@ -411,6 +687,15 @@ def main(argv=None) -> int:
         record = json.loads(rec_p.read_text(encoding="utf-8"))
         md_text = md_p.read_bytes().decode("utf-8") if md_p.is_file() else ""
         found = problems(record, pkgs, md_text)
+        #  G04 (V11): the python side, the Owner's acceptances and the release items
+        found += python_problems(record, py_lock(root / PY_LOCK)) if record.get("python") is not None else []
+        found += acceptance_problems(record)
+        try:
+            bpr = json.loads(bpr_p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise Refused(f"{RELEASE_LIST} could not be read, so whether each critical advisory has its release item "
+                          f"is not known: that is not a pass")
+        found += release_problems(record, bpr)
     except Refused as r:
         print(f"dependency audit: {r}")
         return 2
@@ -420,9 +705,63 @@ def main(argv=None) -> int:
             print("  " + p)
         return 1
     c = record["counts"]
+    py = record.get("python")
+    print("dependency audit: python side " + (NOT_RECORDED if py is None else
+          f"ok - poetry.lock is the one audited on {py['audited_on']}; {py['counts']['total']} open"))
     print(f"dependency audit: ok - the lock is the one audited on {record['audited_on']}; {c['total']} open "
           f"({c['critical']} critical, {c['high']} high), each recorded with its reason; "
           f"{sum(1 for e in record['entries'] if e['status'] == 'fixed')} fixed and still out of range")
+    return 0
+
+
+def _g04_main(a, root: pathlib.Path, rec_p: pathlib.Path, bpr_p: pathlib.Path, today: str) -> int:
+    if not rec_p.is_file():
+        raise Refused(f"there is no record ({RECORD}), so it {NOTHING}")
+    record = json.loads(rec_p.read_text(encoding="utf-8"))
+    if a.release_items:
+        n = add_release_items(record, bpr_p)
+        print(f"dependency audit: {n} release item(s) added to {RELEASE_LIST} (none removed)")
+        return 0
+    if a.accept:
+        why = where_refused(True, needs_online=False)
+        if why:
+            print(f"dependency audit: {why}")
+            return 2
+        if not (a.ecosystem and a.package and a.advisory):
+            print("dependency audit: --accept needs --ecosystem, --package and --advisory")
+            return 2
+        typed = input(f"Type the advisory id again to accept {a.advisory} on {a.ecosystem} {a.package}: ")
+        accept(record, a.ecosystem, a.package, a.advisory, a.reason, today, typed)
+        rec_p.write_bytes(dumps(record).encode("utf-8"))
+        print(f"dependency audit: the Owner's acceptance of {a.advisory} recorded on {a.ecosystem} {a.package}")
+        return 0
+    saved = bool(a.osv_json)
+    why = None if saved else where_refused(a.online)
+    if why:
+        print(f"dependency audit: {why}")
+        return 2
+    pk = py_lock(root / PY_LOCK)
+    if saved:
+        osv = json.loads(pathlib.Path(a.osv_json).read_text(encoding="utf-8"))
+        pypi = json.loads(pathlib.Path(a.pypi_json).read_text(encoding="utf-8")) if a.pypi_json else {}
+        source = "saved OSV and PyPI answers for this lock"
+    else:
+        osv = _fetch_json(OSV_URL, {"queries": [{"package": {"name": p["name"], "ecosystem": "PyPI"},
+                                                 "version": p["version"]} for p in pk]})
+        pypi = {}
+        for p in pk:
+            try:
+                pypi[f"{p['name']}@{p['version']}"] = _fetch_json(PYPI_URL.format(**p))
+            except Exception as exc:                    # noqa: BLE001 - a licence not read is unknown, said
+                print(f"  PyPI did not answer for {p['name']} {p['version']} ({exc.__class__.__name__}): unknown")
+        source = "OSV's query batch and PyPI's JSON for this lock, on the Owner's machine"
+    record["python"] = build_python(pk, osv, pypi, record.get("python"), today, source)
+    rec_p.write_bytes(dumps(record).encode("utf-8"))
+    added = add_release_items(record, bpr_p) if bpr_p.is_file() else 0
+    print(f"dependency audit: wrote the python side: {record['python']['counts']['total']} open; "
+          f"{added} release item(s) added")
+    for p in python_problems(record, pk):
+        print("  to record: " + p)
     return 0
 
 

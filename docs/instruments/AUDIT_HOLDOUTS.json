@@ -1,0 +1,16 @@
+{
+ "kind": "registered",
+ "name": "AUDIT_HOLDOUTS",
+ "what": "the Owner's withheld holdouts with clean controls",
+ "intended_use": "to test the assessor on cases no one in the build saw, chosen by the Owner's seed at their own terminal",
+ "limits": "mutation holdouts test mechanical defects only; the seed hides which sites, not what kind; one counted use per commitment and configuration",
+ "invalidation": "the commitment is burned, its commit is not an ancestor of the audited commit, or the seed is seen by anyone but the Owner",
+ "sources": [
+  "scripts/audit_mutations.py",
+  "docs/AUDIT_HOLDOUT_COMMITMENTS.json"
+ ],
+ "guards": [
+  "test_w2802_"
+ ],
+ "built_by": "W2802 (G02)"
+}

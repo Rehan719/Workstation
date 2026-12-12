@@ -1,0 +1,11 @@
+{
+  "state": "uncalibrated",
+  "set_digest": null,
+  "size": 0,
+  "date": null,
+  "disciplines": {},
+  "said": "no labelled set is supplied on this machine, so claim support is uncalibrated everywhere",
+  "check": "agentic_core/evidence/support.check (level E, deterministic)",
+  "generated_by": "scripts/science_calibrate.py",
+  "figures_digest": "9b2821a09e5eb3fad9454c1b51fcfaa51047bedbe05494903176ec044a616fea"
+}

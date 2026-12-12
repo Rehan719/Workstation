@@ -196,6 +196,52 @@
    "condition": "each provider's terms row read whole and current, the Owner's dated decision for each provider, the setting turned on at the machine by the Owner, and the Owner's dated release",
    "built": true,
    "status": "open"
+  },
+  {
+   "what": "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)",
+   "where": "agentic_core/science/instruments.py (Gate 4: cleared()); docs/instruments/CUS.json and CUS_CLAIMS.json; nothing of CUS is built (hold H47)",
+   "condition": "the Owner's Gate-4 clearance record of its design (docs/instruments/CUS.json), its increments built and guarded, and the Owner's dated release",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "a critical advisory open on the npm package tinypool",
+   "kind": "supply_chain",
+   "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",
+   "condition": "the advisory fixed in the lock, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept); and then the Owner's sign-off of this item",
+   "holds": "every hold: a dependency ships with the whole platform, so a feature released on its own (OD-V11) waits on this item too",
+   "advisories": [
+    "GHSA-5gmw-xhrv-c9v3",
+    "GHSA-85c8-ppgw-ccpr"
+   ],
+   "scope": "not in the shipped product (the lock marks it a development package; the image that runs carries no Node): development only: vitest's worker pool, run by `vitest run` on the developer's machine and in CI; the advisories need a prototype pollution already inside the test process, and the pool's options come from vitest's own config",
+   "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: tinypool's fixes are 2.1.2 (a major line from 1.1.1, the last 1.x), and vitest 2.x (2.1.9 is the last 2.x) and 3.x require tinypool ^1; checked against the npm registry on 2026-12-12 (G04 review 1)",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "a critical advisory open on the npm package vitest",
+   "kind": "supply_chain",
+   "where": "docs/DEPENDENCY_AUDIT.json (npm entries: vitest)",
+   "condition": "the advisory fixed in the lock, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept); and then the Owner's sign-off of this item",
+   "holds": "every hold: a dependency ships with the whole platform, so a feature released on its own (OD-V11) waits on this item too",
+   "advisories": [
+    "GHSA-5xrq-8626-4rwp"
+   ],
+   "scope": "not in the shipped product (the lock marks it a development package; the image that runs carries no Node): development only: the critical one needs the Vitest UI server (`vitest --ui`), which nothing here starts (the scripts run `vitest run`); the mocker ones need a test file written to attack the runner",
+   "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: GHSA-5xrq-8626-4rwp is fixed from 3.2.6 (a major line from 2.1.9, the last 2.x); 3.2.6 still installs tinypool ^1.1.1, so tinypool's two stay open until vitest 5; checked against the npm registry on 2026-12-12 (G04 review 1)",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the licence of every package in the shipped product read and classed",
+   "kind": "supply_chain",
+   "where": "docs/CAPABILITY_CENSUS.json (library rows of scope runtime: licence_class), scripts/capability_census.py --check",
+   "condition": "the Owner's pip record (scripts/dependency_audit.py --write-pip --online, sitting (1)) reads each Python package's licence, so no package in the shipped product reads unknown; a package flagged strong or network copyleft, non-commercial or source-available leaves the product or runs as a separate service (its FOLLOWUPS row closed); and then the Owner's sign-off of this item",
+   "holds": "every hold: a dependency ships with the whole platform, so a feature released on its own (OD-V11) waits on this item too",
+   "scope": "in the shipped product: today every Python package's licence reads unknown (poetry.lock carries none and the pip record has not run); measured from the installed metadata in G04 review 1, none is strong copyleft, three are weak copyleft (certifi and tqdm MPL-2.0, fpdf2 LGPL-3.0-only) and camel-kenlm declares none",
+   "built": true,
+   "status": "open"
   }
  ]
 }

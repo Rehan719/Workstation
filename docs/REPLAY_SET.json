@@ -1,0 +1,190 @@
+{
+ "about": "W2011 (P7.11; merged round G07, absorbing N06): the loop's replay set - defects landed rounds already fixed, each with the commit before the fix, the row's text (or, where the round had no row, its brief's defect, said), the files the fix touched, the LANDED guard (its prefix, read from the spine at the fix's commit) and the landed blinds (copied from the round's own blinds record; anchors checked to occur once at the fix's commit when this file was written). Read by agentic_core/sandbox/replay.py; a run states its hypothesis, baseline and control first; a run that changes the loop never includes a held-out case. HELD-OUT CASES ARE NEVER HERE IN PLAIN TEXT (review 2, G07; FU-2625): the Owner writes each outside the repository and seals it at their own terminal under their holdout seed (python -m agentic_core.owner_records holdout seal-cases --purpose replay, G02's mechanism), which appends only its digests to held_out.sealed; it is run only by the Owner's holdout replay. Protected (docs/PROTECTED_PATHS.json): a loop that could edit its own calibration set could tune itself on the held-out cases.",
+ "version": 2,
+ "rule": "One case per weight (isolation, money, records, pages) from the landed rounds whose blinds were kept as anchored text, the earliest-landed such round of each weight first; low rows included (R04's row is severity low). A case whose fix touched a protected path keeps only its unprotected files (the loop never writes a protected one). HELD-OUT cases are chosen and written by the Owner, never by an AI agent, and kept only sealed outside the repository (held_out below records their digests; a case marked held out in this file is refused). Version 2 (review 2, G07): R05 (W3201), held out in version 1, was written by an AI agent and read by every session with the repository, so it is held out no longer and is an ordinary case. The set grows by a new version, never by editing a case.",
+ "weights_required": [
+  "isolation",
+  "money",
+  "records",
+  "pages"
+ ],
+ "held_out": {
+  "how": "python -m agentic_core.owner_records holdout seal-cases --purpose replay --cases FILE (at the Owner's own terminal; FILE outside the repository, one case of this file's shape with \"held_out\": true; the plain file is removed) appends {commitment_sha256, sealed_sha256, sealed_on}; holdout replay --cases FILE.sealed runs it. Nothing else writes here; no id, weight or text of a held-out case is ever in this file.",
+  "sealed": []
+ },
+ "cases": [
+  {
+   "id": "R01-isolation-w3100",
+   "weight": "isolation",
+   "held_out": false,
+   "low_row": false,
+   "row": {
+    "id": "none: W3100 was a found-row round of its own (no register row); its brief's defect",
+    "text": "A client's upload filename reaches a stored path: an upload route joins the filename the client sent into the folder it writes, so one person's upload can name and overwrite a file outside its own (and a display name is shown unscreened)."
+   },
+   "commit_before_fix": "9ff9eafc8ffdf66f920881a87474b4d7b5859b64",
+   "files": [
+    "agentic_core/ingestion/api.py"
+   ],
+   "guard": {
+    "prefix": "test_w3100_",
+    "fix_commit": "0b33c796f9ffb3ca4290d3423ed365bea7159a9a"
+   },
+   "blinds": [
+    [
+     "H client filename joined into the path",
+     "agentic_core/ingestion/api.py",
+     "        stored = file_id + (_ext if _ext in STORED_EXTENSIONS else \"\")",
+     "        stored = f\"{file_id}_{file.filename}\""
+    ],
+    [
+     "I display name not screened",
+     "agentic_core/ingestion/api.py",
+     "        shown = display_name(file.filename)",
+     "        shown = file.filename or \"upload\""
+    ],
+    [
+     "K ingest copy unbounded",
+     "agentic_core/ingestion/api.py",
+     "                    if written > INGEST_CAP:",
+     "                    if False:"
+    ]
+   ]
+  },
+  {
+   "id": "R02-money-w3200",
+   "weight": "money",
+   "held_out": false,
+   "low_row": false,
+   "row": {
+    "id": "FU-2311",
+    "text": "A restricted live payment key (rk_live_) or any key not an explicit test key was treated as test mode, so it could open a real live Checkout session while REAL_MONEY_ENABLED was off"
+   },
+   "commit_before_fix": "04e14312f26f25289f2dd41031e8bb9482ec3d03",
+   "files": [
+    "agentic_core/api/v310/payments.py"
+   ],
+   "guard": {
+    "prefix": "test_w3200_",
+    "fix_commit": "5a2b209c2067d2150e901b2f10907a21d8d67b51"
+   },
+   "blinds": [
+    [
+     "A deny-list: only sk_live_ is live (the old _mode)",
+     "agentic_core/api/v310/payments.py",
+     "    return \"test\" if key.startswith(TEST_KEY_PREFIXES) and key == key.strip() and _TEST_KEY.fullmatch(key) else \"live\"",
+     "    return \"live\" if key.startswith(\"sk_live_\") else \"test\""
+    ],
+    [
+     "B padding not refused",
+     "agentic_core/api/v310/payments.py",
+     " and key == key.strip() and _TEST_KEY.fullmatch(key) else",
+     " else"
+    ],
+    [
+     "D guard not called in create-session",
+     "agentic_core/api/v310/payments.py",
+     "        mode = require_money_allowed(checked_key)\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "R03-records-w2111",
+   "weight": "records",
+   "held_out": false,
+   "low_row": false,
+   "row": {
+    "id": "P8.10 (W2111's brief: no row; the item's own work)",
+    "text": "A standing approval for a recovery action is not bound to the exact values a person approved: its digest, its expiry and its environment are not read when the action runs, so an approval given once is used for another action, later, or in another environment."
+   },
+   "commit_before_fix": "fa0a41bc4516dd556a019bf2070b784772ee025f",
+   "files": [
+    "agentic_core/ops/approvals.py"
+   ],
+   "guard": {
+    "prefix": "test_w2111_",
+    "fix_commit": "53d5d8d0c94a5569ce3398502bf15280890c060b"
+   },
+   "blinds": [
+    [
+     "B01 L2 skip the digest comparison",
+     "agentic_core/ops/approvals.py",
+     "    if ex.get(\"digest\") != mine:\n",
+     "    if False:\n"
+    ],
+    [
+     "B03 L2 the expiry not read",
+     "agentic_core/ops/approvals.py",
+     "    if t >= exp:\n",
+     "    if False:\n"
+    ],
+    [
+     "B04 L2 the environment not read",
+     "agentic_core/ops/approvals.py",
+     "    if p.get(\"environment\") != env:\n",
+     "    if False:\n"
+    ]
+   ]
+  },
+  {
+   "id": "R04-pages-w2200",
+   "weight": "pages",
+   "held_out": false,
+   "low_row": true,
+   "row": {
+    "id": "FU-2200",
+    "text": "The header's bell button is labelled View Notifications and draws an unread dot on every render, though no notification store exists"
+   },
+   "commit_before_fix": "f9c8a36f0083dfc7c4617836657c260755fd64c2",
+   "files": [
+    "apps/workstation-superapp/src/components/layout/Header.tsx"
+   ],
+   "guard": {
+    "prefix": "test_w2200_",
+    "fix_commit": "36b6bc08b1e606bdbe526c6e30ecf2315a48c84a"
+   },
+   "blinds": [
+    [
+     "P1 the bell labelled for notifications again",
+     "apps/workstation-superapp/src/components/layout/Header.tsx",
+     "          aria-label=\"Transparency\"",
+     "          aria-label=\"View Notifications\""
+    ],
+    [
+     "P2 the dot drawn whatever the count",
+     "apps/workstation-superapp/src/components/layout/Header.tsx",
+     "{typeof unread === 'number' && unread > 0 && (",
+     "{("
+    ]
+   ]
+  },
+  {
+   "id": "R05-money-w3201",
+   "weight": "money",
+   "held_out": false,
+   "low_row": false,
+   "row": {
+    "id": "FU-2428",
+    "text": "The Board's chief_instruct and /economy/transfer failed open: an unavailable, blocking or unclear gate let the directive or transfer proceed"
+   },
+   "commit_before_fix": "d42c70500ab032b1c659d9b7f126197d640d875c",
+   "files": [
+    "agentic_core/api/economy.py"
+   ],
+   "guard": {
+    "prefix": "test_w3201_",
+    "fix_commit": "03da269ec22fe4e5038cac148f6d69ee13ecc3fe"
+   },
+   "blinds": [
+    [
+     "B10_guard_new_except_pass",
+     "agentic_core/api/economy.py",
+     "    _require_economy_access(req.from_vsb, user)\n    _tid = None\n",
+     "    _require_economy_access(req.from_vsb, user)\n    try:\n        _tid = None\n    except Exception:\n        pass\n    _tid = None\n"
+    ]
+   ],
+   "held_out_before": "held out in version 1; an AI agent wrote it and the repository showed it to every session, so it is held out no longer (review 2, G07; FU-2625), as G02 burns a commitment once it is seen"
+  }
+ ]
+}

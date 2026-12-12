@@ -471,18 +471,46 @@ def review_account_opens(user: Any = None) -> bool:
     """Whether `user` is a review account that may see the held children's tools (W1950): one the Owner's command
     made, of a kind in REVIEW_ACCOUNT_KINDS. Every other account, and everyone with sign-in off, is not."""
     from agentic_core.auth.core import review_account_kind
-    return review_account_kind(user) in REVIEW_ACCOUNT_KINDS
+    if review_account_kind(user) in REVIEW_ACCOUNT_KINDS:
+        return True
+    #  W3400 (P6.21) - the Owner's local preview (this process only; made-up children only): its views but the public's
+    #  look as a review account would. Preview off: False, as before
+    from agentic_core import preview as _pv3400
+    return _pv3400.person() is not None
+
+
+#  W2808 review 1 (FU-2451) - the children's tools' row of the holds register, which the Owner's release manifest must
+#  name before they open to the public
+CHILDREN_HOLD = "H01"
+MANIFEST_HELD = ("the Owner's current release manifest does not name the children's tools (H01) with every outside "
+                 "document it relies on current (none is recorded, it is withdrawn, or it cannot be read whole)")
+MANIFEST_NAMES = "the Owner's current release manifest names the children's tools (H01)"
+#  W2808 review 2 - EVERY children's row of the holds register (a row whose `what` names a child or a guardian, or whose
+#  site is a children's one: holds.stays_held's words), each named in the manifest ON ITS OWN before it opens to the
+#  public; H01 names the gate's tools only. H01 here; H02 and H03 at their routes (api/qep_children.py _own_hold); H24
+#  through holds.released("H24") (auth/review_accounts.py); H17 is not built and has no site: the round that builds it
+#  asks holds.manifest_allows("H17") or holds.released("H17") (test_w2808_review2_ fails until it does).
+CHILDREN_HOLDS = ("H01", "H02", "H03", "H17", "H24")
+MANIFEST_HELD_FOR = ("HELD: {what} is held from the public: the Owner's current release manifest does not name it "
+                     "({hold}) with every outside document it relies on current; the children's tools' row (H01) "
+                     "names none of the others")
 
 
 def children_tools_open(user: Any = None) -> Dict[str, Any]:
     """THE GATE every children's tool asks. Open only when sign-in is on AND the current pack is approved AND the
-    Owner's dated release record names it (W1728). Held, the basis names every condition missing."""
+    Owner's dated release record names it (W1728) AND (W2808 review 1) the Owner's current release manifest names H01
+    with its documents current. Held, the basis names every condition missing."""
     from agentic_core.auth.core import auth_enabled
     st = assemble()
     signed = bool(auth_enabled())
     approved = st["state"] == "approved"
     rel, rel_said = released(st)
-    ok = signed and approved and rel
+    from agentic_core import holds as _holds      # W1950 - the register's H01, asked only when the gate is held
+    #  W2808 review 1 (FU-2451) - AND the Owner's current release manifest naming H01, every outside document it
+    #  relies on current: asked after the three conditions above, so it only ever holds the tools back (an additional
+    #  refusal only); an unreadable store, no manifest or a withdrawn one holds them
+    man = bool(signed and approved and rel and _holds.manifest_allows(CHILDREN_HOLD))
+    ok = signed and approved and rel and man
     why = []
     if not signed:
         why.append("sign-in is off, and no children's tool opens before it is on")
@@ -490,10 +518,11 @@ def children_tools_open(user: Any = None) -> Dict[str, Any]:
         why.append(f"the scholar's approval pack is {st['state'].replace('_', ' ')}: {st['basis']}")
     if not rel:
         why.append(rel_said)
+    if signed and approved and rel and not man:
+        why.append(MANIFEST_HELD)
     out = {"open": ok, "pack_hash": st["pack_hash"], "pack_state": st["state"], "released": rel,
-           "basis": (f"open: sign-in is on, the current pack is approved, and {rel_said}" if ok
+           "basis": (f"open: sign-in is on, the current pack is approved, {rel_said}, and {MANIFEST_NAMES}" if ok
                      else "HELD: " + "; and ".join(why))}
-    from agentic_core import holds as _holds      # W1950 - the register's H01, asked only when the gate is held
     if not ok and review_account_opens(user) and _holds.is_open("H01", user):
         out.update(open=True, review_account=True, band=_holds.BAND,
                    basis="open for this review account only; held from the public: " + "; and ".join(why))

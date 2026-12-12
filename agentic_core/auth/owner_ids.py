@@ -57,13 +57,14 @@ entries name it, kept or erased with the record).
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import pathlib
 import re
 import sys
 import threading
 import time
-from typing import Any, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
 ENTITY_ACCOUNT = "owner_account_id"
 ENTITY_BASIS = "owner_account_basis"
@@ -254,7 +255,7 @@ def may_record(user: Any, maker: Any) -> bool:
         return True
     if not isinstance(user, dict):
         return False
-    if user.get("role") == "admin":
+    if admin_reach(user, None, "record"):            # W3104 - the one helper (no entity is named here)
         return True
     mine = account_id_of(user)
     return isinstance(maker, str) and bool(maker) and maker == mine
@@ -391,7 +392,7 @@ def may(user: Any, entity: Any) -> bool:
         return True
     if not isinstance(user, dict):
         return False
-    if user.get("role") == "admin":
+    if admin_reach(user, entity, "entity"):          # W3104 - a customer entity is refused a non-owner administrator
         return True
     b = bound(entity)
     return bool(b) and b == account_id_of(user)
@@ -535,7 +536,10 @@ MADE_BY = ("the signed-in account that made it (bound by its account id from W27
 MADE_KEYS = ("created_at", "created", "made_at", "registered_at", "requested_at", "left_at", "started_at", "kept_at",
              "spawned_at", "saved_at", "raised_at", "filed_at", "posted_at", "recorded_at", "entered_at",
              "opened_at",                     # W2707 review 1 - a quality defect states only this (vbs/qms.py)
-             "at", "ts", "timestamp")
+             "at", "ts", "timestamp",
+             #  W3102 - the times a week entry, a change, a GMP record and an allocation state (last, so no record
+             #  that states an earlier key is read differently)
+             "written_at", "submitted_at", "allocated_at")
 KEYS = (ENTITY_ACCOUNT, ENTITY_BASIS, ENTITY_BOUND_AT)
 
 #  THE STORES THE MIGRATION AND THE GIVE-BACK WALK (each read from disk on every use, so a record bound on disk is the
@@ -604,14 +608,33 @@ def _model_file(rec: Any) -> Optional[pathlib.Path]:
         return None
 
 
+#  W3102 review 1 - A STORE MANY PEOPLE WRITE (one file holding every person's records: the week entries, the holds,
+#  the rosters, the GMP records, the fund, a change another person decides). Its file's last write is moved by ANY
+#  writer, the later holder of a name included: their own entry written to the same file put the file's time after
+#  their account was made, and an earlier person's record that states no time became theirs by the rule. A caller
+#  passes STATED_ONLY in place of such a file: a record not yet bound is read by the time it states alone, and one that
+#  states none is no one's (every writer of these stores has always stamped its time, so only a hand-made record
+#  states none; it is kept, never rewritten. W3102 review 2: no path exists today for a person (an administrator, with a
+#  recorded reason) to bind such a record to its real owner; FU-2424 registers that for the Owner, and until then such a
+#  record is the administrator's to read only where the store gives an administrator reach (never the week entries).
+class _StatedOnly:
+    def __repr__(self) -> str:
+        return "owner_ids.STATED_ONLY"
+
+
+STATED_ONLY = _StatedOnly()
+
+
 def made_at_any(rec: Any, path: Any = None) -> Any:
     """When a record was made, as the migration's rule reads it: the first time it states (MADE_KEYS); else its file's
     last write (a time it was certainly made by; a project's or a listing's own file when no path is given); else
-    None."""
+    None. With path STATED_ONLY (a store many people write, see above): the time it states, else None."""
     for k in MADE_KEYS:
         v = _stated(rec, k)                          # review 2 of W2707 - a model's default is not a stated time
         if _iso(v):
             return v
+    if path is STATED_ONLY:
+        return None
     try:
         p = pathlib.Path(path) if path is not None else _model_file(rec)
         return p.stat().st_mtime if p is not None and p.is_file() else None
@@ -628,8 +651,11 @@ def owned_by(rec: Any, field: str = "owner_id", path: Any = None) -> Optional[st
     if is_bound(rec):
         v = _get(rec, ENTITY_ACCOUNT)
         return v if isinstance(v, str) and v else None
+    made = made_at_any(rec, path)
+    if made is None and path is STATED_ONLY:         # W3102 review 1 - no time stated in a shared store: no one's
+        return None
     try:
-        return account_for_name(_get(rec, field), made_at_any(rec, path))[0]
+        return account_for_name(_get(rec, field), made)[0]
     except Unread:
         return None
 
@@ -642,7 +668,7 @@ def may_reach(user: Any, rec: Any, field: str = "owner_id", path: Any = None) ->
         return True
     if not isinstance(user, dict):
         return False
-    if user.get("role") == "admin":
+    if admin_reach(user, rec, "record"):             # W3104 - a customer entity's record is refused a non-owner admin
         return True
     return _caller_owns(user, rec, field, path)
 
@@ -683,6 +709,29 @@ def may_name(user: Any, name: Any, made_at: Any = None) -> bool:
     """The same check for a record known here only by the name it carries and, where it states one, the time it was
     made (a hub record's principal, a ticket's asker, a wallet's holder, a run's attributed account)."""
     return may_reach(user, {"owner_id": name, "created_at": made_at})
+
+
+#  W3102 - A NAME KEPT BESIDE THE ACCOUNT ID IT WAS GIVEN FOR: a roster keyed by name (the clinical reviewers, the
+#  scholars, the QA signatories), a hold's named reviewer. The entry is the caller's only by the NAME AND THE ID: an
+#  entry that carries the id (stamped at engage, or at the write) by that id, and only while the name is still that
+#  account's; an entry written before W3102 (no id) by the migration's rule over the name and the time it states
+#  (made_at, else its file's last write; with STATED_ONLY, the time it states alone), never the time of the request.
+#  A name alone decides nothing; with sign-in off, the names compared as before (the one person's install). While the
+#  stores cannot be read whole: no one (fail closed).
+def entry_is_mine(user: Any, name: Any, entry: Any = None, id_key: str = "account_id", made_at: Any = None,
+                  path: Any = None) -> bool:
+    """Whether a name kept with (or, before W3102, without) the account id it was given for is this caller's: see the
+    words above. ENTRY is the mapping that may carry ID_KEY (a roster entry, a hold); MADE_AT the time it states."""
+    if not isinstance(name, str) or not name:
+        return False
+    view = {"owner_id": name, "made_at": made_at}
+    if isinstance(entry, dict) and id_key in entry:
+        v = entry.get(id_key)
+        view[ENTITY_ACCOUNT] = str(v) if isinstance(v, (str, int)) and str(v) else None
+        if not is_mine(user, view, "owner_id", path):
+            return False
+        return not _signed_in() or name_is_owner(name, view)
+    return is_mine(user, view, "owner_id", path)
 
 
 #  review 2 of W2707 - THE STORES KEYED BY THE NAME ITSELF (the workspace file, the forecast kept per composer, the
@@ -895,6 +944,68 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
             if n:
                 atomic_write_json(p0, rows)
                 moved += n
+    return moved + _given_back_names_kept_with_ids(old_id, new_id)
+
+
+#  W3102 review 1 - THE IDS W3102 KEEPS BESIDE A NAME COME BACK WITH THE NAME. W3102 stamped the account id on a week
+#  entry, a GMP record, an allocation and its request, a change, a hold's named reviewer and the entries of the
+#  clinical and scholars' rosters, and reads them by that id alone; the give-back (W1711) gives the returning person a
+#  NEW account id, and moved none of them, so the very person the name was given back to lost their own week notes,
+#  their requests and changes, their place on a roster and the holds named for them, which they had read by the name
+#  before W3102. Each of these keys equal to the removed account's id moves to the new one (a binding's basis and time
+#  with it), under each store's own lock; nothing else in the file is changed, nothing is deleted.
+def _w3102_kept_ids() -> list:
+    """[(path or folder, "file" | "dir", the keys holding an account id)] of the stores W3102 stamps (see above)."""
+    import importlib
+
+    def at(mod, attr, *args):
+        try:
+            v = getattr(importlib.import_module(mod), attr)
+            return pathlib.Path(v(*args) if callable(v) else v)
+        except Exception:                            # noqa: BLE001 - a store that cannot be found is not walked
+            return None
+    return [(at("agentic_core.api.wellbeing", "_store_path"), "file", (ENTITY_ACCOUNT,)),
+            (at("agentic_core.care.hold", "_holds_path"), "file", ("reviewer_account_id",)),   # its owner: STORES
+            (at("agentic_core.care.hold", "_roster_path"), "file", ("account_id",)),
+            (at("agentic_core.api.scholar_review", "_roster_path"), "file", ("account_id",)),
+            (at("agentic_core.science.gmp_signoff", "_p", "records"), "file", (ENTITY_ACCOUNT,)),
+            (at("agentic_core.api.capital_fund", "_FUND_STORE"), "file", (ENTITY_ACCOUNT,)),
+            (at("agentic_core.api.change_control", "_CCA_STORE"), "dir", (ENTITY_ACCOUNT,))]
+
+
+def _move_ids(doc: Any, keys: tuple, old_id: str, new_id: str) -> int:
+    n = 0
+    if isinstance(doc, dict):
+        for k in keys:
+            if doc.get(k) == old_id:
+                doc[k] = new_id
+                if k == ENTITY_ACCOUNT:
+                    doc[ENTITY_BASIS], doc[ENTITY_BOUND_AT] = GIVEN_BACK, _stamp()
+                n += 1
+        for v in doc.values():
+            n += _move_ids(v, keys, old_id, new_id)
+    elif isinstance(doc, list):
+        for v in doc:
+            n += _move_ids(v, keys, old_id, new_id)
+    return n
+
+
+def _given_back_names_kept_with_ids(old_id: str, new_id: str) -> int:
+    from agentic_core.config import atomic_write_json, store_lock
+    moved = 0
+    for where, kind, keys in _w3102_kept_ids():
+        if where is None or not where.exists():
+            continue
+        for p in (sorted(where.glob("*.json")) if kind == "dir" else [where]):
+            with store_lock(p):
+                try:
+                    doc = json.loads(p.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue                         # not read whole: never written over
+                n = _move_ids(doc, keys, old_id, new_id)
+                if n:
+                    atomic_write_json(p, doc)
+                    moved += n
     return moved
 
 
@@ -945,6 +1056,324 @@ def _records_of(uid: Any) -> dict:
         if n:
             out[key] = n
     return out
+
+
+# ═══ W3104 (merged round G08, BM-03; P16.4, P16.33) - A PLATFORM ADMINISTRATOR DOES NOT REACH A CUSTOMER ENTITY'S
+#  RECORDS, AND THE ONE HELPER EVERY ADMINISTRATOR TEST ON AN ENTITY'S RECORD CALLS ═════════════════════════════════════
+#  admin_reach(user, entity, kind, op) is the administrator's branch of may, may_reach, may_record and
+#  core.user_can_access, and of every site docs/ADMIN_CENSUS.json classes entity_record (scripts/admin_census.py walks
+#  the tree: a new administrator test that names no class fails its check). It answers the ADMINISTRATOR'S branch only:
+#  False for anyone who is not an administrator, so each caller keeps its own owner check after it.
+#    * a record that resolves to no customer entity: what the role test answered (True for an administrator), so every
+#      answer on a record that is not a customer's is byte-identical to before;
+#    * a CUSTOMER ENTITY's record (customer_entity_of: an entity a migration mandate was made for, or one born
+#      customer_business: true): True only for the entity's owner by account id, a member holding a seat in it (R02),
+#      or the grantee of a CURRENT grant of P16.33 (auth/access_grants.py reach(): read at this call, never cached;
+#      a break-glass grant reaches a read only; every access appended to the access log, ids only). Else False, so the
+#      route answers exactly as for another person's record (its own 404).
+#  With sign-in off nothing changes: the callers answer True before reaching here (there is one person, and no real
+#  customer record can exist, P16.2).
+CUSTOMER_FIELDS = ("vsb_id", "entity_id", "concerns_entity", "customer_entity", "entity")
+#  THE STORES A MIGRATION WRITES INTO (BM-11) AND W2707'S STORES, EACH WITH THE FIELD THAT NAMES ITS ENTITY. The org
+#  stores (R02 seats, R03 channels and messages, R04 meetings) are kept per entity (their path's vsb_id) and already
+#  answer an administrator only through a seat (agentic_core/org/membership.py); they are listed so the resolver and the
+#  guard cover them too. The fields a record does not carry yet (projects, people) are the fields BM-11 writes.
+CUSTOMER_STORES = {
+    "vsb_entities": "vsb_id",
+    "people seats (R02)": "vsb_id",
+    "org channels (R03)": "vsb_id",
+    "org messages (R03)": "vsb_id",
+    "org meetings (R04)": "vsb_id",
+    "knowledge (R05)": "vsb_id",
+    "people": "vsb_id",
+    "migration mandates": "vsb_id",
+    "projects": "vsb_id",
+    "marketplace": "vsb_id",
+    "genesis_journeys": "vsb_id",
+    "digital_twins": "vsb_id",
+    "deliverables.json": "vsb_id",
+    "forge_runs.json": "vsb_id",
+    "feedback.json": "vsb_id",
+    "federation_twins.json": "vsb_id",
+    "resource_compositions.json": "vsb_id",
+    "composition_runs.json": "vsb_id",
+    "assembly_specifications.json": "vsb_id",
+    "swarm_cascades.json": "vsb_id",
+    "agreements.json": "concerns_entity",
+    "agreement_parties.json": "concerns_entity",
+    "assets.json": "concerns_entity",
+    "care/holds.json": "vsb_id",
+}
+_VSB = re.compile(r"^vsb-[0-9a-f]{10}\Z")
+READ_METHODS = ("GET", "HEAD", "OPTIONS")
+_REQUEST = contextvars.ContextVar("w3104_request", default=None)
+
+
+def _request_var():
+    return _REQUEST
+
+
+def note_request(method: Any, via_key: bool = False) -> None:
+    """Noted where the account is resolved (core.get_current_user): this request's method and whether an issued key
+    (not a person's signed-in session) authenticated it. A request runs in its own task, whose context starts empty."""
+    _request_var().set({"method": str(method or "").upper(), "via_key": bool(via_key), "logged": set()})
+
+
+def request_op() -> str:
+    """"read" for a GET, HEAD or OPTIONS request; "write" for any other, and for a call with no request (fail closed:
+    a break-glass grant then reaches nothing)."""
+    r = _request_var().get()
+    return "read" if isinstance(r, dict) and r.get("method") in READ_METHODS else "write"
+
+
+def request_via_key() -> bool:
+    r = _request_var().get()
+    return bool(isinstance(r, dict) and r.get("via_key"))
+
+
+def request_logged() -> set:
+    """The (grant, entity, kind) this request has logged already, so one access is one log line."""
+    r = _request_var().get()
+    return r["logged"] if isinstance(r, dict) else set()
+
+
+MACHINE_NAMES = ("biobus", "cca", "cca_ai", "cca_ai_model_marker", "system", "single-user-mode", "ops.approvals",
+                 "mcp", "mcp_client", "loop", "model", "ai")
+NOT_PERSON_KINDS = ("loop_principal", "service", "mcp_client", "agent")
+PERSON_ONLY = ("refused: this is a person's act, made by a signed-in person at their own session (never a model, a "
+               "loop principal, the biobus, an MCP client or an issued key)")
+
+
+def person_refusal(user: Any) -> Optional[str]:
+    """None when the caller is a person who may make a person's act (a mandate, a consent, a break-glass, a review);
+    else the fixed sentence. With sign-in off there is one person, the Owner (None)."""
+    if not _signed_in():
+        return None
+    from agentic_core.auth import loop_principals
+    if not isinstance(user, dict) or not account_id_of(user):
+        return PERSON_ONLY
+    name = str(user.get("username") or "")
+    if (loop_principals.is_loop_principal(user) or user.get("role") == loop_principals.LOOP_ROLE
+            or loop_principals.acting() is not None or name.lower() in MACHINE_NAMES
+            or user.get("account_kind") in NOT_PERSON_KINDS or request_via_key()):
+        return PERSON_ONLY
+    return None
+
+
+def is_customer_entity(vsb_id: Any) -> bool:
+    """Whether this entity is a customer business: a migration mandate was made for it (data/migrations/
+    customer_entities.json, appended, never removed) or its record says customer_business: true. Read at every call.
+    A list that cannot be read whole is read as naming every entity (fail closed: an administrator is refused)."""
+    if not isinstance(vsb_id, str) or not _VSB.match(vsb_id):
+        return False
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    from agentic_core.migration.mandate import customer_entities_path
+    p = customer_entities_path()
+    try:
+        rows = read_json_strict(p, list, expect=list) if p.exists() else []
+    except (StoreUnavailable, OSError):
+        return True
+    if any(isinstance(r, dict) and r.get("vsb_id") == vsb_id for r in rows):
+        return True
+    from agentic_core.org.membership import entity_record
+    rec = entity_record(vsb_id)
+    return isinstance(rec, dict) and rec.get("customer_business") is True
+
+
+def customer_entity_of(rec: Any, store: Optional[str] = None) -> Optional[str]:
+    """The customer entity a record belongs to, or None: an entity id given as such, or the record's entity field
+    (CUSTOMER_STORES names each store's; with no store named, every field the table names is read)."""
+    if isinstance(rec, str):
+        return rec if is_customer_entity(rec) else None
+    if rec is None:
+        return None
+    fields = (CUSTOMER_STORES[store],) if store in CUSTOMER_STORES else CUSTOMER_FIELDS
+    for f in fields:
+        v = _get(rec, f)
+        if isinstance(v, dict):                          # a mandate's target, {"kind", "vsb_id"}
+            v = v.get("vsb_id")
+        if isinstance(v, str) and is_customer_entity(v):
+            return v
+    #  review 2 of G08 (FU-2644) - and an entity id held anywhere else in the record (an invoice's issuer_vsb or
+    #  payer_vsb, a ledger row's from_vsb, an allocation's project_id, an event's data): the first customer entity named
+    for v in named_entity_ids(rec):
+        if is_customer_entity(v):
+            return v
+    return None
+
+
+def admin_reach(user: Any, entity: Any = None, kind: str = "record", op: Optional[str] = None,
+                log_denied: bool = True) -> bool:
+    """THE ONE HELPER (see above). Never caches: every answer is read at the call. log_denied=False is a listing's
+    (listed below): a row a listing leaves out is not an attempt on that record, so no denied line is written."""
+    if not (isinstance(user, dict) and user.get("role") == "admin"):
+        return False
+    if not _signed_in():
+        return True
+    vid = customer_entity_of(entity)
+    if vid is None:
+        return True
+    #  review 1 of G08 - a record naming more than one customer entity (an agreement concerning one business and kept by
+    #  another, say) is reached only when the administrator reaches EVERY one it names: a grant on one business never
+    #  opens another's record
+    return all(_admin_reaches_one(user, v, kind, op, log_denied) for v in customer_entities_of(entity, vid))
+
+
+def customer_entities_of(rec: Any, first: Optional[str] = None) -> List[str]:
+    """Every customer entity a record names (each field CUSTOMER_FIELDS names, then every entity id held anywhere in
+    it: review 2 of G08), the first found first."""
+    out = [first] if first else []
+    if isinstance(rec, dict):
+        for f in CUSTOMER_FIELDS:
+            v = _get(rec, f)
+            if isinstance(v, dict):
+                v = v.get("vsb_id")
+            if isinstance(v, str) and v not in out and is_customer_entity(v):
+                out.append(v)
+    if not isinstance(rec, str):
+        for v in named_entity_ids(rec):
+            if v not in out and is_customer_entity(v):
+                out.append(v)
+    return out
+
+
+#  ═══ REVIEW 2 OF G08 (FU-2644; the Owner's ruling: an administrator's access to a customer business's records needs
+#  a grant) - EVERY LISTING, SEARCH, EXPORT, COUNT AND AGGREGATE. A listing that answers an administrator "every row"
+#  (user_can_access(user, None), may_record(user, None) and their spellings, or an administrator-only route) passes its
+#  rows through listed() / listed_rows() BEFORE it lists, counts or sums them. A row naming a customer entity (by a
+#  field CUSTOMER_FIELDS names, or an entity id held anywhere in it) is kept only for a caller who reaches EVERY customer
+#  entity it names: its owner by account id, a member through a seat, or an administrator holding a CURRENT grant (read
+#  at the call; the access logged, one line per request, grant and entity; a row left out writes no denied line). Any
+#  other row is answered as before, so the Owner's platform-level records, platform health and aggregates that hold no
+#  customer row are unchanged. The rows left out are never counted, named or said to exist. With sign-in off nothing
+#  changes (there is one person and no real customer record, P16.2). scripts/admin_census.py classes every "everyone"
+#  call and every administrator-only route; a listing classed listing_filtered must call listed or listed_rows.
+_VSB_IN = re.compile(r"(?<![0-9A-Za-z_-])vsb-[0-9a-f]{10}(?![0-9A-Za-z_])")
+_SCAN_DEPTH = 8
+_SCAN_NODES = 20000
+
+
+def named_entity_ids(rec: Any) -> List[str]:
+    """Every entity id ("vsb-" and ten hex digits) a record holds anywhere: a value, a key, or inside a string (an event's
+    label, a path, a memo). Read from a mapping, a list or a model (its model_dump); bounded, and a record too large to
+    read whole is read as far as the bound (the ids found so far)."""
+    out: List[str] = []
+    seen = [0]
+
+    def walk(x: Any, depth: int) -> None:
+        if seen[0] > _SCAN_NODES or depth > _SCAN_DEPTH:
+            return
+        seen[0] += 1
+        if isinstance(x, str):
+            if "vsb-" in x:
+                for m in _VSB_IN.findall(x):
+                    if m not in out:
+                        out.append(m)
+            return
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(k, depth + 1)
+                walk(v, depth + 1)
+            return
+        if isinstance(x, (list, tuple, set, frozenset)):
+            for v in x:
+                walk(v, depth + 1)
+            return
+        dump = getattr(x, "model_dump", None) or getattr(x, "dict", None)
+        if callable(dump) and not isinstance(x, type):
+            try:
+                walk(dump(), depth + 1)
+            except Exception:                            # noqa: BLE001 - a model not dumped: its fields below
+                pass
+            return
+        if x is not None and not isinstance(x, (int, float, bool, bytes)):
+            for f in CUSTOMER_FIELDS:
+                walk(getattr(x, f, None), depth + 1)
+    walk(rec, 0)
+    return out
+
+
+
+def customers_exist() -> bool:
+    """Whether any customer business is recorded: the mandate list holds a row, or cannot be read whole (fail closed),
+    or an entity record says customer_business: true. A listing may read as before while this is False."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    from agentic_core.migration.mandate import customer_entities_path
+    p = customer_entities_path()
+    try:
+        if p.exists() and read_json_strict(p, list, expect=list):
+            return True
+    except (StoreUnavailable, OSError):
+        return True
+    try:
+        from agentic_core.api.vsb import _VSB_STORE
+        for f in (_VSB_STORE.glob("*.json") if _VSB_STORE.exists() else []):
+            try:
+                if '"customer_business": true' in f.read_text(encoding="utf-8").replace('"customer_business":true',
+                                                                                         '"customer_business": true'):
+                    return True
+            except OSError:
+                return True
+    except Exception:                                    # noqa: BLE001 - not known: read as existing
+        return True
+    return False
+
+
+def _reaches_customer(user: Any, vid: str) -> bool:
+    """Whether this caller reaches this customer entity's records: an administrator through admin_reach (owner, seat or
+    a current grant, logged; nothing logged when refused), anyone else as its owner by account id or a member."""
+    if admin_reach(user, vid, "record", log_denied=False):
+        return True
+    if not isinstance(user, dict):
+        return False
+    from agentic_core.org.membership import entity_record, is_member
+    ent = entity_record(vid)
+    if ent is None:
+        return False
+    if is_owner(user, ent):
+        return True
+    try:
+        return bool(is_member(user, vid))
+    except Exception:                                    # noqa: BLE001 - a membership not read is no membership
+        return False
+
+
+def listed(user: Any, row: Any, _memo: Optional[dict] = None) -> bool:
+    """Whether a listing, count or aggregate holds this row for this caller (see above). True for every row that names
+    no customer entity; with sign-in off, True."""
+    if not _signed_in():
+        return True
+    memo = {} if _memo is None else _memo
+    for vid in ([row] if isinstance(row, str) and _VSB.match(row) else named_entity_ids(row)):
+        if vid not in memo:
+            memo[vid] = (not is_customer_entity(vid)) or _reaches_customer(user, vid)
+        if not memo[vid]:
+            return False
+    return True
+
+
+def listed_rows(user: Any, rows: Any) -> list:
+    """The rows a listing holds for this caller, in their order (listed, each entity decided once per call)."""
+    if rows is None:
+        return []
+    if not _signed_in():
+        return list(rows)
+    memo: dict = {}
+    return [r for r in rows if listed(user, r, memo)]
+
+
+def _admin_reaches_one(user: Any, vid: str, kind: str, op: Optional[str], log_denied: bool = True) -> bool:
+    from agentic_core.org.membership import entity_record, is_member
+    ent = entity_record(vid)
+    if ent is not None and is_owner(user, ent):
+        return True
+    try:
+        if ent is not None and is_member(user, vid):
+            return True
+    except Exception:                                    # noqa: BLE001 - a membership not read is no membership
+        pass
+    from agentic_core.auth import access_grants
+    return access_grants.reach(user, vid, kind, op or request_op(), log_denied=log_denied)
 
 
 def main(argv=None) -> int:

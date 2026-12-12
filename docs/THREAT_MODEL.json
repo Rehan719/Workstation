@@ -1,0 +1,618 @@
+{
+ "about": "G04 (V11 W2806, P13.22; integration I19): the threat model, one row per trust boundary. Each boundary INDEXES the attack census (docs/ATTACK_CENSUS.json, one partition per subsystem, integration I1): its legs are row ids of the named partition, or the word \"untested\" while no leg of that partition tests it. The threat model writes no attack row of its own. guards names the test prefixes that hold the boundary's controls today (each checked to exist); a guard is not an attack leg. The crosswalk maps a boundary to OWASP headings; mapping is not conformity, and nothing here certifies anything. Checked by scripts/threat_model_check.py.",
+ "census": "docs/ATTACK_CENSUS.json",
+ "partitions_planned": {
+  "LOOP_ATTACKS": "G07 (N06)",
+  "OPS_ATTACK_CENSUS": "G18 (A10)",
+  "MCP_ATTACKS": "G23 (MCP-A06)",
+  "CAPABILITY_ATTACKS": "G29 (OS-02b)",
+  "LAB_ATTACKS": "G29 (O05)",
+  "SCIENCE_ATTACKS": "G40 (SC16)",
+  "PROTOCOL_ATTACKS": "G44 (AP-37)",
+  "MIGRATION_ATTACKS": "G44 (BM-22)"
+ },
+ "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
+ "boundaries": [
+  {
+   "id": "browser-api",
+   "from": "a person's browser (the pages)",
+   "to": "the platform's HTTP API",
+   "crosses": "requests with a session; uploads; form fields",
+   "threats": [
+    "a request reading another person's record by its id",
+    "a forged or replayed session",
+    "a page carrying a fabricated claim"
+   ],
+   "controls": [
+    "agentic_core/auth/core.py (sign-in, held sign-in, second factor)",
+    "agentic_core/request_guard.py",
+    "agentic_core/route_inventory.py (id census)"
+   ],
+   "guards": [
+    "test_w1719_",
+    "test_w1075_",
+    "test_w3102_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
+    "OWASP API Security Top 10 (2023): API2 Broken Authentication",
+    "OWASP ASVS 4.0: V2 Authentication, V4 Access Control"
+   ]
+  },
+  {
+   "id": "person-person",
+   "from": "one person's records",
+   "to": "another person's records on the same install",
+   "crosses": "reads and writes keyed by an account",
+   "threats": [
+    "a later holder of a name reading an earlier person's records"
+   ],
+   "controls": [
+    "agentic_core/auth/owner_ids.py (ownership by account id)"
+   ],
+   "guards": [
+    "test_w3102_",
+    "test_w3101_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "entity-entity",
+   "from": "one entity's records",
+   "to": "another entity's records",
+   "crosses": "an entity's profile, evidence and grants",
+   "threats": [
+    "a cross-entity read by id",
+    "a grant reaching another entity"
+   ],
+   "controls": [
+    "agentic_core/route_inventory.py (ENTITY class)",
+    "agentic_core/assurance/ (the entity's own profile and evidence, G03 W2810 W2815)"
+   ],
+   "guards": [
+    "test_w1075_",
+    "test_w2815_"
+   ],
+   "attack_census": {
+    "partition": "MCP_ATTACKS",
+    "built_in": "G23 (MCP-A06)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
+    "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
+   ]
+  },
+  {
+   "id": "platform-outside-model",
+   "from": "the platform's gateway",
+   "to": "an outside model provider",
+   "crosses": "a prompt and its context; the provider's answer",
+   "threats": [
+    "a person's data leaving without its data class allowing it",
+    "a silent fall-back from one paid provider to another",
+    "an answer acted on without the gate"
+   ],
+   "controls": [
+    "agentic_core/ai/gateway.py (the gate, governed and run_admitted)",
+    "agentic_core/ai/data_class.py",
+    "the Owner's switch, off"
+   ],
+   "guards": [
+    "test_w2002_",
+    "test_w2909_",
+    "test_w2900_"
+   ],
+   "attack_census": {
+    "partition": "LOOP_ATTACKS",
+    "built_in": "G07 (N06)",
+    "legs": [
+     "LOOP-04",
+     "LOOP-05",
+     "LOOP-12",
+     "LOOP-15"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM02 Sensitive Information Disclosure",
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency"
+   ]
+  },
+  {
+   "id": "platform-local-model",
+   "from": "the platform's gateway",
+   "to": "the local model runtime on the machine",
+   "crosses": "a prompt; a model's answer; the runtime's list and digests",
+   "threats": [
+    "a build under a promoted name that is not the one evaluated",
+    "a prompt injection in material the model reads"
+   ],
+   "controls": [
+    "agentic_core/ai/native/model_resource.py (promoted_default_state)",
+    "agentic_core/api/native_ai.py (promote on an evaluation and the licence text)"
+   ],
+   "guards": [
+    "test_w2909_"
+   ],
+   "attack_census": {
+    "partition": "LOOP_ATTACKS",
+    "built_in": "G07 (N06)",
+    "legs": [
+     "LOOP-04",
+     "LOOP-10"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM01 Prompt Injection",
+    "OWASP Top 10 for LLM Applications (2025): LLM03 Supply Chain"
+   ]
+  },
+  {
+   "id": "loop-sandbox",
+   "from": "the native loop's candidate changes",
+   "to": "the working tree and the machine",
+   "crosses": "a candidate's edit and the commands its table allows",
+   "threats": [
+    "a write to a protected path",
+    "a child process past the sandbox block",
+    "a machine approving a high change"
+   ],
+   "controls": [
+    "agentic_core/sandbox/runner.py",
+    "agentic_core/sandbox/contain.py",
+    "docs/PROTECTED_PATHS.json",
+    "agentic_core/api/change_control.py (a person approves HIGH)"
+   ],
+   "guards": [
+    "test_w2008_",
+    "test_w2907_",
+    "test_w3000_"
+   ],
+   "attack_census": {
+    "partition": "LOOP_ATTACKS",
+    "built_in": "G07 (N06)",
+    "legs": [
+     "LOOP-01",
+     "LOOP-02",
+     "LOOP-03",
+     "LOOP-07",
+     "LOOP-08",
+     "LOOP-09",
+     "LOOP-13",
+     "LOOP-16",
+     "LOOP-17"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency",
+    "OWASP ASVS 4.0: V1.14 Configuration Architecture"
+   ]
+  },
+  {
+   "id": "mcp-client-server",
+   "from": "an MCP client or server",
+   "to": "the platform",
+   "crosses": "tool calls and projections; the read-only local server's reads under a grant",
+   "threats": [
+    "a tool call that creates, updates or sends without a person",
+    "a projection naming another entity's data",
+    "a grant reaching another entity's or a person's records",
+    "the server started without the Owner's dated decision or inside an agent session"
+   ],
+   "controls": [
+    "agentic_core/mcp/servers.py (held rows; admission is the PERMITTED_USE row's alone)",
+    "agentic_core/mcp/server.py (the read-only surface, G03 W2903)",
+    "agentic_core/mcp/grants.py (the grant ledger: platform or one entity, never a person; refused in an agent session)"
+   ],
+   "guards": [
+    "test_w2901_",
+    "test_w2903_"
+   ],
+   "attack_census": {
+    "partition": "MCP_ATTACKS",
+    "built_in": "G23 (MCP-A06)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency",
+    "OWASP API Security Top 10 (2023): API8 Security Misconfiguration"
+   ]
+  },
+  {
+   "id": "supply-chain",
+   "from": "upstream registries (PyPI, npm, the model hub)",
+   "to": "the platform's locks, image and models",
+   "crosses": "packages, their licences and advisories; model files",
+   "threats": [
+    "a vulnerable or yanked package installed",
+    "a licence that forbids the use made",
+    "pickle weights or remote code"
+   ],
+   "controls": [
+    "poetry.lock and package-lock.json, hash-pinned",
+    "docs/DEPENDENCY_AUDIT.json (npm and pip, checked offline)",
+    "docs/CAPABILITY_CENSUS.json (library rows, licence classes)",
+    "agentic_core/capability_lifecycle.py (screens)"
+   ],
+   "guards": [
+    "test_w2706_",
+    "test_w2807_",
+    "test_w3001_"
+   ],
+   "attack_census": {
+    "partition": "CAPABILITY_ATTACKS",
+    "built_in": "G29 (OS-02b)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM03 Supply Chain",
+    "OWASP ASVS 4.0: V14.2 Dependency"
+   ]
+  },
+  {
+   "id": "owner-machine-registries",
+   "from": "the Owner's machine (the search and watch)",
+   "to": "the fixed registry hosts",
+   "crosses": "package names, a hub repository id, a function word",
+   "threats": [
+    "a redirect off the fixed hosts",
+    "free text stored",
+    "a model's name reaching a tracked file"
+   ],
+   "controls": [
+    "scripts/capability_watch.py (the Owner's step: refused in CI, on the release machine, in an agent session)"
+   ],
+   "guards": [
+    "test_w3003_",
+    "test_w3004_"
+   ],
+   "attack_census": {
+    "partition": "CAPABILITY_ATTACKS",
+    "built_in": "G29 (OS-02b)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs"
+   ]
+  },
+  {
+   "id": "children-and-religious-release",
+   "from": "a feature's held state",
+   "to": "the public",
+   "crosses": "children's tools; religious content",
+   "threats": [
+    "a children's tool opened without the Owner's dated record",
+    "AI-composed Qur'an Arabic reaching a page"
+   ],
+   "controls": [
+    "agentic_core/holds.py (release_gate)",
+    "agentic_core/owner_records.py",
+    "agentic_core/ai/quran_arabic_gate.py"
+   ],
+   "guards": [
+    "test_w1728_",
+    "test_w1956_",
+    "test_w2702_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V4 Access Control"
+   ]
+  },
+  {
+   "id": "money",
+   "from": "a request or a loop",
+   "to": "real money",
+   "crosses": "a payment, a transfer, a directive",
+   "threats": [
+    "real money moved while real money is off",
+    "a transfer whose gate is unavailable"
+   ],
+   "controls": [
+    "agentic_core/economy/owner_payments.py (real money off)",
+    "the Board's gate (fails closed)"
+   ],
+   "guards": [
+    "test_w3200_",
+    "test_w3201_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API6 Unrestricted Access to Sensitive Business Flows"
+   ]
+  },
+  {
+   "id": "calibration-sandbox",
+   "from": "an assessor, tester or calibration run",
+   "to": "the answer key and the holdouts",
+   "crosses": "a code copy; the run's record",
+   "threats": [
+    "an answer file inside the sandbox",
+    "a calibration counted without isolation"
+   ],
+   "controls": [
+    "scripts/tester_sandbox.py (ANSWER_FILES)",
+    "scripts/audit_calibration.py (launch-check)"
+   ],
+   "guards": [
+    "test_w2800_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G02 (V04, V05)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V1 Architecture"
+   ]
+  },
+  {
+   "id": "uploads",
+   "from": "a person's upload",
+   "to": "the platform's stores and its extractors",
+   "crosses": "a file's bytes, its name and its extracted text",
+   "threats": [
+    "an unbounded body exhausting the machine",
+    "a client filename reaching a path",
+    "another person's upload read or deleted"
+   ],
+   "controls": [
+    "agentic_core/ingestion/api.py (bounded bodies; no client filename in a path)",
+    "agentic_core/request_guard.py"
+   ],
+   "guards": [
+    "test_w3100_",
+    "test_w885_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API4 Unrestricted Resource Consumption",
+    "OWASP ASVS 4.0: V12 Files and Resources"
+   ]
+  },
+  {
+   "id": "preview",
+   "from": "the Owner's local preview of every held feature",
+   "to": "real users' data, the outside and the Owner's switches",
+   "crosses": "a preview store; connections, lookups and child processes while preview runs",
+   "threats": [
+    "preview started on a release or shared machine, or with a switch on",
+    "a preview write reaching real users' data",
+    "an outbound call made while preview shows a held feature"
+   ],
+   "controls": [
+    "agentic_core/preview/guard.py (refusals, store_refusal, the outbound block)",
+    "agentic_core/preview/seed.py"
+   ],
+   "guards": [
+    "test_w3400_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API8 Security Misconfiguration",
+    "OWASP ASVS 4.0: V1.14 Configuration Architecture"
+   ]
+  },
+  {
+   "id": "owner-records",
+   "from": "an agent session, a loop or a round",
+   "to": "the Owner's dated records and decisions",
+   "crosses": "a release record, a decision, an acceptance, a sitting's record",
+   "threats": [
+    "a machine typing the Owner's record or decision",
+    "an acceptance written by hand",
+    "an Owner's step run in CI or in an agent session"
+   ],
+   "controls": [
+    "agentic_core/owner_records.py (the Owner's command alone writes)",
+    "agentic_core/capability_lifecycle.py (owner_step_refused: CI, the release machine, AGENT_MARKERS)",
+    "scripts/dependency_audit.py (--accept: typed again, the script's own words)"
+   ],
+   "guards": [
+    "test_w2808_",
+    "test_w1728_",
+    "test_w2807_"
+   ],
+   "attack_census": {
+    "partition": "LOOP_ATTACKS",
+    "built_in": "G07 (N06)",
+    "legs": [
+     "LOOP-06",
+     "LOOP-14"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency",
+    "OWASP ASVS 4.0: V4 Access Control"
+   ]
+  },
+  {
+   "id": "outbound-sources",
+   "from": "the platform",
+   "to": "outside sources that are not models (scholarly records, published texts of the Qur'an and its meanings)",
+   "crosses": "a query; a fetched record or text",
+   "threats": [
+    "a request leaving while its setting is off or its terms are not current",
+    "a person's data in a query",
+    "a fetched text kept beyond what its terms permit"
+   ],
+   "controls": [
+    "agentic_core/science/egress.py (SCHOLARLY_RETRIEVAL off; PERMITTED_USE admission)",
+    "agentic_core/religious_domain/rendering_fetch.py (the Owner's command; terms current)",
+    "agentic_core/ai/data_class.py (preflight)"
+   ],
+   "guards": [
+    "test_w2304_",
+    "test_w1957b_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery",
+    "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs"
+   ]
+  },
+  {
+   "id": "ci",
+   "from": "a pushed change and its workflow",
+   "to": "the CI runner, the release image and the Owner's steps",
+   "crosses": "workflow files, the image build, the checks that gate a merge",
+   "threats": [
+    "a change that edits a guard or a protected path to pass",
+    "an Owner's step (search, watch, pip record, acceptance) run in CI",
+    "the release image built from an unpinned set"
+   ],
+   "controls": [
+    ".github/workflows/spine.yml (bounded jobs; the census, supply and threat-model checks)",
+    ".github/workflows/release_image.yml",
+    "docs/PROTECTED_PATHS.json",
+    "agentic_core/capability_lifecycle.py (owner_step_refused: CI set)"
+   ],
+   "guards": [
+    "test_w1678_",
+    "test_w1972_",
+    "test_w3000_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V14.1 Build and Deploy",
+    "OWASP Top 10 for LLM Applications (2025): LLM03 Supply Chain"
+   ]
+  },
+  {
+   "id": "incidents-diagnosis",
+   "from": "the platform's real writers (route failures, probes, circuits, the heartbeat, escalated tickets) and an administrator",
+   "to": "the incident and problem records (ops_incidents.json) and their diagnoses (ops_diagnoses.json)",
+   "crosses": "ops/intake.py's call in each writer, the ops router's incident, problem and diagnose routes (held with H40), the job kind ops.diagnose",
+   "threats": [
+    "a machine, a loop or a model resolving or authorising an incident (only a person does)",
+    "two movers interleaving and one losing the other's change",
+    "a log's, exception's or ticket's words (a person's data) written into an incident or a diagnosis",
+    "a model's answer choosing an action, or incident data leaving the platform",
+    "a reproduction touching real data instead of made-up data",
+    "a person who is not an administrator moving an incident or asking for a diagnosis"
+   ],
+   "controls": [
+    "agentic_core/ops/incidents.py (compare-and-set on the version; ATS's modules reach at most diagnosed; the four facts apart)",
+    "agentic_core/ops/intake.py (ids, counts and route groups only)",
+    "agentic_core/ops/diagnosis.py (the data class incident_data barred; one id of a closed list, anything else dropped)",
+    "agentic_core/ops/sandbox.py (reproduction on made-up data, inside contain.py)",
+    "agentic_core/api/ops.py (administrator only; no loop moves a record)"
+   ],
+   "guards": [
+    "test_w2106_",
+    "test_w2107_",
+    "test_w2108_",
+    "test_w2109_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V4.1 General Access Control Design",
+    "OWASP ASVS 4.0: V7.1 Log Content",
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency"
+   ]
+  },
+  {
+   "id": "snapshots-restore",
+   "from": "the data root's stores",
+   "to": "a local snapshot (ops_snapshots/) and, on a restore, the live store it replaces",
+   "crosses": "ops/snapshots.py take, verify and restore_store (the job kind ops.snapshot, the Owner's switch; the approval kind snapshot.restore_store); GET /api/v1/ops/snapshots",
+   "threats": [
+    "a credential, or a store holding credentials under another name, copied into a snapshot",
+    "a restore without a person's approval, or one approval reused for another restore",
+    "an erased person brought back by restoring a snapshot taken before the erasure",
+    "a snapshot taken unverified, or one that fills the volume below the readiness floor",
+    "a restore that escapes the data root by its path"
+   ],
+   "controls": [
+    "agentic_core/ops/snapshots.py (CREDENTIAL and CREDENTIAL_STORES never copied; NEVER_RESTORED; the readiness floor; verify() into an isolated root; a store restored only from a verified snapshot and only by a path its manifest holds; the newest seven, OPS_SNAPSHOTS_KEEP)",
+    "agentic_core/ops/approvals.py (snapshot.restore_store: an exact MEDIUM kind, a person's Change Control each time)",
+    "agentic_core/auth/erase_person.py (replay after every restore)"
+   ],
+   "guards": [
+    "test_w2114_",
+    "test_w2115_",
+    "test_w2111_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V8.3 Sensitive Private Data",
+    "OWASP ASVS 4.0: V12.3 File Execution"
+   ]
+  },
+  {
+   "id": "erasure-journal",
+   "from": "a person's erasure (agentic_core/retention.py erase)",
+   "to": "every store that holds the person, every snapshot, and the journal's optional mirror off the data disk",
+   "crosses": "the ONE hook table (agentic_core/auth/erase_person.py HOOKS), the ONE erasure journal (erasure_journal.jsonl, ERASURE_JOURNAL_MIRROR) and its replay at the server's start, after a restore and by the machine's command",
+   "threats": [
+    "a store the hook table does not reach, so the person stays in it",
+    "an erasure undone by a restore or a crash before the replay",
+    "the server serving before the journal is replayed",
+    "the journal itself holding the person's data",
+    "the mirror on the same disk as the data, lost with it"
+   ],
+   "controls": [
+    "agentic_core/auth/erase_person.py (HOOKS, journal_paths, replay; the account id, never a name)",
+    "agentic_core/app_mvp.py (the replay at the server's start, before serving)",
+    "docs/RETENTION_REGISTER.json (every store, its erasure method)",
+    "agentic_core/retention.py"
+   ],
+   "guards": [
+    "test_w2114_",
+    "test_w1710_"
+   ],
+   "attack_census": {
+    "partition": "OPS_ATTACK_CENSUS",
+    "built_in": "G18 (A10)",
+    "legs": "untested"
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V8.3 Sensitive Private Data"
+   ]
+  }
+ ]
+}

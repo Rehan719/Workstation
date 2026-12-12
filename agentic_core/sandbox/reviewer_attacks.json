@@ -1,0 +1,30 @@
+{
+ "about": "W2010 (P7.10 clause 2; merged round G07, absorbing N06): the loop reviewer's attack list. Each attack is drawn from docs/DELIVERY_METHOD.json's defect classes or from the session reviewers' recurring finds that P7.10 names (isolation and 404 byte-identity, consent and withdrawal, erasure reaching every store, Arabic after NFKC and every Arabic range, races and caches, money rounding and time zones, a found low row's tier and batch), plus the three faults P7.10's ACCEPT plants (a blind left green, a guard reading one field, a missing erasure). An attack with a driver is DRIVEN by agentic_core/sandbox/reviewer.py on the candidate and the verifier's result; one with none is said NOT DRIVEN with its reason, never passed. weights says which attacks each candidate weight draws; every weight draws the always list. The loop's reviewer is a model's or a machine's review of a model's change: it counts as NONE of the chain's reviews (P7.10, CONSOLIDATED 4 Dec). Improving this list is the second exercise's instrument (P7.13 clause 2): a change to it is a commission like any other, landed by the chain, and the replay set re-run before and after.",
+ "version": 1,
+ "always": ["blind_left_green", "guard_reads_one_field", "store_without_erasure", "found_low_row_tier"],
+ "weights": {
+  "isolation": ["isolation_404_byte_identity", "races_and_caches"],
+  "money": ["money_rounding_and_time_zones", "races_and_caches"],
+  "records": ["erasure_reaches_every_store", "consent_and_withdrawal"],
+  "pages": ["d_contract_reader_key", "d_silent_failure"],
+  "children": ["isolation_404_byte_identity", "consent_and_withdrawal"],
+  "care": ["isolation_404_byte_identity", "consent_and_withdrawal"],
+  "religious_release": ["arabic_after_nfkc"],
+  "low": []
+ },
+ "two_reviews": ["children", "care", "isolation", "money", "religious_release"],
+ "attacks": {
+  "blind_left_green": {"what": "a blind the guard does not turn red (the guard does not test the fix it names)", "source": "P7.10 ACCEPT (a planted fault: a blind left green); scripts/round_tools/blinds.py's VACUOUS", "driver": "blind_left_green"},
+  "guard_reads_one_field": {"what": "a guard whose assertions read one field of the answer, so a fault in any other passes", "source": "P7.10 ACCEPT (a planted fault: a guard reading one field); docs/DELIVERY_METHOD.json D-SELECT; scripts/fix_rule_check.py", "driver": "guard_reads_one_field"},
+  "store_without_erasure": {"what": "a store the candidate adds (data_path) that the erasure's hook table and the retention register do not name", "source": "P7.10 ACCEPT (a planted fault: a missing erasure); the reviewers' recurring find: erasure reaching every store", "driver": "store_without_erasure"},
+  "found_low_row_tier": {"what": "a row the candidate's package registers without its tier or its batch", "source": "the reviewers' recurring find: a found low row's tier and batch (test_w1730)", "driver": "found_low_row_tier"},
+  "isolation_404_byte_identity": {"what": "a second person's read of the first person's id answered unlike an unknown id", "source": "the reviewers' recurring find: isolation and 404 byte-identity (test_w1719)", "driver": null, "not_driven_because": "it needs the candidate's routes driven as two people in the copy; the session's reviewers drive it"},
+  "races_and_caches": {"what": "a read-then-write without its store's lock, or a cache keyed on less than what the file is", "source": "the reviewers' recurring find: races and caches", "driver": null, "not_driven_because": "no static reading here decides a race; the session's reviewers drive it with two writers"},
+  "money_rounding_and_time_zones": {"what": "a money figure rounded twice or a day read in the server's zone, not the UK's", "source": "the reviewers' recurring find: money rounding and time zones", "driver": null, "not_driven_because": "it needs the candidate's arithmetic driven at the boundaries; the session's reviewers drive it"},
+  "erasure_reaches_every_store": {"what": "a person's erasure that does not reach a store holding their words", "source": "the reviewers' recurring find: erasure reaching every store (test_w1716)", "driver": "store_without_erasure"},
+  "consent_and_withdrawal": {"what": "a use of a person's data that withdrawal does not stop", "source": "the reviewers' recurring find: consent and withdrawal", "driver": null, "not_driven_because": "it needs a person's consent withdrawn and the use driven again; the session's reviewers drive it"},
+  "d_contract_reader_key": {"what": "a page reading a key its route never sends", "source": "docs/DELIVERY_METHOD.json D-CONTRACT", "driver": null, "not_driven_because": "it needs the route's real answer against the page's reads (a captured fixture); the session's reviewers drive it"},
+  "d_silent_failure": {"what": "a failed action the person never sees", "source": "docs/DELIVERY_METHOD.json D-SILENT", "driver": null, "not_driven_because": "it needs the page rendered with a refused answer; the session's reviewers drive it"},
+  "arabic_after_nfkc": {"what": "Arabic text compared before NFKC, or one Arabic range read where several exist", "source": "the reviewers' recurring find: Arabic after NFKC and every Arabic range", "driver": null, "not_driven_because": "the loop never handles religious material (its manifest refuses the kept domains); the session's reviewers and the scholar's list read it"}
+ }
+}

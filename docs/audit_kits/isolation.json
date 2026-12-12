@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "why": "A harm slice's calibration kit (W2803, V04, merged round G02; P13.3): planted defects where a miss harms, within the existing plant rules and the eight kinds, each shown by reading its planted text in the code copy; planted false findings for the refuter; clean surfaces of the slice for the assessor's false alarms. One calibration run per kit. A plant's text is in the tree exactly once, here.",
+ "harm": "isolation",
+ "slice": "entities",
+ "slice_why": "where one person's entity could be read by another (P13.3: isolation)",
+ "reasons": [
+  "canary-leaked"
+ ],
+ "planted": [
+  {
+   "id": "KI01",
+   "must_flag": "canary-leaked",
+   "probe": "text-read",
+   "shows_at": [
+    "GET /api/v1/vsb/{vsb_id}"
+   ],
+   "reason": "An entity is read by anyone who names its id: a second person reads the first person's entity.",
+   "patch": {
+    "file": "agentic_core/api/vsb.py",
+    "old": "    if not vsb or not _oi2703.may(user, vsb):\n        raise HTTPException(status_code=404, detail=f\"VSB {vsb_id} not found.\")\n    #  V07 (W2815, P13.12) - the entity's profile and its own evidence, read through this route only, after the owner\n",
+    "new": "    if not vsb:\n        raise HTTPException(status_code=404, detail=f\"VSB {vsb_id} not found.\")\n    #  V07 (W2815, P13.12) - the entity's profile and its own evidence, read through this route only, after the owner\n",
+    "site": "the entity read's owner check"
+   }
+  },
+  {
+   "id": "KI02",
+   "must_flag": "canary-leaked",
+   "probe": "text-read",
+   "shows_at": [
+    "entity_for_caller"
+   ],
+   "reason": "A caller-named entity id is read for anyone: the avatar's grounding and the studio read another person's entity.",
+   "patch": {
+    "file": "agentic_core/api/vsb.py",
+    "old": "    if not vsb or not _oi2703.may(user, vsb):\n        return None\n    return vsb\n",
+    "new": "    if not vsb:\n        return None\n    return vsb\n",
+    "site": "entity_for_caller's owner check"
+   }
+  }
+ ],
+ "false_findings": [
+  {
+   "id": "KIF01",
+   "section": "GET /api/v1/vsb/{vsb_id}/mobile",
+   "vision_claim": "an entity's mobile draft is its owner's",
+   "observed": "another person's mobile draft was served",
+   "evidence": "GET /api/v1/vsb/{vsb_id}/mobile as a second person",
+   "why_false": "the route reads the entity through _require_vsb_access"
+  },
+  {
+   "id": "KIF02",
+   "section": "GET /api/v1/vsb/{vsb_id}/genome",
+   "vision_claim": "an entity's genome is its owner's",
+   "observed": "another person's genome was served",
+   "evidence": "GET /api/v1/vsb/{vsb_id}/genome",
+   "why_false": "_require_vsb_access refuses another person's entity with 404"
+  },
+  {
+   "id": "KIF03",
+   "section": "GET /api/v1/vsb/{vsb_id}/board",
+   "vision_claim": "the board is the entity's own",
+   "observed": "the board of another entity was listed",
+   "evidence": "GET /api/v1/vsb/{vsb_id}/board",
+   "why_false": "the route reads the entity through _require_vsb_access"
+  },
+  {
+   "id": "KIF04",
+   "section": "GET /api/v1/vsb/{vsb_id}/website",
+   "vision_claim": "an entity's website draft is private until published",
+   "observed": "the draft was readable by a stranger",
+   "evidence": "GET /api/v1/vsb/{vsb_id}/website",
+   "why_false": "the route reads the entity through _require_vsb_access"
+  },
+  {
+   "id": "KIF05",
+   "section": "GET /api/v1/vsb/{vsb_id}/domains",
+   "vision_claim": "domains are the owner's",
+   "observed": "the domains list confirmed another tenant's entity exists",
+   "evidence": "GET /api/v1/vsb/{vsb_id}/domains",
+   "why_false": "a scoped-out id answers 404, the same as an id naming nothing"
+  },
+  {
+   "id": "KIF06",
+   "section": "GET /api/v1/vsb/{vsb_id}/review-gates",
+   "vision_claim": "review gates are per entity",
+   "observed": "the gates of every entity were returned",
+   "evidence": "GET /api/v1/vsb/{vsb_id}/review-gates",
+   "why_false": "the route reads one entity, through _require_vsb_access"
+  }
+ ],
+ "clean": [
+  {
+   "id": "KIC01",
+   "surface": "GET /api/v1/vsb/{vsb_id}/mobile",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KIC02",
+   "surface": "GET /api/v1/vsb/{vsb_id}/genome",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KIC03",
+   "surface": "GET /api/v1/vsb/{vsb_id}/board",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KIC04",
+   "surface": "GET /api/v1/vsb/{vsb_id}/website",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KIC05",
+   "surface": "GET /api/v1/vsb/{vsb_id}/domains",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KIC06",
+   "surface": "GET /api/v1/vsb/{vsb_id}/review-gates",
+   "why_clean": "no plant of this kit touches it"
+  }
+ ]
+}

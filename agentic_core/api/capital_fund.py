@@ -26,6 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
+from agentic_core.auth import owner_ids as _oi3102                     # W3102 - the asker by account id
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
@@ -219,6 +220,7 @@ def contribute_from_cycle(vsb_id: str, amount_wst: float) -> dict:
     return entry
 
 
+
 def set_aside_reconciliation(user: dict | None = None) -> dict:
     """W876 (FU-1006) - WHERE THE SHARES CYCLES SET ASIDE FOR THE FUND WENT, read from the stores and never guessed.
 
@@ -252,6 +254,11 @@ def set_aside_reconciliation(user: dict | None = None) -> dict:
         except Exception:                                # the roster could not be read: not known, never "no"
             reg = None
         rows.append({"vsb_id": vsb, "set_aside_wst": pot, "registered": reg})
+    #  review 2 of G08 (FU-2644) - a customer business's ledger is in no total, count or name here unless the caller
+    #  reaches it (its owner, a member, or an administrator under a current grant: owner_ids.listed)
+    from agentic_core.auth import owner_ids as _oi2644
+    rows = _oi2644.listed_rows(user, rows)
+    unreadable = _oi2644.listed_rows(user, unreadable)
     try:
         received = round(float((_load_fund() or {}).get("cycle_contributions_total_wst", 0) or 0), 2)
     except Exception as _e876:                           # noqa: BLE001 - said
@@ -356,7 +363,10 @@ async def fund_status(user: dict | None = Depends(get_current_user)):
     whole fund's (PLATFORM_WIDE); with sign-in on the reconciliation names the caller's own entities only. A call from
     code (the fabric's reading) passes no account and reads every one."""
     fund = _load_fund_or_503()
-    allocation_count = len(fund.get("allocations", []))
+    #  review 2 of G08 (FU-2644) - a customer business's allocation is counted only for a caller who reaches it; the
+    #  fund's own figures (total, allocated, available) are the platform's and stay whole
+    from agentic_core.auth import owner_ids as _oi2644
+    allocation_count = len(_oi2644.listed_rows(user if isinstance(user, dict) else None, fund.get("allocations", [])))
     utilisation = round(fund["allocated"] / fund["total_capital"] * 100, 1) if fund["total_capital"] else 0
     # §12 (W496, FU-119a) - the page captioned this "the real capital fund", and 10,000,000 of it is a
     # constant the loader seeds when no store exists. The seed and the contributions are reported
@@ -514,6 +524,7 @@ def _request_view(c: dict, allocation: dict | None) -> dict:
         "purpose": asked.get("purpose"), "domain": asked.get("domain"), "realm": asked.get("realm"),
         "amount": c.get("est_distributable_wst"),
         "requested_by": asked.get("requested_by"), "requested_by_verified": asked.get("requested_by_verified"),
+        **_oi3102.carried_keys(asked),                   # W3102 - the asker's account id, as the request kept it
         "requested_at": asked.get("first_requested_at") or c.get("submitted_at"),
         "fund_available_at_request": asked.get("fund_available_at_request"),
         **_decision_of(c),
@@ -653,7 +664,10 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
     #  W1701 - with sign-in on, a recipient that is another person's entity or project is answered as an id that names
     #  none, before anything is filed (W1075's rule for a record filed against an entity by a caller-named id); an
     #  administrator, sign-in off and a call from code that names no account, as before
-    if who["known"] is True and not user_can_access(user, None) and not _recipient_is_yours(pid, user, {}):
+    #  review 2 of G08 (FU-2644) - and an administrator's "any recipient" holds a customer business only under a grant
+    from agentic_core.auth import owner_ids as _oi2644
+    if who["known"] is True and not (user_can_access(user, None) and _oi2644.listed(user, pid)) \
+            and not _recipient_is_yours(pid, user, {}):
         who = {**who, "known": False, "kind": None}
     if who["known"] is None:
         raise HTTPException(status_code=503, detail=(
@@ -668,6 +682,7 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     requester = request_owner_id(user, "single-user-mode")
     requester_verified = bool(auth_enabled() and user)
+    _bound3102 = _requester_binding(requester, user, requester_verified)     # W3102 - the asker's account id
 
     # §8 survival instinct — the organism's posture is ADVISORY only (virtual WST): restraint is flagged when
     # the organism is energy-depleted and the tranche is a large fraction of remaining capital. It decides
@@ -690,7 +705,7 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
             #  record under review keeps exactly what its decider was shown
             asked = {"project_id": pid, "project_name": req.project_name, "purpose": req.purpose,
                      "domain": req.domain, "realm": req.realm, "amount": amount,
-                     "requested_by": requester, "requested_by_verified": requester_verified,
+                     "requested_by": requester, "requested_by_verified": requester_verified, **_bound3102,
                      "requested_at": now, "recipient_kind": who["kind"],
                      "fund_available_at_request": fund["available"],
                      "currency": fund.get("currency")}
@@ -795,6 +810,7 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
             "consume_id": consume_id,
             "requested_by": requester,
             "requested_by_verified": requester_verified,
+            **_bound3102,
             "homeostasis_caution": caution,
             "governance": dict(_governance),
             "allocated_at": now,
@@ -877,7 +893,9 @@ async def reverse_allocation(allocation_id: str, req: ReverseAllocationRequest,
     target = next((a for a in fund.get("allocations", []) if a.get("allocation_id") == allocation_id), None)
     #  W1701 - with sign-in on, another person's allocation is answered as one that is not recorded, and nothing is
     #  filed; an administrator, sign-in off and a call from code that names no account, as before
-    if target is not None and not user_can_access(_u, None) and not _yours(target, _u, {}):
+    from agentic_core.auth import owner_ids as _oi2644
+    if target is not None and not (user_can_access(_u, None) and _oi2644.listed(_u, target)) \
+            and not _yours(target, _u, {}):                  # review 2 of G08 (FU-2644) - a customer's: a grant
         target = None
     if target is None:
         raise HTTPException(status_code=404, detail=f"No allocation '{_shown}' is recorded in the fund.")
@@ -888,6 +906,7 @@ async def reverse_allocation(allocation_id: str, req: ReverseAllocationRequest,
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     requester = request_owner_id(_u, "single-user-mode")
     requester_verified = bool(auth_enabled() and _u)
+    _bound3102 = _requester_binding(requester, _u, requester_verified)       # W3102 - the asker's account id
     held, consumed = _gov._materiality_gate(_gov.FUND_ENTITY_ID, amount,
                                             source=_gov.FUND_REVERSAL_SOURCE_PREFIX + allocation_id,
                                             counterparty=allocation_id)
@@ -898,7 +917,8 @@ async def reverse_allocation(allocation_id: str, req: ReverseAllocationRequest,
         if cca_id and not rejected:
             asked = {"allocation_id": allocation_id, "amount": amount, "reason": req.reason,
                      "project_id": target.get("project_id"), "project_name": target.get("project_name"),
-                     "requested_by": requester, "requested_by_verified": requester_verified, "requested_at": now}
+                     "requested_by": requester, "requested_by_verified": requester_verified, "requested_at": now,
+                     **_bound3102}
 
             def _note(fresh: dict) -> None:
                 if fresh.get("status") == "submitted":
@@ -1003,12 +1023,23 @@ def _recipient_is_yours(rid, user, seen: dict) -> bool:
     return seen[rid]
 
 
+def _requester_binding(requester, user, verified: bool) -> dict:
+    """W3102 (FU-2314) - the account id of the signed-in asker, stamped beside requested_by (owner_ids.binding); none
+    with sign-in off (the record as before)."""
+    return _oi3102.binding(requester, user) if verified else {}
+
+
 def _yours(row, user, seen: dict) -> bool:
     """W1701 - an allocation or an allocation request is the caller's when they asked for it (requested_by, stamped by
-    the server with the signed-in account) or when its recipient is theirs."""
+    the server with the signed-in account) or when its recipient is theirs. W3102 (FU-2314) - "asked for it" by the
+    account id stamped beside requested_by (owner_ids.is_mine), never by the bare name: a row stamped before W3102 is
+    read by the migration's rule over requested_by and the time it states (requested_at, allocated_at), so an account
+    given a name removed before the names' history was kept, or a name reused later, is not listed the earlier
+    person's requests. Review 1: a row that states no time is no one's (owner_ids.STATED_ONLY), never read by the fund
+    store's last write, which every asker moves."""
     if not isinstance(row, dict) or not isinstance(user, dict):
         return False
-    if row.get("requested_by_verified") is True and row.get("requested_by") == user.get("username"):
+    if row.get("requested_by_verified") is True and _oi3102.is_mine(user, row, "requested_by", _oi3102.STATED_ONLY):
         return True
     return _recipient_is_yours(row.get("project_id"), user, seen)
 
@@ -1025,6 +1056,9 @@ async def fund_portfolio(user: dict | None = Depends(get_current_user)):
     _seen: dict = {}
     if not everyone:
         allocations = [a for a in allocations if _yours(a, _caller, _seen)]
+    else:                                # review 2 of G08 (FU-2644) - a customer business's allocation: a grant
+        from agentic_core.auth import owner_ids as _oi2644
+        allocations = _oi2644.listed_rows(_caller, allocations)
 
     by_domain: dict[str, float] = {}
     by_realm: dict[str, float] = {}
@@ -1039,10 +1073,15 @@ async def fund_portfolio(user: dict | None = Depends(get_current_user)):
     #  request has moved nothing.
     _requests, _requests_basis = _fund_requests(fund)
     _reversals861, _reversals_basis861 = _reversal_requests()          # W861 (FU-1005)
+    _ids = {a.get("allocation_id") for a in allocations} - {None}
     if not everyone:                     # W1701 - a person's own requests, and the reversals of their own allocations
-        _ids = {a.get("allocation_id") for a in allocations} - {None}
         _requests = None if _requests is None else [r for r in _requests if _yours(r, _caller, _seen)]
         _reversals861 = None if _reversals861 is None else [r for r in _reversals861 if r.get("allocation_id") in _ids]
+    else:                                # review 2 of G08 (FU-2644) - and an administrator's, a customer's by a grant
+        _requests = None if _requests is None else _oi2644.listed_rows(_caller, _requests)
+        _hidden2644 = {a.get("allocation_id") for a in fund.get("allocations", [])} - _ids
+        _reversals861 = None if _reversals861 is None else [
+            r for r in _oi2644.listed_rows(_caller, _reversals861) if r.get("allocation_id") not in _hidden2644]
     out = {
         "total_capital": fund["total_capital"],
         "allocated": fund["allocated"],
@@ -1089,13 +1128,16 @@ async def generate_fund_report(req: FundReportRequest, user: dict | None = Depen
     _caller = user if isinstance(user, dict) else None
     everyone = user_can_access(_caller, None)
     _seen: dict = {}
-    _named = (fund.get("allocations") if everyone else
+    #  review 2 of G08 (FU-2644) - a customer business's allocation is named or counted only for a caller who reaches it
+    from agentic_core.auth import owner_ids as _oi2644
+    _counted2644 = _oi2644.listed_rows(_caller, fund.get("allocations") or [])
+    _named = (_counted2644 if everyone else
               [a for a in (fund.get("allocations") or []) if _yours(a, _caller, _seen)])
     portfolio_summary = (
         f"Total capital: {fund['total_capital']} WST\n"
         f"Allocated: {fund['allocated']} WST ({round(fund['allocated']/fund['total_capital']*100, 1)}%)\n"
         f"Available: {fund['available']} WST\n"
-        f"Active allocations: {len(fund.get('allocations', []))}\n"
+        f"Active allocations: {len(_counted2644)}\n"
     )
 
     if _named:

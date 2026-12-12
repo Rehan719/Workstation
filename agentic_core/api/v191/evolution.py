@@ -19,7 +19,7 @@ from pathlib import Path
 from agentic_core.config import data_path
 
 from fastapi import APIRouter, Depends, HTTPException
-from agentic_core.auth.core import require_admin   # W1096 (FU-1272)
+from agentic_core.auth.core import get_current_user, require_admin   # W1096 (FU-1272)
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
@@ -72,11 +72,21 @@ def _mirror_cca_outcomes(proposals: list[dict]) -> list[dict]:
     return proposals
 
 
+#  W3104 (merged round G08; FU-2185's fourth reading) - A PROPOSAL MADE WITH A PERSON'S OWN CONTEXT is that person's:
+#  it carries their account id (maker_account_id) and is listed only to them (and an administrator, by may_record), so
+#  one account's words never reach another's list. A proposal made from the platform's reading alone names no account.
+#  The platform's reading counts projects and names none, a customer business's projects left out.
+def _listed3104(user, p: dict) -> bool:
+    from agentic_core.auth import owner_ids as _oi3104
+    maker = p.get("maker_account_id")
+    return maker is None or _oi3104.may_record(user if isinstance(user, dict) else None, maker)
+
+
 @router.get("/proposals")
-async def get_proposals(status: str = "pending"):
+async def get_proposals(status: str = "pending", user: dict | None = Depends(get_current_user)):
     """Return proposals filtered by status (pending | under_change_control | approved | rejected | all).
     Proposals routed to Change Control mirror their CCA's governed outcome."""
-    proposals = _mirror_cca_outcomes(_load())
+    proposals = [p for p in _mirror_cca_outcomes(_load()) if _listed3104(user, p)]   # W3104 - FU-2185
     if status != "all":
         proposals = [p for p in proposals if p.get("status") == status]
     return proposals
@@ -87,7 +97,7 @@ class GenerateRequest(BaseModel):
 
 
 @router.post("/proposals/generate")
-async def generate_proposals(req: GenerateRequest):
+async def generate_proposals(req: GenerateRequest, user: dict | None = Depends(get_current_user)):
     """
     Observe system state and generate AI improvement proposals.
     """
@@ -98,7 +108,9 @@ async def generate_proposals(req: GenerateRequest):
     system_context = ""
     try:
         from agentic_core.projects.api import _all_projects
-        projects = _all_projects()
+        from agentic_core.auth import owner_ids as _oi3104
+        #  W3104 (FU-2185) - the platform's reading: counts only, naming no account, a customer business's left out
+        projects = [p for p in _all_projects() if _oi3104.customer_entity_of(p) is None]
         stages: dict[str, int] = {}
         for p in projects:
             stages[p.stage] = stages.get(p.stage, 0) + 1
@@ -149,7 +161,10 @@ async def generate_proposals(req: GenerateRequest):
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the platform's state and the person's context
     from agentic_core.ai import data_class as _dc1754
     with _dc1754.by_rule(["platform operations"], prompt):
-        _er = await gateway.query_meta(prompt, agent="evolution_engine", augment=False, user_text=(req.context or None))
+        #  W3104 follow-up (FU-276) - the person's own context is kept under the person: owner_id threads the signed-in
+        #  person (as the other domain tools pass it), so their erasure reaches what the gateway kept; nobody with sign-in off
+        _er = await gateway.query_meta(prompt, agent="evolution_engine", augment=False, user_text=(req.context or None),
+                                       owner_id=(user.get("username") if isinstance(user, dict) else None))
     raw = _er.get("output", "")
 
     proposals = _load()
@@ -173,6 +188,9 @@ async def generate_proposals(req: GenerateRequest):
                 "status": "pending",
                 "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             }
+            if req.context:                      # W3104 (FU-2185) - a person's own context makes the proposal theirs
+                from agentic_core.auth import owner_ids as _oi3104m
+                proposal["maker_account_id"] = _oi3104m.maker_of(user if isinstance(user, dict) else None)
             proposals.append(proposal)
             new_proposals.append(proposal)
         except Exception:
@@ -259,8 +277,8 @@ async def reject_proposal(proposal_id: str, user: dict = Depends(require_admin))
 
 
 @router.get("/history")
-async def evolution_history():
-    proposals = _mirror_cca_outcomes(_load())   # W1975 (F05) - mirrored as the list is, in memory
+async def evolution_history(user: dict | None = Depends(get_current_user)):
+    proposals = [p for p in _mirror_cca_outcomes(_load()) if _listed3104(user, p)]   # W1975 (F05); W3104 (FU-2185)
     resolved = [p for p in proposals if p.get("status") in ("approved", "rejected")]
     return {
         "resolved": resolved,

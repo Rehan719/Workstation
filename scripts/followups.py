@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 import re
@@ -304,6 +305,11 @@ def main() -> int:
                    help="why that check cannot be recovered; the row is then marked unaudited BY NAME")
     #  W1795 (P5.14 clause 1) - the finish step: what the round learned, on the close note of its rows
     c.add_argument("--learned", default="", help=f'"derived: M-xxx, M-yyy" or "{LEARNED_NOTHING}"')
+    #  W2805 (V05, merged round G02; P13.10) - an audit-found critical or high row closes only with a retest record
+    #  (scripts/audit_gates.py retest_refusals): on a current fingerprint, the fix touching no instrument, the slice
+    #  requalified, no residual risk accepted; and (review 2) recorded by the Owner's act at their own terminal, never
+    #  from an AI agent's session: independence is not read from the record's names
+    c.add_argument("--retest", default="", help="an audit-found critical/high row: the retest record (JSON)")
     d = sub.add_parser("drop")
     d.add_argument("id")
     d.add_argument("--note", required=True)
@@ -606,6 +612,24 @@ def main() -> int:
             if args.check and args.unaudited:
                 sys.exit("REFUSED — --check and --unaudited are alternatives: a row either carries the "
                          "check that established reachability, or says why it cannot be recovered.")
+            from scripts import audit_gates as _ag
+            _rt, _rt_sha = None, None
+            if args.retest:
+                try:
+                    _rt_raw = Path(args.retest).read_bytes()
+                    _rt, _rt_sha = json.loads(_rt_raw.decode("utf-8")), hashlib.sha256(_rt_raw).hexdigest()
+                except (OSError, ValueError) as _e:
+                    sys.exit(f"REFUSED - the retest record could not be read whole ({type(_e).__name__})")
+            _no = _ag.retest_refusals(r, _rt, args.by.strip())
+            if _no:
+                sys.exit("REFUSED - " + "; ".join(_no))
+            if _rt is not None and _ag.audit_found(r):
+                #  review 2 (G02): recorded_by, the date and the record's digest are written here, never read from
+                #  the record; gate C reads a done serious row as disposed only with recorded_by == RETEST_BY
+                r["retest"] = {"recorded_by": _ag.RETEST_BY, "recorded_on": time.strftime("%Y-%m-%d"),
+                               "record_sha256": _rt_sha, "retested_by": _rt.get("retested_by"),
+                               "fix_commits": [str(c) for c in _rt.get("fix_commits") or []],
+                               "fingerprint": (_rt.get("fingerprint") or {}).get("digest"), "requalified": True}
             r["status"], r["closed_by"] = "done", args.by.strip()
             if args.because:
                 r["because"] = args.because

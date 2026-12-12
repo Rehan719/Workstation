@@ -60,6 +60,7 @@ class ImmuneSystem:
                 error_type=error_type,
             ))
             self._purge()
+        __import__("agentic_core.ops.intake", fromlist=["note"]).note("immune", endpoint, error_type)  # W2107 (G06)
 
     def _purge(self) -> None:
         cutoff = time.monotonic() - self.WINDOW_SECONDS

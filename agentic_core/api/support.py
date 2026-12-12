@@ -96,6 +96,7 @@ def _to_inbox(ticket_id: str) -> None:
     try:
         from agentic_core.ops import alerts
         alerts.raise_event("support.escalated", ticket_id)
+        __import__("agentic_core.ops.intake", fromlist=["note"]).note("ticket", "support", "ticket_escalated", ref=ticket_id)  # W2107
     except Exception as exc:                     # noqa: BLE001 - logged, never raised into the person's answer
         logging.getLogger("agentic_core.api.support").warning("support: the operations alert was not raised (%s)",
                                                               type(exc).__name__)
@@ -542,7 +543,9 @@ async def support_satisfaction(subject: Optional[str] = None,
     #  ones a person gave (_rater), and every one to an administrator, with sign-in off or to a call from code that
     #  names no account (user_can_access on a record naming no one); each carries its comment and who gave it
     _everyone = user_can_access(user if isinstance(user, dict) else None, None)
-    _recent = (satisfaction.ratings(limit=20, subject=subject) if _everyone else
+    #  review 2 of G08 (FU-2644) - an administrator's "every rating" holds a customer business's only under a grant
+    _recent = (__import__("agentic_core.auth.owner_ids", fromlist=["listed_rows"]).listed_rows(
+                   user, satisfaction.ratings(limit=1 << 30, subject=subject))[:20] if _everyone else
                [r for r in satisfaction.ratings(limit=1 << 30, subject=subject)
                 if __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_name(user, _rater(r), __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).made_at_any(r))][:20])   # W2707
     out = {

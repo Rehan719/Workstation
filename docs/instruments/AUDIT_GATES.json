@@ -1,0 +1,15 @@
+{
+ "kind": "registered",
+ "name": "AUDIT_GATES",
+ "what": "the final audit's five gates, computed by rule",
+ "intended_use": "to refuse (never approve) a run that is incomplete, unobserved, undisposed, uncalibrated or outside the release lists",
+ "limits": "a gate reads records only; it cannot tell a true record from a false one beyond the digests and logs it checks; it never decides or releases",
+ "invalidation": "any input record (the run, its request log, the register, the calibration results, the lists) is changed or unread: the gate reads not qualified",
+ "sources": [
+  "scripts/audit_gates.py"
+ ],
+ "guards": [
+  "test_w2805_"
+ ],
+ "built_by": "W2805 (G02)"
+}

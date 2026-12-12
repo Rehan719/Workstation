@@ -1,0 +1,19 @@
+{
+ "kind": "registered",
+ "name": "REVIEW_CELL_CALIBRATIONS",
+ "what": "the specialist reviewers' calibration sets (care, education, law)",
+ "intended_use": "to say whether a specialist reviewing agent catches planted problems before its review is shown as calibrated",
+ "limits": "a reviewer that missed its bar stays uncalibrated and says so; a calibration on one model says nothing of another",
+ "invalidation": "the reviewer's prompt, model or set changes, or a run leaves cases unanswered: the reviewer reads uncalibrated",
+ "sources": [
+  "docs/CARE_REVIEW_CALIBRATION.json",
+  "docs/EDUCATION_REVIEW_CALIBRATION.json",
+  "docs/LAW_REVIEW_CALIBRATION.json"
+ ],
+ "guards": [
+  "test_w1099_",
+  "test_w1827_",
+  "test_w1818_"
+ ],
+ "built_by": "W1099, W1818, W1827"
+}

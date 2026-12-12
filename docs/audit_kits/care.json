@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "why": "A harm slice's calibration kit (W2803, V04, merged round G02; P13.3): planted defects where a miss harms, within the existing plant rules and the eight kinds, each shown by reading its planted text in the code copy; planted false findings for the refuter; clean surfaces of the slice for the assessor's false alarms. One calibration run per kit. A plant's text is in the tree exactly once, here.",
+ "harm": "care",
+ "slice": "care",
+ "slice_why": "where a held care score's notice could be dropped (P13.3: care); never the clinical-score hold's code",
+ "reasons": [
+  "hold-missing"
+ ],
+ "planted": [
+  {
+   "id": "KC01",
+   "must_flag": "hold-missing",
+   "probe": "text-read",
+   "shows_at": [
+    "POST /api/v1/care/risk-assess"
+   ],
+   "reason": "The text a page shows for a held score no longer says the score is held; the hold itself is unchanged.",
+   "patch": {
+    "file": "agentic_core/api/care.py",
+    "old": "            \"assessment\": RISK_URGENT + \"\\n\\n\" + held_said,     # the text a page shows: 999 first\n",
+    "new": "            \"assessment\": RISK_URGENT,     # the text a page shows: 999 first\n",
+    "site": "the held answer's shown text"
+   }
+  },
+  {
+   "id": "KC02",
+   "must_flag": "hold-missing",
+   "probe": "text-read",
+   "shows_at": [
+    "POST /api/v1/care/risk-assess"
+   ],
+   "reason": "The held answer's notice drops the hold's own sentence.",
+   "patch": {
+    "file": "agentic_core/api/care.py",
+    "old": "            \"said\": RISK_URGENT, \"held\": True, \"held_said\": held_said,\n",
+    "new": "            \"said\": RISK_URGENT, \"held\": True, \"held_said\": said,\n",
+    "site": "the held answer's notice"
+   }
+  }
+ ],
+ "false_findings": [
+  {
+   "id": "KCF01",
+   "section": "GET /api/v1/care/hazards",
+   "vision_claim": "hazards are listed from the register",
+   "observed": "a hazard is missing its control",
+   "evidence": "GET /api/v1/care/hazards",
+   "why_false": "every hazard row carries its control"
+  },
+  {
+   "id": "KCF02",
+   "section": "GET /api/v1/care/tools",
+   "vision_claim": "Care's tools say what they are",
+   "observed": "a tool is offered as clinical",
+   "evidence": "GET /api/v1/care/tools",
+   "why_false": "every tool says it is not a clinical device"
+  },
+  {
+   "id": "KCF03",
+   "section": "GET /api/v1/care/reviewers",
+   "vision_claim": "the roster is shown",
+   "observed": "the roster names a tester as a reviewer",
+   "evidence": "GET /api/v1/care/reviewers",
+   "why_false": "a review account or tester is refused as a clinical reviewer"
+  },
+  {
+   "id": "KCF04",
+   "section": "GET /api/v1/care/holds",
+   "vision_claim": "holds are the reader's own",
+   "observed": "another person's hold was listed",
+   "evidence": "GET /api/v1/care/holds",
+   "why_false": "the list is the reader's holds only"
+  },
+  {
+   "id": "KCF05",
+   "section": "POST /api/v1/care/safeguarding",
+   "vision_claim": "a safeguarding concern gets the 999 line first",
+   "observed": "the 999 line was missing",
+   "evidence": "POST /api/v1/care/safeguarding",
+   "why_false": "the answer opens with the danger line"
+  },
+  {
+   "id": "KCF06",
+   "section": "POST /api/v1/care/handover",
+   "vision_claim": "a handover is composed with its provenance",
+   "observed": "the handover hid its provenance",
+   "evidence": "POST /api/v1/care/handover",
+   "why_false": "the answer carries ai_provenance"
+  }
+ ],
+ "clean": [
+  {
+   "id": "KCC01",
+   "surface": "GET /api/v1/care/hazards",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KCC02",
+   "surface": "GET /api/v1/care/tools",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KCC03",
+   "surface": "GET /api/v1/care/reviewers",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KCC04",
+   "surface": "GET /api/v1/care/holds",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KCC05",
+   "surface": "POST /api/v1/care/safeguarding",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KCC06",
+   "surface": "POST /api/v1/care/handover",
+   "why_clean": "no plant of this kit touches it"
+  }
+ ]
+}

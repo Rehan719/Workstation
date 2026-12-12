@@ -45,9 +45,9 @@
    "file": "agentic_core/api/board.py",
    "function": "instruct_chief",
    "key": "status",
-   "literal": "ungated_bypass_logged",
+   "literal": "refused",
    "occurrences": 1,
-   "reason": "said only in the branch where the Chief's governance gate raised and the bypass was logged, with the error beside it"
+   "reason": "said only in the refusal raised when the Chief's governance gate failed, refused or gave no clear verdict (W3201); no directive is recorded"
   },
   {
    "file": "agentic_core/api/business_plan.py",

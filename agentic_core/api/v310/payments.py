@@ -331,16 +331,23 @@ async def get_wallet(user_id: str, user: dict | None = Depends(get_current_user)
     """
     mode = _mode()
     report = None
+    _unread3201 = _fix3201 = None
     try:
         from agentic_core.commercial.token_ledger import TokenLedger
         if user_can_access(user if isinstance(user, dict) else None, user_id):          # F04 (W1974)
             from agentic_core.commercial.token_ledger import key_for as _key2707
             _l2707 = TokenLedger()
+            _unread3201, _fix3201 = _l2707.load_error, _l2707.repair_note()
             #  review 2 of W2707 - the caller's own wallet by their account, never an earlier account's under the name
             report = _l2707.get_ledger_report(_key2707(user_id, user if isinstance(user, dict) else None,
                                                        _l2707.ledgers))
     except Exception:
         report = None
+    if _unread3201:
+        #  W3201 (review) - an unreadable wallet store is not "no wallet": say it could not be read
+        raise HTTPException(status_code=503, detail=(
+            f"The wallet store could not be read whole ({_unread3201}); no balance is reported and nothing was spent. "
+            f"{_fix3201}."))
     known = isinstance(report, dict) and "balance" in report
     return {
         "user_id": user_id,

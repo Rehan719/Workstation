@@ -165,6 +165,10 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
     want = max(1, min(limit, 200))
     #  W1694 - a caller who may read a record naming no one (sign-in off, or an administrator) reads every event
     everyone = user_can_access(user, None)
+    #  review 2 of G08 (FU-2644) - an administrator's "every event" holds a customer business's event only under a
+    #  current grant (owner_ids.listed): read newest first, so the limit counts the events listed
+    from agentic_core.auth import owner_ids as _oi2644
+    _memo2644: dict = {}
     events: List[Dict[str, Any]] = []
     lines: List[str] = []
     if os.path.exists(path):
@@ -174,14 +178,16 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
                     lines = f.readlines()
             else:                     # W1703 - the caller's own lines, the newest `want`, each judged again below
                 lines = _STAMPED.lines(path, (user or {}).get("username"), want)
-            for line in (lines[-want:] if everyone else reversed(lines)):
-                if not everyone and len(events) >= want:
+            for line in reversed(lines):
+                if len(events) >= want:
                     break
                 try:
                     entry = json.loads(line)
                     p = entry.get("payload", {})
                     if not everyone and not _theirs2707(user, p):
                         continue      # W1694 - another person's event, or one stamped on no account
+                    if everyone and not _oi2644.listed(user, entry, _memo2644):
+                        continue      # review 2 of G08 - a customer business's event, without a current grant
                     ev = {"event_type": p.get("event_type"), "actor": p.get("actor"),
                           "timestamp": p.get("timestamp"), "hash": entry.get("hash"),
                           "data": p.get("data")}
@@ -193,8 +199,7 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
                     continue
         except OSError:
             pass
-    if everyone:
-        events.reverse()  # newest first (the filtered walk above reads newest first already)
+    #  newest first: both walks above read the newest first (review 2 of G08)
     out = {"events": events, "count": len(events), "merkle_root": ueg_ledger.merkle_root,
            "merkle_root_basis": "the hash of the most recent event - the head of a linear chain. The key keeps its historical name; no Merkle tree is built (W807, FU-851)"}
     if auth_enabled():

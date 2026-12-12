@@ -3,7 +3,7 @@
 
     python scripts/tester_passes.py begin --pass N [--cannot-be-dry]
     python scripts/tester_passes.py recalibrate --roles a,b
-    python scripts/tester_passes.py record FINDINGS.json [--calibration CAL.json] [--table REPLAY.json] [--date D]
+    python scripts/tester_passes.py record FINDINGS.json [--calibration CAL.json --sandbox R --launch LAUNCH.json] [--table REPLAY.json] [--date D]
     python scripts/tester_passes.py status
     python scripts/tester_passes.py report
     python scripts/tester_passes.py redeploy --commit C --date D --said "the Owner's words"     (W1676b)
@@ -35,6 +35,17 @@ is never counted. The live pass's place (the switch, the redeploy, the Owner's g
 refused before two dry passes; live-check answers allowed with the ten live personas, or every reason it is refused.
 The ledger starts with the place empty, and nothing here can turn the live pass on: only the ledger's state, written
 by records rounds on the Owner's word, can.
+W2800 (V01, P13.1): a calibration run is recorded only with its sandbox (--sandbox R), and only when that sandbox was
+made by the isolating recipe: its header names every path of tester_sandbox.ANSWER_FILES as left out, and its code copy
+holds none of them (the census). A sandbox made before W2800 held the tester set itself, the answer key.
+W2800 review 2 (FU-2433): no calibration pass (pass 0, a recalibration) runs with the answer key readable. Its persona
+agents run in a session, container or OS user whose filesystem holds the sandbox and an answer-free copy of the act
+tool (python scripts/tester_act.py, run from a code copy of the commit, never from a checkout), with no repository
+readable, no git answering and the header beside R (R.header) unreadable: python scripts/audit_calibration.py
+launch-check --sandbox R --repo PATH, run in that account, says so. persona_pass.js refuses a calibration pass without
+that verdict isolated (args.launch), and its prompts then name no commit; record --calibration takes the verdict
+(--launch, on the same R), and one that is not isolated is recorded "assessor could read the pristine tree:
+calibration NOT COUNTED", not complete, and calibrates no role.
 """
 from __future__ import annotations
 
@@ -105,6 +116,8 @@ def calibrated(doc: Dict[str, Any], digests: Dict[str, Dict[str, str]]) -> Dict[
     for role, want in digests.items():
         last = None
         for i, c in enumerate(doc.get("calibrations") or []):
+            if c.get("not_counted"):            # W2800 review 2: a run with the key in reach calibrates no role
+                continue
             r = (c.get("roles") or {}).get(role)
             if r is not None:
                 last = (i, c, r)
@@ -160,9 +173,29 @@ def commit_held(commit: str, repo: Path = REPO) -> bool:
     return r.returncode == 0
 
 
+def sandbox_refusals(root: Path) -> List[str]:
+    """W2800 - why a calibration's sandbox does not count: not the isolating recipe, an answer file not left out by
+    its header, or one in its code copy (the census of tester_sandbox.ANSWER_FILES)."""
+    from scripts import tester_sandbox as sb
+    head = sb.marker(Path(root))
+    if head is None:
+        return [f"{root} is not a tester sandbox"]
+    out = []
+    if head.get("recipe") != sb.RECIPE:
+        out.append("the sandbox was not made by the recipe that leaves the answer files out (W2800)")
+    left = sorted(set(sb.ANSWER_FILES) - set(head.get("answer_files_excluded") or []))
+    if left:
+        out.append("the sandbox's header does not leave out " + ", ".join(left))
+    held = sb.answer_files_in(Path(root) / "code")
+    if held:
+        out.append("the sandbox's code copy holds the answer file(s) " + ", ".join(held))
+    return out
+
+
 def record(doc: Dict[str, Any], findings: Optional[Dict[str, Any]] = None, calibration: Optional[Dict[str, Any]] = None,
            date: str = "", table: Optional[Dict[str, Any]] = None, countable_roles: Optional[Dict[str, Any]] = None,
-           repo: Path = REPO, register: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+           repo: Path = REPO, register: Optional[List[Dict[str, Any]]] = None,
+           sandbox: Optional[Path] = None, launch: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Append a pass (or with calibration, a calibration run); refuses a foreign commit, a backward date, a
     configuration not W1675's three, a number that is not the next. Never re-judges a recorded pass.
     Review 1 of M05 (2026-11-29): given the register (the command line always gives it), the ledger takes no pass and
@@ -187,10 +220,30 @@ def record(doc: Dict[str, Any], findings: Optional[Dict[str, Any]] = None, calib
         if not isinstance(n_at, int) or isinstance(n_at, bool):
             raise Refused("the record names no pass number")
         begin(n_at, doc, register, {}, cannot_be_dry=True)
+    if calibration is not None and sandbox is not None:
+        bad = sandbox_refusals(sandbox)
+        if bad:
+            raise Refused("the calibration's sandbox is not isolated: " + "; ".join(bad))
+        from scripts import tester_sandbox as sb
+        made = str((sb.marker(sandbox) or {}).get("made_from_commit") or "")
+        if made != commit:
+            raise Refused(f"the sandbox was made from {made[:12] or 'no commit'}, not the calibration's commit "
+                          f"{commit[:12]}")
+    isolation: Dict[str, Any] = {}
+    if calibration is not None and launch is not None:
+        #  W2800 review 2 (FU-2433): launch-check's verdict, taken in the agents' account on this run's sandbox
+        from scripts import audit_calibration as ac
+        if launch.get("kind") != ac.LAUNCH_KIND or not isinstance(launch.get("isolated"), bool):
+            raise Refused("--launch is launch-check's verdict on the sandbox the calibration ran on")
+        if sandbox is not None and Path(str(launch.get("sandbox") or "")).resolve() != Path(sandbox).resolve():
+            raise Refused(f"the launch verdict is on {launch.get('sandbox')}, not on the calibration's sandbox {sandbox}")
+        isolation = {"isolated": launch["isolated"]}
+        if not launch["isolated"]:
+            isolation["not_counted"] = ac.NOT_COUNTED
     if calibration is not None:
         doc.setdefault("calibrations", []).append({
             "date": date, "pass": head.get("pass"), "commit": commit, "configuration": head.get("configuration"),
-            "complete": True, "set": calibration.get("set_digest"),
+            "complete": not isolation.get("not_counted"), **isolation, "set": calibration.get("set_digest"),
             "roles": {k: {x: v.get(x) for x in ("planted_cases", "caught", "catch_rate", "clean_cases", "false_alarms",
                                                 "false_alarm_rate", "missed", "flagged_for_the_wrong_reason",
                                                 "false_alarm_cases", "meets_bar", "bar", "basis", "held_to")}
@@ -258,6 +311,8 @@ def report(doc: Dict[str, Any], digests: Dict[str, Dict[str, str]]) -> str:
     cal = calibrated(doc, digests)
     latest: Dict[str, Dict[str, Any]] = {}
     for c in doc.get("calibrations") or []:
+        if c.get("not_counted"):                # W2800 review 2: never shown as a tester's calibration
+            continue
         for k, r in (c.get("roles") or {}).items():
             latest[k] = {**r, "date": c.get("date")}
     for role in digests:
@@ -343,6 +398,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     r = sub.add_parser("record")
     r.add_argument("findings")
     r.add_argument("--calibration")
+    r.add_argument("--sandbox", help="the calibration run's sandbox root (W2800: checked for the answer files)")
+    r.add_argument("--launch", help="launch-check's verdict (JSON) on that sandbox, from the agents' account (W2800)")
     r.add_argument("--table")
     r.add_argument("--date", required=True)
     sub.add_parser("status")
@@ -380,8 +437,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             load_ = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
             table = load_(a.table).get("table") if a.table else None
             if a.calibration:
-                record(doc, calibration=load_(a.calibration), date=a.date,
-                       register=fr.existing_rows(fr.register_root()))
+                if not a.sandbox:
+                    raise Refused("a calibration run is recorded with its sandbox (--sandbox R), which is checked for "
+                                  "the answer files (W2800)")
+                if not a.launch:
+                    raise Refused("a calibration run is recorded with launch-check's verdict on its sandbox (--launch), "
+                                  "taken in the account that ran the persona agents (W2800)")
+                record(doc, calibration=load_(a.calibration), date=a.date, sandbox=Path(a.sandbox),
+                       launch=load_(a.launch), register=fr.existing_rows(fr.register_root()))
             else:
                 record(doc, load_(a.findings), date=a.date, table=table, countable_roles=calibrated(doc, digests_now()),
                        register=fr.existing_rows(fr.register_root()))

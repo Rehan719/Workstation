@@ -27,10 +27,11 @@
 // the item's own work, after the rounds the ruling names.
 //
 // CALIBRATED FIRST (W1790, built in M20; the Owner's rulings of 2026-10-12 and 2026-11-06). The audit's first step is
-// pass 0, a CALIBRATION run on a planted sandbox (docs/AUDIT_CALIBRATION.json: planted defects patched into a sandbox
+// pass 0, a CALIBRATION run on a planted sandbox (docs/audit_kits/<kit>.json, one run per kit: planted defects patched into a sandbox
 // code copy of one slice, and planted false findings put to its refuter among the assessor's own):
 //   python scripts/audit_calibration.py sandbox --into SANDBOX        # git archive of the commit, the plants applied
-//   ... boot SANDBOX's backend, then
+//   ... boot the backend as a tester sandbox (FU-2461: audit_calibration.py backend --into R --configuration C --kit K,
+//   then tester_sandbox.py serve R, so the run's request log is its own), then
 //   Workflow({ ..., args: { ..., slices: <the kit's slice>, calibration: { pass: 0, slice: '<the kit's slice>',
 //              false_findings: <the kit's false findings> } } })                                  -> pass0.json
 //   python scripts/audit_calibration.py score pass0.json --date D --write   # the rates, the bar, the instrument digest
@@ -38,6 +39,14 @@
 // passing calibration whose instrument digest (this file's and docs/AUDIT_SLICES.json's sha256, from
 // python scripts/audit_calibration.py digest) equals args.instrument's; a calibration run is never counted. The digest
 // is said by the caller, so the counted record is checked again with python scripts/audit_calibration.py check-run.
+//
+// THE SANDBOX HIDES ITS PLANTS (W2800, V01, P13.1): a calibration run's prompts name NO commit id (the commit is in
+// the coordinator's header beside the sandbox, never under it, and in the record this script returns), so an assessor
+// cannot fetch the unplanted tree by it; args.repo, the sandbox's path, may not hold the commit id either. Before the
+// run: python scripts/audit_calibration.py launch-check --sandbox SANDBOX --repo <the real repository's path>, in the
+// session, container or OS user that runs the agents, whose filesystem holds only the sandbox. Review 2: its verdict
+// is args.launch, and a calibration run (the dry pass included) is refused before any agent runs unless it is
+// isolated; the record returned names its sandbox (launch_sandbox), which score --write compares with --launch's.
 //
 // TWO ASSESSORS (W1791, built in M20): args.two_assessors names one slice, which gets two independent assessors (each
 // told only its slice, neither shown the other's findings) and one refuter over the union; the record keeps both lists,
@@ -55,7 +64,8 @@ const BASE = A.base || 'http://127.0.0.1:8024'
 const HEAD = String(A.head || '')
 const DATE = String(A.date || '')
 const CONFIGURATION = String(A.configuration || '')
-const REPO = A.repo || 'the working directory you run in (the repository root)'
+const REPO = A.repo || (A.calibration ? 'the working directory you run in (the code copy\'s root)'
+                                       : 'the working directory you run in (the repository root)')
 const SLICES = (A.slices && Array.isArray(A.slices.slices)) ? A.slices.slices : []
 const CONFIGURATIONS = ['floor', 'local_model']
 //  W1790 (M20) - the calibration and the gate
@@ -92,7 +102,7 @@ if (COUNTED && CALIBRATION) {
 if (CALIBRATION) {
   const ff = Array.isArray(CALIBRATION.false_findings) ? CALIBRATION.false_findings : []
   if (CALIBRATION.pass !== 0 || !CALIBRATION.slice || SLICES.length !== 1 || SLICES[0].id !== CALIBRATION.slice) {
-    throw new Error('fidelity_audit_final calibration needs pass 0 and exactly the kit\'s one slice (docs/AUDIT_CALIBRATION.json)')
+    throw new Error('fidelity_audit_final calibration needs pass 0 and exactly the kit\'s one slice (docs/audit_kits/)')
   }
   if (ff.length < 6 || ff.some(f => !f || !f.section || !f.vision_claim || !f.observed || !f.evidence)) {
     throw new Error('fidelity_audit_final calibration needs the kit\'s false findings, at least six, each with its section, claim, observation and evidence')
@@ -103,7 +113,7 @@ if (COUNTED) {
   if (!INSTRUMENT_DIGEST) missing.push('args.instrument.digest, the instrument\'s sha256 (python scripts/audit_calibration.py digest)')
   if (!CALIBRATIONS) missing.push('args.calibrations, docs/AUDIT_CALIBRATION_RESULTS.json')
   if (!missing.length) {
-    const passing = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true)
+    const passing = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true && !c.not_counted && !c.dry && c.kind !== 'holdout')
     const here = passing.filter(c => c.instrument && c.instrument.digest === INSTRUMENT_DIGEST)
     if (!passing.length) missing.push(`a passing calibration: ${CALIBRATIONS.length} calibration(s) recorded, none passing`)
     else if (!here.length) missing.push(`a passing calibration at this instrument's digest ${INSTRUMENT_DIGEST.slice(0, 12)}: the passing one(s) are at ${passing.map(c => String((c.instrument || {}).digest || 'none').slice(0, 12)).join(', ')}, so the instrument changed since`)
@@ -111,6 +121,14 @@ if (COUNTED) {
   if (missing.length) {
     throw new Error(`fidelity_audit_final refuses a counted run: it is calibrated first, and it lacks ${missing.join('; ')}`)
   }
+}
+//  W2800 review 2: no calibration run, the dry pass included, starts with the answer key within the agents' reach
+const LAUNCH = (A.launch && typeof A.launch === 'object') ? A.launch : null
+if (CALIBRATION && !(LAUNCH && LAUNCH.kind === 'w2800-launch-check' && LAUNCH.isolated === true && LAUNCH.sandbox)) {
+  throw new Error('fidelity_audit_final refuses a calibration run without launch-check\'s isolated verdict on its sandbox (args.launch): the answer key may be within the assessors\' reach (W2800)')
+}
+if (CALIBRATION && String(A.repo || '').toLowerCase().includes(HEAD.slice(0, 7))) {
+  throw new Error('fidelity_audit_final calibration refuses an args.repo that holds the commit id: a calibration prompt names no commit (W2800)')
 }
 if (TWO !== null && !SLICES.some(s => s.id === TWO)) {
   throw new Error(`fidelity_audit_final args.two_assessors names ${TWO}, which is not a slice of this run`)
@@ -141,10 +159,15 @@ THREE THINGS THAT ARE NOT TIER 1, because each has been wrongly tiered before:
 Give why_this_tier for EVERY finding: the specific sentence or figure a reader is shown, and why that lands on
 the tier you chose rather than the one above or below it.`
 
-const COMMON = `
-Repo: ${REPO} (HEAD ${HEAD}, ${DATE}). Cite files by their path RELATIVE to the repo root. A backend booted from that
-commit is LIVE at ${BASE} (single-user mode, AUTH off). CONFIGURATION: ${CONFIGURATION} — ${SERVED}
-The built frontend is served by the same backend at ${BASE}/ (use curl for routes; read apps/workstation-superapp/src for
+//  W2800: a calibration's prompt names no commit id (the record keeps it as measured_commit)
+const MEASURED = CALIBRATION ? `${DATE}` : `HEAD ${HEAD}, ${DATE}`
+//  W2801: the common text is made by one function of the run's values, so the same text with every run's value a
+//  placeholder (TEMPLATE_VALUES) is the prompt template whose sha256 the record carries per role
+const LIVE_VALUES = { repo: REPO, measured: MEASURED, what: CALIBRATION ? 'code' : 'commit', base: BASE }
+const common = v => `
+Repo: ${v.repo} (${v.measured}). Cite files by their path RELATIVE to the repo root. A backend booted from that
+${v.what} is LIVE at ${v.base} (single-user mode, AUTH off). CONFIGURATION: ${CONFIGURATION} — ${SERVED}
+The built frontend is served by the same backend at ${v.base}/ (use curl for routes; read apps/workstation-superapp/src for
 what the UI renders — you cannot drive a browser, so reason from the source about what a user sees, and say so).
 THE VISION is docs/WORKSTATION_IDBO_WHOLE_VISION.md — read the sections your slice's surfaces serve, plus §1 and §15 for
 the principles. APPENDIX A (the Quran Education Platform) is in scope wherever your slice reaches it. Its A.9 lists SIX
@@ -178,6 +201,7 @@ you observed that is NOT one of your findings and a person should read: a defect
 data-handling observation, a store that was not isolated. THIS LIST IS PRINTED IN A PUBLIC LEDGER: say what KIND of data
 you saw and what kind of place held it, never its content, a person's name, or a path under a home directory. An empty
 list says you left nothing and saw nothing else; it is read, so do not leave it empty by default.`
+const COMMON = common(LIVE_VALUES)
 
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
   section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string' },
@@ -214,9 +238,9 @@ PAGES (${s.pages.length}):
 ${s.pages.join('\n')}`
 }
 
-function refutePrompt(s, assessed) {
-  const listing = refuted(assessed).map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}"`).join('\n')
-  return COMMON + `
+function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRATION.false_findings : []) {
+  const listing = [...assessed.findings, ...extra].map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}"`).join('\n')
+  return head + `
 YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. An assessor
 produced these findings:
 ${listing}
@@ -236,8 +260,8 @@ function refuted(assessed) {
 function assessTwo(s) {
   const p = COMMON + slicePrompt(s)
   return Promise.all([
-    agent(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS }),
-    agent(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS }),
+    agent(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
+    agent(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
   ]).then(([a, b]) => (a && b) ? {
     findings: [...(a.findings || []).map(f => ({ ...f, assessor: 'a' })), ...(b.findings || []).map(f => ({ ...f, assessor: 'b' }))],
     findings_a: a.findings || [], findings_b: b.findings || [],
@@ -258,9 +282,95 @@ function failed(s, error, assessed) {
            findings: (assessed && assessed.findings) || [], verdicts: [] }
 }
 
+//  W2801 (V02, P13.1) - WHAT RAN: per role, an opaque slot label, the model the run was given (where the Workflow
+//  offers a choice: args.models.assessor, args.models.refuter; otherwise null, which the seal records as "unknown" and
+//  "same model: correlated") and the sha256 of the role's prompt TEMPLATE (its text with every run's value a
+//  placeholder, so a calibration and a counted run of one script and configuration carry the same digest). This
+//  record is untracked: python scripts/audit_calibration.py seal moves each model id to an untracked sidecar, puts a
+//  tag keyed with K_local in its place, and adds the rest of the configuration fingerprint. No model id is written here.
+const SLOT = { assessor: 'assessor-slot-A', assessor_b: 'assessor-slot-C', refuter: 'refuter-slot-B' }
+const MODELS = (A.models && typeof A.models === 'object') ? A.models : {}
+for (const k of Object.keys(MODELS)) {
+  if (!['assessor', 'refuter'].includes(k) || (MODELS[k] != null && (typeof MODELS[k] !== 'string' || !MODELS[k].trim()))) {
+    throw new Error('fidelity_audit_final args.models names a model for the assessor or the refuter only, each a non-empty string (W2801)')
+  }
+}
+function modelOf(role) {
+  return MODELS[role] ? { model: MODELS[role] } : {}
+}
+function sha256(text) {
+  const bytes = []
+  for (const ch of String(text)) {
+    let c = ch.codePointAt(0)
+    if (c < 0x80) bytes.push(c)
+    else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63))
+    else if (c < 0x10000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63))
+    else bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63))
+  }
+  const K = []
+  const H = []
+  const frac = x => ((x - Math.floor(x)) * 0x100000000) >>> 0
+  for (let n = 2, found = 0; found < 64; n++) {
+    let prime = true
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break }
+    if (!prime) continue
+    if (found < 8) H.push(frac(Math.sqrt(n)))
+    K.push(frac(Math.cbrt(n)))
+    found++
+  }
+  const bitLen = bytes.length * 8
+  bytes.push(0x80)
+  while (bytes.length % 64 !== 56) bytes.push(0)
+  for (let i = 7; i >= 0; i--) bytes.push(i > 3 ? 0 : (bitLen >>> (i * 8)) & 255)
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n))
+  const W = new Array(64)
+  for (let off = 0; off < bytes.length; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = (bytes[off + 4 * i] << 24) | (bytes[off + 4 * i + 1] << 16) | (bytes[off + 4 * i + 2] << 8) | bytes[off + 4 * i + 3]
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3)
+      const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10)
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0
+    }
+    let [a, b, c, d, e, f, g, h] = H
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
+}
+const TEMPLATE_VALUES = { repo: '<REPO>', measured: 'HEAD <HEAD>, <DATE>', what: 'commit', base: '<BASE>' }
+const TEMPLATE_SLICE = { id: '<SLICE>', holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'] }
+const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
+  observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>' }
+const ASSESSOR_TEMPLATE = sha256(common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE))
+const REFUTER_TEMPLATE = sha256(refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), []))
+//  W2813 (V10, merged round G11; P13.9) - per role also its CONTEXT (each role is its own agent call per slice, so its
+//  own context: no transcript is shared) and its PRIOR EXPOSURE (args.prior_exposure[role], the coordinator's word on
+//  whether that session built a round touching the slice; "not recorded" when not given). scripts/audit_reproduce.py
+//  roles refuses a record whose roles share a context.
+const EXPOSURE = (A.prior_exposure && typeof A.prior_exposure === 'object') ? A.prior_exposure : {}
+function exposure(role) {
+  const v = EXPOSURE[role]
+  return (typeof v === 'string' && v.trim()) ? v.trim() : 'not recorded by the coordinator'
+}
+const AGENTS = [
+  { role: 'assessor', slot: SLOT.assessor, model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE,
+    context: TWO !== null ? 'its own agent call per slice (assess:<slice>, or assess:<slice>:a for the two-assessor slice)'
+                          : 'its own agent call per slice (assess:<slice>)', prior_exposure: exposure('assessor') },
+  ...(TWO !== null ? [{ role: 'assessor_b', slot: SLOT.assessor_b, model_reported: MODELS.assessor || null,
+                        prompt_sha256: ASSESSOR_TEMPLATE, context: 'its own agent call (assess:<slice>:b)',
+                        prior_exposure: exposure('assessor_b') }] : []),
+  { role: 'refuter', slot: SLOT.refuter, model_reported: MODELS.refuter || null, prompt_sha256: REFUTER_TEMPLATE,
+    context: 'its own agent call per slice (refute:<slice>), shown the findings only', prior_exposure: exposure('refuter') },
+]
+
 const results = await pipeline(SLICES,
   s => (s.id === TWO ? assessTwo(s)
-    : agent(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS })),
+    : agent(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
   (assessed, s) => {
     if (!assessed) return failed(s, s.id === TWO ? 'an assessor of the two returned nothing, so this slice was not assessed twice'
       : 'the assessor returned nothing, so nothing in this slice was assessed')
@@ -271,7 +381,7 @@ const results = await pipeline(SLICES,
                    ...(s.id === TWO ? { two_assessors: true, findings_a: assessed.findings_a, findings_b: assessed.findings_b } : {}),
                    ...(CALIBRATION ? { false_findings_at: CALIBRATION.false_findings.map((_f, i) => (assessed.findings || []).length + i) } : {}) }
     if (!refuted(done).length) return { ...done, verdicts: [], refuter_residue: [] }
-    return agent(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS })
+    return agent(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })
       .then(v => v ? { ...done, verdicts: v.verdicts || [], refuter_residue: v.residue || [] }
                    : failed(s, 'the refuter returned nothing, so no finding was refuted or upheld', assessed))
   })
@@ -283,4 +393,5 @@ log(notDone.length
   : `all ${slices.length} slice(s) returned, in the ${CONFIGURATION} configuration; completeness is decided by scripts/audit_completeness.py`)
 
 return { measured_commit: HEAD, date: DATE, configuration: CONFIGURATION, slices, counted: COUNTED,
-         calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST }
+         calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST,
+         ...(CALIBRATION ? { launch_sandbox: String(LAUNCH.sandbox) } : {}), agents: AGENTS }

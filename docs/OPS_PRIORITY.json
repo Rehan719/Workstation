@@ -1,0 +1,17 @@
+{
+ "about": "W2106 (P8.7 clause 4; merged round G06, absorbing A04): an incident's priority is this stated table over the event's severity and the service's criticality (docs/SERVICE_CRITICALITY.json, read by agentic_core/ops/inventory.py; a service the table does not declare reads \"not declared\"). No score, no weight, no formula: one word per cell, read by agentic_core/ops/incidents.py read_priority(), which refuses a table with a gap or a word it does not list. The priorities say how soon an operator should look, never that anyone is on call.",
+ "priorities": ["P1", "P2", "P3", "P4"],
+ "said": {
+  "P1": "look first: a critical service failing, or a critical failure of an important one",
+  "P2": "look the same day",
+  "P3": "look when the day's P1 and P2 are read",
+  "P4": "read in the morning brief"
+ },
+ "table": {
+  "critical": {"critical": "P1", "important": "P1", "optional": "P2", "not declared": "P2"},
+  "high": {"critical": "P1", "important": "P2", "optional": "P3", "not declared": "P2"},
+  "medium": {"critical": "P2", "important": "P3", "optional": "P4", "not declared": "P3"},
+  "low": {"critical": "P3", "important": "P4", "optional": "P4", "not declared": "P4"}
+ },
+ "declared_by": "proposed, not yet declared: the Owner may change any cell (a tracked edit); until then this table is the recommendation of ATS's design (P8.7)"
+}

@@ -342,7 +342,8 @@ def caller_may_reach(user: dict | None, scope: str) -> bool:
     #  dependency always yields a person or refuses, so "not a dict" can only mean an in-process call.
     if not _auth_enabled() or not isinstance(user, dict):
         return True
-    if user.get("role") == "admin":
+    from agentic_core.auth import owner_ids as _oi3104     # W3104 - a customer entity's plan: its owner, not every admin
+    if _oi3104.admin_reach(user, str(scope or ""), "record"):
         return True
     if str(scope or "") == "workstation":
         return False

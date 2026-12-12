@@ -1,0 +1,17 @@
+{
+ "kind": "registered",
+ "name": "TESTER_CALIBRATION",
+ "what": "the AI testers' calibration set and replay",
+ "intended_use": "to show the testers catch planted defects before a tester pass's findings count, and that a finding reproduces on replay",
+ "limits": "the testers are AI agents that may share blind spots with the builders; a pass on made-up records says nothing of real users",
+ "invalidation": "the tester prompts, the set or the sandbox harness change, or a finding does not reproduce on replay (tester_replay.py)",
+ "sources": [
+  "docs/TESTER_CALIBRATION.json",
+  "scripts/tester_replay.py"
+ ],
+ "guards": [
+  "test_w1675b_",
+  "test_w1676_"
+ ],
+ "built_by": "W1675b, W1676"
+}

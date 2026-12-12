@@ -120,6 +120,27 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
                              _limits(600, None, 50, 64)),
     "organisation_observation": _kind("auto_organisation_observation", "the organisation's observation (W2215)",
                                       _limits(600, 20000, 20, 16)),
+    #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
+    #  diagnosis (W2109) is registered here as ordinary work, refused the reserve. Both OFF, with no runner yet
+    "ops.recover": _kind("auto_ops_recover", "a typed recovery action under a person's standing approval (W2111)",
+                         _limits(300, None, 0, 16), phases=ALL_PHASES, recovery=True),
+    "ops.diagnose": _kind("auto_ops_diagnose", "ATS's native diagnosis of an incident (W2109)",
+                          _limits(600, 50000, 20, 16), phases=ALL_PHASES),
+    #  W2114 (merged round G06, P8.13) - the daily local snapshot of the register's stores and the two chains, then its
+    #  verification by a restore into an isolated copy; periodic, enqueued only when due (no snapshot yet this UK day);
+    #  no model; its switch stays the Owner's, off until set (FU-2541)
+    "ops.snapshot": _kind("auto_ops_snapshot", "the daily local snapshot of the stores, verified (W2114)",
+                          _limits(1800, None, 0, 1024), phases=ALL_PHASES, periodic=True),
+    #  W3103 (merged round G08, BM-02; P16.3) - one step of a customer's migration under its mandate: the runner reads
+    #  the mandate, the person's approval and the approver's standing when it runs, never at enqueue
+    #  (agentic_core/migration/execute.py); no model (tokens None); its switch the Owner's, off (P16.26's activation)
+    "migration.step": _kind("auto_migration_step", "one step of a customer's migration, under its mandate (W3103)",
+                            dict(_limits(900, None, 0, 256), retries=2), phases=ALL_PHASES),
+    #  W2905 (MCP-A05, merged round G10; P14.7) - one outbound MCP call with side effects (S1-S3), its intent written
+    #  first (agentic_core/mcp/perimeter.py); NO RETRY (retries 0: an expired lease abandons it, and the runner never
+    #  dispatches an intent twice); no model (tokens None); its switch the Owner's, off: a person starts it
+    "mcp_call": _kind("auto_mcp_call", "one outbound MCP call a person approved, dispatched at most once (W2905)",
+                      dict(_limits(120, None, 1, 16), retries=0), phases=ALL_PHASES),
 }
 SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
@@ -440,6 +461,7 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
                         key=lambda j: j["order"])
         stopped = None
         room = None
+        admitted = None
         for j in queued:
             k = JOB_KINDS[j["kind"]]
             if not on(k["switch"]):
@@ -453,6 +475,17 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
                     stopped = loop_stop.stopped()
                 if stopped:
                     why = "held: the loop is stopped by the Owner"
+            if why is None:
+                #  W2111 - an ordinary job is held while the ordinary share of the work budget's window is spent, and a
+                #  recovery job once the window is spent whole (review 1: admit()'s answer depends only on whether
+                #  the kind is a recovery kind, so it is read once for each)
+                if admitted is None:
+                    admitted = {}
+                rk = bool(k["recovery"])
+                if rk not in admitted:
+                    admitted[rk] = admit(j["kind"])
+                if not admitted[rk]["admitted"]:
+                    why = "held: " + str(admitted[rk]["reason"])
             if why is None:
                 if room is None:
                     room = free_mb()
@@ -474,6 +507,125 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
             rows.append(row)
             return fold(rows)[j["id"]]
     return None
+
+
+#  W2111 (merged round A06, P8.10) - THE RECOVERY RESERVE. A stated share of the work budget's window
+#  (WS_RECOVERY_RESERVE_SHARE, recommended 0.10, at most 0.5) and ONE admission slot are held for kinds marked recovery.
+#  admit(kind): with the budget off nothing is held (it gates nothing, as the Owner ruled), so every kind is admitted on
+#  the ordinary lane; on, ordinary work (diagnosis, every kind not marked recovery, and any name not registered here) is
+#  admitted while the window's spent share is below 1 - the reserve, and a recovery kind past that, through the
+#  reserve, until the window is spent whole. A budget that cannot be read admits nothing. The reserve is a share of the
+#  budget's own window, so a reserve unused returns at the window's end and nothing is lost. claim() reads the same
+#  rule: an ordinary job is held while the ordinary share is spent, and a recovery job once the window is spent
+#  whole. reserve_slot(): the one slot, held by the process that took it (a lock file beside the store naming its
+#  holder; a holder no longer alive on this host is let go).
+RESERVE_SETTING = "WS_RECOVERY_RESERVE_SHARE"
+RESERVE_DEFAULT, RESERVE_MOST = 0.10, 0.5
+SLOT_NAME = "recovery_slot.json"
+
+
+class SlotTaken(Exception):
+    """The reserve's one slot is held by another recovery run."""
+
+
+def reserve_share() -> Tuple[float, str]:
+    raw = (os.environ.get(RESERVE_SETTING) or "").strip()
+    try:
+        v = float(raw)
+    except ValueError:
+        v = -1.0
+    if 0.0 < v <= RESERVE_MOST:
+        return v, f"the server's setting {RESERVE_SETTING}"
+    return RESERVE_DEFAULT, (f"the recommended {RESERVE_DEFAULT:g} (the setting {RESERVE_SETTING} is not set to a "
+                             f"share above 0 and at most {RESERVE_MOST:g})")
+
+
+def is_recovery(kind: Any) -> bool:
+    return bool(isinstance(kind, str) and JOB_KINDS.get(kind, {}).get("recovery"))
+
+
+def admit(kind: Any) -> Dict[str, Any]:
+    """Whether work of this kind is admitted now, and on which lane: {admitted, lane ("ordinary" | "reserve" | None),
+    reason, basis}."""
+    from agentic_core.molecular import work_budget
+    share, share_basis = reserve_share()
+    try:
+        g = work_budget.gate()
+        incomplete = work_budget.state().get("store_incomplete") if g.get("enabled") else None
+    except Exception as exc:                            # noqa: BLE001 - said, never read as room
+        g, incomplete = {"enabled": True, "fraction_spent": None}, f"{exc.__class__.__name__}"
+    if not g.get("enabled"):
+        return {"admitted": True, "lane": "ordinary", "reason": None,
+                "basis": "the work budget is off, so it holds nothing and the reserve holds nothing back"}
+    frac = g.get("fraction_spent")
+    if frac is None or incomplete:
+        return {"admitted": False, "lane": None,
+                "reason": f"the work budget could not be read ({incomplete or g.get('reason')})",
+                "basis": "an unreadable budget is not an available one, so nothing is admitted"}
+    frac = float(frac)
+    chain = g.get("chain_fraction_spent")
+    used = max(frac, float(chain)) if chain is not None else frac
+    said = f"the reserve is {share:.0%} of the window ({share_basis}); {used:.0%} of the window is spent"
+    if used < 1.0 - share:
+        return {"admitted": True, "lane": "ordinary", "reason": None, "basis": said}
+    if not is_recovery(kind):
+        return {"admitted": False, "lane": None, "basis": said,
+                "reason": (f"the ordinary share of the work budget's window is spent; what is left is the recovery "
+                           f"reserve, which only a recovery kind may use ({kind!s:.60} is not one)")}
+    if used >= 1.0:
+        return {"admitted": False, "lane": None, "basis": said,
+                "reason": "the work budget's window is spent whole, the recovery reserve with it"}
+    return {"admitted": True, "lane": "reserve", "reason": None, "basis": said + "; admitted through the reserve"}
+
+
+def _slot_path() -> pathlib.Path:
+    return jobs_dir() / SLOT_NAME
+
+
+@contextmanager
+def reserve_slot(take: bool = True) -> Iterator[None]:
+    """The reserve's one admission slot, held for the body (no-op when take is False)."""
+    if not take:
+        yield
+        return
+    p = _slot_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    me = this_holder()
+    for _ in range(2):
+        try:
+            fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            try:
+                held = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                held = None
+            if isinstance(held, dict) and held.get("host") == me.get("host") and not _alive(held):
+                try:
+                    p.unlink()
+                except FileNotFoundError:
+                    pass
+                continue
+            raise SlotTaken("the recovery reserve's one slot is held by another recovery run") from None
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(me, f)
+        break
+    else:
+        raise SlotTaken("the recovery reserve's one slot could not be taken")
+    try:
+        yield
+    finally:
+        try:
+            p.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def reserve_reading() -> Dict[str, Any]:
+    share, basis = reserve_share()
+    return {"share": share, "share_basis": basis, "slots": 1, "slot_held": _slot_path().exists(),
+            "recovery_kinds": sorted(k for k, v in JOB_KINDS.items() if v["recovery"]),
+            "basis": ("held for kinds marked recovery only; diagnosis and every other kind are refused it; an unused "
+                      "reserve returns at the work budget window's end")}
 
 
 def _holder_move(job_id: str, holder: Dict[str, Any], attempt: Any, row: Dict[str, Any],
@@ -617,8 +769,38 @@ async def _sandbox_build(job: Dict[str, Any], check: Checkpoint) -> str:
     return await _sbx2008.run_job(job, check)
 
 
+async def _loop_verify(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2010 (P7.10; merged round G07) - the round verifier (agentic_core/sandbox/verifier.py): the guard red on the base
+    #  and green applied, every blind red and the register's checks, in two sandbox copies removed whatever happens
+    from agentic_core.sandbox import verifier as _v2010
+    return await _v2010.run_job(job, check)
+
+
+async def _loop_replay(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2011 (P7.11; merged round G07) - a pre-registered replay of the landed defects (agentic_core/sandbox/replay.py)
+    from agentic_core.sandbox import replay as _r2011
+    return await _r2011.run_job(job, check)
+
+
 #  the runners: a kind with none here fails "no runner registered" and runs nothing
-RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build}
+async def _migration_step(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W3103 (merged round G08, BM-02) - authority is read here, at execution (agentic_core/migration/execute.py)
+    from agentic_core.migration import execute as _mx3103
+    return await _mx3103.run_job(job, check)
+
+
+async def _mcp_call(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2905 (merged round G10) - the intent is read, re-admitted and dispatched at most once (agentic_core/mcp/
+    #  perimeter.py run_intent); its end is the intent's state, never a retry
+    from agentic_core.mcp import perimeter as _mcp2905
+    check()
+    out = await asyncio.to_thread(_mcp2905.run_intent, job.get("commission_id"))
+    return f"{out.get('id')}: {out.get('state')}"
+
+
+RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build,
+                                          "loop_verify": _loop_verify, "loop_replay": _loop_replay,
+                                          "migration.step": _migration_step, "mcp_call": _mcp_call}
 
 
 async def _morning_brief(job: Dict[str, Any], check: Checkpoint) -> str:
@@ -634,8 +816,29 @@ def _brief_due() -> bool:
 
 
 RUNNERS["ops.morning_brief"] = _morning_brief
+
+
+async def _snapshot(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2114 (merged round G06, P8.13) - the daily local snapshot (agentic_core/ops/snapshots.py), then its verification
+    from agentic_core.ops import snapshots as _snp2114
+    return await asyncio.to_thread(_snp2114.run_due)
+
+
+def _snapshot_due() -> bool:
+    from agentic_core.ops import snapshots as _snp2114
+    return _snp2114.due()
+
+
+async def _diagnose(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2109 (merged round G06, P8.8) - a native diagnosis of the incident the job names (agentic_core/ops/diagnosis.py)
+    from agentic_core.ops import diagnosis as _dgn2109
+    return await _dgn2109.run_job(job, check)
+
+
+RUNNERS["ops.snapshot"] = _snapshot
+RUNNERS["ops.diagnose"] = _diagnose
 #  W2105 - a periodic kind named here is enqueued only when its due() says so (one that raises is not due)
-DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due}
+DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snapshot": _snapshot_due}
 
 
 def _due(kind: str) -> bool:

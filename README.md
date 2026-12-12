@@ -50,7 +50,7 @@ Every deliverable is produced **in-house first** on Workstation's own native AI 
 
 - Python 3.12+, Node 18+
 - Nothing else is required — the platform runs on its own native AI fabric out of the box
-- Optional: an Anthropic/OpenAI API key or [Ollama](https://ollama.com) (`ollama pull llama3.2`)
+- Optional: an Anthropic/OpenAI API key or [Ollama](https://ollama.com) (`ollama pull` the small local model you chose, then name it in OLLAMA_MODEL)
   for richer external-model output — never a dependency
 
 ### 1. Clone
@@ -120,7 +120,7 @@ proxy sends /api to :8000), and `npm run build` produces the static `dist/`.
 
 ```
 agentic_core/          — FastAPI backend (the real code)
-  app_mvp.py           — entrypoint; 903 API operations (method+path; 830 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
+  app_mvp.py           — entrypoint; 928 API operations (method+path; 854 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
   ai/                  — the NATIVE fabric: owned models, orchestration, swarm, memory, homeostasis
   ai/gateway.py        — in-house-first routing (native fabric → optional external providers)
   gaas/v5/             — constitutional interceptor engine + hash-chained UEG audit log

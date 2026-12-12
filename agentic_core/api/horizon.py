@@ -155,7 +155,11 @@ def _readable(listing, cap: int, limit: int, user):
     newest first, the limit counting theirs."""
     who = _caller(user)
     if user_can_access(who, None):
-        return listing(limit), True
+        #  review 2 of G08 (the administrators' every-record listings row) - a customer business's row only under a
+        #  current grant (owner_ids.listed), the limit counting the rows listed
+        from agentic_core.auth import owner_ids as _oi_listed
+        kept = _oi_listed.listed_rows(who, listing(cap))
+        return (kept[:limit] if limit > 0 else kept), True
     rows = [r for r in listing(cap) if isinstance(r, dict) and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(who, r)]   # W2707
     return (rows[:limit] if limit > 0 else rows), False
 
@@ -633,7 +637,11 @@ async def horizon_consumption(limit: int = 50,
     #  limit counting theirs
     everyone = user_can_access(user if isinstance(user, dict) else None, None)
     if everyone:
-        rows = consumption.listing(limit)
+        #  review 2 of G08 (the administrators' every-record listings row) - a run of a customer business's only under
+        #  a current grant (owner_ids.listed)
+        from agentic_core.auth import owner_ids as _oi_listed
+        rows = _oi_listed.listed_rows(user if isinstance(user, dict) else None, consumption.listing(consumption._CAP))
+        rows = rows[:limit] if limit > 0 else rows
     else:
         rows = [_without_the_owners_fields(r, consumption.OWNER_FIELDS)
                 for r in consumption.listing(consumption._CAP) if user_can_access(user, _run_person(r))]

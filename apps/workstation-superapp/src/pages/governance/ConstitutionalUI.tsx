@@ -128,10 +128,10 @@ export const ConstitutionalUI: React.FC = () => {
                   <h4 className="text-xl font-black uppercase tracking-tight">Adaptation Engine</h4>
                </div>
                <p className="text-sm text-slate-400 font-bold leading-relaxed">
-                  LOW-tier changes are auto-approved by Change Control when organism health is at least 0.6 and the immune
-                  threat is NOMINAL or ELEVATED; the immune system's defensive levers are auto-approved only when an admin
-                  runs the immune reconfigure action (nothing triggers it automatically); other changes are reviewed there,
-                  and a CRITICAL one is decided only by an explicit admin decision.
+                  No change is approved automatically by Change Control: a person decides each one, and a model's or the
+                  health rule's view is recorded as a recommendation. The one exception is the immune system's defensive
+                  levers, which its reflex approves when an admin runs the immune reconfigure action or the heartbeat
+                  reads a HIGH threat; a CRITICAL change is decided only by an explicit admin decision.
                </p>
                <div className="space-y-4 pt-6 border-t border-aura/10">
                   {/* W411 — "Trust Score 0.96 (SOVEREIGN)" with a fixed w-[96%] bar used to be here.

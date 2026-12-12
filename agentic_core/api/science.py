@@ -9,6 +9,8 @@ Science Domain API — Research synthesis and scholarly tools.
   GET  /api/v1/science/methodologies     — list supported research methodologies
   GET  /api/v1/science/sources/{id}, /spans/{id}, /claims/{id} — W2302 (SC02, P10.3 and P10.4): a record of the
        caller's own evidence store, another person's answered as an unknown id
+  GET  /api/v1/science/hazard-screen/status — W2307 (G05, P10.8): the hazardous-research screen configured or held,
+       its version and pinned digest (never a pattern); every route here refuses a child's account (403)
   GET  /api/v1/science/retrieval/status — W2304 (merged round SC03, P10.5): the scholarly retrieval setting and each
        provider's admission, counts and circuit (the hold's accounts only)
 """
@@ -43,7 +45,30 @@ def _with_cut(text, provenance):
     said = material_cut_said(provenance, "WHAT YOU WROTE")
     return (((text + "\n\n") if text else "") + f"_{said}_") if said else text
 
-router = APIRouter(prefix="/api/v1/science", tags=["science"])
+#  W2307 (G05; P10.8 clause 5) - a child's account reaches no Science route: one dependency on the whole router
+_SCIENCE_CHILD = "a child's account cannot use the Science tools"
+
+
+async def _no_child_account(user: dict | None = Depends(get_current_user)):
+    from agentic_core.auth import core as _core2307
+    if user is not None and _core2307.is_child_account(user):
+        raise HTTPException(status_code=403, detail=_SCIENCE_CHILD)
+
+
+router = APIRouter(prefix="/api/v1/science", tags=["science"], dependencies=[Depends(_no_child_account)])
+
+
+#  W2307 (G05; P10.8 clauses 2-4) - THE HAZARDOUS-RESEARCH SCREEN at each drafting door: on the person's words before
+#  anything is composed, and on the model's draft before it is shown. It fails closed: while no pattern file is
+#  configured each door answers 503 with hazard.NOT_CONFIGURED and composes nothing; a refusal is 409 with its general
+#  words and committee; a non-refusal carries its limit sentence in hazard_screen, never as a clearance
+def _hazard_door(surface: str, *pairs) -> dict:
+    from agentic_core.science import hazard as _hz
+    return _hz.at_door(surface, *pairs)
+
+
+def _hazard_said(before: dict, after: dict) -> dict:
+    return {"before": before["said"], "draft": after["said"], "passed": None}
 
 #  W2300 (SC01, P10.1) - EVERY SCIENCE ANSWER SAYS WHAT IT IS. None of the four tools retrieves a source: what comes
 #  back is composed by whoever served it (a model, or the native floor) from the question alone. Each answer carries
@@ -113,6 +138,7 @@ async def synthesise_research(req: SynthesiseRequest):
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this research synthesis", "science", ("the research question", req.research_question), ("the domain", req.domain), ("the methodology", req.methodology))
+    _hz_in = _hazard_door("question", ("the research question", req.research_question), ("the domain", req.domain), ("the methodology", req.methodology))
     depth_instructions = {
         "brief": "Produce a concise 500-word synthesis with 3-5 key findings.",
         "standard": "Produce a 1000-1500 word synthesis with 6-8 key findings, analysis, and recommendations.",
@@ -152,6 +178,7 @@ async def synthesise_research(req: SynthesiseRequest):
         report, provenance = await ai_text(prompt, "science_synthesiser", realm=req.realm,
             user_text=person_said(req.research_question), **_mat858)
     report = _with_cut(report, provenance)
+    _hz_out = _hazard_door("model_draft", ("the draft", report))
 
     return {
         "synthesis_id": uuid.uuid4().hex[:10],
@@ -162,6 +189,7 @@ async def synthesise_research(req: SynthesiseRequest):
         "depth": req.depth,
         "report": report,
         "what_this_is": _what_this_is(provenance),               # W2300 (P10.1 cl 1)
+        "hazard_screen": _hazard_said(_hz_in, _hz_out),           # W2307
         "sources_retrieved": 0,
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -184,6 +212,7 @@ async def generate_hypotheses(req: HypothesisRequest):
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("these hypotheses", "science", ("the research question", req.research_question), ("the domain", req.domain), ("the background", req.background_context))
+    _hz_in = _hazard_door("question", ("the research question", req.research_question), ("the domain", req.domain), ("the background", req.background_context))
     n = min(max(req.num_hypotheses, 2), 5)
     _mat858 = _material(research_question=req.research_question, background=req.background_context)
 
@@ -209,6 +238,7 @@ async def generate_hypotheses(req: HypothesisRequest):
     with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
         raw, provenance = await ai_text(prompt, "science_hypothesis", realm=req.realm,
             user_text=person_said(req.research_question), **_mat858)
+    _hz_out = _hazard_door("hypothesis", ("the draft", raw))
 
     hypotheses = []
     recommendation = ""
@@ -231,6 +261,7 @@ async def generate_hypotheses(req: HypothesisRequest):
                                      provenance),        # W858 (FU-1059)
         "recommendation": recommendation,
         "what_this_is": _what_this_is(provenance, "Candidate hypotheses"),     # W2300 (P10.1 cl 1)
+        "hazard_screen": _hazard_said(_hz_in, _hz_out),                         # W2307
         "sources_retrieved": 0,
         "novelty_basis": NOVELTY_BASIS,                                         # W2300 - the page's sentence
         "ai_provenance": provenance,
@@ -256,6 +287,7 @@ async def experiment_design(req: ExperimentDesignRequest):
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this experiment design", "science", ("the hypothesis", req.hypothesis), ("the domain", req.domain), ("the methodology", req.methodology), ("the constraints", req.constraints), ("the sample size", req.sample_size_hint))
+    _hz_in = _hazard_door("question", ("the hypothesis", req.hypothesis), ("the domain", req.domain), ("the methodology", req.methodology), ("the constraints", req.constraints), ("the sample size", req.sample_size_hint))
     _mat858 = _material(hypothesis=req.hypothesis, constraints=req.constraints,
                         sample_or_effect_size_context=req.sample_size_hint)
     prompt = (
@@ -286,6 +318,7 @@ async def experiment_design(req: ExperimentDesignRequest):
         design, provenance = await ai_text(prompt, "science_experiment", realm=req.realm,
             user_text=person_said(req.hypothesis), **_mat858)
     design = _with_cut(design, provenance)
+    _hz_out = _hazard_door("experiment_design", ("the draft", design))
 
     return {
         "design_id": uuid.uuid4().hex[:10],
@@ -294,6 +327,7 @@ async def experiment_design(req: ExperimentDesignRequest):
         "methodology": req.methodology,
         "design": design,
         "what_this_is": _what_this_is(provenance, "A study design draft"),     # W2300 (P10.1 cl 1)
+        "hazard_screen": _hazard_said(_hz_in, _hz_out),                         # W2307
         "sources_retrieved": 0,
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -316,6 +350,7 @@ async def literature_review_outline(req: LiteratureRequest):
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this literature review outline", "science", ("the research question", req.research_question), ("the domain", req.domain))
+    _hz_in = _hazard_door("question", ("the research question", req.research_question), ("the domain", req.domain))
     _mat858 = _material(research_question=req.research_question)
     prompt = (
         f"Claim no professional role. Create a comprehensive literature review outline "
@@ -344,6 +379,7 @@ async def literature_review_outline(req: LiteratureRequest):
         outline, provenance = await ai_text(prompt, "science_literature", realm=req.realm,
             user_text=person_said(req.research_question), **_mat858)
     outline = _with_cut(outline, provenance)
+    _hz_out = _hazard_door("model_draft", ("the draft", outline))
 
     return {
         "review_id": uuid.uuid4().hex[:10],
@@ -354,6 +390,7 @@ async def literature_review_outline(req: LiteratureRequest):
         #  W2300 (P10.1 cl 1) - an outline and a search strategy for a review the researcher would run: no review was
         "what_this_is": _what_this_is(provenance, "An outline and search strategy for a review you would run (no "
                                                   "search or review was run)"),
+        "hazard_screen": _hazard_said(_hz_in, _hz_out),                         # W2307
         "sources_retrieved": 0,
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -588,3 +625,13 @@ async def science_retrieval_status(user: dict | None = Depends(get_current_user)
     if not (_eg2304.hold_found() and holds.is_open("H46", u)):
         raise HTTPException(status_code=423, detail=holds.HELD_TEXT)
     return _eg2304.status()
+
+
+#  W2307 (G05; P10.8) - the hazard screen's state: configured or held (with why), its family and version and the
+#  pinned digest. Never a pattern, a category or a count of either
+@router.get("/hazard-screen/status")
+async def science_hazard_screen_status():
+    from agentic_core.science import hazard as _hz
+    st = _hz.state()
+    return {"family": st["family"], "configured": st["configured"], "why": st["why"], "version": st["version"],
+            "sha256": st["sha256"], "said": st["said"]}

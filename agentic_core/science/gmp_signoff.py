@@ -126,6 +126,13 @@ def add_signatory(signatory_id: str, name: str, role: str, added_by: str,
                        f"sign as it" if account else f"{signatory_id} is on the QA roster; {UNBOUND_SAID}")}
 
 
+def _binding3102(owner_id: str) -> Dict[str, Any]:
+    """W3102 (FU-2314) - a new record's maker by account id (auth/owner_ids.binding: the account holding the maker's
+    name as it submits); the waiting list reads it (api/waiting._gmp)."""
+    from agentic_core.auth import owner_ids as _oi
+    return _oi.binding(owner_id)
+
+
 def submit(record_id: str, kind: str, body: str, owner_id: Optional[str] = None,
            concerns_entity: Optional[str] = None) -> Dict[str, Any]:
     """W1713 (FU-1969) - OWNER_ID is the maker (None with sign-in off): the record is kept under it, and the whole
@@ -142,6 +149,7 @@ def submit(record_id: str, kind: str, body: str, owner_id: Optional[str] = None,
                      "body_hash": _hash(body), "state": PENDING,
                      "submitted_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                      **({"owner_id": owner_id} if owner_id else {}),
+                     **(_binding3102(owner_id) if owner_id else {}),        # W3102 - its maker's account id
                      **({"concerns_entity": concerns_entity} if concerns_entity else {})}       # F03 (W1972)
         atomic_write_json(_p("records"), recs)
     return {"ok": True, "record": recs[key], "reason": "submitted", "detail": "awaiting QA sign-off"}

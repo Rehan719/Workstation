@@ -280,9 +280,21 @@ PROCESS_MEMORY = {
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
+    #  W2111 (P8.10) - ATS's registry of action kinds and the circuits this process holds open: the platform's own
+    "agentic_core/ops/approvals.py:ACTIONS": _pm(False, "ATS's registered action kinds (ids, tiers, rollbacks); the "
+                                                        "platform's own, no person's data"),
+    "agentic_core/ops/approvals.py:_KNOWN": _pm(False, "the paths of ATS's approvals record this process has seen "
+                                                        "exist (W2111 review 2: a record missing after that refuses); "
+                                                        "the platform's own, no person's data"),
+    "agentic_core/ops/approvals.py:_OPEN": _pm(False, "the circuits of the retry-storm breaker open in this process "
+                                                      "(an action id, a target id, instants and a count); " + _COUNTS),
     #  W2103 (P8.4) - the route groups' answers since the last observation: counts and durations, no path, no person
     "agentic_core/ops/observations.py:_WINDOW": _pm(False, "per route group, the answers since the last observation: "
                                                            "count, durations and refusal counts; " + _COUNTS),
+    #  W2107 (merged round G06) - the incidents' intake queue: the events the real writers queued since the last drain
+    "agentic_core/ops/intake.py:_QUEUE": _pm(False, "per event queued for the next drain: its source, a service id, a "
+                                                    "failure class, a record's id or a route group and the request's id; "
+                                                    "bounded (1000), " + _COUNTS),
     #  W2003 (P7.3) - the price table's last reading, and the ledgers this process has recovered: no person's data
     "agentic_core/ai/spend_ledger.py:_PRICE_CACHE": _pm(False, "the provider price table's last reading, keyed on what "
                                                                "the file is; the platform's own file, no person's data"),
@@ -331,7 +343,12 @@ PROCESS_MEMORY = {
     #  W3100 review 2 - the event loops with a spool sweep pending (at most one each, gone when it runs): no request's data
     "agentic_core/body_cap.py:_sweep_pending": _pm(False, "the event loops with one garbage collection pending after a "
                                                           "cut upload (W3100); loop objects only, no person's data"),
-    "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path"),
+    "agentic_core/config.py:_STORE_HANDOFF": _pm(False, "per store lock path contended in the last 0.25 s: until when "
+                                                       "this process lets a waiting process take the lock first, and "
+                                                       "the random token it held; spent entries are dropped at each "
+                                                       "hand-over; no person's data"),
+    "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path, with the OS lock this process "
+                                                            "holds on it (fd, depth, random token); no person's data"),
     "agentic_core/economy/governance.py:_LEDGER_UNAVAILABLE_SAID": _pm(False, _COUNTS),
     "agentic_core/economy/living_vsbs.py:_FINISHED_VISITS": _pm(False, "per entity: visit markers"),
     "agentic_core/economy/living_vsbs.py:_LEDGER_READS": _pm(False, _COUNTS),
@@ -364,6 +381,10 @@ PROCESS_MEMORY = {
     "agentic_core/synthesis/api.py:synthesis_manager": _pm(True, "per owner: each synthesis row carries its owner_id "
                                                                  "and is listed to its owner only (W887); emptied by a "
                                                                  "restart"),
+    #  W3400 (G01; P6.21) - the Owner's local preview's outbound block: what it refused (a host or port, never a person's
+    #  words), and the ports of the loopback proxies it refuses; this process only, for as long as it runs
+    "agentic_core/preview/guard.py:TRIED": _pm(False, "the outbound attempts preview refused: hosts and ports only"),
+    "agentic_core/preview/guard.py:_PROXY_PORTS": _pm(False, "the ports of this machine's proxies, read at preview on"),
     "agentic_core/site_hosts.py:_CACHE": _pm(False, "the site's host names"),
     "agentic_core/site_hosts.py:_SAID": _pm(False, _COUNTS),
     #  W2304 (merged round SC03) - the scholarly gate's per-provider token buckets and circuit breakers: figures only
@@ -614,7 +635,193 @@ def _erase_work_budget(name, acct):
 def _erase_care_holds(name, acct):
     from agentic_core.care import hold
     from agentic_core.auth import owner_ids as _oi2707           # W2707 - by the account id
-    return hold.erase_owner(name, _oi2707.person_id(name, acct))
+    n = hold.erase_owner(name, _oi2707.person_id(name, acct))
+    return n + _denamed_holds_reviewer(name, acct)            # W3102 review 2 - the reviewer named on another's hold
+
+
+#  W3102 review 2 (FU-2423) - THE NAMES W3102 KEEPS BESIDE AN ACCOUNT ID, DE-NAMED. W3102 stamped the person's account
+#  id beside their name on an allocation and its request (requested_by), a change (submitted_by), a GMP record (owner_id),
+#  a clinical and a scholars' roster entry (account_id) and on another person's hold that names them as its reviewer
+#  (reviewer_account_id), and no eraser reached them. A record kept by rule (a past ledger record is never repriced or
+#  removed; a change is the record of what was decided; a GMP record the entity's quality record; a hold its requester's
+#  own) is KEPT: the person's name in that field becomes ERASED and the id beside it is taken out, as the admin actions
+#  history and the price-terms choices do. Their place on the clinical roster is taken out (it opens nothing to anyone
+#  once the account is gone); the scholars' roster is kept by rule (W1974: a scholar is retired by the administrator's
+#  command), so only the id is taken out of their entry. Whose a field is: the id it carries, or for one written before
+#  W3102 the migration's rule over the name and the time the record states (owner_ids.STATED_ONLY: one that states no
+#  time is no one's), never the name alone. Each store is read whole under its own lock; one that cannot be read stops
+#  the erasure here, said; nothing is deleted from a kept record.
+ERASED = "an erased account"
+
+
+def _whose(name, acct):
+    """W3102 review 2 - (the person's account id or None, a test: whether a name kept with or without an id is theirs)."""
+    from agentic_core.auth import owner_ids as _oi
+    uid = _oi.person_id(name, acct)
+
+    def theirs(who, entry, id_key, made_at):
+        if not isinstance(who, str) or not who:
+            return False
+        if not uid:
+            return who == name
+        view = {"owner_id": who, "made_at": made_at}
+        if isinstance(entry, dict) and id_key in entry:
+            view[_oi.ENTITY_ACCOUNT] = entry.get(id_key)
+        return _oi.owned_by(view, "owner_id", _oi.STATED_ONLY) == uid
+    return uid, theirs
+
+
+def _denamed(doc, theirs, fields, skip=()) -> int:
+    """Every mapping in DOC whose name field (FIELDS) is the person's: the name becomes ERASED and the binding beside it
+    is taken out. The values under SKIP (a change's decided body) are never walked: a digest binds them."""
+    from agentic_core.auth import owner_ids as _oi
+    n = 0
+    if isinstance(doc, dict):
+        f = next((f for f in fields if f in doc), None)       # the field its binding is for: the first it carries
+        if f and theirs(doc.get(f), doc, _oi.ENTITY_ACCOUNT, _oi.made_at_any(doc, _oi.STATED_ONLY)):
+            doc[f] = ERASED
+            for k in _oi.KEYS:
+                doc.pop(k, None)
+            n += 1
+        for k, v in doc.items():
+            if k not in skip:
+                n += _denamed(v, theirs, fields, skip)
+    elif isinstance(doc, list):
+        for v in doc:
+            n += _denamed(v, theirs, fields, skip)
+    return n
+
+
+def _denamed_file(path, theirs, fields, expect=None, skip=()) -> int:
+    from agentic_core.config import atomic_write_json, store_lock
+    path = pathlib.Path(path)
+    if not path.exists():
+        return 0
+    with store_lock(path):
+        doc = _strict(path, None, expect)
+        n = _denamed(doc, theirs, fields, skip)
+        if n:
+            atomic_write_json(path, doc)
+        return n
+
+
+def _denamed_holds_reviewer(name, acct):
+    """The person named as the reviewer of another's hold: the hold is kept (its requester's), the reviewer (and who
+    reviewed it, when that was them) becomes ERASED and the reviewer's id is taken out. A hold still held for them then
+    waits for no one: its requester asks again, naming another reviewer."""
+    from agentic_core.care import hold
+    from agentic_core.config import atomic_write_json, store_lock
+    _uid, theirs = _whose(name, acct)
+    p = pathlib.Path(hold._holds_path())
+    if not p.exists():
+        return 0
+    with store_lock(p):
+        rows = _strict(p, [], list)
+        n = 0
+        for r in rows:
+            if isinstance(r, dict) and theirs(r.get("reviewer"), r, hold.REVIEWER_ID, r.get("made_at")):
+                was = r.get("reviewer")
+                r["reviewer"] = ERASED
+                r.pop(hold.REVIEWER_ID, None)
+                if r.get("reviewed_by") in (was, name):
+                    r["reviewed_by"] = ERASED
+                n += 1
+        if n:
+            atomic_write_json(p, rows)
+        return n
+
+
+def _erase_care_roster(name, acct):
+    """The person's place on the roster of clinical reviewers (care/reviewers.json) taken out, by the entry's account
+    id (one engaged before W3102 by the migration's rule over its added_at)."""
+    from agentic_core.care import hold
+    from agentic_core.config import atomic_write_json, store_lock
+    _uid, theirs = _whose(name, acct)
+    p = pathlib.Path(hold._roster_path())
+    if not p.exists():
+        return 0
+    with store_lock(p):
+        r = _strict(p, {}, dict)
+        gone = [k for k, e in r.items() if isinstance(e, dict) and theirs(k, e, "account_id", e.get("added_at"))]
+        for k in gone:
+            del r[k]
+        if gone:
+            atomic_write_json(p, r)
+        return len(gone)
+
+
+def _erase_scholar_roster_id(name, acct):
+    """The scholars' roster is kept by rule (W1974): the account id W3102 stamped on the person's entry is taken out."""
+    from agentic_core.api import scholar_review
+    from agentic_core.config import atomic_write_json, store_lock
+    _uid, theirs = _whose(name, acct)
+    p = pathlib.Path(scholar_review._roster_path())
+    if not p.exists():
+        return 0
+    with store_lock(p):
+        r = _strict(p, {}, dict)
+        n = 0
+        for k, e in r.items():
+            if isinstance(e, dict) and "account_id" in e and theirs(k, e, "account_id", e.get("added_at")):
+                e.pop("account_id", None)
+                n += 1
+        if n:
+            atomic_write_json(p, r)
+        return n
+
+
+def _erase_fund_asker(name, acct):
+    """The capital fund (capital_fund.json): every allocation and request the person asked for is kept (a past ledger
+    record is never repriced or removed); requested_by becomes ERASED and the id beside it is taken out."""
+    from agentic_core.api import capital_fund
+    return _denamed_file(capital_fund._FUND_STORE, _whose(name, acct)[1], ("requested_by",), dict)
+
+
+def _erase_change_submitter(name, acct):
+    """Change control (change_control/*.json): every change the person submitted, and every fund request a change
+    carries for them, is kept (the record of what was decided); submitted_by and requested_by become ERASED and the
+    ids beside them are taken out. Each record under its own lock (the lock its deciders take)."""
+    from agentic_core.api import change_control
+    theirs = _whose(name, acct)[1]
+    folder = pathlib.Path(change_control._CCA_STORE)
+    skip = change_control.BODY_FIELDS1763 + change_control.LOOP_BODY_FIELDS2005
+    return sum(_denamed_file(p, theirs, ("submitted_by", "requested_by"), None, skip)
+               for p in sorted(folder.glob("*.json"))) if folder.exists() else 0
+
+
+def _erase_gmp_maker(name, acct):
+    """The GMP records (science/gmp_records.json): every record the person made is kept (the entity's quality record);
+    its maker (owner_id) becomes ERASED, the id beside it is taken out, and the record is kept under that label instead
+    of the person's name (the key a maker's record is kept under: gmp_signoff.record_key). The QA roster is kept whole
+    as before (SC02)."""
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.science import gmp_signoff as gs
+    _uid, theirs = _whose(name, acct)
+    p = pathlib.Path(gs._p("records"))
+    if not p.exists():
+        return 0
+    with store_lock(p):
+        recs = _strict(p, {}, dict)
+        n = 0
+        for key in list(recs):
+            r = recs[key]
+            if not (isinstance(r, dict) and r.get("owner_id")
+                    and theirs(r.get("owner_id"), r, _oi.ENTITY_ACCOUNT, r.get("submitted_at"))):
+                continue
+            rid, label, k = str(r.get("record_id") or key), ERASED, 1
+            while gs.record_key(rid, label) in recs:
+                k += 1
+                label = f"{ERASED} ({k})"
+            del recs[key]
+            r["owner_id"] = label
+            for b in _oi.KEYS:
+                r.pop(b, None)
+            recs[gs.record_key(rid, label)] = r
+            n += 1
+        if n:
+            atomic_write_json(p, recs)
+        return n
 
 
 def _erase_wellbeing(name, acct):
@@ -831,7 +1038,8 @@ def _erase_practice(part):
     learner key, removed by the exact key their account's records are kept under (religious_domain.api.erase_person)."""
     def run(name, acct):
         from agentic_core.religious_domain import api as rd
-        return rd.erase_person(name, part)
+        from agentic_core.auth import owner_ids as _oi
+        return rd.erase_person(name, part, _oi.person_id(name, acct))          # W3102 - and the account's own key
     return run
 
 
@@ -995,6 +1203,31 @@ def _erase_rows_by_id(store, field):
     return run
 
 
+def _erase_vsb_assurance(name, acct):
+    """W2815 (V07, P13.12 ACCEPT 3) - an entity's assurance files (vsb_assurance/, one per entity): the person's account id
+    on each evidence entry they made becomes "an erased account"; every profile and entry is kept with the entity
+    (decision 19), and no entity is deleted. Each file is read whole under its lock first; one that cannot be read stops
+    the erasure here, said."""
+    from agentic_core.assurance import entity as _ae
+    from agentic_core.config import StoreUnavailable
+    try:
+        return _ae.erase_person((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_mcp_grants(name, acct):
+    """W2903 (MCP-A03, P14.3) - the one grant ledger (mcp/grants.json): every grant of the person's account is revoked
+    (if it was not) and its account id becomes "an erased account"; no grant is removed. Read whole under its lock
+    first; a ledger that cannot be read stops the erasure here, said."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.mcp import grants as _g
+    try:
+        return _g.erase_person((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
 #  review 2 of W2707 - the two stores keyed by the name itself that the erasure reaches, by the account's id
 WORKSPACE_KEY = ("the account's own file: the one under its name when its account made it (auth/owner_ids.py's "
                  "rule over the name and the file's last write), else the one beside it under its account id's "
@@ -1003,6 +1236,9 @@ WORKSPACE_KEY = ("the account's own file: the one under its name when its accoun
 FORECAST_KEY = ("the account's id: the forecast under its name when its account composed it (auth/owner_ids.py's "
                 "rule over the name and generated_at), and the one under its account id's digest (review 2 of "
                 "W2707); an earlier account's under a name since given to this person is kept")
+#  W3102 review 2 - a roster entry or a hold's reviewer: the name kept with the account id it was given for
+REVIEWER_KEY = ("the account's id (account_id or reviewer_account_id beside the name; an entry written before W3102 by "
+                "the migration's rule over the name and the time it states)")
 #  each erasable store's method, in the order the erasure runs it (the register's entries name the same keys)
 ERASERS = {
     "user_workspace": ("the workspace and the profile (one file per account)", WORKSPACE_KEY, _erase_workspace),
@@ -1020,7 +1256,12 @@ ERASERS = {
                         "(owner_id)", _erase_interactions),
     "sign_in_days.json": ("sign-in days", "the account's id", _erase_sign_in_days),
     "work_budget.json": ("the work budget's per-owner figure", "the account's name", _erase_work_budget),
-    "care/holds.json": ("held care scores (W1718)", BY_ID, _erase_care_holds),
+    "care/holds.json": ("held care scores (W1718); on another's hold that names the person as its reviewer, the "
+                        "reviewer becomes \"an erased account\" and the id beside it is taken out (W3102 review 2)",
+                        BY_ID, _erase_care_holds),
+    #  W3102 review 2 (FU-2423) - the names W3102 keeps beside an account id
+    "care/reviewers.json": ("the person's place on the roster of clinical reviewers (W1718, W3102 review 2)",
+                            REVIEWER_KEY, _erase_care_roster),
     #  review 2 (records), W2202 - the erasure takes the person from a seat's history too
     "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store, built in M11, "
                           "in review)", "the account's id",
@@ -1110,6 +1351,20 @@ ERASERS = {
     "computed:agentic_core/science/evidence.py:_path": (
         "the person's evidence file whole: sources, retrievals, cited spans and the text kept of them, claims and links "
         "(W2302, W2303)", "the account's id (the file is named by its digest)", _erase_evidence),
+    #  W3102 review 2 (FU-2423) - kept records: the person's name and the account id beside it replaced
+    "capital_fund.json": ("the asker of an allocation or a request (W3102 review 2): each kept, a past record never "
+                          "repriced or removed; requested_by becomes \"an erased account\" and the id beside it is "
+                          "taken out", BY_ID, _erase_fund_asker),
+    "change_control": ("the submitter of a change and the asker of a fund request a change carries (W3102 review 2): "
+                       "each change kept, the record of what was decided; submitted_by and requested_by become \"an "
+                       "erased account\" and the id beside each is taken out; the decided body is untouched", BY_ID,
+                       _erase_change_submitter),
+    "computed:agentic_core/science/gmp_signoff.py:_p": (
+        "the maker of a GMP record (W3102 review 2): each record kept, the entity's quality record; its owner_id (and "
+        "the key it is kept under) becomes \"an erased account\" and the id beside it is taken out; the QA roster is "
+        "kept whole (SC02)", BY_ID, _erase_gmp_maker),
+    "scholar_roster.json": ("the account id W3102 kept on the person's scholars' roster entry taken out (W3102 review "
+                            "2); the roster itself is kept by rule (W1974)", REVIEWER_KEY, _erase_scholar_roster_id),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
@@ -1117,13 +1372,16 @@ KEPT = {
     "entity records": ("every entity record the person owns, whole: vsb_entities, business_plans, deliverables, "
                        "living_vsbs, the board packs and the cascades (with the structural twin a cascade wrote for "
                        "its entity, W1972), " + ENTITY_KEPT),
-    "ledger postings": "the economy's postings and the Capital Fund: a past record is never repriced or removed",
+    "ledger postings": ("the economy's postings and the Capital Fund: a past record is never repriced or removed (the "
+                        "asker's name on an allocation or a request is replaced, W3102 review 2)"),
     "the UEG chain": "a hash chain: an entry removed breaks it (verify_chain still verifies; its count does not fall)",
     "the native AI log": "ueg_native_ai.log is a hash chain too: a line removed breaks it",
-    "change control": "a change request is the platform's record of what was decided, sealed in the UEG chain",
+    "change control": ("a change request is the platform's record of what was decided, sealed in the UEG chain (its "
+                       "submitter's name is replaced, W3102 review 2; who reviewed and decided it is kept)"),
     "GMP records": ("a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); with them "
                     "the QA roster, which keeps the name an administrator typed for each signatory and, for each "
-                    "binding it replaced, that name again (SC02)"),
+                    "binding it replaced, that name again (SC02); the maker's name on a GMP record is replaced "
+                    "(W3102 review 2)"),
     #  W2302 (SC02, review 2) - the single-user evidence file: written with sign-in off, it names no account
     "the single-user evidence file": ("science/evidence/_single.json, written with sign-in off, names no account, so "
                                       "no account's erasure can tell whose it is; with sign-in on only an "
@@ -1240,8 +1498,11 @@ def _end_access(name, acct):
             f"{ended.get('api_keys_revoked', 0)} API keys revoked; every token issued before is refused")
 
 
-def erase(name: str) -> dict:
-    """Erase one made-up person, store by store; returns the report (counts and reasons, no part of the name)."""
+def erase(name: str, journal: bool = True) -> dict:
+    """Erase one made-up person, store by store; returns the report (counts and reasons, no part of the name).
+    W2114 (merged round G06) - then the hook table's rows (agentic_core/auth/erase_person.py HOOKS: the ONE table later
+    rounds add their erase steps to, integration I7), and a completed erasure is one line of the erasure journal, which
+    any restore replays before serving (journal=False only for that replay, which records its own line)."""
     report = {"done": [], "kept": [{"what": k, "why": v} for k, v in KEPT.items()], "stopped": None,
               "external": EXTERNAL_BEYOND_REACH, "periods": f"every period is {NOT_DECIDED}: {RULING_2026_11_22}",
               "entities": [], "account": None}
@@ -1270,9 +1531,17 @@ def erase(name: str) -> dict:
                                                       "it stopped"}
             return report
         report["done"].append({"store": key, "what": what, "by": by, "removed": n})
+    from agentic_core.auth import erase_person as _ep2114
+    for key, (what, by, target) in _ep2114.HOOKS.items():
+        try:
+            n = _ep2114.run_hook(target, name, acct)
+        except (Refused, OSError) as exc:
+            report["stopped"] = {"store": key, "why": _unnamed(f"{exc}, so the erasure stopped here", name)}
+            return report
+        report.setdefault("hooks", []).append({"store": key, "what": what, "by": by, "removed": n})
     if already:
         report["account"] = "already removed before this erasure: its name is in the names' history as removed"
-        return report
+        return _journalled(report, name, acct, journal)
     from agentic_core.auth import remove_account
     removed, why = remove_account.remove(name)
     if removed is None:
@@ -1281,13 +1550,31 @@ def erase(name: str) -> dict:
         return report
     report["account"] = ("removed from the users store with its API keys; its tokens are refused from their next "
                          "request; " + remove_account.RULE)
+    return _journalled(report, name, acct, journal)
+
+
+def _journalled(report: dict, name: str, acct, journal: bool) -> dict:
+    """W2114 - a completed erasure's line in the erasure journal (its key and counts): what a restore replays. A
+    journal that could not be appended is said in the report (the erasure itself is done)."""
+    if not journal:
+        report["journal"] = "not journalled again: this erasure is a replay of the journal's own line"
+        return report
+    from agentic_core.auth import erase_person as _ep2114
+    try:
+        j = _ep2114.journal_erased(name, acct, report)
+        report["journal"] = ("journalled (" + ", ".join(j["written"]) + ")" +
+                             (f"; not written to: {', '.join(j['failed'])}" if j["failed"] else "") +
+                             ": a restore replays it before serving")
+    except (OSError, ValueError) as exc:
+        report["journal"] = (f"NOT journalled ({type(exc).__name__}): a restore of a snapshot taken before this "
+                             "erasure would not replay it; run the erasure again after any restore")
     return report
 
 
 def report_text(report: dict) -> str:
     """The erasure's report as lines a person reads (counts and reasons only)."""
     lines = []
-    for d in report["done"]:
+    for d in report["done"] + (report.get("hooks") or []):                      # W2114 - the hook table's rows too
         lines.append(f"  erased  {d['store']}: {d['removed']} ({d['what']}; by {d['by']})")
     for k in report["kept"]:
         lines.append(f"  kept    {k['what']}: {k['why']}")
@@ -1305,6 +1592,8 @@ def report_text(report: dict) -> str:
         lines.append(f"  NOT REACHED  {report['not_reached']}")
     if report.get("external_calls"):
         lines.append(f"  external calls: {report['external_calls']}")
+    if report.get("journal"):                                                    # W2114
+        lines.append(f"  journal: {report['journal']}")
     lines.append(f"  {report['external']}")
     lines.append(f"  {report['periods']}")
     return "\n".join(lines)

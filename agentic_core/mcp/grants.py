@@ -1,0 +1,309 @@
+"""W2903 (MCP-A03, P14.3) - THE GRANT: who may read what through the platform's read-only stdio server.
+
+THE ONE GRANT AND DELEGATION LEDGER (integration I6 of the merged plan, rounds_v2): data_path("mcp", "grants.json"),
+one list of records, each with a `kind`. MCP-A03 makes the first kind, KIND_MCP; the later rounds ADD KINDS here and
+make no ledger of their own (AP-03 peers and AP-04 delegations, merged round G19; MCP-B04's per-owner grants and
+person scope, and MCP-C01's agreements between entities, merged round G34). A record is never deleted: revoking it, or
+an erasure, marks it.
+
+A GRANT (KIND_MCP) is made only at the platform machine's own terminal:
+    python -m agentic_core.mcp grant --scope platform | entity:<vsb_id> --days N [--account NAME]
+  * the scope is the platform, or ONE entity. PERSON SCOPE IS NOT OFFERED (held to Phase B, P14.10): any other scope
+    is refused;
+  * N is 1 to MAX_DAYS (30);
+  * an ENTITY scope only when owner_ids.is_owner(the granting account, the entity): an administrator is refused another
+    account's entity (B3). Never may(), which lets an administrator through;
+  * a PLATFORM scope only when the granting account is an administrator with sign-in on, or sign-in is off (the one
+    person);
+  * refused unless stdin, stdout and stderr are one terminal; refused inside an agent session (AGENT_MARKERS: names of
+    environment variables only, kept equal to O03's agent environments, agentic_core/capability_lifecycle.py
+    AGENT_MARKERS where that module is present);
+  * the scope is typed again.
+  The record: {id, kind, scope, account_id, signin_mode, data_root, made_at, expires_at, projections,
+  made_at_terminal: true, revoked_at}. data_root is a digest of the data root's path, never the path. HONEST LIMIT
+  (docs/DEPLOYMENT.md): a terminal check cannot prove a person; it is the standing of the Owner's other terminal
+  records.
+
+AT EVERY CALL (call_allowed): the grant is current (not revoked, not expired), its sign-in mode and data root are
+this process's, and its account is re-checked: is_owner for an entity scope, the administrator role for a platform
+scope, never may().
+
+Nothing here listens, connects, launches or reaches a model. Admission is docs/PERMITTED_USE.json's row only
+(mcp_host_owner_machine, admission false): a grant is not admission, and the server refuses to start without both."""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import os
+import pathlib
+import re
+import secrets
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
+
+KIND_MCP = "mcp_grant"
+#  W3104 (merged round G08, P16.33) - an administrator's access grant to a customer business's records, made and read by
+#  agentic_core/auth/access_grants.py (its own fields; its ids "access-...", never this module's "grant-...")
+KIND_CUSTOMER_ACCESS = "customer_access"
+#  I6 - the ledger's kinds; a later round adds its kind here, with its own fields, and no other ledger
+KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS)
+LEDGER = ("mcp", "grants.json")
+MAX_DAYS = 30
+PLATFORM = "platform"
+ENTITY_SCOPE = re.compile(r"^entity:(vsb-[0-9a-f]{10})\Z")
+GRANT_ID = re.compile(r"^grant-[0-9a-f]{16}\Z")
+ERASED = "an erased account"
+#  O03's agent environments: the names of environment variables an agent session sets (never a model's name)
+AGENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED",
+                 "AIDER_SESSION", "OPENHANDS_SESSION", "GEMINI_CLI", "CURSOR_AGENT", "WS_AGENT_SESSION")
+#  the fields a served grant must still carry in the ledger at every call (call_allowed)
+SERVED_FIELDS = ("kind", "scope", "account_id", "signin_mode", "data_root", "made_at", "expires_at", "projections")
+PLATFORM_PROJECTIONS = ("resources.list", "resources.contract", "resources.availability", "compositions.propose",
+                        "plan.status")
+
+
+class Refused(ValueError):
+    """A grant refused; the message is a fixed sentence naming why, never a name or a path."""
+
+
+def _now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+
+
+def _stamp(t: datetime.datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse(s: Any) -> Optional[datetime.datetime]:
+    try:
+        return datetime.datetime.strptime(str(s), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
+def ledger_path() -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("mcp")) / "grants.json"          # LEDGER
+
+
+def signin_mode() -> str:
+    from agentic_core.auth.core import auth_enabled
+    return "on" if auth_enabled() else "off"
+
+
+def data_root() -> str:
+    """A digest of the data root this process reads (its resolved path), never the path itself."""
+    from agentic_core.config import settings                        # the root data_path joins onto
+    root = str(pathlib.Path(settings.data_dir).resolve())
+    return "sha256:" + hashlib.sha256(root.encode("utf-8")).hexdigest()
+
+
+def parse_scope(text: Any) -> Tuple[str, Optional[str]]:
+    """("platform", None) or ("entity", vsb_id); anything else - a person's scope among it - is refused."""
+    if text == PLATFORM:
+        return PLATFORM, None
+    m = ENTITY_SCOPE.match(text) if isinstance(text, str) else None
+    if m:
+        return "entity", m.group(1)
+    raise Refused("refused: a scope is platform or entity:<vsb_id>; no other scope is offered (person scope waits "
+                  "for Phase B)")
+
+
+def read() -> List[Dict[str, Any]]:
+    """The ledger read whole (StoreUnavailable when it cannot be); [] when there is none."""
+    from agentic_core.config import read_json_strict
+    rows = read_json_strict(ledger_path(), list, expect=list)
+    return [r for r in rows if isinstance(r, dict)]
+
+
+def _entity(vsb_id: str) -> Optional[Dict[str, Any]]:
+    """The entity record, its id checked first; None for none or one not read whole."""
+    from agentic_core.assurance.entity import valid_id
+    if not valid_id(vsb_id):
+        return None
+    from agentic_core.config import StoreUnavailable, data_path, read_json_strict
+    try:                                                   # the entity store's own folder (api/vsb.py _VSB_STORE)
+        rec = read_json_strict(pathlib.Path(data_path("vsb_entities")) / f"{vsb_id}.json", None, expect=dict)
+    except (OSError, StoreUnavailable):
+        return None
+    return rec if isinstance(rec, dict) and rec.get("vsb_id") == vsb_id else None
+
+
+def account_named(name: Any) -> Optional[Dict[str, Any]]:
+    """The users store's account under this name (with its name), or None."""
+    from agentic_core.auth import owner_ids
+    if not isinstance(name, str) or not name:
+        return None
+    try:
+        acct = owner_ids._users().get(name)
+    except owner_ids.Unread:
+        return None
+    return {**acct, "username": name} if isinstance(acct, dict) else None
+
+
+def _account_by_id(account_id: Any) -> Optional[Dict[str, Any]]:
+    from agentic_core.auth import owner_ids
+    acct = owner_ids.account_by_id(account_id)
+    return dict(acct) if isinstance(acct, dict) else None
+
+
+def scope_allowed(kind: str, vsb_id: Optional[str], account: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Why this account may not hold this scope now, or None. is_owner for an entity, never may()."""
+    from agentic_core.auth import owner_ids
+    on = signin_mode() == "on"
+    if on and not isinstance(account, dict):
+        return "refused: no account (with sign-in on, a grant names the account it is made for)"
+    if kind == "entity":
+        ent = _entity(vsb_id or "")
+        if ent is None or not owner_ids.is_owner(account, ent):
+            return "refused: an entity scope is granted only by the entity's owner"
+        return None
+    if kind == PLATFORM:
+        if on and account.get("role") != "admin":
+            return "refused: a platform scope is granted only by an administrator (or the one person, sign-in off)"
+        return None
+    return "refused: not a scope offered"
+
+
+def terminal_refusal(env: Optional[Mapping[str, str]] = None,
+                     isatty: Optional[Callable[[int], bool]] = None,
+                     ttyname: Optional[Callable[[int], str]] = None) -> Optional[str]:
+    """Why a grant may not be made here, or None: an agent session; stdin, stdout and stderr not all one terminal."""
+    e = os.environ if env is None else env
+    try:
+        from agentic_core import capability_lifecycle as _cl       # O03's list, where it is present (merged G04)
+        markers = tuple(getattr(_cl, "AGENT_MARKERS", ())) or AGENT_MARKERS
+    except ImportError:
+        markers = AGENT_MARKERS
+    if any(str(e.get(m) or "").strip() for m in markers):
+        return "refused: a grant is never made inside an agent session"
+    tty = isatty or os.isatty
+    if not all(tty(fd) for fd in (0, 1, 2)):
+        return "refused: a grant is made at a terminal: stdin, stdout and stderr must all be one terminal"
+    name = ttyname if ttyname is not None else getattr(os, "ttyname", None)
+    if name is not None:
+        try:
+            if len({name(fd) for fd in (0, 1, 2)}) != 1:
+                return "refused: a grant is made at a terminal: stdin, stdout and stderr must all be one terminal"
+        except OSError:
+            return "refused: a grant is made at a terminal: stdin, stdout and stderr must all be one terminal"
+    return None
+
+
+def projections_for(kind: str) -> List[str]:
+    from agentic_core.assurance.entity import MCP_PROJECTIONS_ALLOWED
+    return list(PLATFORM_PROJECTIONS if kind == PLATFORM else MCP_PROJECTIONS_ALLOWED)
+
+
+def make(scope: str, days: int, account: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Append a grant (the terminal's checks are the caller's: __main__ grant). Refused: a scope not offered, days out
+    of 1..MAX_DAYS, an account that may not hold the scope. Returns the record."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    kind, vid = parse_scope(scope)
+    if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= MAX_DAYS:
+        raise Refused(f"refused: a grant lasts 1 to {MAX_DAYS} days")
+    why = scope_allowed(kind, vid, account)
+    if why:
+        raise Refused(why)
+    now = _now()
+    rec = {"id": "grant-" + secrets.token_hex(8), "kind": KIND_MCP, "scope": scope,
+           "account_id": owner_ids.account_id_of(account) if signin_mode() == "on" else None,
+           "signin_mode": signin_mode(), "data_root": data_root(), "made_at": _stamp(now),
+           "expires_at": _stamp(now + datetime.timedelta(days=days)), "projections": projections_for(kind),
+           "made_at_terminal": True, "revoked_at": None}
+    p = ledger_path()
+    with store_lock(p):
+        rows = read_json_strict(p, list, expect=list)
+        rows.append(rec)
+        atomic_write_json(p, rows)
+    return rec
+
+
+def revoke(grant_id: Any) -> bool:
+    """Mark the grant revoked (never deleted). False when no such grant, or already revoked."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if not isinstance(grant_id, str) or not GRANT_ID.match(grant_id):
+        return False
+    p = ledger_path()
+    with store_lock(p):
+        rows = read_json_strict(p, list, expect=list)
+        hit = [r for r in rows if isinstance(r, dict) and r.get("id") == grant_id and not r.get("revoked_at")]
+        for r in hit:
+            r["revoked_at"] = _stamp(_now())
+        if hit:
+            atomic_write_json(p, rows)
+    return bool(hit)
+
+
+def current(grant_id: Any) -> Optional[Dict[str, Any]]:
+    """The grant by its id when it is an MCP grant, not revoked and not expired; else None. Its id is checked before
+    the ledger is read."""
+    if not isinstance(grant_id, str) or not GRANT_ID.match(grant_id):
+        return None
+    try:
+        rows = read()
+    except Exception:                                      # noqa: BLE001 - a ledger not read whole grants nothing
+        return None
+    for r in rows:
+        if r.get("id") == grant_id and r.get("kind") == KIND_MCP and not r.get("revoked_at"):
+            exp = _parse(r.get("expires_at"))
+            return r if exp is not None and exp > _now() else None
+    return None
+
+
+def start_mismatch(grant: Dict[str, Any]) -> Optional[str]:
+    """S6 - the grant's sign-in mode and data root against this process's: the fixed sentence for a mismatch."""
+    if grant.get("signin_mode") != signin_mode():
+        return "mcp: refused: the grant was made with sign-in in another mode than this process's"
+    if grant.get("data_root") != data_root():
+        return "mcp: refused: the grant was made for another data root than this process's"
+    return None
+
+
+def call_allowed(grant: Dict[str, Any]) -> bool:
+    """At every call: the grant still current and still this process's, and its account re-checked (is_owner for an
+    entity scope, the administrator role for a platform scope; never may())."""
+    from agentic_core.auth import owner_ids
+    g = current(grant.get("id"))
+    if g is None or start_mismatch(g) is not None:
+        return False
+    #  review 2 of G03 - the ledger's record is the one served: a record changed under the same id since the session
+    #  started (its scope, account, projections or expiry) is not this grant, so nothing is widened in place
+    if any(g.get(k) != grant.get(k) for k in SERVED_FIELDS):
+        return False
+    try:
+        kind, vid = parse_scope(g.get("scope"))
+    except Refused:
+        return False
+    if signin_mode() == "on":
+        acct = _account_by_id(g.get("account_id"))
+        if acct is None:
+            return False
+    else:
+        acct = None
+    if kind == "entity":
+        ent = _entity(vid or "")
+        return ent is not None and owner_ids.is_owner(acct, ent)
+    return signin_mode() == "off" or (isinstance(acct, dict) and acct.get("role") == "admin")
+
+
+def erase_person(account_id: Any) -> int:
+    """The erasure's step (the hook table's row HOOKS["mcp"], run by agentic_core.retention.erase): every grant of
+    this account is revoked (if it was not) and its account id becomes "an erased account". No record is removed. Returns the records changed."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if not isinstance(account_id, str) or not account_id:
+        return 0
+    p = ledger_path()
+    if not p.exists():
+        return 0
+    with store_lock(p):
+        rows = read_json_strict(p, list, expect=list)
+        n = 0
+        for r in rows:
+            if isinstance(r, dict) and r.get("account_id") == account_id:
+                r["account_id"] = ERASED
+                r["revoked_at"] = r.get("revoked_at") or _stamp(_now())
+                n += 1
+        if n:
+            atomic_write_json(p, rows)
+    return n

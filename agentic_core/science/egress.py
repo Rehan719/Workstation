@@ -595,8 +595,11 @@ def screen_forms(texts: Any) -> list:
     out = []
     for raw in texts:
         t = str(raw)
-        f = unicodedata.normalize("NFKC", t).casefold()
-        bare = "".join(c for c in unicodedata.normalize("NFKD", f) if not unicodedata.combining(c))
+        #  W2901 (MCP-A01): the two steps live in agentic_core/ai/data_class.py (kept_text_form is built from them);
+        #  read back here unchanged in behaviour
+        from agentic_core.ai import data_class as _dc2901
+        f = _dc2901.folded_form(t)
+        bare = _dc2901.marks_off(f)
         spaced = re.sub(r"[\W_]+", " ", bare).strip()
         joined = re.sub(r"(?<=\w)[-.'\u2019_/+](?=\w)", "", bare)
         words = spaced.split()
@@ -720,6 +723,12 @@ def request(provider: str, operation: str, params: Dict[str, Any], priority: str
         url, query, spec = build(op_row, operation, params)
         if topic_kept(list(query.values()) + [urllib.parse.unquote(url.split("/", 3)[-1])]):   # review 2: unquoted
             raise Refusal("refused", KEPT_TOPIC)
+        #  W2307 (G05; P10.8 clause 2) - the hazardous-research screen over what would be sent, BEFORE it is sent. It
+        #  fails closed: with no pattern file configured nothing is sent (hazard.NOT_CONFIGURED); a refusal sends nothing
+        from agentic_core.science import hazard as _hz2307
+        _scr = _hz2307.screen(list(query.values()) + [urllib.parse.unquote(url.split("/", 3)[-1])], "query_plan")
+        if _scr["outcome"] != "not_refused":
+            raise Refusal("refused", _scr["said"])
         if spec.get("full_text"):
             if op_row.get("full_text") != "oa_licensed_only":
                 raise Refusal("refused", FULL_TEXT_NO.format(why="this provider's row does not allow it"))

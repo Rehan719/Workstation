@@ -37,10 +37,19 @@ KEPT_MODULES = ("agentic_core/religious_domain/", "agentic_core/care/", "agentic
 #  child_mode.py, qep_*.py, quran_quotes.py, agentic_core/reactor/religion/, agentic_core/governance/legal/,
 #  agentic_core/auth/child_accounts.py, the QEP components and the Religion and Care hubs, knowledge/Religion/,
 #  products/Religion/ and products/Care/, and their copies under _archive/ - over 500 tracked files. A path is refused
-#  when any part of it NAMES a kept domain (casefolded), wherever it lies; refusing too much is the safe side.
+#  when any part of it NAMES a kept domain (in the one kept-text form, W2901), wherever it lies; refusing too much is the
+#  safe side.
 KEPT_WORDS = re.compile(r"religio|quran|qur.an|islam|tafsir|hadith|fiqh|sirah|tajw[ie]e?d|qiraat|aqidah|dawah|"
                         r"tazkiyah|ijazah|scholar|(?<![a-z])qep|(?<![a-z])care(?!er)|medical|clinical|legal|child|kids|"
                         r"pupil|safeguard")
+
+
+def kept_form(rel: str) -> str:
+    """W2901 - the form of a path the kept screen reads (agentic_core/ai/data_class.py kept_text_form)."""
+    from agentic_core.ai import data_class as _dc
+    return _dc.kept_text_form(rel)
+
+
 MAX_FILES = 40
 MAX_BYTES = 400_000
 COMMIT = re.compile(r"^[0-9a-f]{7,64}$")
@@ -51,9 +60,13 @@ class Refused(ValueError):
 
 
 def _git(*args: str, data: Optional[bytes] = None) -> bytes:
-    r = subprocess.run(["git", *args], cwd=str(TREE), capture_output=True, input=data, timeout=120,
-                       env={"PATH": __import__("os").environ.get("PATH", ""), "GIT_TERMINAL_PROMPT": "0",
-                            "GIT_NO_LAZY_FETCH": "1", "HOME": str(TREE / ".git")})
+    #  merged round G07 (W2011): reached from the app now (the replay's job runner); a machine with no git is a refusal
+    try:
+        r = subprocess.run(["git", *args], cwd=str(TREE), capture_output=True, input=data, timeout=120,
+                           env={"PATH": __import__("os").environ.get("PATH", ""), "GIT_TERMINAL_PROMPT": "0",
+                                "GIT_NO_LAZY_FETCH": "1", "HOME": str(TREE / ".git")})
+    except (OSError, subprocess.SubprocessError):
+        raise Refused(f"git {args[0]} could not be run here, so nothing is listed or sent") from None
     if r.returncode != 0:
         raise Refused(f"git {args[0]} could not be read at this commit")
     return r.stdout
@@ -107,7 +120,10 @@ def path_refusal(rel: str, tracked: set, roots: List[str]) -> Optional[str]:
     for r in roots:
         if low == r.rstrip("/") or (r.endswith("/") and low.startswith(r)):
             return f"{rel} is a store path (store_paths.py or the Owner's records), which never leaves"
-    if low.startswith(KEPT_MODULES) or KEPT_WORDS.search(low):
+    #  W2901 (MCP-A01; closes F2): the kept screen reads the one kept-text form (data_class.kept_text_form: Cf removed,
+    #  NFKC, casefolded, marks stripped), so a full-width or zero-width spelling of a kept word is a kept word
+    form = kept_form(rel)
+    if form.startswith(KEPT_MODULES) or KEPT_WORDS.search(form):
         return f"{rel} is a module of a domain kept on the platform (religion, care, legal, children), which never leaves"
     if rel not in tracked:
         return f"{rel} is not a tracked file at this commit"

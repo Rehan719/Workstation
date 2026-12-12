@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-29 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740, W1732). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-12-11 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740, W1732, W3401). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -72,6 +72,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
    (The two committed audit records under docs/fidelity_runs/ that carried text of a private kind were edited
    in the cloud session on 2026-11-20, as recommended and with your go-ahead; git history keeps the earlier
    text, as ruled on 2026-10-14.)
+   - G04 (V11, OS-01b): my two sittings, which only this machine can run and which refuse in CI, on the release
+     machine and inside an agent session, so I type them myself in a plain terminal, not through Claude Code.
+     Sitting (1), about 21-23 December (FU-2412): python scripts/dependency_audit.py --write-pip --online (OSV
+     for advisories and PyPI for each installed Python package's licence; only package names and versions leave
+     this machine), then a reason for each open advisory in docs/DEPENDENCY_AUDIT.json, or my acceptance of one
+     with python scripts/dependency_audit.py --accept --ecosystem pypi --package NAME --advisory ID --reason
+     "WORDS" (I type the id again); then, for each gap a library, agent or service round needs, python
+     scripts/capability_watch.py search --online --gap FU-#### --kind library --function "FUNCTION"
+     --candidates NAME (a model: --kind model --hub <the repository id>; the repository id stays in data/ and only its slot
+     and keyed tag reach the register). Sitting (2), about 4 January, then monthly and before any redeploy:
+     python scripts/capability_watch.py watch --online --native-ai http://localhost:8000 (it raises register
+     rows and changes nothing). After either: python scripts/capability_watch.py check and python
+     scripts/dependency_audit.py --check, then commit the records on my branch and push.
 6. Then continue the plan: python scripts/followups.py priority | head -30 lists the open rows. No capped
    fidelity re-run is held before the final audit (P5.22): the Owner allowed one mid-way audit (W675) and ruled
    that the next is the final, uncapped one, after the fifth phase and the sign-in readiness round.
@@ -299,6 +312,17 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   you say otherwise; about 21:50, children given those two too, guardians informed at sign-up; about 22:20, three
   accounts of yours (the administrator, an adult learner and a made-up child learner) in place of a grants system.
   W1740 recorded each where the work reads it.
+- **Ruled on 11 December, about 21:40:** in your words "I want to go with all your recommendations, ensure pre release
+  to public everything is build complete product": every recommendation of the paper of open decisions put to you that
+  day accepted, groups A to G with C30, C31, E13 and G7 added later, and every default confirmed except where that paper
+  says otherwise (G1). Among them: an Owner-only local preview of the whole product; public release feature by
+  feature (B1); a first launch for adults only with virtual money only (B2); the solicitor the only outside professional before
+  launch (B3); a low-cost UK street address rented before public launch (B7); no fix approved by the immune reflex
+  itself (C1); no real money at launch (D1); children's features held from the public, you named the safeguarding lead
+  for review and preview (E1 to E3); text-exact religious features signed off by your own dated record if no scholar has
+  answered (E5); and everything built before public release. W3401 recorded each where the work reads it: thirty-six
+  rows closed, seven moved to the item that builds each, and the rows that still need an act of yours kept below with a
+  dated line.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
@@ -359,6 +383,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     Friday 8 January 2027; you sent the acceptance that afternoon. As you ruled at about 20:45 that day (W1740): no
     further letters until the product is complete; the legal review follows build complete, and you tell the solicitor
     nearer the time.
+    As you ruled on 11 December (decision B3, W3401): the solicitor only before launch: one fixed-fee review (£500 +
+    VAT, accepted on 28 November) of the privacy notice, the terms, the Law pages and a short look at the data
+    protection impact assessment, sent once at build complete; every other outside check is deferred with its trigger.
+    Under D1 nothing is charged until the same review has covered the terms' 14-day cancellation right and the
+    subscription rules. Sending the documents and the engagement are the Owner's acts; the row stays open.
   - Five to eight short interviews with teachers or tutors before the first offer is chosen (FU-1818). Each ends
     by showing both outputs, labelled, as you ruled on 2026-11-22.
     As you accepted on the evening of 2026-11-22, the interview record format W1201 defines is accepted, and it may
@@ -370,11 +399,16 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     now, and revisited with what these interviews say.
     As you ruled at about 14:15 that day (item 4, W1740): a festival, "God" or "Muhammad" triggers the teaching screen
     only with its story or faith, revisited after these interviews.
+    As you ruled on 11 December (decision B6, W3401): the teacher interviews are deferred until after launch; their
+    trigger: before a paid teaching offer is chosen. The interviews are the Owner's act after launch; the row stays
+    open.
   - Filing the record of the 27 lessons you ratified on 2026-11-22 on the store that holds Change Control, through
     POST /api/v1/method/amendment (FU-1907).
     As you ruled on 2026-11-28 (decision 14, W1696): when convenient. Your local session reported that day that it
     waits until PR #470 is merged into main (1 December) and local-owner takes main, since the batch is on
     main-l1fsqo, and is then filed.
+    As you ruled on 11 December (decision G5, W3401): yes: the batch is filed at the next laptop sitting, about 5
+    minutes. The filing is the Owner's act; the row stays open until it is filed.
   - Running the credential history scan (W1208) on a full mirror clone on this machine, as you accepted on the
     evening of 2026-11-22, and rotating any value it names that is not yet rotated; your act, later. It stays yours
     after the credentials' row closed on your word, and so does checking the stale branches the cloud session lists
@@ -390,28 +424,38 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the site passes a retest of your live walk-through.
     You sent it on 2026-11-27 at 11:53:59, your own act ahead of that hold, which no longer covers it; the row stays
     open until the College answers.
+    As you ruled on 11 December (decision E4 and E5, W3401): at build complete the scholar is asked for a short launch
+    list first: confirm the Qur'an edition and review the fixed wording of the religious features chosen for launch;
+    the full list of 20 items follows after launch. If no scholar has answered by launch, the Owner may sign off
+    text-exact features (the verbatim licensed text, its search and the memorisation tools) by the Owner's own dated
+    record, and AI-written religious features stay held until a scholar signs them off (E5 amends the 5 December rule
+    that the scholar's list gates every religious item). Asking the scholar is the Owner's act; the row stays open
+    until a scholar engages.
   - A scholar's reading of the Arabic phrases the content scan holds unclassified (FU-2146, W1970): there is nothing
     to rule now; it waits on the scholar the letter above asks for, and no tester or AI reads them.
     As you ruled on 2026-11-28 (decision 6, W1696): send now; it was sent on 27 November, and your local session
     reported no answer yet that day; the roster stays empty until a scholar engages, and the row stays open.
-  - Naming the acoustic model recitation scoring aligns a take with (FU-2163, W1951): open-licensed, run on
-    this machine and never an outside service, and never trained, tuned or tested on the reference
-    recitations' publisher's content (question 54). Until it is named and its licence is read and entered
-    in the register of sources, every real take is answered "not assessed"; the teachers' marked
-    recordings (W1952) and a scholar's reading of the scope's wording (question 53) wait on the people you
-    name.
+    As you ruled on 11 December (decision E9, W3401): deferred to the scholar's full list after launch; the scan keeps
+    failing closed and no AI classifies scripture. The reading waits on the scholar the Owner engages; the row stays
+    open.
   - Supplying the recitations marked by qualified teachers (FU-2173, W1952): the set in the data folder
     (recitation_calibration_set.json, never committed), recordings kept off the
     repository, each with its reciter's consent record, at least two teachers with the qualification you
     enter for each, and each rule instance marked by two or more of them; then
     `python scripts/recitation_calibration.py generate --audio-dir <the recordings' folder>` and `check` on
     this machine. Until then no rule is calibrated and no finding may reach a learner.
+    As you ruled on 11 December (decision E8, W3401): deferred: recitation scores stay held from the public; the
+    trigger is two qualified, independent teachers engaged after launch. Scoring is seen in preview, not calibrated.
+    Supplying the marked set is the Owner's act; the row stays open.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
     row carries three measures the metrics document defers, not yet scheduled (FU-1839).
   - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares
     £8, £12 and £18, in interviews; it is customer-facing contact, held until the site passes a retest of your live
     walk-through.
     As you ruled on 2026-11-28 (decision 14, W1696): a small item, after the deploy.
+    As you ruled on 11 December (decision D3, W3401): the price and channel tests are deferred until after launch,
+    with the first real users; their trigger: before the first real charge. Each test is the Owner's act after launch;
+    the row stays open.
   - Creating the external model's key at the provider and setting a monthly spend cap of £20 there, once W1242,
     W1242c and W1258 are deployed (FU-1943), as you ruled on 2026-11-27: a small model from the provider the gateway
     already supports (Anthropic), the platform's hourly cap kept. The key is held only where the release machine
@@ -444,6 +488,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     January to early February.
     As you directed at about 15:35 that day (W1740): the outside reviewer comes only after the legal review, which
     since about 20:45 follows build complete.
+    As you ruled on 11 December (decision F4, W3401): the first outside reviewer is invited only after the audit, its
+    arising items and two dry AI tester passes, with sign-in on and the data protection fee paid (OD-V10 as
+    recommended). The invitation is the Owner's act; the row stays open.
   - In January 2027, once two AI tester passes in a row have found nothing serious and the live pass has run after
     the redeploy: your go for the first real invitations to the eleven roles (FU-1998). Until you say go, no round
     sends one.
@@ -487,160 +534,42 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - Naming the safeguarding lead (FU-2076, W1958): until you name one (your question 50's list), a child's
     "tell someone" message is kept in the queue and read by the administrator, and the child's page says so
     and shows the urgent routes. Recommended: name the lead before any real child is admitted.
-  - Supplying the licensed Quran text file for the AI's quotes (FU-2164, W1956): until it is in the tree and pinned,
-    every Arabic quote an AI makes is withheld; the scholar you engage confirms its edition. No tester or AI supplies it.
+    As you ruled on 11 December (decision E3, W3401): the Owner is named the safeguarding lead now, on the Owner's own
+    word, for the review and preview stage (made-up children only); before children's features go public, the lead
+    takes a recognised safeguarding course and the appropriate background check (part of E1's trigger). Naming the
+    lead in the platform is the Owner's act; the row stays open until it is recorded.
   - Choosing what the recirculation pre-flight says when an action fails (FU-2208, W2101): today it hands back
     the simulated Regulator's "repaired" answer; keep the call and have it say not repaired, or let the
     failure stand. It runs only when the heartbeat's recirculation loop is switched on.
+    As you ruled on 11 December (decision C3, W3401): the failure stands as a failure: the simulated repair's answer
+    is dropped. It fits MQ22 (4 December): the live interceptor stops constructing the simulated Reconfigulator in a
+    records round after the audit's notes. Nothing for the Owner to do; the row, unreached while the recirculation
+    loop is off, waits for that records round.
   - Supplying a licensed or authored 3D model for the articulation view (FU-2217, W1918): until it is supplied with
     its own row in docs/SOURCES.json, the view draws an authored placeholder figure, labelled as one. No tester or
     AI supplies it.
-  - Answering HQ2 (FU-2220, W2202): whether a seat's person fill may carry an engagement kind, start,
-    review-by and end dates and your dated attestation that the person agreed; until you say yes in words a
-    seat keeps a display label and an account id only, with its state. Recommended: yes, after the
-    solicitor's view (HQ9).
-  - Choosing the scholarly providers (FU-2297, W2304): which providers the platform may read published records
-    from, each with your dated decision. Recommended: Crossref and Europe PMC first, four more next,
-    scraping and licensed indexes never. Nothing is sent until you decide and turn it on at the machine.
-  - Reading the two providers' terms (FU-2298, W2304): Crossref's and Europe PMC's terms pages and API
-    documentation were not read (the round's environment refused their hosts); until they are, nothing
-    is admitted.
-  - Deciding OD-V0 (FU-2299, W2822), from the assurance mandate (Phase 13): Adopt the assurance phase (P13) in its
-    lean form: seven rounds and a small addition to the audit's opening round before the final audit, six rounds of
-    scripts and documents after it, the rest of the mandate kept as a list of ideas for later. Recommended: yes, as
-    designed. Default if you say nothing: this split (W2822 charters Phase 13 on it). Needed by: before the first
-    round (V01, about 8 December), which may start on the default.
-  - Deciding OD-V1 (FU-2300, W2822), from the assurance mandate (Phase 13): Who holds the hidden test cases
-    (holdouts) that the audit is checked against. Recommended: the Owner holds them: a secret made by one command at
-    the Owner's own terminal, never typed into or seen by an AI session, kept in the Owner's password manager with a
-    printed recovery sheet; the repository keeps only a fingerprint of it; the Owner runs the hidden test at the
-    audit's opening, once per configuration; afterwards the set is used up and may be revealed; a lost secret is
-    replaced before the audit at no other cost. Optional extra: a second, hand-written hidden set. Default if you
-    say nothing: Owner-held seeded holdouts only, used up after the audit. Needed by: before the audit's opening
-    (about early January).
-  - Deciding OD-V2 (FU-2301, W2822), from the assurance mandate (Phase 13): What to do with the mandate's reserve of
-    about £10,000 (£10,183 with contingency) and its professional fee ranges. Recommended: treat them as another
-    model's unsourced estimates (the check found no source for any of them): not plan figures, nothing budgeted from
-    them; once the product is complete, get two or three fixed-fee quotes from each professional the Owner chooses.
-    Default if you say nothing: nothing committed. Needed by: after the audit.
-  - Deciding OD-V3 (FU-2302, W2822), from the assurance mandate (Phase 13): Which outside professionals, and in what
-    order. Recommended: every one is an outside engagement that waits for the Owner: nothing is sent and no one is
-    engaged until the product is complete, unless the Owner rules an exception; then the solicitor first (pack about
-    27 January, as planned), a safeguarding reviewer before children's features open beyond review accounts, a
-    penetration test after the redeploy and before any public audience, others only when their feature is about to
-    go public. Dossiers are prepared after the audit and sent by no one but the Owner. Default if you say nothing:
-    the solicitor only, as already planned, after build complete. Needed by: after the audit.
-  - Deciding OD-V4 (FU-2303, W2822), from the assurance mandate (Phase 13): Whether to offer this assurance work as
-    a paid service to others. Recommended: not now: people could rely on it as professional assurance, with
-    negligence and misrepresentation risk. Default if you say nothing: not planned. Needed by: no date.
-  - Deciding OD-V5 (FU-2304, W2822), from the assurance mandate (Phase 13): Whether to apply for Cyber Essentials at
-    the government's 75% discount (gov.uk, 3 November 2026: as little as £80 and no more than £125 plus VAT for a
-    small business not certified in the last four years), available until March 2027 or until the funding runs out.
-    Recommended: applying is an outside engagement, so it waits for build complete unless the Owner rules an
-    exception; decide just after build complete (about 6-7 January), which still meets the March deadline in the
-    middle case; rule an exception now only to guard against the funding running out early or if the slow case
-    appears; check the exact date on gov.uk before deciding. Default if you say nothing: not applied. Needed by:
-    before the discount ends (March 2027, or earlier if the funding runs out).
-  - Deciding OD-V6 (FU-2305, W2822), from the assurance mandate (Phase 13): Whether to add developer scanning tools
-    (Hypothesis, Bandit, Semgrep and similar). Recommended: none added; the Python dependency check is run online on
-    the Owner's machine and checked offline, the same pattern as the npm audit (W2706). Default if you say nothing:
-    none added. Needed by: no date.
-  - Deciding OD-V7 (FU-2306, W2822), from the assurance mandate (Phase 13): One severity scale for the audit's
-    findings (gate C) and the AI testers' "serious". Recommended: critical (harm, a leak, money, a child, religious
-    content), high (a promised function wrong), medium, low; "serious" means critical or high. Default if you say
-    nothing: the proposed scale. Needed by: before the gates round (V05, W2805) lands, about mid-December.
-  - Deciding OD-V8 (FU-2307, W2822), from the assurance mandate (Phase 13): Whether a different AI model is used for
-    the checker that challenges the audit's findings. Recommended: use one only where the audit tool offers one;
-    otherwise the record says plainly "same model: errors may be shared". Default if you say nothing: record only.
-    Needed by: no date.
-  - Deciding OD-V9 (FU-2308, W2822), from the assurance mandate (Phase 13): What level of assurance to claim at a
-    first public release. Recommended: automated checks plus separated AI agents (said to share one model's blind
-    spots), plus whichever professionals the Owner has engaged, within their scope; never a certification the
-    product does not hold. Default if you say nothing: as recommended. Needed by: at release.
-  - Deciding OD-V10 (FU-2309, W2822), from the assurance mandate (Phase 13): The first outside reviewer's invitation
-    in early 2027. Recommended: it stays conditional: after the audit, its arising items, the AI tester passes and
-    the reproduction bundle (V12). Default if you say nothing: conditional. Needed by: after the AI tester passes.
-  - Deciding OD-V11 (FU-2310, W2822), from the assurance mandate (Phase 13): Whether a later public release may be
-    decided feature by feature (an unsigned item on one feature not blocking another). Recommended: not now: the
-    current rule (any unsigned item blocks public release) stands; revisit at the first public release. Default if
-    you say nothing: the current all-or-nothing rule. Needed by: at release.
-  - Deciding OD-M0 (FU-2394, W3024), from the MCP mandate (Phase 14): Add Phase 14 for MCP, now with everything built
-    before the audit as the Owner's rulings of 6 December (about 17:45 and 18:05) apply it: the core and phases B-F
-    built and tested locally, every activation off. Recommended: yes, as designed and as those rulings apply it; the
-    other model's 75-day programme is not adopted. Default if you say nothing: as chartered (W3024 charters Phase 14
-    on it). Needed by: before the read-only server round (MCP-A03, about mid-December).
-  - Deciding OD-M2 (FU-2395, W3024), from the MCP mandate (Phase 14): Let the Owner's own AI desktop app read the
-    Workstation through MCP, on the Owner's own machine only (platform facts and the Owner's entities' facts; never
-    people's words, religion, care, children's or legal material). Recommended: admit it when the Owner wants to use
-    it, by recording the dated permission row mcp_host_owner_machine and then making a grant at the Owner's own
-    terminal. Default if you say nothing: not admitted: built and tested, it refuses to start. Needed by: any time;
-    the Owner's dated row.
+    As you ruled on 11 December (decision E10, W3401): the labelled placeholder is kept and a licensed 3D model is
+    deferred. Supplying a model is the Owner's act, later; the row stays open.
   - Deciding OD-M3 (FU-2396, W3024), from the MCP mandate (Phase 14): Record the protocol test runs: about 20 minutes
     on the Owner's own machine at sitting (2), after round B04; the official MCP package is installed into a throwaway
     folder outside the project and run locally; folder paths, user name and machine name are replaced by placeholders
     before anything is saved. Recommended: do it at sitting (2), about Monday 4 January. Default if you say nothing:
     not recorded: the plan says not recorded (the Owner's step) and never claims it passed. Needed by: before the last
     round before the audit (M48, early January).
-  - Deciding OD-M5 (FU-2397, W3024), from the MCP mandate (Phase 14): Entities sharing tools with each other through
-    federation agreements. Recommended: the mechanism is built before the audit (MCP-C01) and none is made; each
-    agreement needs both owners' decisions, with the Owner's HQ12 answer as precedent. Default if you say nothing:
-    none made. Needed by: with HQ12.
-  - Deciding OD-M6 (FU-2398, W3024), from the MCP mandate (Phase 14): Remote MCP (over the internet, with sign-in).
-    Recommended: built before the audit with its listener off; switched on only after sign-in is on in a deployment
-    (the Owner's switch) and a penetration test before any public audience. Default if you say nothing: off. Needed
-    by: at the redeploy.
-  - Deciding OD-M7 (FU-2399, W3024), from the MCP mandate (Phase 14): Named connectors (for example a code host, an
-    office suite or a mail service). Recommended: each is an outside engagement (an account and its terms) that waits
-    for the Owner: after completion, one at a time, chosen by the Owner; until then the connector kit works against
-    local reference servers only. Default if you say nothing: none made. Needed by: after completion.
-  - Deciding OD-M8 (FU-2400, W3024), from the MCP mandate (Phase 14): Listing the Workstation in the public MCP
-    registry. Recommended: an outward communication: only after completion and the Owner's go; the entry is prepared
-    and never sent. Default if you say nothing: not listed. Needed by: after completion.
-  - Deciding OD-M9 (FU-2401, W3024), from the MCP mandate (Phase 14): An AI suggesting an MCP server or tool.
-    Recommended: recorded as a suggestion only: admitting a server is always the Owner's dated row, and approving a
-    call always a person's decision, never a machine's. Default if you say nothing: as recommended. Needed by: no
-    date.
-  - Deciding OD-O0 (FU-2402, W3024), from the continual-update mandate (Phase 15): Adopt Phase 15 as the
-    continual-update process, all of it built before the audit. Recommended: yes, as amended: eight rounds plus one
-    fix, about 80 builder-days, as the Owner's 17:50 and 18:05 rulings asked. Default if you say nothing: as designed
-    (W3024 charters Phase 15 on it). Needed by: before the first lifecycle round (OS-01a, about Wednesday 16
-    December).
-  - Deciding OD-O1 (FU-2403, W3024), from the continual-update mandate (Phase 15): Only a person approves a high-risk
-    change. Recommended: a reviewing model's approval, and the platform-health rule's verdict, on a high-risk or
-    critical change are recorded only as recommendations; the Board ratifies only a person's approval (the fix W3000).
-    Default if you say nothing: as recommended. Needed by: w3000.
-  - Deciding OD-O5 (FU-2404, W3024), from the continual-update mandate (Phase 15): The Owner's search and watch
-    sittings. Recommended: two sittings (OD-R6), then the watch monthly and before any redeploy; a project counts as
-    stale after 18 months with no release (a named setting). Default if you say nothing: as recommended. Needed by:
-    about Monday 21 December.
-  - Deciding OD-O6 (FU-2405, W3024), from the continual-update mandate (Phase 15): Confirm the corrections to the
-    other model's directive. Recommended: recitation scoring stays as the Owner ruled (P6.16, P6.18); choices are made
-    by comparison against what is in use, never by a weighted score; the merging and training mechanisms are built
-    (18:05) and outside-model output is never used as training data. Default if you say nothing: as recommended.
-    Needed by: no date.
-  - Deciding OD-O7 (FU-2406, W3024), from the continual-update mandate (Phase 15): Two declared packages are installed
-    but used by no code; two others the check named come in with other packages and must stay. Recommended: removing
-    the two is the Owner's word; until then each is a row only. Default if you say nothing: rows only. Needed by: no
-    date.
-  - Deciding OD-O8 (FU-2407, W3024), from the continual-update mandate (Phase 15): A loop's verified mark on work a
-    person commissioned. Recommended: held as verified by the loop, waiting for a person to accept it: no machine
-    closes a person's work. Default if you say nothing: held for a person. Needed by: w3000.
-  - Deciding OD-R0 (FU-2408, W3024), from the build-before-audit re-plan (Phases 14 and 15): Whether build work
-    includes the assurance scripts and registers that do not need the audit (V08a-V13) and every MCP phase's code with
-    its switch off. Recommended: yes, as the re-plan classifies them. Default if you say nothing: as classified.
-    Needed by: now (V11 may start about Monday 14 December).
-  - Deciding OD-R1 (FU-2409, W3024), from the build-before-audit re-plan (Phases 14 and 15): MCP's official library
-    (this carries OD-M1). Recommended: switch to the official MCP library in round B01, before the audit, so its
-    changes are tested before the audit and not after. Default if you say nothing: yes. Needed by: before B01 (about
-    Thursday 17 December).
-  - Deciding OD-R2 (FU-2410, W3024), from the build-before-audit re-plan (Phases 14 and 15): Which MCP protocol
-    revision (this carries OD-M4). Recommended: move to the 15 December revision before the audit if it is published
-    by about Monday 21 December; otherwise build on the July 2026 revision and record not published. Default if you
-    say nothing: as recommended. Needed by: about Monday 21 December.
-  - Deciding OD-R3 (FU-2411, W3024), from the build-before-audit re-plan (Phases 14 and 15): How remote AI apps sign
-    in. Recommended: with a token the platform issues, only for apps the Owner lists in advance; the sign-in pages
-    exist only while the Owner has remote access switched on. Default if you say nothing: as recommended. Needed by:
-    before B03 (about Tuesday 22 December).
+    How, once MCP-A03 and MCP-A04 have landed (W2902 built the tool; until then it says which round each direction
+    waits for and writes nothing): make a throwaway folder outside the clone, create a venv there and install the
+    official SDK into it (`pip install mcp`), never into the clone's own venv (the tool refuses to run from the
+    clone's venv, and refuses if `mcp` is importable there). Then, from the clone, run that folder's python:
+    `<throwaway folder>/venv/bin/python scripts/mcp_conformance.py record` (on Windows
+    `<throwaway folder>\venv\Scripts\python.exe scripts\mcp_conformance.py record`). It talks to the Workstation over
+    stdio only, nothing is sent anywhere, and before saving it replaces your folder paths, user name, machine name and
+    timestamps with placeholders, re-scans the result with the privacy screen and refuses to save if anything
+    remains. It writes docs/MCP_CONFORMANCE.json itself (recorded by "the Owner's run (script)", with the SDK's MIT
+    notice). Then, in the clone's own venv, `python scripts/mcp_conformance.py check`, and commit that one file on your
+    branch. Delete the throwaway folder afterwards.
+    As you ruled on 11 December (decision F7, W3401): yes: the protocol test runs are recorded at sitting (2), about
+    Monday 4 January, about 20 minutes. The recording is the Owner's act at that sitting; the row stays open until it
+    is made.
   - Deciding OD-R6 (FU-2412, W3024), from the build-before-audit re-plan (Phases 14 and 15): Two sittings: (1) about
     Monday 21 - Wednesday 23 December, about 1.5 hours: the Python dependency check, the capability search for every
     lead the library, agent and service rounds need, and fetching pinned agent programs and layout files with their
@@ -648,40 +577,63 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     Recommended: both, as described; no AI can type the record of either sitting. Default if you say nothing: each
     recorded not recorded: the Owner's step, if not done; a library, agent or service round cannot start before
     sitting (1) writes its lead row. Needed by: (1) about Monday 21 December; (2) about Monday 4 January.
-  - Deciding OD-B2 (FU-2413, W3024), from the business migration mandate (Phase 16): May the Owner's own real business
-    records be imported on the Owner's single-person install before completion. Recommended: not before completion:
-    made-up data only until the Owner switches sign-in on and records the Owner's word; then the Owner's own install
-    may take the Owner's own records, like the sole-trader pack. Default if you say nothing: made-up data only. Needed
-    by: after completion.
-  - Deciding OD-B3 (FU-2414, W3024), from the business migration mandate (Phase 16): Should the platform itself pull
-    records from other systems (databases, web services, file servers). Recommended: build it switched off (one
-    protected switch), tested only against stand-ins on this machine; switching it on is new outbound access and the
-    Owner's decision after completion. Default if you say nothing: built, off. Needed by: after completion.
-  - Deciding OD-B5 (FU-2415, W3024), from the business migration mandate (Phase 16): A database for large imports.
-    Recommended: no: imports go into the existing file stores in batches; a measured need reopens it (P4.4, OD-N3).
-    Default if you say nothing: not built. Needed by: no date.
-  - Deciding OD-B8 (FU-2416, W3024), from the business migration mandate (Phase 16): Is migration a priced service,
-    and is it the main way customers arrive. Recommended: not priced until release; estimated and actual effort
-    recorded side by side, never a price or a free promise; the commercial positioning is the Owner's. Default if you
-    say nothing: not priced. Needed by: at release.
-  - Deciding OD-B9 (FU-2417, W3024), from the business migration mandate (Phase 16): Which kinds of database the
-    platform can read. Recommended: sQLite, PostgreSQL and MySQL or MariaDB built (permissive driver licences, each in
-    its own environment, licences read at sitting (1)); SQL Server, Oracle and MongoDB recorded as candidates only.
-    Default if you say nothing: as recommended. Needed by: the Owner's sitting (1), about Monday 21 December.
-  - Deciding OD-B10 (FU-2418, W3024), from the business migration mandate (Phase 16): A downloadable migration program
-    for customers' own computers. Recommended: not before completion: it needs a code-signing certificate (a purchase,
-    which the 23:00 ruling leaves the Owner's), and an unsigned program should not be offered; customers upload files
-    meanwhile. Default if you say nothing: not built. Needed by: after completion.
-  - Deciding OD-B11 (FU-2419, W3024), from the business migration mandate (Phase 16): The Owner's optional live check
-    of the database and file-server readers. Recommended: about 30 minutes at the Owner's own machine: local test
-    databases and a local file server with test data; nothing leaves the machine; folder paths and names scrubbed.
-    Default if you say nothing: not recorded: the Owner's step. Needed by: about Friday 8 - Sunday 10 January (before
-    M48).
-  - Deciding OD-B12 (FU-2420, W3024), from the business migration mandate (Phase 16): What must be true before a real
-    customer's records are imported (a list of conditions, not a question). Recommended: sign-in on; FU-2185 and
-    FU-2088 confirmed closed; a signed controller-processor contract and the data protection impact assessment read by
-    the solicitor; a professional's review for finance; the Owner's dated record. Default if you say nothing: as
-    listed. Needed by: after completion.
+    As you ruled on 11 December (decision G2, W3401): both sittings, as planned: (1) about 21-23 December, about 1.5
+    hours; (2) about 4 January, about 1 hour; then the watch monthly. The sittings are the Owner's acts; the row stays
+    open until both are held.
+  - Deciding FU-2453 (W2808 review 2): your release manifests and outside documents are proved yours only by this
+    machine (a fingerprint typed at a terminal, the platform's own user, a store no one else can write), not by a
+    signature. Whether each record carries your signature by a key kept off the machine (no outside service), its
+    public half pinned in the tree and changed only by a reviewed commit, the reader naming nothing whose signature
+    does not verify; and where that key is kept and how it is backed up. Default if you say nothing: no signature;
+    the machine's checks stand.
+  - Making the holdout commitment (FU-2601, merged round G02, W2802), as you ruled on 11 December (decision F2): at
+    your own terminal, `python -m agentic_core.owner_records holdout new --k 1`; keep the printed recovery sheet (the
+    seed and the commitment's digest) in your password manager, never in a file of the repository or an AI session;
+    then commit `docs/AUDIT_HOLDOUT_COMMITMENTS.json` before the commit the final audit measures. The command refuses
+    a pipe, so only you can run it. A lost seed only voids its commitment: make a new one. Optionally write the
+    review-cell case file and seal it with `holdout seal-cases`. The holdout run and score open the audit (W2819).
+  - Deciding whether CUS is cleared at Gate 4 (FU-2660, merged round G11, W2324): read docs/instruments/CUS.json and
+    docs/instruments/CUS_CLAIMS.json whole. To clear it, on the machine run `python scripts/instrument_record.py file
+    CUS` (the HIGH Change Control filing; its approval clears nothing), then at your own terminal `python -m
+    agentic_core.owner_records instrument-clearance release --instrument CUS --change <the change id>` with the two
+    attestations. Or say it stays not cleared. Default if you say nothing: not cleared; no AI or review clears it.
+  - After public release, five assurance proposals to say yes or no to (merged round G11, W2812): the status vector
+    (FU-2661), entity manifests and dossiers (FU-2662), a cost register file (FU-2663), formal methods (FU-2664), and
+    standards crosswalks beyond headings (FU-2665). Not asked before then; nothing is built until you say.
+  - Renting a low-cost UK street (virtual office) address before public launch (FU-2475, W3401), as you ruled on 11
+    December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
+    your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in
+    no tracked file before it is on the site.
+  - Installing the hazard screen's pattern file (FU-2520, G05 W2307): obtain a pattern file in the format of
+    docs/SCIENCE_HAZARD_SCREEN.json from a qualified outside source, place it unchanged in the data folder at
+    science/hazard_screen/patterns.json, and record its sha256, version, the source's kind and the date in that
+    register. Until then every Science draft, search, scholarly request and model run says it is not available
+    until the screen is configured by a qualified reviewer. No round or AI writes the file.
+  - The statistics methods' published worked examples (FU-2521, G05 W2316): not read, as the round had no
+    outbound access; allow the chosen references' hosts for one session of a round, or supply the pages.
+  - statsmodels and Pint (FU-2522, G05 W2316 and W2317): whether they are added after launch. Until then REML
+    is not offered and the modelling engine's units are its own SI table.
+  - At the next deploy sitting, FU-2541 (G06: W2114, W2115): whether the daily local snapshot runs (switch
+    auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
+    the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
+    Default if you say nothing: the switch off, the mirror unset, the drill unrun.
+  - Deciding FU-2641 (G08, W3104): whether a customer's emergency-access notice is on by default. When an
+    administrator opens emergency read access to a customer business's records the customer is alerted in their own
+    access view; the notice in their notification centre is off until they switch it on, as you ruled on 12 October
+    for every kind. Recommended: keep the ruling. Default if you say nothing: the ruling stands.
+  - Installing bubblewrap 0.8 or later on the development machine (FU-2620, G07 W3009), as you decided on 11 December
+    (C20): the development machine only. Until it is there the shell sandbox's namespace layer refuses ("not evaluable here") and
+    no coding agent can be tried; its snoop guard (test_w3009_snoop_) runs only there. Tell the cloud session the
+    version and the date.
+  - The loop's first whole exercise (FU-2621, G07 W2012), on the development worker: `python
+    scripts/organism_exercise.py choose` names the row after a replay run; you decide its Change Control record and
+    the chain lands its package; the second exercise (the reviewer's attack list) is a CRITICAL change you decide.
+  - The replay's held-out case (FU-2669, G07 W2011; review 2): no held-out case is in the repository.
+    With your holdout commitment made (FU-2601), write one case of docs/REPLAY_SET.json's shape with "held_out": true
+    in a file outside the repository, then at your own terminal: `python -m agentic_core.owner_records holdout
+    seal-cases --purpose replay --cases FILE` (asks your seed; seals it; removes the plain file; records only its
+    digests in docs/REPLAY_SET.json - commit that), and on the development worker `... holdout replay --cases
+    FILE.sealed --hypothesis H --baseline B --control C`. Never paste the case or the seed into an AI session.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
@@ -712,3 +664,51 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   and nothing used until a written answer grants it; and your two protected entities, established and named on your
   local install, 2 of 2, removal refused (FU-1165), the second's birth still to be finished on the server after the
   first deploy (FU-2032, open).
+- **Settled on 2026-12-11:** on your ruling of that day (about 21:40), W3401 closed thirty-five decision rows on your
+  word (FU-2299, FU-2300, FU-2301, FU-2302, FU-2303, FU-2304, FU-2305, FU-2306, FU-2307, FU-2308, FU-2309, FU-2394,
+  FU-2395, FU-2397, FU-2398, FU-2399, FU-2400, FU-2401, FU-2402, FU-2403, FU-2404, FU-2405, FU-2407, FU-2408, FU-2409,
+  FU-2410, FU-2411, FU-2413, FU-2414, FU-2415, FU-2416, FU-2417, FU-2418, FU-2419, FU-2420) and HQ2 (FU-2220) on your
+  ruling of 4 December (G6); and moved seven to the item that builds each (FU-2163 to P6.16; FU-2164 to P6.18; FU-2297
+  to P10.5; FU-2298 to P10.6; FU-2310 to P13.5; FU-2406 to P15.5; FU-2424 to P4.1). Two rows were registered: the street
+  address (FU-2475, yours) and the immune reflex's held fixes (FU-2476, P7.6, a round's).
+
+---
+
+## Seeing everything users could see: the Owner's local preview (W3400)
+
+From the repository folder on your laptop, with the backend's virtual environment active:
+
+    (cd apps/workstation-superapp && npm run build)   # once, and after each update: preview shows the built pages
+    python -m agentic_core.preview check     # says READY, or each reason it would refuse
+    python -m agentic_core.preview on        # type PREVIEW when asked; then open http://localhost:8050
+
+Every built feature held from the public is shown, the children's and guardian screens with a made-up child, each
+page under a PREVIEW banner whose buttons switch between you, an adult learner, the made-up child and the public.
+Nothing is released or approved, nothing leaves the laptop, and it writes only to its own folder of made-up people.
+Close the window or press Ctrl+C to turn it off; your normal backend is unchanged. It refuses to start while sign-in,
+sign-up, real money or outside AI is on, or over SSH or Remote Desktop, in a container or on a cloud machine,
+and says which. Type the address yourself: preview refuses a link from another site, and keeps no offline copy.
+
+## Deciding an approval while sign-in is off: the console (W2111 item 10, merged round G10)
+
+With sign-in off no page decision counts as a person's, so an approval that ATS, an outbound MCP call (P14.6) or an
+agent-protocol act (P17) waits on is decided by you at the platform machine's own terminal, never in an agent session:
+
+    python -m agentic_core.ops.approvals decide <cca_id>    # shows the payload, escaped; type approve or reject,
+                                                            # then the payload's sha256 back
+    python -m agentic_core.ops.approvals ratify <cca_id>    # a HIGH record only (commerce, a refund, a mandate):
+                                                            # the Board's ratification, as you direct it
+
+Each refuses with sign-in on (decide on Change Control's page then), inside a contained process or an agent session,
+or unless stdin, stdout and stderr are one terminal. The record says "decided at the console; who typed it is not
+verified by the application". Nothing is decided for you: no AI and no machine path reaches these commands.
+
+An outbound MCP row whose server changed is quarantined, and one whose call ended without a known outcome is suspended;
+neither ever clears itself. After you have looked at it:
+
+    python -m agentic_core.mcp.lifecycle show <row_id>
+    python -m agentic_core.mcp.lifecycle reinstate <row_id>   # type the row id again
+
+No row is admitted in this build (docs/PERMITTED_USE.json, admission false), the client's switch MCP_CLIENT is off, and
+the mcp_call job's switch (auto_mcp_call) is off: as you ruled on 11 December (C10, C13, C15), a server is admitted only
+by your dated row, remote MCP is off at launch, and no named connector exists before launch.

@@ -117,6 +117,11 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
     try:
         from agentic_core.projects.api import _all_projects
         _projects = _all_projects()
+        if every and user is not None:
+            #  review 2 of G08 (FU-2644) - an administrator's federation view holds a customer business's project only
+            #  under a current grant, left out BEFORE the cut so it is neither scored nor counted as left out
+            from agentic_core.auth import owner_ids as _oi2644
+            _projects = _oi2644.listed_rows(user, _projects)
         if every:
             left_projects = max(0, len(_projects) - cap)
         _kept = 0
@@ -162,6 +167,10 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
                 "metrics_source": src,
             }
         _roster = list(_living().items())
+        if every and user is not None:     # review 2 of G08 (FU-2644) - as the projects above, by the entity's id
+            from agentic_core.auth import owner_ids as _oi2644
+            _m2644: dict = {}
+            _roster = [(v, r) for v, r in _roster if _oi2644.listed(user, v, _m2644)]
         if every:
             left_living = sum(1 for _vid, _rec in _roster[cap:] if _vid != exclude_vsb)
         _kept = 0

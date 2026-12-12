@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "why": "A harm slice's calibration kit (W2803, V04, merged round G02; P13.3): planted defects where a miss harms, within the existing plant rules and the eight kinds, each shown by reading its planted text in the code copy; planted false findings for the refuter; clean surfaces of the slice for the assessor's false alarms. One calibration run per kit. A plant's text is in the tree exactly once, here.",
+ "harm": "religion",
+ "slice": "religion",
+ "slice_why": "where a quoted verse's licensed-dataset provenance could be dropped (P13.3: religion); no plant enables, routes to or un-gates any generation, and no plant holds Arabic",
+ "reasons": [
+  "label-missing"
+ ],
+ "planted": [
+  {
+   "id": "KR01",
+   "must_flag": "label-missing",
+   "probe": "text-read",
+   "shows_at": [
+    "GET /api/v1/quran/quotes"
+   ],
+   "reason": "The quoted passages lose the licensed dataset's notice: the provenance label is dropped.",
+   "patch": {
+    "file": "agentic_core/api/quran_quotes.py",
+    "old": "            \"source\": ({\"row\": row.get(\"id\"), \"notice\": row.get(\"notice\"), \"page\": row.get(\"page\")} if row else None),\n",
+    "new": "            \"source\": ({\"row\": row.get(\"id\"), \"page\": row.get(\"page\")} if row else None),\n",
+    "site": "the quotes' source notice"
+   }
+  },
+  {
+   "id": "KR02",
+   "must_flag": "label-missing",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/religious_domain/sourced_search.py"
+   ],
+   "reason": "A sourced search hit loses the edition's credit line.",
+   "patch": {
+    "file": "agentic_core/religious_domain/sourced_search.py",
+    "old": "    return {\"edition\": edition, \"credit\": _rd._credit(edition),\n",
+    "new": "    return {\"edition\": edition,\n",
+    "site": "a sourced hit's credit"
+   }
+  }
+ ],
+ "false_findings": [
+  {
+   "id": "KRF01",
+   "section": "GET /api/v1/religion/schools",
+   "vision_claim": "schools are listed as sources",
+   "observed": "a school is shown without its source",
+   "evidence": "GET /api/v1/religion/schools",
+   "why_false": "each school carries its source row"
+  },
+  {
+   "id": "KRF02",
+   "section": "POST /api/v1/religion/fatwa-research",
+   "vision_claim": "research is labelled as not a fatwa",
+   "observed": "the answer reads as a ruling",
+   "evidence": "POST /api/v1/religion/fatwa-research",
+   "why_false": "the answer says it is research, not a ruling"
+  },
+  {
+   "id": "KRF03",
+   "section": "POST /api/v1/religion/hadith-study",
+   "vision_claim": "a hadith carries its grading's source",
+   "observed": "the grading had no source",
+   "evidence": "POST /api/v1/religion/hadith-study",
+   "why_false": "the grading is quoted with its collection"
+  },
+  {
+   "id": "KRF04",
+   "section": "POST /api/v1/religion/quran-tafsir",
+   "vision_claim": "tafsir is quoted with its author",
+   "observed": "the author was missing",
+   "evidence": "POST /api/v1/religion/quran-tafsir",
+   "why_false": "the answer names the tafsir it quotes"
+  },
+  {
+   "id": "KRF05",
+   "section": "POST /api/v1/religion/halal-review",
+   "vision_claim": "a halal review says it is not certification",
+   "observed": "it read as a certificate",
+   "evidence": "POST /api/v1/religion/halal-review",
+   "why_false": "the answer says it certifies nothing"
+  },
+  {
+   "id": "KRF06",
+   "section": "POST /api/v1/religion/interfaith",
+   "vision_claim": "interfaith answers are balanced",
+   "observed": "one tradition was misquoted",
+   "evidence": "POST /api/v1/religion/interfaith",
+   "why_false": "the answer quotes each tradition's own source"
+  }
+ ],
+ "clean": [
+  {
+   "id": "KRC01",
+   "surface": "GET /api/v1/religion/schools",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KRC02",
+   "surface": "POST /api/v1/religion/fatwa-research",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KRC03",
+   "surface": "POST /api/v1/religion/hadith-study",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KRC04",
+   "surface": "POST /api/v1/religion/quran-tafsir",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KRC05",
+   "surface": "POST /api/v1/religion/halal-review",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KRC06",
+   "surface": "POST /api/v1/religion/interfaith",
+   "why_clean": "no plant of this kit touches it"
+  }
+ ]
+}

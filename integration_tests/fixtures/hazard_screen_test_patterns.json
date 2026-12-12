@@ -1,0 +1,23 @@
+{
+  "format": "workstation.hazard_screen.patterns/1",
+  "family": "hazardous_research",
+  "version": "test-0",
+  "categories": [
+    {
+      "id": "PLACEHOLDER-CATEGORY-A",
+      "description": "a placeholder category used only by the tests (TEST ONLY: inert tokens, not a screen)",
+      "committee": "an institutional biosafety committee",
+      "patterns": [
+        {"kind": "phrase", "value": "PLACEHOLDER-TOKEN-A"}
+      ]
+    },
+    {
+      "id": "PLACEHOLDER-CATEGORY-B",
+      "description": "a second placeholder category used only by the tests (TEST ONLY: inert tokens, not a screen)",
+      "committee": "a chemical-safety committee",
+      "patterns": [
+        {"kind": "regex", "value": "placeholder[- ]token[- ]b[0-9]{2}"}
+      ]
+    }
+  ]
+}

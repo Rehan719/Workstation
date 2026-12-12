@@ -65,6 +65,8 @@ _ADVERSE_TYPES = frozenset({
     # W464 (FU-013) — named explicitly, not left to the "rejected"/"refused" tokens: a later token edit must not turn
     # a refusal into a clean "recorded" line
     "cca.change_rejected", "board.change_ratification_refused",
+    # W3201 - a transfer or a Board directive refused because its gate failed, refused, or gave no clear verdict
+    "economy.transfer_blocked", "board.directive_blocked",
 })
 # W463 — a restore refused because the record was spent by another action (or moved) is a hold-shaped
 # fact a reviewer should see, not a plain "recorded" line

@@ -29,7 +29,9 @@ import random
 from pathlib import Path
 from agentic_core.config import data_path, atomic_write_json
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from agentic_core.auth.core import get_current_user
 from pydantic import BaseModel, Field
 
 from agentic_core.ai.gateway import gateway
@@ -102,13 +104,27 @@ def _list_genomes() -> list[dict]:
     return result
 
 
+def _reached(g: dict | None, user) -> dict | None:
+    """Review 2 of G08 (FU-2644) - the router is the administrator's (require_admin): a genome encoded from a customer
+    business's project or entity is read only by an administrator who reaches it (admin_reach: its owner, a seat or a
+    current grant); to anyone else it is the 404 of a genome not found."""
+    from agentic_core.auth import owner_ids as _oi2644
+    from agentic_core.auth.core import auth_enabled
+    if g is None or not auth_enabled():
+        return g
+    return g if _oi2644.admin_reach(user if isinstance(user, dict) else None, g, "record") else None
+
+
 @router.get("/genome")
-async def list_genomes():
+async def list_genomes(user: dict | None = Depends(get_current_user)):
     #  FU-405 (W584) — THE POPULATION'S BASIS TRAVELS WITH THE LIST. The corrected aggregate lives on
     #  /api/v1/organism/status (fetched by OrganismDashboard.tsx and DashboardNew.tsx - W765, FU-1117: this
     #  said no page fetched it); this is the endpoint OrganismAnatomy.tsx calls, so a reader looking at the genomes sees what their fitness values are worth as a population
     #  rather than only per record. Read from the one producer so there is no second computation to drift.
-    gs = _list_genomes()
+    #  review 2 of G08 (FU-2644) - a genome naming a customer business is listed and counted only under a current grant
+    from agentic_core.auth import owner_ids as _oi2644
+    _u2644, _m2644 = (user if isinstance(user, dict) else None), {}
+    gs = [g for g in _list_genomes() if _oi2644.listed(_u2644, _load_genome(g["genome_id"]) or g, _m2644)]
     try:
         from agentic_core.api.organism_status import _genome_state
         _st = _genome_state()
@@ -154,8 +170,8 @@ async def list_genomes():
 
 
 @router.get("/genome/{genome_id}")
-async def get_genome(genome_id: str):
-    g = _load_genome(genome_id)
+async def get_genome(genome_id: str, user: dict | None = Depends(get_current_user)):
+    g = _reached(_load_genome(genome_id), user)
     if not g:
         raise HTTPException(status_code=404, detail=f"Genome {genome_id} not found.")
     return g
@@ -310,7 +326,7 @@ def _derived_trait_provenance(parents: list, derivation: str) -> dict:
 
 
 @router.post("/genome/crossover")
-async def crossover_genomes(req: CrossoverRequest):
+async def crossover_genomes(req: CrossoverRequest, user: dict | None = Depends(get_current_user)):
     """Combine two parent genomes into an offspring — real trait recombination, honest fitness.
 
     W438 — child fitness used to be mean(parents) + a flat 0.05 "bonus for crossover": a constant
@@ -322,8 +338,8 @@ async def crossover_genomes(req: CrossoverRequest):
         raise HTTPException(status_code=422,
                             detail=f"crossover_method must be one of {list(_CROSSOVER_METHODS)} — "
                                    f"got {req.crossover_method!r}")
-    ga = _load_genome(req.genome_a_id)
-    gb = _load_genome(req.genome_b_id)
+    ga = _reached(_load_genome(req.genome_a_id), user)        # review 2 of G08 (FU-2644)
+    gb = _reached(_load_genome(req.genome_b_id), user)
 
     if not ga:
         raise HTTPException(status_code=404, detail=f"Genome {req.genome_a_id} not found.")
@@ -400,13 +416,13 @@ class MutateRequest(BaseModel):
 
 
 @router.post("/genome/mutate")
-async def mutate_genome(req: MutateRequest):
+async def mutate_genome(req: MutateRequest, user: dict | None = Depends(get_current_user)):
     """Apply random mutation to a genome — real perturbation, every change recorded before → after.
 
     (Random variation IS what GA mutation means; the honesty fix here is the fitness field: the
     mutant inherits the parent's number and nothing re-evaluates it — the old code said "fitness
     re-evaluated by selection" in a comment while no selection step exists anywhere.)"""
-    parent = _load_genome(req.genome_id)
+    parent = _reached(_load_genome(req.genome_id), user)      # review 2 of G08 (FU-2644)
     if not parent:
         raise HTTPException(status_code=404, detail=f"Genome {req.genome_id} not found.")
 

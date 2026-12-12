@@ -356,11 +356,18 @@ def evidence_graph(user: dict | None = Depends(get_current_user)):
     from agentic_core.auth.core import auth_enabled
     everyone = user_can_access(user, None)
     _walked1752: dict = {}           # W1752 (FU-2021) - a person's walk is capped; the answer says where it stopped
+    _left2644 = False                # review 2 of G08 - whether a customer business's event was left out
     try:
         from agentic_core.gaas.v5 import UEGLogger
         ueg = UEGLogger()
         if everyone:
-            nodes = ueg.recent(40)
+            #  review 2 of G08 (FU-2644) - a customer business's event only under a current grant (owner_ids.listed);
+            #  the newest 40 listed, and an edge only where one is the next link of the other once any is left out
+            from agentic_core.auth import owner_ids as _oi2644
+            _all2644 = ueg._read().get("nodes") or []
+            _kept2644 = _oi2644.listed_rows(user, _all2644)
+            _left2644 = len(_kept2644) != len(_all2644)
+            nodes = _kept2644[-40:]
         else:
             from agentic_core.api.constitutional_gaas import _callers_events
             nodes = _callers_events(ueg._read().get("nodes") or [], user, 40, _walked1752)
@@ -370,7 +377,7 @@ def evidence_graph(user: dict | None = Depends(get_current_user)):
                     "label": n.get("data", {}).get("action") or n.get("data", {}).get("type", "event"),
                     "hash": str(n.get("hash", ""))[:12]} for n in nodes]
     edges = [{"from": nodes[i]["id"], "to": nodes[i + 1]["id"]} for i in range(len(nodes) - 1)
-             if everyone or nodes[i + 1].get("previous_hash") == nodes[i].get("hash")]
+             if (everyone and not _left2644) or nodes[i + 1].get("previous_hash") == nodes[i].get("hash")]
     out = {"nodes": graph_nodes, "edges": edges, "source": "gaas.v5 UEG (hash-chained)"}
     if auth_enabled():
         out["nodes_basis"] = ("every event: an administrator reads the whole ledger" if everyone else

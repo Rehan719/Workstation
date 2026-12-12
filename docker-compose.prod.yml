@@ -51,7 +51,7 @@ services:
     volumes:
       - ollama_models:/root/.ollama
     # The Owner pulls a model into the volume once, e.g.:
-    #   docker compose exec ollama ollama pull llama3.2
+    #   docker compose exec ollama ollama pull <the small local model the Owner chose>
 
 volumes:
   workstation_data:

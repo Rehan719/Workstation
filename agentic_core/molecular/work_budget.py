@@ -565,6 +565,8 @@ def gate(owner_id: Optional[str] = None, vsb_id: Optional[str] = None) -> Dict[s
         reason = (f"the {' and '.join(r['bound_by'])} level of this run's chain is recorded spent this window, and a "
                   "second person has run work, so admission reads the run's own chain (the Owner's ruling of "
                   "2026-11-22)")
+    if reason is not None:
+        __import__("agentic_core.ops.intake", fromlist=["note"]).note("work_budget", "work_budget", "window_spent")  # W2107
     return {"enabled": st["enabled"], "holds": reason is not None,
             "reason": reason, "fraction_spent": st["fraction_spent"],
             "scope": r["scope"], "scope_said": r["scope_said"], "bound_by": r["bound_by"],

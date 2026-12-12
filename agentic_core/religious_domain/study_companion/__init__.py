@@ -58,6 +58,8 @@ def opens(user: Any) -> bool:
     u = user if isinstance(user, dict) else None
     #  W2702 - sign-in off (no account; nothing of a request is kept): holds.is_open decides, never on production
     off = u is None and not _core.auth_enabled()
+    from agentic_core import preview as _pv3400       # W3400 - the preview's made-up person is sign-in off too
+    off = off or (_pv3400.is_preview_person(u) and not _core.auth_enabled() and not _child(u))
     if not off and (u is None or not _core.auth_enabled() or not u.get("username") or not u.get("user_id") or _child(u)):
         return False
     try:

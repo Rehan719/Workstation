@@ -1206,6 +1206,78 @@ async def _run_form(form: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, Any]
 
 _BY_ID = {r["id"]: r for r in _REGISTRY}
 
+#  W2901 (MCP-A01, P14.1; the integrated MCP design of 6 Dec 2026, section 3b) - WHAT EACH CONTRACT CARRIES BESIDE WHAT
+#  IS DERIVED. One row for every registration (all 67): its contract_version, pinned by hand and keyed to the schema
+#  digest (instrument_cell.schema_digest): a change to inputs, required, yields or persists needs a new version here,
+#  and scripts/fabric_contracts.py --check refuses the same version over a changed digest; its data_class; and its
+#  trust_class (platform, reference or outside: every registration here is the platform's own).
+#  THE RULE FOR data_class (the critique, section 5): set only from the handler's declared stores and, for a form, its
+#  domain (data_class.KEPT_IN_DOMAINS names the class a kept domain's material is; any other form carries what a
+#  person typed into it, person_entered). Anything else is "not_declared": no registration below declares by class
+#  the stores its handler reads or writes, so none is guessed. A reviewer reads each row against that rule.
+_NOT_DECLARED_CLASS = "not_declared"
+_CONTRACT: Dict[str, Dict[str, Any]] = {
+    "bdp": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "spi": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "apie": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "ddpie": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "cognitive_cascade": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "mjm": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "nexus": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "genesis": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "synthesis_studio": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "reactor": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "factory": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "incubator": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "petri_dish": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "experimentation": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "studio": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "generator": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "digital_twin": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "gaas_v5": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "sovereign_evolution": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "nervous_system": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "immune": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "self_healing": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "metabolic": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "circadian": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "genome": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "vsb_spawn": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "genesis_establish": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "vsb_org_swarm": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "change_control": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "capital_fund": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "products_catalogue": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "build_to_order": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "compliance": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "native_orchestrator": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "native_ensemble": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "native_swarm": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "sandbox": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "omnimedia": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "federation_mesh": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "mega_project": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "resource_optimizer": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+    "truth_consensus": {"contract_version": 1, "data_class": _NOT_DECLARED_CLASS, "trust_class": "platform"},
+}
+
+
+def _form_data_class(domain: str) -> str:
+    """A form's data class, from its domain alone: the kept class KEPT_IN_DOMAINS names, else person_entered."""
+    from agentic_core.ai import data_class as _dc2901
+    return _dc2901.KEPT_IN_DOMAINS.get(str(domain).lower(), "person_entered")
+
+
+_CONTRACT.update({f["id"]: {"contract_version": 1, "data_class": _form_data_class(f["domain"]),
+                           "trust_class": "platform"} for f in _FORMS})
+#  W2901 - the side-effect class is DERIVED from persists (instrument_cell.SIDE_EFFECT_OF_PERSISTS); a registration
+#  whose records are a person's or an entity's own is raised here, with what was read. Raised, never lowered.
+_SIDE_EFFECT_RAISED: Dict[str, tuple] = {
+    "genesis": ("S3", "the journey saves its own record of the person's venture on every run (_FACILITY_PERSISTS)"),
+    "vsb_org_swarm": ("S3", "the org cascade files the tiers' identity and development records of an entity on every "
+                            "run (_FACILITY_PERSISTS)"),
+}
+
 
 def _load_compositions() -> List[Dict[str, Any]]:
     """FOR READING ONLY. Tolerant: a store that cannot be read is shown as empty to a list or a lookup.
@@ -1899,6 +1971,52 @@ for _rid815, _ri815 in RUNS_INSTEAD.items():
         _BY_ID[_rid815]["runs_instead_basis"] = _ri815["basis"]
 
 
+#  W2904 (MCP-A04, merged round G10; P14.5) - THE ONE FABRIC ADAPTER for outbound MCP. A registration of the class
+#  mcp_tool is GENERATED (mcp_registrations) only for a row agentic_core/mcp/perimeter.py admits now, so with no row
+#  admitted (this tree: docs/PERMITTED_USE.json, admission false) there is none and the registry keeps its 67. A stage
+#  of one runs through the handler's one branch below, which calls the perimeter (admission, side-effect class,
+#  approval, ceilings, durable intent, a contained child with the network none) and nothing else; its result is data,
+#  marked untrusted, handed to no model here.
+MCP_TOOL_PREFIX = "mcp_tool:"
+RUNS_INSTEAD_MCP = {"runs": "agentic_core/mcp/perimeter.py call() (one contained server process per call)",
+                    "basis": ("an admitted MCP server's tool, run by the outbound client under the sandbox's block with "
+                              "the network none; its answer is untrusted data, never a model's input here")}
+
+
+def mcp_registrations() -> List[Dict[str, Any]]:
+    """The mcp_tool registrations of the rows admitted now ([] while none is)."""
+    from agentic_core.mcp import perimeter as _p2904
+    out = []
+    for row, tool in _p2904.admitted_tools():
+        props = (tool.get("input_schema") or {}).get("properties") or {}
+        out.append({"id": f"{MCP_TOOL_PREFIX}{row['id']}.{tool['name']}", "name": f"{row['id']}.{tool['name']}",
+                    "resource_class": "mcp_tool", "description": (tool.get("pinned_description") or {}).get("text"),
+                    "reconfigurable_params": {k: f"{(v or {}).get('type')}" for k, v in props.items()},
+                    "runs_instead": RUNS_INSTEAD_MCP["runs"], "runs_instead_basis": RUNS_INSTEAD_MCP["basis"],
+                    "contract": {"contract_version": 1, "side_effect_class": tool.get("side_effect_class"),
+                                 "data_class": _NOT_DECLARED_CLASS, "trust_class": row.get("trust_class"),
+                                 "namespace": f"workstation.mcp_tool.{row['id']}.{tool['name']}"}})
+    return out
+
+
+async def _mcp_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """One mcp_tool stage, through the perimeter only (W2904)."""
+    import asyncio as _aio2904
+    from agentic_core.mcp import perimeter as _p2904
+    row_id, _, tool = rid[len(MCP_TOOL_PREFIX):].partition(".")
+    who = _composer1752()
+    try:
+        from agentic_core.auth.owner_ids import account_id_of as _aid2904
+        principal = _aid2904(who) if who else None
+        got = await _aio2904.to_thread(_p2904.call, row_id, tool, dict(cfg or {}), principal=principal,
+                                       executor=who or "mcp.perimeter")
+    except _p2904.Refused as e:
+        return {"resource": rid, "ran": RUNS_INSTEAD_MCP["runs"], "refused": True,
+                "error": f"refused at {e.step}: {str(e.why)[:200]}"}
+    return {"resource": rid, "ran": RUNS_INSTEAD_MCP["runs"], **got,
+            "output": None if got.get("queued") else "\n".join(got.get("texts") or [])[:600]}
+
+
 def _composer1752() -> Optional[Dict[str, Any]]:
     """W1751, W1752 (FU-2035, FU-2044, FU-2045) - THE PERSON COMPOSING, as the server read their sign-in. The handlers
     below run in process and are handed no caller; with sign-in on, the account the request layer resolved from the
@@ -1930,6 +2048,8 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
     _declared = (_BY_ID.get(rid) or {}).get("reconfigurable_params") or {}
     cfg = {k: v for k, v in (config or {}).items() if v != _declared.get(k)}
     try:
+        if rid.startswith(MCP_TOOL_PREFIX):  # W2904 - the one MCP branch: the perimeter decides everything
+            return await _mcp_stage(rid, cfg)
         if rid == "sandbox":              # W2008 - never composed: only a loop_sandbox_build job runs it
             return {"error": "the loop's sandbox is run only by a job of kind loop_sandbox_build, never by a composition"}
         if rid in _FORM_BY_ID:            # a domain form: its own handler, its own request model, its own refusals
@@ -2171,11 +2291,14 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             health = _ctx_cc.get("composite_health_measured_only")
             threat = immune.status().get("threat_level", "NOMINAL")
             _decidable = health is not None
+            #  W3000 review 1 (F2; OD-O1) - this row said "auto-approved" for a healthy LOW change and "queued for AI
+            #  review" for the rest: Change Control approves nothing automatically now, and a review only recommends.
+            #  Every tier waits for a person; the LOW-tier rule's view is a recommendation
             verdict = ("blocked (human escalation)" if tier == "CRITICAL"
                        else "not assessable (nothing measured)" if not _decidable
-                       else "auto-approved" if (tier == "LOW" and float(health) >= 0.6
-                                                and threat in ("NOMINAL", "ELEVATED"))
-                       else "queued for AI review")
+                       else "held for a person (the LOW-tier rule recommends approval)" if (
+                           tier == "LOW" and float(health) >= 0.6 and threat in ("NOMINAL", "ELEVATED"))
+                       else "held for a person (a review only recommends)")
             return {"resource": "change_control", "ran": "/api/v1/cca/submit (assess · not persisted)",
                     "impact_tier": tier, "verdict": verdict,
                     # W494 (refutation) — float(None) raises on the not-assessable path, and the key was
@@ -3383,6 +3506,10 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     # stages. Additive + isolated (best-effort per resource; the org-cascade resource is handled above).
     domain = comp.get("usage_area") or "general"
     real_runs: list = []
+    #  W2905 (P14.7) - the MCP stages this run holds, read by the perimeter's ceiling (at most six a run)
+    from agentic_core.mcp import ceilings as _ceil2905
+    _ceil2905.RUN_STAGES.set(sum(1 for _r2905 in comp.get("resources", [])
+                                 if str(_r2905.get("id", "")).startswith(MCP_TOOL_PREFIX)))
     for r in comp.get("resources", []):
         if r["id"] == "vsb_org_swarm":
             continue

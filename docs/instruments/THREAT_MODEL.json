@@ -1,0 +1,17 @@
+{
+ "kind": "registered",
+ "name": "THREAT_MODEL",
+ "what": "the threat model per trust boundary and the capability register's supply-chain rows",
+ "intended_use": "to name, per trust boundary, the attack-census legs that test it or say untested",
+ "limits": "a boundary with no leg says untested; the model is a document checked against its sources, not a penetration test",
+ "invalidation": "a boundary, a route group or a dependency changes: the check is run again and a missing leg refuses",
+ "sources": [
+  "docs/THREAT_MODEL.json",
+  "docs/CAPABILITY_CENSUS.json"
+ ],
+ "guards": [
+  "test_w2806_",
+  "test_w2807_"
+ ],
+ "built_by": "W2806, W2807 (G04)"
+}

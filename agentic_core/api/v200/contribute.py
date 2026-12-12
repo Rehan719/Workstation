@@ -356,7 +356,10 @@ async def feedback_inbox(role: Optional[str] = None, kind: str = "all", state: O
         raise HTTPException(status_code=422, detail="kind is one of: people, ai-simulated, all.")
     if state is not None and state not in STATES + (NEW,):
         raise HTTPException(status_code=422, detail="state is one of: " + ", ".join(STATES + (NEW,)) + ".")
-    items = [r for r in _feedback(strict=False) if isinstance(r, dict)]
+    #  review 2 of G08 (FU-2644) - feedback.json is a store a migration writes into (owner_ids.CUSTOMER_STORES): an
+    #  item naming a customer business is listed and counted only for an administrator who reaches it
+    from agentic_core.auth import owner_ids as _oi2644
+    items = _oi2644.listed_rows(user, [r for r in _feedback(strict=False) if isinstance(r, dict)])
     held = _review_names()                       # W1950 - a review account's item: listed (all), marked, not counted
     review = sum(1 for r in items if is_review_record(r, held))
     shown_items = [r for r in reversed(items)
@@ -383,6 +386,9 @@ async def triage_feedback(feedback_id: str, req: TriageRequest, user: dict = Dep
 
     def change(kept):
         rec = next((r for r in kept if isinstance(r, dict) and r.get("feedback_id") == feedback_id), None)
+        from agentic_core.auth import owner_ids as _oi2644
+        if rec is not None and not _oi2644.admin_reach(user, rec, "record"):
+            rec = None                   # review 2 of G08 (FU-2644) - a customer business's item: its 404 without a grant
         if rec is None:
             raise HTTPException(status_code=404, detail=f"No feedback {feedback_id[:40]!r} is kept. Nothing was written.")
         tri = rec.get("triage") if isinstance(rec.get("triage"), dict) else {}
@@ -428,7 +434,8 @@ async def feedback_row_drafts(user: dict = Depends(require_admin)):
     W1950 - nor a review account's: it is counted in review_records_not_counted, never exported."""
     drafts, held = [], []
     names, review = _review_names(), 0
-    for r in _feedback(strict=False):
+    from agentic_core.auth import owner_ids as _oi2644
+    for r in _oi2644.listed_rows(user, _feedback(strict=False)):   # review 2 of G08 (FU-2644) - a customer's: a grant
         if not isinstance(r, dict) or state_of(r) != ROW_DRAFTED or ai_simulated(r):
             continue
         if is_review_record(r, names):

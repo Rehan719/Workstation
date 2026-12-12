@@ -55,7 +55,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = "docs/CAPABILITY_CENSUS.json"
 ISOLATION = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR", "SYNTHESIS_OUTPUT_DIR",
              "PROPOSALS_DIR", "LISTINGS_DIR")
-KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain")
+KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain",
+         #  W2901 (MCP-A01, P14.1): each row of docs/MCP_SERVERS.json, each tool of a row, and each projection the
+         #  read-only server serves (none until MCP-A03 builds them)
+         "mcp_server_row", "mcp_tool", "mcp_projection",
+         #  G04 (V11 W2807, OS-01a W3002; I3): every locked package, and each lead the Owner's search recorded
+         "library", "lead")
 #  W2102 (P8.3; merged round A02) - the services ATS watches are rows of this census too, each with an operations block
 SERVICE_KINDS = ("volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 NOT_REACHED = "not reached"
@@ -70,7 +75,10 @@ NOT_CLASSIFIED = "not classified"
 BANNED = ("Growing Tip", "Latent Cell", "OGE", "HAIRMS", "mitochondria", "metamorphosis")
 NOTHING = "examined nothing"
 APP = "apps/workstation-superapp/src/App.tsx"
-_GW = {"query_meta", "query", "stream_meta", "stream"}
+_GW = {"query_meta", "query", "stream_meta", "stream",
+       #  W2909 (review of W2901, which regenerated the census): every model call now goes through the gate's two
+       #  doors, gateway.governed and gateway.run_admitted, so they are model calls too
+       "governed", "run_admitted"}
 _ORC = {"complete", "orchestrate_tree", "swarm", "ensemble"}
 
 COLUMNS = {
@@ -206,6 +214,9 @@ def module_facts(rel: str) -> Dict[str, Any]:
     out["read"] = True
     ai_names = {"ai_text"} | {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
                               for a in n.names if a.name == "ai_text"}
+    #  W2909's gate doors, imported by name from the gateway (from agentic_core.ai.gateway import run_admitted)
+    ai_names |= {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                 and (n.module or "").endswith("gateway") for a in n.names if a.name in ("governed", "run_admitted")}
     for n in tree.body:
         if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and ast.unparse(n.value.func).endswith("partial"):
             args = n.value.args
@@ -266,8 +277,17 @@ def build() -> Dict[str, Any]:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _held_register() -> Dict[str, Any]:
+    """The tracked register as it stands (its `leads` block is the Owner's search's, carried here, never written)."""
+    try:
+        return json.loads((ROOT / OUT).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def _build() -> Dict[str, Any]:
     sys.path.insert(0, str(ROOT))
+    from agentic_core import capability_lifecycle as cl
     unread: List[str] = []
     from fastapi.routing import APIRoute
     from agentic_core import route_inventory as ri
@@ -565,7 +585,40 @@ def _build() -> Dict[str, Any]:
                            exists=row.get("state") not in ("nothing_built", "excluded"),
                            verified=guards or NONE, native=native, native_basis=nb))
 
+    # ── W2901 (MCP-A01): the MCP servers register's rows and their tools (no admission is read here: the row in
+    #    docs/PERMITTED_USE.json admits, and every row is held). Projections are MCP-A03's (W2903), below. ──
+    from agentic_core.mcp import servers as mcp_servers
+    reg = mcp_servers.read()
+    if not reg["ok"]:
+        unread.append(f"docs/MCP_SERVERS.json: {reg['why']}")
+    for sid, row in sorted((reg.get("rows") or {}).items()):
+        built = (ROOT / (row["module"].replace(".", "/") + ".py")).is_file()    # the server's module, not the row
+        caps.append(_entry(f"mcp_server_row:{sid}", "mcp_server_row", "agentic_core.mcp.servers",
+                           [f"docs/MCP_SERVERS.json#{sid}"], what=f"{row['trust_class']} server {row['module']}",
+                           exists=built, nature=NOT_CLASSIFIED,
+                           nature_basis=f"a {row['lifecycle']} row: the outbound client (MCP-A04, merged round G10) "
+                                        "calls a row only through agentic_core/mcp/perimeter.py, whose admission is "
+                                        "the PERMITTED_USE row's alone (held, admission false)"))
+        for t in row["tools"]:
+            caps.append(_entry(f"mcp_tool:{sid}.{t['name']}", "mcp_tool", "agentic_core.mcp.servers",
+                               [f"docs/MCP_SERVERS.json#{sid} tools {t['name']}"], what=t["name"], exists=built))
+    #  W2903 (MCP-A03, P14.3): each projection the read-only server serves; it starts only on the Owner's dated row.
+    #  verified is "none": no source this census reads (the coverage register, the page guard census, the route
+    #  inventory) names a guard of a projection, and a test-name prefix is not a guard (test_w2000 L1)
+    from agentic_core.mcp import projections as mcp_projections
+    for pid, scope in mcp_projections.PROJECTIONS:
+        caps.append(_entry(f"mcp_projection:{pid}", "mcp_projection", "agentic_core.mcp.projections",
+                           [f"agentic_core/mcp/projections.py#PROJECTIONS {pid}"], what=f"{pid} ({scope})",
+                           nature=NOT_CLASSIFIED,
+                           nature_basis=("served only by python -m agentic_core.mcp serve --grant, which refuses to "
+                                         "start without the Owner's dated decision (admission false)")))
+
     services = _services(caps, route_rows, unread)
+    #  G04 (I3) - the ONE capability register: library rows (the SBOM), lead rows (carried, validated), incumbents
+    lib, supply = library_rows(ROOT)
+    caps.extend(lib)
+    leads, lead_block = lead_rows(ROOT, _held_register(), {e["id"] for e in caps})
+    caps.extend(leads)
 
     if not caps or not route_rows:
         raise Refused(f"capability_census: REFUSED - {NOTHING}: no route or no capability was read, so there is no "
@@ -588,6 +641,15 @@ def _build() -> Dict[str, Any]:
         "unread": sorted(set(unread)),
         "capabilities": caps,
         "services": services,
+        #  G04 (V11, OS-01a; I3)
+        "licence_classes": {"table": cl.LICENCE_CLASSES, "strictness": list(cl.STRICTNESS),
+                            "basis": ("V11's table (agentic_core/capability_lifecycle.py, one owner): only permissive "
+                                      "passes a screen; every other class and unknown is held for the Owner's use "
+                                      "decision; code and weights are classed apart and the stricter governs")},
+        "library_columns": LIBRARY_COLUMNS,
+        "supply_chain": supply,
+        "functions": incumbents(caps),
+        "leads": lead_block,
     }
 
 
@@ -715,6 +777,415 @@ def _services(caps: List[Dict[str, Any]], route_rows: list, unread: List[str]) -
     }
 
 
+# ══ G04 (V11 W2807, P13.22; OS-01a W3002, P15.5; integration I3) - THE ONE CAPABILITY REGISTER'S SUPPLY CHAIN ══════
+#  This census is the ONE capability register: beside the capabilities it holds the library rows (every locked
+#  package, the SBOM's components, each with its licence as declared, V11's class and commercial_use, its advisories
+#  from the dependency record, what imports it, its function and lifecycle), the lead rows (the Owner's search writes
+#  the `leads` block; this script carries it and validates it, and never writes a row of it), the licence class table
+#  (agentic_core/capability_lifecycle.py, V11's, one owner), the functions and their incumbents, and the findings each
+#  raise a FOLLOWUPS row by title. Read from the lock files, the manifests and the records only: nothing is fetched.
+#    python scripts/capability_census.py --sbom PATH     # CycloneDX 1.5 JSON of the library rows (an export, untracked)
+#    python scripts/capability_census.py --check-supply  # the supply-chain part only, against the tracked register
+PY_LOCK = "poetry.lock"
+NPM_LOCK = "package-lock.json"
+PY_MANIFEST = "pyproject.toml"
+NPM_MANIFESTS = ("package.json", "apps/workstation-superapp/package.json")
+DEP_RECORD = "docs/DEPENDENCY_AUDIT.json"
+PY_WALK = ("agentic_core",)
+JS_WALK = ("apps/workstation-superapp/src", "packages", "scripts")
+#  a declared distribution whose import name is not its own name (the distribution's top-level module)
+IMPORT_NAMES = {"pyyaml": "yaml", "python-jose": "jose", "python-docx": "docx", "python-pptx": "pptx",
+                "python-multipart": "multipart", "fpdf2": "fpdf", "camel-tools": "camel_tools"}
+#  a declared distribution loaded rather than imported: its loader's site, checked to name it (never taken on trust)
+LOADED_BY = {"uvicorn": ("Dockerfile", "uvicorn agentic_core.app_mvp:app"),
+             "python-multipart": ("agentic_core/ingestion/api.py", "UploadFile"),
+             "pypdf": ("agentic_core/horizon/archive.py", "\"pypdf\""),
+             "torchsde": ("agentic_core/cognitive/__init__.py", "torchsde")}
+UNUSED_TITLE = {"pypi": ("The declared dependency {name} is imported or loaded by nothing in agentic_core, so it is "
+                         "installed and audited for no use (the census's library row, P15.5)"),
+                "npm": ("The declared npm dependency {name} is imported by nothing in the app, packages or scripts, "
+                        "so it is installed and audited for no use (the census's library row, P15.5)")}
+FUNCTIONS = {      # the fixed vocabulary of 25 (P15.5): function -> (the census id of its incumbent, or None; basis)
+    "small local model": ("provider:ollama", "the local runtime the gateway reaches; its model is the Owner's slot "
+                          "(runtime_small), named on the machine only, never in a tracked file"),
+    "executive model": (None, "none: an outside model serves only with the Owner's switch on, a key and a named model"),
+    "local inference runtime": ("provider:ollama", "the local runtime the gateway reaches behind its circuit"),
+    "deterministic floor": ("gateway", "the native floor the gateway answers from when no model serves"),
+    "embedding": (None, "none: no embedding backend is used (chromadb is declared and imported by nothing)"),
+    "agent loop": ("resource:sandbox", "the native loop runs its candidates in the loop sandbox (worker only)"),
+    "coding agent": (None, "none: the coding-agent adapters are OS-03b/c's, built off"),
+    "agent contracts": (None, "none recorded in the census's sources"),
+    "orchestration": ("resource:native_orchestrator", "the native orchestrator behind the gateway's gate"),
+    "interoperability": (None, "none: the MCP client is MCP-A04's; the read-only server's rows are held"),
+    "research retrieval": (None, "none recorded in the census's sources (the scholarly egress is held)"),
+    "evidence store": ("store:computed:agentic_core/science/evidence.py:_path", "the science evidence store"),
+    "memory": ("store:memory.json", "the memory store"),
+    "document ingestion": ("route_group:agentic_core/ingestion/api.py", "the ingestion routes (their readers are "
+                           "pypdf, python-docx, python-pptx and openpyxl)"),
+    "statistics": ("library:pypi:scipy", "scipy.stats, with numpy"),
+    "symbolic algebra": (None, "none: sympy is in the lock only as another package's requirement"),
+    "discrete-event simulation": (None, "none: mesa is agent-based"),
+    "agent-based simulation": ("library:pypi:mesa", "mesa"),
+    "optimisation": ("library:pypi:scipy", "scipy.optimize (milp, linprog)"),
+    "design and CAD": ("page:/design-dev", "the design and development page"),
+    "AI assurance": (None, "none recorded in the census's sources"),
+    "verification": (None, "none recorded in the census's sources"),
+    "supply chain": ("library:pypi:cryptography", "the hashes and signatures the platform computes"),
+    "observability": ("store:ops_observations.json", "the operations observations store"),
+    "durable jobs": ("store:jobs", "the jobs store the heartbeat's jobs step reads"),
+}
+#  a library row names a function only where it is that function's incumbent (one per function: the guard)
+LIB_FUNCTION = {"scipy": "statistics", "mesa": "agent-based simulation", "cryptography": "supply chain"}
+NOT_A_FUNCTION = "not one of the 25 functions: a part the platform is built from"
+LIBRARY_COLUMNS = {
+    "ecosystem": "pypi (poetry.lock) or npm (package-lock.json), as locked",
+    "versions": "every version the lock installs",
+    "declared": ("true for a dependency the manifests declare (pyproject [tool.poetry.dependencies]; the root's and "
+                 "the app's package.json dependencies); a transitive package is a row with declared false that "
+                 "raises nothing"),
+    "scope": "runtime or development, as the lock says (poetry's groups; npm's dev flag)",
+    "purl": "the package URL of each version (the SBOM's identity)",
+    "hashes": "the lock's own: npm's integrity, or the sha256 over poetry's file hashes in order",
+    "licence_declared": ("the licence as the package declares it (npm: the lock's license field; pypi: the Owner's "
+                         "pip record from PyPI, else \"unknown\": the lock carries none); never guessed"),
+    "licence_class": "V11's class for those words (agentic_core/capability_lifecycle.py LICENCE_CLASSES)",
+    "commercial_use": "permitted / not / unknown, from the class",
+    "advisories": "the advisory ids the dependency record holds open on an installed version",
+    "imported_by": ("files that import it, by an ast walk of agentic_core (Python) or the app, packages and scripts "
+                    "(npm); a loaded package names its loader's site"),
+    "function": "one of the 25 functions where it is that function's incumbent or a lead's; else said",
+    "lifecycle": "derived by agentic_core/capability_lifecycle.py derive (adopted before P15's process for a declared "
+                 "dependency: the lock change that added it was reviewed)",
+}
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", str(name)).lower()
+
+
+def _sha(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _py_imports(root: pathlib.Path) -> Dict[str, List[str]]:
+    out: Dict[str, set] = {}
+    for top in PY_WALK:
+        for p in sorted((root / top).rglob("*.py")):
+            if "__pycache__" in p.parts:
+                continue
+            try:
+                tree = ast.parse(p.read_text(encoding="utf-8"))
+            except (SyntaxError, UnicodeDecodeError, OSError):
+                continue
+            rel = p.relative_to(root).as_posix()
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Import):
+                    for a in n.names:
+                        out.setdefault(a.name.split(".")[0], set()).add(rel)
+                elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+                    out.setdefault(n.module.split(".")[0], set()).add(rel)
+    return {k: sorted(v) for k, v in out.items()}
+
+
+_JS_IMPORT = re.compile(r"""(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)['"]([^'"./][^'"]*)['"]""")
+
+
+def _js_imports(root: pathlib.Path) -> Dict[str, List[str]]:
+    out: Dict[str, set] = {}
+    for top in JS_WALK:
+        base = root / top
+        if not base.exists():
+            continue
+        for p in sorted(base.rglob("*")):
+            if p.suffix not in (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs") or "node_modules" in p.parts \
+                    or not p.is_file():
+                continue
+            try:
+                text = p.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            rel = p.relative_to(root).as_posix()
+            for m in _JS_IMPORT.finditer(text):
+                spec = m.group(1)
+                name = "/".join(spec.split("/")[:2]) if spec.startswith("@") else spec.split("/")[0]
+                out.setdefault(name, set()).add(rel)
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def _dependency_record(root: pathlib.Path) -> Dict[str, Any]:
+    try:
+        return json.loads((root / DEP_RECORD).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+#  review 1 of G04: a package in the shipped product (scope runtime) whose class forbids or restricts shipping it inside
+#  the product is a finding (a FOLLOWUPS row by title), and the shipped product's licences hold public release
+#  (fail closed) while any runtime row is unknown or in one of these classes: the release list must carry
+#  LICENCE_ITEM until the Owner signs it off
+SHIP_FLAGGED = ("strong_copyleft", "network_copyleft", "non_commercial", "source_available")
+LICENCE_TITLE = ("The package {name} is in the shipped product under a {cls} licence ({words}), which the product may "
+                 "not carry inside it (the census's library row, P13.22)")
+LICENCE_ITEM = "the licence of every package in the shipped product read and classed"
+RELEASE_LIST = "docs/BEFORE_PUBLIC_RELEASE.json"
+
+
+def licence_release_problems(rows: List[Dict[str, Any]], root: pathlib.Path = ROOT) -> List[str]:
+    """Fail closed: while a runtime library row's class is unknown or flagged, the release list holds LICENCE_ITEM
+    (kind supply_chain). Never removes or signs off the item: only the Owner does."""
+    left = [r for r in rows if r.get("scope") == "runtime" and r.get("licence_class") in SHIP_FLAGGED + ("unknown",)]
+    if not left:
+        return []
+    try:
+        bpr = json.loads((root / RELEASE_LIST).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [f"{RELEASE_LIST} could not be read, so the shipped product's licences hold nothing; that is not a pass"]
+    if any(isinstance(i, dict) and i.get("what") == LICENCE_ITEM and i.get("kind") == "supply_chain"
+           for i in bpr.get("items") or []):
+        return []
+    return [f"{len(left)} package(s) in the shipped product have a licence unknown or flagged "
+            f"({', '.join(sorted({r['licence_class'] for r in left}))}) and {RELEASE_LIST} holds no item "
+            f"{LICENCE_ITEM!r}"]
+
+
+def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Every locked package as a library row, and the supply-chain sections (sbom, licences, findings). Reads the
+    two locks, the manifests, the dependency record and the source trees; refuses when a lock lists nothing."""
+    import tomllib
+    from agentic_core import capability_lifecycle as cl
+    try:
+        py_lock = tomllib.loads((root / PY_LOCK).read_text(encoding="utf-8"))
+        npm_lock = json.loads((root / NPM_LOCK).read_text(encoding="utf-8"))
+        manifest = tomllib.loads((root / PY_MANIFEST).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise Refused(f"capability_census: REFUSED - a lock or manifest could not be read ({exc.__class__.__name__}), "
+                      f"so the supply chain {NOTHING}") from None
+    py_pkgs = py_lock.get("package") or []
+    npm_pkgs = {k: v for k, v in (npm_lock.get("packages") or {}).items() if k.startswith("node_modules/")
+                and not v.get("link")}
+    if not py_pkgs or not npm_pkgs:
+        raise Refused(f"capability_census: REFUSED - {NOTHING}: a lock lists no package")
+    declared_py = {_norm(k) for k in (manifest.get("tool", {}).get("poetry", {}).get("dependencies") or {})
+                   if k.lower() != "python"}
+    declared_npm: set = set()
+    for m in NPM_MANIFESTS:
+        try:
+            declared_npm |= set((json.loads((root / m).read_text(encoding="utf-8")).get("dependencies") or {}))
+        except (OSError, ValueError):
+            raise Refused(f"capability_census: REFUSED - {m} could not be read") from None
+    dep = _dependency_record(root)
+    py_rec = dep.get("python") if isinstance(dep.get("python"), dict) else {}
+    py_licences = py_rec.get("licences") if isinstance(py_rec.get("licences"), dict) else {}
+    open_adv: Dict[Tuple[str, str], List[str]] = {}
+    for eco, entries in (("npm", dep.get("entries") or []), ("pypi", py_rec.get("entries") or [])):
+        for e in entries:
+            if isinstance(e, dict) and e.get("status") == "open":
+                ids = sorted(str(a.get("id")) for a in e.get("advisories") or [] if isinstance(a, dict))
+                open_adv[(eco, _norm(e.get("package", "")) if eco == "pypi" else e.get("package", ""))] = ids
+    py_imp, js_imp = _py_imports(root), _js_imports(root)
+    rows: List[Dict[str, Any]] = []
+    findings: List[Dict[str, Any]] = []
+
+    def row(eco: str, name: str, versions: List[str], declared: bool, scope: str, hashes: List[str],
+            licence: Optional[str], licence_basis: str, imported_by: List[str]) -> Dict[str, Any]:
+        cid = f"library:{eco}:{name}"
+        cls = cl.classify_licence(licence)
+        function = LIB_FUNCTION.get(name, NOT_A_FUNCTION) if declared else NOT_A_FUNCTION
+        if declared:
+            d = cl.derive({"id": cid, "kind": "library"}, present=True,
+                          present_basis=f"locked in {PY_LOCK if eco == 'pypi' else NPM_LOCK}",
+                          adopted=f"declared in {PY_MANIFEST if eco == 'pypi' else 'package.json'}")
+            life, life_basis = d["state"], d["facts"]["promoted"]["basis"]
+        else:
+            life, life_basis = "not tracked", "a transitive package: present by another's requirement, no lifecycle"
+        e = _entry(cid, "library", PY_LOCK if eco == "pypi" else NPM_LOCK,
+                   [f"{PY_LOCK if eco == 'pypi' else NPM_LOCK}#{name}"],
+                   what=f"{name} ({eco}), {', '.join(versions)}",
+                   reached=(", ".join(imported_by[:3]) + (f" and {len(imported_by) - 3} more" if len(imported_by) > 3
+                                                          else "")) if imported_by else NOT_REACHED)
+        e.update({"ecosystem": eco, "versions": versions, "declared": declared, "scope": scope,
+                  "purl": [f"pkg:{eco}/{name}@{v}" for v in versions], "hashes": hashes,
+                  "licence_declared": licence if licence else "unknown", "licence_basis": licence_basis,
+                  "licence_class": cls["class"], "commercial_use": cls["commercial_use"],
+                  "advisories": open_adv.get((eco, name), []), "imported_by": imported_by,
+                  "function": function, "lifecycle": life, "lifecycle_basis": life_basis})
+        return e
+
+    for p in sorted(py_pkgs, key=lambda x: _norm(x.get("name", ""))):
+        name = _norm(p.get("name", ""))
+        mod = IMPORT_NAMES.get(name, name.replace("-", "_"))
+        imp = list(py_imp.get(mod, []))
+        if name in LOADED_BY:
+            site, said = LOADED_BY[name]
+            try:
+                if said in (root / site).read_text(encoding="utf-8"):
+                    imp.append(f"{site} (loads it)")
+            except OSError:
+                pass
+        groups = p.get("groups") or []
+        lic = py_licences.get(f"{name}@{p.get('version')}")   # the version locked now: another's is never taken
+        rows.append(row("pypi", name, [str(p.get("version"))], name in declared_py,
+                        "runtime" if "main" in groups else "development",
+                        [_sha("".join(sorted(f.get("hash", "") for f in p.get("files") or [])))],
+                        lic, ("as PyPI declares it for this version, in the Owner's pip record"
+                              if lic else "unknown: poetry.lock carries no licence and the Owner's pip record (sitting "
+                                          "(1)) has not read this version; never guessed"), sorted(set(imp))))
+    by_name: Dict[str, List[Tuple[str, Dict[str, Any]]]] = {}
+    for path, v in npm_pkgs.items():
+        by_name.setdefault(path.rsplit("node_modules/", 1)[-1], []).append((path, v))
+    for name in sorted(by_name):
+        entries = sorted(by_name[name], key=lambda pv: pv[0])
+        imp = list(js_imp.get(name, []))
+        if name.startswith("@types/") and js_imp.get(name.split("/", 1)[1]):
+            imp.append(f"(the types of {name.split('/', 1)[1]}, read by the TypeScript compiler)")
+        versions = sorted({str(v.get("version")) for _p, v in entries})
+        lic = sorted({str(v["license"]) for _p, v in entries if v.get("license")})
+        rows.append(row("npm", name, versions, name in declared_npm,
+                        "development" if all(v.get("dev") for _p, v in entries) else "runtime",
+                        sorted({str(v.get("integrity")) for _p, v in entries if v.get("integrity")}),
+                        " AND ".join(lic) if len(lic) > 1 else (lic[0] if lic else None),
+                        "as the package declares it, in the lock's license field" if lic else
+                        "unknown: the lock carries no license field for it; never guessed", imp))
+    for r in rows:
+        if r["declared"] and not r["imported_by"]:
+            findings.append({"kind": "declared, imported by nothing", "id": r["id"],
+                             "title": UNUSED_TITLE[r["ecosystem"]].format(name=r["id"].split(":", 2)[2])})
+    for r in rows:
+        if r["scope"] == "runtime" and r["licence_class"] in SHIP_FLAGGED:
+            findings.append({"kind": "licence flagged in the shipped product", "id": r["id"],
+                             "title": LICENCE_TITLE.format(name=r["id"].split(":", 2)[2], cls=r["licence_class"],
+                                                           words=str(r["licence_declared"])[:80])})
+    counts: Dict[str, Dict[str, int]] = {}
+    for r in rows:
+        counts.setdefault(r["ecosystem"], {}).setdefault(r["licence_class"], 0)
+        counts[r["ecosystem"]][r["licence_class"]] += 1
+    sections = {
+        "sbom": {"format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
+                 "components": sum(len(r["versions"]) for r in rows),
+                 "locks": {PY_LOCK: _sha((root / PY_LOCK).read_text(encoding="utf-8").replace("\r\n", "\n")),
+                           NPM_LOCK: _sha((root / NPM_LOCK).read_text(encoding="utf-8").replace("\r\n", "\n"))},
+                 "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added "
+                          "(the Owner's decision OD-V6: none added)"},
+        "licences": {"counts": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())},
+                     "fonts": _fonts(root), "datasets": _datasets(root),
+                     "model_files": ("none named in a tracked file: a local model is the Owner's slot, its licence "
+                                     "text read from the runtime at promotion (W1203) and kept by digest"),
+                     "basis": "unknown is never guessed: a class is V11's table's for the words as declared"},
+        "findings": findings,
+    }
+    return rows, sections
+
+
+def _fonts(root: pathlib.Path) -> Dict[str, Any]:
+    import subprocess
+    r = subprocess.run(["git", "ls-files", "-z"], cwd=str(root), capture_output=True, timeout=120)
+    files = [f for f in r.stdout.decode("utf-8", "replace").split("\0")
+             if f and not f.startswith("_archive/") and re.search(r"\.(woff2?|ttf|otf|eot)$", f, re.I)]
+    return {"files": files, "basis": ("no font file is tracked: the pages use the system font stack"
+                                      if not files else "each tracked font file, its licence read by a person")}
+
+
+def _datasets(root: pathlib.Path) -> List[Dict[str, Any]]:
+    from agentic_core import capability_lifecycle as cl
+    try:
+        rows = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8")).get("rows") or []
+    except (OSError, ValueError):
+        raise Refused("capability_census: REFUSED - docs/SOURCES.json could not be read") from None
+    out = []
+    for s in rows:
+        if s.get("kind") in ("data licence", "model licence", "translation of the meanings"):
+            cls = cl.classify_licence(s.get("licence"))
+            out.append({"source": f"docs/SOURCES.json#{s.get('id')}", "kind": s.get("kind"),
+                        "licence_class": cls["class"], "commercial_use": cls["commercial_use"],
+                        "permits_recorded": bool(s.get("permits")),
+                        "basis": ("the row's terms are recorded in prose as read (its says and permits); no class "
+                                  "is guessed from them, and the Owner's reading governs each use")})
+    return out
+
+
+def lead_rows(root: pathlib.Path, held: Dict[str, Any], cap_ids: set) -> Tuple[List[Dict[str, Any]], Dict]:
+    """The lead rows from the register's `leads` block (written only by the Owner's search), validated."""
+    from agentic_core import capability_lifecycle as cl
+    block = held.get("leads") if isinstance(held.get("leads"), dict) else {"first_count": 0, "rows": []}
+    try:
+        reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Refused("capability_census: REFUSED - docs/FOLLOWUPS.json could not be read") from None
+    gaps = {r.get("id") for r in reg.get("items") or [] if isinstance(r, dict)} | cap_ids
+    probs = cl.validate_leads(block, gap_ids=gaps)
+    if probs:
+        raise Refused("capability_census: REFUSED - the leads block: " + "; ".join(probs[:4]))
+    rows = []
+    for r in block["rows"]:
+        d = cl.derive(r, present=False, present_basis="a lead is not in a lock or the runtime's list until adopted")
+        e = _entry(f"lead:{r['lead_id']}", "lead", "docs/CAPABILITY_CENSUS.json#leads",
+                   [f"docs/CAPABILITY_CENSUS.json#leads {r['lead_id']}", f"gap {r['gap_ref']}"],
+                   what=f"a {r['kind']} lead for {r['function']}", exists=False)
+        e.update({"function": r["function"], "lifecycle": d["state"], "lifecycle_basis": d["basis"],
+                  "licence_class": cl.stricter(r.get("code_licence_class"), r.get("weight_licence_class"))
+                  if r["kind"] == "model" else r.get("code_licence_class")})
+        rows.append(e)
+    return rows, block
+
+
+def incumbents(caps: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """function -> {incumbent, alternatives, basis}; refused when a function has two incumbents or names one the
+    census does not hold."""
+    ids = {e["id"] for e in caps}
+    out: Dict[str, Any] = {}
+    for fn, (inc, basis) in FUNCTIONS.items():
+        if inc is not None and inc not in ids:
+            raise Refused(f"capability_census: REFUSED - the function {fn!r} names the incumbent {inc}, which the "
+                          "census does not hold")
+        found = sorted(e["id"] for e in caps if e.get("function") == fn and e.get("lifecycle") == "incumbent")
+        both = sorted(set(found) | ({inc} if inc else set()))
+        if len(both) > 1:
+            raise Refused(f"capability_census: REFUSED - the function {fn!r} has two incumbents: {', '.join(both)}")
+        out[fn] = {"incumbent": both[0] if both else None,
+                   "alternatives": sorted(e["id"] for e in caps if e.get("kind") == "lead" and e.get("function") == fn),
+                   "basis": basis}
+    return out
+
+
+def refresh_leads(held: Dict[str, Any], leads_block: Dict[str, Any], root: pathlib.Path = ROOT) -> Dict[str, Any]:
+    """The register with a new `leads` block, its lead rows and its functions computed as the generator computes
+    them, without importing the application: the Owner's search writes through this, so --check stays exact."""
+    held = dict(held)
+    held["leads"] = leads_block
+    caps = [e for e in held.get("capabilities") or [] if e.get("kind") != "lead"]
+    leads, block = lead_rows(root, held, {e["id"] for e in caps})
+    order = {k: i for i, k in enumerate(KINDS + SERVICE_KINDS)}
+    caps = sorted(caps + leads, key=lambda e: (order[e["kind"]], e["id"]))
+    held["capabilities"] = caps
+    held["functions"] = incumbents(caps)
+    held["leads"] = block
+    return held
+
+
+def check_findings_raised(findings: List[Dict[str, Any]], root: pathlib.Path = ROOT) -> List[str]:
+    """Each finding has a FOLLOWUPS row by its exact title (open or closed): the census raises, the register holds."""
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    titles = {r.get("title") for r in reg.get("items") or [] if isinstance(r, dict)}
+    return [f"the finding {f['id']} has no FOLLOWUPS row titled {f['title']!r}" for f in findings
+            if f["title"] not in titles]
+
+
+def cyclonedx(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    comps = []
+    for r in rows:
+        if r.get("kind") != "library":
+            continue
+        for v, purl in zip(r["versions"], r["purl"]):
+            c = {"type": "library", "name": r["id"].split(":", 2)[2], "version": v, "purl": purl,
+                 "scope": "required" if r["scope"] == "runtime" else "optional"}
+            if r["licence_declared"] != "unknown":
+                c["licenses"] = [{"expression": r["licence_declared"]}]
+            comps.append(c)
+    return {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
+            "metadata": {"component": {"type": "application", "name": "workstation"}}, "components": comps}
+
+
 def dumps(census: Dict[str, Any]) -> str:
     return json.dumps(census, indent=1, ensure_ascii=False) + "\n"
 
@@ -743,7 +1214,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--against", default=OUT)
+    ap.add_argument("--sbom", default=None, help="write the CycloneDX 1.5 export of the library rows to this path")
+    ap.add_argument("--check-supply", action="store_true",
+                    help="compare only the supply-chain part (library rows, licences, findings) with the register")
     a = ap.parse_args(argv)
+    if a.check_supply or a.sbom:
+        return _supply_main(a)
     try:
         census = build()
     except Refused as r:
@@ -770,6 +1246,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"capability_census: REFUSED - {a.against} could not be read ({type(exc).__name__}); that is not "
                   "a pass", file=sys.stderr)
             return 2
+        raised = check_findings_raised(census["supply_chain"]["findings"]) + licence_release_problems(
+            [e for e in census["capabilities"] if e.get("kind") == "library"])
+        if raised:
+            print("FAIL - " + "; ".join(raised))
+            return 1
         if held == text:
             print(f"ok - {a.against} is what its sources hold now: {len(census['capabilities'])} capabilities"
                   + (f"; {len(census['unread'])} source(s) not read: " + "; ".join(census["unread"])
@@ -788,6 +1269,57 @@ def main(argv: Optional[List[str]] = None) -> int:
     out.write_bytes(text.encode("utf-8"))
     print(f"capability_census: wrote {a.out}: {len(census['capabilities'])} capabilities"
           + (f"; {len(census['unread'])} source(s) not read" if census["unread"] else ""))
+    return 0
+
+
+def supply_difference(rows: List[Dict[str, Any]], sections: Dict[str, Any], held: Dict[str, Any]) -> Optional[str]:
+    """The first place the supply-chain part generated now differs from the register held, or None."""
+    for k in ("sbom", "licences", "findings"):
+        if (held.get("supply_chain") or {}).get(k) != sections.get(k):
+            return f"supply_chain.{k}"
+    now = {r["id"]: r for r in rows}
+    was = {e.get("id"): e for e in held.get("capabilities") or [] if isinstance(e, dict) and e.get("kind") == "library"}
+    for cid in sorted(set(now) | set(was)):
+        if cid not in was:
+            return f"the library row {cid!r} (in the lock, and not in the register)"
+        if cid not in now:
+            return f"the library row {cid!r} (in the register, and in no lock now)"
+        if now[cid] != was[cid]:
+            col = next((k for k in sorted(set(now[cid]) | set(was[cid])) if now[cid].get(k) != was[cid].get(k)), "?")
+            return f"the library row {cid!r}, column {col!r}"
+    return None
+
+
+def _supply_main(a) -> int:
+    sys.path.insert(0, str(ROOT))
+    try:
+        rows, sections = library_rows(ROOT)
+    except Refused as r:
+        print(str(r.code), file=sys.stderr)
+        return 2
+    if a.sbom:
+        out = pathlib.Path(a.sbom)
+        out = out if out.is_absolute() else ROOT / out
+        out.write_bytes((json.dumps(cyclonedx(rows), indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+        print(f"capability_census: wrote the SBOM export ({sum(len(r['versions']) for r in rows)} components)")
+        if not a.check_supply:
+            return 0
+    target = pathlib.Path(a.against)
+    target = target if target.is_absolute() else ROOT / target
+    try:
+        held = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"capability_census: REFUSED - {a.against} could not be read ({type(exc).__name__})", file=sys.stderr)
+        return 2
+    where = supply_difference(rows, sections, held)
+    raised = check_findings_raised(sections["findings"]) + licence_release_problems(rows)
+    if where or raised:
+        print(f"FAIL - the register's supply chain is not what the locks hold now: "
+              + (f"it differs first at {where}. Generate it again with scripts/capability_census.py" if where else "")
+              + ("; ".join([""] + raised) if raised else ""))
+        return 1
+    print(f"ok - the register's supply chain is the locks': {len(rows)} library rows, "
+          f"{sections['sbom']['components']} components")
     return 0
 
 

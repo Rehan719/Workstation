@@ -1,0 +1,16 @@
+{
+ "kind": "registered",
+ "name": "PRIVACY_EXPOSURE",
+ "what": "the privacy exposure screen",
+ "intended_use": "to refuse a commit, a push or an evidence entry that would put a credential or a person's paper into the public tree",
+ "limits": "a screen may refuse, never clear; without the Owner's private marker list it says the marker kind was not checked",
+ "invalidation": "a shape of credential or personal document not in its list passes: its list is extended by a reviewed change",
+ "sources": [
+  "agentic_core/privacy_exposure.py"
+ ],
+ "guards": [
+  "test_w1128_",
+  "test_w1680_"
+ ],
+ "built_by": "W732, W1128, W1680"
+}

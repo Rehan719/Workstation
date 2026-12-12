@@ -519,7 +519,7 @@ export const NativeAI: React.FC = () => {
     // `retired`, so a short list offers "retire" for a model that is already retired.
     retired_is_incomplete?: boolean; retired_basis?: string | null;
     // W492 (FU-183) - `effective_default` used to be the OLLAMA_MODEL fallback NAME even with an
-    // empty estate, so this card said "Serving default: llama3.2" beside the page's own
+    // empty estate, so this card said "Serving default: <the fallback name>" beside the page's own
     // "Deterministic floor active". What serves and what is configured are two fields now.
     configured_default?: string | null; serves?: string; serving_basis?: string;
     //  W1766 (M19; FU-1954) - served by configuration, not promoted: the server's basis and whether the licence was read

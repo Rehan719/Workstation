@@ -72,5 +72,351 @@ def main(argv=None) -> int:
     return 1 if report.get("stopped") else 0
 
 
+# ── W2114 (P8.13 clause 3; merged round G06, absorbing A08) - THE ONE ERASURE JOURNAL AND ITS HOOK TABLE ──────────────
+#
+#  Integration I7 of rounds v2: the later rounds' erase steps (BM-17's imported records, R08's knowledge, MCP-A03's
+#  grants, AP-14's run log, V07's entity evidence) are ROWS OF HOOKS below, run by agentic_core/retention.erase after
+#  its own erasers, never erasers of their own beside it; and every completed erasure is one line of the JOURNAL.
+#
+#  THE JOURNAL (data_path(JOURNAL_NAME), JSON lines, appended and fsynced; contracts.ErasureJournalEntry) keeps the
+#  erased account's key (its name and its account id) and the counts, never its records: it is what a restore replays.
+#  A store restored from a snapshot taken before the erasure (agentic_core/ops/snapshots.py), or the Owner's restore of
+#  the whole disk, brings the person's records back; replay() runs before anything is served (the restore action calls
+#  it, and so does the server's start), finds each journalled account the users store holds again (by name AND account
+#  id) and erases it again, recording a "replayed" line. A disk restore brings back an OLDER journal too, so the
+#  journal is also appended to ERASURE_JOURNAL_MIRROR when the Owner's server setting names a path off the data disk
+#  (none in the tree: an Owner's act at the deploy sitting, FU-2541); replay reads both, by id.
+JOURNAL_NAME = "erasure_journal.jsonl"
+MIRROR_SETTING = "ERASURE_JOURNAL_MIRROR"
+#  the hook table: key (the store or the round) -> (what it erases, by what key, "module:function" taking (name, acct))
+HOOKS = {
+    "ops_incidents.json": ("ATS's incidents and problems: the account id of a person who moved one taken out (\"an "
+                           "erased account\"; W2106)", "the account's id", "agentic_core.ops.incidents:erase_hook"),
+    "ops_diagnoses.json": ("ATS's diagnoses: the account id of a person who asked for one taken out (W2108)",
+                           "the account's id", "agentic_core.ops.diagnosis:erase_hook"),
+    #  V07 (W2815) and MCP-A03 (W2903), merged round G03 (its notes, item 27): rows of this table, not erasers beside it
+    "vsb_assurance": ("an entity's assurance files: the account id on each evidence entry the person made becomes \"an "
+                      "erased account\"; every profile and entry is kept with the entity (W2815)",
+                      "the account's id (by_account)", "agentic_core.retention:_erase_vsb_assurance"),
+    "mcp": ("the one grant ledger (mcp/grants.json): each grant of the person's account revoked and its account id "
+            "replaced by \"an erased account\"; no grant is removed (W2903)", "the account's id (account_id)",
+            "agentic_core.retention:_erase_mcp_grants"),
+    #  W2013 (P7.14; merged round G07): an entity's commissions keep its founder's words; erased with them, never deleted
+    "commissions.json": ("an entity's commissions: the words its founder wrote (the need's what and evidence) become "
+                         "\"[erased]\" and their account id \"an erased account\", on the record and each move they "
+                         "made; no commission and no entity is deleted (W2013)", "the account's id (opened_by)",
+                         "agentic_core.api.commissions:erase_hook"),
+}
+REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
+               "again")
+#  review 2 of G06 - THE HOLD: a replay that cannot finish (a journal line that is not whole, a journal that cannot be
+#  read, an erasure that stopped, a restore whose replay has not run) must never leave a restored person's records
+#  served. The hold is a file beside the journal (a dot file: no snapshot copies it and no restore puts it back), made
+#  before a restore swaps a store and whenever a replay stops; while it is there the server answers every request but
+#  the liveness check with 503 (app_mvp). Only a replay that finished whole takes it away; nothing else is deleted, and
+#  nothing of the person's is touched by the hold itself. The repair is the Owner's: mend the journal's line (or what
+#  stopped the erasure) on the machine, then `python -m agentic_core.ops replay` or a restart.
+HOLD_NAME = ".erasure_replay_hold"
+HOLD_SAID = ("held: the erasure journal's replay has not finished ({why}), so nothing is served until it does; the "
+             "Owner repairs it on the machine, then runs python -m agentic_core.ops replay (or restarts the server)")
+
+
+class JournalUnreadable(Exception):
+    """The journal (or its mirror) holds a line that is not a whole entry, or could not be read."""
+
+
+def register_hook(key: str, what: str, by: str, target: str) -> None:
+    """A later round's erase step, as a row of the one table (I7). A key already held is refused."""
+    if key in HOOKS:
+        raise ValueError(f"the hook table already holds {key}")
+    if ":" not in target:
+        raise ValueError("a hook names \"module:function\"")
+    HOOKS[key] = (what, by, target)
+
+
+def run_hook(target: str, name: str, acct):
+    import importlib
+    mod, fn = target.split(":", 1)
+    return getattr(importlib.import_module(mod), fn)(name, acct)
+
+
+def journal_paths():
+    import os
+    import pathlib
+    from agentic_core.config import data_path
+    out = [pathlib.Path(data_path(JOURNAL_NAME))]
+    m = (os.environ.get(MIRROR_SETTING) or "").strip()
+    if m:
+        out.append(pathlib.Path(m))
+    return out
+
+
+def _append(entry) -> dict:
+    """One line, to the journal and to the mirror when it is set; fsynced. Says where it could not be written."""
+    import json
+    import os
+    from agentic_core.ops import contracts
+    entry = {"id": contracts.new_id("ErasureJournalEntry"), "version": 1, "at": contracts.now_iso(), **entry}
+    entry.setdefault("provenance", contracts.provenance("agentic_core.retention", "erasure"))
+    probs = contracts.check("ErasureJournalEntry", entry)
+    if probs:
+        raise ValueError("; ".join(probs))
+    line = json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n"
+    written, failed = [], []
+    for i, p in enumerate(journal_paths()):
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with open(p, "a", encoding="utf-8") as f:
+                f.write(line)
+                f.flush()
+                os.fsync(f.fileno())
+            written.append("journal" if i == 0 else "mirror")
+        except OSError as exc:
+            failed.append(("journal" if i == 0 else "mirror") + f" ({type(exc).__name__})")
+    if "journal" not in written:
+        raise OSError("the erasure journal could not be appended: " + ", ".join(failed))
+    return {"id": entry["id"], "written": written, "failed": failed}
+
+
+def hold_path():
+    return journal_paths()[0].with_name(HOLD_NAME)
+
+
+def hold(why: str) -> None:
+    """Refuse to serve until a replay finishes whole (review 2 of G06). Raises OSError when it cannot be written."""
+    import json
+    import os
+    import time
+    p = hold_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"why": str(why)[:300], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, p)
+
+
+def held():
+    """None when the server may serve; else the sentence it answers with. A hold that cannot be read is a hold."""
+    import json
+    import os
+    try:
+        p = hold_path()
+        if not os.path.lexists(p):
+            return None
+    except Exception:                            # noqa: BLE001 - where the hold is cannot be told: held (fail closed)
+        return HOLD_SAID.format(why="where the hold lives could not be read")
+    try:
+        why = str(json.loads(p.read_text(encoding="utf-8")).get("why") or "")[:300]
+    except Exception:                            # noqa: BLE001
+        why = ""
+    return HOLD_SAID.format(why=why or "the reason could not be read")
+
+
+def _release() -> None:
+    import os
+    try:
+        os.unlink(hold_path())
+    except FileNotFoundError:
+        pass
+
+
+def journal_erased(name: str, acct, report) -> dict:
+    """retention.erase's last step: the completed erasure's key and counts, one line."""
+    done = {d["store"]: d["removed"] for d in ((report or {}).get("done") or []) + ((report or {}).get("hooks") or [])}
+    return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done})
+
+
+def _disk_restored() -> bool:
+    """Review 2 of G06 - the mirror (off the data disk) holds an erasure the live journal does not: the data disk was
+    put back from an older snapshot (the Owner's disk restore), so the replay is a FULL one (a person removed before the
+    disk snapshot and erased after it has no account in the users store to be found by)."""
+    import json
+    paths = journal_paths()
+    if len(paths) < 2:
+        return False
+
+    def erased_ids(p):
+        if not p.exists():
+            return set()
+        out = set()
+        for ln in p.read_bytes().decode("utf-8").splitlines():
+            if ln.strip():
+                e = json.loads(ln)
+                if isinstance(e, dict) and e.get("event") == "erased":
+                    out.add(e.get("id"))
+        return out
+    return bool(erased_ids(paths[1]) - erased_ids(paths[0]))
+
+
+def read_journal(strict: bool = False) -> list:
+    """Every line of the journal and the mirror, by id, in time order. Not strict (a listing): a line that is not a
+    whole entry is skipped. STRICT (the replay, review 2 of G06): a file that cannot be read, a line that is not JSON
+    (a torn line after a crash included) or not in the entry's shape, and an "erased" line without its name and
+    account id, each raise JournalUnreadable naming the file and the line, so the replay stops and holds rather than
+    passing over an erasure it could not read."""
+    import json
+    from agentic_core.ops import contracts
+    seen, out = set(), []
+    for i, p in enumerate(journal_paths()):
+        which = "the journal" if i == 0 else "the mirror"
+        try:
+            lines = p.read_bytes().decode("utf-8").splitlines() if p.exists() else []
+        except (OSError, UnicodeDecodeError) as exc:
+            if strict:
+                raise JournalUnreadable(f"{which} could not be read ({type(exc).__name__})") from None
+            continue
+        for n, ln in enumerate(lines, 1):
+            if not ln.strip():
+                continue
+            try:
+                e = json.loads(ln)
+            except ValueError:
+                e = None
+            bad = (not isinstance(e, dict) or contracts.check("ErasureJournalEntry", e) or
+                   (e.get("event") == "erased" and not (e.get("name") and e.get("user_id"))))
+            if bad:
+                if strict:
+                    raise JournalUnreadable(f"{which}'s line {n} is not a whole entry")
+                continue
+            if e.get("id") not in seen:
+                seen.add(e.get("id"))
+                out.append(e)
+    return sorted(out, key=lambda e: str(e.get("at")))
+
+
+def restore_begun(what: str) -> str:
+    """W2114 review 1 - the line a store restore appends BEFORE it swaps the live file: until a full replay closes it
+    ("restore_replayed"), the next replay (the server's start included, after a crash between the restore and its
+    replay) is a FULL one. Raises OSError when it cannot be appended, so no restore runs unjournalled. Review 2 of
+    G06: the hold is made first (nothing is served from the swap until the full replay finishes whole); when the line
+    cannot be appended either, a hold this call made is taken away again (nothing was restored)."""
+    was_held = held() is not None
+    hold("a store restore began and its full replay has not finished")
+    try:
+        return _append({"event": "restore_begun", "what": str(what)[:80]})["id"]
+    except BaseException:
+        if not was_held:
+            _release()
+        raise
+
+
+def _pending_restores(lines) -> list:
+    closed = {e.get("of") for e in lines if e.get("event") == "restore_replayed"}
+    return [e.get("id") for e in lines if e.get("event") == "restore_begun" and e.get("id") not in closed]
+
+
+def _removed(rep) -> int:
+    return sum(int(d.get("removed") or 0) for d in (rep.get("done") or []) + (rep.get("hooks") or [])
+               if isinstance(d.get("removed"), int))
+
+
+def replay(via: str = "restore", full: bool = False) -> dict:
+    """Erase again what a restore brought back of a journalled erasure. Never raises.
+
+    Always: every journalled account the users store holds again (its name AND its account id) is erased again.
+    FULL (after a store restore, and at the next start when a restore began and its replay did not finish, W2114
+    review 1): a restored store other than the users store brings back a person's records while the users store still
+    holds no account of theirs, so every journalled erasure whose name the users store does not hold (the names'
+    history holding it as removed with the same account id) is erased again too; a name the users store holds for
+    another account id is never touched. One "replayed" line per account where something was erased again; the
+    pending restores are closed only when the full replay did not stop.
+
+    FAIL CLOSED (review 2 of G06): a replay that stops for any reason (a journal line that is not whole, a journal or
+    users store or names' history that cannot be read, an erasure that stopped, an error) leaves the HOLD (hold()):
+    the server serves nothing until a later replay finishes whole, which alone takes the hold away. Nothing is deleted
+    to get there: the restored store, the kept file and the journal stay as they are for the Owner's repair."""
+    from agentic_core.auth import core
+    try:
+        #  the users store is read here (W1710's census: a tolerant reader, "replay"), only when the journal holds
+        #  something to replay, and taken only once it is known to be read whole (_users_whole): never {} for a store
+        #  that cannot be read, which would take every journalled account for gone
+        out = _replay(via, full, lambda: _users_whole(core._load_users(), core))
+    except Exception as exc:                     # noqa: BLE001 - never raises; an error is a stop, and holds
+        out = {"replayed": 0, "erased_again": [], "full": bool(full),
+               "stopped": f"the replay raised {type(exc).__name__}"}
+    try:
+        if out.get("stopped"):
+            hold(str(out["stopped"]) if not isinstance(out["stopped"], dict) else
+                 f"the erasure stopped at {out['stopped'].get('store')}")
+        else:
+            _release()
+    except OSError as exc:
+        out["hold"] = f"the hold could not be {'made' if out.get('stopped') else 'taken away'} ({type(exc).__name__})"
+    out["held"] = held()
+    out["said"] = (REPLAY_SAID.format(n=out.get("replayed", 0)) if not out.get("stopped") else out["held"])
+    return out
+
+
+def _users_whole(users, core) -> dict:
+    """The tolerant read's answer, taken only when the store reads whole: it answers {} for a store that is missing
+    AND for one that cannot be read, so an empty or non-dict answer is checked against users_store_state(), and a store
+    that cannot be read whole raises (the replay stops and holds; an unreadable store replays nothing)."""
+    if isinstance(users, dict) and users:
+        return users
+    ok, why = core.users_store_state()
+    if not ok or not isinstance(users, dict):
+        raise RuntimeError(why)
+    return users
+
+
+def _replay(via: str, full: bool, read_users) -> dict:
+    from agentic_core import retention
+    try:
+        lines = read_journal(strict=True)
+    except JournalUnreadable as exc:
+        return {"replayed": 0, "erased_again": [], "full": bool(full), "stopped": str(exc)}
+    pending = _pending_restores(lines)
+    disk = _disk_restored()                      # read whole already (strict above): a mirror ahead of the journal
+    full = bool(full or pending or disk)
+    out = {"replayed": 0, "erased_again": [], "stopped": None, "full": full, "pending_restores": len(pending),
+           "disk_restored": disk}
+    latest = {}
+    for e in lines:                              # one pass per account: its newest erasure line
+        if e.get("event") == "erased" and e.get("user_id") and e.get("name"):
+            latest[e["user_id"]] = e
+    if not latest and not pending:
+        return out                               # nothing journalled to replay
+    try:
+        users = read_users()
+    except Exception as exc:                     # noqa: BLE001 - a users store that cannot be read: stopped, held
+        out["stopped"] = f"the users store could not be read ({type(exc).__name__})"
+        return out
+    for uid, e in latest.items():
+        name = e["name"]
+        acct = users.get(name) if isinstance(users, dict) else None
+        if isinstance(acct, dict):
+            if acct.get("user_id") != uid:
+                continue                         # another account holds the name now: never touched
+        elif not full:
+            continue
+        else:
+            try:
+                from agentic_core.auth import names
+                held_ = names.removed_record(name)
+            except Exception:                    # noqa: BLE001 - the history unread: stopped, said
+                out["stopped"] = "the names' history could not be read whole"
+                break
+            if not (isinstance(held_, dict) and held_.get("user_id") == uid):
+                continue
+        rep = retention.erase(name, journal=False)
+        if rep.get("stopped"):
+            out["stopped"] = rep["stopped"]
+            break
+        if isinstance(acct, dict) or _removed(rep):
+            _append({"event": "replayed", "of": e.get("id"), "user_id": uid, "via": str(via)[:40]})
+            out["replayed"] += 1
+            out["erased_again"].append(e.get("id"))
+    if full and out["stopped"] is None:
+        for bid in pending:
+            try:
+                _append({"event": "restore_replayed", "of": bid, "via": str(via)[:40]})
+            except (OSError, ValueError) as exc:
+                out["stopped"] = f"the replay's close could not be journalled ({type(exc).__name__})"
+                break
+    return out
+
+
 if __name__ == "__main__":
     sys.exit(main())

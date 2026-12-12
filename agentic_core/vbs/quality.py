@@ -164,7 +164,7 @@ def floor_served(served_by: Any) -> bool:
 
 
 def describe_served(served_by: Any) -> str:
-    """One string for the record: 'native', 'native×3', 'ollama:llama3.2, native', or 'unspecified'."""
+    """One string for the record: 'native', 'native×3', 'ollama:<the local model>, native', or 'unspecified'."""
     if served_by is None:
         return "unspecified"
     if isinstance(served_by, str):

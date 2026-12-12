@@ -40,6 +40,7 @@ class DocumentationLinter:
         return True
 
     def generate_mcp_configs(self):
-        """Generates MCP server configurations from documentation."""
+        """Generates MCP server configurations from documentation. (W2901: it generates nothing and returns True; the
+        MCP servers the platform knows are rows of docs/MCP_SERVERS.json, Phase 14, read by agentic_core/mcp/.)"""
         logger.info("DocLinter: Generating MCP server configs...")
         return True

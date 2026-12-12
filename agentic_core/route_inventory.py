@@ -159,12 +159,21 @@ KINDS["palace_id"] = (DRIVEN, "a learner's memory palace (W1918): private to the
 #  W2004 (P7.5, merged round N03) - RULED: a commission is the platform's record of what the loop is asked to do, not a
 #  person's. No route proposes one (the Sovereign Evolution Office and the Appraisal Cell file them in-process, in the
 #  platform's scope); an entity's scope opens with W2013, whose round drives it as a second person
-KINDS["commission_id"] = (PLATFORM, "a commission is the platform's own record of the loop's work (W2004): read and "
-                                    "moved by an administrator and the loop's principals only; every other account "
-                                    "meets the answer of an id that names nothing (test_w2004_ drives three principals "
-                                    "and two entities); no route proposes one, and an entity's scope is W2013's")
+#  W2111 (merged round A06, P8.10) - ATS's standing approvals and circuits: an administrator's routes (the ops router's
+#  mount) whose ids name the platform's own action kinds and circuits, never a person's record
+_OPS2111 = ("the platform's own: an action kind of ATS's registry or a circuit of its retry-storm breaker (W2111); "
+            "an administrator's route only (the ops router is mounted with require_admin)")
+KINDS["circuit_id"] = (PLATFORM, _OPS2111)
+#  CHANGED ON PURPOSE (2026-12-12, merged round G07, W2013; P7.14): an entity's founder opens commissions over the
+#  entity's own records (POST .../commissions/entity/{vsb_id}, ENTITY's), so a commission id can name a person's record:
+#  DRIVEN now, by test_w1719_'s recipe (A's entity's commission read, moved and traced as B) and test_w2013_'s census
+KINDS["commission_id"] = (DRIVEN, "a commission (W2004): the platform's, read and moved by an administrator and the "
+                                  "loop's principals; an entity's (W2013), by its founder only - every other account, "
+                                  "an administrator who is not its founder among them, meets the answer of an id that "
+                                  "names nothing (test_w1719_ and test_w2013_ drive it as a second person)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
+    ("POST", "/api/v1/ops/approvals"): (PLATFORM, _OPS2111),
     ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],
     #  W1804 - raising an invoice: the issuer's entity id is in the body (a second person is answered 404 as for no
     #  entity, driven by test_w1804_); contract_id is a label the invoice carries, never read as a record
@@ -236,6 +245,13 @@ _F04_DRIVEN.update({
     "partner_id": "a partnership application (partnerships.framework, process memory)",
     "id": "a realm a person created (v290/realms.py)",
 })
+#  W3129 and W3104 (merged round G08) - a migration mandate is its representative's own (another person's answered as
+#  an unknown id); an access grant is answered only to its grantee, the customer it concerns and the Board: test_w1719_'s
+#  recipes make each as the first person and drive every route of the kind as the second
+_F04_DRIVEN["mandate_id"] = "a person's migration mandate (W3129, P16.1): another's is answered as an unknown id"
+_F04_DRIVEN["grant_id"] = ("an administrator's access grant to a customer business's records (W3104, P16.33): consented, "
+                           "reviewed or revoked only by its customer, the Board or its grantee; anyone else meets the "
+                           "unknown grant's answer")
 for _k, _w in _F04_DRIVEN.items():
     KINDS[_k] = (DRIVEN, _w)
 PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "guardian_child": "child",
@@ -323,6 +339,13 @@ KINDS["notice_id"] = (DRIVEN, "a person's own notice (W2205): looked for only in
 KINDS["alert_id"] = (PLATFORM, _ADMIN + "an alert is read (the ops router: dependencies=[_require_admin], W2101); an "
                                "alert is the platform's own record of a probe or an event, naming ids and counts only")
 KINDS["day"] = (PLATFORM, _ADMIN + "a brief is read (the ops router, W2101); a UK date naming the platform's own brief")
+#  G06 (W2106, W2108; merged round absorbing A04 and A05) - ATS's incidents and problems (agentic_core/api/ops.py): the
+#  platform's own records, under the router mounted with the administrator's dependency; they name service ids, failure
+#  classes and record ids, never a person's words
+KINDS["incident_id"] = (PLATFORM, _ADMIN + "an incident is read or moved (the ops router: dependencies=[_require_admin], "
+                                           "W2101); an incident is the platform's own record of a failure class")
+KINDS["problem_id"] = (PLATFORM, _ADMIN + "a problem is moved (the ops router, W2101); a problem is the platform's own "
+                                          "record of a recurring failure class")
 #  W2205 (the brief W2207) - AN ENTITY'S MEETINGS (routes in agentic_core/api/org.py): GETs and POSTs name the entity, so
 #  they are ENTITY's (test_w1075_); the PUTs are driven by the "vsb_id" recipe as the channels' are (a caller who is not a
 #  member is answered before a meeting or item id is read); test_w2207_ drives the meeting ids themselves

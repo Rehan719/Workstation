@@ -6,3 +6,5 @@ deploy/https_drill.sh text eol=lf
 # W1680 - git runs the two committed hooks with sh, so they keep Unix line endings on every checkout, Windows included
 .githooks/pre-commit text eol=lf
 .githooks/pre-push text eol=lf
+# W3009 (OS-03a) - the namespace layer's snoop fixture runs with bash inside the box, so it keeps Unix line endings
+agentic_core/sandbox/fixtures/snoop.sh text eol=lf

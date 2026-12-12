@@ -7,6 +7,12 @@ with how many items are still open and whether public release is refused (it is,
 item, or a list cannot be read whole). The router is mounted for the administrator only; the answer keeps nothing and
 writes nothing. Signing an item off is not done here: a scholar's sign-off and the Owner's dated release are recorded
 where they are decided, as before, and no AI signs anything off.
+
+W2808 (V06, P13.8) - one read-only field more, "manifest": holds.manifest_state(), what the Owner's newest release
+manifest names (none once it is withdrawn: an older one is not revived), the outside documents it relies on (kind,
+digest, issued, expiry, current; never the issuer as stated) and the holds a document that is not current suspends.
+The manifest is an additional refusal only, and it is written only by the Owner's command on the machine
+(agentic_core/owner_records.py), never here.
 """
 from __future__ import annotations
 
@@ -21,6 +27,7 @@ router = APIRouter(prefix="/api/v1/release-lists", tags=["release-lists"])
 
 @router.get("")
 async def release_lists(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
-    """Both lists, their open items and whether public release is refused (see the module)."""
+    """Both lists, their open items and whether public release is refused, and the Owner's release manifest as read
+    (see the module)."""
     from agentic_core import holds as _holds
-    return _holds.release_gate()
+    return {**_holds.release_gate(), "manifest": _holds.manifest_state()}

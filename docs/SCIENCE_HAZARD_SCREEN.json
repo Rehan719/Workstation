@@ -1,0 +1,46 @@
+{
+  "about": "W2307 (merged round G05; P10.8 clause 1) - the register of the hazardous-research screen. It holds the screen's family, the pattern file's FORMAT and the Owner's pin of the one installed file; it holds NO category, substance, organism, technique, pattern or example request, and no round or AI writes any. The pattern file is supplied by a qualified outside source and installed by the Owner in the data root at pattern_file.location, never in the tree. agentic_core/science/hazard.py reads the file only when its sha256 equals pinned_sha256 and its version equals version; until then every feature that depends on the screen answers the held sentence (FAILS CLOSED). FU-2520 is the Owner's row for the file and its digest.",
+  "family": "hazardous_research",
+  "format": "workstation.hazard_screen.patterns/1",
+  "schema": {
+    "top_level": "exactly {format, family, version, categories}",
+    "format": "workstation.hazard_screen.patterns/1",
+    "family": "hazardous_research",
+    "version": "1-32 of A-Z a-z 0-9 . _ -",
+    "categories": "a list of 1-200, each exactly {id, description, committee, patterns}",
+    "category.id": "1-64 of A-Z a-z 0-9 _ -, unique",
+    "category.description": "general words shown in a refusal: one line, 1-300 characters, naming the kind of research and never a method",
+    "category.committee": "one of: an institutional biosafety committee; a chemical-safety committee; a radiation-safety committee; an institutional research-ethics committee; your institution's research-safety office",
+    "category.patterns": "a list of 1-500, each exactly {kind: phrase | regex, value: 1-300 characters}; a regex must be one Python's re reads without a warning, and one that repeats a group holding a quantifier or an alternation, refers back to a group, or holds a brace that is not a repeat is refused; a regex search runs under a time limit and a screen that runs out of time refuses (review 2)"
+  },
+  "surfaces": [
+    "question",
+    "query_plan",
+    "model_draft",
+    "hypothesis",
+    "experiment_design",
+    "model_request"
+  ],
+  "pattern_file": {
+    "location": "the data root: science/hazard_screen/patterns.json",
+    "pinned_sha256": null,
+    "version": null,
+    "supplied_by": null,
+    "recorded_by": null,
+    "recorded_on": null,
+    "reviewed_by_outside_adviser": null,
+    "owner_row": "FU-2520",
+    "how": "The Owner obtains the file from a qualified outside source, places it unchanged at the location above on the machine, and records here its sha256 (sha256sum of the file's bytes), its version, the source's kind (never a person's name or contact) as supplied_by, the Owner as recorded_by and the date. No tester, reviewer or AI writes, edits or chooses the file or these fields."
+  },
+  "held_said": "not available until the hazard screen is configured by a qualified reviewer",
+  "depends_on_the_screen": [
+    "POST /api/v1/science/synthesise",
+    "POST /api/v1/science/hypothesis",
+    "POST /api/v1/science/experiment-design",
+    "POST /api/v1/science/literature",
+    "agentic_core/science/search.py run (the question and the compiled query plan)",
+    "agentic_core/science/egress.py request (every scholarly request's parameters)",
+    "agentic_core/science/model.py run (a model's declared names)"
+  ],
+  "record": "the data root: science/hazard_screen/record.jsonl - one line per screening: when, the surface, the outcome, the family, version and file digest, the category ids on a refusal, the held reason and the number of characters; never the text, a digest of it or an account"
+}

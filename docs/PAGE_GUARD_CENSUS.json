@@ -1,25 +1,25 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 584,
-  "of_them_driving_no_route": 119,
-  "seen": 357,
+  "tests_naming_a_page": 586,
+  "of_them_driving_no_route": 120,
+  "seen": 358,
   "source": 84,
-  "unclassified": 143,
+  "unclassified": 144,
   "overridden": 9,
-  "scan_only_seen_claims": 65,
-  "held_by_render": 586,
+  "scan_only_seen_claims": 66,
+  "held_by_render": 587,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 47,
-  "pages": 222,
-  "rendered_test_files": 336,
-  "testids_declared": 2214,
-  "testids_exercised": 1643,
-  "testids_not_exercised": 571,
-  "testid_templates": 115,
-  "testid_templates_exercised": 68
+  "scan_only_no_open_clause": 48,
+  "pages": 225,
+  "rendered_test_files": 339,
+  "testids_declared": 2235,
+  "testids_exercised": 1655,
+  "testids_not_exercised": 580,
+  "testid_templates": 119,
+  "testid_templates_exercised": 70
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -4362,6 +4362,16 @@
    ]
   },
   {
+   "claim": "Pricing: a would-bill list the server says is truncated is drawn as a partial list",
+   "scan": "test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only",
+   "rendered": "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+   "test": "a would-bill list the server says is truncated is drawn as a partial list",
+   "testids": [
+    "pricing-would-bill-partial",
+    "pricing-would-bill-row"
+   ]
+  },
+  {
    "claim": "Pricing: terms that are held or cannot be read are said in the server words, and nothing else is drawn",
    "scan": "test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only",
    "rendered": "apps/workstation-superapp/src/pages/Pricing.test.tsx",
@@ -5736,6 +5746,7 @@
   "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
+  "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview",
   "test_w459_cca_identity_and_override_gate_both_ways",
   "test_w464_board_ratifies_what_a_review_approved_before_anything_acts",
   "test_w468_an_unreadable_vsb_ledger_is_refused_never_replaced",
@@ -6157,6 +6168,16 @@
    "testids": 7,
    "testids_exercised": 6
   },
+  "apps/workstation-superapp/src/components/PreviewBanner.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/ProtectedEntitiesPanel.tsx": {
    "tests": 3,
    "seen": 3,
@@ -6516,6 +6537,16 @@
    "rendered_tests": 2,
    "testids": 6,
    "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/governance/LoopPanel.tsx": {
    "tests": 0,
@@ -7114,8 +7145,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 31,
-   "testids_exercised": 22
+   "testids": 32,
+   "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/SetPassword.tsx": {
    "tests": 1,
@@ -7568,11 +7599,11 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 84,
+   "tests": 85,
    "seen": 52,
    "source": 16,
-   "unclassified": 16,
-   "driving_a_route": 63,
+   "unclassified": 17,
+   "driving_a_route": 64,
    "rendered_tests": 18,
    "testids": 120,
    "testids_exercised": 73
@@ -7648,11 +7679,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx": {
-   "tests": 11,
+   "tests": 12,
    "seen": 6,
    "source": 1,
-   "unclassified": 4,
-   "driving_a_route": 9,
+   "unclassified": 5,
+   "driving_a_route": 10,
    "rendered_tests": 2,
    "testids": 9,
    "testids_exercised": 4
@@ -7716,6 +7747,16 @@
    "rendered_tests": 2,
    "testids": 15,
    "testids_exercised": 10
+  },
+  "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 9,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/pages/ops/OpsToday.tsx": {
    "tests": 1,
@@ -12792,6 +12833,7 @@
     "Pricing: the estimator asks again for an entity that distributes nothing, and draws the server waiver",
     "Pricing: an earlier description's estimate that lands after the latest is not drawn over it",
     "Pricing: the administrator: the operating offer as the server labels it, and the would-bill view in its own word",
+    "Pricing: a would-bill list the server says is truncated is drawn as a partial list",
     "Pricing: terms that are held or cannot be read are said in the server words, and nothing else is drawn"
    ]
   },
@@ -13691,6 +13733,38 @@
    "kind": "unclassified",
    "rendered_tests": []
   },
+  "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.blank.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.hold.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.listed.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceHub.withheld.test.tsx"
+   ]
+  },
   "test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it": {
    "pages": [
     "apps/workstation-superapp/src/pages/support/Support.tsx"
@@ -14515,6 +14589,17 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/Contribute.test.tsx"
    ]
+  },
+  "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/PreviewBanner.test.tsx"
+   ],
+   "clause": "no open item's clause"
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
@@ -25925,6 +26010,43 @@
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx"
    ]
   },
+  "commission-trace": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "commission-trace-chain": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx"
+   ]
+  },
+  "commission-trace-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "commission-trace-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "commission-trace-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "comp-expiry": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
@@ -33194,6 +33316,63 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
+  "ops-incident": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.test.tsx"
+   ]
+  },
+  "ops-incident-state": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ops-incidents": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ops-incidents-empty": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.test.tsx"
+   ]
+  },
+  "ops-incidents-list": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.test.tsx"
+   ]
+  },
+  "ops-incidents-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ops-incidents-not-assessed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.test.tsx"
+   ]
+  },
   "ops-not-finished": {
    "pages": [
     "apps/workstation-superapp/src/pages/OperationalExcellence.tsx"
@@ -33218,6 +33397,22 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx"
    ]
+  },
+  "ops-problem": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.test.tsx"
+   ]
+  },
+  "ops-problem-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "ops-shows": {
    "pages": [
@@ -34755,6 +34950,58 @@
     "apps/workstation-superapp/src/components/law/PremisesPanel.test.tsx"
    ]
   },
+  "preview-band": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/PreviewBanner.test.tsx"
+   ]
+  },
+  "preview-banner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/PreviewBanner.test.tsx"
+   ]
+  },
+  "preview-child-screens": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/PreviewBanner.test.tsx"
+   ]
+  },
+  "preview-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/PreviewBanner.test.tsx"
+   ]
+  },
+  "preview-held-count": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "preview-view": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/PreviewBanner.test.tsx"
+   ]
+  },
   "pricing-entities": {
    "pages": [
     "apps/workstation-superapp/src/pages/Pricing.tsx"
@@ -34990,6 +35237,15 @@
    "queried_by": []
   },
   "pricing-would-bill-label": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-would-bill-partial": {
    "pages": [
     "apps/workstation-superapp/src/pages/Pricing.tsx"
    ],
@@ -40649,6 +40905,18 @@
    ],
    "exercised": false
   },
+  "commission-trace-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
+  },
+  "commission-trace-open-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
+  },
   "comp-lifecycle-": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
@@ -40865,6 +41133,12 @@
    ],
    "exercised": true
   },
+  "ops-incident-fact-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsIncidents.tsx"
+   ],
+   "exercised": false
+  },
   "ops-today-": {
    "pages": [
     "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
@@ -40978,6 +41252,12 @@
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.tsx"
    ],
    "exercised": true
+  },
+  "preview-as-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PreviewBanner.tsx"
+   ],
+   "exercised": false
   },
   "project-output-provenance-": {
    "pages": [

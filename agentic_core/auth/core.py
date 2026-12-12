@@ -1092,7 +1092,10 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     there is no method to judge and nothing is refused here.
     """
     if not auth_enabled():
-        return None
+        #  W3400 (P6.21) - the Owner's local preview (this process only, agentic_core/preview): the made-up person the
+        #  Owner looks as (no account is made; none for the public view). Preview off: None, as before
+        from agentic_core import preview as _pv3400
+        return _pv3400.person()
 
     if not token:
         raise HTTPException(
@@ -1122,6 +1125,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         _refuse_until_second_factor(user, request)         # W1900 - an account that must have a factor enrols first
         _mark_second_factor(request, False)
         _note_loop_acting(user)                            # W2006 - the acting loop principal, for the whole request
+        _note_request3104(request, True)                   # W3104 - the method, and that a key (not a session) signed in
         return user
 
     payload = _decode_token(token)
@@ -1147,7 +1151,16 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     _refuse_until_second_factor(user, request)             # W1900 - an account that must have a factor enrols first
     _mark_second_factor(request, payload.get("sf") is True)
     _note_loop_acting(user)                                # W2006 - the acting loop principal, for the whole request
+    _note_request3104(request, False)                      # W3104 - the method (a break-glass grant reads only)
     return user
+
+
+def _note_request3104(request, via_key: bool) -> None:
+    """W3104 (G08, BM-03) - this request's method and whether an issued key authenticated it, for owner_ids.admin_reach
+    (a break-glass grant reaches a read only) and person_refusal (a grant, a consent and a mandate are a person's acts
+    at a signed-in session, never a key's)."""
+    from agentic_core.auth import owner_ids as _oi3104
+    _oi3104.note_request(getattr(request, "method", None), via_key)
 
 
 def _note_loop_acting(user) -> None:
@@ -1204,7 +1217,8 @@ def user_can_access(user: dict | None, owner_id: str | None) -> bool:
     legacy/unowned records (no owner_id) are admin-only, never leaked to other tenants."""
     if not auth_enabled() or user is None:
         return True
-    if user.get("role") == "admin":
+    from agentic_core.auth import owner_ids as _oi3104       # W3104 - the one helper (no entity is named here)
+    if _oi3104.admin_reach(user, None, "record"):
         return True
     return bool(owner_id) and owner_id == user.get("username")
 

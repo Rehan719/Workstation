@@ -56,7 +56,9 @@ def _require_economy_access(vsb_id: str, user: dict | None) -> None:
         pass
     #  W2703 - an entity's owner is its account id; an id with no record is the administrator's, as before
     from agentic_core.auth import owner_ids as _oi2703
-    if not (_oi2703.may(user, ent) if isinstance(ent, dict) else user_can_access(user, None)):
+    #  review 2 of G08 (FU-2644) - an id whose record cannot be read is the administrator's as before, unless it is a
+    #  customer business's: then a current grant (admin_reach reads the customer list, not the record)
+    if not (_oi2703.may(user, ent) if isinstance(ent, dict) else _oi2703.admin_reach(user, vsb_id, "entity")):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
 
 
@@ -137,7 +139,12 @@ async def unmarked_debit_audit(vsb_id: Optional[str] = None, limit: int = 200,
                 "Listing the unmarked debits of every entity is an administrator's, because each one is the "
                 "Owner's to decide. Name your own entity with vsb_id."))
     from agentic_core.economy.transfers import audit_unmarked_debits
-    return audit_unmarked_debits(from_vsb=vsb_id, limit=limit)
+    #  review 2 of G08 (FU-2644) - across every entity, a customer business's ledger is read, listed and counted only
+    #  for a caller who reaches it (an administrator under a current grant: owner_ids.listed)
+    from agentic_core.auth import owner_ids as _oi2644
+    _u2644 = user if isinstance(user, dict) else None
+    return audit_unmarked_debits(from_vsb=vsb_id, limit=limit,
+                                 keep=None if vsb_id else (lambda v: _oi2644.listed(_u2644, v)))
 
 
 @router.get("/entity-types")
@@ -1233,7 +1240,9 @@ async def living_vsbs(user: dict | None = Depends(get_current_user)):
                 ent = None
             #  W2703 - by the entity's account id; an entity with no readable record, the administrator's
             from agentic_core.auth import owner_ids as _oi2703
-            if _oi2703.may(u, ent) if isinstance(ent, dict) else user_can_access(u, None):
+            #  review 2 of G08 (FU-2644) - a customer business's unreadable record: a current grant, nothing logged
+            if _oi2703.may(u, ent) if isinstance(ent, dict) else _oi2703.admin_reach(u, v.get("vsb_id"), "entity",
+                                                                                      log_denied=False):
                 rows.append(v)
         res["living_vsbs"] = rows
         for count_key in ("living", "total", "count"):
@@ -1462,7 +1471,7 @@ async def _transfer_core(req: TransferRequest, transfer_id: Optional[str] = None
         # ledger shows NO debit for this transfer id; an unreadable ledger keeps it spent (a second release
         # would be the worse error) and says so
         if not consumed or posted["done"]:
-            return
+            return None
         from agentic_core.economy.transfers import debit_posted
         ledger_error = None
         try:
@@ -1471,7 +1480,7 @@ async def _transfer_core(req: TransferRequest, transfer_id: Optional[str] = None
             debited, ledger_error = None, f"{type(err).__name__}: {str(err)[:120]}"
         if debited is False:
             _restore_consumed_approval(consumed, vsb_id=req.from_vsb, reason=reason)
-            return
+            return "returned"
         # the debit posted, or cannot be ruled out: never given back. Only a CONFIRMED debit counts as the released
         # action having run (W463, fifth refutation): an unknown one stays unmarked, so it never lifts an older
         # rejection — a request for the rejected transfer is then asked again only for an explicit decision
@@ -1488,6 +1497,7 @@ async def _transfer_core(req: TransferRequest, transfer_id: Optional[str] = None
                            "the transfer did not complete and the sender's ledger could not be read, so whether its "
                            "debit posted is unknown; the approval was kept spent for that reason. Check the sender's "
                            "ledger for this transfer_id before re-approving or re-running the transfer")})
+        return "kept_debited" if debited else "kept_unknown"
 
     def _failure_answer(e: Exception):
         """What the caller is told when the transfer did not complete: the sender's ledger decides. Returns the
@@ -1600,7 +1610,19 @@ async def _transfer_core(req: TransferRequest, transfer_id: Optional[str] = None
                                           "to": req.to_vsb, "amount_wst": req.amount}, _action)
             transfer = result.output
             governance = {"status": result.status, "checkpoint": result.checkpoint_id}
-            if not isinstance(transfer, dict):   # the gate blocked the action — never fabricate a transfer
+            if not isinstance(transfer, dict) and posted["done"]:
+                #  W3201 (review) - THE ACTION POSTED AND THE GATE THEN WITHHELD ITS OUTPUT (a Horizon guardrail over
+                #  the transfer's own words - its memo - answers "blocked" after execution). The money moved: this
+                #  used to answer {"transfer": None}, read as "nothing was paid", and a retry without an idempotency
+                #  key paid again. The posted transfer is returned, with the gate's verdict beside it.
+                transfer = posted["out"]
+                governance.update({"action_ran": True, "reason": getattr(result, "reason", None),
+                                   "note": "the gate answered after the transfer had posted; it is not undone and "
+                                           "must not be re-run"})
+                _ueg_log({"type": "economy.transfer_posted_gate_withheld", "vsb_id": req.from_vsb,
+                          "to_vsb": req.to_vsb, "transfer_id": _xfer_id, "status": result.status,
+                          "note": "the transfer posted; the gate's answer came after execution"})
+            elif not isinstance(transfer, dict):   # the gate blocked the action — never fabricate a transfer
                 if consumed:
                     governance["approval_cca_id"] = consumed.get("cca_id")   # W465 — the settle note names it
                 # W442 refuter catch: the materiality approval was consumed before this gate ran;
@@ -1626,26 +1648,62 @@ async def _transfer_core(req: TransferRequest, transfer_id: Optional[str] = None
                 governance = {"status": "gate_raised_after_execution", "error": str(e)[:160]}
             elif posted.get("started"):
                 # W463 (third refutation) — the gate ALLOWED the action and the action raised part-way (e.g. the
-                # receiver queue's lock timed out after the debit). That is not a gate outage: the idempotent replay
-                # completes it (repairing the receiver leg), and the record says what happened — the post-execution
-                # check and checkpoint did not run for the retry.
-                transfer = await asyncio.to_thread(record_transfer, req.from_vsb, req.to_vsb, req.amount, req.memo,
-                                                transfer_id=_xfer_id)
-                posted["done"], posted["out"] = True, transfer
-                _mark_action_ran(consumed, req.from_vsb, "transfer posted on an idempotent retry")
-                _ueg_log({"type": "economy.governance_bypass", "vsb_id": req.from_vsb, "source": "transfer",
-                          "error": str(e)[:200],
-                          "note": "the gate allowed the transfer and the action raised; it was retried idempotently "
-                                  "outside the gate's post-execution check and checkpoint (logged loudly)."})
-                governance = {"status": "allowed_action_retried", "error": str(e)[:160]}
+                # receiver queue's lock timed out after the debit). That is not a gate outage.
+                #  W3201 (review) - THE RETRY GOES BACK THROUGH THE GATE. It used to replay record_transfer here,
+                #  outside the gate's output check and checkpoint. Now one idempotent retry runs inside a fresh
+                #  interception (record_transfer completes a debit that posted, under the same id, and never debits
+                #  twice). If that retry is refused, raises or does not post, nothing runs outside the gate: the
+                #  error goes to the handler below, which answers from the sender's ledger (a posted debit is named
+                #  with its id and completed by /transfers/{id}/complete or the reconciliation pass; an approval
+                #  comes back only when no debit posted).
+                _first = f"{type(e).__name__}: {str(e)[:160]}"
+                try:
+                    retry_gov = UnifiedConstitutionalInterceptorV16Omega("economy-node", UEGLogger())
+                    result = await retry_gov.intercept({"intent": "inter_vsb_transfer", "from": req.from_vsb,
+                                                        "to": req.to_vsb, "amount_wst": req.amount}, _action)
+                except Exception as e2:
+                    if not posted["done"]:
+                        raise e2 from None
+                    result = None                      # it posted inside the gate; the gate raised after
+                if not posted["done"]:
+                    raise e
+                transfer = posted["out"]
+                governance = {"status": getattr(result, "status", None) or "gate_raised_after_execution",
+                              "checkpoint": getattr(result, "checkpoint_id", None),
+                              "retried_inside_gate": True, "first_attempt_error": _first}
+                _ueg_log({"type": "economy.transfer_retried_inside_gate", "vsb_id": req.from_vsb,
+                          "to_vsb": req.to_vsb, "transfer_id": _xfer_id, "error": _first[:200],
+                          "status": governance["status"],
+                          "note": "the gate allowed the transfer and the action raised; it was retried once, "
+                                  "idempotently, inside a fresh interception"})
             else:
-                transfer = await asyncio.to_thread(record_transfer, req.from_vsb, req.to_vsb, req.amount, req.memo,
-                                                transfer_id=_xfer_id)
-                posted["done"], posted["out"] = True, transfer
-                _mark_action_ran(consumed, req.from_vsb, "transfer posted with the gate unavailable")
-                _ueg_log({"type": "economy.governance_bypass", "vsb_id": req.from_vsb, "source": "transfer",
-                          "error": str(e)[:200], "note": "gaas.v5 gate unavailable — transfer ran ungated (logged loudly)."})
-                governance = {"status": "ungated_bypass_logged", "error": str(e)[:160]}
+                #  W3201 - FAIL CLOSED: the constitutional gate failed before the transfer started, so it judged
+                #  nothing. This used to post the transfer "ungated (logged loudly)"; now nothing is debited, the
+                #  Owner's approval (if this transfer spent one) is given back, and the caller is told to try again
+                #  once the gate answers.
+                _given3201 = _give_back_unless_debited("the constitutional gate was unavailable — nothing was debited")
+                _ueg_log({"type": "economy.transfer_blocked", "vsb_id": req.from_vsb, "source": "transfer",
+                          "to_vsb": req.to_vsb, "amount_wst": req.amount, "transfer_id": _xfer_id,
+                          "gate": "gaas.v5", "status": "gate_unavailable", "error": str(e)[:200]})
+                #  a caller-supplied id (a settlement's persisted id, an idempotency key) may name an EARLIER attempt
+                #  that debited: then this answer says "this attempt debited nothing", never "nothing was debited"
+                raise HTTPException(status_code=503,
+                                    headers={"X-Transfer-Id": _xfer_id,
+                                             "X-Transfer-Debited": "unknown" if transfer_id else "false"},
+                                    detail=(f"Refused: the constitutional gate could not be reached "
+                                            f"({type(e).__name__}), so this "
+                                            f"{'settlement' if context == 'settlement' else 'transfer'} did not "
+                                            f"run. {_debited_phrase(transfer_id)}; "
+                                            #  W3201 (review 2) - said as the give-back went: an id reused from an
+                                            #  earlier attempt whose debit is (or may be) on the ledger keeps the
+                                            #  approval spent, and the answer must not say it came back
+                                            + ("any approval it spent was given back" if _given3201 in (None, "returned")
+                                               else "the approval it spent was KEPT spent, because the sender's ledger "
+                                                    + ("shows a debit under this transfer id"
+                                                       if _given3201 == "kept_debited" else
+                                                       "could not be read to rule out a debit under this transfer id"))
+                                            + f" — {'settle' if context == 'settlement' else 'try'} again once "
+                                            "the gate answers."))
     except Exception as e:
         if isinstance(e, HTTPException):
             raise
@@ -2517,12 +2575,16 @@ async def books_reconciliation(user: dict = Depends(require_admin)):
     owner accounts. For every id any of them holds, which stores hold it and what that shape means, with the ids a
     person must explain. Read only. Admin-only under sign-in, because it lists every entity's id."""
     from agentic_core.economy.populations import reconcile
-    out = reconcile()
+    #  review 2 of G08 (FU-2644) - an administrator's reading of every entity holds a customer business only under a
+    #  current grant (owner_ids.listed): its id is in no population, shape, count or share otherwise
+    from agentic_core.auth import owner_ids as _oi2644
+    _keep2644 = (lambda v: _oi2644.listed(user, v))
+    out = reconcile(keep=_keep2644)
     #  W1804 (P5.9 clause 2; the first of the four rulings) - the invoices against the payers' ledgers, the three ways
     #  they can disagree, and the capital fund's set-asides, in the same read. Read only
     from agentic_core.economy import invoices as _inv1804
     try:
-        out["invoices"] = _inv1804.reconcile()
+        out["invoices"] = _inv1804.reconcile(keep=_keep2644)
     except StoreUnavailable as e:
         out["invoices"] = {"known": False, "basis": f"{e}; the invoices are not reconciled"}
     from agentic_core.api.capital_fund import set_aside_reconciliation as _fund1804
@@ -2969,6 +3031,11 @@ async def list_invoices(vsb_id: str = "", user: dict | None = Depends(get_curren
         rows = _inv.listing({vsb_id} if vsb_id else None)
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}. No invoice is shown rather than none.") from None
+    if not vsb_id:
+        #  review 2 of G08 (FU-2644) - every invoice to an administrator: one naming a customer business (as issuer or
+        #  payer) only under a current grant (owner_ids.listed_rows)
+        from agentic_core.auth import owner_ids as _oi2644
+        rows = _oi2644.listed_rows(user if isinstance(user, dict) else None, rows)
     return {"invoices": rows, "vsb_id": vsb_id or None, "settled_from": _inv.SETTLED_FROM, "vat": _inv.VAT,
             "virtual_only": True}
 

@@ -1,0 +1,398 @@
+"""EXECUTION UNDER AUTHORITY (W3103, merged round G08 BM-02; P16.3): AI PROPOSES, A PERSON APPROVES.
+
+THE GRAPH. plan(mandate_id, steps, by=) keeps a mandate's steps: {step_id, autonomy, op, dataset, after: [...], kind,
+digest, approval_id}. A cycle is refused when the graph is made. A step runs only when every predecessor is "done"; a
+predecessor "failed" or "stopped_by_authority" BLOCKS it (it is never skipped). States are kept apart: the migration's
+(draft -> planned -> rehearsing -> running -> verifying -> accepted | superseded), and each step's (planned, queued,
+running, done, failed, blocked, stopped_by_authority).
+
+AUTONOMY A0-A2 ONLY (OD-B1, a standing rule; BMAF's A3-A5 are not built and refused by name):
+  A0 observe   reads, writes nothing;
+  A1 propose   writes a proposal record only (status "proposed": nothing applied);
+  A2 execute   runs only on a PERSON'S APPROVAL of exactly this step: a Change Control record of the step's kind (W2111
+               item 9: migration.activate, migration.cutover, migration.remediate_sensitive HIGH; migration.exclude,
+               migration.release MEDIUM), decided by a verified person's own explicit decision (never a model's marker,
+               a rule, the biobus, a loop principal or an MCP client: ops/approvals.persons_decision), bound to the
+               digest of {action, [mandate_id], {step_id, digest, version}, environment}, so a one-byte change in the
+               batch or blueprint digest is refused; a HIGH kind also needs the Board's ratification by another person.
+
+AT EXECUTION, NOT AT ENQUEUE (run_step, the job kind migration.step's runner): the mandate is read again
+(mandate.check: revoked, expired or a newer version -> the step is "stopped_by_authority", not failed, and every queued
+successor with it), the approval is read again (approvals.authorise), and THE APPROVER'S STANDING is read again: still
+the mandate's current representative (by account id; with sign-in off, the one person), and for a HIGH kind the
+ratifier still a Board person. A standing that has gone stops the step. Attempts are capped (MAX_ATTEMPTS, 3): then
+"failed" with the reason; never an endless retry.
+
+AT-LEAST-ONCE MADE SAFE (critique S5): every write a step makes is an UPSERT keyed by the crosswalk: the record's
+Workstation id is derived from (mandate, source_ref), the record is written under that id, and the crosswalk entry is
+appended after; a kill between the two leaves the record to be written again under the SAME id. A kill mid-batch and a
+rerun leave zero duplicates. No exactly-once claim is made.
+
+METERING (the O01 rider): a step records what it actually used (rows, bytes, CPU seconds) beside the blueprint's
+estimate; no price is computed (OD-B8).
+
+NO RECORD VALUE REACHES A MODEL: this module imports neither the gateway nor the orchestrator (a static guard reads
+every module under agentic_core/migration/), and the gateway refuses a payload carrying the customer_import class at run
+time. The destination writers here are the mandate's own staging store (BM-05 and BM-11 add the organisation's)."""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import time
+from typing import Any, Callable, Dict, List, Optional
+
+from agentic_core.migration import mandate as M
+
+AUTONOMY = ("A0", "A1", "A2")
+REFUSED_AUTONOMY = ("A3", "A4", "A5")
+KINDS = ("migration.activate", "migration.cutover", "migration.remediate_sensitive", "migration.exclude",
+         "migration.release")
+HIGH_KINDS = ("migration.activate", "migration.cutover", "migration.remediate_sensitive")
+MAX_ATTEMPTS = 3
+JOB_KIND = "migration.step"
+MIGRATION_STATES = ("draft", "planned", "rehearsing", "running", "verifying", "accepted", "superseded")
+MOVES = {"draft": ("planned", "superseded"), "planned": ("rehearsing", "running", "superseded"),
+         "rehearsing": ("planned", "running", "superseded"), "running": ("verifying", "superseded"),
+         "verifying": ("accepted", "running", "superseded"), "accepted": (), "superseded": ()}
+STEP_STATES = ("planned", "queued", "running", "done", "failed", "blocked", "stopped_by_authority")
+RUNNER = {"username": "migration.step runner", "role": "service"}   # the executor: never an approver
+
+
+class Refused(ValueError):
+    def __init__(self, why: str, status: int = 422):
+        super().__init__(why)
+        self.status = status
+
+
+def _now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _path(mandate_id: str):
+    return M.zone_path(mandate_id, "execution.json")
+
+
+def _read(mandate_id: str) -> Dict[str, Any]:
+    from agentic_core.config import read_json_strict
+    p = _path(mandate_id)
+    return read_json_strict(p, lambda: {"state": "draft", "steps": {}, "order": [], "jobs": {}, "proposals": [],
+                                        "approvals_used": {}}, expect=dict)
+
+
+def _write(mandate_id: str, doc: Dict[str, Any]) -> None:
+    from agentic_core.config import atomic_write_json
+    p = _path(mandate_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(p, doc)
+
+
+def _lock(mandate_id: str):
+    from agentic_core.config import store_lock
+    return store_lock(_path(mandate_id))
+
+
+# ── the graph ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _acyclic(steps: Dict[str, Dict[str, Any]]) -> List[str]:
+    """A topological order, or Refused naming a cycle."""
+    seen: Dict[str, int] = {}
+    order: List[str] = []
+
+    def visit(s: str, trail: List[str]) -> None:
+        if seen.get(s) == 2:
+            return
+        if seen.get(s) == 1:
+            raise Refused(f"the step graph has a cycle through {' -> '.join(trail + [s])[:200]}")
+        seen[s] = 1
+        for p in steps[s]["after"]:
+            visit(p, trail + [s])
+        seen[s] = 2
+        order.append(s)
+    for s in sorted(steps):
+        visit(s, [])
+    return order
+
+
+def plan(mandate_id: str, steps: Any, *, by: Any) -> Dict[str, Any]:
+    """The mandate's step graph, made by its representative. Refused: a cycle, an unknown predecessor, an autonomy
+    level above A2, an A2 step without a registered kind and digest."""
+    rec = M.current(mandate_id)
+    if rec is None or not M.is_representative(by, rec):
+        raise Refused("no such mandate", 404)
+    if not isinstance(steps, list) or not steps:
+        raise Refused("a plan lists its steps")
+    out: Dict[str, Dict[str, Any]] = {}
+    for s in steps:
+        if not isinstance(s, dict) or not isinstance(s.get("step_id"), str) or not s["step_id"]:
+            raise Refused("each step names its step_id")
+        a = s.get("autonomy")
+        if a in REFUSED_AUTONOMY:
+            raise Refused(f"autonomy {a} is not built: AI proposes and a person approves (A0-A2 only)")
+        if a not in AUTONOMY:
+            raise Refused("autonomy is A0, A1 or A2")
+        if a == "A2" and (s.get("kind") not in KINDS or not isinstance(s.get("digest"), str) or not s.get("digest")):
+            raise Refused(f"an A2 step names its kind (one of {', '.join(KINDS)}) and the digest it is bound to")
+        out[s["step_id"]] = {"step_id": s["step_id"], "autonomy": a, "op": s.get("op") or "import",
+                             "dataset": s.get("dataset"), "after": list(s.get("after") or []), "kind": s.get("kind"),
+                             "digest": s.get("digest"), "approval_id": s.get("approval_id"), "state": "planned",
+                             "attempts": 0, "version": rec["versions"][-1]["version"], "reason": None,
+                             "estimate": s.get("estimate"), "actual": None, "records": s.get("records")}
+    for s in out.values():
+        for p in s["after"]:
+            if p not in out:
+                raise Refused(f"step {s['step_id']} waits on an unknown step")
+    order = _acyclic(out)
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        doc["steps"], doc["order"] = out, order
+        doc["state"] = "planned"
+        _write(mandate_id, doc)
+    return doc
+
+
+def move(mandate_id: str, to: str, *, by: Any) -> Dict[str, Any]:
+    """The migration's own state, moved only along MOVES, by its representative."""
+    rec = M.current(mandate_id)
+    if rec is None or not M.is_representative(by, rec):
+        raise Refused("no such mandate", 404)
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        if to not in MOVES.get(doc["state"], ()):
+            raise Refused(f"the migration moves from {doc['state']} to one of {', '.join(MOVES[doc['state']]) or 'none'}")
+        doc["state"] = to
+        _write(mandate_id, doc)
+    return doc
+
+
+def enqueue(mandate_id: str, step_id: str) -> Dict[str, Any]:
+    """The step queued as a job of kind migration.step. NOTHING is decided here: authority is read when it runs."""
+    from agentic_core.organism import jobs
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        st = doc["steps"].get(step_id)
+        if st is None:
+            raise Refused("no such step", 404)
+        job = jobs.enqueue(JOB_KIND)
+        doc["jobs"][job["id"]] = {"mandate_id": mandate_id, "step_id": step_id, "version": st["version"],
+                                   "digest": st["digest"]}
+        if st["state"] == "planned":
+            st["state"] = "queued"
+        _write(mandate_id, doc)
+    _index_job(job["id"], mandate_id)
+    return job
+
+
+def _index_path():
+    return M.root() / "step_jobs.json"
+
+
+def _index_job(job_id: str, mandate_id: str) -> None:
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    p = _index_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        d = read_json_strict(p, dict, expect=dict)
+        d[job_id] = mandate_id
+        atomic_write_json(p, d)
+
+
+# ── the approval and the approver's standing, read at execution ──────────────────────────────────────────────────
+
+def execution_args(mandate_id: str, st: Dict[str, Any]) -> Dict[str, Any]:
+    return {"step_id": st["step_id"], "digest": st["digest"], "version": st["version"]}
+
+
+def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Why the approver (or the ratifier) no longer has standing, or None."""
+    from agentic_core.auth import loop_principals, owner_ids
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.auth import core as _core
+    rep = (rec["versions"][-1].get("representative") or {})
+    if auth_enabled():
+        if not approver.get("user_id") or approver.get("user_id") != rep.get("account_id"):
+            return "the person who approved this step is no longer the mandate's representative"
+        acct = owner_ids.account_by_id(approver.get("user_id"))
+        if not isinstance(acct, dict) or acct.get("revoked_at") or _core.is_suspended(acct) \
+                or _core.access_revoked(acct):
+            return "the person who approved this step no longer holds an account in standing"
+    if ratifier is not None:
+        acct = owner_ids.account_by_id(ratifier.get("user_id")) if auth_enabled() else {"role": "admin"}
+        if not (isinstance(acct, dict) and acct.get("role") == "admin" and not loop_principals.is_loop_principal(acct)
+                and not acct.get("revoked_at")):
+            return "the Board person who ratified this step is no longer on the Board"
+    return None
+
+
+def authority(mandate_id: str, st: Dict[str, Any], doc: Dict[str, Any]) -> Optional[str]:
+    """Every check of authority, read NOW: the mandate, and for an A2 step its approval and the approver's standing.
+    None when the step may run; else why it is stopped by authority."""
+    chk = M.check(mandate_id, st["op"], st.get("dataset"), version=st["version"])
+    if not chk["allowed"]:
+        return chk["why"]
+    if st["autonomy"] != "A2":
+        return None
+    from agentic_core.ops import approvals as A
+    aid = st.get("approval_id")
+    used = doc.get("approvals_used", {}).get(aid) if isinstance(aid, str) else None
+    if used is not None and used != st["step_id"]:
+        return "this approval was used for another step; an approval is one step's"
+    args = execution_args(mandate_id, st)
+    env = A.machine_environment()[0]
+    ex = {"action_id": st["kind"], "targets": [mandate_id], "args": args, "approval_id": aid,
+          "digest": A.execution_digest(st["kind"], [mandate_id], args, env), "executor": dict(RUNNER)}
+    try:
+        ok = A.authorise(ex)
+    except A.Refused as r:
+        return f"the approval does not hold ({r.code}): {r.reason}"[:300]
+    if st["kind"] in HIGH_KINDS and ok.get("ratifier") is None:
+        return "a HIGH migration step needs the Board's ratification of a person's approval"
+    rec = M.current(mandate_id)
+    return _standing(rec, ok["approver"], ok.get("ratifier"))
+
+
+# ── the writes (upserts keyed by the crosswalk) ──────────────────────────────────────────────────────────────────
+
+def ws_id(mandate_id: str, source_ref: str) -> str:
+    return "ws-" + hashlib.sha256(f"{mandate_id}|{source_ref}".encode("utf-8")).hexdigest()[:20]
+
+
+def _crosswalk_path(mandate_id: str):
+    return M.zone_path(mandate_id, "crosswalk.json")
+
+
+def _written_path(mandate_id: str):
+    return M.zone_path(mandate_id, "normalised", "records.json")
+
+
+def upsert(mandate_id: str, source_ref: str, values: Dict[str, Any]) -> str:
+    """Write one record under the id the crosswalk gives it (made from the mandate and the source reference, so a
+    rerun writes the same id), then append the crosswalk entry if it is not there. Returns the id."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    wid = ws_id(mandate_id, source_ref)
+    p = _written_path(mandate_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        d = read_json_strict(p, dict, expect=dict)
+        d[wid] = {"source_ref": source_ref, "values": values}
+        atomic_write_json(p, d)
+    c = _crosswalk_path(mandate_id)
+    with store_lock(c):
+        cw = read_json_strict(c, list, expect=list)
+        if not any(isinstance(e, dict) and e.get("source_ref") == source_ref for e in cw):
+            cw.append({"source_ref": source_ref, "ws_id": wid, "rule": "derived from (mandate, source_ref)",
+                       "at": _now()})
+            atomic_write_json(c, cw)
+    return wid
+
+
+def written(mandate_id: str) -> Dict[str, Any]:
+    from agentic_core.config import read_json_strict
+    return read_json_strict(_written_path(mandate_id), dict, expect=dict)
+
+
+def crosswalk(mandate_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.config import read_json_strict
+    return read_json_strict(_crosswalk_path(mandate_id), list, expect=list)
+
+
+# ── running a step ────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _stop_successors(doc: Dict[str, Any], step_id: str, state: str, why: str) -> None:
+    for s in doc["steps"].values():
+        if step_id in s["after"] and s["state"] in ("planned", "queued"):
+            s["state"], s["reason"] = state, f"a predecessor ({step_id}) is {doc['steps'][step_id]['state']}: {why}"
+            _stop_successors(doc, s["step_id"], state, why)
+
+
+def run_step(mandate_id: str, step_id: str, *, write: Optional[Callable[[str, Dict[str, Any]], Any]] = None,
+             crash_after: Optional[int] = None) -> Dict[str, Any]:
+    """Run one step now. Authority is read here (never at enqueue). `crash_after` stops the batch after that many
+    writes, as a kill would (the test's stand-in for a killed process)."""
+    if not M.valid_id(mandate_id):
+        raise Refused("no such mandate", 404)
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        st = doc["steps"].get(step_id)
+        if st is None:
+            raise Refused("no such step", 404)
+        if st["state"] in ("done", "failed", "stopped_by_authority", "blocked"):
+            return dict(st)
+        for p in st["after"]:
+            ps = doc["steps"][p]["state"]
+            if ps in ("failed", "stopped_by_authority", "blocked"):
+                st["state"], st["reason"] = "blocked", f"its predecessor {p} is {ps}; it is never skipped"
+                _write(mandate_id, doc)
+                return dict(st)
+            if ps != "done":
+                return {**st, "waiting_on": p}
+        if st["attempts"] >= MAX_ATTEMPTS:
+            st["state"], st["reason"] = "failed", f"attempts capped at {MAX_ATTEMPTS}"
+            _stop_successors(doc, step_id, "blocked", st["reason"])
+            _write(mandate_id, doc)
+            return dict(st)
+        why = authority(mandate_id, st, doc)
+        if why:
+            st["state"], st["reason"] = "stopped_by_authority", why
+            _stop_successors(doc, step_id, "stopped_by_authority", why)
+            _write(mandate_id, doc)
+            return dict(st)
+        st["attempts"] += 1
+        st["state"] = "running"
+        if st["autonomy"] == "A2" and st.get("approval_id"):
+            doc.setdefault("approvals_used", {})[st["approval_id"]] = step_id
+        _write(mandate_id, doc)
+    t0 = time.process_time()
+    rows = nbytes = 0
+    outcome, reason = "done", None
+    try:
+        if st["autonomy"] == "A0":
+            pass
+        elif st["autonomy"] == "A1":
+            with _lock(mandate_id):
+                doc = _read(mandate_id)
+                doc["proposals"].append({"step_id": step_id, "status": "proposed", "at": _now(),
+                                         "said": "a proposal: nothing is applied until a person approves it"})
+                _write(mandate_id, doc)
+        else:
+            for i, r in enumerate(st.get("records") or []):
+                if crash_after is not None and i >= crash_after:
+                    raise KeyboardInterrupt("the process was killed mid-batch")
+                (write or (lambda ref, vals: upsert(mandate_id, ref, vals)))(r["source_ref"], r.get("values") or {})
+                rows += 1
+                nbytes += len(json.dumps(r.get("values") or {}, sort_keys=True))
+    except KeyboardInterrupt:
+        outcome, reason = "killed", "killed mid-batch; the rerun upserts by the crosswalk"
+    except Exception as e:                              # noqa: BLE001 - a failed write is the step's failure
+        outcome, reason = "error", f"{type(e).__name__}: {str(e)[:160]}"
+    t1 = time.process_time()
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        st = doc["steps"][step_id]
+        st["actual"] = {"rows": rows, "bytes": nbytes, "cpu_seconds": round(max(0.0, t1 - t0), 4),
+                        "basis": "measured by this process for this attempt; no price is computed (OD-B8)"}
+        if outcome == "done":
+            st["state"], st["reason"] = "done", None
+        elif st["attempts"] >= MAX_ATTEMPTS:
+            st["state"], st["reason"] = "failed", f"attempts capped at {MAX_ATTEMPTS}: {reason}"
+            _stop_successors(doc, step_id, "blocked", st["reason"])
+        else:
+            st["state"], st["reason"] = "queued", reason
+        _write(mandate_id, doc)
+        return dict(st)
+
+
+async def run_job(job: Dict[str, Any], check: Any) -> str:
+    """The job kind migration.step's runner (organism/jobs.py RUNNERS): the step this job was queued for, run now."""
+    from agentic_core.config import read_json_strict
+    mid = read_json_strict(_index_path(), dict, expect=dict).get(job.get("id"))
+    if not M.valid_id(mid):
+        raise RuntimeError("this job names no mandate's step")
+    ref = _read(mid)["jobs"].get(job["id"]) or {}
+    check()
+    out = run_step(mid, ref.get("step_id"))
+    return f"migration.step {out.get('state')}"[:60]
+
+
+def state(mandate_id: str) -> Dict[str, Any]:
+    return _read(mandate_id)

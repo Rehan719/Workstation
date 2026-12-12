@@ -254,7 +254,10 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
         "forge_coe", user_text=(req.objective or None))   # W651 (FU-675); W979 - what served it is kept
 
     # Governance attestation + audit
-    governance = "ungated"
+    #  W3201 (review; the attestation-only gates) - THE GATE REFUSES. A gate that raised was swallowed and the run
+    #  stored as "ungated", and a blocked or halted verdict was only recorded on a run that was then saved. Only
+    #  `allowed` goes on; a raised gate is 503 and any other verdict 403 (409 for a flagged output), and nothing is
+    #  stored or signalled.
     try:
         from agentic_core.gaas.v5 import UnifiedConstitutionalInterceptorV16Omega, UEGLogger
         gov = UnifiedConstitutionalInterceptorV16Omega("forge-node", UEGLogger())
@@ -262,11 +265,21 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
         async def _attest():
             return f"Forge pipeline {run_id} synthesised under constitutional supervision."
         res = await gov.intercept({"intent": "forge_pipeline", "domain": req.domain}, _attest)
-        # W494 (FU-130) — a bare status string, with nothing saying the pipeline's output was not seen
-        from agentic_core.gaas.v5 import intent_gate_result
-        governance = intent_gate_result(res.status, res.checkpoint_id, getattr(res, "node", None))
-    except Exception:
-        pass
+    except Exception as _e3201:
+        raise HTTPException(status_code=503, detail={
+            "status": "refused", "gate_status": "gate_unavailable", "run_id": None,
+            "reason": f"the constitutional gate could not be reached ({type(_e3201).__name__})",
+            "note": "The Forge run was not stored; run it again once the gate answers."}) from None
+    _st3201 = str(getattr(res, "status", "") or "")
+    if _st3201 != "allowed":
+        raise HTTPException(status_code=409 if _st3201 == "partial" else 403, detail={
+            "status": "refused", "gate_status": _st3201 or "no_verdict", "run_id": None,
+            "reason": (f"the constitutional gate answered '{_st3201 or 'no verdict'}'"
+                       + (f": {res.reason}" if getattr(res, "reason", None) else "")),
+            "note": "The Forge run was not stored: a run the gate did not allow is not kept."})
+    # W494 (FU-130) — a bare status string, with nothing saying the pipeline's output was not seen
+    from agentic_core.gaas.v5 import intent_gate_result
+    governance = intent_gate_result(res.status, res.checkpoint_id, getattr(res, "node", None))
     try:
         from agentic_core.organism.biobus import biobus
         biobus.fire_signal("motor", "forge.run", f"{len(outputs)} stages: {req.objective[:50]}", 0.8)
