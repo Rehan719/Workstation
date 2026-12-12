@@ -172,14 +172,18 @@ DRIVERS = {"blind_left_green": _blind_left_green, "guard_reads_one_field": _guar
 
 
 def _loop_accounts() -> List[Any]:
-    """The users store's loop principals as (name, account), read tolerantly (this writes nothing): empty where the
-    store cannot be read or holds none."""
+    """The users store's loop principals as (name, account), read whole (W1710's strict read): empty only where the
+    store does not exist or holds none. A store that exists and cannot be read whole is refused, never taken for one
+    with no loop accounts: that would compare the review's principals by the names given, not by account id, so
+    the separation of reviewer, builder and verifier fails closed."""
+    from fastapi import HTTPException
+    from agentic_core.auth import core, loop_principals as lp
     try:
-        from agentic_core.auth import core, loop_principals as lp
-        users = core._load_users()
-    except Exception:                            # noqa: BLE001 - no store here: the names are compared, and said so
-        return []
-    return [(n, a) for n, a in (users.items() if isinstance(users, dict) else ()) if lp.is_loop_principal(a)]
+        users = core._load_users_strict()
+    except HTTPException:
+        raise Refused("the users store could not be read whole, so the loop's accounts could not be read: a review's "
+                      "principals are not compared by the names given in their place") from None
+    return [(n, a) for n, a in users.items() if lp.is_loop_principal(a)]
 
 
 def _resolve(given: Optional[str], accounts: Optional[List[Any]] = None) -> Optional[Dict[str, str]]:
