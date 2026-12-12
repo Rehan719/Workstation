@@ -126237,6 +126237,7 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
     from agentic_core.api import horizon as hz
     from agentic_core.api import scholar_review as sr
     from agentic_core.api import support as sup
+    from agentic_core.api import ops as _ops_api
     from agentic_core.auth import core
     from agentic_core.economy import ledger as econ_ledger
     from agentic_core.horizon import consumption as cons
@@ -126353,6 +126354,10 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                         "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
                         "/api/v1/scholar-review/pack", "/api/v1/scholar-review/pack.md",
                         "/api/v1/scholar-review/queue", "/api/v1/scholar-review/status",
+                        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18 (W2113, W2116) added the known
+                        #  errors' search and an entity's support panel, both held from the public (H40): swept as the
+                        #  second person, on the first person's entity, and answered by the hold's own sentence
+                        "/api/v1/support/entity/{vsb_id}", "/api/v1/support/knowledge",
                         #  moved on purpose 2026-12-05: W2100 (P8.1) lists a person's own tickets, swept here too
                         "/api/v1/support/satisfaction", "/api/v1/support/sla", "/api/v1/support/tickets"], gets
         assert [p for p in gets if any(s in p for s in ("stream", "/events", "/sse", "/ws"))] == []
@@ -126360,7 +126365,7 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                   "/api/v1/horizon/records": [{}, {"limit": 2000}], "/api/v1/horizon/lessons": [{}, {"limit": 2000}],
                   "/api/v1/horizon/archive/search": [{"term": "w1698probe", "limit": 200}],
                   "/api/v1/support/satisfaction": [{}, {"subject": f"w1698 one {run}"}]}
-        CALLS = [(p.replace("{number}", str(n)), q) for p in gets
+        CALLS = [(p.replace("{number}", str(n)).replace("{vsb_id}", vid["one"]), q) for p in gets
                  for n in ((1, 2, 3, 4) if "{number}" in p else (0,)) for q in WIDEST.get(p, [{}])]
 
         def read(k, path, params=None):
@@ -126370,6 +126375,10 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
             if path.startswith("/api/v1/horizon/archive") and r.status_code == 403:
                 assert k != "adm" and r.json()["detail"] == hz.ARCHIVE_THE_ADMINISTRATORS, (k, path, r.text[:200])
                 return ""
+            #  G18's support reads are held from the public (H40): a person meets the hold's own sentence
+            if path.startswith(("/api/v1/support/entity/", "/api/v1/support/knowledge")) and k != "adm":
+                assert (r.status_code, r.json()["detail"]) == (423, _ops_api.READS_HELD), (k, path, r.text[:200])
+                return r.text
             assert r.status_code == 200, (k, path, params, r.status_code, r.text[:200])
             return r.text
         seen = [(path, q, hit) for path, q in CALLS
@@ -126547,6 +126556,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
             #  question never enters the brief (L5's said-checks)
             "agentic_core/ops/brief.py": ("the Owner's morning brief reads the tickets' states and times to count and "
                                           "link them; it is an administrator's alone and carries no ticket's text"),
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18's scorecard (W2112) reads the tickets to count
+            #  them; its route is held from the public (H40), and it answers two numbers, never a ticket
+            "agentic_core/ops/scorecard.py": ("the ATS scorecard reads the tickets only to count confirmed resolutions "
+                                              "over confirmed tickets, and the review accounts' apart by number; it "
+                                              "carries no ticket, its words or its asker"),
             #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29; W1772, FU-1927): the approved item's label
             "agentic_core/religious_domain/api.py": ("an approved lesson's or curriculum's label reads only the record of "
                                                      "the exact text it serves, once a scholar approved it, and says the "
@@ -128168,6 +128182,7 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
     from agentic_core.api import capital_fund as cf
     from agentic_core.api import horizon as hz
     from agentic_core.api import support as sup
+    from agentic_core.api import ops as _ops_api
     from agentic_core.auth import core
     from agentic_core.horizon import archive as arc
     from agentic_core.horizon import consumption as cons
@@ -128290,6 +128305,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                         "/api/v1/horizon/archive/search", "/api/v1/horizon/consumption", "/api/v1/horizon/guardrails",
                         "/api/v1/horizon/lessons", "/api/v1/horizon/records", "/api/v1/horizon/seam",
                         "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
+                        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18 (W2113, W2116) added the known
+                        #  errors' search and an entity's support panel, both held from the public (H40): swept as the
+                        #  second person, on the first person's entity, and answered by the hold's own sentence
+                        "/api/v1/support/entity/{vsb_id}", "/api/v1/support/knowledge",
                         #  moved on purpose 2026-12-05: W2100 (P8.1) lists a person's own tickets, swept here too
                         "/api/v1/support/satisfaction", "/api/v1/support/sla", "/api/v1/support/tickets"], gets
         WIDEST = {"/api/v1/horizon/consumption": [{}, {"limit": cons._CAP}],
@@ -128297,11 +128316,15 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                   "/api/v1/horizon/lessons": [{}, {"limit": muh._CAP}, {"limit": 0}],
                   "/api/v1/horizon/archive/search": [{"term": canary["owner"], "limit": 200}],
                   "/api/v1/support/satisfaction": [{}, {"subject": f"w1701 one {run}"}]}
-        CALLS = [(p.replace("{number}", str(n)), q) for p in gets
+        CALLS = [(p.replace("{number}", str(n)).replace("{vsb_id}", vid["one"]), q) for p in gets
                  for n in ((1, 2, 3, 4) if "{number}" in p else (0,)) for q in WIDEST.get(p, [{}])]
 
         def read(k, path, params=None):
             r_ = client.get(path, headers=H[k], params=params or {})
+            #  G18's support reads are held from the public (H40): a person meets the hold's own sentence
+            if path.startswith(("/api/v1/support/entity/", "/api/v1/support/knowledge")) and k != "adm":
+                assert (r_.status_code, r_.json()["detail"]) == (423, _ops_api.READS_HELD), (k, path, r_.text[:200])
+                return r_.text
             assert r_.status_code == 200, (k, path, params, r_.status_code, r_.text[:200])
             return r_.text
         seen = []
