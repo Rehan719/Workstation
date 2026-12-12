@@ -27,10 +27,11 @@ never auto_approved, auto_approved_immune_defence, a model's marker, the health 
                   "release", read from the machine's own marker as the loop's sandbox reads it, P7.8), bounds (each
                   argument's {"min","max"} | {"one_of": [...]} | {"equals": v}; an argument with no bound is refused),
                   expires_at (UTC, "YYYY-MM-DDTHH:MM:SSZ" only, at most 30 days after filing), single_use}.
-  bound "exact" (mcp.call, capability.promote, capability.retire): filed as the kind's declared filed_as
+  bound "exact" (mcp.call, capability.promote, capability.retire, item 9's and item 10's): filed as the kind's filed_as
                   (config_major, capability_add or capability_remove; default config_major), its tier the filed type's
                   (_TIER_MAP: MEDIUM, MEDIUM, HIGH), never the caller's. The payload carries the execution's digest and
-                  its environment and no bounds; single_use is always true and expires_at at most 24 hours after filing.
+                  its environment and no bounds (and, since G10, the exact args, so the person sees what they approve;
+                  the digest binds the run); single_use is always true and expires_at at most 24 hours after filing.
                   A HIGH exact approval also needs the Board's ratification of that person's approval.
   The record's description holds the payload as canonical JSON and its digest; Change Control's own decision digest
   (W1763, decision_body_sha256) binds the body the person decided, so a record edited by hand after the decision is
@@ -62,6 +63,29 @@ in a row on one target opens a circuit for that pair (held in memory and in the 
 remediation.failed event (the operators' inboxes, agentic_core/ops/alerts.py) and refuses until an administrator
 closes it (POST /api/v1/ops/circuits/{circuit_id}/close).
 
+W2111 ITEM 10 (P17.4, P17.25, P17.28; its own landing, merged round G10) - P17's exact kinds and the Owner's console:
+  * MEDIUM kinds filed as config_major: protocol.delegate, protocol.peer_approve, agui.interrupt, a2a.input,
+    acp.permission, commerce.checkout_wst. HIGH kinds filed as commerce_high: commerce.checkout (only a non-synthetic
+    outside sale, which cannot exist before P17.42), commerce.refund, ap2.mandate.sign. commerce_high is a Change
+    Control type of its own (HIGH, _TIER_MAP) with NO IMPLEMENT STEP: the approval is a record the P17 code reads, and
+    Change Control's /implement refuses it (nothing is applied, run or paid from there). Their payloads are the P17
+    rounds'; this module adds no store.
+  * THE OWNER AT THE CONSOLE is the only decider while sign-in is off (with sign-in off no page decision is
+    by_verified, so none counts here; FU-2472):
+        python -m agentic_core.ops.approvals decide <cca_id>     (approve or reject)
+        python -m agentic_core.ops.approvals ratify <cca_id>     (a HIGH record: the Board's ratification, as the Owner
+                                                                  directs it, a second act at the console)
+    Each refuses with sign-in on (a person then decides on Change Control's decision page, or from the inbox), inside a
+    contained process (contain.contained: the scrubbed environment's mark, the sandbox block's settings) or a loop
+    principal's request, inside an agent session or without stdin, stdout and stderr on one terminal (G03's check,
+    agentic_core/mcp/grants.py terminal_refusal), and unless the record's payload digest is typed back. It shows the
+    payload with every character outside printable ASCII escaped as a backslash, u and its hex digits (escaped()), so
+    a look-alike or invisible character is seen. The record says CONSOLE_SAID: "decided at the console; who typed it is not verified by the
+    application" (decision_source owner_console, by_verified false). A console decision counts only while sign-in is
+    off, for a record this module filed, at the tier its filed type has.
+  * claim_exact(): an exact kind's approval checked (authorise) and its single use taken, for a caller that runs the
+    act itself (MCP's perimeter, W2905): no ATS mode, admission lane or ATS cap is read, since the act is not ATS's.
+
 RECORDS: data_path("ops_approvals.json"): the uses of single-use approvals, the runs of the last hours, the failures
 in a row and the circuits, the refusals with their reasons (the newest kept), and per UK day the reserve admissions and
 the refusals the morning brief counts. It holds action ids, target ids, change ids, instants, reasons and the account
@@ -86,7 +110,13 @@ from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, 
 STORE_NAME = "ops_approvals.json"
 TIERS = ("observation", "low", "medium", "high", "owner_reserved")
 BOUND_KINDS = ("bounds", "exact")
-FILED_AS = ("config_major", "capability_add", "capability_remove", "migration_step", "migration_consequential")
+FILED_AS = ("config_major", "capability_add", "capability_remove", "migration_step", "migration_consequential",
+            "commerce_high")
+CONSOLE = "the Owner at the console"
+CONSOLE_SOURCE = "owner_console"
+CONSOLE_SAID = "decided at the console; who typed it is not verified by the application"
+CONSOLE_APPROVER_ID = "console:the-owner"
+CONSOLE_BOARD_ID = "console:the-board-on-the-owners-direction"
 STANDING_TYPE = "config_minor"
 ENVIRONMENTS = ("local", "release")
 IRREVERSIBLE = "none: irreversible"
@@ -274,6 +304,23 @@ register_action("migration.exclude", bound="exact", filed_as="migration_step",
 register_action("migration.release", bound="exact", filed_as="migration_step",
                 rollback="the released item is returned to quarantine",
                 what="release a quarantined item to the next zone")
+#  W2111 ITEM 10 (merged round G10; P17.4, P17.25, P17.28) - P17's exact kinds: MEDIUM filed as config_major, HIGH filed
+#  as commerce_high (no implement step). Their payloads, and the code that reads each approval, are the P17 rounds'
+for _k10, _w10 in (("protocol.delegate", "a delegation to an agent, for one exact act (P17.4)"),
+                   ("protocol.peer_approve", "a peer approved for one exact exchange (P17.5)"),
+                   ("agui.interrupt", "an AG-UI interrupt answered (P17.17)"),
+                   ("a2a.input", "an A2A task's requested input given (P17.8)"),
+                   ("acp.permission", "an ACP permission request answered (P17.22)"),
+                   ("commerce.checkout_wst", "a checkout in the platform's own token completed (P17.25)")):
+    register_action(_k10, bound="exact", filed_as="config_major",
+                    rollback="none needed: the approval is a record the act reads; the act keeps its own record",
+                    what=_w10)
+for _k10, _w10 in (("commerce.checkout", "a non-synthetic outside sale completed (P17.25; none before P17.42)"),
+                   ("commerce.refund", "a refund made (P17.27)"),
+                   ("ap2.mandate.sign", "a person's open AP2 mandate signed (P17.28)")):
+    register_action(_k10, bound="exact", filed_as="commerce_high",
+                    rollback="none from here: commerce_high has no implement step; the act's own reversal is its own",
+                    what=_w10)
 #  W3104 (P16.33) - customer.access_grant is NAMED here and DECIDED ELSEWHERE: Change Control is decided by
 #  administrators, the grantees' own role, so a customer's consent to an administrator's access is the entity owner's own
 #  act on the grant ledger (agentic_core/auth/access_grants.py). Filing or executing it here is refused.
@@ -534,6 +581,9 @@ def payload_for(action_id: str, targets: Any, *, environment: str, expires_at: s
             raise Refused("args", f"the arguments are not JSON ({e})", 422) from None
         p["single_use"] = True
         p["filed_as"] = a["filed_as"]
+        #  W2905 (merged round G10; P14.6 ACCEPT 4) - the exact arguments the person approves are in the record they
+        #  decide, so the decision view (console_view, escaped) shows them; the digest above is what binds the run
+        p["args"] = args
     else:
         p["bounds"] = _check_bounds(bounds or {})
         p["single_use"] = bool(single_use)
@@ -605,13 +655,36 @@ def _a_person(name: Any) -> Optional[Dict[str, Any]]:
     return acct
 
 
+def _signin_on() -> bool:
+    from agentic_core.auth.core import auth_enabled
+    return bool(auth_enabled())
+
+
+def _console_decision(c: Dict[str, Any]) -> Dict[str, Any]:
+    """W2111 item 10 - the Owner's console decision, accepted only while sign-in is off and only as it was recorded."""
+    if _signin_on():
+        raise Refused("not_a_person", f"change {c.get('cca_id')} was decided at the console; with sign-in on only a "
+                                      f"verified person's decision on Change Control's page counts")
+    ev = [e for e in (c.get("audit_trail") or []) if isinstance(e, dict) and e.get("event") == "approved"]
+    last = ev[-1] if ev else {}
+    p, _why = payload_of(c)
+    if not (c.get("decision") == "approved" and last.get("via") == CONSOLE_SOURCE
+            and last.get("decided_by") == CONSOLE_SOURCE and last.get("by") == CONSOLE
+            and last.get("by_verified") is False and p is not None and last.get("typed_digest") == digest(p)):
+        raise Refused("not_a_person", f"change {c.get('cca_id')}'s console decision is not recorded as the console "
+                                      f"records one (the payload's digest typed back)")
+    return {"name": CONSOLE, "user_id": CONSOLE_APPROVER_ID}
+
+
 def persons_decision(c: Dict[str, Any]) -> Dict[str, Any]:
     """The person who approved a record (their name and account id), or Refused: only an administrator's explicit,
-    verified decision counts (W3000: no machine approves)."""
+    verified decision counts (W3000: no machine approves); with sign-in off, the Owner's console decision (item 10)."""
     from agentic_core.api import change_control as CC
     if c.get("status") != "approved":
         raise Refused("not_approved", f"change {c.get('cca_id')} is not approved (status {c.get('status')})")
     src = CC.approval_source(c)
+    if src == CONSOLE_SOURCE:
+        return _console_decision(c)
     if src != "admin_override" or c.get("decision") != "approved":
         raise Refused("not_a_person", f"change {c.get('cca_id')} was approved by {src} (decision "
                                       f"{c.get('decision')}), not by a person's explicit decision; only a person "
@@ -629,6 +702,14 @@ def persons_decision(c: Dict[str, Any]) -> Dict[str, Any]:
 def _ratified_by_a_person(c: Dict[str, Any]) -> Dict[str, Any]:
     from agentic_core.api import change_control as CC
     r = c.get("board_ratification") if isinstance(c.get("board_ratification"), dict) else {}
+    if r.get("approval_decision_source") == CONSOLE_SOURCE or r.get("by") == CONSOLE:
+        #  W2111 item 10 - the Board's ratification as the Owner directs it, a second console act, sign-in off only
+        if not (not _signin_on() and r.get("decision") == "ratified" and r.get("by") == CONSOLE
+                and r.get("via") == CONSOLE_SOURCE and r.get("approval_decision_source") == CONSOLE_SOURCE
+                and r.get("body_sha256") == CC.body_digest(c)):
+            raise Refused("not_ratified", f"change {c.get('cca_id')} is HIGH: its console ratification is not "
+                                          f"recorded as the console records one, for this body, with sign-in off")
+        return {"name": CONSOLE, "user_id": CONSOLE_BOARD_ID}
     acct = _a_person(r.get("by"))
     if not (r.get("decision") == "ratified" and r.get("by_verified") is True and acct is not None
             and r.get("approval_decision_source") == "admin_override"
@@ -777,6 +858,184 @@ def authorise(ex: Dict[str, Any]) -> Dict[str, Any]:
                                         f"the executor is never the approver", ex, 403)
     return {"record": c, "payload": p, "approver": approver, "ratifier": ratifier, "digest": mine,
             "environment": env}
+
+
+def claim_exact(ex: Dict[str, Any]) -> Dict[str, Any]:
+    """W2905 (MCP-A05) - an EXACT kind's approval checked (authorise: a person's decision, the exact digest, the
+    environment, the expiry, the executor) and its single use taken (under this record's lock and on the change itself),
+    for a caller that runs the act itself. Runs nothing. Refused raises (recorded)."""
+    try:
+        a = action(ex.get("action_id"))
+    except Refused as r:
+        _refuse(r.code, r.reason, ex, r.status)
+    if a["bound"] != "exact":
+        _refuse("not_exact", f"{a['action_id']} is not an exact kind; claim_exact takes only an exact kind's approval",
+                ex, 422)
+    ok = authorise(ex)
+    t = _clock()
+    aid = ex.get("approval_id")
+    try:
+        with store_lock(store_path()), _LOCK:
+            d = _read()
+            if aid in d["uses"]:
+                raise Refused("used", f"change {aid} is single-use and was used at {d['uses'][aid].get('at')}")
+            _mark_used_on_record(aid, t)
+            d["uses"][aid] = {"at": _iso(t), "digest": ex.get("digest"), "executor": _who(ex.get("executor"))}
+            atomic_write_json(store_path(), d)
+    except Refused as r:
+        _refuse(r.code, r.reason, ex, r.status)
+    return ok
+
+
+def expiry_of(cca_id: Any) -> Optional[float]:
+    """The instant an approval's payload expires (this record's own words), or None when it holds none."""
+    from agentic_core.api import change_control as CC
+    c = CC._load_change(cca_id) if isinstance(cca_id, str) and CC._valid_cca_id(cca_id) else None
+    p, _why = payload_of(c or {})
+    return _parse((p or {}).get("expires_at"))
+
+
+# ── the Owner at the console (W2111 item 10) ───────────────────────────────────────────────────────────────────────
+
+def escaped(text: Any) -> str:
+    """Every character outside printable ASCII (a non-ASCII letter, an invisible format character, a look-alike, a
+    control character) written as \\uXXXX (\\UXXXXXXXX past the BMP), so a person deciding sees exactly which code
+    points are there."""
+    out = []
+    for ch in str(text):
+        o = ord(ch)
+        if 0x20 <= o < 0x7F and ch != "\\":
+            out.append(ch)
+        elif ch == "\\":
+            out.append("\\\\")
+        else:
+            out.append(f"\\u{o:04x}" if o <= 0xFFFF else f"\\U{o:08x}")
+    return "".join(out)
+
+
+def console_refusal(env: Optional[Dict[str, str]] = None, isatty: Any = None, ttyname: Any = None) -> Optional[str]:
+    """Why the console may not decide here, or None."""
+    from agentic_core.auth import loop_principals
+    from agentic_core.mcp import grants
+    from agentic_core.sandbox import contain
+    if _signin_on():
+        return ("refused: sign-in is on, so a person decides on Change Control's decision page (or from the inbox), "
+                "never at the console")
+    if contain.contained(env):
+        return "refused: a contained process never decides an approval"
+    if loop_principals.acting() is not None:
+        return "refused: a loop principal never decides an approval"
+    why = grants.terminal_refusal(env, isatty, ttyname)
+    return why.replace("a grant is never made", "an approval is never decided").replace(
+        "a grant is made", "an approval is decided") if why else None
+
+
+def _console_record(cca_id: Any) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    from agentic_core.api import change_control as CC
+    c = CC._load_change(cca_id) if isinstance(cca_id, str) and CC._valid_cca_id(cca_id) else None
+    if not isinstance(c, dict):
+        raise Refused("no_approval", f"no Change Control record {str(cca_id)[:80]!r} exists", 404)
+    p, why = payload_of(c)
+    if p is None:
+        raise Refused("payload", f"change {cca_id}: {why}; the console decides only a record this module filed", 422)
+    a = action(p.get("action_id"))
+    if a["action_id"] in DECIDED_ELSEWHERE:
+        raise Refused("decided_elsewhere", DECIDED_ELSEWHERE[a["action_id"]], 403)
+    want = a["filed_as"] if a["bound"] == "exact" else STANDING_TYPE
+    if c.get("change_type") != want or CC.effective_tier(c) != _tier_map()[want]:
+        raise Refused("wrong_tier", f"change {cca_id} is {c.get('change_type')} at {CC.effective_tier(c)}; the console "
+                                    f"decides {a['action_id']} only as {want} at {_tier_map()[want]}", 409)
+    return c, p
+
+
+def console_view(cca_id: str) -> str:
+    """What the console shows before a decision: the record, its payload escaped, and the digest to type back."""
+    c, p = _console_record(cca_id)
+    return (f"Change {cca_id} ({c.get('change_type')}, {c.get('status')}): {escaped(c.get('title'))}\n"
+            f"Payload (characters outside printable ASCII escaped):\n{escaped(canonical(p))}\n"
+            f"Payload sha256: {digest(p)}")
+
+
+def console_decide(cca_id: str, decision: str, typed: str, *, env: Optional[Dict[str, str]] = None,
+                   isatty: Any = None, ttyname: Any = None) -> Dict[str, Any]:
+    """The Owner's console decision (approve | reject) on a record this module filed, sign-in off only. Refused
+    raises; nothing is written then."""
+    from agentic_core.api import change_control as CC
+    why = console_refusal(env, isatty, ttyname)
+    if why:
+        raise Refused("console", why, 403)
+    if decision not in ("approve", "reject"):
+        raise Refused("console", "the decision is approve or reject", 422)
+    c, p = _console_record(cca_id)
+    if typed != digest(p):
+        raise Refused("console", "the payload's digest was not typed back; nothing was decided", 409)
+    now = _iso(_clock())
+    word = "approved" if decision == "approve" else "rejected"
+
+    def mutate(fresh: Dict[str, Any]) -> None:
+        if fresh.get("status") not in ("submitted", "under_review"):
+            raise Refused("console", f"change {cca_id} is {fresh.get('status')}: only an undecided record is decided",
+                          409)
+        if CC.body_digest(fresh) != CC.body_digest(c):
+            raise Refused("console", f"change {cca_id}'s body changed while it was shown; nothing was decided", 409)
+        fresh["status"] = word
+        fresh["decision"] = word
+        fresh["decision_source"] = CONSOLE_SOURCE
+        fresh["reviewed_at"] = now
+        fresh["review_result"] = f"{CONSOLE}: {word}. {CONSOLE_SAID}."
+        CC.stamp_decision_digest(fresh)
+        fresh.setdefault("audit_trail", []).append(
+            {"event": word, "ts": now, "by": CONSOLE, "by_verified": False, "via": CONSOLE_SOURCE,
+             "decided_by": CONSOLE_SOURCE, "said": CONSOLE_SAID, "typed_digest": typed})
+    try:
+        out = CC._update_change(cca_id, mutate)
+    except Refused:
+        raise
+    except Exception as e:                              # noqa: BLE001 - a record busy or unreadable decides nothing
+        raise Refused("console", f"change {cca_id} could not be decided ({e.__class__.__name__}); nothing was "
+                                 f"decided", 503) from None
+    CC._log_decision_on(cca_id, {"type": f"cca.change_{word}", **CC._decision_fields(out),
+                                 "decision_source": CONSOLE_SOURCE, "decided_by": CONSOLE_SOURCE,
+                                 "via": CONSOLE_SOURCE, "by": CONSOLE, "by_verified": False, "decision": word})
+    return {"cca_id": cca_id, "decision": word, "by": CONSOLE, "said": CONSOLE_SAID,
+            "awaiting_board_ratification": CC.awaiting_board_ratification(out)}
+
+
+def console_ratify(cca_id: str, typed: str, *, env: Optional[Dict[str, str]] = None, isatty: Any = None,
+                   ttyname: Any = None) -> Dict[str, Any]:
+    """A HIGH record the console approved: the Board's ratification as the Owner directs it, a second console act."""
+    from agentic_core.api import change_control as CC
+    why = console_refusal(env, isatty, ttyname)
+    if why:
+        raise Refused("console", why, 403)
+    c, p = _console_record(cca_id)
+    if CC.effective_tier(c) != "HIGH" or CC.approval_source(c) != CONSOLE_SOURCE or c.get("status") != "approved":
+        raise Refused("console", f"change {cca_id} is not a HIGH record the console approved", 409)
+    if typed != CC.body_digest(c):
+        raise Refused("console", "the body's digest was not typed back; nothing was ratified", 409)
+    now = _iso(_clock())
+
+    def mutate(fresh: Dict[str, Any]) -> None:
+        if fresh.get("status") != "approved" or isinstance(fresh.get("board_ratification"), dict):
+            raise Refused("console", f"change {cca_id} is not awaiting a ratification", 409)
+        CC.refuse_changed_body(fresh, "ratified")
+        fresh["board_ratification"] = {"decision": "ratified", "at": now, "by": CONSOLE, "by_verified": False,
+                                       "via": CONSOLE_SOURCE, "on_owner_direction": True, "said": CONSOLE_SAID,
+                                       "approval_decision_source": CONSOLE_SOURCE,
+                                       "body_sha256": CC.body_digest(fresh)}
+        fresh.setdefault("audit_trail", []).append({"event": "board_ratified", "ts": now, "by": CONSOLE,
+                                                    "by_verified": False, "via": CONSOLE_SOURCE,
+                                                    "on_owner_direction": True, "said": CONSOLE_SAID})
+    try:
+        out = CC._update_change(cca_id, mutate)
+    except Refused:
+        raise
+    except Exception as e:                              # noqa: BLE001
+        raise Refused("console", f"change {cca_id} could not be ratified ({e.__class__.__name__})", 503) from None
+    CC._log_decision_on(cca_id, {"type": "board.change_ratified", **CC._decision_fields(out),
+                                 "approval_decision_source": CONSOLE_SOURCE, "by": CONSOLE, "by_verified": False,
+                                 "on_owner_direction": True, "decision": "ratified"})
+    return {"cca_id": cca_id, "decision": "ratified", "by": CONSOLE, "said": CONSOLE_SAID}
 
 
 # ── caps ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1049,3 +1308,36 @@ def day_record(day: str) -> Optional[Dict[str, Any]]:
         return _read()["days"].get(day)
     except Refused:
         return None
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """python -m agentic_core.ops.approvals decide|ratify <cca_id> - the Owner at the console (W2111 item 10)."""
+    import sys
+    a = list(sys.argv[1:] if argv is None else argv)
+    if len(a) != 2 or a[0] not in ("decide", "ratify"):
+        sys.stderr.write("usage: python -m agentic_core.ops.approvals decide|ratify <cca_id>\n")
+        return 2
+    cmd, cid = a
+    try:
+        why = console_refusal()
+        if why:
+            raise Refused("console", why, 403)
+        print(console_view(cid))
+        if cmd == "decide":
+            word = input("Decide: type approve or reject: ").strip()
+            typed = input("Type the payload sha256 back: ").strip()
+            print(console_decide(cid, word, typed))
+        else:
+            from agentic_core.api import change_control as CC
+            c, _p = _console_record(cid)
+            print(f"Body sha256: {CC.body_digest(c)}")
+            typed = input("Type the body sha256 back to ratify: ").strip()
+            print(console_ratify(cid, typed))
+        return 0
+    except Refused as r:
+        sys.stderr.write(r.reason + "\n")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

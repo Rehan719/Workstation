@@ -111,6 +111,11 @@ ANSWER_FILES = (
     "docs/TESTER_PASSES.json",                # the passes' ledger: each calibration's caught and missed cases
     "docs/TESTER_PASS_REPORT.md",             # the ledger's page, rendered from it
     "docs/fidelity_runs",                     # the audit's run records
+    #  the fix of PR 479's CI (after G11, W2811): the registered records of the three calibration instruments name their
+    #  kits, holdouts and set, and "a kit known to the assessor would measure nothing", so no copy holds them either
+    "docs/instruments/AUDIT_CALIBRATION_KITS.json",
+    "docs/instruments/AUDIT_HOLDOUTS.json",
+    "docs/instruments/TESTER_CALIBRATION.json",
 )
 #  W2800 - the copy's recipe, said in every header: answer files out, one file time, line endings kept, the header
 #  outside the sandbox root

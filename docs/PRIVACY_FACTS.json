@@ -46,7 +46,7 @@
   },
   "loaded_from_another_party": {
    "what": "a script, stylesheet or font a page loads from another host",
-   "files_examined": 269,
+   "files_examined": 270,
    "pages_that_load_from_another_host": [],
    "stale_demonstration_page_present": false,
    "fonts": "no stylesheet of the page code loads a font from another host",

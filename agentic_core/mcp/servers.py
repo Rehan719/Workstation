@@ -14,7 +14,14 @@ pinned_description: the only words about the tool a model may ever see, WRITTEN 
 {text (1-200 characters, no instruction-like shape: agentic_core/ai/loop_prompt.py instruction_like), written_by (a
 person: "the Owner"), written_on (a calendar day)}. A tool not yet appraised (its row's lifecycle "proposed") holds
 null; an appraised row with a null one, or one written by anyone but a person, is refused. A server's own description
-of its tools is never read."""
+of its tools is never read.
+
+W2904 and W2905 (MCP-A04, MCP-A05, merged round G10) - a tool also holds what a person pins at appraisal, beside its
+description: side_effect_class (S0-S5, the platform's classes, instrument_cell.SIDE_EFFECT_CLASSES: what a call may
+change; S4 is refused at every call and S5 never served) and live_digest (the sha256 of the RFC 8785 canonical JSON of
+the tool exactly as its server listed it at appraisal: {name, description, inputSchema}). At every launch the client
+compares the server's live listing with these names and digests; any difference quarantines the row (lifecycle.py).
+Both are null while the row is proposed, and required once it is appraised."""
 from __future__ import annotations
 
 import datetime
@@ -27,7 +34,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SERVERS = ROOT / "docs" / "MCP_SERVERS.json"
 ROW_KEYS = ("id", "transport", "module", "trust_class", "tools", "timeouts", "caps", "credential_ref", "publisher",
             "licence", "lifecycle")
-TOOL_KEYS = ("name", "input_schema", "pinned_description")
+TOOL_KEYS = ("name", "input_schema", "pinned_description", "side_effect_class", "live_digest")
+SIDE_EFFECTS = ("S0", "S1", "S2", "S3", "S4", "S5")
+LIVE_DIGEST = re.compile(r"^[0-9a-f]{64}$")
 DESCRIPTION_KEYS = ("text", "written_by", "written_on")
 TRANSPORTS = ("stdio",)
 TRUST = ("reference", "outside")
@@ -72,6 +81,8 @@ def _walk(v: Any, where: str) -> None:
             if str(k).lower() in FORBIDDEN_KEYS:
                 raise Malformed(f"{where}: the key {k!r} is never in this file (admission is PERMITTED_USE's row; the "
                                 "launcher builds the argv; a credential is named, never held)")
+            if k == "live_digest" and (x is None or (isinstance(x, str) and LIVE_DIGEST.fullmatch(x))):
+                continue                         # a sha256 in hex is a digest, never a key's value
             _walk(x, f"{where}.{k}")
     elif isinstance(v, list):
         for i, x in enumerate(v):
@@ -159,6 +170,15 @@ def check(doc: Any) -> Dict[str, Dict[str, Any]]:
             if not isinstance(t["input_schema"], dict) or t["input_schema"].get("type") != "object":
                 raise Malformed(f"{tw}: input_schema is a JSON Schema object")
             description_refusal(t["pinned_description"], r["lifecycle"], f"{tw}.pinned_description")
+            for key, ok in (("side_effect_class", lambda v: v in SIDE_EFFECTS),
+                            ("live_digest", lambda v: isinstance(v, str) and bool(LIVE_DIGEST.fullmatch(v)))):
+                v = t[key]
+                if v is None and r["lifecycle"] == "proposed":
+                    continue
+                if not ok(v):
+                    raise Malformed(f"{tw}: {key} is pinned by a person at appraisal ("
+                                    + ("S0-S5" if key == "side_effect_class" else "a sha256 in hex")
+                                    + "); null only while the row is proposed")
         out[rid] = r
     return out
 

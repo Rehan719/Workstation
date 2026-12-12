@@ -37013,8 +37013,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P7.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2014",
       "note": "",
       "slot_source": "found in N04 (W2006): W2004 left the job id to be read against N04's store",
       "tier": 3,
@@ -37023,7 +37023,11 @@
         "file": "agentic_core/api/commissions.py",
         "by": "W2006",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in merged round G07 (W2014): a commission's move to in_progress reads the job named against the job store - it must be this commission's (its commission_id), queued, leased or done; an unknown job, another commission's job and a failed one are refused NO_JOB with nothing written (agentic_core/api/commissions.py _prerequisite). test_w2014_ L2 drives the three refusals and the move on its own job; test_w2004_, test_w2007_ and test_w3000_ name a real job of their commission now (changed on purpose).",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2253",
@@ -38570,10 +38574,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2904",
       "note": "",
-      "slot_source": "W3024 charters P14.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10: agentic_core/mcp/perimeter.py (the one admission order), client.py, _launch.py and lifecycle.py; WS_SANDBOX_NET=none in the block; the snoop server's five attempts refused; a changed or shadowing server quarantines its row; MCP_CLIENT is a switch no child receives (test_w2904_, integration_tests/test_g10_mcp_outbound.py) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2321",
@@ -38587,10 +38596,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2905",
       "note": "",
-      "slot_source": "W3024 charters P14.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10: side-effect classes mapped to W2111's tiers; mcp.call filed as config_major and accepted only on a person's decision (with sign-in off the Owner's console, item 10); a LOW filing, a machine's decision and a page decision with sign-in off refused; one approval, one exact call; the view escapes every character outside printable ASCII (test_w2905_) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2322",
@@ -38604,10 +38618,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2905",
       "note": "",
-      "slot_source": "W3024 charters P14.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10: agentic_core/mcp/ceilings.py (fixed, budget never read); the intent written first and the mcp_call job (off, retries 0); a dispatched intent and a timeout are outcome unknown, never dispatched again, the row suspended for a person (test_w2905_) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2323",
@@ -40994,11 +41013,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P14.5",
+      "slot": "P14.9",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the platform-client direction is recordable once MCP-A04 (W2904, P14.5) lands the client (the design's OD-M3)"
+      "slot_source": "the client it drives landed with P14.5 (W2904, merged round G10), but the official SDK's example server runs only from the Owner's throwaway folder, outside the launcher's in-tree modules; the record is completed beside FU-2440 with the conformance record (P14.9, MCP-A06, merged round G23), before the Owner's recording (OD-M3)"
     },
     {
       "id": "FU-2470",
@@ -41051,11 +41070,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P8.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2111",
       "note": "",
       "slot_source": "W2111: the standing-approval rule is P8.10's; item 10 (the Owner at the console) lands on it after A06",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10 (W2111 item 10): python -m agentic_core.ops.approvals decide|ratify, sign-in off only, the payload's digest typed back, refused in a contained process, an agent session or without one terminal; recorded as decided at the console, who typed it not verified; a guard drives a standing approval and an exact one Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2473",
@@ -42096,6 +42120,226 @@
       "close_note": "review 2 of G08: every 'everyone' listing, count, aggregate and export passes owner_ids.listed/listed_rows; the admin census classes every everyone call and administrator-only route (listing_filtered checked); guard test_w3104_every_listing_count_and_aggregate_holds_a_customer_business_only_under_a_grant Learned: nothing new was learned",
       "closed_on": "2026-12-12",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2620",
+      "title": "Install bubblewrap on the development machine, so the shell sandbox's namespace layer runs there and its snoop leg is driven",
+      "why": "W3009 (OS-03a, merged round G07; P15.14) built the namespace layer (agentic_core/sandbox/namespace.py: bubblewrap, the Owner's decision C20 of 11 Dec: the development machine only). The round's machine has no bubblewrap and no outbound network, so the layer refuses there ('not evaluable here') and test_w3009_snoop_ (the snoop fixture inside a real box: the planted .env, the data root, the parent's environment, an outside socket, a host loopback port, the copy and the home, each refused) was skipped. Until bubblewrap is installed on the development machine, no command the table marks namespace runs anywhere, and the coding-agent adapters (OS-03b, OS-03c) cannot be tried. No round installs a system package. Review 2 of G07: the box is also made with --disable-userns (no user namespace of its own inside it), so bubblewrap 0.8 or later is needed; an older one is refused (not evaluable here). ACCEPT: the Owner's dated word that bubblewrap 0.8 or later is installed on the development machine (its version), and test_w3009_snoop_ run there passing with every way out REFUSED.",
+      "source": "W3009 (merged round G07, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/sandbox/namespace.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "review 1 of G07 (2026-12-12) installed bubblewrap 0.9.0 on a session container (Ubuntu's package; unprivileged user namespaces allowed there) and ran test_w3009_snoop_: every way out REFUSED (the planted .env, the data root, the parent's environment, an outside socket, a host loopback port, the environment, the copy, the home, a signal to the host, the real home, /sys, setuid), and the runner's own shell_script ran inside the box. The development machine's install remains the Owner's. Review 2 of G07 (2026-12-12) added eleven legs to the snoop (the box's network holds its loopback only; the host's abstract unix socket and System V queue; mount propagation and a mount; a user namespace of its own; a disk in /dev and the host's /dev/shm; an inherited descriptor; the interpreter's folder written; a key by its name), each REFUSED on bubblewrap 0.9.0 as root; a nested user namespace was found reachable as an ordinary account (`unshare -r` answered uid 0 inside the box) and is now disabled (--disable-userns).",
+      "slot_source": "the Owner's act (C20: a system tool on the development machine), not a round's",
+      "tier": 2
+    },
+    {
+      "id": "FU-2621",
+      "title": "Run the loop's first whole exercise on the row its rule chooses, and the second that improves its reviewer's attack list: the Owner decides each Change Control record and the chain lands each package",
+      "why": "W2012 (P7.13, merged round G07) built scripts/organism_exercise.py: the rule that chooses one open row after a replay run, and the path chosen, commissioned, specified, proposed to Change Control (a HIGH code change), authorised only on a person's explicit decision, built, verified, reviewed, packaged, then waiting for the chain; and the second exercise (the reviewer's attack list, a protected path, so a CRITICAL change the Owner decides) measured before and after on the replay set. The round drove both on a made-up repository; the real run needs the development worker, the Owner's decision on each record and the chain's landing (its guard, blinds, session reviews, CI and the Owner's merge), so it is the Owner's to start. ACCEPT: on the development worker, a replay run on record, the chosen row's exercise record with every transition and its evidence, the Owner's dated decision on its Change Control record, the package landed by the chain and the row closed by its close note, the commission accepted verified by a person, and the second exercise's before and after measure reported whichever way it moved.",
+      "source": "W2012 (merged round G07, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/organism_exercise.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decisions and the chain's landing: no round decides or lands them",
+      "tier": 2
+    },
+    {
+      "id": "FU-2622",
+      "title": "vitest stays held in the loop's sandbox: run vitest_file inside the namespace layer where bubblewrap is present",
+      "why": "W2008's runner holds vitest_file (HELD_COMMANDS) until the worker gives the sandbox an operating-system boundary; W3009 (merged round G07) built that boundary (agentic_core/sandbox/namespace.py) but kept vitest held, since the box needs node_modules bound read-only and could not be tried here (no bubblewrap). ACCEPT: where the namespace layer is evaluable, vitest_file runs inside the box (node_modules bound read-only), a planted test reading /proc/<parent>/environ or the live tree's .env is refused there, and the command stays refused where the layer is not evaluable.",
+      "source": "W3009 (merged round G07, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/sandbox/runner.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P15.14's shell sandbox: the agent adapter kit (OS-03b, W3010) runs its terminal inside the same box",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3010",
+        "file": "agentic_core/sandbox/runner.py",
+        "by": "W3009",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2623",
+      "title": "An entity's commission has no job kind of its own: its work on the native floor cannot start",
+      "why": "W2013 (P7.14, merged round G07) opens commissions over an entity's own records, authorises them by the entity's own Board and refuses every job of the loop's code kinds (ENTITY_NO_CODE); but no job kind and runner does an entity commission's work on the native floor or the local model yet, so an entity's commission can be proposed and authorised and cannot move to in_progress. ACCEPT: one job kind (its switch off by default) whose runner reads the commission's need over the entity's own records only and composes on the native floor or the local model, never an outside model and never code; a guard drives one entity commission to delivered.",
+      "source": "W2013 (merged round G07, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.14 (R10, W2216): a new entity inherits the organisation's code and its own job kinds; P7.14's entity loop is built (W2013) and its work's job kind rides R10",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2216",
+        "file": "agentic_core/organism/jobs.py",
+        "by": "W2013",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2624",
+      "title": "A replay places only the landed guard's own test functions, so a guard that calls a helper its round added fails on the candidate too",
+      "why": "W2011 (P7.11, merged round G07) reads a replay case's landed guard from the spine at the fix's commit: every test function whose name starts with the case's prefix, appended to the copy at the commit before the fix. A guard that calls a helper function its own round added to the spine is red there whatever the candidate does, so the case reads unmet for a reason that is not the candidate's. ACCEPT: the replay also places each top-level helper the landed guard calls that the commit before the fix does not hold; a guard drives a case whose guard calls such a helper.",
+      "source": "W2011 (merged round G07, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/replay_run.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P7.15's live run is replay cases only (N08, W2015 edits scripts/replay_run.py): the replay must read every case right before it",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2015",
+        "file": "scripts/replay_run.py",
+        "by": "W2011",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2625",
+      "title": "The replay's held-out case is held out of the loop's model only: its text, guard, blinds and fix are readable by every session that changes the loop",
+      "why": "W2011 (P7.11, merged round G07; review 1) keeps the held-out case (R05-money-w3201) in docs/REPLAY_SET.json, a tracked file, with its landed guard, its blinds and the fix's commit; the fix itself is in the repository's history. The replay keeps it out of the loop's builder (the row's text and the files at the commit before the fix only) and refuses it in a run that says it changes the loop, but that flag is the run's own word, and the chain's sessions that change the loop's code can read the case whole, and a kept replay result that includes it. So the measure on the held-out case is not a measure on a defect no model that tuned the loop has seen. ACCEPT: the Owner's decision on where a held-out case is kept (outside the repository, read only by the replay on the worker), or the Owner's dated word that the held-out case is held out of the loop's model only, said so on the set and on each run that includes it.",
+      "source": "W2011 review 1 (merged round G07, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/REPLAY_SET.json",
+        "agentic_core/sandbox/replay.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W2011",
+      "note": "Closed by review 2 of G07 (2026-12-12): docs/REPLAY_SET.json version 2 holds no held-out case in plain text (read_set refuses one) and records the Owner's sealed cases by their digests only; G02's seal (holdout seal-cases --purpose replay) and the Owner-only holdout replay command run them; replay.run_held_out refuses a process not typed at a terminal or carrying an AI agent's markers, and its kept record names no case. R05 (W3201), seen by AI sessions, is an ordinary case now. The Owner's sealing is FU-2669.",
+      "slot_source": "the Owner's decision: where a held-out case is kept is a choice about who may read it, not a round's",
+      "tier": 2,
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
+    },
+    {
+      "id": "FU-2669",
+      "title": "The Owner writes the replay's held-out case and seals it at their own terminal, so the loop is measured on a defect no AI agent has read",
+      "why": "Review 2 of G07 closed FU-2625: a held-out replay case is never in the repository in plain text. docs/REPLAY_SET.json (version 2) holds none; it records only the digests of the Owner's sealed cases (held_out.sealed), and the one case held out before (W3201's) was written by an AI agent, so it is an ordinary case now. G02's mechanism is reused: python -m agentic_core.owner_records holdout seal-cases --purpose replay --cases FILE (FILE outside the repository: one case of REPLAY_SET's shape with held_out true, chosen by the Owner from a fixed defect no AI session was shown as held out) seals it under the Owner's holdout seed (FU-2601's commitment), removes the plain file and appends its digests to the set; holdout replay --cases FILE.sealed --hypothesis H --baseline B --control C runs it on the development worker and prints the measures only. Both refuse a pipe or an AI agent's session. No round and no AI writes, chooses or sees a held-out case. ACCEPT: the Owner's commitment exists (FU-2601), at least one held-out case is sealed and its digest committed in docs/REPLAY_SET.json, and one holdout replay of it run on the worker, its measures kept.",
+      "source": "W2011 review 2 (merged round G07, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/REPLAY_SET.json",
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "the Owner's act: a held-out case is chosen, written and sealed by the Owner, never a round or an AI"
+    },
+    {
+      "id": "FU-2680",
+      "title": "An admitted MCP tool cannot yet be composed into a saved composition: a composition's ids are checked against the static registry",
+      "why": "G10 (W2904, P14.5) generates an mcp_tool registration only for a row the perimeter admits (resource_fabric.mcp_registrations) and runs a stage of one through the handler's one branch, so a composition run reaches an admitted tool only when a caller names it to the handler; a saved composition still validates its resource ids against the static _REGISTRY (67 rows), which never holds a generated registration. No row is admitted in this tree (docs/PERMITTED_USE.json, admission false; the Owner's C15: no named connector before launch), so nothing is lost today. ACCEPT: when the first row is admitted, composing reads the generated registrations beside the static ones, re-reads admission at run, and a guard composes, saves and runs an admitted reference tool and refuses one whose admission was withdrawn.",
+      "source": "G10 (W2904, P14.5)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/resource_fabric.py",
+        "agentic_core/mcp/perimeter.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
+      "tier": 3
+    },
+    {
+      "id": "FU-2681",
+      "title": "A connector's credential cannot be handed to its contained server by name: the scrubbed environment refuses every variable named as a key or token",
+      "why": "G10 (W2904, P14.5): the design passes a row's credential to its server at launch, read from the machine environment and passed by name only. contain.scrubbed_env refuses any variable whose name ends in _KEY or holds TOKEN, SECRET, PASSWORD or CREDENTIAL, so the client refuses every row naming credential_ref (client.launch_spec) rather than weaken that rule; no credential is admitted before the audit and no named connector exists before launch (the Owner's C15). ACCEPT: when the Owner admits the first connector that needs a key, one named rule hands exactly that row's credential to exactly its child (never another variable, never a switch), the result says so, and a guard shows a second row's child never receives it.",
+      "source": "G10 (W2904, P14.5)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/mcp/client.py",
+        "agentic_core/sandbox/contain.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a credential is needed only by a named connector (P14.13)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914",
+        "file": "agentic_core/mcp/client.py",
+        "by": "W2904",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2682",
+      "title": "No hold named \"MCP connectors\" exists, so the perimeter refuses every outside row at its last step",
+      "why": "G10 (W2904, P14.5): the design's admission order ends with the hold \"MCP connectors\", found by its what. docs/HOLDS_REGISTER.json holds no such row, so agentic_core/mcp/perimeter.py refuses every row of trust class outside at step 8 (a reference row is synthetic and not held by it). That fails closed and matches the Owner's C15 (no named connector before launch). ACCEPT: before the first outside row is admitted, the hold is a row of the register with its site in perimeter.py, its opening condition stated and released only by the Owner's dated record; the holds guards and the census read it; a guard admits a planted outside row and shows it refused until the release.",
+      "source": "G10 (W2904, P14.5)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/mcp/perimeter.py",
+        "docs/HOLDS_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "an outside row exists only with the first connector (P14.13)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914",
+        "file": "agentic_core/mcp/perimeter.py",
+        "by": "W2904",
+        "on": "2026-12-12"
+      }
     }
   ],
   "routes": [

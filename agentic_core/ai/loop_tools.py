@@ -99,9 +99,13 @@ def _resource_availability(args, scope, ctx):
 def _read_test(args, scope, ctx):
     fn = NODE.fullmatch(args["node_id"]).group(1)
     commit = scope.get("commit") or "HEAD"
-    r = subprocess.run(["git", "show", f"{commit}:integration_tests/test_mvp_spine.py"], cwd=str(TREE),
-                       capture_output=True, timeout=120)
-    src = r.stdout.decode("utf-8", "replace") if r.returncode == 0 else ""
+    #  merged round G07 (W2011): reached from the app now (the replay's job runner); a machine with no git reads nothing
+    try:
+        r = subprocess.run(["git", "show", f"{commit}:integration_tests/test_mvp_spine.py"], cwd=str(TREE),
+                           capture_output=True, timeout=120)
+        src = r.stdout.decode("utf-8", "replace") if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        src = ""
     m = re.search(r"^def " + re.escape(fn) + r"\(.*?(?=^def |^# ──|\Z)", src, re.S | re.M)
     return m.group(0)[:40000] if m else "no such test at this commit"
 

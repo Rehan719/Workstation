@@ -102,6 +102,18 @@ describe('Pricing, the commercial terms from the backend, rendered', () => {
     expect(w.label).toBe('HYPOTHETICAL');
     expect(screen.getByTestId('pricing-would-bill-says').textContent).toBe(w.says);
     expect(screen.getAllByTestId('pricing-would-bill-row').length).toBe(w.entities.length);
+    expect(screen.queryByTestId('pricing-would-bill-partial')).toBeNull();
+  });
+
+  it('a would-bill list the server says is truncated is drawn as a partial list', async () => {
+    const w = { ...captured.admin_would_bill.body, truncated: true, entities_total: 523, next_page:
+      '/api/v1/pricing/would-bill?offset=500&limit=500', page_says: 'PARTIAL LIST: entities 1-1 of 523 listed' };
+    serve(byUrl(captured.admin_terms, { ...captured.admin_would_bill, body: w }, captured.founder_estimate));
+    render(<Pricing />);
+    await waitFor(() => expect(screen.getByTestId('pricing-would-bill-partial').textContent).toContain('Partial list'));
+    expect(screen.getByTestId('pricing-would-bill-partial').textContent).toContain('523');
+    expect(screen.getByTestId('pricing-would-bill-partial').textContent).toContain(w.page_says);
+    expect(screen.getAllByTestId('pricing-would-bill-row').length).toBe(w.entities.length);
   });
 
   it('terms that are held or cannot be read are said in the server words, and nothing else is drawn', async () => {

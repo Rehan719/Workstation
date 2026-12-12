@@ -136,6 +136,11 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  (agentic_core/migration/execute.py); no model (tokens None); its switch the Owner's, off (P16.26's activation)
     "migration.step": _kind("auto_migration_step", "one step of a customer's migration, under its mandate (W3103)",
                             dict(_limits(900, None, 0, 256), retries=2), phases=ALL_PHASES),
+    #  W2905 (MCP-A05, merged round G10; P14.7) - one outbound MCP call with side effects (S1-S3), its intent written
+    #  first (agentic_core/mcp/perimeter.py); NO RETRY (retries 0: an expired lease abandons it, and the runner never
+    #  dispatches an intent twice); no model (tokens None); its switch the Owner's, off: a person starts it
+    "mcp_call": _kind("auto_mcp_call", "one outbound MCP call a person approved, dispatched at most once (W2905)",
+                      dict(_limits(120, None, 1, 16), retries=0), phases=ALL_PHASES),
 }
 SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
@@ -764,6 +769,19 @@ async def _sandbox_build(job: Dict[str, Any], check: Checkpoint) -> str:
     return await _sbx2008.run_job(job, check)
 
 
+async def _loop_verify(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2010 (P7.10; merged round G07) - the round verifier (agentic_core/sandbox/verifier.py): the guard red on the base
+    #  and green applied, every blind red and the register's checks, in two sandbox copies removed whatever happens
+    from agentic_core.sandbox import verifier as _v2010
+    return await _v2010.run_job(job, check)
+
+
+async def _loop_replay(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2011 (P7.11; merged round G07) - a pre-registered replay of the landed defects (agentic_core/sandbox/replay.py)
+    from agentic_core.sandbox import replay as _r2011
+    return await _r2011.run_job(job, check)
+
+
 #  the runners: a kind with none here fails "no runner registered" and runs nothing
 async def _migration_step(job: Dict[str, Any], check: Checkpoint) -> str:
     #  W3103 (merged round G08, BM-02) - authority is read here, at execution (agentic_core/migration/execute.py)
@@ -771,8 +789,18 @@ async def _migration_step(job: Dict[str, Any], check: Checkpoint) -> str:
     return await _mx3103.run_job(job, check)
 
 
+async def _mcp_call(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2905 (merged round G10) - the intent is read, re-admitted and dispatched at most once (agentic_core/mcp/
+    #  perimeter.py run_intent); its end is the intent's state, never a retry
+    from agentic_core.mcp import perimeter as _mcp2905
+    check()
+    out = await asyncio.to_thread(_mcp2905.run_intent, job.get("commission_id"))
+    return f"{out.get('id')}: {out.get('state')}"
+
+
 RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build,
-                                          "migration.step": _migration_step}
+                                          "loop_verify": _loop_verify, "loop_replay": _loop_replay,
+                                          "migration.step": _migration_step, "mcp_call": _mcp_call}
 
 
 async def _morning_brief(job: Dict[str, Any], check: Checkpoint) -> str:

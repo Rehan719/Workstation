@@ -211,6 +211,11 @@ def census(found: List[Dict[str, Any]], register: Dict[str, Any]) -> Dict[str, A
 def main(argv: List[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     found = sites()
+    if not found:
+        #  W749's census (the fix of PR 479's CI): a walk that found no administrator test read nothing, never a clean tree
+        print("REFUSING: the walk under agentic_core/ found no administrator test, so the census examined nothing "
+              "(not a pass, and nothing written)")
+        return 2
     reg = read_register()
     if "--check" in args:
         bad = problems(found, reg)
@@ -220,7 +225,7 @@ def main(argv: List[str] | None = None) -> int:
         return 1 if bad else 0
     out = census(found, reg)
     if "--write" in args:
-        REGISTER.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        REGISTER.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {REGISTER.relative_to(ROOT)}: {len(found)} sites, {out['unclassified']} unclassified")
         return 0
     print(json.dumps(out, indent=1, ensure_ascii=False))

@@ -21,6 +21,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
+@pytest.fixture(autouse=True)
+def _own_customer_list(monkeypatch, tmp_path):
+    """Each test's own list of customer businesses (the fix of PR 479's CI). The list is append-only and the data root
+    is shared by the whole serial run, so an entity a test made a customer stayed one for every later test: an
+    administrator's every-row listings (test_w1705's ledger count) then left out the rows these tests planted for it."""
+    from agentic_core.migration import mandate as _m
+    monkeypatch.setattr(_m, "customer_entities_path", lambda: tmp_path / "g08_customer_entities.json")
+
+
 @pytest.fixture(scope="module")
 def g08_client():
     import asyncio
@@ -132,20 +141,20 @@ def test_w3129_the_mandate_is_the_representatives_append_only_and_another_person
     assert r.status_code == 200, r.text[:400]
     mid = r.json()["mandate_id"]
     assert M.MANDATE_ID.match(mid) and r.json()["api"] == "migrations/1" and "not a company" in r.json()["sentence"]
-    v1 = json.loads(M._file(mid).read_text())["versions"][0]
+    v1 = json.loads(M._file(mid).read_text(encoding="utf-8"))["versions"][0]
     r = client.post(f"/api/v1/migrations/{mid}/amend", headers=H["a"], json={"datasets": ["customers"]})
     assert r.status_code == 200 and [v["version"] for v in r.json()["versions"]] == [1, 2], r.text[:300]
-    rec = json.loads(M._file(mid).read_text())
+    rec = json.loads(M._file(mid).read_text(encoding="utf-8"))
     assert rec["versions"][0] == v1 and rec["versions"][1]["prev_digest"] == v1["digest"]
     assert M.check(mid, "read", "customers")["allowed"] is True
     with pytest.raises(M.Refused):
         M.amend(mid, {"entity_target": {"kind": "new", "name": "x"}}, by={"username": full["a"],
                                                                          "user_id": f"{full['a']}-id"})
     #    a rewritten version is refused whole, at the route and at every check
-    planted = json.loads(M._file(mid).read_text())
-    keep = M._file(mid).read_text()
+    planted = json.loads(M._file(mid).read_text(encoding="utf-8"))
+    keep = M._file(mid).read_text(encoding="utf-8")
     planted["versions"][0]["doc"]["datasets"] = ["everything"]
-    M._file(mid).write_text(json.dumps(planted))
+    M._file(mid).write_text(json.dumps(planted), encoding="utf-8", newline="\n")
     assert client.get(f"/api/v1/migrations/{mid}", headers=H["a"]).status_code == 409
     assert M.check(mid, "read")["allowed"] is False and "rewritten" in M.check(mid, "read")["why"]
     #    review 1 of G08 - a rewritten record is said only to its representative: anyone else meets the unknown id
@@ -156,7 +165,7 @@ def test_w3129_the_mandate_is_the_representatives_append_only_and_another_person
         _same(call(f"/api/v1/migrations/{mid}{path}", headers=H["b"], **kw),
               call(f"/api/v1/migrations/{nid0}{path}", headers=H["b"], **kw), mid, nid0,
               f"a rewritten mandate {path or 'read'} as another person")
-    M._file(mid).write_text(keep)
+    M._file(mid).write_text(keep, encoding="utf-8", newline="\n")
 
     #  L2
     assert M.check(mid, "read", "customers", version=2)["allowed"] is True
@@ -226,7 +235,7 @@ def test_w3129_the_mandate_is_the_representatives_append_only_and_another_person
     assert client.post(f"/api/v1/migrations/{mid2}/files/ticket", headers=H["b"]).status_code == 404
     t = client.post(f"/api/v1/migrations/{mid2}/files/ticket", headers=H["a"]).json()
     assert t["header"] == tickets.HEADER and t["ticket"] not in M._file(mid2).parent.parent.joinpath(
-        "upload_tickets.json").read_text()
+        "upload_tickets.json").read_text(encoding="utf-8")
     exp = datetime.datetime.strptime(t["expires_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
     assert exp - datetime.datetime.now(datetime.timezone.utc) <= datetime.timedelta(minutes=15, seconds=5)
     r = client.post(f"/api/v1/migrations/{mid2}/files", headers={**H["b"], tickets.HEADER: t["ticket"]}, content=big)
@@ -267,9 +276,9 @@ def test_w3129_synthetic_only_until_the_owners_dated_word_and_customer_import_ne
     assert "sign-in is off" in str(e.value)
     forged = synthetic.make_source()["source_id"]
     p = synthetic._dir() / f"{forged}.json"
-    d = json.loads(p.read_text())
+    d = json.loads(p.read_text(encoding="utf-8"))
     d["signature"] = "0" * 64
-    p.write_text(json.dumps(d))
+    p.write_text(json.dumps(d), encoding="utf-8", newline="\n")
     assert synthetic.is_synthetic(forged) is False
     with pytest.raises(M.Refused):
         M.make(_doc(sources=[{"source_id": forged}]), by=None)
@@ -286,7 +295,7 @@ def test_w3129_synthetic_only_until_the_owners_dated_word_and_customer_import_ne
         owner_records.record("customer-import-release", "release", attestations=short)
     owner_records.record("customer-import-release", "release", attestations=att)
     why = M.source_refusal(rid)
-    fu = {r["id"]: r["status"] for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text())["items"]}
+    fu = {r["id"]: r["status"] for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     assert "FU-2644" in M.RELEASE_ROWS, "review 1: the 'every record' listings are narrowed before a real import"
     if any(fu.get(r) != "done" for r in M.RELEASE_ROWS):
         assert why and any(r in why for r in M.RELEASE_ROWS), why
@@ -447,7 +456,7 @@ def test_w3103_a_step_runs_only_under_a_current_mandate_and_a_persons_digest_bou
             if e.get("event") == "approved":
                 e["by"] = by
         CC._save_change(c) if hasattr(CC, "_save_change") else (CC._CCA_STORE / f"{cid5}.json").write_text(
-            json.dumps(c))
+            json.dumps(c), encoding="utf-8", newline="\n")
         X.plan(mid, [{"step_id": f"m-{by}", "autonomy": "A2", "kind": "migration.exclude", "digest": dg,
                       "approval_id": cid5, "op": "import"}], by=rep)
         st = X.run_step(mid, f"m-{by}")
@@ -551,12 +560,12 @@ def test_w3104_an_administrator_reaches_no_customer_entitys_records_through_one_
     assert before_plain.status_code == 200
     ast_plain = f"ast-{uuid.uuid4().hex[:10]}"
     ast_cust = f"ast-{uuid.uuid4().hex[:10]}"
-    rows = json.loads(data_path("assets.json").read_text()) if data_path("assets.json").exists() else []
+    rows = json.loads(data_path("assets.json").read_text(encoding="utf-8")) if data_path("assets.json").exists() else []
     for aid, about in ((ast_plain, None), (ast_cust, vid)):
         rows.append({"id": aid, "owner": full["a"], "owner_account_id": a_id, "what": "a made-up oven", "kind": "equipment",
                      "owned_by": "p", "possessed_by": "p", "agreement_id": "g", "entered_by": full["a"],
                      "entered_at": "2026-12-01", "evidence": [], **({"concerns_entity": about} if about else {})})
-    data_path("assets.json").write_text(json.dumps(rows))
+    data_path("assets.json").write_text(json.dumps(rows), encoding="utf-8", newline="\n")
     before_asset = client.get(f"/api/v1/assets/{ast_plain}", headers=H["adm"])
     assert before_asset.status_code == 200 and client.get(f"/api/v1/assets/{ast_cust}", headers=H["adm"]).status_code == 200
 
@@ -735,7 +744,7 @@ def test_w3104_an_administrators_grant_is_a_persons_act_consented_or_emergency_r
     assert len(lines) == n0 + 1, lines[-3:]
     assert set(lines[-1]) == {"at", "grant", "basis", "entity", "grantee", "kind", "op", "outcome", "prev"}
     assert lines[-1]["op"] == "read" and lines[-1]["outcome"] == "allowed"
-    assert "made-up business" not in (tmp_path / "w3104g_log.jsonl").read_text()
+    assert "made-up business" not in (tmp_path / "w3104g_log.jsonl").read_text(encoding="utf-8")
     view = client.get(f"/api/v1/access-grants/entity/{vid}", headers=H["a"])
     assert view.status_code == 200 and gid in view.text and len(view.json()["accesses"]) == len(lines)
     assert view.json()["log"]["whole"] is True
@@ -754,11 +763,11 @@ def test_w3104_an_administrators_grant_is_a_persons_act_consented_or_emergency_r
     assert AG.log_lines(vid)[-1]["outcome"] == "denied" and AG.log_lines(vid)[-1]["grant"] == gid, \
         "review 1: an attempt under a revoked grant is logged, denied"
     #    a ledger record widened in place is refused (its basis's bound is read at every call)
-    rows = json.loads((tmp_path / "w3104g_grants.json").read_text())
+    rows = json.loads((tmp_path / "w3104g_grants.json").read_text(encoding="utf-8"))
     for row in rows:
         if row["id"] == gid:
             row["revoked_at"], row["expires_at"] = None, _in(days=30)
-    (tmp_path / "w3104g_grants.json").write_text(json.dumps(rows))
+    (tmp_path / "w3104g_grants.json").write_text(json.dumps(rows), encoding="utf-8", newline="\n")
     assert get("adm").status_code == 404, "a grant longer than its basis allows reaches nothing"
 
     #  L3 emergency: read only, 4 hours at most, the customer alerted
@@ -849,12 +858,12 @@ def test_w3104_an_administrators_grant_is_a_persons_act_consented_or_emergency_r
         with pytest.raises(SN.Refused):
             SN._restorable(rel)
     logp = tmp_path / "w3104g_log.jsonl"
-    raw = logp.read_text()
+    raw = logp.read_text(encoding="utf-8")
     first = raw.splitlines()[0]
-    logp.write_text(raw.replace(first, first.replace('"op": "read"', '"op": "write"'), 1))
+    logp.write_text(raw.replace(first, first.replace('"op": "read"', '"op": "write"'), 1), encoding="utf-8", newline="\n")
     assert AG.log_check() == {"whole": False, "lines": 2, "broken_at": 2}, "a changed line breaks the chain"
     assert client.get(f"/api/v1/access-grants/entity/{vid}", headers=H["a"]).json()["log"]["whole"] is False
-    logp.write_text(raw)
+    logp.write_text(raw, encoding="utf-8", newline="\n")
 
     #  L6 no machine
     loop = {"username": "loop-reviewer", "user_id": "w3104-loop", "role": "loop_principal",
@@ -949,36 +958,36 @@ def test_w3104_every_listing_count_and_aggregate_holds_a_customer_business_only_
     for v in (vid, plain):
         SAT.record_rating(f"w2644 the shop of {v}", 4, "w2644-rater")
     inv = data_path("economy_invoices.json")
-    held = json.loads(inv.read_text()) if inv.exists() else {"invoices": {}}
+    held = json.loads(inv.read_text(encoding="utf-8")) if inv.exists() else {"invoices": {}}
     for v in (vid, plain):
         held["invoices"][f"inv-w2644-{v}"] = {"invoice_id": f"inv-w2644-{v}", "number": f"W2644-{v[-4:]}",
                                               "issuer_vsb": v, "payer_vsb": "vsb-0000000000", "state": "draft",
                                               "raised_at": "2026-12-01T00:00:00Z", "total_wst": 1.0}
-    inv.write_text(json.dumps(held))
+    inv.write_text(json.dumps(held), encoding="utf-8", newline="\n")
     from agentic_core.economy import ledger as LED
     LED._STORE.mkdir(parents=True, exist_ok=True)
     for v in (vid, plain):
         (LED._STORE / f"{v}_ledger.json").write_text(json.dumps({
             "vsb_id": v, "balances": {"capital_fund": 2.0}, "credited_ids": [],
-            "postings": [{"debit": "transfer_out", "amount": 1.0, "memo": "w2644 unmarked", "at": "2026-12-01"}]}))
+            "postings": [{"debit": "transfer_out", "amount": 1.0, "memo": "w2644 unmarked", "at": "2026-12-01"}]}), encoding="utf-8", newline="\n")
     fb = data_path("feedback.json")
-    rows = json.loads(fb.read_text()) if fb.exists() else []
+    rows = json.loads(fb.read_text(encoding="utf-8")) if fb.exists() else []
     for v in (vid, plain):
         rows.append({"feedback_id": f"fb-w2644-{v}", "text": f"w2644 about {v}", "vsb_id": v, "left_at": "2026-12-01",
                      "triage": {"history": [{"to": "row drafted", "at": "2026-12-01"}],
                                 "draft": {"title": f"w2644 {v}", "why": "made up", "severity": "low", "files": []}}})
-    fb.write_text(json.dumps(rows))
+    fb.write_text(json.dumps(rows), encoding="utf-8", newline="\n")
     gdir = data_path("genomes")
     gdir.mkdir(parents=True, exist_ok=True)
     for v in (vid, plain):
         (gdir / f"gen-w2644-{v}.json").write_text(json.dumps({"genome_id": f"gen-w2644-{v}", "entity_name": "w2644",
-                                                             "project_id": v, "traits": {}, "fitness": 0.5}))
+                                                             "project_id": v, "traits": {}, "fitness": 0.5}), encoding="utf-8", newline="\n")
     cons = data_path("horizon/consumption.json")
-    crow = json.loads(cons.read_text()) if cons.exists() else []
+    crow = json.loads(cons.read_text(encoding="utf-8")) if cons.exists() else []
     for v in (vid, plain):
         crow.append({"consumption_id": f"cons-w2644-{v}", "run_id": f"run-w2644 {v}", "vsb_id": v})
     cons.parent.mkdir(parents=True, exist_ok=True)
-    cons.write_text(json.dumps(crow))
+    cons.write_text(json.dumps(crow), encoding="utf-8", newline="\n")
 
     def reads(k):
         """What an account is answered by every listing planted above, as one text, with the counts read out."""
@@ -1086,7 +1095,7 @@ def test_w3104_every_listing_count_and_aggregate_holds_a_customer_business_only_
     w.visit(tree)
     assert [s["function"] for s in w.sites if s["kind"] == "everyone"] == ["f", "g"]
     assert AC._filter_calls(tree) == {"f": False, "g": True}
-    fu = {r["id"]: r["status"] for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text())["items"]}
+    fu = {r["id"]: r["status"] for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     assert fu.get("FU-2644") == "done", "FU-2644 is closed by this round"
 
     #  L5 an emergency access revoked by its customer, inside and past the Board's 72-hour window

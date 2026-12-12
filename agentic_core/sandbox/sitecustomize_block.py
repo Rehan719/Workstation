@@ -32,6 +32,10 @@ command line):
     os.putenv/os.unsetenv of the settings, PYTHONPATH and PYTHONNOUSERSITE are refused;
   * a program started from inside the copy or its work folder (an interpreter copied there with its own pyvenv.cfg);
   * any change to the block's own folder (the block emptied from inside), and an argument naming it.
+W2904 (MCP-A04, merged round G10): WS_SANDBOX_NET=none, a mode the outbound MCP client's children run under (unset
+for every other command, whose block is unchanged): EVERY connection, bind, datagram and name lookup is refused,
+the loopback and a local (AF_UNIX) socket included. Read once as the block loads, frozen like the other settings,
+and a child Python must carry the same value.
 It imports only the standard library and reads only its own settings."""
 import os as _os
 import sys as _sys
@@ -45,7 +49,8 @@ _REFUSED = "W2008 sandbox: refused by the best-effort block, not isolation"
 #  (and through it the environment its children inherit), so neither the block's own path checks nor a child's check
 #  ever read os.environ again: a child's environment is compared with this snapshot, and os.putenv/os.unsetenv of these
 #  keys (os.environ's way to the real environment) are refused
-_SETTINGS = ("WS_SANDBOX_WRITE", "WS_SANDBOX_READ", "WS_SANDBOX_DENY", "WS_SANDBOX_BLOCK", "PYTHONNOUSERSITE")
+_SETTINGS = ("WS_SANDBOX_WRITE", "WS_SANDBOX_READ", "WS_SANDBOX_DENY", "WS_SANDBOX_BLOCK", "PYTHONNOUSERSITE",
+             "WS_SANDBOX_NET")
 _SNAP = {k: _os.environ.get(k) for k in _SETTINGS + ("PYTHONPATH",)}
 _FROZEN = frozenset(k.upper() if _os.name == "nt" else k for k in _SNAP)
 
@@ -59,6 +64,9 @@ _DENY = _list("WS_SANDBOX_DENY")
 _READ = _list("WS_SANDBOX_READ") + [_os.path.realpath(p) for p in
                                     {_sys.prefix, _sys.base_prefix, _sys.exec_prefix, _sys.base_exec_prefix} if p]
 _BLOCK = _SNAP["WS_SANDBOX_BLOCK"] or ""
+#  W2904 - the network mode: "none" refuses every connection, bind, datagram and name lookup, the loopback included
+_NET_NONE = (_SNAP.get("WS_SANDBOX_NET") or "").strip().lower() == "none"
+_NET_MARK = "W2904 sandbox: the network is none here (every connection, bind and lookup is refused; a block, not isolation)"
 _SELF = str(_os.getpid())
 _WINDOWS = _os.name == "nt"
 _TL = _threading.local()                        # Windows: subprocess.Popen checked the child CreateProcess starts next
@@ -345,6 +353,10 @@ def _check_child(executable, args, env, cwd=None):
     prog = _program(first)
     if prog in _SHELLS or not (prog in _PROGRAMS or prog.startswith("python")):
         _no("the program %s is not one a sandboxed command may start" % prog[:40])
+    #  G10 review 1 - with the network none only a Python child (which carries this block and the same WS_SANDBOX_NET)
+    #  may start: git is native code this hook does not reach, and its clone, fetch or ls-remote of a URL connects out
+    if _NET_NONE and not prog.startswith("python"):
+        _no("the program %s with the network none (only a Python child, blocked as this one is)" % prog[:40])
     #  W2907: a program started from inside the copy or its work folder (an interpreter copied there) is refused
     if first and any(_under(p, _WRITE) for p in _where(first, env, cwd)):
         _no("a program started from inside the copy")
@@ -510,12 +522,19 @@ def _hook(event, args):
             raise ImportError("%s: %s" % (_REFUSED, "native code through ctypes (ctypes is unavailable here)"))
         _no("native code through ctypes")
     elif event in ("socket.connect", "socket.sendto", "socket.sendmsg"):
+        if _NET_NONE:
+            raise ConnectionRefusedError(_NET_MARK)
         sock, address = (list(args) + [None, None])[:2]
         fam = getattr(sock, "family", None)
         import socket as _s
         if fam in (_s.AF_INET, getattr(_s, "AF_INET6", -1)) and address is not None and not _loopback(address):
             raise ConnectionRefusedError(_MARK)
+    elif event in ("socket.bind", "socket.getnameinfo"):
+        if _NET_NONE:
+            raise ConnectionRefusedError(_NET_MARK)
     elif event in ("socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyname_ex", "socket.gethostbyaddr"):
+        if _NET_NONE:
+            raise ConnectionRefusedError(_NET_MARK)
         host = args[0] if args else None
         host = host.decode("ascii", "replace") if isinstance(host, bytes) else host
         if host is not None and not _loopback((host or "",)):

@@ -1971,6 +1971,52 @@ for _rid815, _ri815 in RUNS_INSTEAD.items():
         _BY_ID[_rid815]["runs_instead_basis"] = _ri815["basis"]
 
 
+#  W2904 (MCP-A04, merged round G10; P14.5) - THE ONE FABRIC ADAPTER for outbound MCP. A registration of the class
+#  mcp_tool is GENERATED (mcp_registrations) only for a row agentic_core/mcp/perimeter.py admits now, so with no row
+#  admitted (this tree: docs/PERMITTED_USE.json, admission false) there is none and the registry keeps its 67. A stage
+#  of one runs through the handler's one branch below, which calls the perimeter (admission, side-effect class,
+#  approval, ceilings, durable intent, a contained child with the network none) and nothing else; its result is data,
+#  marked untrusted, handed to no model here.
+MCP_TOOL_PREFIX = "mcp_tool:"
+RUNS_INSTEAD_MCP = {"runs": "agentic_core/mcp/perimeter.py call() (one contained server process per call)",
+                    "basis": ("an admitted MCP server's tool, run by the outbound client under the sandbox's block with "
+                              "the network none; its answer is untrusted data, never a model's input here")}
+
+
+def mcp_registrations() -> List[Dict[str, Any]]:
+    """The mcp_tool registrations of the rows admitted now ([] while none is)."""
+    from agentic_core.mcp import perimeter as _p2904
+    out = []
+    for row, tool in _p2904.admitted_tools():
+        props = (tool.get("input_schema") or {}).get("properties") or {}
+        out.append({"id": f"{MCP_TOOL_PREFIX}{row['id']}.{tool['name']}", "name": f"{row['id']}.{tool['name']}",
+                    "resource_class": "mcp_tool", "description": (tool.get("pinned_description") or {}).get("text"),
+                    "reconfigurable_params": {k: f"{(v or {}).get('type')}" for k, v in props.items()},
+                    "runs_instead": RUNS_INSTEAD_MCP["runs"], "runs_instead_basis": RUNS_INSTEAD_MCP["basis"],
+                    "contract": {"contract_version": 1, "side_effect_class": tool.get("side_effect_class"),
+                                 "data_class": _NOT_DECLARED_CLASS, "trust_class": row.get("trust_class"),
+                                 "namespace": f"workstation.mcp_tool.{row['id']}.{tool['name']}"}})
+    return out
+
+
+async def _mcp_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """One mcp_tool stage, through the perimeter only (W2904)."""
+    import asyncio as _aio2904
+    from agentic_core.mcp import perimeter as _p2904
+    row_id, _, tool = rid[len(MCP_TOOL_PREFIX):].partition(".")
+    who = _composer1752()
+    try:
+        from agentic_core.auth.owner_ids import account_id_of as _aid2904
+        principal = _aid2904(who) if who else None
+        got = await _aio2904.to_thread(_p2904.call, row_id, tool, dict(cfg or {}), principal=principal,
+                                       executor=who or "mcp.perimeter")
+    except _p2904.Refused as e:
+        return {"resource": rid, "ran": RUNS_INSTEAD_MCP["runs"], "refused": True,
+                "error": f"refused at {e.step}: {str(e.why)[:200]}"}
+    return {"resource": rid, "ran": RUNS_INSTEAD_MCP["runs"], **got,
+            "output": None if got.get("queued") else "\n".join(got.get("texts") or [])[:600]}
+
+
 def _composer1752() -> Optional[Dict[str, Any]]:
     """W1751, W1752 (FU-2035, FU-2044, FU-2045) - THE PERSON COMPOSING, as the server read their sign-in. The handlers
     below run in process and are handed no caller; with sign-in on, the account the request layer resolved from the
@@ -2002,6 +2048,8 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
     _declared = (_BY_ID.get(rid) or {}).get("reconfigurable_params") or {}
     cfg = {k: v for k, v in (config or {}).items() if v != _declared.get(k)}
     try:
+        if rid.startswith(MCP_TOOL_PREFIX):  # W2904 - the one MCP branch: the perimeter decides everything
+            return await _mcp_stage(rid, cfg)
         if rid == "sandbox":              # W2008 - never composed: only a loop_sandbox_build job runs it
             return {"error": "the loop's sandbox is run only by a job of kind loop_sandbox_build, never by a composition"}
         if rid in _FORM_BY_ID:            # a domain form: its own handler, its own request model, its own refusals
@@ -3458,6 +3506,10 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     # stages. Additive + isolated (best-effort per resource; the org-cascade resource is handled above).
     domain = comp.get("usage_area") or "general"
     real_runs: list = []
+    #  W2905 (P14.7) - the MCP stages this run holds, read by the perimeter's ceiling (at most six a run)
+    from agentic_core.mcp import ceilings as _ceil2905
+    _ceil2905.RUN_STAGES.set(sum(1 for _r2905 in comp.get("resources", [])
+                                 if str(_r2905.get("id", "")).startswith(MCP_TOOL_PREFIX)))
     for r in comp.get("resources", []):
         if r["id"] == "vsb_org_swarm":
             continue

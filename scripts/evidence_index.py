@@ -134,7 +134,7 @@ def load(path: Path = INDEX) -> Dict[str, Any]:
 
 def save(doc: Dict[str, Any], path: Path = INDEX) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 # ── the pointer and its digest ─────────────────────────────────────────────────────────────────────────────────────
@@ -417,6 +417,11 @@ def main(argv=None) -> int:
         return 0
     doc = load()
     if a.action == "check":
+        if not doc.get("entries"):
+            #  W749's census (the fix of PR 479's CI): an index holding no entry has no chain to break, which is
+            #  nothing examined, never a whole index
+            print(f"REFUSING: {REL_INDEX} holds no entry, so the check examined nothing (not a pass)")
+            return 2
         problems = check(doc)
         for p in problems:
             print(p)

@@ -356,6 +356,26 @@
   {
    "glob": "agentic_core/body_cap.py",
    "why": "every request's body bounded before any layer reads it (W3100), and the migration upload's one-time ticket (W3129, merged round G08)"
+  },
+  {
+   "glob": "docs/REPLAY_SET.json",
+   "why": "the loop's replay set and its held-out cases (W2011, merged round G07): a loop that could edit it could tune itself on the cases it is never tuned on"
+  },
+  {
+   "glob": "docs/ATTACK_CENSUS.json",
+   "why": "the ONE attack census (integration I1, built from G07): the attacks each guard drives; a loop that could edit it could drop the attack that names its own fault"
+  },
+  {
+   "glob": "agentic_core/ai/transcript_client.py",
+   "why": "the replay's clients by model role (W2011, merged round G07): the native floor, a recorded transcript, and live refused; a loop that could edit it could replay answers of its own"
+  },
+  {
+   "glob": "scripts/replay_run.py",
+   "why": "the replay's command (W2011, merged round G07): what pre-registers a run and refuses tuning on a held-out case"
+  },
+  {
+   "glob": "scripts/organism_exercise.py",
+   "why": "the loop's exercises (W2012, merged round G07): the rule that chooses the row and the path that waits for the Owner and the chain"
   }
  ],
  "settings": [

@@ -221,7 +221,7 @@ def main(argv=None) -> int:
         if not a.into:
             print("--into names the packet's file (outside the sandbox the reproducer runs in)")
             return 2
-        Path(a.into).write_text(json.dumps(p, indent=1) + "\n", encoding="utf-8")
+        Path(a.into).write_text(json.dumps(p, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"{len(p['findings'])} finding(s) to reproduce; sampled outside the harm slices: "
               + (", ".join(p["sampled_elsewhere"]) or "none"))
         return 0
@@ -235,7 +235,7 @@ def main(argv=None) -> int:
         return 2
     OUT.mkdir(parents=True, exist_ok=True)
     name = "_".join(rec["run_ids"]) or "unsealed"
-    (OUT / f"{name}.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    (OUT / f"{name}.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"written docs/assurance/reproductions/{name}.json: "
           f"{sum(r['reproduced'] for r in rec['results'])} of {len(rec['results'])} reproduced (E4)")
     return 0

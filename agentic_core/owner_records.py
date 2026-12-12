@@ -443,7 +443,10 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 
 # ── W2802 (V03, merged round G02; P13.2) - THE OWNER'S HOLDOUTS ───────────────────────────────────────────────────────
-HOLDOUT_ACTIONS = ("new", "run", "score", "burn", "seal-cases", "review-cell")
+HOLDOUT_ACTIONS = ("new", "run", "score", "burn", "seal-cases", "review-cell", "replay")
+#  review 2 (G07; FU-2625) - what a sealed case file is for: its associated data says so, so a review-cell file never
+#  opens as a replay case and the reverse
+SEAL_PURPOSES = ("review-cell", "replay")
 NOT_A_TERMINAL = ("the holdout command is the Owner's, typed at their own terminal: stdin is not a terminal (a pipe, a "
                   "script or an AI session), so nothing was read or written")
 #  Review 2 (G02) - the AI agent session's markers and the refusal they give live in agentic_core/owners_terminal.py,
@@ -592,17 +595,45 @@ def holdout(action: str, args: Any, out: Callable[[str], None] = print) -> Dict[
         out(f"Burned: {sha} on {today}; it is never used again.")
         return {"burned": sha}
     if action == "seal-cases":
+        purpose = getattr(args, "purpose", None) or "review-cell"
+        if purpose not in SEAL_PURPOSES:
+            raise Refused(f"--purpose is one of {', '.join(SEAL_PURPOSES)}")
         seed = _read_seed()
         c = _found(am, seed)
         src = Path(args.cases)
         _outside_repo(src)
-        sealed = am.seal_bytes(seed, src.read_bytes(), "review-cell:" + am.commitment_digest(c))
+        plain = src.read_bytes()
+        if purpose == "replay":                 # review 2 (G07): one held-out replay case, read whole before sealing
+            from agentic_core.sandbox import replay as _rp
+            try:
+                case = json.loads(plain.decode("utf-8"))
+                _rp.check_case(case)
+            except (ValueError, _rp.Refused) as why:
+                raise Refused(f"the replay case is not whole ({why})") from None
+            if case.get("held_out") is not True:
+                raise Refused("a sealed replay case says it is held out (\"held_out\": true)")
+            if case["id"] in {x["id"] for x in _rp.read_set()["cases"]}:   # the set is whole, and this is not in it
+                raise Refused("the held-out case's id is a case of the tracked set")
+        label = ("replay-case:" if purpose == "replay" else "review-cell:") + am.commitment_digest(c)
+        sealed = am.seal_bytes(seed, plain, label)
         dst = src.with_name(src.name + ".sealed")
         dst.write_bytes(sealed)
         os.chmod(dst, 0o600)
+        if purpose == "replay":                 # recorded before the plain file goes, so a refusal loses nothing
+            try:
+                _rp.record_sealed(am.commitment_digest(c), hashlib.sha256(sealed).hexdigest(), today)
+            except (_rp.Refused, OSError, ValueError) as why:
+                dst.unlink()
+                raise Refused(f"the sealed case's digest could not be recorded ({why}); the plain file is kept") from None
         src.unlink()
-        out(f"Sealed: {dst} (the plain file was removed).")
+        if purpose == "replay":
+            out(f"Sealed: {dst} (the plain file was removed). Its digest is recorded in docs/REPLAY_SET.json; commit "
+                "that file. Keep the sealed file outside the repository.")
+        else:
+            out(f"Sealed: {dst} (the plain file was removed).")
         return {"sealed": str(dst)}
+    if action == "replay":
+        return _replay_held_out(am, args, out)
     if action == "review-cell":
         return _review_cell(am, args, out)
     seed = _read_seed()
@@ -700,6 +731,42 @@ def _review_cell(am: Any, args: Any, out: Callable[[str], None]) -> Dict[str, An
     return said
 
 
+def _replay_held_out(am: Any, args: Any, out: Callable[[str], None]) -> Dict[str, Any]:
+    """Review 2 (G07; FU-2625) - one sealed held-out replay case, opened with the Owner's seed at their own terminal
+    and replayed by agentic_core.sandbox.replay.run_held_out (which refuses any other process too). The terminal is
+    shown the measures and the outcome's words only; nothing names the case."""
+    from pathlib import Path
+    from agentic_core.sandbox import replay as rp, runner
+    from agentic_core.ai import transcript_client as tc
+    seed = _read_seed()
+    doc = _commitments(am)
+    c = _found(am, seed)
+    if am.burned(doc, c, _repo()):
+        raise Refused("this commitment is burned: a burned commitment is never used again (make a new one)")
+    src = _outside_repo(args.cases)
+    try:
+        sealed = Path(src).read_bytes()
+        case = json.loads(am.open_bytes(seed, sealed, "replay-case:" + am.commitment_digest(c)).decode("utf-8"))
+    except (OSError, ValueError) as why:
+        raise Refused(f"the sealed replay case could not be opened ({why})") from None
+    transcript = None
+    if args.transcript:
+        try:
+            transcript = json.loads(Path(args.transcript).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as why:
+            raise Refused(f"the transcript could not be read whole ({type(why).__name__})") from None
+    try:
+        rec = rp.run_held_out(case, sealed_sha256=hashlib.sha256(sealed).hexdigest(), role=args.role,
+                              hypothesis=args.hypothesis or "", baseline=args.baseline or "",
+                              control=args.control or "", transcript=transcript)
+    except (rp.Refused, runner.Refused, tc.Refused) as why:
+        raise Refused(str(why)) from None
+    said = {"run_id": rec["run_id"], "result_digest": rec["result_digest"], "outcome": rec["outcome"],
+            "measures": {k: v["said"] for k, v in rec["measures"].items()}}
+    out(json.dumps(said, indent=1))
+    return said
+
+
 def holdout_main(argv: List[str]) -> int:
     ap_ = argparse.ArgumentParser(prog="python -m agentic_core.owner_records holdout",
                                   description="The Owner's withheld holdouts (W2802), typed at their own terminal only.")
@@ -712,6 +779,14 @@ def holdout_main(argv: List[str]) -> int:
     ap_.add_argument("--commitment")
     ap_.add_argument("--cases")
     ap_.add_argument("--discipline", default="care")
+    #  review 2 (G07; FU-2625) - a sealed held-out replay case
+    ap_.add_argument("--purpose", choices=SEAL_PURPOSES, default="review-cell",
+                     help="seal-cases: what the case file is for (replay: one held-out replay case)")
+    ap_.add_argument("--role", choices=("native floor", "recorded transcript"), default="native floor")
+    ap_.add_argument("--transcript", help="replay: a recorded transcript (JSON)")
+    ap_.add_argument("--hypothesis")
+    ap_.add_argument("--baseline")
+    ap_.add_argument("--control")
     args = ap_.parse_args(argv)
     if _typed_at_a_terminal():
         _no_core_dumps()                                            # the Owner's own run only (review 1, G02)
@@ -722,7 +797,7 @@ def holdout_main(argv: List[str]) -> int:
             raise Refused("--commit names the commit to audit")
         if args.action == "score" and not args.record:
             raise Refused("score names the sealed run record")
-        if args.action in ("seal-cases", "review-cell") and not args.cases:
+        if args.action in ("seal-cases", "review-cell", "replay") and not args.cases:
             raise Refused("--cases names the case file")
         holdout(args.action, args)
     except Refused as why:

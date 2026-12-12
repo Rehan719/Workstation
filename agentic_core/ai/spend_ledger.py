@@ -541,6 +541,22 @@ def recover(now: Optional[datetime.datetime] = None) -> List[str]:
 
 
 # ── admission ──────────────────────────────────────────────────────────────────────────────────────────────────────
+ENTITY_REFUSAL = ("an entity's commission never uses an outside model: its work runs on the native floor or the local "
+                  "model (W2013, P7.14)")
+
+
+def entity_refusal(commission: Any) -> Optional[str]:
+    """W2013 - why a call for this commission is refused for being an entity's (or its store unread), or None."""
+    try:
+        from agentic_core.api import commissions as _cm2013
+        scope = _cm2013.scope_of(commission)
+    except Exception as exc:                     # noqa: BLE001 - a store not read whole admits nothing
+        return f"the commission store could not be read whole ({exc.__class__.__name__}), so nothing is admitted"
+    if scope is not None and scope != "platform":
+        return ENTITY_REFUSAL
+    return None
+
+
 def reserve(commission: Optional[str], use_class: str, role: str, max_input_tokens: int, max_output_tokens: int,
             batch: bool = False, *, provider: str = "anthropic", data_class: Optional[str] = None,
             features: Tuple[str, ...] = ("messages",), caching: bool = False, commission_max: Optional[int] = None,
@@ -554,6 +570,13 @@ def reserve(commission: Optional[str], use_class: str, role: str, max_input_toke
     if _ls2007.refuses_use(use_class):
         return Refused(f"{_ls2007.LEDGER_REFUSAL}: the Owner's stop holds every development use, and {use_class!r} "
                        "is one")
+    #  W2013 (P7.14 clause 2; merged round G07) - AN ENTITY'S COMMISSION NEVER USES AN OUTSIDE MODEL, whatever the switch
+    #  says: an entity's work runs on the native floor or the local model (credits are the account holder's; resale
+    #  waits for the solicitor). A commission named here is read now; a store not read whole admits nothing
+    if commission is not None:
+        why2013 = entity_refusal(commission)
+        if why2013:
+            return Refused(why2013)
     from agentic_core.ai import model_roles, use_register
     from agentic_core.ai import data_class as _dc
     cls = data_class if data_class is not None else _dc.current()

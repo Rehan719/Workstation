@@ -1795,7 +1795,7 @@
     "test_w2006_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P7.8",
@@ -1821,8 +1821,9 @@
   {
    "id": "P7.10",
    "phase": "P7",
-   "done_by": null,
+   "done_by": "W2010",
    "guards": [
+    "test_w2010_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1830,8 +1831,9 @@
   {
    "id": "P7.11",
    "phase": "P7",
-   "done_by": null,
+   "done_by": "W2011",
    "guards": [
+    "test_w2011_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1839,9 +1841,10 @@
   {
    "id": "P7.12",
    "phase": "P7",
-   "done_by": null,
+   "done_by": "W2014",
    "guards": [
     "test_w2007_",
+    "test_w2014_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1849,8 +1852,9 @@
   {
    "id": "P7.13",
    "phase": "P7",
-   "done_by": null,
+   "done_by": "W2012",
    "guards": [
+    "test_w2012_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1858,10 +1862,11 @@
   {
    "id": "P7.14",
    "phase": "P7",
-   "done_by": null,
+   "done_by": "W2013",
    "guards": [
     "test_w1695_",
     "test_w1719_",
+    "test_w2013_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1873,7 +1878,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P8.1",
@@ -1976,7 +1981,7 @@
     "test_w2111_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P8.11",
@@ -2181,7 +2186,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P9.15",
@@ -3017,34 +3022,37 @@
   {
    "id": "P14.5",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2904",
    "guards": [
     "test_w2008_",
     "test_w2900_",
+    "test_w2904_",
     "test_w2907_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P14.6",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2905",
    "guards": [
     "test_w2111_",
     "test_w2900_",
+    "test_w2905_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.7",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2905",
    "guards": [
+    "test_w2905_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.8",
@@ -3062,7 +3070,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P14.10",
@@ -3099,7 +3107,7 @@
     "test_w2008_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P14.14",
@@ -3275,9 +3283,10 @@
    "guards": [
     "test_w2008_",
     "test_w2907_",
+    "test_w3009_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P15.15",
@@ -4082,7 +4091,7 @@
   },
   {
    "id": "horizon-and-evolution",
-   "routes": 30,
+   "routes": 32,
    "pages": 1
   },
   {
@@ -4152,7 +4161,7 @@
   }
  ],
  "census": {
-  "routes": 927,
+  "routes": 929,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4164,16 +4173,16 @@
    "layer": 7,
    "library": 627,
    "mcp_projection": 7,
-   "mcp_server_row": 2,
-   "mcp_tool": 2,
+   "mcp_server_row": 9,
+   "mcp_tool": 9,
    "page": 71,
    "provider": 3,
    "realm": 4,
    "resource": 67,
-   "route": 927,
+   "route": 929,
    "route_group": 125,
    "step": 29,
-   "store": 208,
+   "store": 211,
    "volume": 1
   }
  },
@@ -4196,8 +4205,9 @@
   "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
  },
  "retention": {
-  "rows": 208,
+  "rows": 211,
   "erasure_hooks": [
+   "commissions.json",
    "mcp",
    "ops_diagnoses.json",
    "ops_incidents.json",

@@ -2066,6 +2066,10 @@ W1976_HELD = W1976_HELD + (
      ('pricing-operating-quote', 'pricing-operating-shown-as', 'pricing-would-bill-label', 'pricing-would-bill-row', 'pricing-would-bill-says')),
     ('test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only',
      'pages/Pricing.test.tsx',
+     'a would-bill list the server says is truncated is drawn as a partial list',
+     ('pricing-would-bill-partial', 'pricing-would-bill-row')),
+    ('test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only',
+     'pages/Pricing.test.tsx',
      'terms that are held or cannot be read are said in the server words, and nothing else is drawn',
      ('pricing-terms-error',)),
 )

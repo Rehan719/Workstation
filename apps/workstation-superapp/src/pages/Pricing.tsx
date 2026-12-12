@@ -21,7 +21,8 @@ interface Estimate { version: string; generation: Quote; means: string[]; nothin
 interface Row { vsb_id: string; name: string; label: string; month?: string; why: string; would_bill_pence: number | null }
 interface Usage { said: string; tally_says: string; allowance_says: string }
 interface WouldBill { label: string; says: string; shown_as: string; arithmetic: string; entities: Row[];
-  would_bill_total_pence: number }
+  would_bill_total_pence: number; truncated?: boolean; entities_total?: number; next_page?: string | null;
+  page_says?: string }
 
 //  an entity's month of AI work against its allowance, in the server's sentences (W1784's usage read)
 const UsageView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
@@ -138,6 +139,13 @@ export const Pricing: React.FC = () => {
           <p data-testid="pricing-would-bill-label" className="text-[10px] font-black text-amber-300">{wouldBill.label}</p>
           <p data-testid="pricing-would-bill-says" className="text-[10px] text-slate-400">{wouldBill.says}</p>
           <p data-testid="pricing-would-bill-arithmetic" className="text-[10px] text-slate-400">{wouldBill.arithmetic}</p>
+          {/* the would-bill fix: the total counts every entity; a capped list says plainly that it is partial */}
+          {wouldBill.truncated && (
+            <p data-testid="pricing-would-bill-partial" className="text-[10px] font-black text-amber-300">
+              Partial list: {wouldBill.entities.length} of {wouldBill.entities_total} entities shown; the total counts
+              all {wouldBill.entities_total}. {wouldBill.page_says}
+            </p>
+          )}
           <ul>
             {wouldBill.entities.map(r => (
               <li key={r.vsb_id} data-testid="pricing-would-bill-row" className="text-[10px] text-slate-500">{r.label} · {r.name} · {r.why}</li>

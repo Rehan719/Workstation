@@ -60,9 +60,13 @@ class Refused(ValueError):
 
 
 def _git(*args: str, data: Optional[bytes] = None) -> bytes:
-    r = subprocess.run(["git", *args], cwd=str(TREE), capture_output=True, input=data, timeout=120,
-                       env={"PATH": __import__("os").environ.get("PATH", ""), "GIT_TERMINAL_PROMPT": "0",
-                            "GIT_NO_LAZY_FETCH": "1", "HOME": str(TREE / ".git")})
+    #  merged round G07 (W2011): reached from the app now (the replay's job runner); a machine with no git is a refusal
+    try:
+        r = subprocess.run(["git", *args], cwd=str(TREE), capture_output=True, input=data, timeout=120,
+                           env={"PATH": __import__("os").environ.get("PATH", ""), "GIT_TERMINAL_PROMPT": "0",
+                                "GIT_NO_LAZY_FETCH": "1", "HOME": str(TREE / ".git")})
+    except (OSError, subprocess.SubprocessError):
+        raise Refused(f"git {args[0]} could not be run here, so nothing is listed or sent") from None
     if r.returncode != 0:
         raise Refused(f"git {args[0]} could not be read at this commit")
     return r.stdout

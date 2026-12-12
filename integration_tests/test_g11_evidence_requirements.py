@@ -440,7 +440,10 @@ def test_w2804_the_index_is_append_only_refuses_a_persons_detail_and_takes_e4_an
         doc, root, committed=changed["entries"][:2])
     #  I10: the other kinds, read where they live
     from agentic_core.assurance import entity as ent
-    one, two = "vsb-" + "1" * 10, "vsb-" + "2" * 10
+    #  two ids of this run's own (the fix of PR 479's CI): the entity store is the shared data root's, so fixed ids met
+    #  the evidence an earlier run appended and the run read two entries for one
+    import uuid
+    one, two = "vsb-" + uuid.uuid4().hex[:10], "vsb-" + uuid.uuid4().hex[:10]
     ent.append_evidence(one, {"kind": "own_check", "class": "E2", "what": "g11 one"})
     ent.append_evidence(two, {"kind": "own_check", "class": "E1", "what": "g11 two"})
     got = ei.entries("entity", vsb_id=one)

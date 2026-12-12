@@ -21,7 +21,18 @@ run(spec, job_id=...) for a job of kind loop_sandbox_build (agentic_core/organis
      candidate, the diff and each output. Then the copy is removed - git worktree remove --force, then the folder by
      its literal path - on success, failure, timeout and stop alike.
 Never a shell, never git commit, push, merge, tag or remote, never the live tree, never a key in the environment.
-A job's specification and result are kept with the job (data/jobs/sandbox/<job id>/spec.json, result.json)."""
+A job's specification and result are kept with the job (data/jobs/sandbox/<job id>/spec.json, result.json).
+
+W2010 (P7.10; merged round G07) - THE VERIFIER'S OWN FILES. run(..., placed=...) puts the package's guard (appended to
+the copy's integration_tests/test_mvp_spine.py) and its blinds file (blinds_w<N>.py at the copy's root) into the copy
+AFTER the candidate is applied and BEFORE any command: the verifier's act on a copy that is removed afterwards, never a
+write of the candidate (a guard is a protected path, which a candidate never writes) and never the live tree. Both are
+screened as a candidate is (the Arabic screen) and their SHA-256 kept in the result. A specification whose candidate is
+null is the BASE run (the guard placed on the unchanged commit), allowed only with `placed`.
+
+W3009 (P15.14; OS-03a; merged round G07) - A COMMAND MARKED "namespace" in the table runs inside the namespace layer
+(agentic_core/sandbox/namespace.py: bubblewrap, the Owner's decision C20, the development machine only). It is refused
+BEFORE any copy is made where the layer is not evaluable (Windows, the release machine, bubblewrap absent)."""
 from __future__ import annotations
 
 import asyncio
@@ -131,7 +142,7 @@ def build_argv(name: Any, args: Any) -> Dict[str, Any]:
     #  N05 review 2 - each command's own limits, from the table (its limits_basis says why each is what it is)
     return {"name": name, "argv": argv, "cwd": c["cwd"], "timeout": int(c["timeout"]),
             "network_block": bool(c["network_block"]), "cpu_seconds": int(c["cpu_seconds"]),
-            "address_mb": int(c["address_mb"])}
+            "address_mb": int(c["address_mb"]), "namespace": bool(c.get("namespace"))}
 
 
 # ── 3. the candidate ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -540,6 +551,12 @@ def _block_env(block: pathlib.Path, copy: pathlib.Path, folder: pathlib.Path, tr
             "PYTHONNOUSERSITE": "1"}
 
 
+def block_env(block: pathlib.Path, copy: pathlib.Path, folder: pathlib.Path, tree: pathlib.Path) -> Dict[str, str]:
+    """W2904 (MCP-A04) - _block_env made importable for the outbound MCP client's launcher, unchanged: the one helper
+    that builds the block's settings, so the client's children are blocked as the loop's commands are."""
+    return _block_env(block, copy, folder, tree)
+
+
 #  review 1 (N05): the table's commands that would run a candidate's code with no block at all. vitest runs the
 #  candidate's TypeScript in Node, where the Python block does not reach: a planted test read the platform's keys
 #  from /proc/<parent>/environ and the live tree's .env. Node's permission model (22.x) disables the native modules
@@ -550,7 +567,65 @@ HELD_COMMANDS = {"vitest_file": "vitest runs the candidate's code in Node, where
                                 "is held until the worker gives the sandbox an operating-system boundary"}
 
 
-def _validate(spec: Any) -> Dict[str, Any]:
+#  W2010 (G07) - the verifier's two files: the guard is appended to the spine's one file, the blinds file sits at the root
+GUARD_FILE = "integration_tests/test_mvp_spine.py"
+BLINDS_NAME = re.compile(r"^blinds_w\d+[a-z]?\.py$")
+GUARD_NAME = re.compile(r"^def (test_w\d+[a-z]?_\w+)\(", re.M)
+
+
+def check_placed(placed: Any) -> Dict[str, Any]:
+    """W2010 - the verifier's guard and blinds, validated whole before any copy: {guard: text defining at least one
+    test_w<N>_ function and nothing at the top of the file that runs on import but definitions, blinds: {path, text}}.
+    Refused otherwise. Screened as a candidate is."""
+    if not isinstance(placed, dict) or set(placed) - {"guard", "blinds"} or not isinstance(placed.get("guard"), str):
+        raise Refused("the verifier's files are not {guard, blinds}")
+    guard = placed["guard"]
+    if "\0" in guard or not GUARD_NAME.search(guard):
+        raise Refused("the verifier's guard defines no test_w<N>_ function")
+    import ast
+    try:
+        tree_ = ast.parse(guard)
+    except SyntaxError:
+        raise Refused("the verifier's guard is not Python") from None
+    if any(not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Expr)) or
+           (isinstance(n, ast.Expr) and not isinstance(n.value, ast.Constant)) for n in tree_.body):
+        raise Refused("the verifier's guard runs something at import: only functions (and a docstring) are placed")
+    out: Dict[str, Any] = {"guard": guard, "guard_sha256": _sha(guard)}
+    b = placed.get("blinds")
+    if b is not None:
+        if not isinstance(b, dict) or set(b) != {"path", "text"} or not all(isinstance(b[k], str) for k in b):
+            raise Refused("the verifier's blinds are not {path, text}")
+        if not BLINDS_NAME.fullmatch(b["path"]):
+            raise Refused("the verifier's blinds file is not blinds_w<N>.py at the copy's root")
+        if "\0" in b["text"] or "BLINDS" not in b["text"]:
+            raise Refused("the verifier's blinds file defines no BLINDS")
+        out["blinds"] = {"path": b["path"], "text": b["text"], "sha256": _sha(b["text"])}
+    try:
+        if _quran_scan().phrases(guard + "\n" + (b or {}).get("text", "")):
+            raise Refused(MARKED_ARABIC.replace("the candidate", "the verifier's files"))
+    except Refused:
+        raise
+    except Exception as e:                       # noqa: BLE001 - a screen that cannot run lets nothing through
+        raise Refused(f"the Arabic screen could not run ({e.__class__.__name__}), so nothing is written")
+    return out
+
+
+def _place(copy: pathlib.Path, placed: Dict[str, Any], links: frozenset) -> None:
+    """W2010 - the verifier's files written into the copy (never through a link; the copy only)."""
+    q = _inside(copy, GUARD_FILE, links)
+    raw = q.read_bytes() if q.is_file() else b""
+    eol = _eol(raw) if raw else "\n"
+    add = placed["guard"].replace("\r\n", "\n").replace("\n", eol).encode("utf-8")
+    q.parent.mkdir(parents=True, exist_ok=True)
+    q.write_bytes(raw + (b"" if not raw or raw.endswith(eol.encode()) else eol.encode()) + eol.encode() + add)
+    if placed.get("blinds"):
+        b = _inside(copy, placed["blinds"]["path"], links)
+        if b.exists():
+            raise Refused("the copy already holds a file by the blinds file's name")
+        b.write_bytes(placed["blinds"]["text"].encode("utf-8"))
+
+
+def _validate(spec: Any, placed: Any = None) -> Dict[str, Any]:
     if not isinstance(spec, dict):
         raise Refused("the specification is not an object")
     commit = spec.get("commit")
@@ -568,19 +643,30 @@ def _validate(spec: Any) -> Dict[str, Any]:
             raise Refused("a command is not {name, args}")
         if c.get("name") in HELD_COMMANDS:
             raise Refused(f"{c.get('name')} is held: {HELD_COMMANDS[c.get('name')]}")
-        built.append(build_argv(c.get("name"), c.get("args") or []))
+        b = build_argv(c.get("name"), c.get("args") or [])
+        if b["namespace"]:
+            #  W3009 (OS-03a) - refused before any copy is made where the namespace layer is not evaluable
+            from agentic_core.sandbox import namespace as _ns3009
+            a = _ns3009.availability()
+            if not a["available"]:
+                raise Refused(f"{b['name']} runs only inside the namespace layer: {a['why']}")
+        built.append(b)
+    if spec.get("candidate") is None and placed is None:
+        raise Refused("the specification carries no candidate (a base run is the verifier's, with its guard placed)")
     return {"commit": commit, "allow": allow, "commands": built, "candidate": spec.get("candidate"),
             "seconds": int(spec.get("seconds") or DEFAULT_SECONDS), "disk_mb": int(spec.get("disk_mb") or DEFAULT_NEED_MB)}
 
 
 def run(spec: Any, *, job_id: str, tree: Optional[pathlib.Path] = None, stop: Optional[threading.Event] = None,
-        check: Optional[Callable[[], None]] = None) -> Dict[str, Any]:
-    """One sandboxed build (the module's five steps). Returns the result; the copy is gone whatever happened."""
+        check: Optional[Callable[[], None]] = None, placed: Any = None) -> Dict[str, Any]:
+    """One sandboxed build (the module's five steps). Returns the result; the copy is gone whatever happened. W2010:
+    `placed` is the verifier's guard and blinds (check_placed), written after the candidate."""
     t0 = time.monotonic()
     refuse_unless_worker()
     if not isinstance(job_id, str) or not JOB_ID.fullmatch(job_id):
         raise Refused("the job id is not a plain id")
-    s = _validate(spec)
+    s = _validate(spec, placed)
+    put = check_placed(placed) if placed is not None else None
     tree = pathlib.Path(tree or TREE)
     root = sandbox_root()
     free = shutil.disk_usage(str(root)).free // (1024 * 1024)
@@ -633,7 +719,7 @@ def run(spec: Any, *, job_id: str, tree: Optional[pathlib.Path] = None, stop: Op
         result["tree_before"] = before
         try:
             links = tracked_links(copy, work)
-            writes = plan(copy, s["candidate"], s["allow"], links)
+            writes = plan(copy, s["candidate"], s["allow"], links) if s["candidate"] is not None else {}
         except Refused as e:
             result.update(state="refused", reason=str(e), tree_after=worktree_digest(copy, work))
             return result
@@ -647,6 +733,12 @@ def run(spec: Any, *, job_id: str, tree: Optional[pathlib.Path] = None, stop: Op
         diff = _git(copy, work, "diff", "--no-color", "--no-ext-diff", "HEAD", cwd=copy)
         result.update(diff=diff["stdout"], diff_cut=diff["stdout_cut"], diff_sha256=_sha(diff["stdout"]),
                       tree_after=worktree_digest(copy, work))
+        if put is not None:
+            #  W2010 - the verifier's guard and blinds, after the candidate's diff is read (they are not the candidate's)
+            _place(copy, put, links)
+            result["placed"] = {"guard_sha256": put["guard_sha256"],
+                                "blinds": ({"path": put["blinds"]["path"], "sha256": put["blinds"]["sha256"]}
+                                           if put.get("blinds") else None)}
         block = folder / "block"
         block.mkdir()
         shutil.copyfile(str(BLOCK), str(block / "sitecustomize.py"))
@@ -655,7 +747,13 @@ def run(spec: Any, *, job_id: str, tree: Optional[pathlib.Path] = None, stop: Op
             _halt()
             left = max(1.0, s["seconds"] - (time.monotonic() - t0))
             env = contain.scrubbed_env(work, _block_env(block, copy, folder, tree) if c["network_block"] else None)
-            r = contain.run_argv(c["argv"], str(copy / c["cwd"]), env, min(c["timeout"], left), stop=halt,
+            argv = c["argv"]
+            if c["namespace"]:
+                #  W3009 (OS-03a) - inside the namespace layer: the copy read-only, the work folder the only write
+                from agentic_core.sandbox import namespace as _ns3009
+                argv = _ns3009.wrap(c["argv"], copy=copy, work=pathlib.Path(work), env=env, cwd=copy / c["cwd"],
+                                    tree=tree)
+            r = contain.run_argv(argv, str(copy / c["cwd"]), env, min(c["timeout"], left), stop=halt,
                                  cpu_seconds=c["cpu_seconds"], address_mb=c["address_mb"])
             r.update(name=c["name"], stdout_sha256=_sha(r["stdout"]), stderr_sha256=_sha(r["stderr"]))
             result["commands"].append(r)

@@ -13,6 +13,7 @@ import { progressWidthClass } from '../../lib/progressWidth';
 import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ReadFailures, useReadFailures, describeReadFailure } from '../../components/ReadFailures';   // W990
 import { LoopPanel } from '../../components/governance/LoopPanel';   // W2007 (P7.12) - the loop's stop and status
+import { CommissionTrace } from '../../components/governance/CommissionTrace';   // W2014 (P7.12) - each commission's chain
 
 // ── Governance Proposals sub-component ────────────────────────────────────────
 
@@ -779,6 +780,7 @@ export const GovernanceHub: React.FC = () => {
         </div>
       </header>
       <LoopPanel />
+      <CommissionTrace />
 
       {/* Tab bar */}
       <div className="flex gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800 w-fit">

@@ -563,7 +563,17 @@ _TIER_MAP: dict[str, ImpactTier] = {
     # person's approval, then the Board's ratification by another person)
     "migration_step":       "MEDIUM",
     "migration_consequential": "HIGH",
+    # W2111 item 10 (merged round G10; P17.25, P17.27, P17.28) - an approval of money for an agent protocol (an outside
+    # sale, a refund, a signed AP2 mandate): HIGH (a person's approval, then the Board's ratification), and NO IMPLEMENT
+    # STEP: the approval is a record the P17 code reads; /implement refuses it (COMMERCE_HIGH_NOT_IMPLEMENTED)
+    "commerce_high":        "HIGH",
 }
+COMMERCE_HIGH_NOT_IMPLEMENTED = (
+    "A commerce_high approval has no implement step: it is a record the agent-protocol code reads when the act it "
+    "approves runs (W2111 item 10). Change Control applies, runs and pays nothing for it, so it is never implemented "
+    "here; nothing was changed.")
+#  W2111 item 10 - the Owner's console decision with sign-in off (agentic_core/ops/approvals.py console_decide)
+CONSOLE_DECISION_SOURCE = "owner_console"
 
 
 # W505 (FU-157, S1.18) — the phrases that raise a change to CRITICAL whatever its declared type. Matched on
@@ -986,6 +996,10 @@ def awaiting_board_ratification(c: dict) -> bool:
         return True
     _src = approval_source(c)
     if _src in MACHINE_APPROVAL_SOURCES:       # W3000 review 2 - the LOW-tier auto-approval too, at any tier
+        return True
+    #  W2111 item 10 - a HIGH record the Owner approved at the console waits for the Board's ratification (a second
+    #  console act, ops/approvals.py console_ratify) before anything acts on it
+    if _src == CONSOLE_DECISION_SOURCE:
         return True
     # W505 (FU-030) — an override is excluded from this queue because it IS the Owner's decision, and that
     # only holds if somebody acknowledged it as one. So a HIGH-or-above override carrying no
@@ -2918,6 +2932,8 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
               "Ratify or refuse it on the Board page (POST /api/v1/board/ratifications/" + cca_id + ")."))
     #  W1763 - before anything is written or applied, and ?force never passes it: the body is the body decided
     _bound1763 = refuse_changed_body(c, "implemented")
+    if c.get("change_type") == "commerce_high":            # W2111 item 10 - no implement step, whatever force says
+        raise HTTPException(status_code=409, detail=COMMERCE_HIGH_NOT_IMPLEMENTED)
     if c.get("change_type") == "economy_material":
         # W463 (third refutation) — an economy hold carries no config to apply: implementing it only marked the record
         # "implemented", which spent the Owner's approval with nothing distributed or transferred. W463 (sixth
