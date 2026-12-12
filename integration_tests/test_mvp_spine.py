@@ -92064,7 +92064,10 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
             ("POST", "/api/v1/business-plan/objective/{oid}/review"): "test_w1097",
             ("POST", "/api/v1/economy/transfers/{transfer_id}/complete"): "test_w1097",
             ("POST", "/api/v1/resources/compositions/{cid}/run"): "test_w1097",
-            ("POST", "/api/v1/swarm/catalogue/proposed/{run_id}/curate"): "test_w1093"}
+            ("POST", "/api/v1/swarm/catalogue/proposed/{run_id}/curate"): "test_w1093",
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15's read of an enquiry (W2310) takes the entity in
+            #  its query (?vsb_id=); driven below as a second person naming the first person's entity
+            ("GET", "/api/v1/science/enquiry/{enquiry_id}"): "test_w1097"}
     assert passed == set(HELD), ("a route W1075's walk passes over names an entity, and no test is named for it",
                                  sorted(passed ^ set(HELD)))
     src = Path(__file__).read_text(encoding="utf-8")
@@ -92108,6 +92111,24 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
                 path, theirs.status_code, theirs.text[:200], none.text[:200])
             assert who["one"] not in theirs.text and f"made-up pilot {tag}" not in theirs.text
         assert objective()["status"] == "planned" and not objective().get("reviews")
+
+        #  G15's enquiry read (held from the public by H46, open to the Owner's review accounts): a second person, as a
+        #  made-up review account so the call meets the entity's gate and not the hold, naming the first person's
+        #  entity is answered byte for byte as when it names an entity that does not exist
+        rev = f"w1097-rev-{tag}"
+        users = _ac._load_users()
+        users[rev] = {"user_id": rev, "username": rev, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                      "role": "user", "created_at": "2026-11-15T00:00:00Z", "api_keys": [],
+                      "account_kind": "owner-review", "review_made_by": _ac.REVIEW_MADE_BY, "review_mode": "adult"}
+        _ac._save_users(users)
+        hr = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+            "username": rev, "password": "pw12345678"}).json()["access_token"]}
+        enq = "/api/v1/science/enquiry/enq-0000000000000000"
+        theirs = client.get(enq, headers=hr, params={"vsb_id": vid})
+        none = client.get(enq, headers=hr, params={"vsb_id": missing})
+        assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+            theirs.status_code, theirs.text[:200], none.text[:200])
+        assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
 
         #  the composition run: another person's run bound to the objective writes nothing; the owner's does
         _real = _rf.assure_delivery
