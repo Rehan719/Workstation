@@ -55758,7 +55758,9 @@ def test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists(client, monkeypa
     assert _hf["hypotheses_raw"] == ["a frame with no such lines"] and _hf["hypotheses_text"] == "a frame with no such lines", _hf
     monkeypatch.undo()
     _sh = _page("pages/domains/ScienceHub.tsx")
-    _tool = _between(_sh, "{activeTab === 'hypothesis' ? (", ") : activeTab === 'design' ? (")
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15 put its four new tabs ahead of the hypothesis tab in the
+    #  page's chain, so the tab opens as ") : activeTab === 'hypothesis' ? (", no longer with "{"; the same element
+    _tool = _between(_sh, " activeTab === 'hypothesis' ? (", ") : activeTab === 'design' ? (")
     assert re.search(r"<DomainTool\s+title=\{T\['hypothesis'\]\.title\}", _tool), "the tab does not mount the registry's tool"
     assert 'endpoint="/api/v1/science/hypothesis"' in _tool and 'resultKey="hypotheses_text"' in _tool
     assert "setActiveTab('hypothesis')" in _sh and "form('hypothesis', 'Hypothesis Generator'," in _page("lib/toolRegistry.ts")
