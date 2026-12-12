@@ -913,7 +913,7 @@ def is_calibration(r: Any) -> bool:
 
 # ── W2801 follow-up FU-2461 (merged round G02) - THE AUDITED BACKEND IS A TESTER SANDBOX ─────────────────────────────
 #  Gate B (scripts/audit_gates.py, P13.5) reads the sandbox-only request log (agentic_core/sandbox_request_log.py),
-#  which is mounted only when the server runs as a tester sandbox (WORKSTATION_TESTER_SANDBOX names its box). So every
+#  which is mounted only when the server runs as a tester sandbox (testers.SANDBOX_VARIABLE names its box). So every
 #  calibration and counted audit backend is MADE here as a tester sandbox (tester_sandbox.make: the code copy with
 #  every answer file left out, one file time, the box with its marker and stores, its secrets) and BOOTED with
 #  `python scripts/tester_sandbox.py serve R` (its env and serve), one sandbox per run, so the log at R/box/ is that

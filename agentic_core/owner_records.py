@@ -107,6 +107,7 @@ import sys
 import time
 from typing import Any, Callable, Dict, List, Optional
 
+from agentic_core import owners_terminal as _ot
 from agentic_core.holds import OWNER_BY as BY    # W2808 - the one writer's name, which the release's reader checks
 ACTIONS = ("release", "withdraw")
 
@@ -154,11 +155,8 @@ def _signoff_kind() -> Dict[str, Any]:
 
 def _typed_at_a_terminal() -> bool:
     """W2808 review 2 - whether the fingerprint is answered at a terminal (a person typing), not piped in by another
-    program: the rule rendering_fetch.typed_at_a_terminal applies to the Owner's word."""
-    try:
-        return bool(sys.stdin is not None and sys.stdin.isatty())
-    except (AttributeError, ValueError, OSError):
-        return False
+    program: the rule rendering_fetch.typed_at_a_terminal applies to the Owner's word (agentic_core/owners_terminal)."""
+    return _ot.typed_at_a_terminal()
 
 
 def _kept_by_this_user(p: Any) -> None:
@@ -392,20 +390,11 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 HOLDOUT_ACTIONS = ("new", "run", "score", "burn", "seal-cases", "review-cell")
 NOT_A_TERMINAL = ("the holdout command is the Owner's, typed at their own terminal: stdin is not a terminal (a pipe, a "
                   "script or an AI session), so nothing was read or written")
-#  Review 2 (G02) - the environment variables an AI coding agent's shell carries (Claude Code sets CLAUDECODE and
-#  CLAUDE_CODE_ENTRYPOINT in every command it runs; AI_AGENT is the cross-vendor marker). A pseudo-terminal passes the
-#  terminal check, so a command run from an agent's shell through one is refused by these instead. A tripwire, not
-#  an authentication: a process that removes them passes (see the module's words).
-AI_SESSION_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "AI_AGENT")
-IN_AN_AI_SESSION = ("this is the Owner's act at their own terminal, and this process runs in an AI agent's session "
-                    "(its environment names one), so nothing was read or written")
-
-
-def in_an_ai_session(environ: Optional[Dict[str, str]] = None) -> bool:
-    """Review 2 (G02): whether this process carries an AI agent session's markers (AI_SESSION_MARKERS)."""
-    import os
-    env = os.environ if environ is None else environ
-    return any(str(env.get(k) or "").strip() for k in AI_SESSION_MARKERS)
+#  Review 2 (G02) - the AI agent session's markers and the refusal they give live in agentic_core/owners_terminal.py,
+#  which only reads the process (so a tool asking the question need not import this writer); named here as before.
+AI_SESSION_MARKERS = _ot.AI_SESSION_MARKERS
+IN_AN_AI_SESSION = _ot.IN_AN_AI_SESSION
+in_an_ai_session = _ot.in_an_ai_session
 
 
 def _repo() -> Any:
@@ -424,10 +413,7 @@ def _mods():
 
 def _prints_to_a_terminal() -> bool:
     """Review 1 (G02): `holdout new` prints the seed, so its stdout too is a terminal, never a pipe, a log or a file."""
-    try:
-        return bool(sys.stdout is not None and sys.stdout.isatty())
-    except (AttributeError, ValueError, OSError):
-        return False
+    return _ot.prints_to_a_terminal()
 
 
 def _no_core_dumps() -> None:

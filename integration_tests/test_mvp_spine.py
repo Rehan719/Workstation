@@ -24091,7 +24091,7 @@ def test_w502_the_contract_lifecycle_and_the_books_say_what_happened(client, mon
     assert 'data-testid="contract-withdrawn"' in _page and "c.withdrawn.from_status" in _page
 
 
-def test_w502b_the_economy_says_whether_a_cycle_is_coming_and_whose_the_priorities_are(client, monkeypatch):
+def test_w502b_the_economy_says_whether_a_cycle_is_coming_and_whose_the_priorities_are(client, monkeypatch, request):
     """W502b — the four rows the first pass left open.
 
     FU-163 six live files promised "the next metabolic cycle consumes this" while autonomous cycles are
@@ -24287,6 +24287,9 @@ def test_w502b_the_economy_says_whether_a_cycle_is_coming_and_whose_the_prioriti
     # an UNREADABLE ledger is counted and EXCLUDED, never quietly treated as clean: the audit's whole
     # value is that it says what it could not see
     _bad = LG.VirtualLedger("vsb-w502b-torn")
+    #  W2114: the store below is left torn on purpose, and DATA_DIR is shared by the whole serial run, so it is put
+    #  back when this test ends (pass or fail): a later snapshot must never meet a store this test tore.
+    request.addfinalizer(lambda: pathlib.Path(_bad.path).unlink(missing_ok=True))
     pathlib.Path(_bad.path).write_text('{"vsb_id": "vsb-w502b-torn", "postings": [', encoding="utf-8")
     _tornaudit = client.get("/api/v1/economy/transfers/unmarked-audit")
     assert _tornaudit.status_code == 200, _tornaudit.text
@@ -31495,7 +31498,7 @@ def test_w533_the_loop_runs_and_a_withheld_emission_is_not_a_success():
     assert receivers, "the scan found no .process calls at all, so it is not looking at the package"
 
 
-def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_its_store():
+def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_its_store(request):
     """P2.4 — FU-319, FU-262 and the first of FU-298's thirteen readers.
 
     The first two subjects are the pre-flight itself, which every round depends on, so each screen is driven
@@ -31560,6 +31563,11 @@ def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_
     from agentic_core.vbs.qms import QualityManagementSystem as _QMS
 
     whole = _QMS("w534_whole")
+    cut = _QMS("w534_cut")
+    #  W2114: the store below is left torn on purpose, and DATA_DIR is shared by the whole serial run, so it is put
+    #  back when this test ends (pass or fail): a later snapshot must never meet a store this test tore.
+    for _q534 in (whole, cut):
+        request.addfinalizer(lambda _n=_q534._store_name: _dp(_n).unlink(missing_ok=True))
     _dp(whole._store_name).write_text('{"gates_run": 4, "defects_total": 2, "defects": []}',
                                       encoding="utf-8")
     sw = whole.defect_summary()
@@ -31568,7 +31576,6 @@ def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_
     assert sw["gates_run"] == 4, sw
     assert "INCOMPLETE" not in sw["rate_basis"], sw["rate_basis"]
 
-    cut = _QMS("w534_cut")
     _dp(cut._store_name).write_text('{"gates_run": 4, "defects_total": 2, "defe', encoding="utf-8")
     sc2 = cut.defect_summary()
     assert sc2.get("counts_are_incomplete") is True, ("a truncated store reports complete counts", sc2)
@@ -39979,7 +39986,7 @@ def test_w578_p218_the_third_surface_the_plan_pin_screen_and_a_rendered_meaning(
             f"rather than this guard being relaxed", _gone578)
 
 
-def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(client, tmp_path):
+def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(client, tmp_path, request):
     """P2.18 clause (a), completed — and the class found while completing it.
 
     TWO PROPERTIES, one set of call sites. `read_json_reported` recovers a store's first complete JSON
@@ -40024,6 +40031,9 @@ def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(c
 
     _p577 = _pl577.Path(_uw577._path_for("w577-owner"))
     _p577.parent.mkdir(parents=True, exist_ok=True)
+    #  W2114: the store below is left torn on purpose, and DATA_DIR is shared by the whole serial run, so it is put
+    #  back when this test ends (pass or fail): a later snapshot must never meet a store this test tore.
+    request.addfinalizer(lambda: _p577.unlink(missing_ok=True))
     _older = {"owner_id": "w577-owner", "history": [], "prefs": {}, "profile": {}, "updated_at": None}
     _newer = {"owner_id": "w577-owner", "history": [{"q": "W577 THE USER'S OWN QUESTION"}],
               "prefs": {"theme": "dark"}, "profile": {"about_you": "W577"},
@@ -40070,6 +40080,7 @@ def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(c
     from agentic_core.ai.native import model_resource as _mr577
     _lp577 = _pl577.Path(_mr577._lifecycle_path())
     _lp577.parent.mkdir(parents=True, exist_ok=True)
+    request.addfinalizer(lambda: _lp577.unlink(missing_ok=True))          # W2114: torn on purpose, as _p577
     _lp577.write_text(
         _json577.dumps({"default_local": None, "retired": [], "evaluations": []})
         + _json577.dumps({"default_local": "m-b", "retired": ["m-a", "m-b"],
@@ -85094,7 +85105,7 @@ def test_w999_round_and_row_ids_are_read_past_three_digits_and_rounds_are_ordere
     assert not hits, ("an id pattern reads exactly three digits, so it stops reading at W1000 or FU-1000", hits)
 
 
-def test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_empty_fund_is_said_as_one(client, monkeypatch):
+def test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_empty_fund_is_said_as_one(client, monkeypatch, request):
     """FU-399 part 31 (W1000). The Economy Operations panels hold an entity's venture portfolio and its transfers to the
     owner's other entities. EconomyOperations.test.tsx mounts both against the answers their routes gave on a fresh
     store, and has the server refuse each read. Capturing those answers found two server defects, fixed:
@@ -85143,7 +85154,12 @@ def test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_e
     from agentic_core.economy import transfers as tr
     good = json.dumps({"vsb_id": a, "currency": "WST", "entries": [], "balances": {}, "closes": [],
                        "accounts": {"reserve_fund": 500.0}, "postings": []}).encode()
-    (data_path("economy") / f"{a}_ledger.json").write_bytes(b"\xef\xbb\xbf" + good)
+    _ledger = data_path("economy") / f"{a}_ledger.json"
+    _was = _ledger.read_bytes() if _ledger.exists() else None
+    #  W2114: the BOM is put in front on purpose (the strict reader refuses it), and DATA_DIR is shared by the whole
+    #  serial run, so the ledger's earlier bytes are put back when this test ends (pass or fail)
+    request.addfinalizer(lambda: _ledger.write_bytes(_was) if _was is not None else _ledger.unlink(missing_ok=True))
+    _ledger.write_bytes(b"\xef\xbb\xbf" + good)
     monkeypatch.setattr(tr, "validate_transfer", lambda *x, **k: 5.0)
     late = client.post("/api/v1/economy/transfer", json={"from_vsb": a, "to_vsb": b, "amount": 5, "memo": "W1000"})
     monkeypatch.undo()
@@ -192607,7 +192623,8 @@ def test_w2805_an_audit_found_serious_row_closes_only_with_an_independent_retest
         return sorted({f for c in commits for f in fixed[c]})
     monkeypatch.setattr(ag, "fix_files", fix_files)
     from agentic_core import owner_records as orc
-    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    from agentic_core import owners_terminal as ot   # W2808: audit_gates asks it, never the writer
+    monkeypatch.setattr(ot, "typed_at_a_terminal", lambda: True)
     import sys as _sys
 
     class _Tty:
@@ -192629,9 +192646,9 @@ def test_w2805_an_audit_found_serious_row_closes_only_with_an_independent_retest
     monkeypatch.setenv("CLAUDECODE", "1")
     assert "AI agent's session" in " ".join(ag.retest_refusals(row, good, "W9000"))
     monkeypatch.delenv("CLAUDECODE")
-    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    monkeypatch.setattr(ot, "typed_at_a_terminal", lambda: False)
     assert "not a terminal" in " ".join(ag.retest_refusals(row, good, "W9000"))
-    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    monkeypatch.setattr(ot, "typed_at_a_terminal", lambda: True)
     assert "Owner's act" in " ".join(ag.retest_refusals(row, good, "W9000", owners_act=False))
     assert ag.retest_refusals(row, {**good, "retested_by": "W9000"}, "W9000") == []
     #  review 1 (G02): the fix's files are read from git by its commits, not only typed into files_changed; a row
