@@ -597,9 +597,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
     Default if you say nothing: the switch off, the mirror unset, the drill unrun.
-  - FU-2720 (G18: W2118, W2119): the ATS input's own lists (its twenty scenarios, 22 done-conditions and 0-7
-    ladder) are not in the tree; put its text in the tree so a round maps each. Default if you say nothing: the
-    completion record stays mapped to the charter's P8.1-P8.17, the level said on ATS's own modes (PROPOSE).
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, once G09 lands; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
@@ -621,9 +618,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR`; its record keeps every case with its denominator.
   - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
     (FU-2687, G09 W3012). Their locks in locks/worker/ stay pending until then; no round fetches a package.
-  - Deciding FU-2716 (G16, W3106): whether a customer file's field names, types and counts (never a value) may
-    reach the platform's own model to propose a mapping line for a person to accept. No customer import reaches any
-    model today, so every mapping is a person's. Recommended: keep the bar. Default if you say nothing: it stands.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

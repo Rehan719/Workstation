@@ -41417,7 +41417,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER RULING 2026-12-12 (about 17:00 UTC) (W3403), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day were accepted. Decision: one lock change is allowed, removing the unused chromadb dependency; every other lock change stays frozen before launch. NOT MADE (W3403), because the removal is not clean: nothing imports chromadb (agentic_core, scripts, products and tests, by grep), but `poetry lock` without it (every other version kept) drops 41 more packages it alone brought, and three of them are used: websockets, the only WebSocket library uvicorn finds (no wsproto is locked), so a real server would refuse the vitals WebSocket of agentic_core/app_mvp.py (\"Unsupported upgrade request\"), while the TestClient suite would not notice; jsonschema, which scripts/mcp_conformance.py validate_transcript imports and test_w2902_every_served_message_validates_against_the_pinned_official_types runs (a fresh CI install would fail it); and opentelemetry-sdk, whose pin test_w583 L5 holds. Unblocked by the Owner's word to declare websockets (13.1) and jsonschema (4.26.0) at their locked versions in the same change (or to drop the vitals WebSocket and the oracle's jsonschema), with test_w583 L5 changed on purpose; uvloop, httptools and watchfiles would also leave (uvicorn falls back to asyncio and h11).",
       "tier": 2
     },
     {
@@ -42744,10 +42744,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "tier": 3
+      "status": "done",
+      "closed_by": "W3403",
+      "note": "OWNER RULING 2026-12-12 (about 17:00 UTC) (W3403), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day were accepted. Decision: confirmed: no AI model, the platform's own included, ever proposes mapping lines for a customer's imported data; G08's bar on the customer_import class (W3129, P16.2), kept by G16, stands, and every mapping is a person's spec.",
+      "tier": 3,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "Confirmed by the Owner on 2026-12-12 (about 17:00 UTC), in the Owner's words \"go with your recommendations\": no AI model, the platform's own included, ever proposes mapping lines for a customer's imported data. The bar is already built and stays: G08 (W3129, P16.2) bars the customer_import class for every model and G16 keeps it (spec.propose_with hands a proposer only names, types and counts under that class, so the gateway refuses any model call, and no proposer is wired in the product); every mapping is a person's spec. Recorded by W3403, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2717",
@@ -42817,10 +42822,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "tier": 3
+      "status": "done",
+      "closed_by": "W3403",
+      "note": "OWNER RULING 2026-12-12 (about 17:00 UTC) (W3403), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day were accepted. Decision: closed; no lists are needed from the Owner: P8.16 names the 21 attacks (the census's OPS-01 to OPS-21), and G18's 20 scenarios cover the charter (P8.1-P8.17, docs/OPS_REHEARSAL.json). The completion record stays mapped to the charter, the level said on ATS's own modes (PROPOSE).",
+      "tier": 3,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "Decided by the Owner on 2026-12-12 (about 17:00 UTC), in the Owner's words \"go with your recommendations\": no lists are needed from the Owner. P8.16 clause 1 names the input's 21 attacks (the census's OPS-01 to OPS-21), and G18's 20 rehearsal scenarios (W2118, docs/OPS_REHEARSAL.json) cover the charter, whose completion record (W2119) maps P8.1-P8.17 to their guards and says the level on ATS's own modes (PROPOSE); nothing more is mapped. Recorded by W3403, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
