@@ -86940,7 +86940,13 @@ def test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_f
         assert f"const [activeTab, setActiveTab] = useTab({const}, '{first}');" in page, rel
         declared = re.search(rf"const {const} = \[([^\]]*)\] as const;", page)
         assert declared, rel
-        ids = re.findall(r"'([a-z-]+)'", declared.group(1))
+        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15's Science hub declares its tabs as a spread of a list
+        #  declared beside it ([...INVESTIGATE, 'discover', ...]); a spread of a list the page declares is read as
+        #  its ids, in place, and a spread of anything else is not read
+        body = re.sub(r"\.\.\.([A-Z_]+)", lambda m_: (re.search(rf"const {m_.group(1)} = \[([^\]]*)\] as const;",
+                                                                page) or m_).group(1), declared.group(1))
+        assert "..." not in body, (rel, "a spread the page does not declare", body)
+        ids = re.findall(r"'([a-z-]+)'", body)
         shown = set(re.findall(r"activeTab === '([a-z-]+)'", page)) | set(re.findall(r"setActiveTab\('([a-z-]+)'\)", page))
         assert first in ids and set(ids) == shown and len(ids) == len(set(ids)), (rel, ids, sorted(shown))
     cockpit = _code_only((src / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8"))
