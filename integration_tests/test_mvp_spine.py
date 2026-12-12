@@ -194366,6 +194366,9 @@ def test_w3009_the_namespace_layer_refuses_where_it_cannot_seal_and_its_box_bind
             "commands": [{"name": "shell_script", "args": ["sandbox_shell/snoop.sh"]}]}
 
     #  L1 - not evaluable here: each reason, and the refusal comes before any copy
+    #  the reasons below are Linux's; on any other system the layer is read as Linux so each reason is reached (the
+    #  last check here sets it back and reads the not-Linux reason)
+    monkeypatch.setattr(NS, "_linux", lambda: True)
     monkeypatch.setattr(NS, "bwrap_path", lambda: None)
     a = NS.availability()
     assert a["available"] is False and a["why"].startswith("not evaluable here") and "bubblewrap is absent" in a["why"]
