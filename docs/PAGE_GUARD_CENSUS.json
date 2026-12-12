@@ -7093,8 +7093,8 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/science/ScienceVerify.tsx": {
-   "tests": 0,
-   "seen": 0,
+   "tests": 1,
+   "seen": 1,
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
@@ -11390,6 +11390,7 @@
     "apps/workstation-superapp/src/components/DomainTool.tsx",
     "apps/workstation-superapp/src/components/RichText.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceVerify.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.tsx",
     "apps/workstation-superapp/src/pages/MyWork.tsx",
     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",

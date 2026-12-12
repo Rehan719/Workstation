@@ -112945,13 +112945,33 @@ def test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_sh
         assert "import { DomainTool } from '../../components/DomainTool';" in page and "<DomainTool" in page, hub
         assert not opening.search(page), (hub, "a hub shows an answer of its own as it came")
     assert code("pages/domains/LawHub.tsx").count('submitLabel="Analyse document"') == 1
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): a component a hub draws that shows NO composed answer, only a
+    #  person's own words as typed, is named here with each element it keeps and why. G15's Verify tab (W2311) returns
+    #  the text the person pasted, each unresolved reference withheld where it stood: their words, line breaks kept,
+    #  never read as markdown. It imports no renderer, sets no raw HTML, and keeps nothing else as it came
+    as_typed = {
+        "components/science/ScienceVerify.tsx": {
+            "{String(got.text.text ?? '')}": "the text the person pasted, as typed, each unresolved reference withheld"},
+    }
+    for rel, kept in as_typed.items():
+        page = code(rel)
+        assert "dangerouslySetInnerHTML" not in page and "innerHTML" not in page and "RichText" not in page, rel
+        left = {}
+        for m in opening.finditer(page):
+            tag = m.group(1) or "pre"
+            start = page.index(">", m.start()) + 1
+            body = " ".join(page[start:page.index(f"</{tag}>", start)].split())
+            left[body] = left.get(body, 0) + 1
+        assert sorted(left) == sorted(kept), (rel, "a <pre> or pre-wrap element holds what is not a stated exception",
+                                              left, sorted(kept))
     #  every component a hub draws that holds a <pre> or a pre-wrap element is DomainTool or in the census above
     for hub in ("ScienceHub", "EducationHub", "EmploymentHub", "CareHub", "LawHub"):
         page = code(f"pages/domains/{hub}.tsx")
         for imp in re.findall(r"^import [^;]*? from '(\.\./\.\./components/[\w/]+)';", page, re.M):
             rel = imp[len("../../"):] + ".tsx"
             if (src / rel).is_file() and opening.search(code(rel)):
-                assert rel == "components/DomainTool.tsx" or rel in census, (hub, rel, "shows an answer as it came")
+                assert rel == "components/DomainTool.tsx" or rel in census or rel in as_typed, (
+                    hub, rel, "shows an answer as it came")
 
     #  3. the decisions each page made
     gen = code("pages/developers/Generator.tsx")
