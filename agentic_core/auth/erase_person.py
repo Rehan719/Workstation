@@ -124,6 +124,11 @@ HOOKS = {
     "ops_entity_actions.json": ("an entity's standing approvals, runs and fix offers: the account id taken out (W2116); "
                                 "nothing is removed and no entity is touched", "the account's id",
                                 "agentic_core.ops.actions:erase_hook"),
+    #  G15 (W2312, W2319; merged round G15): a screener's account id on another person's review run (the person's own
+    #  enquiries, reviews and computations go with their evidence file, erased whole before the hooks)
+    "science_reviews": ("a review run another person owns: the screener's account id taken out of each decision, "
+                        "resolution, value, appraisal and GRADE row they entered (\"an erased account\"); every record "
+                        "is kept with its owner (G15)", "the account's id", "agentic_core.science.review:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

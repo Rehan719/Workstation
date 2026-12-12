@@ -741,7 +741,7 @@
    "site": {
     "file": "agentic_core/science/egress.py",
     "check": "holds.is_open(\"H46\", who)",
-    "asked_by": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; the Science Discover and Verify tabs (SC06) ask the same"
+    "asked_by": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; and, from G15 (W2310, W2311), every route of the Science Discover and Verify tabs: GET /api/v1/science/enquiry/modes, POST /api/v1/science/enquiry, GET /api/v1/science/enquiry/{enquiry_id} and POST /api/v1/science/verify (agentic_core/api/science.py, holds.is_open(\"H46\", user)), read by pages/domains/ScienceHub.tsx and components/science/"
    },
    "how": "gate",
    "opens_to_the_public_when": "each provider's terms row read whole and current, the Owner's dated decision for each provider, the setting turned on at the machine by the Owner, and the Owner's dated release",
@@ -761,6 +761,23 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "nothing is built: the Explore tab reads 'design recorded; not cleared; nothing built'",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H48",
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and, when built, dossiers",
+   "built_by": "P10.12 clauses 1-8 and P10.13 clauses 1-5 (HS-2); W2312, W2313 and W2319 (merged round G15); dossiers are P10.14's (merged round G25), which adds its routes to this row",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/science.py",
+    "check": "holds.is_open(\"H48\", u)",
+    "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, and a deliverable read; through _g15_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review is its owner's and its named screeners' only, each screener blind to the others' decisions until both are recorded; no model screens, extracts or appraises; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

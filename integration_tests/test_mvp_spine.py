@@ -115895,6 +115895,20 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  one of ext_runner.ADAPTERS (a fixed list of repo-tracked files), to its real path inside the repo
         "agentic_core/lab/ext_runner.py::lock": [], "agentic_core/lab/ext_runner.py::read_lock": [],
         "agentic_core/lab/ext_runner.py::launch_spec": [], "agentic_core/lab/ext_runner.py::_adapter_real": [],
+        #  CHANGED ON PURPOSE (G15, W2311 with FU-2667 and W2318, 2026-12-12): the Explore page's read-only route (GET
+        #  /api/v1/science/instruments/explore) reaches instruments.py, whose _read opens a design record or ledger under
+        #  docs/instruments/ (the image copies docs/); registered_problems and surface_census read that folder and the
+        #  page code (a guard's census, never called by the route). The computations' route reaches runs.py, whose
+        #  _contained writes its request into a fresh temporary folder it removes after, and whose code_revision runs git
+        #  in the tree inside a handler that catches OSError (the image holds no git: it says "not known")
+        "agentic_core/science/instruments.py::_read": [],
+        "agentic_core/science/instruments.py::surface_census": [],
+        "agentic_core/science/instruments.py::registered_problems": [],
+        #  CHANGED ON PURPOSE (G15 review 1, 2026-12-12): runs.py's child is started under the sandbox's block; its argv
+        #  (with the request's path in the run's temporary folder) is now built by launch_spec, and the places runs.py
+        #  names (the block, agentic_core/, the benchmark table; all in the image) are named from its own file, so this
+        #  census finds no load in _contained it cannot name
+        "agentic_core/science/runs.py::code_revision": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -138000,7 +138014,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  Verify tabs (merged round SC03, P10.5), built and held as a gate (found by its `what` in test_w2304_)
     #  CHANGED ON PURPOSE (2026-12-12, W2324, merged round G11): H47, CUS (P10.21's HS-6), designed and not built,
     #  held as a gate (found by its `what` in test_w2324_the_design_record_, with its release-list item)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 48)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-12, W2312, W2313, W2319, merged round G15): H48, the Science review runs (P10.12-P10.13's
+    #  HS-2; dossiers join it in G25), built and held as a gate (found by its `what` in test_w2311_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 49)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -146765,6 +146781,34 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     def _ev2302w1719_file():
         return digest(_ev2302w1719()._path(_ev2302w1719().owner_key(full["a"] + "-id")))
 
+    #  review 2 (G15): the Science holds H46 (enquiry) and H48 (reviews) open for A and B only, as H16 above
+    _was_g15 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid in ("H46", "H48") else _was_g15(hid, user))
+
+    def _g15_w1719_enquiry():
+        eid = f"enq-{uuid.uuid4().hex[:16]}"
+
+        def put(d):
+            d.setdefault("enquiries", {})[eid] = {"id": eid, "vsb_id": None, "question": f"w1719 made up {can}",
+                                                  "mode": "quick", "stages": [], "answer": {}}
+        _ev2302w1719().mutate(full["a"] + "-id", put)
+        return eid
+
+    def _g15_w1719_review():
+        from agentic_core.science import review as _rv_g15
+        a = full["a"] + "-id"
+        return _rv_g15.create(a, None, {
+            "question": f"w1719 a made-up question {can}", "frame": "PICO",
+            "frame_fields": {"population": "made-up adults", "intervention": "a made-up course"},
+            "criteria": {"include": ["made-up adults"], "exclude": ["made-up children"]},
+            "providers": ["madeup"], "methodology": "narrative", "terms": ["w1719 made up"],
+            "extraction_template": [{"name": "effect", "type": "number"}], "reason_codes": ["wrong_population"]},
+            _rv_g15.person(a), f"w1719 review {can}")["id"]
+
+    BODIES["/api/v1/science/reviews/{review_id}/actions"] = {"action": "screen", "record": "src-0123456789abcdef",
+                                                             "decision": "include"}
+
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
         "project_id": (lambda: j(client.post("/api/v1/projects/", headers=H["a"], json={
@@ -146975,6 +147019,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                        lambda i: digest(__import__("agentic_core.migration.mandate", fromlist=["x"])._file(i))),
         "grant_id": (lambda: _g08_w1719_grant(client, H["a"], full), None,
                      lambda i: row(__import__("agentic_core.mcp.grants", fromlist=["x"]).ledger_path(), "id", i)),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G15's review 2): A's enquiry (kept in A's file as the enquiry
+        #  module keeps one) and A's review run (made through the module as A), read and acted on as B; holds H46 and
+        #  H48 open for A and B only, and A's file's bytes held unchanged
+        "enquiry_id": (_g15_w1719_enquiry, lambda i: f"/api/v1/science/enquiry/{i}", lambda i: _ev2302w1719_file()),
+        "review_id": (_g15_w1719_review, lambda i: f"/api/v1/science/reviews/{i}", lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))

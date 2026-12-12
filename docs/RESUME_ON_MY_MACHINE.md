@@ -597,6 +597,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
     Default if you say nothing: the switch off, the mirror unset, the drill unrun.
+  - FU-2727 (G15, W2319): the appraisal tools' terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form
+    opens; read each tool's terms and enter its docs/SOURCES.json row (page, date, reader, permits), or allow its
+    publisher's host for one session of a round. Default if you say nothing: the forms stay shut and say why.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, once G09 lands; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

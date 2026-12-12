@@ -555,6 +555,11 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     written there with the date. Default if you say nothing: the switch stays off, the mirror unset (a disk restore may
     then lose the journal's newest lines, and an erasure made after the disk's snapshot would have to be run again),
     and the drill unrun.
+    FU-2727 (G15, W2319): the appraisal tools' own terms (RoB 2, ROBINS-I and AMSTAR 2: outside parties' tools) are
+    not read, so no appraisal form opens. Read each tool's terms (or allow its publisher's host for one session of a
+    round) and enter its docs/SOURCES.json row with the page, the date, who read it and what it permits; a form opens
+    only where the terms allow its use in software, and AMSTAR 2's item words are then entered from its own document.
+    Default if you say nothing: every form stays shut and says why; reviews, screening and GRADE rows still work.
     FU-2621 (G07, W2012): start the loop's first whole exercise on the development worker. The rule chooses one open
     row after a replay run (python scripts/organism_exercise.py choose); you decide its Change Control record (a HIGH
     code change) and the chain lands its package; the second exercise (the reviewer's attack list) is a CRITICAL change
@@ -1781,34 +1786,33 @@ every register change (add · close · drop · reslot · route · done · render
     P6.20 0/2 · P6.21 1/2 · P7.1 0/1 · P7.2 1/2 · P7.3 0/1 · P7.4 0/1 · P7.5 0/1 · P7.6 1/6 · P7.7 0/2 ·
     P7.8 1/2 · P7.9 0/1 · P7.15 1/1 · P8.1 0/1 · P8.2 0/2 · P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 ·
     P8.9 2/2 · P8.10 1/2 · P9.1 1/5 · P9.2 0/1 · P9.3 0/2 · P9.4 1/2 · P9.5 3/4 · P9.6 0/0 · P9.7 2/4 ·
-    P9.8 1/1 · P9.9 0/0 · P9.10 0/0 · P9.11 0/0 · P9.12 0/0 · P9.13 1/1 · P9.14 2/2 · P9.15 0/0 · P10.1 1/5 ·
-    P10.2 0/2 · P10.3 0/1 · P10.4 0/1 · P10.5 1/2 · P10.6 1/3 · P10.8 0/1 · P10.11 0/0 · P10.12 0/0 ·
-    P10.13 0/0 · P10.14 0/0 · P10.15 0/0 · P10.16 0/0 · P10.17 0/0 · P10.18 0/1 · P10.20 0/0 · P10.21 1/1 ·
-    P10.22 0/0 · P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 ·
-    P11.9 0/0 · P11.10 0/0 · P11.11 2/2 · P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.17 1/1 · P11.18 0/0 ·
-    P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.1 1/1 · P12.3 0/0 · P12.4 0/0 · P12.5 0/1 · P12.6 1/1 ·
-    P12.7 2/2 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P14.8 1/1 · P14.9 3/3 · P14.10 1/1 · P14.11 1/1 ·
-    P14.12 1/1 · P14.13 4/4 · P14.14 1/1 · P14.16 1/1 · P15.8 1/1 · P15.9 1/1 · P15.10 1/1 · P15.11 1/1 ·
-    P15.12 1/1 · P15.14 2/2 · P15.15 1/1 · P15.16 2/2 · P15.17 1/1 · P15.18 1/1 · P15.19 1/1 · P16.10 1/1 ·
-    P16.11 2/2 · P16.12 1/1 · P16.13 1/1 · P16.14 2/3 · P16.15 1/1 · P16.16 1/1 · P16.17 1/1 · P16.18 1/1 ·
-    P16.19 1/1 · P16.20 1/1 · P16.21 1/1 · P16.22 1/1 · P16.23 3/3 · P16.24 1/1 · P16.25 1/1 · P16.32 2/3 ·
-    P16.34 1/1 · P16.35 1/2 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P5.22 1/4 · P13.14 1/1 · P13.15 0/0 ·
-    P13.16 1/1 · P13.17 1/1 · P13.18 0/0 · P13.19 4/4 · P13.20 0/0 · P13.21 0/0 · P13.23 0/0 · P14.15 1/1 ·
-    P14.17 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 · P15.23 1/1 · P16.26 1/1 · P16.27 1/1 · P16.28 1/1 ·
-    P16.29 1/1 · P16.30 1/1 · P16.31 1/1
+    P9.8 1/1 · P9.9 0/0 · P9.10 0/0 · P9.11 0/0 · P9.12 0/0 · P9.13 1/1 · P9.14 2/2 · P9.15 0/0 · P10.1 0/5 ·
+    P10.2 0/2 · P10.3 0/1 · P10.4 0/1 · P10.5 1/2 · P10.6 1/3 · P10.8 0/1 · P10.14 1/1 · P10.15 0/0 ·
+    P10.16 0/0 · P10.17 1/1 · P10.18 0/1 · P10.22 0/0 · P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 ·
+    P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 · P11.10 0/0 · P11.11 2/2 · P11.13 0/9 · P11.14 1/1 ·
+    P11.15 2/2 · P11.17 1/1 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.1 1/1 · P12.3 0/0 ·
+    P12.4 0/0 · P12.5 0/1 · P12.6 1/1 · P12.7 2/2 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P14.8 1/1 ·
+    P14.9 3/3 · P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 4/4 · P14.14 1/1 · P14.16 1/1 · P15.8 1/1 ·
+    P15.9 1/1 · P15.10 1/1 · P15.11 1/1 · P15.12 1/1 · P15.14 2/2 · P15.15 1/1 · P15.16 2/2 · P15.17 1/1 ·
+    P15.18 1/1 · P15.19 1/1 · P16.10 1/1 · P16.11 2/2 · P16.12 1/1 · P16.13 1/1 · P16.14 2/3 · P16.15 1/1 ·
+    P16.16 1/1 · P16.17 1/1 · P16.18 1/1 · P16.19 1/1 · P16.20 1/1 · P16.21 1/1 · P16.22 1/1 · P16.23 3/3 ·
+    P16.24 1/1 · P16.25 1/1 · P16.32 2/3 · P16.34 1/1 · P16.35 1/2 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 ·
+    P5.22 1/4 · P13.14 1/1 · P13.15 0/0 · P13.16 1/1 · P13.17 1/1 · P13.18 0/0 · P13.19 4/4 · P13.20 0/0 ·
+    P13.21 0/0 · P13.23 0/0 · P14.15 1/1 · P14.17 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 · P15.23 1/1 ·
+    P16.26 1/1 · P16.27 1/1 · P16.28 1/1 · P16.29 1/1 · P16.30 1/1 · P16.31 1/1
   Highest priority in P2.40 (score · area): FU-2429 21.0 domains_ux · FU-2710 15.0 unmapped ·
     FU-2474 13.6 unmapped · FU-2256 12.5 unmapped · FU-2406 9.0 tooling
-  Done: 163 of 343 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 5/15 · P8 9/17 · P9 0/15 · P10 4/25 · P11 6/21 · P12 1/10 · P13 13/22 · P14 7/17 · P15 8/23 · P16 10/38.
-  Follow-up completion weighted by priority — P2: 99.2% of its rows' priority closed (625 of 642 rows); every phase's rows: 96.2% (the retired pre-plan queue left out).
-  Follow-ups: 213 open — 176 ride a plan item (1 high), 0 unscheduled, 37 awaiting the Owner; 1797 done, 20 dropped.
+  Done: 168 of 343 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 5/15 · P8 9/17 · P9 0/15 · P10 9/25 · P11 6/21 · P12 1/10 · P13 13/22 · P14 7/17 · P15 8/23 · P16 10/38.
+  Follow-up completion weighted by priority — P2: 99.2% of its rows' priority closed (625 of 642 rows); every phase's rows: 96.3% (the retired pre-plan queue left out).
+  Follow-ups: 214 open — 176 ride a plan item (1 high), 0 unscheduled, 38 awaiting the Owner; 1805 done, 20 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 163 of 343 plan entries done, 213 open rows)
+WHERE THIS IS GOING (generated — 168 of 343 plan entries done, 214 open rows)
   PACE, over the last 6 round(s) that closed anything (W3300, W3400, W3401, W3402, W3403, W3404): 7.83 rows closed per round, 1.33 found, net 6.5.
   RATE USED: 7.83 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: 16 open rows — not projected: only 2 of the last 6 build round(s) closed a row on P2.40 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's.
-  ALL OPEN ROWS: 213 — of which 176 ride a plan item ≈ 23 round(s) at the overall rate, and 37 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 180 open item(s) - 177 build ≈ 2950 round(s) at 0.06 item(s)/round, 3 owner-switch (not projected). 163 of 343 plan item(s) carry a DONE marker, across a span of 2681 round(s) (W449 to W3129) - a rate of 0.061 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 180 item(s) remain open, of which 76 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P2, P3, P4, P5, P7, P8, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 101 of 177 build item(s) carry a registered row; the other 76 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  ALL OPEN ROWS: 214 — of which 176 ride a plan item ≈ 23 round(s) at the overall rate, and 38 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687, FU-2727) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 175 open item(s) - 172 build ≈ 2775 round(s) at 0.062 item(s)/round, 3 owner-switch (not projected). 168 of 343 plan item(s) carry a DONE marker, across a span of 2681 round(s) (W449 to W3129) - a rate of 0.063 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 175 item(s) remain open, of which 71 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P2, P3, P4, P5, P7, P8, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 101 of 172 build item(s) carry a registered row; the other 71 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
   BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 16r— · P2.41 1r— · P3.32 1r— · P4.1 6r— · P4.2 2r— · P4.5 5r— · P5.1 9r— · P5.9 1r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
   BIGGEST BUNDLE: P2.40 — one subsystem, 9 row(s) across 1 file(s). It advances those items; only their own ACCEPT criteria close them.
@@ -1824,7 +1828,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 213 (176 scheduled, 1 high · 0 unscheduled · 37 awaiting the Owner) · done 1797 · dropped 20.
+Open 214 (176 scheduled, 1 high · 0 unscheduled · 38 awaiting the Owner) · done 1805 · dropped 20.
   P2.40 — THE FIFTEENTH TRUTH PASS
     FU-2429 [low] [p 21.0] The economy page still renders the retired ungated_bypass_logged transfer status and has no words for the new gate refusals — After W3201 a transfer whose gate is unavailable is refused with a 503 (and a cycle answers blocked_gate_unavailable or blocked_gate_unclear); EconomyOperations.tsx still has a branch for 'ungated_bypass_logged', which no transfer now returns, and shows the refusal only as a generic error. Render the refusal's own sentence and drop the dead branch. W3201's first review also retired 'allowed_action_retried' (the retry now runs inside the gate and answers the gate's own status with retried_inside_gate), so the page's branch for it is dead too. (found W3201 (the board and economy-transfer fail-opens, 2026-12-11))
     FU-2710 [medium] [p 15.0] The Owner's release manifests, outside documents and the lab's requests are not verified against the Owner's signing key: the reader accepts a record on the machine's checks alone — The Owner's ruling of 2026-12-12 ("go with your recommendations"; FU-2453 and FU-2685): one signing key, held only on the Owner's laptop and set up at Sitting 1, signs the Owner's release manifests, outside documents and the lab's requests. The readers (agentic_core/holds.py for release-manifest and external-document; agentic_core/owner_records.py writes them) verify no signature today. ACCEPT: each record carries the Owner's signature over its canonical fields; the public key is pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. No round or AI makes, holds or sees the private key. (found W3402 (the Owner's ruling of 2026-12-12, on FU-2453))
@@ -1944,14 +1948,14 @@ Open 213 (176 scheduled, 1 high · 0 unscheduled · 37 awaiting the Owner) · do
   P9.14 — A NEW ENTITY INHERITS THE CODE OF AN ORGANISATION, NEVER ANOTHER'S DATA
     FU-2580 [medium] [p 7.5] An entity's assurance profile, its mcp_profile key among it, is not carried by clone, succession and closure: those paths do not exist yet, and when they are built the profile must go with the entity — Registered by title by W2815 (V07, P13.12) and W2903 (MCP-A03, P14.4), merged round G03: the one entity profile (agentic_core/assurance/entity.py, data_path vsb_assurance) is written at birth and on an entity's next write, and read through its record route; the platform has no clone, succession or closure function today (only /establish, a division's born_of and the repository zip), so a later round that builds one must carry the profile history and the mcp_profile, never copy a parent's evidence or grants, and never let a successor claim its predecessor's certification. ACCEPT: when clone, succession or closure is built, the new or ending entity's profile history is carried (appended, never rewritten), its parent named, nothing of the parent's evidence, documents or grants copied; a guard drives each red. (found W2815 and W2903 (merged round G03))
     FU-2623 [low] [p 2.1] An entity's commission has no job kind of its own: its work on the native floor cannot start — W2013 (P7.14, merged round G07) opens commissions over an entity's own records, authorises them by the entity's own Board and refuses every job of the loop's code kinds (ENTITY_NO_CODE); but no job kind and runner does an entity commission's work on the native floor or the local model yet, so an entity's commission can be proposed and authorised and cannot move to in_progress. ACCEPT: one job kind (its switch off by default) whose runner reads the commission's need over the entity's own records only and composes on the native floor or the local model, never an outside model and never code; a guard drives one entity commission to delivered. (found W2013 (merged round G07, 2026-12-12))
-  P10.1 — EVERY SCIENCE SURFACE SAYS WHAT IT IS: A DRAFT, AN OUTLINE, A NAME OR A CANNED VALUE IS CALLED SO
-    FU-2246 [low] [p 6.4] The Experiment Designer's card and the Science Hub's description say the platform's AI designs "a rigorous study", which nothing here checks — SC01's review 2: apps/workstation-superapp/src/lib/toolRegistry.ts (the Experiment Designer's card, "Design a rigorous study from a hypothesis") and ScienceHub.tsx (its tab's description, "AI designs a rigorous study") call a model's draft rigorous, which no check here measures; the server's two docstrings (the module's, and the route's, which is served as its description) were reworded in SC02 (a model's draft of a study design; no study is run or checked), the pages were not (their files are SC06's). ACCEPT: both say the design is a draft composed by the model (or the floor) from the hypothesis, with no study run or checked, and no word rates its rigour; the page's test and fixture follow. (found W2302 (merged round SC02, 2026-12-05: W2302 and W2303), from the Science items P10.3 and P10.4)
   P10.5 — OUTBOUND SCHOLARLY RETRIEVAL IS ITS OWN SWITCH, ONE REGISTER AND ONE GATE, AND REFUSES BY DEFAULT
     FU-2297 [medium] [p 2.0] Which scholarly providers this platform may read from, and the Owner's dated decision for each, are the Owner's to record (Science question 3) — W2304 built the gate with every provider held: each "retrieval, not a model" row of docs/PERMITTED_USE.json has admission false and no admission_decision, so nothing is sent whatever the setting. Recommended: Crossref and Europe PMC first; OpenAlex, NCBI E-utilities, arXiv and ClinicalTrials.gov next; others deferred; scraping and licensed indexes never. ACCEPT: the Owner names the set; for each provider admitted, a round enters admission true with {by: the Owner, on: the date} in its PERMITTED_USE row, after its terms row is read (FU-SCI-m). (found W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6)
   P10.6 — CROSSREF AND EUROPE PMC, END TO END, ON A FROZEN FIXTURE CORPUS
     FU-2298 [medium] [p 2.0] The two scholarly providers' terms pages and API documentation were not read: the round's environment refused their hosts — On 2026-12-06 the round's environment refused Crossref's and Europe PMC's hosts (its proxy: no rule allows them), so the terms rows crossref-rest-api-terms and europe-pmc-web-services-terms are named_not_read with an empty permits (nothing is admitted), the operating rows' published rate figures are null, and the adapters' field names are the shapes as known when the round was built. ACCEPT: the Owner reads the two terms pages (or allows the hosts for one session of a round that reads them); a round enters each row with its page, read_on, read_by, says, permits (no wider than the page) and forbids, the published figures and the documentation's date in docs/SCHOLARLY_PROVIDERS.json, and checks the adapters' fields against the documentation. (found W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6)
-  P10.21 — CUS IS DESIGNED AND RECORDED AS A SCIENCE INSTRUMENT; NOTHING OF IT IS BUILT BEFORE THE GATE-4 CLEARANCE
-    FU-2667 [medium] [p 15.9] The CUS page in the Science Hub's Explore tab, stating 'design recorded; not cleared; nothing built' with the ledger's rejected and refused rows, is not built — W2324 (merged round G11) built Gate 4, CUS's design record and ledger, and the view the page reads (agentic_core/science/instruments.py explore_view: the status sentence and the rejected and refused rows by the wording a surface must use). The merged plan opens the Science Hub page once, in G15 (W2311, the Hub tabs), so the page and its read route are not built here and P10.21 is not marked done. ACCEPT: the Explore tab's CUS page reads explore_view through a read-only Science route (no route path names CUS while it is not cleared: the census in test_w2324_), shows the not-cleared sentence and the rejected and refused rows, never the refused figure; then P10.21 is marked done. (found G11 (W2324, SC13; P10.21 clause 5))
+  P10.14 — A DOSSIER IS ASSEMBLED FROM RECORDS IN EIGHT PARTS; THE TRANSLATION PART IS ASSESSED APART, NEVER ADVICE
+    FU-2729 [low] [p 1.4] No route asks the native model for a screening suggestion: a review's suggestions are machinery only — W2312 (merged round G15, P10.12 clause 3): review.suggest keeps a model's suggestion as one (never a screening, applied only by a person, a model asked twice never two reviewers), but no route asks the native model for a suggestion, so a person screens every record unaided. ACCEPT: a route (behind H48) asks the native model, with the protocol's criteria and the record's held words, for an include / exclude / unsure suggestion with its reason code, kept by review.suggest and shown as the model's; on the floor it says none was made; the guard drives it. (found W2312 (merged round G15, 2026-12-12), from the Science item P10.12 clause 3)
+  P10.17 — THE OBSERVATORY: THE PERSON'S OWN SAVED SEARCHES WATCHED, FINDINGS AS PROPOSALS; THE SECOND PROVIDER SET
+    FU-2728 [low] [p 1.4] The deep enquiry's one hop of citation lookup is made by no provider here: neither admitted adapter offers one — W2310 (merged round G15, P10.11 clause 1): the deep mode makes one hop of citation lookup where a provider offers it; Crossref's and Europe PMC's adapters (agentic_core/science/providers/) declare no citation operation, so the read stage says 'no provider here offers a citation lookup, so none was made'. ACCEPT: when a provider of the second set (P10.17's, merged round G33) offers citations through the one egress gate, its adapter exposes them and the deep mode's read stage makes the one hop and records its count; until then the stage says none was made. (found W2310 (merged round G15, 2026-12-12), from the Science item P10.11 clause 1)
   P11.7 — THE APPEARANCE IS CHECKED IN CI, WITHIN THE MINUTES CAP AND THE STORAGE LIMIT
     FU-2241 [medium] [p 4.1] The appearance step runs no accessibility rule engine yet (MQ32: one pinned, dev-only, offline engine beside the in-house checks) — W2403 (merged round D02) built the appearance step's own checks; the Owner's yes to MQ32 (4 Dec) adds one pinned, dev-only, offline accessibility rule engine in the same step, reporting findings and never compliance. It is not in the tree's dependencies, and adding it changes the lockfile, which this round does not touch. ACCEPT: the engine pinned as a dev dependency (never in the production build), run in the step on the same loads with its findings listed as findings, its leg red on a planted unlabelled control, and the step's added seconds stated. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
   P11.8 — THE SHARED COMPONENTS ARE BUILT ON TOKENS AND SAY HONESTLY WHAT STATE THEY ARE IN
@@ -2127,6 +2131,7 @@ Open 213 (176 scheduled, 1 high · 0 unscheduled · 37 awaiting the Owner) · do
     FU-2669 [medium] The Owner writes the replay's held-out case and seals it at their own terminal, so the loop is measured on a defect no AI agent has read — Review 2 of G07 closed FU-2625: a held-out replay case is never in the repository in plain text. docs/REPLAY_SET.json (version 2) holds none; it records only the digests of the Owner's sealed cases (held_out.sealed), and the one case held out before (W3201's) was written by an AI agent, so it is an ordinary case now. G02's mechanism is reused: python -m agentic_core.owner_records holdout seal-cases --purpose replay --cases FILE (FILE outside the repository: one case of REPLAY_SET's shape with held_out true, chosen by the Owner from a fixed defect no AI session was shown as held out) seals it under the Owner's holdout seed (FU-2601's commitment), removes the plain file and appends its digests to the set; holdout replay --cases FILE.sealed --hypothesis H --baseline B --control C runs it on the development worker and prints the measures only. Both refuse a pipe or an AI agent's session. No round and no AI writes, chooses or sees a held-out case. ACCEPT: the Owner's commitment exists (FU-2601), at least one held-out case is sealed and its digest committed in docs/REPLAY_SET.json, and one holdout replay of it run on the worker, its measures kept. (found W2011 review 2 (merged round G07, 2026-12-12))
     FU-2683 [medium] E1, the lab's calibration run, has not been run: the Owner runs it on the development worker — G09 (W2503, P12.4 clause 6) built the lab's runner, E1's drive, verifier and calibration rule, and kept docs/lab_runs/E1.json as a whole record whose trials are all 'not run' (not calibrated). The item makes the lab a command the Owner runs on the development cloud worker (MQ35-MQ36), never a builder's or CI's run. ACCEPT: the Owner runs 'python -m agentic_core.lab run E1 --root DIR' on a development worker (WS_LOOP_WORKER=on, never the release machine); its record replaces docs/lab_runs/E1.json; the record states whether the baseline (the commit before W1761) lost an update in at least one trial and the candidate (W1761) in none, and the lab is called calibrated only then. (found G09 (W2503, P12.4))
     FU-2684 [medium] The agent environments' clean reference runs are the Owner's env command on a worker; calibration read reference end states — G09 (W2506, P12.6 clause 4) calibrated every verifier against its planted wrong end state (12 of 12 FAIL) and a clean reference END STATE (12 of 12 PASS) in agentic_core/lab/fixtures.py. A clean reference RUN of each environment, on the floor in a served tester sandbox, is 'python -m agentic_core.lab env all --root DIR' on a development worker, which only the Owner runs. ACCEPT: the Owner's env run's record is kept with every case and its denominator; an environment whose clean run fails is a FOLLOWUPS row naming it; the set is called calibrated on live runs only when every plant fails and every clean run passes. (found G09 (W2506, P12.6))
+    FU-2727 [medium] The appraisal tools' own terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form opens, and AMSTAR 2's item words are not entered — W2319 (merged round G15, P10.13 clause 2) built the forms behind a terms-read record: a form opens only when its docs/SOURCES.json row (rob2-tool-terms, robins-i-tool-terms, amstar2-tool-terms) is current with its page, date and reader. This round reads nothing outside the machine, so each row is named_not_read and every form refuses to open; AMSTAR 2's sixteen items are numbered only, their words to be entered from the tool's own document once its terms are read. ACCEPT: the Owner (or a round given each publisher's host) reads each tool's terms and enters the row with its page, date, reader, says and permits (no wider than the page); where the terms allow the tool's use in software the form opens, AMSTAR 2's item words entered from its document; where they do not, the form stays shut and says so. (found W2319 (merged round G15, 2026-12-12), from the Science item P10.13 clause 2)
     FU-1288 [low] OWNER: at the first deploy, restore the data disk once from its snapshot, watching — W1137 drilled the restore and the rollback on this machine with Docker, and wrote the Google Cloud restore into docs/DEPLOYMENT.md (step 9) from Google's own references. A restore from a real snapshot can only be driven in your project. RECOMMENDED (accepted 2026-11-20): the day after the first deploy, once the schedule has taken a snapshot, run step 9 with the platform's address open, see the made-up project you wrote before it still there, and delete the old disk. It is the restore FU-1095's uptime drill pairs with. (found W1137 (FU-603 part 3: the restore and rollback drilled on this machine))
     FU-1818 [low] OWNER: five to eight short interviews with teachers or tutors, using the drafted scripts, before the first offer is chosen — P5.7's working papers lead with one hypothesis - lesson plans and feedback that a teacher or tutor checks before use - and which offer comes first is yours, after the interviews; the seventh investment gate is a first offer the interviews support, and no interview is recorded in the tree. RECOMMENDED (accepted 2026-11-20, evening): five to eight short interviews with the drafted scripts, then choose; every public draft stays DRAFT - NOT APPROVED FOR PUBLICATION until then. OWNER RULING 2026-11-22 (the recommendations accepted): at the end of each interview the teacher is shown the floor's output and the local model's output on the same invented sample, each labelled with what served it, and the notes record which one the teacher judged; the first offer's gate (the seventh investment gate) is evidenced when at least five interviews are recorded in the notes template and the Owner's choice is recorded with its reasons. (found W1174 (the Owner's decisions of the evening of 2026-11-20, recommendation 5))
     FU-1839 [low] OWNER: after the first deploy, the channel test and the price test the canvas names first, each your act — P5.6 left building what would measure each metric for the Owner to schedule (its BOUNDARY; docs/business/METRICS_MEASURED.md), and the ratified canvas names three hypotheses to test first: the return (block 1), the channel (block 3) and the price (block 5). No row held them, though the plan's list of what is with the Owner said it was the whole list. OWNER RULING 2026-11-22 (the recommendation accepted): they are on the Owner's list now, in this row. The return measurement (one sign-in day per person) is built as a pre-flight of the invited stage (P4.2), a round's work. After the first deploy come the channel test (the group's leader is shown the product) and the price test (three to five would-be founders are shown the £99 as set and not charged, and nothing is sold), each the Owner's act. Learners across the platform, a person completing a task and time to a first useful output are carried by this row, not yet scheduled. (found W1192 (the Owner's decisions of 2026-11-22))
@@ -11213,7 +11218,7 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       CONSOLIDATED 2026-12-04 (W2600): no outside party is approached for a labelled set before the product is
       complete; until then every surface says "uncalibrated" (MQ17, answered as recommended, ruled 4 Dec).
       ROUNDS: SC05 (one review); briefs W2309.
- P10.11 THE ENQUIRY ASSISTANT: MODES THAT DIFFER IN WHAT RUNS, A RECORD OF EACH STAGE, AND THE SCIENCE HUB'S NEW TABS.
+ P10.11 ✅ DONE W2311 THE ENQUIRY ASSISTANT: MODES THAT DIFFER IN WHAT RUNS, A RECORD OF EACH STAGE, AND THE SCIENCE HUB'S NEW TABS.
       [chartered W2600 · W2310, W2311, SC06 · input 17-20, 70, 73; census B24, B29-B32, B81, B83]
       CLAUSES: (1) POST /api/v1/science/enquiry: modes quick (one provider, 20 records, levels A and G), standard (both
       providers, 100 records, A-B-G, abstracts read), deep (admitted providers, 300 records, one hop of citation lookup
@@ -11233,7 +11238,16 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       for a non-review account; ScienceHub's CRLF kept.
       NOT: a persona of specialists; a chain-of-thought panel.
       ROUNDS: SC06 (one review); briefs W2310, W2311.
- P10.12 A NARRATIVE, SCOPING OR RAPID REVIEW RUNS AS A RECORDED, VERSIONED WORKFLOW.
+      DONE 2026-12-12 (merged round G15, W2310 + W2311): agentic_core/science/enquiry.py runs the three modes from
+      its declared table (quick, standard, deep: providers, records, levels), records each stage (screen, plan,
+      search, dedup, read, verify, draft) with its start, end, counts and outcome, and answers the verified list
+      first; a synthesis only by the native model (a drafter the API hands in), every sentence citing a held span
+      or withheld and listed; on the floor "no synthesis on this machine"; review, dossier, monitoring and
+      computational are routed. The Science Hub's tabs Discover, Review, Investigate (the four tools), Explore
+      (with FU-2667's instrument page), Manage and Verify (P10.9 on what is pasted), each reading its own route
+      and held in the hold's words (HS-1 is H46; reviews are H48). Held by test_w2310_ and test_w2311_, blinds
+      red. FU-2246 closed here.
+ P10.12 ✅ DONE W2313 A NARRATIVE, SCOPING OR RAPID REVIEW RUNS AS A RECORDED, VERSIONED WORKFLOW.
       [chartered W2600 · W2312, W2313, SC07 · input 21-26, 28, 29, 59; census B33-B38, B40, B41, B70]
       IN FULL: A NARRATIVE, SCOPING OR RAPID REVIEW RUNS AS A RECORDED WORKFLOW: PROTOCOL, SEARCH, SCREENING,
       EXTRACTION, SYNTHESIS, FLOW COUNTS AND EXPORT, VERSIONED.
@@ -11254,7 +11268,16 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       label is narrative/scoping/rapid, never "systematic"; a model suggestion applied without a person is refused.
       NOT: the word "systematic"; a quality score; a count typed by hand.
       ROUNDS: SC07 (one review); briefs W2312, W2313.
- P10.13 A REVIEW IS CALLED SYSTEMATIC ONLY WHEN ITS WORKFLOW WAS; APPRAISAL IS A PERSON'S; META-ANALYSIS COMPUTED.
+      DONE 2026-12-12 (merged round G15, W2312 + W2313): agentic_core/science/review.py keeps a review run in its
+      owner's Science store: the protocol frozen by digest (a later change a new version, the frozen one byte for
+      byte), P10.7's search attached, a person's screening bound to the digest (a model's suggestion kept as one
+      and applied only by a person), extraction with spans or "not reported", flow counts computed from the
+      records in the PRISMA 2020 structure (a planted edit refused on read), statements linked to claims, and the
+      deliverable's 22 sections (PRISMA-ScR's items; not applicable said) labelled narrative, scoping or rapid,
+      never systematic; api/deliverables.py never composes one. Export waits for P10.23 (G25). Hold H48 (HS-2).
+      Held by test_w2312_ and test_w2313_, blinds red; FU-2729 (a route asking the native model for a suggestion)
+      rides P10.14.
+ P10.13 ✅ DONE W2319 A REVIEW IS CALLED SYSTEMATIC ONLY WHEN ITS WORKFLOW WAS; APPRAISAL IS A PERSON'S; META-ANALYSIS COMPUTED.
       [chartered W2600 · W2319, SC10 · input 22, 27, 29, 61; census B34, B37, B39, B41, B72]
       IN FULL: A REVIEW IS CALLED SYSTEMATIC ONLY WHEN ITS WORKFLOW WAS; APPRAISAL IS A PERSON'S; A META-ANALYSIS IS
       COMPUTED.
@@ -11272,6 +11295,13 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       leaves the previous version byte-identical.
       NOT: an AI appraisal; an endorsement; a fabricated effect size, p-value, interval or heterogeneity figure.
       ROUNDS: SC10 (one review); briefs W2319.
+      DONE 2026-12-12 (merged round G15, W2319): "systematic review" only for a systematic protocol whose every
+      record two different accounts screened blind, each disagreement resolved on record (else "structured review
+      (not systematic)"); agentic_core/science/appraisal.py's forms for RoB 2, ROBINS-I and AMSTAR 2 open only
+      when the tool's terms row is read (none is: FU-2727, the Owner's), a person completes them and no overall
+      score is composed; GRADE rows "entered by <account>"; a pooled estimate only through stats.meta_analysis
+      from numbers extracted with spans, else "not computed: ..."; a living update is a proposal and a new
+      version, the previous byte-identical; PRISMA-S listed as a mapping. Held by test_w2319_, blinds red.
  P10.14 A DOSSIER IS ASSEMBLED FROM RECORDS IN EIGHT PARTS; THE TRANSLATION PART IS ASSESSED APART, NEVER ADVICE.
       [chartered W2600 · W2320, SC11 · input 30-32; census B42]
       IN FULL: A DOSSIER IS ASSEMBLED FROM RECORDS IN EIGHT PARTS, WITH THE TRANSLATION PART ASSESSED SEPARATELY AND
@@ -11380,7 +11410,7 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       CONSOLIDATED 2026-12-04 (W2600): the expression grammar is one module, agentic_core/simulation/expr.py, shared
       with the vision's simulation (W1925), built by whichever starts first.
       ROUNDS: SC09 (one review); briefs W2317.
- P10.20 EVERY COMPUTATION HAS A MANIFEST AND AN ENVELOPE; A RERUN IS COMPARED, AND A RERUN IS NOT A REPLICATION.
+ P10.20 ✅ DONE W2318 EVERY COMPUTATION HAS A MANIFEST AND AN ENVELOPE; A RERUN IS COMPARED, AND A RERUN IS NOT A REPLICATION.
       [chartered W2600 · W2318, SC10 · input 56, 63-65; census B67, B74, B76, C8]
       CLAUSES: (1) a run manifest for P10.18 and P10.19: question, data digests, code revision (git describe at boot),
       dependency lock digest (requirements.txt hash), environment (Python version, platform), parameters with units,
@@ -11398,7 +11428,16 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       run-record fields live in agentic_core/runs_manifest.py, created by the lab's W2503 (O02), and this item adds the
       science fields.
       ROUNDS: SC10 (one review); briefs W2318.
- P10.21 CUS IS DESIGNED AND RECORDED AS A SCIENCE INSTRUMENT; NOTHING OF IT IS BUILT BEFORE THE GATE-4 CLEARANCE.
+      DONE 2026-12-12 (merged round G15, W2318): agentic_core/science/runs.py runs a declared model or a
+      statistics method screened first, admitted by the work budget, in a contained child (sandbox/contain.py)
+      under docs/SCIENCE_ENVELOPES.json's profile (inline, or long as science_compute, its runner registered, its
+      switch off, cancellable), stopping at a named limit; the manifest's science fields are
+      runs_manifest.SCIENCE_FIELDS beside the lab's; a rerun is compared ("identical" or "differs: <fields>") and
+      labelled "rerun on this platform; not an independent replication" on the run, the route and the page. Held
+      by test_w2318_, blinds red. Review 1 (G15): the child now runs under the sandbox's block with the network
+      none (the envelope table says so and the code refuses a table that does not), the live tree and data root
+      denied, writes only in its folder; the child refuses to compute without the block (test_w2318_review1_).
+ P10.21 ✅ DONE W2311 CUS IS DESIGNED AND RECORDED AS A SCIENCE INSTRUMENT; NOTHING OF IT IS BUILT BEFORE THE GATE-4 CLEARANCE.
       [chartered W2600 · W2324, SC13 · input 8, 39-43, 52, 74; census A19-A21, A24, B10, B50-B54, B84]
       IN FULL: CUS IS DESIGNED AS A SCIENCE INSTRUMENT AND RECORDED, WITH ITS CLAIM-CORRECTION LEDGER, AND NOTHING OF
       IT IS BUILT UNTIL THE OWNER'S GATE-4 CLEARANCE IS ON RECORD.
@@ -11433,6 +11472,10 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       is G15's (the Science Hub page, opened once by the merged plan): FU-2667, batched into W2311, so this item is
       not marked done. Whether CUS is cleared is the Owner's (FU-2660; the 6 Dec 18:05 ruling unheld SC14's build,
       G33). FU-2125 rode here (every economy hold title reserved). Held by test_w2324_, blinds red.
+      DONE 2026-12-12 (merged round G15, W2311 with FU-2667): clause 5's page is built: GET
+      /api/v1/science/instruments/explore (its path names no instrument) serves explore_view, and the Explore tab
+      shows the not-cleared sentence and the rejected and refused rows, never a refused figure. Whether CUS is
+      cleared stays the Owner's (FU-2660).
  P10.22 AFTER THE GATE-4 CLEARANCE ONLY: CUS INCREMENTS 1-2, ON SOURCED DATA AND BENCHMARKED CASES.
       [chartered W2600 · W2325, W2326, SC14 · input 40, 44-51; census B55-B61, C9]
       IN FULL: AFTER CLEARANCE ONLY: CUS INCREMENTS 1-2 - A SCALE NAVIGATOR OVER SOURCED DATA, A PATTERN EXPLORER AND

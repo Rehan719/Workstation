@@ -65,6 +65,15 @@ _TYPES: Dict[str, List[str]] = {
     "service": ["Service Overview", "Offering", "Delivery Model", "Pricing", "SLA & Quality", "Next Steps"],
     "brief": ["Objective", "Context", "Key Factors", "Approach", "Next Steps"],
 }
+#  W2313 (merged round G15; P10.12 cl 7) - TYPES ASSEMBLED FROM RECORDS, NEVER COMPOSED. A Science review's deliverable
+#  is drawn from its run's own records (agentic_core/science/review.py make_deliverable: the 22 PRISMA-ScR items as its
+#  sections, a section that does not apply said so, its flow counts computed from the records); this route never
+#  composes one, so the type's name is refused here, with or without sections, and the catalogue lists it apart
+_ASSEMBLED_TYPES: Dict[str, Dict[str, str]] = {
+    "science_review": {"assembled_by": "POST /api/v1/science/reviews/{review_id}/actions (make_deliverable)",
+                       "said": "a Science review's deliverable is assembled from its run's own records, never "
+                               "composed here"},
+}
 
 
 #  ══ W1685 (P5.13 FU-1985, P5.12 FU-1986) - TWO ASKS THE DELIVERABLES DO NOT COMPOSE, read before anything is composed ══
@@ -1438,6 +1447,7 @@ def _refine_kept1708(rec: Any, content: Any = "") -> Optional[Dict[str, Any]]:
 @router.get("/types")
 async def deliverable_types():
     return {"types": [{"id": k, "sections": v} for k, v in _TYPES.items()],
+            "assembled_from_records": [{"id": k, **v} for k, v in _ASSEMBLED_TYPES.items()],   # W2313
             "posture": "in-house-first"}
 
 
@@ -1498,6 +1508,9 @@ from agentic_core.api.operational_excellence import spans_run    # W847 (FU-1121
 async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_user)):
     """Produce a new LIVING deliverable on the native fabric (in-house provenance)."""
     _load()            # W1734 (FU-1970) - a store that cannot be read whole is refused before anything is composed
+    if str(req.type or "").strip().lower() in _ASSEMBLED_TYPES:      # W2313 - assembled from records, never composed
+        _as2313 = _ASSEMBLED_TYPES[str(req.type).strip().lower()]
+        raise HTTPException(status_code=409, detail=f"{_as2313['said']}: {_as2313['assembled_by']}.")
     if req.type not in _TYPES and not req.sections:
         raise HTTPException(status_code=400,
                             detail=f"Unknown type '{req.type}'. Known: {list(_TYPES)} (or pass sections).")

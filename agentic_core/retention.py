@@ -402,6 +402,12 @@ PROCESS_MEMORY = {
                                                          "and next time, counts only, no person's words"),
     "agentic_core/science/egress.py:_CIRCUITS": _pm(False, "per scholarly provider (W2304): its circuit breaker's "
                                                           "failure counts and state, no person's words"),
+    #  W2318 (merged round G15) - the tree's code revision, read once per process for every run's manifest
+    "agentic_core/science/runs.py:_CODE_REVISION": _pm(False, "the tree's own code revision (git describe), read once "
+                                                              "per process; no person's words"),
+    #  G15 review 1 - the one temporary folder (a link to agentic_core/) the runs' contained children import from
+    "agentic_core/science/runs.py:_LIB": _pm(False, "the path of this process's temporary folder holding a link to the "
+                                                    "package's code for the runs' children; no person's words"),
 }
 
 

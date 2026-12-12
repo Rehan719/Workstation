@@ -405,6 +405,12 @@ for _p, _k, _w in (("/api/v1/science/sources/{source_id}", "source_id", "a perso
                    ("/api/v1/science/claims/{science_claim_id}", "science_claim_id",
                     "a person's claim in their evidence store, with its links (W2303)")):
     ROUTE_CLASS[("GET", _p)] = (DRIVEN, _w, _k)
+#  review 2 (G15): merged round G15's routes keyed on a person's enquiry and review run (W2310, W2312, W2313, W2319)
+#  had no class, so test_w1974_ and test_w1719_ L1 read class None; each is read or acted on in the caller's own file
+#  (or, for a review, by a screener its owner named), and test_w1719_'s recipes drive them as a second person
+KINDS["enquiry_id"] = (DRIVEN, "a person's enquiry with its stage records, in their evidence store (W2310)")
+KINDS["review_id"] = (DRIVEN, "a person's review run, reached by its owner and the screeners its owner named only "
+                              "(W2312, W2313, W2319)")
 #  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:

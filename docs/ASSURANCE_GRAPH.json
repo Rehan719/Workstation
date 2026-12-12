@@ -1752,6 +1752,7 @@
     "test_w1716_",
     "test_w2003_",
     "test_w2111_",
+    "test_w2318_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2219,7 +2220,7 @@
     "test_w2300_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.2",
@@ -2316,8 +2317,10 @@
   {
    "id": "P10.11",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2311",
    "guards": [
+    "test_w2310_",
+    "test_w2311_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2325,8 +2328,10 @@
   {
    "id": "P10.12",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2313",
    "guards": [
+    "test_w2312_",
+    "test_w2313_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2334,8 +2339,9 @@
   {
    "id": "P10.13",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2319",
    "guards": [
+    "test_w2319_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2347,7 +2353,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P10.15",
@@ -2375,7 +2381,7 @@
     "test_w2205_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P10.18",
@@ -2400,9 +2406,10 @@
   {
    "id": "P10.20",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2318",
    "guards": [
     "test_w1762_",
+    "test_w2318_",
     "test_w2503_",
     "test_w2600_"
    ],
@@ -2411,13 +2418,14 @@
   {
    "id": "P10.21",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2311",
    "guards": [
     "test_w1728_",
+    "test_w2311_",
     "test_w2324_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.22",
@@ -4039,6 +4047,12 @@
    "built": false,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H48",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
@@ -4173,7 +4187,7 @@
   },
   {
    "id": "science",
-   "routes": 14,
+   "routes": 29,
    "pages": 0
   },
   {
@@ -4193,7 +4207,7 @@
   }
  ],
  "census": {
-  "routes": 986,
+  "routes": 1001,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4201,7 +4215,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 47,
+   "hold": 48,
    "layer": 7,
    "library": 591,
    "mcp_projection": 7,
@@ -4211,7 +4225,7 @@
    "provider": 3,
    "realm": 4,
    "resource": 76,
-   "route": 986,
+   "route": 1001,
    "route_group": 125,
    "step": 29,
    "store": 221,
@@ -4248,6 +4262,7 @@
    "ops_support_consents.json",
    "ops_verifications.json",
    "org_g17",
+   "science_reviews",
    "vsb_assurance"
   ]
  },

@@ -1122,6 +1122,13 @@
     "scripts/round_tools/captures/w1004_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/domains/ScienceHub.g15.fixture.json": {
+   "written_by": [
+    "W2310",
+    "W2311"
+   ],
+   "how": "W2310 + W2311 (merged round G15, P10.11): ScienceHub.g15.fixture.json holds the science routes' answers on a fresh made-up data root with sign-in off, the hazard screen reading the suite's test-only placeholder file and every search answered by a stand-in adapter (three made-up records; nothing left the machine): GET /api/v1/science/enquiry/modes, POST /api/v1/science/enquiry (quick, on the floor), agentic_core/science/enquiry.py run's own answer with a stand-in native drafter (one sentence shown, one withheld), POST /api/v1/science/verify, GET /api/v1/science/reviews (empty, then with one scoping review), GET /api/v1/science/reviews/{id} after it started and searched, GET /api/v1/science/instruments/explore and GET /api/v1/science/runs/envelopes, each answer dumped as the route gave it; \"held\" is the hold's own sentence (agentic_core/holds.py HELD_TEXT). Its capture script is not kept in the tree."
+  },
   "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.fixture.json": {
    "written_by": [
     "W926"

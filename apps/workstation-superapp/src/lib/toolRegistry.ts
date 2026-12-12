@@ -33,7 +33,7 @@ export const TOOL_REGISTRY: DomainTools[] = [
     //  review: each card says what comes out
     form('research', 'Research Synthesiser', 'A structured draft composed by the model, with no sources retrieved, on a research question seen through the methodology you choose.'),
     form('hypothesis', 'Hypothesis Generator', 'Candidate hypotheses for a research question: a null and an alternative, a rationale and a suggested test. Any feasibility or novelty figure in the text is the composing model’s own estimate, not a measurement.'),
-    form('design', 'Experiment Designer', 'Design a rigorous study from a hypothesis: variables, controls, sampling and power, procedure, analysis plan, validity, ethics.'),
+    form('design', 'Experiment Designer', 'A draft study design composed by the model (or the floor) from a hypothesis: variables, controls, sampling and power, procedure, analysis plan, validity, ethics. No study is run or checked.'),   // FU-2246 (G15, W2311)
     form('literature', 'Literature Review', 'A themed outline and search strategy for a review you would run (themes, search terms, gaps); no search is run here.'),
   ]},
   { name: 'Education', route: '/education', tools: [

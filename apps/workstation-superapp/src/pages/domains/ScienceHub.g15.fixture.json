@@ -1,0 +1,1052 @@
+{
+ "modes": {
+  "modes": {
+   "quick": {
+    "providers": 1,
+    "records": 20,
+    "levels": [
+     "A",
+     "G"
+    ],
+    "abstracts": false,
+    "citation_hop": false,
+    "said": "one provider, at most 20 records, identity (A) and current validity (G)"
+   },
+   "standard": {
+    "providers": 2,
+    "records": 100,
+    "levels": [
+     "A",
+     "B",
+     "G"
+    ],
+    "abstracts": true,
+    "citation_hop": false,
+    "said": "two providers, at most 100 records, identity (A), bibliographic accuracy (B) and current validity (G), the abstracts read"
+   },
+   "deep": {
+    "providers": null,
+    "records": 300,
+    "levels": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G"
+    ],
+    "abstracts": true,
+    "citation_hop": true,
+    "said": "every provider with an adapter, at most 300 records, one hop of citation lookup where a provider offers it, levels A to G with source fidelity (D) and claim support (E) on the synthesis's cited sentences"
+   }
+  },
+  "routed": {
+   "review": "a review run (P10.12): the Review tab, /api/v1/science/reviews",
+   "dossier": "a dossier (P10.14): not built yet (merged round G25)",
+   "monitoring": "monitoring (P10.17): not built yet (merged round G33)",
+   "computational": "a computation (P10.19): /api/v1/science/runs, with its manifest and envelope (P10.20)"
+  },
+  "stages": [
+   "screen",
+   "plan",
+   "search",
+   "dedup",
+   "read",
+   "verify",
+   "draft"
+  ]
+ },
+ "enquiry_floor": {
+  "state": "answered",
+  "sent": true,
+  "kept": true,
+  "manifest_said": "All 1 providers asked answered and nothing was cut; 3 records returned, 3 kept; evidence up to 2026-12-12T17:17:06Z.",
+  "id": "enq-1dbe10d8e37e4256",
+  "vsb_id": null,
+  "question": "a made-up capture question",
+  "mode": "quick",
+  "limits": {
+   "providers": 1,
+   "records": 20,
+   "levels": [
+    "A",
+    "G"
+   ],
+   "abstracts": false,
+   "citation_hop": false,
+   "said": "one provider, at most 20 records, identity (A) and current validity (G)"
+  },
+  "retrieval_id": "ret-e9d7eb56dcbe4c38",
+  "stages": [
+   {
+    "stage": "screen",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "not_refused",
+    "counts": {}
+   },
+   {
+    "stage": "plan",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "planned",
+    "counts": {
+     "providers": 1,
+     "records_at_most": 20,
+     "terms": 1
+    }
+   },
+   {
+    "stage": "search",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "searched",
+    "counts": {
+     "providers_answered": 1,
+     "returned": 3,
+     "kept": 3
+    }
+   },
+   {
+    "stage": "dedup",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "joined",
+    "counts": {
+     "merged": 0,
+     "possible_duplicates_for_the_person": 0
+    }
+   },
+   {
+    "stage": "read",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "read",
+    "counts": {
+     "records": 3,
+     "cut_by_the_mode": 0,
+     "abstracts_read": 0,
+     "citation_hop": "not in this mode"
+    }
+   },
+   {
+    "stage": "verify",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "computed",
+    "counts": {
+     "records": 3,
+     "levels": [
+      "A",
+      "G"
+     ]
+    }
+   },
+   {
+    "stage": "draft",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "no_spans",
+    "counts": {
+     "sentences_shown": 0,
+     "sentences_withheld": 0
+    }
+   }
+  ],
+  "created_at": "2026-12-12T17:17:06Z",
+  "answer": {
+   "verified": [
+    {
+     "source_id": "src-744f74a7ba284974",
+     "title": "A made-up study number 0",
+     "ids": {
+      "doi": "10.5555/made-up.capture.0"
+     },
+     "from": "retrieved from madeupprov",
+     "abstract": null,
+     "abstract_said_by": null,
+     "span_ids": [
+      "spn-d6c32fa61c1b4474"
+     ],
+     "levels": [
+      {
+       "level": "A",
+       "name": "identity",
+       "outcome": "resolved",
+       "said": "identity resolved",
+       "basis": "a lookup of the reference's DOI or PMID at a provider",
+       "at": "2026-12-12"
+      },
+      {
+       "level": "G",
+       "name": "current validity",
+       "outcome": "none_known",
+       "said": "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+       "basis": "the notices the provider gave on the checked date",
+       "at": "2026-12-10"
+      }
+     ],
+     "words": [
+      "identity resolved",
+      "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026"
+     ]
+    },
+    {
+     "source_id": "src-c0c754de6489422f",
+     "title": "A made-up study number 1",
+     "ids": {
+      "doi": "10.5555/made-up.capture.1"
+     },
+     "from": "retrieved from madeupprov",
+     "abstract": null,
+     "abstract_said_by": null,
+     "span_ids": [
+      "spn-428b3e611a874a74"
+     ],
+     "levels": [
+      {
+       "level": "A",
+       "name": "identity",
+       "outcome": "resolved",
+       "said": "identity resolved",
+       "basis": "a lookup of the reference's DOI or PMID at a provider",
+       "at": "2026-12-12"
+      },
+      {
+       "level": "G",
+       "name": "current validity",
+       "outcome": "none_known",
+       "said": "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+       "basis": "the notices the provider gave on the checked date",
+       "at": "2026-12-10"
+      }
+     ],
+     "words": [
+      "identity resolved",
+      "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026"
+     ]
+    },
+    {
+     "source_id": "src-b6105bc1547a429c",
+     "title": "A made-up study number 2",
+     "ids": {
+      "doi": "10.5555/made-up.capture.2"
+     },
+     "from": "retrieved from madeupprov",
+     "abstract": null,
+     "abstract_said_by": null,
+     "span_ids": [
+      "spn-2d177f3c769a439c"
+     ],
+     "levels": [
+      {
+       "level": "A",
+       "name": "identity",
+       "outcome": "resolved",
+       "said": "identity resolved",
+       "basis": "a lookup of the reference's DOI or PMID at a provider",
+       "at": "2026-12-12"
+      },
+      {
+       "level": "G",
+       "name": "current validity",
+       "outcome": "none_known",
+       "said": "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+       "basis": "the notices the provider gave on the checked date",
+       "at": "2026-12-10"
+      }
+     ],
+     "words": [
+      "identity resolved",
+      "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026"
+     ]
+    }
+   ],
+   "synthesis": {
+    "state": "no_spans",
+    "said": "no synthesis: no span's text is held for these records, so no sentence could cite one",
+    "sentences": [],
+    "withheld": []
+   },
+   "library": [],
+   "index": {
+    "from": "the platform's index (P3.22)",
+    "said": "not consulted by this enquiry"
+   }
+  }
+ },
+ "enquiry_drafted": {
+  "state": "answered",
+  "sent": true,
+  "kept": true,
+  "manifest_said": "All 1 providers asked answered and nothing was cut; 3 records returned, 3 kept; evidence up to 2026-12-12T17:17:06Z.",
+  "id": "enq-2a104b79cae944b4",
+  "vsb_id": null,
+  "question": "a made-up capture question, drafted",
+  "mode": "standard",
+  "limits": {
+   "providers": 2,
+   "records": 100,
+   "levels": [
+    "A",
+    "B",
+    "G"
+   ],
+   "abstracts": true,
+   "citation_hop": false,
+   "said": "two providers, at most 100 records, identity (A), bibliographic accuracy (B) and current validity (G), the abstracts read"
+  },
+  "retrieval_id": "ret-d155859584c447f9",
+  "stages": [
+   {
+    "stage": "screen",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "not_refused",
+    "counts": {}
+   },
+   {
+    "stage": "plan",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "planned",
+    "counts": {
+     "providers": 1,
+     "records_at_most": 100,
+     "terms": 1
+    }
+   },
+   {
+    "stage": "search",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "searched",
+    "counts": {
+     "providers_answered": 1,
+     "returned": 3,
+     "kept": 3
+    }
+   },
+   {
+    "stage": "dedup",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "joined",
+    "counts": {
+     "merged": 0,
+     "possible_duplicates_for_the_person": 0
+    }
+   },
+   {
+    "stage": "read",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "read",
+    "counts": {
+     "records": 3,
+     "cut_by_the_mode": 0,
+     "abstracts_read": 3,
+     "citation_hop": "not in this mode"
+    }
+   },
+   {
+    "stage": "verify",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "computed",
+    "counts": {
+     "records": 3,
+     "levels": [
+      "A",
+      "B",
+      "G"
+     ]
+    }
+   },
+   {
+    "stage": "draft",
+    "started_at": "2026-12-12T17:17:06Z",
+    "ended_at": "2026-12-12T17:17:06Z",
+    "outcome": "drafted",
+    "counts": {
+     "sentences_shown": 1,
+     "sentences_withheld": 1
+    }
+   }
+  ],
+  "created_at": "2026-12-12T17:17:06Z",
+  "answer": {
+   "verified": [
+    {
+     "source_id": "src-744f74a7ba284974",
+     "title": "A made-up study number 0",
+     "ids": {
+      "doi": "10.5555/made-up.capture.0"
+     },
+     "from": "retrieved from madeupprov",
+     "abstract": "In 0 made-up cases the rate rose by 12 percent.",
+     "abstract_said_by": "madeupprov",
+     "span_ids": [
+      "spn-d6c32fa61c1b4474",
+      "spn-a48a75641dc84ef2"
+     ],
+     "levels": [
+      {
+       "level": "A",
+       "name": "identity",
+       "outcome": "resolved",
+       "said": "identity resolved",
+       "basis": "a lookup of the reference's DOI or PMID at a provider",
+       "at": "2026-12-12"
+      },
+      {
+       "level": "B",
+       "name": "bibliographic accuracy",
+       "outcome": "match",
+       "said": "bibliographic details match (year missing, volume missing, pages missing)",
+       "basis": "equal after normalisation (NFKC, case folded, marks and punctuation as spaces, whitespace collapsed)",
+       "at": "2026-12-12",
+       "fields": {
+        "title": "match",
+        "venue": "match",
+        "year": "missing",
+        "volume": "missing",
+        "pages": "missing"
+       }
+      },
+      {
+       "level": "G",
+       "name": "current validity",
+       "outcome": "none_known",
+       "said": "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+       "basis": "the notices the provider gave on the checked date",
+       "at": "2026-12-10"
+      }
+     ],
+     "words": [
+      "identity resolved",
+      "bibliographic details match (year missing, volume missing, pages missing)",
+      "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026"
+     ]
+    },
+    {
+     "source_id": "src-c0c754de6489422f",
+     "title": "A made-up study number 1",
+     "ids": {
+      "doi": "10.5555/made-up.capture.1"
+     },
+     "from": "retrieved from madeupprov",
+     "abstract": "In 1 made-up cases the rate rose by 12 percent.",
+     "abstract_said_by": "madeupprov",
+     "span_ids": [
+      "spn-428b3e611a874a74",
+      "spn-5840f6054fe446bc"
+     ],
+     "levels": [
+      {
+       "level": "A",
+       "name": "identity",
+       "outcome": "resolved",
+       "said": "identity resolved",
+       "basis": "a lookup of the reference's DOI or PMID at a provider",
+       "at": "2026-12-12"
+      },
+      {
+       "level": "B",
+       "name": "bibliographic accuracy",
+       "outcome": "match",
+       "said": "bibliographic details match (year missing, volume missing, pages missing)",
+       "basis": "equal after normalisation (NFKC, case folded, marks and punctuation as spaces, whitespace collapsed)",
+       "at": "2026-12-12",
+       "fields": {
+        "title": "match",
+        "venue": "match",
+        "year": "missing",
+        "volume": "missing",
+        "pages": "missing"
+       }
+      },
+      {
+       "level": "G",
+       "name": "current validity",
+       "outcome": "none_known",
+       "said": "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+       "basis": "the notices the provider gave on the checked date",
+       "at": "2026-12-10"
+      }
+     ],
+     "words": [
+      "identity resolved",
+      "bibliographic details match (year missing, volume missing, pages missing)",
+      "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026"
+     ]
+    },
+    {
+     "source_id": "src-b6105bc1547a429c",
+     "title": "A made-up study number 2",
+     "ids": {
+      "doi": "10.5555/made-up.capture.2"
+     },
+     "from": "retrieved from madeupprov",
+     "abstract": "In 2 made-up cases the rate rose by 12 percent.",
+     "abstract_said_by": "madeupprov",
+     "span_ids": [
+      "spn-2d177f3c769a439c",
+      "spn-6b9541f5a6c9449a"
+     ],
+     "levels": [
+      {
+       "level": "A",
+       "name": "identity",
+       "outcome": "resolved",
+       "said": "identity resolved",
+       "basis": "a lookup of the reference's DOI or PMID at a provider",
+       "at": "2026-12-12"
+      },
+      {
+       "level": "B",
+       "name": "bibliographic accuracy",
+       "outcome": "match",
+       "said": "bibliographic details match (year missing, volume missing, pages missing)",
+       "basis": "equal after normalisation (NFKC, case folded, marks and punctuation as spaces, whitespace collapsed)",
+       "at": "2026-12-12",
+       "fields": {
+        "title": "match",
+        "venue": "match",
+        "year": "missing",
+        "volume": "missing",
+        "pages": "missing"
+       }
+      },
+      {
+       "level": "G",
+       "name": "current validity",
+       "outcome": "none_known",
+       "said": "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+       "basis": "the notices the provider gave on the checked date",
+       "at": "2026-12-10"
+      }
+     ],
+     "words": [
+      "identity resolved",
+      "bibliographic details match (year missing, volume missing, pages missing)",
+      "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026"
+     ]
+    }
+   ],
+   "synthesis": {
+    "state": "drafted",
+    "served_by": "native-made-up",
+    "sentences": [
+     {
+      "sentence": "The rate rose by 12 percent [spn-d6c32fa61c1b4474].",
+      "cites": [
+       "spn-d6c32fa61c1b4474"
+      ],
+      "levels": []
+     }
+    ],
+    "withheld": [
+     {
+      "sentence": "A made-up sentence that cites nothing.",
+      "why": "it cites no held span"
+     }
+    ],
+    "said": "drafted by native-made-up; every sentence shown cites a held span; sentences withheld: 1"
+   },
+   "library": [],
+   "index": {
+    "from": "the platform's index (P3.22)",
+    "said": "not consulted by this enquiry"
+   }
+  }
+ },
+ "verify": {
+  "references": [
+   {
+    "reference": {
+     "doi": "10.5555/made-up.capture.1"
+    },
+    "levels": [
+     {
+      "level": "A",
+      "name": "identity",
+      "outcome": "resolved",
+      "said": "identity resolved",
+      "basis": "a lookup of the reference's DOI or PMID at a provider",
+      "at": "2026-12-12"
+     },
+     {
+      "level": "B",
+      "name": "bibliographic accuracy",
+      "outcome": "missing",
+      "said": "bibliographic details not compared: none given on both sides",
+      "basis": "equal after normalisation (NFKC, case folded, marks and punctuation as spaces, whitespace collapsed)",
+      "at": "2026-12-12",
+      "fields": {
+       "title": "missing",
+       "venue": "missing",
+       "year": "missing",
+       "volume": "missing",
+       "pages": "missing"
+      }
+     },
+     {
+      "level": "C",
+      "name": "availability",
+      "outcome": "said",
+      "said": "abstract availability not said; full-text availability not said; no licence given",
+      "basis": "the record's rights as madeupprov gave them",
+      "at": "2026-12-12"
+     },
+     {
+      "level": "G",
+      "name": "current validity",
+      "outcome": "none_known",
+      "said": "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+      "basis": "the notices the provider gave on the checked date",
+      "at": "2026-12-10"
+     }
+    ],
+    "words": [
+     "identity resolved",
+     "bibliographic details not compared: none given on both sides",
+     "abstract availability not said; full-text availability not said; no licence given",
+     "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026"
+    ]
+   },
+   {
+    "reference": {
+     "doi": "10.5555/made-up.capture.invented"
+    },
+    "levels": [
+     {
+      "level": "A",
+      "name": "identity",
+      "outcome": "did_not_resolve",
+      "said": "identity did not resolve: no provider record for this reference",
+      "basis": "a lookup of the reference's DOI or PMID at a provider",
+      "at": "2026-12-12"
+     }
+    ],
+    "words": [
+     "identity did not resolve: no provider record for this reference"
+    ]
+   }
+  ],
+  "text": {
+   "text": "See 10.5555/made-up.capture.1 and [reference withheld: it did not resolve at a provider]",
+   "withheld": [
+    {
+     "doi": "10.5555/made-up.capture.invented",
+     "why": "identity did not resolve: no provider record for this reference",
+     "times": 1
+    }
+   ],
+   "struck": []
+  },
+  "never_said": [
+   "verified",
+   "not retracted"
+  ],
+  "what_this_is": "each reference's levels as computed here, in words; a level not computed is not shown"
+ },
+ "reviews_empty": {
+  "reviews": [],
+  "methodologies": [
+   "narrative",
+   "scoping",
+   "rapid",
+   "systematic"
+  ],
+  "frames": {
+   "PICO": [
+    "population",
+    "intervention",
+    "comparison",
+    "outcome"
+   ],
+   "PICOS": [
+    "population",
+    "intervention",
+    "comparison",
+    "outcome",
+    "study_design"
+   ],
+   "PECO": [
+    "population",
+    "exposure",
+    "comparator",
+    "outcome"
+   ],
+   "PCC": [
+    "population",
+    "concept",
+    "context"
+   ],
+   "SPIDER": [
+    "sample",
+    "phenomenon_of_interest",
+    "design",
+    "evaluation",
+    "research_type"
+   ]
+  },
+  "appraisal_forms": [
+   {
+    "tool": "rob2",
+    "name": "RoB 2",
+    "opens": false,
+    "said": "the RoB 2 form does not open: its own terms (an outside party's) have not been read and recorded (docs/SOURCES.json, row rob2-tool-terms, is named_not_read)"
+   },
+   {
+    "tool": "robins_i",
+    "name": "ROBINS-I",
+    "opens": false,
+    "said": "the ROBINS-I form does not open: its own terms (an outside party's) have not been read and recorded (docs/SOURCES.json, row robins-i-tool-terms, is named_not_read)"
+   },
+   {
+    "tool": "amstar2",
+    "name": "AMSTAR 2",
+    "opens": false,
+    "said": "the AMSTAR 2 form does not open: its own terms (an outside party's) have not been read and recorded (docs/SOURCES.json, row amstar2-tool-terms, is named_not_read)"
+   }
+  ],
+  "not_systematic": "structured review (not systematic)",
+  "counts_said": "counts from this run's records"
+ },
+ "reviews_one": {
+  "reviews": [
+   {
+    "id": "rev-910e0bd4c8f44734",
+    "title": "Does a made-up capture course change a made-up outcome?",
+    "version": 1,
+    "label": "scoping review",
+    "started": false,
+    "records": 0
+   }
+  ],
+  "methodologies": [
+   "narrative",
+   "scoping",
+   "rapid",
+   "systematic"
+  ],
+  "frames": {
+   "PICO": [
+    "population",
+    "intervention",
+    "comparison",
+    "outcome"
+   ],
+   "PICOS": [
+    "population",
+    "intervention",
+    "comparison",
+    "outcome",
+    "study_design"
+   ],
+   "PECO": [
+    "population",
+    "exposure",
+    "comparator",
+    "outcome"
+   ],
+   "PCC": [
+    "population",
+    "concept",
+    "context"
+   ],
+   "SPIDER": [
+    "sample",
+    "phenomenon_of_interest",
+    "design",
+    "evaluation",
+    "research_type"
+   ]
+  },
+  "appraisal_forms": [
+   {
+    "tool": "rob2",
+    "name": "RoB 2",
+    "opens": false,
+    "said": "the RoB 2 form does not open: its own terms (an outside party's) have not been read and recorded (docs/SOURCES.json, row rob2-tool-terms, is named_not_read)"
+   },
+   {
+    "tool": "robins_i",
+    "name": "ROBINS-I",
+    "opens": false,
+    "said": "the ROBINS-I form does not open: its own terms (an outside party's) have not been read and recorded (docs/SOURCES.json, row robins-i-tool-terms, is named_not_read)"
+   },
+   {
+    "tool": "amstar2",
+    "name": "AMSTAR 2",
+    "opens": false,
+    "said": "the AMSTAR 2 form does not open: its own terms (an outside party's) have not been read and recorded (docs/SOURCES.json, row amstar2-tool-terms, is named_not_read)"
+   }
+  ],
+  "not_systematic": "structured review (not systematic)",
+  "counts_said": "counts from this run's records"
+ },
+ "review_opened": {
+  "id": "rev-910e0bd4c8f44734",
+  "owner_id": null,
+  "vsb_id": null,
+  "title": "Does a made-up capture course change a made-up outcome?",
+  "created_at": "2026-12-12T17:17:06Z",
+  "screeners": [],
+  "versions": [
+   {
+    "version": 1,
+    "protocol": {
+     "question": "Does a made-up capture course change a made-up outcome?",
+     "frame": "PICO",
+     "frame_fields": {},
+     "criteria": {
+      "include": [],
+      "exclude": []
+     },
+     "providers": [
+      "crossref",
+      "europepmc"
+     ],
+     "window": null,
+     "methodology": "scoping",
+     "terms": [
+      "made-up capture review"
+     ],
+     "extraction_template": [],
+     "reason_codes": []
+    },
+    "protocol_digest": "d594578666d785322e1a0e0becef10abde1f7b12c3a3abfab849e0eda0bb3922",
+    "started_at": "2026-12-12T17:17:06Z",
+    "retrievals": [
+     {
+      "id": "ret-1807f1a664fd4c39",
+      "question": "Does a made-up capture course change a made-up outcome?",
+      "created_at": "2026-12-12T17:17:07Z",
+      "owner_id": null,
+      "vsb_id": null,
+      "plan": {
+       "terms": [
+        {
+         "term": "made-up capture review",
+         "origin": "person"
+        }
+       ],
+       "suggested": [],
+       "compiled_query": "made-up capture review",
+       "rows": 20
+      },
+      "providers": [
+       {
+        "provider": "crossref",
+        "compiled_query": "made-up capture review",
+        "request_digest": "4716ab13db0eca62092382e06cc0f062dc40a953f08a99088337ae8393a4ffb4",
+        "filters": "none sent to the provider; the date window is applied here",
+        "state": "succeeded",
+        "said": "searched; 3 found",
+        "fetched_at": "2026-12-12T17:17:07Z",
+        "returned": 3,
+        "total_offered": 3,
+        "cache": {
+         "used": false,
+         "fresh_at": "2026-12-12T17:17:07Z"
+        },
+        "truncation": {
+         "truncated": false,
+         "cap_pages": 3,
+         "rows_per_page": 20,
+         "not_fetched": 0,
+         "said": "nothing cut"
+        },
+        "source_ids": [
+         "src-744f74a7ba284974",
+         "src-c0c754de6489422f",
+         "src-b6105bc1547a429c"
+        ],
+        "not_kept": 0,
+        "kept": 3
+       },
+       {
+        "provider": "europepmc",
+        "compiled_query": "made-up capture review",
+        "request_digest": "84ee07b512c8d38714dc2e1fdedc6c92c5b204fcfd8fd6bf17dd8559e9b3ea0f",
+        "filters": "none sent to the provider; the date window is applied here",
+        "state": "not_searched",
+        "said": "not searched: no adapter of that name",
+        "returned": 0,
+        "cache": {
+         "used": false
+        },
+        "truncation": {
+         "truncated": false,
+         "cap_pages": null,
+         "not_fetched": 0
+        },
+        "source_ids": [],
+        "not_kept": 0,
+        "kept": 0
+       }
+      ],
+      "screen": {
+       "question": {
+        "outcome": "not_refused",
+        "said": "screened by hazardous_research vtest-0, nothing refused, within this limit: a pattern screen over the words given, read in their folded forms; it matches only the patterns of the installed file, which a qualified outside source supplied. A non-match means those patterns found nothing, never that the request was understood and found safe"
+       },
+       "query_plan": {
+        "outcome": "not_refused",
+        "said": "screened by hazardous_research vtest-0, nothing refused, within this limit: a pattern screen over the words given, read in their folded forms; it matches only the patterns of the installed file, which a qualified outside source supplied. A non-match means those patterns found nothing, never that the request was understood and found safe"
+       }
+      },
+      "window": null,
+      "dedup": [],
+      "evidence_cutoff": "2026-12-12T17:17:07Z",
+      "corpus": [
+       "crossref",
+       "europepmc"
+      ],
+      "library_matches": null,
+      "returned": 3,
+      "kept": 3,
+      "complete": false,
+      "said": "1 of 2 providers answered; europepmc: not searched: no adapter of that name; 3 records returned, 3 kept; evidence up to 2026-12-12T17:17:07Z."
+     }
+    ],
+    "records": {
+     "src-744f74a7ba284974": {
+      "added_at": "2026-12-12T17:17:07Z",
+      "from": "ret-1807f1a664fd4c39"
+     },
+     "src-c0c754de6489422f": {
+      "added_at": "2026-12-12T17:17:07Z",
+      "from": "ret-1807f1a664fd4c39"
+     },
+     "src-b6105bc1547a429c": {
+      "added_at": "2026-12-12T17:17:07Z",
+      "from": "ret-1807f1a664fd4c39"
+     }
+    },
+    "screening": {},
+    "suggestions": {},
+    "resolutions": {},
+    "extraction": {},
+    "synthesis": [],
+    "appraisals": [],
+    "grade": [],
+    "sections": {},
+    "deliverables": [],
+    "created_at": "2026-12-12T17:17:06Z",
+    "made_from": null
+   }
+  ],
+  "proposals": {},
+  "updated_at": "2026-12-12T17:17:07Z",
+  "label": "scoping review",
+  "standing": {
+   "src-744f74a7ba284974": {
+    "decision": null,
+    "how": "not screened"
+   },
+   "src-c0c754de6489422f": {
+    "decision": null,
+    "how": "not screened"
+   },
+   "src-b6105bc1547a429c": {
+    "decision": null,
+    "how": "not screened"
+   }
+  },
+  "flow": {
+   "identification": {
+    "records_identified": 3,
+    "duplicates_removed": 0,
+    "removed_outside_the_date_window": 0
+   },
+   "screening": {
+    "records_screened": 0,
+    "records_awaiting_a_decision": 3,
+    "records_unsure": 0,
+    "records_excluded": 0,
+    "excluded_by_reason": {}
+   },
+   "included": {
+    "records_included": 0
+   },
+   "records_in_this_run": 3,
+   "said": "counts from this run's records",
+   "structure": "the PRISMA 2020 flow diagram's structure (identification, screening, included), drawn from this run's records: a mapping, not an endorsement"
+  }
+ },
+ "explore": {
+  "instruments": [
+   {
+    "instrument": "CUS",
+    "status": "design recorded; not cleared; nothing built",
+    "cleared": false,
+    "rejected_and_refused": [
+     {
+      "claim_status": "fabricated - rejected",
+      "wording": "No match figure between scales is computed or shown."
+     },
+     {
+      "claim_status": "refused",
+      "wording": "CUS shows sourced values and benchmarked classical cases; it proposes no theory."
+     },
+     {
+      "claim_status": "refused",
+      "wording": "An unusual value is flagged against a stated null and called unusual, nothing more."
+     }
+    ]
+   }
+  ],
+  "atlas": "the evidence atlas (P10.16) is not built yet (merged round G25)"
+ },
+ "envelopes": {
+  "envelopes": {
+   "about": "W2318 (merged round G15; P10.20 clause 3) - THE DECLARED ENVELOPE OF EACH SCIENCE JOB KIND. A computation (a declared model's run, or a statistics method) runs in a contained child process (agentic_core/sandbox/contain.py, the science profile below: an argv list, an environment built from nothing, the CPU and address-space limits on POSIX, a wall-time timeout everywhere) and is stopped when it passes a limit, the run saying which. The machine has 1 GiB of memory and the platform's own process holds part of it, so a child's address space is held well under that. CPU only: no GPU, no cloud and no HPC is used or offered. 'inline' runs in the person's request; 'long' is queued as the job kind science_compute (agentic_core/organism/jobs.py), whose switch auto_science_compute is the Owner's and OFF by default, and is cancellable. On Windows only the wall time is enforced (contain.py says so in each run's limits).",
+   "machine_memory_mb": 1024,
+   "profiles": {
+    "inline": {
+     "wall_seconds": 30,
+     "cpu_seconds": 30,
+     "address_mb": 512,
+     "said": "in the request: at most 30 s of wall time, 30 s of CPU and 512 MB of address space"
+    },
+    "long": {
+     "job_kind": "science_compute",
+     "wall_seconds": 3600,
+     "cpu_seconds": 3600,
+     "address_mb": 512,
+     "said": "queued as science_compute (off until the Owner turns auto_science_compute on): at most 3600 s of wall time, 3600 s of CPU and 512 MB of address space; cancellable"
+    }
+   },
+   "kinds": {
+    "model": {
+     "what": "a declared model run through agentic_core/science/model.py (P10.19): an ODE integrated or an algebraic model evaluated",
+     "profiles": [
+      "inline",
+      "long"
+     ]
+    },
+    "stats": {
+     "what": "one declared statistics method of agentic_core/science/stats.py (P10.18)",
+     "profiles": [
+      "inline",
+      "long"
+     ]
+    }
+   },
+   "not_offered": [
+    "GPU",
+    "cloud",
+    "HPC"
+   ]
+  },
+  "rerun_said": "rerun on this platform; not an independent replication"
+ },
+ "held": {
+  "detail": "built, held from the public, ON for review-access accounts"
+ }
+}

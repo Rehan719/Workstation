@@ -452,6 +452,22 @@
   {
    "glob": "agentic_core/api/_strict_models.py",
    "why": "the edit census and the models that refuse a field they do not take (W628; W1796, merged round G14): a loop that edited it could have an edit drop an instruction and report success"
+  },
+  {
+   "glob": "agentic_core/science/review.py",
+   "why": "a review run's workflow (W2312, W2313, W2319, merged round G15; P10.12, P10.13): a person screens, extracts and resolves, a model only suggests, the flow counts come from the records, and \"systematic\" needs two blind accounts; a loop that could edit it could make a model a reviewer or a count typed"
+  },
+  {
+   "glob": "agentic_core/science/appraisal.py",
+   "why": "appraisal is a person's (W2319, merged round G15; P10.13): a tool's form opens only after its terms are read, no overall score is composed, and a meta-analysis is the engine's from extracted numbers; a loop that could edit it could let a model appraise"
+  },
+  {
+   "glob": "agentic_core/science/runs.py",
+   "why": "every computation's manifest and envelope (W2318, merged round G15; P10.20): screened first, run contained under its limits, a rerun compared and never called a replication"
+  },
+  {
+   "glob": "docs/SCIENCE_ENVELOPES.json",
+   "why": "the science job kinds' declared envelopes (W2318, merged round G15; P10.20 clause 3): a loop that could edit it could lift a computation's limits"
   }
  ],
  "settings": [

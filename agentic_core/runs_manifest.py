@@ -45,3 +45,19 @@ def defects(record: Dict[str, Any]) -> List[str]:
     if record.get("data") != "synthetic":
         out.append("the record's data is not synthetic")
     return out
+
+
+#  W2318 (merged round G15; P10.20 clause 1) - THE SCIENCE FIELDS, beside the lab's (never a second manifest): what every
+#  science computation's record carries (agentic_core/science/runs.py writes them, the guard reads each)
+SCIENCE_FIELDS = ("question", "data_digests", "code_revision", "dependency_lock_digest", "libraries", "environment",
+                  "parameters", "assumptions", "solver", "seed", "started_at", "ended_at", "resources",
+                  "outputs_digest", "uncertainty", "validation_reference", "envelope", "outcome", "why")
+SCIENCE_OUTCOMES = ("completed", "refused", "stopped", "failed", "queued", "cancelled")
+
+
+def science_defects(record: Dict[str, Any]) -> List[str]:
+    """What a science run's record lacks; empty when whole."""
+    out = [f"the run has no {f}" for f in SCIENCE_FIELDS if f not in record]
+    if record.get("outcome") not in SCIENCE_OUTCOMES:
+        out.append(f"the run's outcome is {record.get('outcome')!r}")
+    return out

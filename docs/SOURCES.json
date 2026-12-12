@@ -2928,6 +2928,174 @@
     "agentic_core/science/egress.py",
     "agentic_core/science/providers/europepmc.py"
    ]
+  },
+  {
+   "id": "rob2-tool-terms",
+   "names": [
+    "RoB 2"
+   ],
+   "kind": "tool terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the tool's own page and the terms on which its form and wording may be reproduced or used in software"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13's appraisal forms (agentic_core/science/appraisal.py): the form for this outside party's tool opens only when this row says its terms were read (status current, with the page, the date and the reader). Until then the form does not open and nothing of the tool is shown or kept.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
+  },
+  {
+   "id": "robins-i-tool-terms",
+   "names": [
+    "ROBINS-I"
+   ],
+   "kind": "tool terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the tool's own page and the terms on which its form and wording may be reproduced or used in software"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13's appraisal forms (agentic_core/science/appraisal.py): the form for this outside party's tool opens only when this row says its terms were read (status current, with the page, the date and the reader). Until then the form does not open and nothing of the tool is shown or kept.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
+  },
+  {
+   "id": "amstar2-tool-terms",
+   "names": [
+    "AMSTAR 2"
+   ],
+   "kind": "tool terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the tool's own page and the terms on which its sixteen items may be reproduced or used in software (the items' words are entered from it once read)"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13's appraisal forms (agentic_core/science/appraisal.py): the form for this outside party's tool opens only when this row says its terms were read (status current, with the page, the date and the reader). Until then the form does not open and nothing of the tool is shown or kept.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
+  },
+  {
+   "id": "prisma-2020-statement",
+   "names": [
+    "PRISMA 2020"
+   ],
+   "kind": "reporting guideline",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the statement and its flow diagram"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.12's flow counts (agentic_core/science/review.py flow): the counts are drawn in the PRISMA 2020 flow diagram's structure and labelled a mapping, not an endorsement.",
+   "used_by": [
+    "agentic_core/science/review.py"
+   ]
+  },
+  {
+   "id": "prisma-scr-checklist",
+   "names": [
+    "PRISMA-ScR"
+   ],
+   "kind": "reporting guideline",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the checklist's 22 items"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.12's deliverable (agentic_core/science/review.py SECTIONS): its 22 items are the deliverable's sections, a mapping, not an endorsement.",
+   "used_by": [
+    "agentic_core/science/review.py"
+   ]
+  },
+  {
+   "id": "prisma-s-extension",
+   "names": [
+    "PRISMA-S"
+   ],
+   "kind": "reporting guideline",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the extension's items"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13 clause 5 (agentic_core/science/review.py prisma_s): its items listed against the search manifest's fields, labelled a mapping, not an endorsement.",
+   "used_by": [
+    "agentic_core/science/review.py"
+   ]
+  },
+  {
+   "id": "grade-approach",
+   "names": [
+    "GRADE"
+   ],
+   "kind": "method",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the approach's handbook on certainty of evidence"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13 clause 2 (agentic_core/science/appraisal.py grade): a table of a person's own judgements per outcome, each labelled entered by its account; nothing here rates certainty.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
   }
  ]
 }

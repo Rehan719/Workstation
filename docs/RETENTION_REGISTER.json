@@ -549,11 +549,23 @@
     "$.claims.*.versions[*].before.interpretation[*].by",
     "$.claims.*.versions[*].before.interpretation[*].words",
     "$.claims.*.versions[*].by",
-    "$.links.*.made_by.account"
+    "$.links.*.made_by.account",
+    "$.enquiries.*.question",
+    "$.reviews.*.title",
+    "$.reviews.*.owner_id",
+    "$.reviews.*.screeners[*]",
+    "$.reviews.*.versions[*].protocol.question",
+    "$.reviews.*.versions[*].screening.*[*].account",
+    "$.reviews.*.versions[*].extraction.*.*.quote",
+    "$.reviews.*.versions[*].synthesis[*].text",
+    "$.reviews.*.versions[*].sections.*.text",
+    "$.reviews.*.versions[*].appraisals[*].entered_by",
+    "$.reviews.*.versions[*].grade[*].label",
+    "$.runs.*.question"
    ],
-   "holds": "per owner, one file per account named by the first 32 hex characters of the sha256 of its account id (\"_single\" with sign-in off), holding that account id (W2302, W2303): the sources recorded for the person (ids, title, venue, publisher, type, language, the provider's author list as given, dates by kind, rights, status, a raw digest and versions), retrievals (the question), cited spans (where, and their text only where the source's rights allow it to be kept, else its digest and length), claims (text, origin with the account id, kind and the four dimensions, the person's own interpretations with their account id, each later change with the account id that made it) and links (with who or what made each); each record also names the entity it was made in the scope of, when it was",
+   "holds": "per owner, one file per account named by the first 32 hex characters of the sha256 of its account id (\"_single\" with sign-in off), holding that account id (W2302, W2303): the sources recorded for the person (ids, title, venue, publisher, type, language, the provider's author list as given, dates by kind, rights, status, a raw digest and versions), retrievals (the question), cited spans (where, and their text only where the source's rights allow it to be kept, else its digest and length), claims (text, origin with the account id, kind and the four dimensions, the person's own interpretations with their account id, each later change with the account id that made it) and links (with who or what made each); each record also names the entity it was made in the scope of, when it was; and, from G15 (W2310, W2312, W2313, W2318, W2319), the person's enquiries (the question, the stage records and the answer's record ids), review runs (the title, the protocol, the screeners' account ids, each screening decision with its account id, extracted values with their quoted words, synthesis statements, the person's own section words, appraisals and GRADE rows each with who entered them, and the deliverables made) and computations (the question, the request, its manifest and outputs); a screener's decisions on another person's review are kept in that review's owner's file, with the screener's account id",
    "erasure": {
-    "method": "agentic_core.retention.erase: the person's evidence file whole (W2302, W2303): every source, retrieval, span and the text kept of it, claim and link, including those made in the scope of one of their entities (the file is the person's, not the entity record's); the single-user file (sign-in off) names no account and is kept, the administrator's only once sign-in is on",
+    "method": "agentic_core.retention.erase: the person's evidence file whole (W2302, W2303): every source, retrieval, span and the text kept of it, claim and link, including those made in the scope of one of their entities (the file is the person's, not the entity record's); the single-user file (sign-in off) names no account and is kept, the administrator's only once sign-in is on; from G15 the enquiries, review runs and computations in the same file go with it (a screener's account id on a review that another person owns is taken out there by the hook table's row \"science_reviews\", every record kept)",
     "key": "the account's id (the file is named by its digest)"
    },
    "period": {

@@ -36885,8 +36885,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2311",
       "note": "",
       "slot_source": "SC01's review 2 (the wording the brief kept), carried by SC02: the Science pages' words, which are the Science Hub round's files (SC06)",
       "tier": 3,
@@ -36895,7 +36895,12 @@
         "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
         "by": "W2302",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2311): the Experiment Designer's card (toolRegistry.ts) and the Hub's design description say the design is a draft composed by the model (or the floor) from the hypothesis and that no study is run or checked; no word rates its rigour; held by test_w2311_ and ScienceHub.tabs.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2247",
@@ -42063,8 +42068,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P10.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2311",
       "note": "",
       "slot_source": "clause 5 of P10.21, the CUS page in the Explore tab; the page file is G15's (merged plan: ScienceHub.tsx, opened once)",
       "tier": 2,
@@ -42073,7 +42078,12 @@
         "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
         "by": "W2324",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2311): GET /api/v1/science/instruments/explore (a read-only route whose path names no instrument) returns instruments.explore_view for each recorded design; the Explore tab (components/science/ScienceExplore.tsx) shows the not-cleared sentence and the ledger's rejected and refused rows by their wording, never a refused figure (routes_naming and surface_census stay empty); held by test_w2311_ and ScienceHub.tabs.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2668",
@@ -42870,6 +42880,212 @@
       "note": "",
       "slot_source": "P5.14 clause 6 (W1797's census of the acts that are not undone), found by its own list",
       "tier": 2
+    },
+    {
+      "id": "FU-2721",
+      "title": "The Science Hub has no Discover, Review, Explore, Manage or Verify tab, each a held panel",
+      "why": "P10.11 clauses 5-6 (W2311's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for clauses 5-6, held by test_w2311_ and the Hub's rendered tests.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.11",
+      "status": "done",
+      "closed_by": "W2311",
+      "note": "",
+      "slot_source": "the Science item P10.11, built in G15's W2311",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2311); held by test_w2311_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2722",
+      "title": "The enquiry assistant has no modes, no record of each stage and no answer that withholds what cites no held span",
+      "why": "P10.11 clauses 1-4 (W2310's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for clauses 1-4, held by test_w2310_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/enquiry.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.11",
+      "status": "done",
+      "closed_by": "W2310",
+      "note": "",
+      "slot_source": "the Science item P10.11, built in G15's W2310",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2310); held by test_w2310_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2723",
+      "title": "A narrative, scoping or rapid review does not run as a recorded, versioned workflow with a person's screening",
+      "why": "P10.12 clauses 1-3 and 8 (W2312's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for those clauses, held by test_w2312_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/review.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.12",
+      "status": "done",
+      "closed_by": "W2312",
+      "note": "",
+      "slot_source": "the Science item P10.12, built in G15's W2312",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2312); held by test_w2312_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2724",
+      "title": "A review's extraction, flow counts, synthesis and deliverable are not drawn from its own records",
+      "why": "P10.12 clauses 4-7 (W2313's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT for those clauses, held by test_w2313_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/review.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.12",
+      "status": "done",
+      "closed_by": "W2313",
+      "note": "",
+      "slot_source": "the Science item P10.12, built in G15's W2313",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2313); held by test_w2313_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2725",
+      "title": "A computation has no manifest, no declared envelope and no compared rerun",
+      "why": "P10.20 (W2318's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2318_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/runs.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.20",
+      "status": "done",
+      "closed_by": "W2318",
+      "note": "",
+      "slot_source": "the Science item P10.20, built in G15's W2318",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2318); held by test_w2318_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2726",
+      "title": "Nothing keeps a review from being called systematic, appraisal is not a person's form, and no pooled estimate comes from extracted spans",
+      "why": "P10.13 (W2319's brief, absorbed into merged round G15): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2319_.",
+      "source": "G15 (merged round, 2026-12-12: W2310, W2311, W2312, W2313, W2318, W2319), from the Science items P10.11-P10.13 and P10.20",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/appraisal.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.13",
+      "status": "done",
+      "closed_by": "W2319",
+      "note": "",
+      "slot_source": "the Science item P10.13, built in G15's W2319",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G15 (W2319); held by test_w2319_ in integration_tests/test_g15_science.py, blinds red (S/plan/g15.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2727",
+      "title": "The appraisal tools' own terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form opens, and AMSTAR 2's item words are not entered",
+      "why": "W2319 (merged round G15, P10.13 clause 2) built the forms behind a terms-read record: a form opens only when its docs/SOURCES.json row (rob2-tool-terms, robins-i-tool-terms, amstar2-tool-terms) is current with its page, date and reader. This round reads nothing outside the machine, so each row is named_not_read and every form refuses to open; AMSTAR 2's sixteen items are numbered only, their words to be entered from the tool's own document once its terms are read. ACCEPT: the Owner (or a round given each publisher's host) reads each tool's terms and enters the row with its page, date, reader, says and permits (no wider than the page); where the terms allow the tool's use in software the form opens, AMSTAR 2's item words entered from its document; where they do not, the form stays shut and says so.",
+      "source": "W2319 (merged round G15, 2026-12-12), from the Science item P10.13 clause 2",
+      "found": "2026-12-12",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/science/appraisal.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2728",
+      "title": "The deep enquiry's one hop of citation lookup is made by no provider here: neither admitted adapter offers one",
+      "why": "W2310 (merged round G15, P10.11 clause 1): the deep mode makes one hop of citation lookup where a provider offers it; Crossref's and Europe PMC's adapters (agentic_core/science/providers/) declare no citation operation, so the read stage says 'no provider here offers a citation lookup, so none was made'. ACCEPT: when a provider of the second set (P10.17's, merged round G33) offers citations through the one egress gate, its adapter exposes them and the deep mode's read stage makes the one hop and records its count; until then the stage says none was made.",
+      "source": "W2310 (merged round G15, 2026-12-12), from the Science item P10.11 clause 1",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/enquiry.py",
+        "agentic_core/science/providers/__init__.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the second provider set (P10.17, merged round G33) brings the first provider that may offer citations",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2322",
+        "file": "agentic_core/science/providers/__init__.py",
+        "by": "W2310",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2729",
+      "title": "No route asks the native model for a screening suggestion: a review's suggestions are machinery only",
+      "why": "W2312 (merged round G15, P10.12 clause 3): review.suggest keeps a model's suggestion as one (never a screening, applied only by a person, a model asked twice never two reviewers), but no route asks the native model for a suggestion, so a person screens every record unaided. ACCEPT: a route (behind H48) asks the native model, with the protocol's criteria and the record's held words, for an include / exclude / unsure suggestion with its reason code, kept by review.suggest and shown as the model's; on the floor it says none was made; the guard drives it.",
+      "source": "W2312 (merged round G15, 2026-12-12), from the Science item P10.12 clause 3",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/science/review.py",
+        "agentic_core/api/science.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the next open item on the reviews-and-dossiers surface (HS-2, hold H48): P10.14's round (G25) opens api/science.py's review routes again",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2320",
+        "file": "agentic_core/api/science.py",
+        "by": "W2312",
+        "on": "2026-12-12"
+      }
     }
   ],
   "routes": [

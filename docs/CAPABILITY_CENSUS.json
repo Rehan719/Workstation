@@ -7484,6 +7484,47 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/science/enquiry/modes",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/enquiry/modes",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/enquiry/modes",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/enquiry/{enquiry_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/enquiry/{enquiry_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census enquiry_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/enquiry/{enquiry_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/science/gmp/records/{record_id}",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -7525,6 +7566,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/science/instruments/explore",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/instruments/explore",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/instruments/explore",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/science/methodologies",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -7557,6 +7617,113 @@
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/reviews",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/reviews",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/reviews",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/reviews/{review_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/reviews/{review_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census review_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/reviews/{review_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/reviews/{review_id}/deliverables/{number}",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/reviews/{review_id}/deliverables/{number}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census review_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/reviews/{review_id}/deliverables/{number}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/runs/envelopes",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/runs/envelopes",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/runs/envelopes",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/runs/{run_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/runs/{run_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/runs/{run_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -16832,6 +16999,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/science/enquiry",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#POST /api/v1/science/enquiry",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/enquiry",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/science/experiment-design",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -16946,6 +17133,106 @@
    "nature_basis": "the endpoint of resource:form_sci_literature: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
+   "id": "route:POST /api/v1/science/reviews",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#POST /api/v1/science/reviews",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/reviews",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/science/reviews/{review_id}/actions",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#POST /api/v1/science/reviews/{review_id}/actions",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census review_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/reviews/{review_id}/actions",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/science/runs",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#POST /api/v1/science/runs",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/science/runs/{run_id}/cancel",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#POST /api/v1/science/runs/{run_id}/cancel",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs/{run_id}/cancel",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/science/runs/{run_id}/rerun",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#POST /api/v1/science/runs/{run_id}/rerun",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs/{run_id}/rerun",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/science/synthesise",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -16963,6 +17250,23 @@
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
    "nature_basis": "the endpoint of resource:form_sci_synthesise: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+  },
+  {
+   "id": "route:POST /api/v1/science/verify",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#POST /api/v1/science/verify",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/verify",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
   },
   {
    "id": "route:POST /api/v1/sole-trader/ledger/confirm",
@@ -26690,7 +26994,7 @@
     "agentic_core/science/egress.py#holds.is_open(\"H46\", who)"
    ],
    "exists": true,
-   "reached": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; the Science Discover and Verify tabs (SC06) ask the same",
+   "reached": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; and, from G15 (W2310, W2311), every route of the Science Discover and Verify tabs: GET /api/v1/science/enquiry/modes, POST /api/v1/science/enquiry, GET /api/v1/science/enquiry/{enquiry_id} and POST /api/v1/science/verify (agentic_core/api/science.py, holds.is_open(\"H46\", user)), read by pages/domains/ScienceHub.tsx and components/science/",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -26707,6 +27011,23 @@
    ],
    "exists": false,
    "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H48",
+   "kind": "hold",
+   "owner": "agentic_core/api/science.py",
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and, when built, dossiers",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H48",
+    "agentic_core/api/science.py#holds.is_open(\"H48\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, and a deliverable read; through _g15_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -34294,7 +34615,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 353 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 355 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -34485,6 +34806,7 @@
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
+    "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
@@ -34559,6 +34881,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.cadence.test.tsx",
@@ -43219,7 +43542,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 598 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 606 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43511,6 +43834,12 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx",
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceExplore.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceReview.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceRuns.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceVerify.tsx",
+    "apps/workstation-superapp/src/components/science/scienceRead.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
@@ -43565,6 +43894,7 @@
     "apps/workstation-superapp/src/pages/Messages.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.tsx",
+    "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
@@ -43676,6 +44006,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardForAccount.tsx",
@@ -44205,7 +44536,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 211 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 213 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44293,6 +44624,7 @@
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.tsx",
+    "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
@@ -44356,6 +44688,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.cadence.test.tsx",
@@ -46853,7 +47186,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 367 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 369 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -47060,6 +47393,7 @@
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
+    "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
@@ -47134,6 +47468,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.cadence.test.tsx",
@@ -50257,7 +50592,7 @@
     "poetry.lock#numpy"
    ],
    "exists": true,
-   "reached": "agentic_core/biomimicry/minimisation/core/_utils.py, agentic_core/biomimicry/minimisation/core/optimal_transport.py, agentic_core/cognition/minimax_optimizer.py and 20 more",
+   "reached": "agentic_core/biomimicry/minimisation/core/_utils.py, agentic_core/biomimicry/minimisation/core/optimal_transport.py, agentic_core/cognition/minimax_optimizer.py and 21 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50297,6 +50632,7 @@
     "agentic_core/religious_domain/recitation_scoring/fixtures.py",
     "agentic_core/religious_domain/recitation_scoring/pipeline.py",
     "agentic_core/science/model.py",
+    "agentic_core/science/runs.py",
     "agentic_core/science/stats.py",
     "agentic_core/simverse/causal_simulator.py",
     "agentic_core/statistics/live_rigor_monitor.py",
@@ -52403,7 +52739,7 @@
     "poetry.lock#scipy"
    ],
    "exists": true,
-   "reached": "agentic_core/science/model.py, agentic_core/science/stats.py, agentic_core/statistics/live_rigor_monitor.py",
+   "reached": "agentic_core/science/model.py, agentic_core/science/runs.py, agentic_core/science/stats.py and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52428,6 +52764,7 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/science/model.py",
+    "agentic_core/science/runs.py",
     "agentic_core/science/stats.py",
     "agentic_core/statistics/live_rigor_monitor.py"
    ],
@@ -63100,7 +63437,7 @@
    "id": "route_group:agentic_core/api/science.py",
    "kind": "route_group",
    "owner": "agentic_core.api.science",
-   "what": "14 route path(s) whose handlers are written in agentic_core/api/science.py",
+   "what": "28 route path(s) whose handlers are written in agentic_core/api/science.py",
    "sources": [
     "agentic_core/api/science.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -63115,18 +63452,26 @@
      "check:holds",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/science/appraisal.py",
      "module:agentic_core/science/claims.py",
      "module:agentic_core/science/egress.py",
+     "module:agentic_core/science/enquiry.py",
      "module:agentic_core/science/evidence.py",
      "module:agentic_core/science/gmp_signoff.py",
      "module:agentic_core/science/hazard.py",
+     "module:agentic_core/science/instruments.py",
+     "module:agentic_core/science/review.py",
+     "module:agentic_core/science/runs.py",
+     "module:agentic_core/science/verify.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
+     "test_w1075_",
      "test_w1719_"
     ]
    },
@@ -69036,15 +69381,22 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/agreements.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/science/appraisal.py",
      "agentic_core/science/claims.py",
      "agentic_core/science/egress.py",
+     "agentic_core/science/enquiry.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/gmp_signoff.py",
-     "agentic_core/science/hazard.py"
+     "agentic_core/science/hazard.py",
+     "agentic_core/science/instruments.py",
+     "agentic_core/science/review.py",
+     "agentic_core/science/runs.py",
+     "agentic_core/science/verify.py"
     ],
     "stores": []
    },
@@ -73198,7 +73550,8 @@
      "agentic_core/organism/loop_stop.py",
      "agentic_core/sandbox/replay.py",
      "agentic_core/sandbox/runner.py",
-     "agentic_core/sandbox/verifier.py"
+     "agentic_core/sandbox/verifier.py",
+     "agentic_core/science/runs.py"
     ],
     "stores": [
      "store:jobs",
@@ -74349,6 +74702,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/science/appraisal.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/review.py",
+     "agentic_core/science/stats.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/science/calibration.py",
     "is": null,
     "imports": [
@@ -74384,6 +74747,19 @@
     "stores": [
      "store:science/egress_counts.json"
     ]
+   },
+   {
+    "file": "agentic_core/science/enquiry.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/hazard.py",
+     "agentic_core/science/search.py",
+     "agentic_core/science/verify.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/science/evidence.py",
@@ -74470,6 +74846,39 @@
     "imports": [
      "agentic_core/science/egress.py",
      "agentic_core/science/providers/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/science/review.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/evidence/support.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/hazard.py",
+     "agentic_core/science/search.py",
+     "agentic_core/science/verify.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/science/runs.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/runs_manifest.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/hazard.py",
+     "agentic_core/science/model.py",
+     "agentic_core/science/stats.py"
     ],
     "stores": []
    },
