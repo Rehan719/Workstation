@@ -10,7 +10,7 @@
          at build or serve time, so a later Content-Security-Policy can admit it by its hash. -->
     <script>
       (function () {
-        var key = 'ws:appearance', version = 1, fallback = 'dark', available = ['dark'];
+        var key = 'ws:appearance', version = 1, fallback = 'light', available = ['dark'];
         var a = fallback;
         try {
           var s = JSON.parse(window.localStorage.getItem(key) || 'null');

@@ -229,6 +229,7 @@ describe('the one dock (W2406, P11.12)', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Focus mode' })).toBeInTheDocument());   // A: open
     act(() => { setToken(tokenFor(B)); });                               // B signs in over A; B's answer not yet read
     expect(screen.queryByRole('button', { name: 'Focus mode' })).toBeNull();
+    expect(document.documentElement.dataset.appearance).toBe('light');  // the held answer draws the default, light (2026-12-12)
     fireEvent.keyDown(handle(), { key: 'End' });
     expect(dock().className).toContain('w-[560px]');                   // it works on this visit
     expect(kept()).toEqual([]);                                         // and nothing is saved for B under A's answer
