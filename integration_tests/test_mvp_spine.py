@@ -162080,6 +162080,13 @@ def test_w1786_model_c_is_in_force_for_new_entities_from_the_day_it_landed_and_e
     before = _w1786_day_after(day, -1)
     assert _pc.born_under(f"{before}T23:59:59Z")["version"] == V1
     assert _pc.operative_for_new_entity()["id"] == V2
+    #  THIS TEST'S OWN ROSTER. The session shares one data root, and every earlier guard that establishes an entity
+    #  leaves it on the roster (over 500 by here in a full serial run). /pricing/would-bill lists the first 500, so
+    #  this test's entities fell off the end and its rows were missing (KeyError), passing alone and failing in the
+    #  suite. The binding every roster reader and writer resolves (living_vsbs._STORE) is redirected for this test
+    #  and restored by monkeypatch whether it passes or fails; every assertion below is unchanged.
+    monkeypatch.setattr(_lv, "_STORE", tmp_path / "w1786_roster" / "living_vsbs.json")
+    assert _lv._load() == {}, "the would-bill view is not reading this test's own roster"
     new = _w1782_establish(client, "w1786-new")
     assert (_lv._load()[new]["born_under"]["version"], _pc.terms_of(new)["version"]) == (V2, V2)
     old = _w1782_establish(client, "w1786-old")
