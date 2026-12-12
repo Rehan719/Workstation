@@ -47,7 +47,7 @@ import math
 import time
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from agentic_core.auth.core import get_current_user, require_admin, user_can_access
@@ -560,10 +560,19 @@ def _anchor_1786(r: Dict[str, Any], t: Dict[str, Any], cat: Dict[str, Any], now:
     return {"anchor": "choice", "from_at": now_in["effective_from"], "free_given": given}
 
 
+WOULD_BILL_PAGE_MAX = 500
+
+
 @pricing_router.get("/would-bill")
-async def would_bill(admin: dict = Depends(require_admin)):
+async def would_bill(admin: dict = Depends(require_admin),
+                     offset: int = Query(0, ge=0),
+                     limit: int = Query(WOULD_BILL_PAGE_MAX, ge=1, le=WOULD_BILL_PAGE_MAX)):
     """W1785 (FU-1976): administrators only. What the catalogue's flat operating fee would bill each entity for this UTC
-    month, by its counting rules, every figure HYPOTHETICAL: a count times the catalogue's price, no forecast."""
+    month, by its counting rules, every figure HYPOTHETICAL: a count times the catalogue's price, no forecast.
+
+    The would-bill fix: billable_count and would_bill_total_pence count EVERY living entity; only the rows listed
+    are paged (offset, limit; at most WOULD_BILL_PAGE_MAX). The answer says whether the list is truncated, how many
+    entities there are in all, and the next page's offset and path; no entity is dropped without saying so."""
     from datetime import datetime, timezone
     from agentic_core.economy import billing_months as _bm
     from agentic_core.economy import living_vsbs as _lv
@@ -580,9 +589,11 @@ async def would_bill(admin: dict = Depends(require_admin)):
         raise HTTPException(status_code=404, detail="No version of the catalogue sets an operating fee.")
     price = next(o["price_pence"] for o in v["operation"]["offers"] if o["id"] == "operate_monthly")
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    rows, billable = [], 0
-    for r in [r for r in roster.values() if isinstance(r, dict)][:500]:
+    rows, billable, not_known = [], 0, 0
+    every = [r for r in roster.values() if isinstance(r, dict)]
+    for i, r in enumerate(every):
         row = {"vsb_id": r.get("vsb_id"), "name": r.get("name"), "label": HYPOTHETICAL}
+        shown = offset <= i < offset + limit             # every entity is counted; only the page's rows are listed
         try:
             #  W1786: each entity under the terms it is under now (never moved to v2: decision 5); an entity under
             #  terms with no operating fee would bill nothing, and its row says under which terms
@@ -592,7 +603,8 @@ async def would_bill(admin: dict = Depends(require_admin)):
                 if (tv.get("operation") or {}).get("mode") != "flat_per_entity":
                     row.update(terms=t["version"], terms_source=t["source"], billable=False, would_bill_pence=0,
                                why=f"under {t['version']} ({t['says']}), which takes no operating fee")
-                    rows.append(row)
+                    if shown:
+                        rows.append(row)
                     continue
                 raise _bm.NotKnown(f"its terms ({t['version']}) are not the version this view counts")
             f = _quote._facts(r)
@@ -606,11 +618,29 @@ async def would_bill(admin: dict = Depends(require_admin)):
             billable += 1 if m["billable"] else 0
         except (_bm.NotKnown, ValueError, TypeError) as e:
             row.update(billable=None, would_bill_pence=None, why=f"not known: {str(e)[:160]}")
+            not_known += 1
         except _pc.CatalogueRefused as e:                 # its terms could not be read: never counted on a guess
             row.update(billable=None, would_bill_pence=None, why=f"not known: {'; '.join(e.reasons)[:160]}")
-        rows.append(row)
+            not_known += 1
+        if shown:
+            rows.append(row)
+    total = len(every)
+    end = min(offset + limit, total)
+    truncated = offset > 0 or end < total
+    next_offset = end if end < total else None
+    if truncated:
+        listed = f"entities {offset + 1}-{offset + len(rows)}" if rows else f"no entity (offset {offset})"
+        page_says = (f"PARTIAL LIST: {listed} of {total} listed; the billable count and total count all {total}"
+                     + (f"; the next page is offset={next_offset}" if next_offset is not None else ""))
+    else:
+        page_says = f"every entity is listed ({total} of {total})"
     return _uncharged(label=HYPOTHETICAL, says=WOULD_BILL_SAYS, version=v["id"], status=v["status"],
                       shown_as="a hypothesis under test: " + NOT_OFFERED,
                       price_pence=price, entities=rows, billable_count=billable,
                       would_bill_total_pence=billable * price,
-                      arithmetic=f"HYPOTHETICAL: {billable} billable entities x {price} pence")
+                      arithmetic=f"HYPOTHETICAL: {billable} billable entities x {price} pence",
+                      entities_total=total, entities_listed=len(rows), not_known_count=not_known,
+                      truncated=truncated, offset=offset, limit=limit, next_offset=next_offset,
+                      next_page=(f"/api/v1/pricing/would-bill?offset={next_offset}&limit={limit}"
+                                 if next_offset is not None else None),
+                      page_says=page_says)
