@@ -151857,8 +151857,12 @@ _M29_APP = "apps/workstation-superapp"
 #  the files of the app that may use a listening API, each for what it is: the browser's dictation of typed text
 #  (DictateButton, the avatar's conversation, the entity cockpit's voice box, Settings' check that dictation exists),
 #  and the learner hearing themselves (HearYourself.tsx, W1775). A new listener anywhere is a difference.
+#  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G17's live meeting (W2213, P9.8) asks for the microphone and
+#  camera when an invitee joins, and sends them browser to browser only: no relay, no ICE server, host candidates
+#  only, a child never in a room with one adult, held by H15; nothing records it (W2214's capture is held for every
+#  account). test_w2213_ holds each of these; it is named here as a file that listens, as G17 did not
 _M29_LISTENERS = {
-    "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
+    "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "components/org/LiveMeeting.tsx"},
     "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
     "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
