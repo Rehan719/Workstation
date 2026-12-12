@@ -471,7 +471,12 @@ def review_account_opens(user: Any = None) -> bool:
     """Whether `user` is a review account that may see the held children's tools (W1950): one the Owner's command
     made, of a kind in REVIEW_ACCOUNT_KINDS. Every other account, and everyone with sign-in off, is not."""
     from agentic_core.auth.core import review_account_kind
-    return review_account_kind(user) in REVIEW_ACCOUNT_KINDS
+    if review_account_kind(user) in REVIEW_ACCOUNT_KINDS:
+        return True
+    #  W3400 (P6.21) - the Owner's local preview (this process only; made-up children only): its views but the public's
+    #  look as a review account would. Preview off: False, as before
+    from agentic_core import preview as _pv3400
+    return _pv3400.person() is not None
 
 
 #  W2808 review 1 (FU-2451) - the children's tools' row of the holds register, which the Owner's release manifest must

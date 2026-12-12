@@ -3990,6 +3990,45 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "holds": "the recovery reserve's one admission slot (W2111): while a recovery run holds it, the holder's host name, process id and process start; removed when the run ends. No person's data"
+  },
+  {
+   "store": "PREVIEW_STORE.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/preview/seed.py:seed",
+    "agentic_core/preview/seed.py:is_preview_store"
+   ],
+   "lives": [
+    "PREVIEW_STORE.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: written only by the Owner's local preview (python -m agentic_core.preview seed or on), in the preview's own store outside the data root; driven by test_w3400_",
+   "kept": "no person's data: the marker that a folder is the Owner's local preview store (W3400), at the preview store's root, never in the data root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "preview_people.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/preview/seed.py:seed"
+   ],
+   "lives": [
+    "preview_people.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: written only by the Owner's local preview (python -m agentic_core.preview seed or on), in the preview's own store outside the data root; driven by test_w3400_",
+   "kept": "no person's data: the preview's made-up people only (the Owner's preview person, an adult learner and a made-up child), in the preview's own store (W3400); seed --fresh sets the store aside, never deletes it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

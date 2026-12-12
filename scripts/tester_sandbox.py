@@ -436,6 +436,8 @@ DECLARED_HARMLESS = {
                                "switch is off, every key empty)"),
     "GATEWAY_MAX_TOKENS": "a cap on an answer's length, no path, key or switch",
     "CORS_ORIGINS": "the browser origins allowed: the sandbox has no browser (personas drive routes)",
+    "PREVIEW_STORE": ("W3400 - read only by the Owner's local preview launcher (python -m agentic_core.preview), never "
+                      "by a route: the server the sandbox starts never runs the preview"),
     "LOG_LEVEL": "how much the server logs, no path",
     "VITE_API_BASE_URL": "the pages' build setting: no page is built in a sandbox",
 }

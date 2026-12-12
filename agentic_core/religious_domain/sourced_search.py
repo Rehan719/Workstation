@@ -193,6 +193,9 @@ def _signed_adult(user: Any) -> Optional[dict]:
 def _sign_in_off(user: Any) -> bool:
     """W2702 - sign-in off (no account): holds.is_open decides (never on a production deployment)."""
     from agentic_core.auth import core as _core
+    from agentic_core import preview as _pv3400       # W3400 - the preview's made-up adult is sign-in off too
+    if _pv3400.is_preview_person(user) and not _child(user):
+        return not _core.auth_enabled()
     return not isinstance(user, dict) and not _core.auth_enabled()
 
 

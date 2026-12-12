@@ -132048,7 +132048,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W2600 (2026-12-04), ON PURPOSE: W2600's entry is above W1949's, a later round's too
     #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
     #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
-    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h
+    #  W3401 (2026-12-11), ON PURPOSE: W3401's entry (the Owner's ruling of 11 December) is above W3024's, later too
+    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -136654,6 +136655,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                         "is marked AI among a meeting's participants (the fields read: is_synthetic only)",
         "agentic_core/holds.py": "W2702 - a hold delivered for review never opens for an AI tester's made-up account "
                                  "(_signed_in_account): it sees nothing held",
+        #  CHANGED ON PURPOSE (W3400, G01, 2026-12-11): the preview's made-up child carries the made-up child's mark
+        #  (child.synthetic, as review_accounts writes it), and made_up_child reads it; no tester's field is read
+        "agentic_core/preview/__init__.py": "W3400 - the Owner's local preview shows a children's screen only for its "
+                                            "own made-up child, whose child record carries the made-up mark",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -141722,16 +141727,18 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     items = _fu.plan_items(fable)
     p6 = [i for i in items if i["phase"] == "P6"]
     want = [f"P6.{n}" for n in range(1, 21)]
-    assert [i["slot"] for i in p6] == want, [i["slot"] for i in p6]
+    #  W3400 (2026-12-11), ON PURPOSE: P6.21, the Owner's local preview (G01), follows the twenty W1949 chartered
+    assert [i["slot"] for i in p6] == want + ["P6.21"], [i["slot"] for i in p6]
+    p6 = p6[:20]
     #  W2600 (2026-12-04), ON PURPOSE: Phases 7 to 12 follow Phase 6 (W2600), so the twenty are read as one run
     #  in order, and every item after them is in a phase chartered later; nothing earlier is read inside P6
     _slots = [i["slot"] for i in items]
     _at = _slots.index("P6.1")
-    assert _slots[_at:_at + 20] == want, "an earlier item is read inside Phase 6"
+    assert _slots[_at:_at + 21] == want + ["P6.21"], "an earlier item is read inside Phase 6"
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 follow Phase 13 (W3024)
     assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")
-               for i in items[_at + 20:]), (
+               for i in items[_at + 21:]), (
         "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
@@ -141812,7 +141819,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     probs = _fu.check(reg, fable, living, root)
     assert not [p for p in probs if p in _fu.LOCKSTEP or "P6." in p], probs
     now = _fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END)
-    assert "P6 0/20" in now and "P6 0/20" in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    #  W3400 (2026-12-11), ON PURPOSE: P6.21 (the Owner's local preview) makes the phase twenty-one items
+    assert "P6 0/21" in now and "P6 0/21" in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -158309,13 +158317,20 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         assert row["slot"] == "P6.16" and (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1951")), row
     own = by["The acoustic model recitation scoring aligns a take with is not named, its licence is not read, and it is "
              "not installed on this machine"]
-    assert (own["status"], own["owner_gated"], own["slot"]) == ("open", True, "OWNER"), own
     notes = (root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
     yours = notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0]
-    assert f"({own['id']}, W1951)" in yours, "L4: the Owner's model row is not in the Still-yours list"
     fable = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
-    assert still.count(f"\n    {own['id']} (W1951): recitation scoring") == 1, "L4: the Owner's model row is not on the list"
+    #  W3401 (2026-12-11), ON PURPOSE: the Owner named the model (OQ19, 4 Dec) and ruled on 11 Dec (E7) that a round
+    #  enters its licence row and runtime, so the row moves to P6.16 with the Owner's words and leaves the Owner's lists
+    if own["slot"] == "P6.16":
+        assert (own["status"], own["owner_gated"]) == ("open", False) and _W3401_WORDS in own["note"], own
+        assert f"({own['id']}, W1951)" not in yours and own["id"] not in still, "L4: the moved row is still the Owner's"
+    else:
+        assert (own["status"], own["owner_gated"], own["slot"]) == ("open", True, "OWNER"), own
+        assert f"({own['id']}, W1951)" in yours, "L4: the Owner's model row is not in the Still-yours list"
+        assert still.count(f"\n    {own['id']} (W1951): recitation scoring") == 1, (
+            "L4: the Owner's model row is not on the list")
     app = root / "apps/workstation-superapp/src"
     hear = _code_only((app / "components/HearYourself.tsx").read_text(encoding="utf-8"))
     assert hear.count("onTake?.(b);") == 1 and hear.count("onTake?.(null);") == 1 and "onTake?: (take: Blob | null) => void" in hear
@@ -158652,7 +158667,10 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     qa_rows = [r for r in reg if r.get("title") == _W1956_QA_TITLE]
     ds_rows = [r for r in reg if r.get("title") == _W1956_DATASET_TITLE]
     assert len(qa_rows) == 1 and (qa_rows[0]["status"] == "open" or qa_rows[0].get("closed_by") == "W1956"), qa_rows
-    assert len(ds_rows) == 1 and ds_rows[0]["owner_gated"] is True and ds_rows[0]["status"] == "open", ds_rows
+    #  W3401 (2026-12-11), ON PURPOSE: the Owner chose the file on 4 Dec and ruled on 11 Dec (E6) that a round puts it
+    #  in the tree and pins it, so the row is open at P6.18 with the Owner's words, no longer the Owner's
+    assert len(ds_rows) == 1 and ds_rows[0]["status"] == "open" and (ds_rows[0]["owner_gated"] is True or (
+        ds_rows[0]["slot"] == "P6.18" and _W3401_WORDS in ds_rows[0]["note"])), ds_rows
     qt = (app / "components/qep/QuotedText.tsx").read_text(encoding="utf-8")
     assert f"export const BLOCKED = '{qag.BLOCKED}';" in qt
     assert "export const QURAN_REFERENCE = /" + qag.REFERENCE.pattern + "/g;" in qt
@@ -181221,7 +181239,11 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
     for title in ("Which scholarly providers this platform may read from",
                   "The two scholarly providers' terms pages and API documentation were not read"):
         rows = [r for r in fu if r["title"].startswith(title)]
-        assert len(rows) == 1 and rows[0]["status"] == "open" and rows[0]["slot"] == "OWNER", (title, rows)
+        #  W3401 (2026-12-11), ON PURPOSE: the Owner ruled on 11 Dec (C29): the two first providers, after their terms
+        #  are read in one round's session; the rows are open at P10.5 and P10.6 with the Owner's words, and still
+        #  admit nothing until a round enters them
+        assert len(rows) == 1 and rows[0]["status"] == "open" and (rows[0]["slot"] == "OWNER" or (
+            rows[0]["slot"] in ("P10.5", "P10.6") and _W3401_WORDS in rows[0]["note"])), (title, rows)
     uses = {r["id"]: r for r in json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]}
     srcs = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     for pid in ("retrieval_crossref", "retrieval_europe_pmc"):
@@ -181253,6 +181275,11 @@ _W2822_CORE = ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", 
 _W2822_TWO = {"V01", "V03", "V04", "V06", "V07", "V12", "M48", "R10"}
 _W2822_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
                    "SOLE_TRADER_PACK_ENABLED")
+
+
+#  W3401 - the Owner's words of 2026-12-11 (about 21:40 UK time), deciding every open recommendation of that day's paper
+_W3401_WORDS = ("I want to go with all your recommendations, ensure pre release to public everything is build complete "
+                "product")
 
 
 def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owners_twelve_decisions_wait_as_rows():
@@ -181386,11 +181413,19 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
         rows = [r for r in mine if f"OD-V{n}, unanswered" in r["title"]]
         assert len(rows) == 1, (n, [r["title"] for r in mine])
         r = rows[0]
-        assert r["slot"] == "OWNER" and r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by"), r
         assert "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"], r["id"]
         assert "none is decided by a round or an AI" in r["why"] and "never as the Owner's word" in r["why"], r["id"]
-        assert re.search(re.escape(r["id"]) + rf" \(W2822\): OD-V{n},", fable.split("STILL WITH THE OWNER", 1)[1]
-                         .split("THAT IS THE WHOLE LIST.", 1)[0]), (r["id"], "not in the plan's list")
+        _still2822 = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+        #  W3401 (2026-12-11), ON PURPOSE: the Owner decided OD-V0 to OD-V11 on 2026-12-11 (about 21:40, "I want to go
+        #  with all your recommendations, ..."): a decided row is closed by W3401 with the Owner's words, or (OD-V11,
+        #  which needs building) moved to the item that builds it with them; either way it leaves the Owner's lists
+        if r.get("closed_by") == "W3401" or (r["status"] == "open" and r["slot"] != "OWNER"):
+            said = r.get("close_note") or r.get("note") or ""
+            assert _W3401_WORDS in said and (r["status"] == "done" or r["owner_gated"] is False), r["id"]
+            assert r["id"] not in _still2822 and f"Deciding OD-V{n} (" not in notes, (r["id"], "still asked")
+            continue
+        assert r["slot"] == "OWNER" and r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by"), r
+        assert re.search(re.escape(r["id"]) + rf" \(W2822\): OD-V{n},", _still2822), (r["id"], "not in the plan's list")
         assert re.search(rf"Deciding OD-V{n} \({re.escape(r['id'])}, W2822\)", notes), (r["id"], "not in the local notes")
     assert not [r["id"] for r in reg["items"] if r.get("closed_by") == "W2822"], "W2822 closed a row"
     #  L8
@@ -183109,7 +183144,9 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
             [i for i in fu._open_items(items) if i["delivered_by"] == "build"]):
         out.append("the forecast does not count every item")
     #  L6 - the Owner's decisions: each open one a row awaiting the Owner, named in both lists; the ruled ones never
-    mine = [r for r in rows if "W3024" in str(r.get("source", "")) and r.get("slot") == "OWNER"]
+    #  W3401 (2026-12-11), ON PURPOSE: a decided row moved to the item that builds it is still one of the 27
+    mine = [r for r in rows if "W3024" in str(r.get("source", "")) and (r.get("slot") == "OWNER" or (
+        r.get("status") == "open" and _W3401_WORDS in str(r.get("note") or "")))]
     still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
     for code in _W3024_OPEN_ODS:
         rs = [r for r in mine if f"{code}, unanswered" in r["title"]]
@@ -183117,6 +183154,16 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
             out.append(f"{code}: {len(rs)} rows awaiting the Owner, not one")
             continue
         r = rs[0]
+        #  W3401 (2026-12-11), ON PURPOSE: the Owner decided these on 2026-12-11 (about 21:40): a decided row is closed by
+        #  W3401, or moved to the item that builds it (OD-O7), with the Owner's words, and is off both of the Owner's
+        #  lists; a row whose decision leaves an act of the Owner's (OD-M3, OD-R6: the sittings) stays as it was
+        if r.get("closed_by") == "W3401" or (r["status"] == "open" and r.get("slot") != "OWNER"):
+            said = r.get("close_note") or r.get("note") or ""
+            if _W3401_WORDS not in said or not (r["status"] == "done" or r["owner_gated"] is False):
+                out.append(f"{code} ({r['id']}): decided on 2026-12-11 and not recorded with the Owner's words")
+            if r["id"] in still or f"Deciding {code} (" in notes:
+                out.append(f"{code} ({r['id']}): decided on 2026-12-11 and still asked of the Owner")
+            continue
         if not (r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by")
                 and "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"]
                 and "none is decided by a round or an AI" in r["why"]):
@@ -188932,3 +188979,580 @@ def test_w2111_review1_a_persons_high_approval_reaches_the_board_and_no_standing
     rec = CC._load_change(drift)
     assert rec["status"] == "under_review" and not CC.awaiting_board_ratification(rec), rec["status"]
     assert drift not in str(client.get("/api/v1/board/ratifications", headers=H["c"]).json())
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W3400 (G01; P6.21) - THE OWNER'S LOCAL PREVIEW OF EVERYTHING (the Owner's words of 11 Dec 2026: "I want to see the
+#  product without holds for all approvals and reviews so I can see what users can see"). agentic_core/preview: turned
+#  on only by the launcher at the Owner's own terminal; shows every built held feature (children's, guardian, recording
+#  and review-access-only screens included) with made-up people only; releases nothing; nothing leaves the machine; off
+#  is exactly today. No switch is set here: the tests pass the environment they read, or monkeypatch.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W3400_EXTERNAL = "AI_ALLOW_" + "EXTERNAL"
+_W3400_LISTS = ("docs/HOLDS_REGISTER.json", "docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json")
+
+
+def _w3400_laptop(monkeypatch, tmp_path):
+    """A laptop as the guard reads it: no container mark (a CI runner's is not this test's subject)."""
+    from agentic_core.preview import guard
+    monkeypatch.setattr(guard, "CONTAINER_MARK", tmp_path / "no-such-container-mark")
+    monkeypatch.setattr(guard, "PODMAN_MARK", tmp_path / "no-such-podman-mark")          # review 1
+    monkeypatch.setattr(guard, "CLOUD_DMI", (tmp_path / "no-such-firmware-name",))     # review 1: a cloud CI runner
+    monkeypatch.setattr(guard, "_windows_firmware", lambda: [])                         # review 2: a cloud CI runner
+    import sys as _sys
+    for m in guard.NATIVE_NET:          # review 2: another test's import (uvicorn's uvloop) is not this test's subject
+        monkeypatch.delitem(_sys.modules, m, raising=False)
+    return guard
+
+
+def _w3400_client():
+    from agentic_core.app_mvp import app
+    from agentic_core.preview import web
+    #  review 1: the Owner's own tab asks 127.0.0.1 (any other Host is refused in preview: DNS rebinding)
+    return TestClient(web.wrap(app), base_url="http://127.0.0.1:8050", raise_server_exceptions=False)
+
+
+def test_w3400_preview_refuses_under_each_unsafe_flag_and_reads_them_without_changing_one(monkeypatch, tmp_path):
+    import pathlib as _pl
+    import socket as _so
+    from agentic_core import preview as pv
+    from agentic_core.economy import owner_payments as op
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+    assert guard.refusals(env={}, dotenv={}) == [], guard.refusals(env={}, dotenv={})
+    unsafe = [({"AUTH_ENABLED": "true"}, "sign-in is on"), ({"OIDC_CLIENT_ID": "made-up"}, "outside sign-in provider"),
+              ({"SELF_SERVE_SIGNUP": "true"}, "self-serve sign-up"), ({"SELF_SERVE_SIGNUP_ENABLED": "1"}, "self-serve"),
+              ({"REAL_MONEY_ENABLED": "true"}, "real money"), ({"STRIPE_LIVE_ENABLED": "on"}, "real money"),
+              ({_W3400_EXTERNAL: "TRUE"}, "outside AI provider"),
+              ({"ENVIRONMENT": "production"}, "development machine"), ({"ENVIRONMENT": "staging"}, "development"),
+              ({"ENVIRONMENT": ""}, "development machine"), ({"CI": "true"}, "build or hosting machine"),
+              ({"KUBERNETES_SERVICE_HOST": "made-up.invalid"}, "hosting"), ({"WS_MACHINE_ROLE": "release"}, "release machine"),
+              ({"WORKSTATION_PAGE_ORIGINS": "https://example.invalid"}, "page origins"),
+              ({"DATA_DIR": "/app/data"}, "release machine's")]
+    for env, said in unsafe:
+        for where in ("env", "dotenv"):
+            got = guard.refusals(env=env if where == "env" else {}, dotenv=env if where == "dotenv" else {})
+            if where == "dotenv" and set(env) & {"CI", "KUBERNETES_SERVICE_HOST"}:
+                continue                                   # a hosting marker is the process's own, never the .env's
+            assert any(said in g for g in got), (env, where, got)
+            try:
+                guard.activate("owner", env=env if where == "env" else {}, dotenv=env if where == "dotenv" else {})
+                raise AssertionError(f"preview started under {env} in {where}")
+            except guard.Refused as exc:
+                assert exc.reasons == got
+            assert pv.active() is False and pv.person() is None
+    #  the switch read live (monkeypatched in this process only), real money in code, a container, a wide address
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    assert any("sign-in is on" in g for g in guard.refusals(dotenv={}))
+    monkeypatch.delenv("AUTH_ENABLED")
+    monkeypatch.setattr(op, "REAL_MONEY_ENABLED", True)
+    assert any("real money is on in code" in g for g in guard.refusals(env={}, dotenv={}))
+    monkeypatch.setattr(op, "REAL_MONEY_ENABLED", False)
+    mark = tmp_path / "dockerenv"
+    mark.write_text("", encoding="utf-8")
+    monkeypatch.setattr(guard, "CONTAINER_MARK", mark)
+    assert any("container" in g for g in guard.refusals(env={}, dotenv={}))
+    monkeypatch.setattr(guard, "CONTAINER_MARK", tmp_path / "no-such-container-mark")
+    for host in ("0.0.0.0", "::", "192.0.2.10", "127.example.invalid"):
+        assert any("loopback" in g for g in guard.refusals(env={}, dotenv={}, host=host)), host
+    for host in ("127.0.0.1", "localhost", "::1"):
+        assert guard.refusals(env={}, dotenv={}, host=host) == [], host
+    #  the preview store is never the Owner's real data
+    root = _pl.Path(__file__).resolve().parent.parent
+    assert "real store" in guard.store_refusal(root / "data" / "x", env={}, dotenv={})
+    assert "real store" in guard.store_refusal(tmp_path / "real" / "sub", env={"DATA_DIR": str(tmp_path / "real")},
+                                               dotenv={})
+    assert "inside the repository" in guard.store_refusal(root / "docs" / "p", env={}, dotenv={})
+    assert "home folder" in guard.store_refusal(_pl.Path.home(), env={}, dotenv={})
+    assert guard.store_refusal(tmp_path / "preview", env={}, dotenv={}) == ""
+    #  the launcher: no interactive terminal, nothing starts (no script, job or page can type the word)
+    from agentic_core.preview import __main__ as launcher
+    monkeypatch.setattr(launcher, "why_not", lambda host="127.0.0.1": [])
+    monkeypatch.setattr(launcher.sys.stdin, "isatty", lambda: False, raising=False)
+    assert launcher.on("owner", 8050) == 2 and pv.active() is False
+    #  no HTTP request turns it on: with preview off the wrapper passes through, and a cookie picks nothing
+    c = _w3400_client()
+    c.cookies.set("ws_preview_view", "child")
+    assert c.get("/api/v1/preview/status").status_code == 404 and pv.active() is False
+    assert c.post("/api/v1/preview/view", json={"as": "owner"}).status_code in (404, 405) and pv.active() is False
+    assert "set-cookie" not in c.post("/api/v1/preview/view", json={"as": "owner"}).headers
+    #  and no part of the preview writes a switch: never set, put or popped by name in its source
+    for f in sorted((root / "agentic_core" / "preview").glob("*.py")):
+        src = f.read_text(encoding="utf-8")
+        for sw in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", _W3400_EXTERNAL, "REAL_MONEY_ENABLED", "SOLE_TRADER_PACK_ENABLED"):
+            for setter in (f'environ["{sw}"]', f"environ['{sw}']", f'setenv("{sw}"', f'putenv("{sw}"',
+                           f'pop("{sw}"', f'"{sw}": "'):
+                assert setter not in src, (f.name, setter)
+    assert _so.socket is not None
+
+
+def test_w3400_preview_shows_every_built_held_feature_with_made_up_children_only(client, monkeypatch, tmp_path):
+    from agentic_core import holds
+    from agentic_core import preview as pv
+    from agentic_core.auth import review_accounts
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+    table = holds.rows()
+    stays = sorted(k for k, r in table.items() if r.get("built") and holds.stays_held(r) and k not in holds.NEVER_OPENS)
+    assert {"H01", "H24", "H28"} <= set(stays), stays
+    today = {k: holds.is_open(k, None) for k in table}
+    assert not any(today[k] for k in stays), "today the laptop keeps the children's rows back"
+
+    def counted(*a, **k):
+        raise AssertionError("preview counted a review account's use")
+    monkeypatch.setattr(review_accounts, "record_use", counted)
+    c = _w3400_client()
+    try:
+        guard.activate("owner", env={}, dotenv={})
+        for k, r in table.items():
+            want = r.get("built") is True and k not in holds.NEVER_OPENS and r.get("opens_for_review_accounts") is True
+            assert holds.is_open(k, None) is want, k
+        assert holds.is_open("H10", None) is False and holds.is_open("H25", None) is False
+        st = c.get("/api/v1/preview/status")
+        assert st.status_code == 200 and st.headers["x-workstation-preview"] == "owner", st.text
+        body = st.json()
+        assert body["band"] == pv.BAND and body["released_none"] is True
+        assert {h["id"] for h in body["held_shown"]} >= set(stays) and not {"H10", "H25"} & {
+            h["id"] for h in body["held_shown"]}
+        idx = c.get("/api/v1/preview/index").json()
+        by = {r["id"]: r for r in idx["rows"]}
+        assert by["H25"]["shown_in_preview"] is False and by["H10"]["shown_in_preview"] is False
+        assert by["H01"]["shown_in_preview"] is True and by["H01"]["today_with_sign_in_off"] is False
+        assert all(r["public_waits_for"] for r in idx["rows"] if r["shown_in_preview"])
+        #  the switcher: the server's answer sets the view cookie (a page writes none); an unknown view is refused
+        sw = c.post("/api/v1/preview/view", json={"as": "adult"})
+        assert sw.status_code == 200 and "ws_preview_view=adult" in sw.headers["set-cookie"], sw.text
+        assert "HttpOnly" in sw.headers["set-cookie"] and c.get("/api/v1/preview/status").json()["view"] == "adult"
+        assert c.post("/api/v1/preview/view", json={"as": "admin-of-everything"}).status_code == 422
+        c.cookies.clear()
+        c.cookies.set("ws_preview_view", "owner")
+        #  the children's tools (H01), the guardian's page, the circle (H28): shown, each answer marked preview
+        r = c.get("/api/v1/qep/children/check-in/questions")
+        assert r.status_code == 200 and r.headers["x-workstation-preview"] == "owner", r.text
+        g = c.get("/api/v1/child-mode/guardian")
+        assert g.status_code == 200, g.text
+        assert [k["display_name"] for k in g.json()["children"]] == [pv.CHILD_NAME]
+        assert c.get("/api/v1/qep/circle").status_code != 423
+        #  child mode: the made-up child's own screen, and no other child
+        c.cookies.set("ws_preview_view", "child")
+        h = c.get("/api/v1/child-mode/home")
+        assert h.status_code == 200 and h.json()["display_name"] == pv.CHILD_NAME, h.text
+        assert h.headers["x-workstation-preview"] == "child"
+        assert pv.made_up_child(pv.PEOPLE["child"]) is True
+        for field, other in (("display_name", "A real-looking name"), ("age_band", "14"), ("synthetic", False)):
+            fake = {**pv.PEOPLE["child"], "child": {**pv.PEOPLE["child"]["child"], field: other}}
+            assert pv.made_up_child(fake) is False, field
+        #  recording screens are shown and keep the audio in the tab: nothing is uploaded or read
+        rec = c.post("/api/v1/child-mode/recording", content=b"\x1aE\xdf\xa3" + b"0" * 64)
+        assert rec.status_code == 409 and rec.json()["detail"] == pv.RECORDING_STAYS, rec.text
+        c.cookies.set("ws_preview_view", "adult")
+        rec2 = c.post("/api/v1/qep/circle/recordings", content=b"\x1aE\xdf\xa3" + b"0" * 64,
+                      headers={"content-type": "audio/webm"})
+        assert rec2.status_code in (409, 404, 423) and "uploaded" not in rec2.text.replace(pv.RECORDING_STAYS, "") \
+            or rec2.json().get("detail") == pv.RECORDING_STAYS, rec2.text
+        #  no sign-up, and no approval, sign-off or release in preview
+        for p in ("/api/v1/auth/register", "/api/v1/auth/signup", "/api/v1/auth/invite", "/api/v1/auth/set-password"):
+            assert c.post(p, json={}).status_code == 404, p
+        for p in ("/api/v1/scholar-review/decide", "/api/v1/scholar-review/pack/decide", "/api/v1/x/proposals/1/approve",
+                  "/api/v310/governance/ratifications", "/api/v1/x/pay-runs/1/release"):
+            rr = c.post(p, json={})
+            assert rr.status_code == 403 and rr.json()["detail"] == pv.REFUSED_WRITE, (p, rr.text)
+        #  the public view: every hold closed, as a user sees it
+        c.cookies.set("ws_preview_view", "public")
+        tok = pv.set_request_view("public")
+        try:
+            assert not any(holds.is_open(k, None) for k in table) and pv.person() is None
+        finally:
+            pv.reset_request_view(tok)
+        assert c.get("/api/v1/qep/children/check-in/questions").status_code == 423
+        assert c.get("/api/v1/preview/status").json()["held_shown"] == []
+    finally:
+        guard.deactivate()
+
+
+def test_w3400_released_and_the_lists_before_public_release_are_unchanged_by_preview(client, monkeypatch, tmp_path):
+    import inspect as _insp
+    import pathlib as _pl
+    from agentic_core import holds
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+    root = _pl.Path(__file__).resolve().parent.parent
+    raw = {p: (root / p).read_bytes() for p in _W3400_LISTS}
+    rel = {k: holds.released(k) for k in holds.rows()}
+    gate = holds.release_gate()
+    assert "preview" not in _insp.getsource(holds.released) and "preview" not in _insp.getsource(holds.release_gate)
+    c = _w3400_client()
+    try:
+        for view in ("owner", "adult", "child", "public"):
+            guard.activate(view, env={}, dotenv={})
+            c.cookies.set("ws_preview_view", view)
+            for p in ("/api/v1/preview/index", "/api/v1/release-lists", "/api/v1/qep/children/check-in/questions",
+                      "/api/v1/child-mode/home", "/api/v1/child-mode/guardian", "/api/v1/qep/circle"):
+                c.get(p)
+            assert {k: holds.released(k) for k in holds.rows()} == rel, view
+            assert holds.release_gate() == gate, view
+            assert c.get("/api/v1/release-lists").json()["refused"] is gate["refused"]
+            assert all(r["released"] is rel[r["id"]] for r in holds.preview_view()["rows"])
+            guard.deactivate()
+    finally:
+        guard.deactivate()
+    assert {p: (root / p).read_bytes() for p in _W3400_LISTS} == raw
+    assert {k: holds.released(k) for k in holds.rows()} == rel and holds.release_gate() == gate
+
+
+def test_w3400_no_outbound_call_is_made_in_preview(client, monkeypatch, tmp_path):
+    import socket as _so
+    import subprocess as _sp
+    import sys as _sys
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+    reached: list = []
+    plain = _so.socket.connect
+
+    def connect(self, address):                       # what got past the block to the operating system
+        out = plain(self, address)
+        host = address[0] if isinstance(address, tuple) else address
+        if not guard.loopback(host):
+            reached.append(address)
+        return out
+    monkeypatch.setattr(_so.socket, "connect", connect)
+    proxied = {k: "http://127.0.0.1:3128" for k in ("HTTPS_PROXY",)}
+    try:
+        guard.activate("owner", env=proxied, dotenv={})
+        del guard.TRIED[:]
+        for host in ("example.invalid", "192.0.2.1"):
+            try:
+                _so.getaddrinfo(host, 443)
+                raise AssertionError(f"looked up {host}")
+            except PermissionError:
+                pass
+        s = _so.socket(_so.AF_INET, _so.SOCK_STREAM)
+        try:
+            s.settimeout(0.2)
+            try:
+                s.connect(("192.0.2.1", 9))
+                raise AssertionError("connected out")
+            except PermissionError:
+                pass
+            try:
+                s.connect(("127.0.0.1", 3128))          # a loopback proxy would carry the request out
+                raise AssertionError("connected through the proxy")
+            except PermissionError:
+                pass
+        finally:
+            s.close()
+        try:
+            _sp.run([_sys.executable, "-c", "0"], check=False)
+            raise AssertionError("a program started in preview")
+        except PermissionError:
+            pass
+        assert guard.outbound_refusal("socket.connect", (None, ("127.0.0.1", 11434))) == ""   # the local model
+        assert len(guard.TRIED) == 5, guard.TRIED
+        #  a walk through the preview: nothing reaches the network
+        c = _w3400_client()
+        for v in ("owner", "adult", "child"):
+            c.cookies.set("ws_preview_view", v)
+            for p in ("/api/v1/preview/status", "/api/v1/qep/children/check-in/questions", "/api/v1/child-mode/home",
+                      "/api/v1/qep/study-companion", "/api/v1/qep/quran-companion"):
+                c.get(p)
+        assert reached == []
+    finally:
+        guard.deactivate()
+    assert guard.outbound_refusal("socket.getaddrinfo", ("example.invalid",)) != ""     # what the hook would refuse
+    _sp.run([_sys.executable, "-c", "0"], check=True)       # off: the hook stops nothing
+
+
+def test_w3400_turning_preview_off_returns_to_exactly_todays_view(client, monkeypatch, tmp_path):
+    import asyncio as _aio
+    from agentic_core import holds
+    from agentic_core import preview as pv
+    from agentic_core.auth import core
+    from agentic_core.religious_domain import approval_pack, circle
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+    paths = ("/api/v1/qep/children/check-in/questions", "/api/v1/child-mode/home", "/api/v1/child-mode/guardian",
+             "/api/v1/qep/circle", "/api/v1/qep/tracks", "/api/v1/qep/study-companion", "/api/v1/auth/me",
+             "/api/v1/release-lists", "/api/v1/preview/status")
+    c = _w3400_client()
+    c.cookies.set("ws_preview_view", "child")
+
+    def view():
+        return ({k: holds.is_open(k, None) for k in holds.rows()},
+                {p: (r.status_code, r.text, "x-workstation-preview" in r.headers) for p in paths for r in [c.get(p)]},
+                _aio.run(core.get_current_user(None)), approval_pack.review_account_opens(None),
+                circle.opens(None), holds.install_person(None))
+    before = view()
+    try:
+        guard.activate("child", env={}, dotenv={})
+        during = view()
+        assert during != before
+    finally:
+        guard.deactivate()
+    after = view()
+    assert after == before
+    assert pv.active() is False and pv.person() is None and pv.view() is None and pv.opens_holds() is None
+    assert pv.is_preview_person(pv.PEOPLE["owner"]) is False
+
+
+def test_w3400_review1_no_server_no_other_site_no_unseen_loop_no_listener_and_no_cache(client, monkeypatch, tmp_path):
+    """W3400 review 1: (1) a remote login, a container manager's or cloud workspace's mark, podman's mark and a cloud
+    machine's firmware name each refuse (the release machine's own host over SSH has no ENVIRONMENT); (2) in preview a
+    request naming another host (DNS rebinding) or sent from another site is refused before the app; (3) a request
+    served on uvloop, whose sockets and programs raise no audit event, is refused, and the launcher serves Python's own
+    loop; (4) a listener on any address but the loopback is refused; (5) every preview answer is no-store; (6) check
+    and on say when the pages are not built or predate the banner."""
+    import asyncio as _aio
+    import inspect as _insp
+    import socket as _so
+    from agentic_core.preview import __main__ as launcher
+    from agentic_core.preview import web
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+    #  (1)
+    for env, said in (({"SSH_CONNECTION": "192.0.2.1 50000 192.0.2.2 22"}, "remote login"),
+                      ({"SSH_TTY": "/dev/pts/0"}, "remote login"), ({"container": "podman"}, "hosting machine"),
+                      ({"CODESPACES": "true"}, "hosting machine"), ({"CLOUD_SHELL": "true"}, "hosting machine")):
+        got = guard.refusals(env=env, dotenv={})
+        assert any(said in g for g in got), (env, got)
+        try:
+            guard.activate("owner", env=env, dotenv={})
+            raise AssertionError(f"preview started under {env}")
+        except guard.Refused:
+            pass
+    podman = tmp_path / "containerenv"
+    podman.write_text("", encoding="utf-8")
+    monkeypatch.setattr(guard, "PODMAN_MARK", podman)
+    assert any("container" in g for g in guard.refusals(env={}, dotenv={}))
+    monkeypatch.setattr(guard, "PODMAN_MARK", tmp_path / "no-such-podman-mark")
+    fw = tmp_path / "product_name"
+    for name in ("Google Compute Engine", "Amazon EC2", "Droplet DigitalOcean"):
+        fw.write_text(name + "\n", encoding="utf-8")
+        monkeypatch.setattr(guard, "CLOUD_DMI", (fw,))
+        assert any("cloud server" in g for g in guard.refusals(env={}, dotenv={})), name
+    fw.write_text("ThinkPad X1 Carbon\n", encoding="utf-8")
+    assert guard.refusals(env={}, dotenv={}) == []
+    monkeypatch.setattr(guard, "CLOUD_DMI", (tmp_path / "no-such-firmware-name",))
+    #  (7) a loopback proxy is refused whether it was a setting the launcher took out (read before it was) or the
+    #  system's own (urllib.getproxies: macOS's and Windows' settings), not only one still in the environment
+    import urllib.request as _ur
+    monkeypatch.setattr(_ur, "getproxies", lambda: {"https": "http://127.0.0.1:3999", "ftp": "localhost:4002"})
+    try:
+        guard.activate("owner", env={}, dotenv={}, proxies={"HTTPS_PROXY": "http://localhost:4001"})
+        for port in (3999, 4001, 4002):
+            assert guard.outbound_refusal("socket.connect", (None, ("127.0.0.1", port))), port
+        assert guard.outbound_refusal("socket.connect", (None, ("127.0.0.1", 4003))) == ""
+    finally:
+        guard.deactivate()
+    src = _insp.getsource(launcher.on)
+    assert src.index("taken = ") < src.index("configure(store)") and "proxies=taken" in src
+    c = _w3400_client()
+    #  review 2: uvloop is loaded before preview (in preview it is not loaded at all) and kept out of sys.modules, which
+    #  preview refuses to start beside
+    try:
+        import uvloop as _uvl
+    except ImportError:                                   # not installed here (Windows): nothing to refuse
+        _uvl = None
+    import sys as _sys
+    monkeypatch.delitem(_sys.modules, "uvloop", raising=False)
+    try:
+        guard.activate("owner", env={}, dotenv={})
+        #  (2)
+        assert c.get("/api/v1/preview/status").status_code == 200
+        for headers in ({"host": "rebound.example"}, {"host": "192.0.2.7:8050"}, {"origin": "https://other.example"},
+                        {"origin": "null"}):
+            r = c.get("/api/v1/preview/status", headers=headers)
+            assert r.status_code == 403 and r.json()["detail"] == web.REFUSED_HOST, (headers, r.text)
+            assert c.post("/api/v1/preview/view", json={"as": "child"}, headers=headers).status_code == 403
+        assert c.get("/api/v1/preview/status", headers={"origin": "http://127.0.0.1:8050"}).status_code == 200
+        assert c.get("/api/v1/preview/status", headers={"host": "localhost:8050"}).status_code == 200
+        #  (5)
+        for p in ("/api/v1/preview/status", "/api/v1/release-lists", "/api/v1/child-mode/guardian", "/health"):
+            assert c.get(p).headers.get("cache-control") == "no-store", p
+        #  (4)
+        for fam, host in ((_so.AF_INET, "0.0.0.0"), (_so.AF_INET, "192.0.2.1"), (_so.AF_INET6, "::")):
+            try:
+                s = _so.socket(fam, _so.SOCK_STREAM)
+            except OSError:                               # no IPv6 here: the hook's answer is asked instead
+                assert guard.outbound_refusal("socket.bind", (type("S", (), {"family": fam})(), (host, 0))), host
+                continue
+            try:
+                s.bind((host, 0))
+                raise AssertionError(f"listened on {host}")
+            except PermissionError:
+                pass
+            finally:
+                s.close()
+        s = _so.socket(_so.AF_INET, _so.SOCK_STREAM)
+        try:
+            s.bind(("127.0.0.1", 0))                      # the loopback stays open (preview's own address)
+        finally:
+            s.close()
+        #  (3)
+        async def ask(app):
+            sent = []
+
+            async def receive():
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def send(m):
+                sent.append(m)
+            await app({"type": "http", "method": "GET", "path": "/api/v1/preview/status", "query_string": b"",
+                       "headers": [(b"host", b"127.0.0.1:8050")]}, receive, send)
+            return sent[0]["status"]
+        assert _aio.run(ask(web.wrap(None))) == 200
+        if _uvl is not None:
+            with _aio.Runner(loop_factory=_uvl.new_event_loop) as _run:
+                assert _run.run(ask(web.wrap(None))) == 503
+        assert 'loop="asyncio"' in _insp.getsource(launcher.on)
+        assert 'sys.modules.setdefault("uvloop", None)' in _insp.getsource(launcher.configure)
+    finally:
+        guard.deactivate()
+    assert guard.outbound_refusal("socket.bind", (_so.socket(), ("0.0.0.0", 0))) != ""        # what it would refuse
+    off = c.get("/api/v1/preview/status", headers={"host": "rebound.example"})          # off: the app answers as today
+    assert off.status_code in (400, 404) and "x-workstation-preview" not in off.headers, off.text
+    #  (6)
+    monkeypatch.setattr(guard, "ROOT", tmp_path / "repo")
+    assert "not built" in launcher.pages_note()
+    assets = tmp_path / "repo" / "apps" / "workstation-superapp" / "dist" / "assets"
+    assets.mkdir(parents=True)
+    (assets.parent / "index.html").write_text("<html></html>", encoding="utf-8")
+    (assets / "index-old.js").write_text("console.log(1)", encoding="utf-8")
+    assert "older than preview" in launcher.pages_note()
+    (assets / "index-new.js").write_text('{"data-testid":"preview-banner"}', encoding="utf-8")
+    assert launcher.pages_note() == ""
+
+
+def test_w3400_review2_the_platforms_env_reading_no_way_round_the_block_no_remote_desktop_no_worker_and_a_crash(
+        client, monkeypatch, tmp_path):
+    """W3400 review 2: (1) the .env is read as the platform reads it (a comment after a value is not part of it), so
+    `AUTH_ENABLED=true  # ...` refuses and `ENVIRONMENT=development # ...` does not; (2) a loopback NAME counts only
+    when the hosts file points it at the loopback, and ::ffff:127.0.0.1 is the loopback; (3) ctypes lookups of the C
+    functions that connect or start a program, multiprocessing's spawn (fork_exec), and extension modules that connect
+    in C (grpc and the like) are refused, and preview will not start with one loaded; (4) a Windows Remote Desktop
+    session and a cloud maker in Windows' firmware names refuse, a laptop maker does not; (5) another site's link or
+    image (Sec-Fetch-Site: cross-site) and the offline worker's script are refused in preview; (6) a preview process
+    that dies mid-walk leaves released() and the register and both lists byte-identical."""
+    import ctypes as _ct
+    import hashlib as _hl
+    import socket as _so
+    import subprocess as _sp
+    import sys as _sys
+    import types as _ty
+    from agentic_core import holds
+    from agentic_core.preview import web
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+    #  (1)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    monkeypatch.setattr(guard, "ROOT", repo)
+    (repo / ".env").write_text("ENVIRONMENT=development # the Owner's laptop\n"
+                               "AUTH_ENABLED=true               # set true to require JWT auth\n", encoding="utf-8")
+    got = guard.refusals(env={})
+    assert any("sign-in is on" in g for g in got) and not any("ENVIRONMENT" in g for g in got), got
+    (repo / ".env").write_text("ENVIRONMENT=development # mine\nAUTH_ENABLED=false  # set true to require it\n",
+                               encoding="utf-8")
+    assert guard.refusals(env={}) == [], guard.refusals(env={})
+    assert guard._plain_value("true   # on") == "true" and guard._plain_value("'a # b'") == "a # b"
+    #  (2)
+    inet = type("S", (), {"family": _so.AF_INET})()
+    inet6 = type("S", (), {"family": _so.AF_INET6})()
+    assert guard.outbound_refusal("socket.connect", (inet6, ("::ffff:127.0.0.1", 80))) == ""
+    assert guard.outbound_refusal("socket.connect", (inet6, ("::ffff:192.0.2.1", 80)))
+    real_gai = _so.getaddrinfo
+    monkeypatch.setattr(_so, "getaddrinfo", lambda h, *a, **k: (
+        [(_so.AF_INET, _so.SOCK_STREAM, 6, "", ("192.0.2.9", 0))] if h == "localhost" else real_gai(h, *a, **k)))
+    assert "localhost" in guard.outbound_refusal("socket.connect", (inet, ("localhost", 80)))
+    assert guard.outbound_refusal("socket.bind", (inet, ("localhost", 0)))
+    assert guard.outbound_refusal("socket.connect", (inet, ("127.0.0.1", 80))) == ""
+    monkeypatch.setattr(_so, "getaddrinfo", real_gai)
+    #  (3)
+    assert guard.outbound_refusal("import", ("grpc", None)) and guard.outbound_refusal("import", ("grpc._cython", None))
+    assert guard.outbound_refusal("import", ("json", None)) == ""
+    for name in ("system", "connect", "getaddrinfo", "CreateProcessW", "WinExec", "ShellExecuteW"):
+        assert guard.outbound_refusal("ctypes.dlsym", (None, name)), name
+    assert guard.outbound_refusal("ctypes.dlsym", (None, "strlen")) == ""
+    assert guard.outbound_refusal("_posixsubprocess.fork_exec", ())
+    monkeypatch.setitem(_sys.modules, "pycares", _ty.ModuleType("pycares"))
+    try:
+        guard.activate("owner", env={}, dotenv={})
+        raise AssertionError("preview started with a native resolver loaded")
+    except guard.Refused as exc:
+        assert any("pycares" in r for r in exc.reasons), exc.reasons
+    monkeypatch.delitem(_sys.modules, "pycares")
+    try:
+        guard.activate("owner", env={}, dotenv={})
+        try:
+            __import__("pycares")
+            raise AssertionError("pycares loaded in preview")
+        except ImportError:
+            pass
+        if _sys.platform != "win32":
+            try:
+                _ct.CDLL(None).system
+                raise AssertionError("ctypes reached system() in preview")
+            except PermissionError:
+                pass
+            import multiprocessing as _mp
+            try:
+                _mp.get_context("spawn").Process(target=print).start()
+                raise AssertionError("multiprocessing started a program in preview")
+            except PermissionError:
+                pass
+            assert _ct.CDLL(None).strlen(b"abc") == 3                # other C functions stay usable
+        else:
+            import asyncio.windows_events as _we
+            assert _we.IocpProactor.sendto.__name__ == "iocp_sendto"
+        #  (5)
+        c = _w3400_client()
+        assert c.get("/api/v1/preview/status", headers={"sec-fetch-site": "cross-site"}).status_code == 403
+        for site in ("same-origin", "none"):
+            assert c.get("/api/v1/preview/status", headers={"sec-fetch-site": site}).status_code == 200, site
+        r = c.get("/sw.js")
+        assert r.status_code == 404 and r.json()["detail"] == web.REFUSED_WORKER
+        assert c.get("/assets/x.js", headers={"service-worker": "script"}).status_code == 404
+    finally:
+        guard.deactivate()
+    #  (4)
+    assert any("Remote Desktop" in g for g in guard.refusals(env={"SESSIONNAME": "RDP-Tcp#3"}, dotenv={}))
+    assert guard.refusals(env={"SESSIONNAME": "Console"}, dotenv={}) == []
+    for said, cloud in ((["Amazon EC2", "t3.large"], True), (["Google", "Google Compute Engine"], True),
+                        (["LENOVO", "20XW"], False), (["Microsoft Corporation", "Surface Laptop 5"], False),
+                        (["Dell Inc.", "XPS 13 9310"], False)):
+        monkeypatch.setattr(guard, "_windows_firmware", lambda said=said: said)
+        assert any("cloud server" in g for g in guard.refusals(env={}, dotenv={})) is cloud, said
+    #  (6)
+    files = (holds.REGISTER, holds.SCHOLAR_LIST, holds.RELEASE_LIST)
+
+    def snap():
+        return ([_hl.sha256(f.read_bytes()).hexdigest() for f in files], {k: holds.released(k) for k in holds.rows()})
+    before = snap()
+    walk = ("import os, sys\n"
+            "from agentic_core import preview as pv\nfrom agentic_core.preview import guard, web\n"
+            "guard.install_outbound_block(); pv._set(True, 'child')\n"
+            "from starlette.testclient import TestClient\nfrom agentic_core.app_mvp import app\n"
+            "c = TestClient(web.wrap(app), base_url='http://127.0.0.1:8050', raise_server_exceptions=False)\n"
+            "for p in ('/api/v1/preview/status', '/api/v1/preview/index', '/api/v1/release-lists',\n"
+            "          '/api/v1/child-mode/home', '/api/v1/child-mode/guardian'):\n"
+            "    c.get(p)\n"
+            "c.post('/api/v1/scholar-review/decide', json={})\n"
+            "print('walked', flush=True)\nos._exit(9)\n")
+    root = str(holds.REGISTER.parents[1])
+    done = _sp.run([_sys.executable, "-c", walk], cwd=root, capture_output=True, text=True, timeout=600,
+                   env={**{k: v for k, v in __import__("os").environ.items() if k.upper() not in
+                           ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")}, "PYTHONPATH": root})   # as the launcher drops them
+    assert done.returncode == 9 and "walked" in done.stdout, (done.returncode, done.stdout[-500:], done.stderr[-2000:])
+    assert snap() == before
+
+
+def test_w3400_mq22_the_recirculation_preflight_no_longer_constructs_the_simulated_reconfigulator():
+    import ast as _ast
+    import json as _json
+    import pathlib as _pl
+    root = _pl.Path(__file__).resolve().parent.parent
+    src = (root / "agentic_core/governance/uci_interceptor.py").read_text(encoding="utf-8")
+    tree = _ast.parse(src)
+    names = {a.name for n in _ast.walk(tree) if isinstance(n, _ast.ImportFrom) for a in n.names}
+    assert "Reconfigulator" not in names
+    assert not [n for n in _ast.walk(tree) if isinstance(n, _ast.Name) and "Reconfigulator" in n.id]
+    from agentic_core.governance.uci_interceptor import RecirculationPreflight
+    assert not hasattr(RecirculationPreflight(), "reconfigulator")
+    #  the repair call itself is the Owner's decision (FU-2208, C3 of the 11 Dec paper): unchanged and still open
+    assert "self.regulator.repair(" in src
+    reg = _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    row = next(r for r in reg["items"] if r.get("id") == "FU-2208")
+    assert row["status"] == "open" and row["slot"] == "OWNER"

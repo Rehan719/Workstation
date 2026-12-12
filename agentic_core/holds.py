@@ -133,6 +133,11 @@ SIGN_IN_OFF = "sign_in_off"
 def install_person(user):
     """W2702 - the person a delivered site keeps its record under (see SIGN_IN_OFF's words)."""
     if isinstance(user, dict):
+        #  W3400 (P6.21) - the Owner's local preview's made-up person is the install's owner with sign-in off, in the
+        #  preview's own store (this process only; preview off, no person is ever one)
+        from agentic_core import preview as _pv3400
+        if _pv3400.is_preview_person(user):
+            return {**user, SIGN_IN_OFF: True}
         return user
     from agentic_core.auth import core
     if core.auth_enabled() or on_production():
@@ -506,6 +511,41 @@ def released(hold_id: str) -> bool:
     return manifest_allows(hold_id)
 
 
+#  W3400 (P6.21) - THE PREVIEW'S INDEX, a read path beside released(): what the Owner's local preview shows of each hold
+#  and what the public still waits for. It reads the register and the two lists and writes nothing; released(),
+#  release_gate() and is_open() for everyone else are unchanged by it.
+PREVIEW_SAID = ("The Owner's local preview: every built hold but H10 and H25 is shown to the Owner on this laptop, "
+                "and nothing is released; each row says what the public is still waiting for.")
+
+
+def preview_view() -> dict:
+    """Each hold as the Owner's preview shows it: shown or not (and why not), whether it is released (none is), what
+    the public waits for, and its items on the lists before public release with their status. A register not read
+    whole raises (the caller says so)."""
+    table = rows()
+    gate = release_gate()
+    items = {}
+    for i in (gate.get("scholar_review") or []) + (gate.get("before_public_release") or []):
+        items.setdefault(i.get("what"), []).append(i.get("status"))
+    out = []
+    for k, r in sorted(table.items(), key=lambda kv: (len(kv[0]), kv[0])):
+        if not isinstance(r, dict):
+            continue
+        built = r.get("built") is True
+        shown = built and k not in NEVER_OPENS and r.get("opens_for_review_accounts") is True
+        why = ("" if shown else "never opens: it waits for an outside identity or real money" if k in NEVER_OPENS
+               else "not built yet: it appears here when its round lands" if not built
+               else "its register row does not open for review")
+        out.append({"id": k, "what": r.get("what"), "built": built, "shown_in_preview": shown, "why_not": why,
+                    "held_from_public": stays_held(r) or not released(k), "released": released(k),
+                    "today_with_sign_in_off": built and r.get("opens_for_review_accounts") is True
+                    and k not in NEVER_OPENS and not stays_held(r),
+                    "public_waits_for": r.get("opens_to_the_public_when"),
+                    "list_status": items.get(r.get("what"), []),
+                    "site": (r.get("site") or {}).get("file") if isinstance(r.get("site"), dict) else None})
+    return {"rows": out, "release_refused": gate["refused"], "release_said": gate["said"], "said": PREVIEW_SAID}
+
+
 def review_opened() -> list:
     """The built rows a review account sees opened, for the log."""
     try:
@@ -525,6 +565,14 @@ def is_open(hold_id: str, user) -> bool:
     r = table[hold_id]                      # a hold id the register does not hold raises KeyError: a site's defect
     if hold_id in NEVER_OPENS or not isinstance(r, dict) or r.get("opens_for_review_accounts") is not True:
         return False
+    #  W3400 (P6.21) - THE OWNER'S LOCAL PREVIEW, this process only (agentic_core/preview): a built row opens, the rows
+    #  stays_held keeps back included, for every view but the public's (every hold closed). Asked before anything is
+    #  counted: preview is never a review account's use. With preview off (always, outside its launcher) this is None
+    #  and the gate answers exactly as before.
+    from agentic_core import preview as _pv3400
+    _opens3400 = _pv3400.opens_holds()
+    if _opens3400 is not None:
+        return _opens3400 and r.get("built") is True
     from agentic_core.auth import core
     if not core.auth_enabled():
         #  W2702 - sign-in off (the Owner's own machine): a built hold opens, never on a production deployment

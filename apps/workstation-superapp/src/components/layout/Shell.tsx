@@ -16,6 +16,7 @@ import { ConversationPanel } from '../avatar/ConversationPanel';
 import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - the Output column's conversation
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
+import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
 import { progressWidthClass, heightClass, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
 
@@ -184,6 +185,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
         </div>
         <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-4 min-w-0 @container">
           <div className="mx-auto max-w-full min-w-0">
+            <PreviewBanner />
             <ReviewBand />
             {children(activeTab)}
           </div>
@@ -242,6 +244,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
                 <div className="flex flex-col h-full min-w-0">
                   <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-8 min-w-0">
                     <div className="mx-auto max-w-full min-w-0">
+                      <PreviewBanner />
                       <ReviewBand />
                       {children(activeTab)}
                     </div>

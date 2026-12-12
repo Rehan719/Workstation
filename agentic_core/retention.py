@@ -339,6 +339,8 @@ PROCESS_MEMORY = {
     #  W3100 review 2 - the event loops with a spool sweep pending (at most one each, gone when it runs): no request's data
     "agentic_core/body_cap.py:_sweep_pending": _pm(False, "the event loops with one garbage collection pending after a "
                                                           "cut upload (W3100); loop objects only, no person's data"),
+    "agentic_core/config.py:_STORE_HANDOFF": _pm(False, "per store lock path: until when this process lets a waiting "
+                                                       "process take the lock first; no person's data"),
     "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path"),
     "agentic_core/economy/governance.py:_LEDGER_UNAVAILABLE_SAID": _pm(False, _COUNTS),
     "agentic_core/economy/living_vsbs.py:_FINISHED_VISITS": _pm(False, "per entity: visit markers"),
@@ -372,6 +374,10 @@ PROCESS_MEMORY = {
     "agentic_core/synthesis/api.py:synthesis_manager": _pm(True, "per owner: each synthesis row carries its owner_id "
                                                                  "and is listed to its owner only (W887); emptied by a "
                                                                  "restart"),
+    #  W3400 (G01; P6.21) - the Owner's local preview's outbound block: what it refused (a host or port, never a person's
+    #  words), and the ports of the loopback proxies it refuses; this process only, for as long as it runs
+    "agentic_core/preview/guard.py:TRIED": _pm(False, "the outbound attempts preview refused: hosts and ports only"),
+    "agentic_core/preview/guard.py:_PROXY_PORTS": _pm(False, "the ports of this machine's proxies, read at preview on"),
     "agentic_core/site_hosts.py:_CACHE": _pm(False, "the site's host names"),
     "agentic_core/site_hosts.py:_SAID": _pm(False, _COUNTS),
     #  W2304 (merged round SC03) - the scholarly gate's per-provider token buckets and circuit breakers: figures only

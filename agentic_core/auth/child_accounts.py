@@ -272,6 +272,18 @@ def child_of(user) -> dict:
     mode, a made-up child's, its consent not withdrawn, while H24 opens for it."""
     from agentic_core import holds
     from agentic_core.auth import core
+    from agentic_core import preview as _pv3400
+    if _pv3400.is_preview_person(user):
+        #  W3400 (P6.21) - the Owner's local preview, child view: the preview's made-up child only (never an account,
+        #  never a real name, age or school), while its consent is not withdrawn in the preview's own store
+        acct = _pv3400.PEOPLE["child"] if user.get(_pv3400.MARK) == "child" else None
+        if not _pv3400.made_up_child(acct):
+            raise NotChildMode("Child mode in preview is the made-up child's view: switch the preview to it.")
+        if withdrawn(acct["user_id"]):
+            raise NotChildMode("The guardian withdrew consent for this child account, so child mode is closed to it.")
+        if not holds.is_open("H24", user):
+            raise NotChildMode("Child accounts are held from the public (H24).")
+        return {**acct, "child": dict(acct["child"])}
     if not isinstance(user, dict) or not core.review_account_kind(user):
         raise NotChildMode("Child mode is only for a made-up child's review account while child accounts are held.")
     acct = _account(user.get("username"))
@@ -289,6 +301,10 @@ def child_of(user) -> dict:
 def children_of(user) -> list:
     """The adult review account's own children (from what /me says of its guardian notices)."""
     from agentic_core.auth import core
+    from agentic_core import preview as _pv3400
+    if _pv3400.is_preview_person(user) and user.get(_pv3400.MARK) == "owner":
+        #  W3400 (P6.21) - the Owner's local preview: the Owner is the made-up child's guardian; the page shows it only
+        return [{**_pv3400.PEOPLE["child"], "child": dict(_pv3400.PEOPLE["child"]["child"])}]
     said = core.review_said(user) if isinstance(user, dict) else None
     if not said or said.get("mode") != "adult":
         raise NotChildMode("The guardian's page is for an adult review account that is a made-up child's guardian.")

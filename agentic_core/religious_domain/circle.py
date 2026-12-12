@@ -144,7 +144,14 @@ class Refusal(Exception):
 # ── the gate ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def _signed_in() -> bool:
     from agentic_core.auth.core import auth_enabled
-    return auth_enabled()
+    return auth_enabled() or _preview()
+
+
+def _preview() -> bool:
+    """W3400 (P6.21) - the Owner's local preview looks as a made-up person (this process only): the circle's screens
+    are shown as a signed-in adult sees them, in the preview's own store. Preview off: False."""
+    from agentic_core import preview as _pv3400
+    return _pv3400.person() is not None
 
 
 def _released() -> bool:
@@ -197,11 +204,21 @@ def opens(user) -> bool:
                 and (_released() or _review_open(u)))
 
 
+def _recordings_held() -> str:
+    """RECORDINGS_HELD, or in the Owner's local preview its own sentence (W3400: the recording stays in the tab)."""
+    if _preview():
+        from agentic_core import preview as _pv3400
+        return _pv3400.RECORDING_STAYS
+    return RECORDINGS_HELD
+
+
 def recordings_open(user) -> bool:
     """Whether a recording may be shared by this caller: the circle open, and either a review account (hold H28) or
     the Owner's release with the switch on."""
     u = user if isinstance(user, dict) else None
     if not opens(u):
+        return False
+    if _preview():                          # W3400 - in preview a recording stays in the browser tab: never uploaded
         return False
     return _review_open(u) or (_released() and _switch_on())
 
@@ -670,7 +687,7 @@ def recording_kind(raw: bytes, content_type: str) -> str:
 
 def share_recording(user: dict, raw: bytes, content_type: str) -> Dict[str, Any]:
     if not recordings_open(user):
-        raise Refusal(409, RECORDINGS_HELD)
+        raise Refusal(409, _recordings_held())
     if not raw or len(raw) > RECORDING_CAP:
         raise Refusal(413, f"a recording is 1 byte to {RECORDING_CAP // (1024 * 1024)} MB; nothing was kept")
     kind = recording_kind(raw, content_type)
@@ -798,7 +815,7 @@ def view(user: dict) -> Dict[str, Any]:
     """What this account sees: an educator their own circle's learners, facts and what was shared with them; a learner
     their own assignments and shares; anyone else nothing (a Refusal 404, as for no circle)."""
     d = _read()
-    rec_said = RECORDINGS_SAID if recordings_open(user) else RECORDINGS_HELD
+    rec_said = RECORDINGS_SAID if recordings_open(user) else _recordings_held()
     if _educator(d, user):
         c = _circle_of_educator(d, user)
         if c is None:
