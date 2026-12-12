@@ -5,6 +5,8 @@
 // server did not name, nothing is drawn. No weighted total is shown: none is computed.
 import React, { useEffect, useState } from 'react';
 import { useIdentity } from '../../lib/useIdentity';
+import { asClause, errorMessage } from '../../lib/api';
+import { refusalOf } from '../../lib/stream';
 
 type Exp = { id: string; kind?: string; hypothesis?: string; runs: number };
 type Arm = { values: Record<string, { value: number | string; units?: string }>; hard: Record<string, string>;
@@ -22,16 +24,17 @@ export function LabComparePanel() {
   useEffect(() => {
     if (!open) return;
     fetch('/api/v1/resources/cell/experiments')
-      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      //  W1025 / W1015 - a refusal is said by its status and the server's reason, a failure through errorMessage
+      .then(async r => { if (!r.ok) throw new Error(await refusalOf(r)); return r.json(); })
       .then(d => setExps(Array.isArray(d?.experiments) ? d.experiments : []))
-      .catch(e => setSaid(`The experiments could not be read (${String(e?.message ?? e)}).`));
+      .catch(e => setSaid(`The experiments could not be read: ${asClause(errorMessage(e))}.`));
   }, [open]);
   if (!open) return null;
   const compare = (id: string) => {
     fetch(`/api/v1/resources/cell/compare?experiment=${encodeURIComponent(id)}`)
-      .then(async r => (r.ok ? r.json() : `No kept run of ${id} could be read (HTTP ${r.status}).`))
+      .then(async r => (r.ok ? r.json() : `No kept run of ${id} could be read: ${asClause(await refusalOf(r))}.`))
       .then(d => setCmp(c => ({ ...c, [id]: d })))
-      .catch(e => setCmp(c => ({ ...c, [id]: `The comparison could not be read (${String(e?.message ?? e)}).` })));
+      .catch(e => setCmp(c => ({ ...c, [id]: `The comparison could not be read: ${asClause(errorMessage(e))}.` })));
   };
   return (
     <section aria-label="The lab: experiments and comparisons" data-testid="lab-compare-panel">

@@ -37,7 +37,8 @@ describe('the lab read panel (W2504, P12.5 clause 6)', () => {
       render(<LabComparePanel />);
       expect(screen.getByTestId('lab-compare-panel')).toBeTruthy();
       fireEvent.click(await screen.findByRole('button', { name: 'Read the comparison' }));
-      const panel = await screen.findByTestId('lab-exp-E1');
+      //  the row's testid is templated from the experiment's id (lab-exp-${e.id}): read it from the captured answer
+      const panel = await screen.findByTestId(`lab-exp-${captured.experiments.experiments[0].id}`);
       await waitFor(() => expect(panel.textContent).toContain('keep the incumbent'));
       const text = panel.textContent ?? '';
       expect(text).toContain('passing_fraction measured 0.3 fraction of trials');
