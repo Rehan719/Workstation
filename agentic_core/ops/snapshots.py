@@ -104,8 +104,20 @@ NEVER_RESTORED = {
                              "journalled since, so no restore puts it back",
     "names_history.json": "the names' history decides which removed name is refused to anyone else: an older copy would "
                           "free a removed name, so no restore puts it back",
+    #  review 1 of G08 (P16.33, P16.26)
+    "access_grant_log.jsonl": "the log of administrators' accesses to customer businesses' records is appended to only "
+                              "and shown to each customer: an older copy would forget the accesses logged since, so no "
+                              "restore puts it back",
+    "migration_customer_import_release.json": "the Owner's customer-import release (P16.26): an older copy would undo a "
+                                              "later withdrawal, so no restore puts it back",
     **CREDENTIAL_STORES,
 }
+#  review 1 of G08 (P16.1, P16.4) - every store under migrations/ (the mandates, appended only; the list of customer
+#  entities, appended only; the upload tickets, used once): an older copy would undo a revocation, forget that an entity
+#  is a customer's (and so hand its records back to every administrator) or make a used ticket usable again
+NEVER_RESTORED_MIGRATIONS = ("the migration stores (migrations/: mandates and the customer entities' list, appended "
+                             "only, and the upload tickets, used once): an older copy would undo a revocation or hand a "
+                             "customer business's records back to every administrator, so no restore puts one back")
 _SNAP_ID = re.compile(r"^snp-[0-9a-f]{12}$")
 
 
@@ -469,6 +481,8 @@ def _restorable(rel: str) -> None:
     """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored."""
     if rel in NEVER_RESTORED:
         raise Refused(409, f"refused: {NEVER_RESTORED[rel]}; nothing was changed")
+    if rel.split("/", 1)[0] == "migrations":
+        raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
 
 
 def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:

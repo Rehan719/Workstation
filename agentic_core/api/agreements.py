@@ -176,7 +176,9 @@ def _reaches(user, row: dict) -> bool:
     """Whether this caller may read or add to a record: its maker, or an administrator. Nobody with sign-in off."""
     if not auth_enabled() or not isinstance(user, dict) or not user.get("username"):
         return False
-    return user.get("role") == "admin" or _oi2707.is_mine(user, row, "owner")      # W2707 - by the account id
+    #  W2707 - by the account id; W3104 - an administrator through the one helper (a customer entity's record is
+    #  refused to an administrator who is not its owner, unless a current grant lets them in)
+    return _oi2707.admin_reach(user, row, "record") or _oi2707.is_mine(user, row, "owner")
 
 
 # ── what a request says ───────────────────────────────────────────────────────────────────────────────────────

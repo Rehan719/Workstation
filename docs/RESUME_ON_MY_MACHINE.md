@@ -617,6 +617,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
     Default if you say nothing: the switch off, the mirror unset, the drill unrun.
+  - Deciding FU-2641 (G08, W3104): whether a customer's emergency-access notice is on by default. When an
+    administrator opens emergency read access to a customer business's records the customer is alerted in their own
+    access view; the notice in their notification centre is off until they switch it on, as you ruled on 12 October
+    for every kind. Recommended: keep the ruling. Default if you say nothing: the ruling stands.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

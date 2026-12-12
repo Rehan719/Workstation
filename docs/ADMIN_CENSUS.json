@@ -1,0 +1,1446 @@
+{
+ "about": "W3104 (merged round G08, BM-03; P16.4 clause 2): every administrator test in agentic_core, found by scripts/admin_census.py from the syntax tree and classed here by a person. Regenerate the lines with --write (classes kept); --check fails on an unclassified site, drift, or an entity_record role test. Review 2 of G08 (FU-2644): it also classes every \"everyone\" call (user_can_access / may_record and their spellings with no record named) and every administrator-only route; listing_filtered sites pass their rows through owner_ids.listed / listed_rows.",
+ "classes": {
+  "platform_op": "runs the platform; metadata only",
+  "entity_record": "a record that can belong to an entity: only a call of admin_reach",
+  "own_record": "a person's own record that belongs to no entity",
+  "helper": "the role test inside owner_ids.admin_reach",
+  "listing_filtered": "a listing, count, aggregate or export of every row: its rows pass owner_ids.listed / listed_rows (a customer business's only under a current grant)"
+ },
+ "counts": {
+  "entity_record": 14,
+  "helper": 1,
+  "listing_filtered": 21,
+  "own_record": 13,
+  "platform_op": 109
+ },
+ "unclassified": 0,
+ "sites": [
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "_told",
+   "kind": "everyone",
+   "n": 1,
+   "line": 137,
+   "class": "platform_op",
+   "why": "how many open streams a post reached: a count of connections, no record"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "_listed_basis",
+   "kind": "everyone",
+   "n": 1,
+   "line": 156,
+   "class": "platform_op",
+   "why": "the sentence saying whose a listing is; lists no row"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "_told_basis",
+   "kind": "everyone",
+   "n": 1,
+   "line": 165,
+   "class": "platform_op",
+   "why": "the sentence saying whose streams were counted; lists no row"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "_load_all_messages",
+   "kind": "everyone",
+   "n": 1,
+   "line": 522,
+   "class": "listing_filtered",
+   "why": "every hub message to an administrator: a customer business's only under a grant (listed)"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "_retention_said",
+   "kind": "everyone",
+   "n": 1,
+   "line": 636,
+   "class": "own_record",
+   "why": "the retention sweep's counts per account (the hub's own housekeeping), no business record"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "_is_own",
+   "kind": "everyone",
+   "n": 1,
+   "line": 686,
+   "class": "platform_op",
+   "why": "an agent registration naming no owner: the platform's agent roster, metadata only"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "deregister_agent",
+   "kind": "everyone",
+   "n": 1,
+   "line": 1039,
+   "class": "platform_op",
+   "why": "an agent registration's removal: the platform's agent roster"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "_handoffs_listing",
+   "kind": "everyone",
+   "n": 1,
+   "line": 1171,
+   "class": "listing_filtered",
+   "why": "every work-order to an administrator: a customer business's only under a grant (listed), counted likewise"
+  },
+  {
+   "file": "agentic_core/api/agent_hub.py",
+   "function": "update_handoff_status",
+   "kind": "everyone",
+   "n": 1,
+   "line": 1288,
+   "class": "platform_op",
+   "why": "names of work-order files that could not be read (store health); no content"
+  },
+  {
+   "file": "agentic_core/api/agreements.py",
+   "function": "_reaches",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 181,
+   "class": "entity_record",
+   "why": "an agreement, party or asset can concern an entity: the one helper answers an administrator"
+  },
+  {
+   "file": "agentic_core/api/attestation.py",
+   "function": "sign_payload",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 68,
+   "class": "platform_op",
+   "why": "signs a payload with the platform's key: no business record is read"
+  },
+  {
+   "file": "agentic_core/api/board.py",
+   "function": "decide_ratification",
+   "kind": "role_test",
+   "n": 1,
+   "line": 896,
+   "class": "platform_op",
+   "why": "the Board's ratification is an administrator's act on a change record, never an entity's record"
+  },
+  {
+   "file": "agentic_core/api/business_plan.py",
+   "function": "caller_may_reach",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 346,
+   "class": "entity_record",
+   "why": "an entity's business plan: the one helper answers an administrator"
+  },
+  {
+   "file": "agentic_core/api/business_plan.py",
+   "function": "_may_enter_ratified",
+   "kind": "role_test",
+   "n": 1,
+   "line": 936,
+   "class": "platform_op",
+   "why": "who may enter a ratified change: Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/capital_fund.py",
+   "function": "set_aside_reconciliation",
+   "kind": "everyone",
+   "n": 1,
+   "line": 281,
+   "class": "listing_filtered",
+   "why": "every ledger's set-aside: a customer business's ledger in no total, count or name without a grant (listed_rows)"
+  },
+  {
+   "file": "agentic_core/api/capital_fund.py",
+   "function": "_allocate_governed",
+   "kind": "everyone",
+   "n": 1,
+   "line": 669,
+   "class": "listing_filtered",
+   "why": "an allocation's recipient: a customer business is known to an administrator only under a grant (listed)"
+  },
+  {
+   "file": "agentic_core/api/capital_fund.py",
+   "function": "reverse_allocation",
+   "kind": "everyone",
+   "n": 1,
+   "line": 897,
+   "class": "listing_filtered",
+   "why": "an allocation reversed: a customer business's only under a grant (listed), else its 404"
+  },
+  {
+   "file": "agentic_core/api/capital_fund.py",
+   "function": "fund_portfolio",
+   "kind": "everyone",
+   "n": 1,
+   "line": 1055,
+   "class": "listing_filtered",
+   "why": "every allocation, request and reversal: a customer business's only under a grant (listed_rows); the fund's own figures stay whole"
+  },
+  {
+   "file": "agentic_core/api/capital_fund.py",
+   "function": "generate_fund_report",
+   "kind": "everyone",
+   "n": 1,
+   "line": 1129,
+   "class": "listing_filtered",
+   "why": "the allocations a report names and counts: a customer business's only under a grant (listed_rows)"
+  },
+  {
+   "file": "agentic_core/api/care.py",
+   "function": "add_clinical_reviewer",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 383,
+   "class": "platform_op",
+   "why": "the clinical reviewers' roster: the platform's administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "admins_counted",
+   "kind": "role_test",
+   "n": 1,
+   "line": 230,
+   "class": "platform_op",
+   "why": "counts administrator accounts for the Board's separation of duties"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "_caller_may_see_change",
+   "kind": "role_test",
+   "n": 1,
+   "line": 361,
+   "class": "platform_op",
+   "why": "a change record is the platform's governance record, never an entity's"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "immune_reconfigure",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 2109,
+   "class": "platform_op",
+   "why": "the immune system's configuration: the platform's own"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "immune_reconfigure_revert",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 2127,
+   "class": "platform_op",
+   "why": "the immune system's configuration: the platform's own"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "review_change",
+   "kind": "role_test",
+   "n": 1,
+   "line": 2420,
+   "class": "platform_op",
+   "why": "an administrator's decision in Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "review_change",
+   "kind": "role_test",
+   "n": 2,
+   "line": 2443,
+   "class": "platform_op",
+   "why": "an administrator's decision in Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "review_change",
+   "kind": "role_test",
+   "n": 3,
+   "line": 2582,
+   "class": "platform_op",
+   "why": "an administrator's decision in Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "implement_change",
+   "kind": "role_test",
+   "n": 1,
+   "line": 2867,
+   "class": "platform_op",
+   "why": "implementing a decided change: Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "implement_change",
+   "kind": "role_test",
+   "n": 2,
+   "line": 2868,
+   "class": "platform_op",
+   "why": "implementing a decided change: Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/child_mode.py",
+   "function": "safeguarding_queue",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 153,
+   "class": "platform_op",
+   "why": "safeguarding reports about people (a duty of the platform), no business record"
+  },
+  {
+   "file": "agentic_core/api/commissions.py",
+   "function": "_admin",
+   "kind": "role_test",
+   "n": 1,
+   "line": 246,
+   "class": "platform_op",
+   "why": "the loop's commissions: the platform's own work"
+  },
+  {
+   "file": "agentic_core/api/constitutional_gaas.py",
+   "function": "gaas_status",
+   "kind": "everyone",
+   "n": 1,
+   "line": 314,
+   "class": "platform_op",
+   "why": "which accounts' gate breakers are open: account metadata, no business record"
+  },
+  {
+   "file": "agentic_core/api/constitutional_gaas.py",
+   "function": "gaas_ueg_events",
+   "kind": "everyone",
+   "n": 1,
+   "line": 446,
+   "class": "listing_filtered",
+   "why": "every constitutional event to an administrator: a customer business's only under a grant (listed_rows), counted likewise"
+  },
+  {
+   "file": "agentic_core/api/constitutional_gaas.py",
+   "function": "gaas_breaker_reset",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 488,
+   "class": "platform_op",
+   "why": "an account's gate breaker reset: account metadata"
+  },
+  {
+   "file": "agentic_core/api/digital_twin.py",
+   "function": "_require_twin_access",
+   "kind": "everyone",
+   "n": 1,
+   "line": 102,
+   "class": "platform_op",
+   "why": "a twin file named by id that cannot be read: store health (503), no content and no entity read"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "_require_economy_access",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 61,
+   "class": "entity_record",
+   "why": "an entity id whose record cannot be read: a customer business's only under a grant"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "unmarked_debit_audit",
+   "kind": "role_test",
+   "n": 1,
+   "line": 137,
+   "class": "platform_op",
+   "why": "who may list every entity's unmarked debits; the ledgers pass owner_ids.listed (a customer business's only under a grant)"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "_owner_only_r5",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1082,
+   "class": "platform_op",
+   "why": "the platform's economy administration"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "living_vsbs",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 1244,
+   "class": "entity_record",
+   "why": "the living roster's unreadable records: a customer business's only under a grant"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "books_reconciliation",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 2573,
+   "class": "listing_filtered",
+   "why": "every entity's id across the four populations, invoices and set-asides: a customer business's only under a grant (listed)"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "list_invoices",
+   "kind": "role_test",
+   "n": 1,
+   "line": 3028,
+   "class": "platform_op",
+   "why": "who may list invoices without naming an entity; the rows pass owner_ids.listed_rows (a customer business's only under a grant)"
+  },
+  {
+   "file": "agentic_core/api/horizon.py",
+   "function": "_the_owners_archive",
+   "kind": "everyone",
+   "n": 1,
+   "line": 132,
+   "class": "platform_op",
+   "why": "the Owner's own archive: platform-level, holds no customer record"
+  },
+  {
+   "file": "agentic_core/api/horizon.py",
+   "function": "_readable",
+   "kind": "everyone",
+   "n": 1,
+   "line": 157,
+   "class": "listing_filtered",
+   "why": "every intent or lesson to an administrator: a customer business's only under a grant (listed_rows)"
+  },
+  {
+   "file": "agentic_core/api/horizon.py",
+   "function": "horizon_consumption",
+   "kind": "everyone",
+   "n": 1,
+   "line": 638,
+   "class": "listing_filtered",
+   "why": "every run's consumption to an administrator: a customer business's only under a grant (listed_rows)"
+  },
+  {
+   "file": "agentic_core/api/horizon.py",
+   "function": "horizon_consumption_owner_field",
+   "kind": "everyone",
+   "n": 1,
+   "line": 704,
+   "class": "platform_op",
+   "why": "the Owner's own fields: platform-level, holds no customer record"
+  },
+  {
+   "file": "agentic_core/api/integration_surface.py",
+   "function": "evidence_graph",
+   "kind": "everyone",
+   "n": 1,
+   "line": 357,
+   "class": "listing_filtered",
+   "why": "the evidence graph's events: a customer business's only under a grant (listed_rows)"
+  },
+  {
+   "file": "agentic_core/api/integration_surface.py",
+   "function": "extrospection_signals",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 586,
+   "class": "platform_op",
+   "why": "the platform's outward-looking signals, no business record"
+  },
+  {
+   "file": "agentic_core/api/law.py",
+   "function": "matter_approve",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 255,
+   "class": "platform_op",
+   "why": "the legal reviewer's approval of a platform artefact (the law domain's content), no business record"
+  },
+  {
+   "file": "agentic_core/api/migrations.py",
+   "function": "_readable",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 60,
+   "class": "entity_record",
+   "why": "a mandate is reached as its customer entity's records are"
+  },
+  {
+   "file": "agentic_core/api/native_ai.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 26,
+   "class": "platform_op",
+   "why": "the native AI's writes: the platform's own models"
+  },
+  {
+   "file": "agentic_core/api/native_ai.py",
+   "function": "_rigor_series",
+   "kind": "everyone",
+   "n": 1,
+   "line": 2052,
+   "class": "platform_op",
+   "why": "the administrator's own rigor monitor (values posted under no account); no business record"
+  },
+  {
+   "file": "agentic_core/api/operational_excellence.py",
+   "function": "record",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 598,
+   "class": "platform_op",
+   "why": "an outcome recorded by hand as the platform's own"
+  },
+  {
+   "file": "agentic_core/api/operational_excellence.py",
+   "function": "rebaseline_model_health",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 733,
+   "class": "platform_op",
+   "why": "the platform's model health baseline"
+  },
+  {
+   "file": "agentic_core/api/organism_status.py",
+   "function": "_selection_reached",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 756,
+   "class": "entity_record",
+   "why": "an entity's selection and floor: a customer business's only under a grant"
+  },
+  {
+   "file": "agentic_core/api/pricing.py",
+   "function": "price_catalogue_view",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 325,
+   "class": "platform_op",
+   "why": "the platform's price table"
+  },
+  {
+   "file": "agentic_core/api/pricing.py",
+   "function": "_is_admin_1784",
+   "kind": "role_test",
+   "n": 1,
+   "line": 399,
+   "class": "platform_op",
+   "why": "the platform's price table"
+  },
+  {
+   "file": "agentic_core/api/pricing.py",
+   "function": "would_bill",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 564,
+   "class": "platform_op",
+   "why": "what the platform would bill by its price table (no customer is billed: OD-B8)"
+  },
+  {
+   "file": "agentic_core/api/products.py",
+   "function": "_forecast_for",
+   "kind": "everyone",
+   "n": 1,
+   "line": 1060,
+   "class": "platform_op",
+   "why": "a forecast kept before W1974 that names no composer: the platform's own, no business record"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "require_console_admin",
+   "kind": "role_test",
+   "n": 1,
+   "line": 199,
+   "class": "platform_op",
+   "why": "the QEP console's administration of accounts"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "_actor",
+   "kind": "role_test",
+   "n": 1,
+   "line": 210,
+   "class": "platform_op",
+   "why": "the QEP console's administration of accounts"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_set_role",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 322,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_set_role.mutate",
+   "kind": "role_test",
+   "n": 1,
+   "line": 331,
+   "class": "platform_op",
+   "why": "an account's role, set by the console"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_suspend",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 348,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_suspend.mutate",
+   "kind": "role_test",
+   "n": 1,
+   "line": 355,
+   "class": "platform_op",
+   "why": "an account's suspension, set by the console"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_unsuspend",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 375,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_reset_second_factor",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 392,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_reset_second_factor.mutate",
+   "kind": "role_test",
+   "n": 1,
+   "line": 399,
+   "class": "platform_op",
+   "why": "an account's second factor, reset by the console"
+  },
+  {
+   "file": "agentic_core/api/qep_admin.py",
+   "function": "console_set_setting",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 422,
+   "class": "platform_op",
+   "why": "the platform's settings"
+  },
+  {
+   "file": "agentic_core/api/review_cell.py",
+   "function": "record_a_miss",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 315,
+   "class": "platform_op",
+   "why": "the review cell's own record of a miss"
+  },
+  {
+   "file": "agentic_core/api/review_cell.py",
+   "function": "run_care_reviewer_over_a_tool",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 483,
+   "class": "platform_op",
+   "why": "a reviewer run over the platform's own tool"
+  },
+  {
+   "file": "agentic_core/api/review_cell.py",
+   "function": "run_law_reviewer_over_a_tool",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 659,
+   "class": "platform_op",
+   "why": "a reviewer run over the platform's own tool"
+  },
+  {
+   "file": "agentic_core/api/review_cell.py",
+   "function": "run_education_reviewer_over_a_tool",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 673,
+   "class": "platform_op",
+   "why": "a reviewer run over the platform's own tool"
+  },
+  {
+   "file": "agentic_core/api/scholar_review.py",
+   "function": "_reader",
+   "kind": "everyone",
+   "n": 1,
+   "line": 626,
+   "class": "platform_op",
+   "why": "the scholars' review pack (the platform's teaching content), no business record"
+  },
+  {
+   "file": "agentic_core/api/scholar_review.py",
+   "function": "scholar_review_add",
+   "kind": "role_test",
+   "n": 1,
+   "line": 710,
+   "class": "platform_op",
+   "why": "the scholars' roster: the platform's administration"
+  },
+  {
+   "file": "agentic_core/api/scholar_review.py",
+   "function": "scholar_review_retire",
+   "kind": "role_test",
+   "n": 1,
+   "line": 734,
+   "class": "platform_op",
+   "why": "the scholars' roster: the platform's administration"
+  },
+  {
+   "file": "agentic_core/api/scholar_review.py",
+   "function": "_refuse_not_a_scholars_account",
+   "kind": "role_test",
+   "n": 1,
+   "line": 800,
+   "class": "platform_op",
+   "why": "which account kind may review: an account rule"
+  },
+  {
+   "file": "agentic_core/api/scholar_review.py",
+   "function": "scholar_review_reflection_prompt",
+   "kind": "role_test",
+   "n": 1,
+   "line": 908,
+   "class": "platform_op",
+   "why": "the platform's own review prompts"
+  },
+  {
+   "file": "agentic_core/api/scholar_review.py",
+   "function": "scholar_review_tajwid_rule",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1001,
+   "class": "platform_op",
+   "why": "the platform's own review rules"
+  },
+  {
+   "file": "agentic_core/api/science.py",
+   "function": "gmp_add_signatory",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 455,
+   "class": "platform_op",
+   "why": "the GMP signatories' roster: the platform's administration"
+  },
+  {
+   "file": "agentic_core/api/science.py",
+   "function": "_gmp_whose",
+   "kind": "role_test",
+   "n": 1,
+   "line": 497,
+   "class": "own_record",
+   "why": "a person's own GMP science records, which belong to no entity"
+  },
+  {
+   "file": "agentic_core/api/science.py",
+   "function": "_evidence_caller",
+   "kind": "role_test",
+   "n": 1,
+   "line": 566,
+   "class": "own_record",
+   "why": "a person's own science evidence, which belongs to no entity"
+  },
+  {
+   "file": "agentic_core/api/sole_trader.py",
+   "function": "pack_owner",
+   "kind": "role_test",
+   "n": 1,
+   "line": 155,
+   "class": "own_record",
+   "why": "the Owner's own sole-trader pack on their own install"
+  },
+  {
+   "file": "agentic_core/api/support.py",
+   "function": "support_satisfaction",
+   "kind": "everyone",
+   "n": 1,
+   "line": 545,
+   "class": "listing_filtered",
+   "why": "the ratings listed to an administrator: a customer business's only under a grant (listed_rows); the figure is the platform's"
+  },
+  {
+   "file": "agentic_core/api/support_claims.py",
+   "function": "_may_read",
+   "kind": "role_test",
+   "n": 1,
+   "line": 195,
+   "class": "own_record",
+   "why": "a person's own support claim, which belongs to no entity"
+  },
+  {
+   "file": "agentic_core/api/swarm.py",
+   "function": "_scoped",
+   "kind": "role_test",
+   "n": 1,
+   "line": 352,
+   "class": "platform_op",
+   "why": "the wording of a listing only; each row is filtered by its entity's owner check (may)"
+  },
+  {
+   "file": "agentic_core/api/swarm.py",
+   "function": "_may_decide",
+   "kind": "everyone",
+   "n": 1,
+   "line": 361,
+   "class": "platform_op",
+   "why": "a cascade run for the platform itself (scope workstation): the platform's own"
+  },
+  {
+   "file": "agentic_core/api/ueg.py",
+   "function": "recent_events",
+   "kind": "everyone",
+   "n": 1,
+   "line": 167,
+   "class": "listing_filtered",
+   "why": "every ledger event to an administrator: a customer business's only under a grant (listed)"
+  },
+  {
+   "file": "agentic_core/api/v138/ceo.py",
+   "function": "ceo_chat",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1005,
+   "class": "own_record",
+   "why": "the AI CEO conversation's old unowned entries, a person's own conversation"
+  },
+  {
+   "file": "agentic_core/api/v191/evolution.py",
+   "function": "approve_proposal",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 223,
+   "class": "platform_op",
+   "why": "a platform evolution proposal decided (FU-2185 narrowed whose are listed)"
+  },
+  {
+   "file": "agentic_core/api/v191/evolution.py",
+   "function": "reject_proposal",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 265,
+   "class": "platform_op",
+   "why": "a platform evolution proposal decided"
+  },
+  {
+   "file": "agentic_core/api/v200/contribute.py",
+   "function": "feedback_inbox",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 352,
+   "class": "listing_filtered",
+   "why": "every feedback item and its counts: a customer business's only under a grant (listed_rows)"
+  },
+  {
+   "file": "agentic_core/api/v200/contribute.py",
+   "function": "triage_feedback",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 376,
+   "class": "listing_filtered",
+   "why": "a feedback item triaged: a customer business's only under a grant (admin_reach in change)",
+   "filtered_in": "triage_feedback.change"
+  },
+  {
+   "file": "agentic_core/api/v200/contribute.py",
+   "function": "triage_feedback.change",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 390,
+   "class": "entity_record",
+   "why": "a feedback item triaged: a customer business's only under a grant"
+  },
+  {
+   "file": "agentic_core/api/v200/contribute.py",
+   "function": "feedback_row_drafts",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 430,
+   "class": "listing_filtered",
+   "why": "the export of drafted rows: a customer business's item only under a grant (listed_rows)"
+  },
+  {
+   "file": "agentic_core/api/v290/realms.py",
+   "function": "_own_file",
+   "kind": "role_test",
+   "n": 1,
+   "line": 42,
+   "class": "own_record",
+   "why": "where a person's realm files are kept; a realm belongs to no entity"
+  },
+  {
+   "file": "agentic_core/api/v290/realms.py",
+   "function": "discover_realms_v2",
+   "kind": "everyone",
+   "n": 1,
+   "line": 119,
+   "class": "own_record",
+   "why": "a realm record belongs to no entity (a person's); the project realms pass may_reach"
+  },
+  {
+   "file": "agentic_core/api/vbs_systems.py",
+   "function": "_dcms_key",
+   "kind": "role_test",
+   "n": 1,
+   "line": 335,
+   "class": "own_record",
+   "why": "a person's own document versions, keyed by their account"
+  },
+  {
+   "file": "agentic_core/api/vbs_systems.py",
+   "function": "backbone_health",
+   "kind": "everyone",
+   "n": 1,
+   "line": 417,
+   "class": "listing_filtered",
+   "why": "the backbone's cards counted: a card naming a customer business only under a grant (listed)"
+  },
+  {
+   "file": "agentic_core/api/waiting.py",
+   "function": "_decider",
+   "kind": "role_test",
+   "n": 1,
+   "line": 132,
+   "class": "platform_op",
+   "why": "whether Change Control's decisions are this person's to record"
+  },
+  {
+   "file": "agentic_core/api/waiting.py",
+   "function": "_projects",
+   "kind": "role_test",
+   "n": 1,
+   "line": 153,
+   "class": "own_record",
+   "why": "the waiting list's unowned projects (an administrator's); entity projects pass may_reach"
+  },
+  {
+   "file": "agentic_core/api/waiting.py",
+   "function": "_theirs_rec",
+   "kind": "role_test",
+   "n": 1,
+   "line": 228,
+   "class": "own_record",
+   "why": "an unowned record waits on an administrator; owned records by is_mine"
+  },
+  {
+   "file": "agentic_core/api/waiting.py",
+   "function": "_theirs",
+   "kind": "role_test",
+   "n": 1,
+   "line": 237,
+   "class": "own_record",
+   "why": "an unowned record waits on an administrator; an entity by its bound account"
+  },
+  {
+   "file": "agentic_core/api/waiting.py",
+   "function": "_reviewer",
+   "kind": "role_test",
+   "n": 1,
+   "line": 360,
+   "class": "platform_op",
+   "why": "the review roster's waiting items"
+  },
+  {
+   "file": "agentic_core/api/waiting.py",
+   "function": "_gmp",
+   "kind": "role_test",
+   "n": 1,
+   "line": 424,
+   "class": "own_record",
+   "why": "a person's own GMP records"
+  },
+  {
+   "file": "agentic_core/api/waiting.py",
+   "function": "_owners_call",
+   "kind": "role_test",
+   "n": 1,
+   "line": 461,
+   "class": "platform_op",
+   "why": "the Owner's own decisions waiting"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 544,
+   "class": "listing_filtered",
+   "why": "the genome router: a genome from a customer business's project or entity only under a grant (genome._reached, list_genomes)",
+   "filtered_in": "agentic_core/organism/genome.py::list_genomes"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 2,
+   "line": 548,
+   "class": "platform_op",
+   "why": "organism status: anonymous platform-wide aggregates naming no business; the per-entity routes (/selection/{vsb_id}) pass admin_reach"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 3,
+   "line": 551,
+   "class": "platform_op",
+   "why": "the permitted-use registers: the platform's own"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 4,
+   "line": 554,
+   "class": "platform_op",
+   "why": "the AI money ledger: the platform's own spend"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 5,
+   "line": 600,
+   "class": "platform_op",
+   "why": "sovereign evolution: proposals to change the platform itself"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 6,
+   "line": 618,
+   "class": "platform_op",
+   "why": "the review cell: reviews of the platform's own tools"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 7,
+   "line": 645,
+   "class": "platform_op",
+   "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 8,
+   "line": 661,
+   "class": "platform_op",
+   "why": "the heartbeat: the platform's rhythm"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 9,
+   "line": 662,
+   "class": "platform_op",
+   "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 10,
+   "line": 704,
+   "class": "platform_op",
+   "why": "ATS's stop and mode: the platform's own"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "<module>",
+   "kind": "admin_route",
+   "n": 11,
+   "line": 706,
+   "class": "platform_op",
+   "why": "the release lists: the platform's own"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "_vitals_for_listener",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1198,
+   "class": "platform_op",
+   "why": "the socket count shown to an administrator: the platform's reading"
+  },
+  {
+   "file": "agentic_core/auth/access_grants.py",
+   "function": "_admin",
+   "kind": "role_test",
+   "n": 1,
+   "line": 171,
+   "class": "platform_op",
+   "why": "who may ask for a grant: an administrator, a person"
+  },
+  {
+   "file": "agentic_core/auth/access_grants.py",
+   "function": "_other_board",
+   "kind": "role_test",
+   "n": 1,
+   "line": 276,
+   "class": "platform_op",
+   "why": "whether another Board person exists to review an emergency access"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "_create_default_admin",
+   "kind": "role_test",
+   "n": 1,
+   "line": 223,
+   "class": "platform_op",
+   "why": "the first administrator account at first start"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "require_admin",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1176,
+   "class": "platform_op",
+   "why": "the administrator-only routes of the platform's own administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "user_can_access",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 1221,
+   "class": "entity_record",
+   "why": "the owner check on a record by name: the one helper answers an administrator"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "login",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1295,
+   "class": "platform_op",
+   "why": "sign-in's own rule for an administrator's account"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "register",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1471,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "list_users",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1709,
+   "class": "platform_op",
+   "why": "account administration: the accounts, never a business's records"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "revoke_account_access",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1740,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "revoke_account_access",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1751,
+   "class": "platform_op",
+   "why": "an account's access revoked: account administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "returns_counted",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1819,
+   "class": "platform_op",
+   "why": "returning people counted: account metadata"
+  },
+  {
+   "file": "agentic_core/auth/erase_person.py",
+   "function": "main",
+   "kind": "role_test",
+   "n": 1,
+   "line": 57,
+   "class": "platform_op",
+   "why": "the erasure command refuses to erase the administrator's account"
+  },
+  {
+   "file": "agentic_core/auth/invite.py",
+   "function": "_is_recovering",
+   "kind": "role_test",
+   "n": 1,
+   "line": 193,
+   "class": "platform_op",
+   "why": "account recovery's rule for the administrator's account"
+  },
+  {
+   "file": "agentic_core/auth/invite.py",
+   "function": "_is_recovering",
+   "kind": "role_test",
+   "n": 2,
+   "line": 193,
+   "class": "platform_op",
+   "why": "account recovery's rule for the administrator's account"
+  },
+  {
+   "file": "agentic_core/auth/invite.py",
+   "function": "invite",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 201,
+   "class": "platform_op",
+   "why": "an invitation: account administration"
+  },
+  {
+   "file": "agentic_core/auth/invite.py",
+   "function": "list_tester_roles",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 333,
+   "class": "platform_op",
+   "why": "the tester roles: account administration"
+  },
+  {
+   "file": "agentic_core/auth/owner_ids.py",
+   "function": "may_record",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 258,
+   "class": "entity_record",
+   "why": "the owner check by a record's maker: the one helper answers an administrator"
+  },
+  {
+   "file": "agentic_core/auth/owner_ids.py",
+   "function": "may",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 395,
+   "class": "entity_record",
+   "why": "the owner check on an entity: the one helper answers an administrator"
+  },
+  {
+   "file": "agentic_core/auth/owner_ids.py",
+   "function": "may_reach",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 671,
+   "class": "entity_record",
+   "why": "the owner check on a record of any store: the one helper answers an administrator"
+  },
+  {
+   "file": "agentic_core/auth/owner_ids.py",
+   "function": "admin_reach",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1209,
+   "class": "helper",
+   "why": "the one helper's own role test"
+  },
+  {
+   "file": "agentic_core/auth/owner_ids.py",
+   "function": "_reaches_customer",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 1325,
+   "class": "entity_record",
+   "why": "the listing filter's administrator branch (listed, listed_rows)"
+  },
+  {
+   "file": "agentic_core/auth/recover_account.py",
+   "function": "_recoverable",
+   "kind": "role_test",
+   "n": 1,
+   "line": 39,
+   "class": "platform_op",
+   "why": "account recovery's rule for the administrator's account"
+  },
+  {
+   "file": "agentic_core/auth/second_factor.py",
+   "function": "required",
+   "kind": "role_test",
+   "n": 1,
+   "line": 328,
+   "class": "platform_op",
+   "why": "an administrator's account needs a second factor"
+  },
+  {
+   "file": "agentic_core/avatars/api.py",
+   "function": "revoke_ratification",
+   "kind": "role_test",
+   "n": 1,
+   "line": 455,
+   "class": "platform_op",
+   "why": "an avatar's ratification revoked: the platform's administration"
+  },
+  {
+   "file": "agentic_core/avatars/api.py",
+   "function": "cosign_ratification",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 461,
+   "class": "platform_op",
+   "why": "an avatar's ratification: the platform's administration"
+  },
+  {
+   "file": "agentic_core/avatars/api.py",
+   "function": "put_balance_objectives",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 479,
+   "class": "platform_op",
+   "why": "the avatars' balance objectives: the platform's own"
+  },
+  {
+   "file": "agentic_core/care/hold.py",
+   "function": "visible",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 191,
+   "class": "entity_record",
+   "why": "a care hold: one naming a customer business only under a grant"
+  },
+  {
+   "file": "agentic_core/economy/ventures.py",
+   "function": "_reads_every_record",
+   "kind": "everyone",
+   "n": 1,
+   "line": 57,
+   "class": "listing_filtered",
+   "why": "the federation view of candidates: a customer business's project or entity is left out before the cut (listed_rows)",
+   "filtered_in": "real_candidates"
+  },
+  {
+   "file": "agentic_core/economy/ventures.py",
+   "function": "_withheld_from_owner",
+   "kind": "everyone",
+   "n": 1,
+   "line": 313,
+   "class": "listing_filtered",
+   "why": "ids withheld from an owner: the federation set is real_candidates', filtered there",
+   "filtered_in": "real_candidates"
+  },
+  {
+   "file": "agentic_core/holds.py",
+   "function": "is_open",
+   "kind": "role_test",
+   "n": 1,
+   "line": 589,
+   "class": "platform_op",
+   "why": "whether a held feature opens for an account: the platform's holds"
+  },
+  {
+   "file": "agentic_core/mcp/grants.py",
+   "function": "scope_allowed",
+   "kind": "role_test",
+   "n": 1,
+   "line": 161,
+   "class": "platform_op",
+   "why": "a platform-scope MCP grant: the platform's metadata only"
+  },
+  {
+   "file": "agentic_core/mcp/grants.py",
+   "function": "call_allowed",
+   "kind": "role_test",
+   "n": 1,
+   "line": 287,
+   "class": "platform_op",
+   "why": "a platform-scope MCP grant re-checked: the platform's metadata only"
+  },
+  {
+   "file": "agentic_core/migration/execute.py",
+   "function": "_standing",
+   "kind": "role_test",
+   "n": 1,
+   "line": 221,
+   "class": "platform_op",
+   "why": "whether a ratifier is still on the Board"
+  },
+  {
+   "file": "agentic_core/notifications.py",
+   "function": "_recipient",
+   "kind": "role_test",
+   "n": 1,
+   "line": 416,
+   "class": "platform_op",
+   "why": "an administrator-only or operators' notice kind's audience"
+  },
+  {
+   "file": "agentic_core/notifications.py",
+   "function": "_recipient",
+   "kind": "role_test",
+   "n": 2,
+   "line": 421,
+   "class": "platform_op",
+   "why": "an administrator-only or operators' notice kind's audience"
+  },
+  {
+   "file": "agentic_core/ops/approvals.py",
+   "function": "_a_person",
+   "kind": "role_test",
+   "n": 1,
+   "line": 603,
+   "class": "platform_op",
+   "why": "whether a Change Control decider is a person's administrator account"
+  },
+  {
+   "file": "agentic_core/organism/genome.py",
+   "function": "_reached",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 115,
+   "class": "entity_record",
+   "why": "a genome encoded from a customer business's project or entity: only under a grant"
+  },
+  {
+   "file": "agentic_core/organism/nervous.py",
+   "function": "nervous_signals",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 177,
+   "class": "platform_op",
+   "why": "the nervous system's signals: platform health"
+  },
+  {
+   "file": "agentic_core/organism/reconfiguration.py",
+   "function": "repair_config_store",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 508,
+   "class": "platform_op",
+   "why": "a configuration store repaired: the platform's own"
+  },
+  {
+   "file": "agentic_core/retention.py",
+   "function": "_account",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1409,
+   "class": "platform_op",
+   "why": "the erasure refuses to erase the administrator's account"
+  },
+  {
+   "file": "agentic_core/retention.py",
+   "function": "_account",
+   "kind": "role_test",
+   "n": 2,
+   "line": 1409,
+   "class": "platform_op",
+   "why": "the erasure refuses to erase the administrator's account"
+  }
+ ]
+}

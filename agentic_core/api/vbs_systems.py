@@ -413,7 +413,9 @@ async def backbone_health(user: dict | None = Depends(get_current_user)):
     #  every one): another account's registrations are neither listed nor counted
     from agentic_core.auth import owner_ids as _oi2703
     u = user if isinstance(user, dict) else None
-    return backbone.get_backbone_health(registrant=_oi2703.maker_of(u), everyone=_oi2703.may_record(u, None))
+    #  review 2 of G08 (FU-2644) - a card naming a customer business is counted only for a caller who reaches it
+    return backbone.get_backbone_health(registrant=_oi2703.maker_of(u), everyone=_oi2703.may_record(u, None),
+                                        shown=lambda c: _oi2703.listed(u, c))
 
 
 class BackboneRegister(BaseModel):

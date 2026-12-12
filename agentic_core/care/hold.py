@@ -186,7 +186,10 @@ def visible(rec: dict, user: dict | None) -> bool:
     from agentic_core.auth import owner_ids as _oi2707      # W2707 - its requester by their account id
     #  W3102 review 2 - the requester as _is_owner reads them (STATED_ONLY): with no path the rule read a hold that
     #  states no time as the name's holder NOW, so a later holder of a reused name saw the earlier person's hand-made hold
-    return user.get("role") == "admin" or is_named_reviewer(rec, user) or _is_owner(rec, user)
+    #  review 2 of G08 (FU-2644) - an administrator's: a hold naming a customer business only under a current grant
+    #  (admin_reach; a hold a listing leaves out writes no denied line)
+    return (_oi2707.admin_reach(user, rec, "record", log_denied=False) or is_named_reviewer(rec, user)
+            or _is_owner(rec, user))
 
 
 def find(hold_id: str, user: dict | None):

@@ -59,6 +59,16 @@ UPLOAD_CAPS = (
      ("agentic_core.religious_domain.recitation_scoring", "MOST_BODY"), "a recitation take as base64 WAV (its own cap)"),
 )
 
+#  W3129 (merged round G08, BM-01; P16.1 clause 6; critique S2) - THE TICKETED ROW. A body above the default reaches the
+#  route only with a live one-time upload ticket in the header the module names (the module's admits(): a peek that
+#  marks nothing; the route then uses the ticket once, bound to the representative's account). Without one the route's
+#  cap is the default, so an unauthenticated caller is refused at 1 MB before a byte is parsed. (method, path template,
+#  the module that answers admits(header, path), its cap constant, why)
+TICKETED_CAPS = (
+    ("POST", "/api/v1/migrations/{mandate_id}/files", ("agentic_core.migration.tickets", "MIGRATION_UPLOAD_CAP"),
+     "a customer's export file under a migration mandate, with a one-time upload ticket"),
+)
+
 REFUSED_BY = "W3100 request body cap"
 
 
@@ -81,10 +91,17 @@ def caps():
     return [(m, t, _pattern(t), _bytes(c)) for m, t, c, _why in UPLOAD_CAPS]
 
 
-def cap_for(method: str, path: str) -> int:
+def cap_for(method: str, path: str, headers=None) -> int:
     for m, _t, rx, n in caps():
         if m == method and rx.match(path):
             return n
+    for m, t, (mod, const), _why in TICKETED_CAPS:
+        if m == method and _pattern(t).match(path):
+            module = importlib.import_module(mod)
+            given = next((v.decode("latin-1") for k, v in (headers or ()) if k.lower() == module.HEADER.encode()),
+                         None)
+            if given is not None and module.admits(given, path.rstrip("/") or "/"):
+                return int(getattr(module, const))
     return BODY_CAP_DEFAULT
 
 
@@ -132,7 +149,7 @@ class BodyCap:
     async def __call__(self, scope, receive, send):
         if scope.get("type") != "http":
             return await self.app(scope, receive, send)
-        cap = cap_for(scope.get("method", "GET"), scope.get("path", ""))
+        cap = cap_for(scope.get("method", "GET"), scope.get("path", ""), scope.get("headers") or ())
         said = None
         for k, v in scope.get("headers") or ():
             if k.lower() == b"content-length":

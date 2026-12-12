@@ -332,6 +332,30 @@
   {
    "glob": "agentic_core/science/instruments.py",
    "why": "Gate 4's reader: whether a Science instrument is cleared (W2324, merged round G11; P10.21): only the Owner's record clears"
+  },
+  {
+   "glob": "agentic_core/migration/**",
+   "why": "Phase 16's migration package (W3129, W3103; merged round G08; P16.1-P16.3): the customer's mandate, the synthetic-only rule and the real-import gate, the upload ticket, and execution under authority; a loop that could edit it could import a real customer's records or run a step without a person's approval"
+  },
+  {
+   "glob": "agentic_core/api/migrations.py",
+   "why": "the migration mandate's routes (W3129, merged round G08; P16.1): another person's mandate answered as an unknown id"
+  },
+  {
+   "glob": "agentic_core/api/access_grants.py",
+   "why": "the administrator's access grants to a customer business's records (W3104, merged round G08; P16.33): a person's acts only"
+  },
+  {
+   "glob": "scripts/admin_census.py",
+   "why": "the administrator census (W3104, merged round G08; P16.4): every administrator test classed, an entity's record reached only through owner_ids.admin_reach"
+  },
+  {
+   "glob": "docs/ADMIN_CENSUS.json",
+   "why": "the administrator census's classes (W3104, merged round G08; P16.4), a person's classing"
+  },
+  {
+   "glob": "agentic_core/body_cap.py",
+   "why": "every request's body bounded before any layer reads it (W3100), and the migration upload's one-time ticket (W3129, merged round G08)"
   }
  ],
  "settings": [

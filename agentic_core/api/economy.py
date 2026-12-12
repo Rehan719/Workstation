@@ -56,7 +56,9 @@ def _require_economy_access(vsb_id: str, user: dict | None) -> None:
         pass
     #  W2703 - an entity's owner is its account id; an id with no record is the administrator's, as before
     from agentic_core.auth import owner_ids as _oi2703
-    if not (_oi2703.may(user, ent) if isinstance(ent, dict) else user_can_access(user, None)):
+    #  review 2 of G08 (FU-2644) - an id whose record cannot be read is the administrator's as before, unless it is a
+    #  customer business's: then a current grant (admin_reach reads the customer list, not the record)
+    if not (_oi2703.may(user, ent) if isinstance(ent, dict) else _oi2703.admin_reach(user, vsb_id, "entity")):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
 
 
@@ -137,7 +139,12 @@ async def unmarked_debit_audit(vsb_id: Optional[str] = None, limit: int = 200,
                 "Listing the unmarked debits of every entity is an administrator's, because each one is the "
                 "Owner's to decide. Name your own entity with vsb_id."))
     from agentic_core.economy.transfers import audit_unmarked_debits
-    return audit_unmarked_debits(from_vsb=vsb_id, limit=limit)
+    #  review 2 of G08 (FU-2644) - across every entity, a customer business's ledger is read, listed and counted only
+    #  for a caller who reaches it (an administrator under a current grant: owner_ids.listed)
+    from agentic_core.auth import owner_ids as _oi2644
+    _u2644 = user if isinstance(user, dict) else None
+    return audit_unmarked_debits(from_vsb=vsb_id, limit=limit,
+                                 keep=None if vsb_id else (lambda v: _oi2644.listed(_u2644, v)))
 
 
 @router.get("/entity-types")
@@ -1233,7 +1240,9 @@ async def living_vsbs(user: dict | None = Depends(get_current_user)):
                 ent = None
             #  W2703 - by the entity's account id; an entity with no readable record, the administrator's
             from agentic_core.auth import owner_ids as _oi2703
-            if _oi2703.may(u, ent) if isinstance(ent, dict) else user_can_access(u, None):
+            #  review 2 of G08 (FU-2644) - a customer business's unreadable record: a current grant, nothing logged
+            if _oi2703.may(u, ent) if isinstance(ent, dict) else _oi2703.admin_reach(u, v.get("vsb_id"), "entity",
+                                                                                      log_denied=False):
                 rows.append(v)
         res["living_vsbs"] = rows
         for count_key in ("living", "total", "count"):
@@ -2566,12 +2575,16 @@ async def books_reconciliation(user: dict = Depends(require_admin)):
     owner accounts. For every id any of them holds, which stores hold it and what that shape means, with the ids a
     person must explain. Read only. Admin-only under sign-in, because it lists every entity's id."""
     from agentic_core.economy.populations import reconcile
-    out = reconcile()
+    #  review 2 of G08 (FU-2644) - an administrator's reading of every entity holds a customer business only under a
+    #  current grant (owner_ids.listed): its id is in no population, shape, count or share otherwise
+    from agentic_core.auth import owner_ids as _oi2644
+    _keep2644 = (lambda v: _oi2644.listed(user, v))
+    out = reconcile(keep=_keep2644)
     #  W1804 (P5.9 clause 2; the first of the four rulings) - the invoices against the payers' ledgers, the three ways
     #  they can disagree, and the capital fund's set-asides, in the same read. Read only
     from agentic_core.economy import invoices as _inv1804
     try:
-        out["invoices"] = _inv1804.reconcile()
+        out["invoices"] = _inv1804.reconcile(keep=_keep2644)
     except StoreUnavailable as e:
         out["invoices"] = {"known": False, "basis": f"{e}; the invoices are not reconciled"}
     from agentic_core.api.capital_fund import set_aside_reconciliation as _fund1804
@@ -3018,6 +3031,11 @@ async def list_invoices(vsb_id: str = "", user: dict | None = Depends(get_curren
         rows = _inv.listing({vsb_id} if vsb_id else None)
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}. No invoice is shown rather than none.") from None
+    if not vsb_id:
+        #  review 2 of G08 (FU-2644) - every invoice to an administrator: one naming a customer business (as issuer or
+        #  payer) only under a current grant (owner_ids.listed_rows)
+        from agentic_core.auth import owner_ids as _oi2644
+        rows = _oi2644.listed_rows(user if isinstance(user, dict) else None, rows)
     return {"invoices": rows, "vsb_id": vsb_id or None, "settled_from": _inv.SETTLED_FROM, "vat": _inv.VAT,
             "virtual_only": True}
 

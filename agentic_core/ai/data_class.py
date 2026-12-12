@@ -1213,3 +1213,61 @@ def kept_said() -> Optional[str]:
     """W1753 - the central sentence of this request's latest call, for a route's own provenance block (None when it
     left, or no outside model was asked)."""
     return _KEPT_SAID1753.get()
+
+
+# ═══ W3129 (merged round G08, BM-01; P16.2, P16 (d) and (h2)) - THE CUSTOMER_IMPORT CLASS ══════════════════════════════
+#  A customer business's imported records are a class of their own: NEVER SENT outside the platform, whatever is
+#  switched (BARRED, so preflight refuses it for every external provider), and never sent to ANY model at all, the
+#  platform's own included (the gateway's runtime refusal, customer_import_refusal: a call that declares this class, or
+#  whose text carries CUSTOMER_IMPORT_MARK, is refused before any provider is chosen). A model sees field names, types and
+#  counts only (BM-05's proposal path); no imported value. The barred-class detector (imported_why_kept) stamps why a
+#  record is kept by the existing rule's own functions, never by a model and never by a word list of its own.
+CLASSES["customer_import"] = ("a customer business's imported records (Phase 16): never sent outside the platform and "
+                              "never put in any model's prompt")
+BARRED["customer_import"] = ("Phase 16 (d) and (h2), the Owner's tenth mandate of 2026-12-06: a customer's imported "
+                             "records never leave the machine and never reach a model, even with the external switch on")
+CUSTOMER_IMPORT_MARK = "⟦customer_import⟧"
+CUSTOMER_IMPORT_REFUSED = ("refused: this call carries a customer's imported records (the customer_import class), which "
+                           "never reach a model, on or off the platform (Phase 16 (h2)); nothing was sent")
+
+
+class CustomerImportRefused(RuntimeError):
+    """The gateway's runtime refusal of a customer_import payload: no model was asked."""
+
+
+def customer_import_refusal(*texts: Any, data_class: Optional[str] = None) -> Optional[str]:
+    """The sentence when a model call carries the customer_import class (declared for this call, declared around it,
+    or its marker in what it sends), else None."""
+    if data_class == "customer_import" or _DECLARED.get() == "customer_import":
+        return CUSTOMER_IMPORT_REFUSED
+    for t in texts:
+        if isinstance(t, str) and CUSTOMER_IMPORT_MARK in t:
+            return CUSTOMER_IMPORT_REFUSED
+    return None
+
+
+LEGAL_SOURCE_FOLDERS = ("legal", "legal_matter", "law", "litigation", "contracts_disputes")
+
+
+def imported_why_kept(*texts: Any, source_folder: Any = None) -> List[Dict[str, str]]:
+    """THE BARRED-CLASS STAMPS for one imported record (its field names and values as text, and the folder the source
+    file sat in): one stamp {"class", "why_kept"} for each of the four classes it holds, by the existing functions
+    (the religious-content screen, children_stage_named, care_health_named) and legal material by its source folder
+    (there is no legal word list: legal material is marked by document, as the legal folder's reader marks it)."""
+    out: List[Dict[str, str]] = []
+    said = tuple(str(t) for t in texts if t is not None)
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    try:
+        flagged = bool(screen_religious_content(*said).get("flagged"))
+    except Exception:                                   # noqa: BLE001 - a screen that cannot run keeps the record
+        flagged = True
+    if flagged:
+        out.append({"class": "religious_content", "why_kept": KEPT_IN_SAID["religious_content"]})
+    if children_stage_named(*said):
+        out.append({"class": "children_education", "why_kept": KEPT_IN_SAID["children_education"]})
+    if care_health_named(*said):
+        out.append({"class": "care_health", "why_kept": KEPT_IN_SAID["care_health"]})
+    folder = str(source_folder or "").replace("\\", "/").strip("/").lower()
+    if folder and any(part in LEGAL_SOURCE_FOLDERS for part in folder.split("/")):
+        out.append({"class": "legal_matter", "why_kept": BARRED["legal_matter"]})
+    return out

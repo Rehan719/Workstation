@@ -41,8 +41,11 @@ import secrets
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
 KIND_MCP = "mcp_grant"
+#  W3104 (merged round G08, P16.33) - an administrator's access grant to a customer business's records, made and read by
+#  agentic_core/auth/access_grants.py (its own fields; its ids "access-...", never this module's "grant-...")
+KIND_CUSTOMER_ACCESS = "customer_access"
 #  I6 - the ledger's kinds; a later round adds its kind here, with its own fields, and no other ledger
-KINDS = (KIND_MCP,)
+KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS)
 LEDGER = ("mcp", "grants.json")
 MAX_DAYS = 30
 PLATFORM = "platform"

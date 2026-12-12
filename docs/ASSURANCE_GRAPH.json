@@ -1079,7 +1079,7 @@
     "test_w1712_",
     "test_w1740_"
    ],
-   "open_rows": 7
+   "open_rows": 6
   },
   {
    "id": "P4.2",
@@ -3363,43 +3363,47 @@
   {
    "id": "P16.1",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3129",
    "guards": [
     "test_w3024_",
     "test_w3100_",
-    "test_w3101_"
+    "test_w3101_",
+    "test_w3129_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.2",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3129",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3129_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.3",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3103",
    "guards": [
     "test_w2111_",
     "test_w3000_",
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3103_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.4",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3104",
    "guards": [
     "test_w3024_",
-    "test_w3101_"
+    "test_w3101_",
+    "test_w3104_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.5",
@@ -3490,7 +3494,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.15",
@@ -3571,7 +3575,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.24",
@@ -3596,7 +3600,8 @@
    "phase": "P16",
    "done_by": null,
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3129_"
    ],
    "open_rows": 1
   },
@@ -3652,17 +3657,18 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.33",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3104",
    "guards": [
     "test_w2111_",
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3104_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.34",
@@ -4056,7 +4062,7 @@
   },
   {
    "id": "entities",
-   "routes": 54,
+   "routes": 66,
    "pages": 7
   },
   {
@@ -4071,7 +4077,7 @@
   },
   {
    "id": "governance",
-   "routes": 37,
+   "routes": 38,
    "pages": 3
   },
   {
@@ -4146,7 +4152,7 @@
   }
  ],
  "census": {
-  "routes": 914,
+  "routes": 927,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4164,10 +4170,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 67,
-   "route": 914,
-   "route_group": 123,
+   "route": 927,
+   "route_group": 125,
    "step": 29,
-   "store": 205,
+   "store": 208,
    "volume": 1
   }
  },
@@ -4190,7 +4196,7 @@
   "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
  },
  "retention": {
-  "rows": 205,
+  "rows": 208,
   "erasure_hooks": [
    "mcp",
    "ops_diagnoses.json",

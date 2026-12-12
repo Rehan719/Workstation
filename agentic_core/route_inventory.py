@@ -242,6 +242,13 @@ _F04_DRIVEN.update({
     "partner_id": "a partnership application (partnerships.framework, process memory)",
     "id": "a realm a person created (v290/realms.py)",
 })
+#  W3129 and W3104 (merged round G08) - a migration mandate is its representative's own (another person's answered as
+#  an unknown id); an access grant is answered only to its grantee, the customer it concerns and the Board: test_w1719_'s
+#  recipes make each as the first person and drive every route of the kind as the second
+_F04_DRIVEN["mandate_id"] = "a person's migration mandate (W3129, P16.1): another's is answered as an unknown id"
+_F04_DRIVEN["grant_id"] = ("an administrator's access grant to a customer business's records (W3104, P16.33): consented, "
+                           "reviewed or revoked only by its customer, the Board or its grantee; anyone else meets the "
+                           "unknown grant's answer")
 for _k, _w in _F04_DRIVEN.items():
     KINDS[_k] = (DRIVEN, _w)
 PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "guardian_child": "child",

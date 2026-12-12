@@ -131,6 +131,11 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  no model; its switch stays the Owner's, off until set (FU-2541)
     "ops.snapshot": _kind("auto_ops_snapshot", "the daily local snapshot of the stores, verified (W2114)",
                           _limits(1800, None, 0, 1024), phases=ALL_PHASES, periodic=True),
+    #  W3103 (merged round G08, BM-02; P16.3) - one step of a customer's migration under its mandate: the runner reads
+    #  the mandate, the person's approval and the approver's standing when it runs, never at enqueue
+    #  (agentic_core/migration/execute.py); no model (tokens None); its switch the Owner's, off (P16.26's activation)
+    "migration.step": _kind("auto_migration_step", "one step of a customer's migration, under its mandate (W3103)",
+                            dict(_limits(900, None, 0, 256), retries=2), phases=ALL_PHASES),
 }
 SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
@@ -760,7 +765,14 @@ async def _sandbox_build(job: Dict[str, Any], check: Checkpoint) -> str:
 
 
 #  the runners: a kind with none here fails "no runner registered" and runs nothing
-RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build}
+async def _migration_step(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W3103 (merged round G08, BM-02) - authority is read here, at execution (agentic_core/migration/execute.py)
+    from agentic_core.migration import execute as _mx3103
+    return await _mx3103.run_job(job, check)
+
+
+RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build,
+                                          "migration.step": _migration_step}
 
 
 async def _morning_brief(job: Dict[str, Any], check: Checkpoint) -> str:

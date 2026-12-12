@@ -57,7 +57,10 @@ READS = ["the obligations on your agreement records: each one falling due within
          "administrator records all three, so with sign-in on they wait on an administrator",
          #  W1817 (P5.15 clause 8)
          "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that "
-         "tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator"]
+         "tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator",
+         #  review 1 of G08 (P16.33)
+         "an administrator's emergency access to a customer business's records waiting for the Board's ratification, "
+         "each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"]
 #  W1087 - the census of the stores that hold something waiting on a person found these as well; each is named until
 #  the list reads it (FU-1270)
 NOT_READ_YET: list = []   # W1095 - the list reads every store the census found (FU-1270)
@@ -87,7 +90,9 @@ WHERE = {"agreement": "the agreements on the Law page", "asset": "the assets on 
          "defence": "no page yet: an administrator lifts it through Change Control's immune revert route",
          "followup": "the follow-up register on the Transformation Dashboard",
          #  W1817 (P5.15 clause 8)
-         "check": "no page yet: GET /api/v1/review/misses says which checks are asked, and on which tool"}
+         "check": "no page yet: GET /api/v1/review/misses says which checks are asked, and on which tool",
+         #  review 1 of G08 (P16.33)
+         "emergency": "the Board's ratifications (POST /api/v1/board/ratifications/access/{grant_id})"}
 NOT_KEPT = ("Your agreement and asset records are kept only once you are signed in, and sign-in is off, so nothing "
             "of theirs is on this list.")
 BASIS = ("One list of what waits on you, from the records it reads; a record it could not read is said with why, and "
@@ -736,6 +741,31 @@ def _review_checks(user) -> tuple:
             for c in checks], []
 
 
+def _emergency_access(user) -> tuple:
+    """Review 1 of G08 (P16.33) - each emergency access to a customer business's records the Board has not ratified,
+    waiting on an administrator (the Board records it; the Owner sees it here), said OVERDUE once its due instant has
+    passed. Ids and instants only. A ledger that cannot be read is said in its place."""
+    if not _decider(user) or not auth_enabled():
+        return [], []
+    from agentic_core.auth import access_grants as _ag
+    try:
+        rows = _ag.board_queue(user)
+    except Exception as e:                               # noqa: BLE001 - said, never taken for none waiting
+        return [], [{"store": "access grants", "said": (
+            f"The grant ledger could not be read ({type(e).__name__}), so an emergency access waiting for the Board's "
+            f"ratification may not be shown.")}]
+    items = []
+    for r in rows:
+        what = ("the Board's ratification of an administrator's emergency access to a customer business's records"
+                + ("" if r["yours_to_decide"] else "; it is yours, so another Board person decides it"))
+        items.append({"source": "access_grant", "kind": "ratification", "grant_id": r["grant_id"], "what": what,
+                      "on": r["entity"], "ref": r["review"], "where": WHERE["emergency"],
+                      "overdue": r["overdue"], "due": r["review_due_at"], "since": r["opened_at"] or "",
+                      "said": (f"OVERDUE since {r['review_due_at']}" if r["overdue"]
+                               else _ago(r["opened_at"] or ""))})
+    return items, []
+
+
 @router.get("")
 async def what_waits(within_days: int = 30, user: dict | None = Depends(get_current_user)):
     """What waits on this person, from the records the list reads, soonest first; each store it could not read, with
@@ -788,6 +818,10 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     unread += missed
     #  W1817 (P5.15 clause 8) - a repeated miss asks a person's check, an administrator's
     got, missed = _review_checks(user)
+    items += got
+    unread += missed
+    #  review 1 of G08 (P16.33) - an emergency access waiting for the Board's ratification, overdue said
+    got, missed = _emergency_access(user)
     items += got
     unread += missed
     if _decider(user):

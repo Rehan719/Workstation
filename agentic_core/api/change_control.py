@@ -558,6 +558,11 @@ _TIER_MAP: dict[str, ImpactTier] = {
     #  change (a review's approval waits for Board ratification). Approving it clears nothing: only the Owner's dated
     #  clearance record does (agentic_core/science/instruments.py, owner_records instrument-clearance)
     "instrument_design":    "HIGH",
+    # W2111 item 9 (merged round G08, P16.3) - a customer's migration step a person approves, bound to its digest:
+    # an exclusion or a quarantine release is MEDIUM; an activation, a cutover or a sensitive remediation is HIGH (a
+    # person's approval, then the Board's ratification by another person)
+    "migration_step":       "MEDIUM",
+    "migration_consequential": "HIGH",
 }
 
 

@@ -30,10 +30,11 @@ from agentic_core.config import data_path
 
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.auth.core import get_current_user
 from agentic_core.organism.biobus import biobus
 from agentic_core.organism.immune import immune
 from agentic_core.organism.nervous import nervous
@@ -746,8 +747,21 @@ async def trigger_homeostasis(req: HomeostasisRequest):
         "ai_recommendation_is_external": recommendation_is_external,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+def _selection_reached(vsb_id: str, user) -> None:
+    """Review 2 of G08 (FU-2644) - the router is the administrator's (require_admin, app_mvp.py): a customer business's
+    selection is read only by an administrator who reaches it (admin_reach: its owner, a seat or a current grant), and
+    anyone else meets the 404 of an entity this route does not know. With sign-in on an id that names no entity is that
+    same 404 (before, it was assessed as an entity with nothing measured), so the two cannot be told apart."""
+    from agentic_core.auth import owner_ids as _oi2644
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.org.membership import entity_record
+    if auth_enabled() and (entity_record(vsb_id) is None
+                           or not _oi2644.admin_reach(user if isinstance(user, dict) else None, vsb_id, "entity")):
+        raise HTTPException(status_code=404, detail=f"VSB {str(vsb_id)[:80]} not found.")
+
+
 @router.get("/selection/{vsb_id}")
-async def organism_selection(vsb_id: str):
+async def organism_selection(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """Can selection act on this entity? It REFUSES while any of §8's four measures is unmeasured.
 
     P3.27 clause (3). The answer is deliberately not a score: it is ASSESSABLE or NOT_ASSESSABLE, and a
@@ -755,6 +769,7 @@ async def organism_selection(vsb_id: str):
     anywhere in this platform, so selection refuses today for a reason a reader can check, and will keep
     refusing until a founder actually says something rather than having a proxy stand in for them.
     """
+    _selection_reached(vsb_id, user)
     from agentic_core.organism import selection as _sel
     r = _sel.assess(vsb_id)
     return {
@@ -767,7 +782,7 @@ async def organism_selection(vsb_id: str):
 
 
 @router.get("/selection/{vsb_id}/floor")
-async def organism_selection_floor(vsb_id: str):
+async def organism_selection_floor(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """Is this entity under a hard floor? A flag is a REVIEW, never a retirement.
 
     P3.27 clause (4). A floor creates no optimisation pressure toward a proxy because it reads no number
@@ -775,6 +790,7 @@ async def organism_selection_floor(vsb_id: str):
     says so and never counts as passed, so the result carries its own COVERAGE — this platform records no
     per-entity obligations, so the §8-obligations floor is reported unassessable rather than cleared.
     """
+    _selection_reached(vsb_id, user)
     from agentic_core.organism import selection as _sel
     r = _sel.negative_selection(vsb_id)
     return {

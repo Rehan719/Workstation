@@ -751,6 +751,11 @@ class ModelGateway:
         never returns a bare "[unavailable]". `timeout` reaches the orchestrator, which applies it to an
         external attempt only; the local model runs on its own budget. (The legacy external-first `_call`
         cascade, which nothing called, is archived at _archive/agentic_core/ai/gateway_legacy_call.py.)"""
+        #  W3103 (merged round G08, BM-02; P16.3 clause 5) - A CUSTOMER'S IMPORTED RECORDS NEVER REACH A MODEL, the
+        #  platform's own included: a call carrying the customer_import class is refused before anything is chosen
+        _ci3103 = _dc899.customer_import_refusal(prompt, user_text)
+        if _ci3103:
+            raise _dc899.CustomerImportRefused(_ci3103)
         self._sync_reconfig()
         await self._rate_limiter.acquire()
         #  W741 (S18.1) - the token bases are the orchestrator's own sentences, imported rather than retyped
@@ -1083,6 +1088,9 @@ class ModelGateway:
         W332/W333 — tenant-scoped recall (off by default since W489; two conversational callers opt
         back in by name) + tenant-stamped
         writes, matching query_meta."""
+        _ci3103 = _dc899.customer_import_refusal(prompt, user_text, data_class=data_class)   # W3103 - never to a model
+        if _ci3103:
+            raise _dc899.CustomerImportRefused(_ci3103)
         self._sync_reconfig()          # W764 (FU-1127) - the governed rpm_limit reaches the stream as it does query_meta
         await self._rate_limiter.acquire()
         from agentic_core.ai.native.orchestrator import FLOOR_TOKENS_BASIS, REFUSED_TOKENS_BASIS   # W741 (S18.1)

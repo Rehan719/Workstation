@@ -24,7 +24,7 @@ import math
 import re
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
 
@@ -292,7 +292,7 @@ def listing(vsb_ids: Optional[set] = None) -> List[Dict[str, Any]]:
     return sorted(rows, key=lambda r: str(r.get("raised_at")))
 
 
-def reconcile() -> Dict[str, Any]:
+def reconcile(keep: Optional[Callable[[Any], bool]] = None) -> Dict[str, Any]:
     """W1804 (the first of the four rulings, extended to invoices) - the three ways the books and the invoices can
     disagree, each named: (a) an invoice marked settled whose transfer's debit is not in the payer's ledger; (b) a
     settlement debit whose memo names an invoice no invoice holds; (c) an invoice whose amount differs from its debit.
@@ -300,6 +300,10 @@ def reconcile() -> Dict[str, Any]:
     from agentic_core.economy import ledger as _led
     from agentic_core.economy import transfers as _tr
     held = _read()["invoices"]
+    #  review 2 of G08 (FU-2644) - `keep` (owner_ids.listed): an invoice or a ledger naming a customer business is read,
+    #  named and counted only for a caller who reaches it
+    if keep is not None:
+        held = {k: v for k, v in held.items() if keep(v)}
     marked_settled_no_posting, amount_differs, unreadable = [], [], []
     for inv in held.values():
         try:
@@ -317,6 +321,8 @@ def reconcile() -> Dict[str, Any]:
     names_no_invoice = []
     for f in sorted(_led._STORE.glob("*_ledger.json")):
         vsb = f.name[: -len("_ledger.json")]
+        if keep is not None and not keep(vsb):
+            continue
         try:
             ps = _tr._read_ledger_strict(f).get("postings", [])
         except Exception:                         # noqa: BLE001 - named

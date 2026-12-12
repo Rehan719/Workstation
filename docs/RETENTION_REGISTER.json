@@ -4283,6 +4283,66 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "access_grant_log.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/access_grants.py:log_path"
+   ],
+   "lives": [
+    "access_grant_log.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: no flow of the drive is an administrator's access to a customer business's records under a grant (W3104, merged round G08; P16.33)",
+   "holds": "one line per access an administrator made to a customer business's records under a grant: the instant, the grant's id and basis, the entity's id, the grantee's account id, the record kind and the operation; never a record's content, a name or a reason",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the customer's own record of who reached their business's records and when, shown to them (the Owner's ruling of 6 Dec 2026, about 23:00: every access is logged and shown to the customer); it is the mandate's and the entity's record (decision 19), never deleted; a data subject's erasure in a migration's records is BM-17's retention.erase_subject (merged round G37)"
+  },
+  {
+   "store": "migration_customer_import_release.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/migration/mandate.py:release_path"
+   ],
+   "lives": [
+    "migration_customer_import_release.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "the Owner's dated customer-import release records (P16.26; OD-B12 as the Owner ruled it, C28): each condition attested yes with its day, the action and the instant; written only by the Owner's command python -m agentic_core.owner_records; no person's data",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's own dated records, appended and never edited, as every Owner's record kind is (agentic_core/owner_records.py)"
+  },
+  {
+   "store": "migrations",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/migration/mandate.py:root"
+   ],
+   "lives": [
+    "migrations/**"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: no flow of the drive makes a migration mandate (W3129, merged round G08; synthetic sources only until the Owner's dated customer-import release, P16.26)",
+   "holds": "Phase 16's migration records (W3129, W3103, W3104; merged round G08): each mandate's versions and events (mandates/<id>.json: the representative's account id, the business's legal identity as stated, controller and processor as stated, sources by id, datasets, operations, purposes, expiry), the list of customer entities by id, the synthetic markers and this install's marker key, the upload tickets by their sha256 (an account id and three instants), the step job index, and per mandate its execution record, crosswalk and staged records (made-up records only before P16.26)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the mandate's own records (P16 (h): migration zones, crosswalk and grant log are the mandate's records, not entity records under decision 19), appended and never deleted; a data subject's personal fields in them are erased one person at a time by retention.erase_subject with A08's journal, which BM-17 builds (merged round G37); until then only made-up records can be in them (P16.2)"
   }
  ],
  "pending": [

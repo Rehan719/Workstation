@@ -116741,8 +116741,10 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
     #  1. THE REGISTER OF BARRED CLASSES
     #  CHANGED ON PURPOSE (2026-12-11, G06 W2109): incident data is barred too (the Owner's ruling MQ12 of 4 Dec 2026:
     #  ATS's diagnosis is native only); test_w2109_ holds it
-    assert sorted(_dc.BARRED) == ["care_health", "children_education", "incident_data", "legal_matter",
-                                  "religious_content"], sorted(_dc.BARRED)
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G08 W3129; P16.2): a customer's imported records are barred too (the
+    #  Owner's tenth mandate, P16 (d) and (h2)); test_w3129_ holds it
+    assert sorted(_dc.BARRED) == ["care_health", "children_education", "customer_import", "incident_data",
+                                  "legal_matter", "religious_content"], sorted(_dc.BARRED)
     assert set(_dc.BARRED) <= set(_dc.CLASSES) and "person_entered" in _dc.CLASSES and "person_entered" not in _dc.BARRED
     assert _dc.BARRED["legal_matter"].startswith("the Owner's ruling of 2026-10-03c: the legal-matter folder is never sent")
     for cls, said in (("religious_content", REL), ("care_health", CARE), ("children_education", EDU)):
@@ -136978,6 +136980,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  (child.synthetic, as review_accounts writes it), and made_up_child reads it; no tester's field is read
         "agentic_core/preview/__init__.py": "W3400 - the Owner's local preview shows a children's screen only for its "
                                             "own made-up child, whose child record carries the made-up mark",
+        #  CHANGED ON PURPOSE (review 2 of G08, 2026-12-12): the migration package reads a SOURCE's synthetic marker
+        #  (a made-up fixture's), never an account's tester fields: a mandate may name only marked sources (P16.2)
+        "agentic_core/migration/synthetic.py": "G08 (W3129, P16.2) - the synthetic marker of a migration SOURCE, made by "
+                                               "the fixture maker; no account's tester field is read",
+        "agentic_core/migration/mandate.py": "G08 (W3129, P16.2) - a synthetic-only mandate names only sources whose "
+                                             "marker is_synthetic finds; no account's tester field is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -146038,6 +146046,34 @@ def _r04_w1719_notice(account_id, can, monkeypatch):
     return (made or {}).get("notice_id")
 
 
+def _g08_w1719_mandate(client, headers, name):
+    """G08 (W3129) - A's migration mandate for A's own entity, through the route; returns (mandate_id, vsb_id)."""
+    import datetime as _d
+    import uuid as _u
+    from agentic_core.api import vsb as _V
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.migration import synthetic as _syn
+    vid = f"vsb-{_u.uuid4().hex[:10]}"
+    _V._save_vsb({"vsb_id": vid, "name": f"w1719 made-up business {vid[-4:]}", "owner_id": name,
+                  _oi.ENTITY_ACCOUNT: name + "-id", "stage": "launch", "status": "operating",
+                  "created_at": "2026-12-01T00:00:00Z"})
+    exp = (_d.datetime.now(_d.timezone.utc) + _d.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    r = client.post("/api/v1/migrations", headers=headers, json={
+        "entity_target": {"kind": "existing", "vsb_id": vid}, "sources": [{"source_id": _syn.make_source()["source_id"]}],
+        "datasets": ["customers"], "operations": ["read"], "purposes": ["w1719 made up"], "expires_at": exp,
+        "basis_of_authority": "w1719 made up (as stated)"})
+    assert r.status_code == 200, r.text[:300]
+    return r.json()["mandate_id"], vid
+
+
+def _g08_w1719_grant(client, headers, full):
+    """G08 (W3104) - an administrator's access request to A's customer business; returns its id."""
+    from agentic_core.auth import access_grants as _AG
+    _mid, vid = _g08_w1719_mandate(client, headers, full["a"])
+    adm = {"username": full["adm"], "user_id": full["adm"] + "-id", "role": "admin"}
+    return _AG.request(adm, vid, ["entity"], "read", _AG.PURPOSES[0], "w1719 a made-up support request", 1)["id"]
+
+
 def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record(client, tmp_path,
                                                                                          monkeypatch):
     """W1719 (merged round M12; FU-1972; P4.1). No isolation census covered routes keyed on a record id, or the stores
@@ -146634,6 +146670,13 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             full["a"] + "-id", None, {"text": f"w1719 a made-up finding {can}", "kind": "finding",
                                       "origin": {"kind": "person"}})["id"],
             lambda i: f"/api/v1/science/claims/{i}", lambda i: _ev2302w1719_file()),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G08: W3129, W3104): A's migration mandate (a synthetic source the
+        #  fixture maker marked), read, amended, revoked and ticketed as B; and an administrator's access request to A's
+        #  customer business, consented, reviewed and revoked as B; A's records' bytes held unchanged
+        "mandate_id": (lambda: _g08_w1719_mandate(client, H["a"], full["a"])[0], lambda i: f"/api/v1/migrations/{i}",
+                       lambda i: digest(__import__("agentic_core.migration.mandate", fromlist=["x"])._file(i))),
+        "grant_id": (lambda: _g08_w1719_grant(client, H["a"], full), None,
+                     lambda i: row(__import__("agentic_core.mcp.grants", fromlist=["x"]).ledger_path(), "id", i)),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -190496,8 +190539,10 @@ def test_w2903_the_server_starts_only_on_the_owners_dated_row_and_a_grant_of_thi
     assert M._grant(["--scope", "person:x", "--days", "3"], ask=lambda q: "person:x") == 2
     n = len(grants.read())
     assert M._grant(["--scope", "platform", "--days", "3"], ask=lambda q: "platform") == 0 and len(grants.read()) == n + 1
+    #  the one grant ledger (I6) also holds G08's customer_access grants (auth/access_grants.py, their own fields): this
+    #  test's terminal-made rows are every row but those
     assert all(r["made_at_terminal"] is True and r["kind"] == "mcp_grant" and r["data_root"].startswith("sha256:")
-               and str(other) not in json.dumps(r) for r in grants.read())
+               and str(other) not in json.dumps(r) for r in grants.read() if r.get("kind") != grants.KIND_CUSTOMER_ACCESS)
 
 
 def test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_byte_identically(

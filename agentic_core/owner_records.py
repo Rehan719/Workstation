@@ -281,8 +281,19 @@ def _clearance_kind() -> Dict[str, Any]:
             "fields": _clearance_subject}
 
 
+def _customer_import_kind() -> Dict[str, Any]:
+    """W3129 (merged round G08; P16.26, OD-B12 as the Owner ruled it on 11 Dec 2026, decision C28) - the Owner's dated
+    customer-import release: every condition before a real customer's records are imported, the signed
+    controller-processor contract that UK GDPR Art 28 requires among them. agentic_core/migration/mandate.py reads the
+    store (real_import_refusal); this command alone writes it, and no round or AI does."""
+    from agentic_core.migration import mandate as m
+    return {"path": m.release_path, "record_kind": m.RELEASE_KIND, "attestations": dict(m.RELEASE_ATTESTATIONS),
+            "fingerprint": "subject", "subject": lambda action: {"subject": "P16.26 real customer records imported"}}
+
+
 KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "children-release": _children_kind,
+    "customer-import-release": _customer_import_kind,  # W3129 (P16.26; C28)
     "qep-optin-wording": _wording_kind,               # W1729
     "qep-privacy-terms-signoff": _signoff_kind,       # W1729
     "release-manifest": _manifest_kind,               # W2808

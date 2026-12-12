@@ -2,7 +2,7 @@ import logging
 import asyncio
 import uuid
 import time
-from typing import Dict, Any, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from enum import Enum
 
 logger = logging.getLogger(__name__)
@@ -104,7 +104,8 @@ class MycelialBackbone:
         self.failures.add(agent_id)
         logger.error(f"VSB: Link failure detected for {agent_id}. Topology reconfiguring.")
 
-    def get_backbone_health(self, registrant: Optional[str] = None, everyone: bool = True) -> Dict[str, Any]:
+    def get_backbone_health(self, registrant: Optional[str] = None, everyone: bool = True,
+                            shown: Optional[Callable[[Any], bool]] = None) -> Dict[str, Any]:
         # W440 — the old field was named latency_p95: the figure is an EWMA over SIMULATED
         # transport (a 40ms sleep), neither a p95 nor a measurement; and a 0-node registry
         # reported failure_rate 0.0 as if measured. Names now match what the values are.
@@ -112,8 +113,16 @@ class MycelialBackbone:
         #  sign-in off (everyone); else the caller's own (registrant), so another account's cards are never counted
         keys = [k for k, c in self.registry.items()
                 if everyone or (registrant and isinstance(c, dict) and c.get("registrant") == registrant)]
+        #  review 2 of G08 (FU-2644) - `shown` (owner_ids.listed): a card naming a customer business is counted only
+        #  for a caller who reaches it, and then so are the failures, over the cards counted
+        if shown is not None:
+            kept = [k for k in keys if shown({"agent_id": k, "card": self.registry.get(k)})]
+            filtered, keys = len(kept) != len(keys), kept
+        else:
+            filtered = False
         nodes = len(keys)
-        failed = len(self.failures) if everyone else len([k for k in keys if k in self.failures])
+        failed = (len(self.failures) if everyone and not filtered else
+                  len([k for k in keys if k in self.failures]))
         return {
             "latency_ewma_ms": round(self.latency_p95, 2),
             "latency_note": "EWMA over SIMULATED transport (fixed 40ms sleep) — not a measured p95",
