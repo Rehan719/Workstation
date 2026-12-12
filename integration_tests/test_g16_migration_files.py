@@ -33,6 +33,31 @@ def _own_customer_list(monkeypatch, tmp_path):
     monkeypatch.setattr(_m, "customer_entities_path", lambda: tmp_path / "g16_customer_entities.json")
 
 
+@pytest.fixture(autouse=True)
+def _leave_no_migration_records():
+    """The migration stores (data/migrations/: mandates, synthetic sources, staging zones and the uploads held in
+    quarantine and raw) sit under the data root the whole serial run shares. What a test here made in them is taken
+    out when it ends, so no later test meets another test's mandates or a customer's held upload (test_w2114_'s
+    snapshot verification read a quarantined upload G16's tests left behind)."""
+    import shutil
+    from agentic_core.migration import mandate as _m
+    root = pathlib.Path(_m.root())
+    before = {p for p in root.rglob("*")} if root.exists() else set()
+    existed = root.exists()
+    yield
+    if not root.exists():
+        return
+    if not existed:
+        shutil.rmtree(root, ignore_errors=True)
+        return
+    made = sorted((p for p in root.rglob("*") if p not in before), key=lambda p: len(p.parts), reverse=True)
+    for p in made:
+        if p.is_dir() and not p.is_symlink():
+            shutil.rmtree(p, ignore_errors=True)
+        elif p.exists() or p.is_symlink():
+            p.unlink(missing_ok=True)
+
+
 @pytest.fixture(scope="module")
 def g16_client():
     from fastapi.testclient import TestClient as _TC
