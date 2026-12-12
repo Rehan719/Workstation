@@ -590,12 +590,14 @@ def _build() -> Dict[str, Any]:
         for t in row["tools"]:
             caps.append(_entry(f"mcp_tool:{sid}.{t['name']}", "mcp_tool", "agentic_core.mcp.servers",
                                [f"docs/MCP_SERVERS.json#{sid} tools {t['name']}"], what=t["name"], exists=built))
-    #  W2903 (MCP-A03, P14.3): each projection the read-only server serves; it starts only on the Owner's dated row
+    #  W2903 (MCP-A03, P14.3): each projection the read-only server serves; it starts only on the Owner's dated row.
+    #  verified is "none": no source this census reads (the coverage register, the page guard census, the route
+    #  inventory) names a guard of a projection, and a test-name prefix is not a guard (test_w2000 L1)
     from agentic_core.mcp import projections as mcp_projections
     for pid, scope in mcp_projections.PROJECTIONS:
         caps.append(_entry(f"mcp_projection:{pid}", "mcp_projection", "agentic_core.mcp.projections",
                            [f"agentic_core/mcp/projections.py#PROJECTIONS {pid}"], what=f"{pid} ({scope})",
-                           verified=["test_w2903_"], nature=NOT_CLASSIFIED,
+                           nature=NOT_CLASSIFIED,
                            nature_basis=("served only by python -m agentic_core.mcp serve --grant, which refuses to "
                                          "start without the Owner's dated decision (admission false)")))
 

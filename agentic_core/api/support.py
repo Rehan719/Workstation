@@ -96,6 +96,7 @@ def _to_inbox(ticket_id: str) -> None:
     try:
         from agentic_core.ops import alerts
         alerts.raise_event("support.escalated", ticket_id)
+        __import__("agentic_core.ops.intake", fromlist=["note"]).note("ticket", "support", "ticket_escalated", ref=ticket_id)  # W2107
     except Exception as exc:                     # noqa: BLE001 - logged, never raised into the person's answer
         logging.getLogger("agentic_core.api.support").warning("support: the operations alert was not raised (%s)",
                                                               type(exc).__name__)

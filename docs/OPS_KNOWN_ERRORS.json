@@ -1,0 +1,65 @@
+{
+ "about": "W2108 (P8.8 clause 2, level 1; merged round G06, absorbing A05): ATS's known-error catalogue, data. Seeded ONLY with failure classes this repository has had, each with its source. A candidate cause is offered when an incident's failure class or service matches; it is never chosen by a ticket, a log line or a model, and nothing here names an action a diagnosis may take: actions are agentic_core/ops/approvals.py's registry (A06), and a diagnosis only says which of them, if any, a person might consider. read by agentic_core/ops/diagnosis.py known_errors(), which refuses a catalogue out of shape whole.",
+ "errors": [
+  {
+   "id": "data_volume_headroom",
+   "title": "the data volume's free space is below its floor",
+   "matches": {"failure_classes": ["data_volume", "OSError", "No space left on device", "ENOSPC"], "services": ["volume:data"]},
+   "probes": ["data_volume"],
+   "reproduce": "data_volume_floor",
+   "source": "W2103 (P8.4): the data volume probe; an atomic write needs room for a temporary copy beside its store (agentic_core/config.py atomic_write_json)",
+   "next_action": "free space on the data volume, or the Owner enlarges the disk (the Owner's act: disk size)",
+   "actions": ["none: escalate"]
+  },
+  {
+   "id": "store_unreadable_whole",
+   "title": "a store exists and cannot be read whole by the strict reader",
+   "matches": {"failure_classes": ["not valid JSON", "not valid UTF-8", "a byte-order mark in front of the JSON", "wrong shape", "nested too deep to parse", "a non-finite number", "StoreUnavailable"], "services": ["store:"]},
+   "probes": ["stores"],
+   "reproduce": "truncated_store",
+   "source": "W472 (P1.15): agentic_core/config.py read_json_strict and StoreUnavailable; a store answered as empty and written back replaced the ledger (W468), the revenue events (W467) and the owner payments (W465)",
+   "next_action": "read the store's refusal; restore the one store from a verified snapshot (a MEDIUM action, a person's approval each time: agentic_core/ops/snapshots.py)",
+   "actions": ["snapshot.restore_store"]
+  },
+  {
+   "id": "windows_replace_contention",
+   "title": "an atomic replace refused by a reader holding the file (a Windows sharing violation)",
+   "matches": {"failure_classes": ["PermissionError", "stayed locked by another process"], "services": ["store:"]},
+   "probes": ["stores"],
+   "reproduce": null,
+   "source": "W348/W349: Windows os.replace raises PermissionError under reader and writer contention (agentic_core/config.py atomic_write_json retries); W472's strict read retries a sharing violation",
+   "next_action": "none while it is transient (the writer retries); a contention that lasts is escalated",
+   "actions": ["none: escalate"]
+  },
+  {
+   "id": "heartbeat_stale",
+   "title": "the heartbeat has not beaten for three intervals",
+   "matches": {"failure_classes": ["heartbeat_stale", "stale", "step_error"], "services": ["heartbeat"]},
+   "probes": ["heartbeat"],
+   "reproduce": null,
+   "source": "W2103 (P8.4): the heartbeat probe reads stale after three intervals (agentic_core/ops/probes.py STALE_INTERVALS)",
+   "next_action": "restart the heartbeat's loop (heartbeat.restart: LOW, under a person's standing approval only)",
+   "actions": ["heartbeat.restart"]
+  },
+  {
+   "id": "model_circuit_open",
+   "title": "a model endpoint's circuit opened after consecutive failures",
+   "matches": {"failure_classes": ["circuit_open", "ai_failure"], "services": ["gateway", "ollama", "native"]},
+   "probes": ["circuits"],
+   "reproduce": null,
+   "source": "W438: agentic_core/organism/self_healing.py opens a circuit after consecutive failures, each within its window, and admits one probe when half-open",
+   "next_action": "wait for the half-open probe; a model that stays down is escalated (the floor serves meanwhile)",
+   "actions": ["none: escalate"]
+  },
+  {
+   "id": "lock_past_lease",
+   "title": "a job's lease or a store's lock is held past its time by a holder that is gone",
+   "matches": {"failure_classes": ["lease_expired", "lock_held", "Timeout"], "services": ["jobs", "store:organism_jobs"]},
+   "probes": [],
+   "reproduce": null,
+   "source": "W2006 (P7.7): agentic_core/organism/jobs.py leases a job for its seconds plus a margin, and deals with an expired lease on the next beat",
+   "next_action": "the next beat deals with an expired lease; a lock left by a holder that is gone is escalated",
+   "actions": ["none: escalate"]
+  }
+ ]
+}

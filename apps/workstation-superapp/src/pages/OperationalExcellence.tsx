@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { provenanceBadge, apiJson } from '../lib/api';
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W986
 import { OpsToday } from './ops/OpsToday';   // W2105 (merged round A03): the morning brief's "Today" panel
+import { OpsIncidents } from './ops/OpsIncidents';   // W2106 (merged round G06): incidents and problems, read only
 import { Card } from '@workstation/ui';
 import { Gauge, TrendingUp, Cpu, CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -109,6 +110,7 @@ export const OperationalExcellence: React.FC = () => {
       </header>
 
       <OpsToday />
+      <OpsIncidents />
 
       <ReadFailures failures={readFailures} />
 

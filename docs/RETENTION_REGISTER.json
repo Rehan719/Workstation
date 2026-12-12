@@ -4045,7 +4045,7 @@
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
    "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token",
    "erasure": {
-    "method": "agentic_core.retention.erase: every grant of the person's account is revoked (if it was not) and its account id becomes \"an erased account\"; no grant is removed (W2903)",
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): every grant of the person's account is revoked (if it was not) and its account id becomes \"an erased account\"; no grant is removed (W2903)",
     "key": "the account's id (account_id)"
    },
    "period": {
@@ -4070,7 +4070,7 @@
    ],
    "holds": "an entity's assurance file, one per entity named by its id (W2810, W2815, V07; integration I9): the append-only profile history (the controls inherited by file, the platform commit, what is not inherited, the parent's id, the mcp_profile) and the entity's own evidence entries (E0-E3), each with the account id of the account that made it (by_account); no name and no text of a person's",
    "erasure": {
-    "method": "agentic_core.retention.erase: the account id on each of the person's evidence entries becomes \"an erased account\"; every profile and entry is kept with the entity (decision 19), and no entity is deleted (W2815)",
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id on each of the person's evidence entries becomes \"an erased account\"; every profile and entry is kept with the entity (decision 19), and no entity is deleted (W2815)",
     "key": "the account's id (by_account)"
    },
    "period": {
@@ -4079,6 +4079,115 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "ops_incidents.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/incidents.py:store_path"
+   ],
+   "lives": [
+    "ops_incidents.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person is not an administrator, and only an administrator moves an incident or a problem (the ops router's mount); W2106's guard drives the hook",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id of a person who moved an incident or a problem, or recorded a fact, taken out (\"an erased account\"; W2106)",
+    "key": "the account's id"
+   },
+   "holds": "ATS's incidents and problems (W2106 + W2107, P8.7): per incident its service id, failure class, severity, priority and criticality, its state and each transition (from, to, the mover's account id or ATS's module, the evidence refs: record ids, a Change Control id, a diagnosis id, and the time), its four facts kept apart (responded, acted, recovered, confirmed: when, by whom by account id, with evidence refs), its events (the source, a record's id or a route group, the request id, the time; the newest 50) and their count; per problem its service, failure class, state, incidents and moves; FU-2292's noisy-rule problems name the rule and the UK day. No name, no ticket's, exception's or log's words, no path parameter"
+  },
+  {
+   "store": "ops_diagnoses.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/diagnosis.py:store_path"
+   ],
+   "lives": [
+    "ops_diagnoses.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: only an administrator asks for a diagnosis (the ops router's mount); W2108's guard drives the hook",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id of a person who asked for a diagnosis taken out of its provenance (W2108)",
+    "key": "the account's id"
+   },
+   "holds": "ATS's diagnoses (W2108 + W2109, P8.8), the newest 1000: per diagnosis its incident's id, the symptoms (counts, the service id and failure class), each candidate cause from the known-error catalogue with its evidence for and against (the catalogue's match, a probe's state, a reproduction on made-up data, a native model's candidate labelled as such) and its word of certainty, the tests run, the recent Change Control ids, the settings read, the conclusion and the next action in words, and who asked (an account id or ATS's module). A model's answer that was dropped is kept only as a 16-character digest. No name and no ticket's, exception's or log's words"
+  },
+  {
+   "store": "erasure_journal.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/erase_person.py:journal_paths"
+   ],
+   "lives": [
+    "erasure_journal.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the canary: it holds no record of the person, only the erased account's key (its name and account id) and the per-store counts; the drive's erasure appends its line, which holds no canary",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule (W2114, P8.13 clause 3; the Owner's ruling MQ10 of 4 Dec 2026: erasures are replayed after any restore before serving): each completed erasure's key (the account's name and id) and its per-store counts, so that a restore of a snapshot or of the disk, which brings the person's records back, erases them again before anything is served; the names' history keeps the same name for the same reason (W1711). It holds none of the person's records",
+   "holds": "one JSON line per completed erasure (the erased account's name and account id, the per-store counts, when, by what) and one per replay (which line it replayed, the account id, when, through what); mirrored to ERASURE_JOURNAL_MIRROR when the Owner's server setting names a path off the data disk (FU-2541)"
+  },
+  {
+   "store": "computed:agentic_core/ops/snapshots.py:folder",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/ops/snapshots.py:folder"
+   ],
+   "lives": [
+    "ops_snapshots/**"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: no flow takes a snapshot (the job kind ops.snapshot is the Owner's switch, off; the command is the Owner's); a snapshot is a copy of the stores this register names, so it holds what they hold on the day it was taken",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule for the newest seven (OPS_SNAPSHOTS_KEEP; the Owner's ruling MQ10 of 4 Dec 2026: local snapshots kept 7 days, called not a backup), the older removed after each new one: a snapshot is a dated copy of the stores, and a person erased after it is erased again by the erasure journal's replay when any store is restored from it (W2114); its copies are never served by a route",
+   "holds": "per snapshot (W2114, P8.13): a dated copy of every file the retention register names under the data root and of the two audit chains with their anchors, as the stores held them when it was taken, each readable by the server's user only; never a credential (a key, secret, token or password file is omitted and named in the manifest as omitted, and so are the users store and the second factor's store, which hold password and API key hashes and the second factors' secrets: review 1 of G06); never the Owner's own records, the K_local model-tag key and the model ids beside it, a link, or the Owner's local preview store, which is never snapshotted (review 2 of G06)"
+  },
+  {
+   "store": "MANIFEST.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/ops/snapshots.py:manifest",
+    "agentic_core/ops/snapshots.py:_save_manifest",
+    "agentic_core/ops/snapshots.py:take",
+    "agentic_core/ops/snapshots.py:_ids"
+   ],
+   "lives": [
+    "ops_snapshots/*/MANIFEST.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: no flow takes a snapshot; the manifest holds paths, digests and counts, never a store's bytes",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept with its snapshot (the newest seven, MQ10): the manifest says what the snapshot holds and how it was verified and restored; it goes when its snapshot goes",
+   "holds": "a snapshot's manifest (the ONE snapshot format, W2114, I8): each copied file's path under the data root (a workspace file's path carries its account's name, as the store's own does), its register entries, bytes, sha256 and record count; the files omitted with why; the chains; the verification's result; each restoration (a digest of the path, when, the Change Control id, the kept file's name, the journal's replay count); who took it"
   }
  ],
  "pending": [

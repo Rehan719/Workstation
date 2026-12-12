@@ -285,8 +285,8 @@ def call_allowed(grant: Dict[str, Any]) -> bool:
 
 
 def erase_person(account_id: Any) -> int:
-    """The erasure's step (agentic_core.retention ERASERS "mcp"): every grant of this account is revoked (if it was
-    not) and its account id becomes "an erased account". No record is removed. Returns the records changed."""
+    """The erasure's step (the hook table's row HOOKS["mcp"], run by agentic_core.retention.erase): every grant of
+    this account is revoked (if it was not) and its account id becomes "an erased account". No record is removed. Returns the records changed."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     if not isinstance(account_id, str) or not account_id:
         return 0

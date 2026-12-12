@@ -1310,6 +1310,7 @@ class OrganismHeartbeat:
         return {"error": ...} rather than raising). Recorded exactly as a raised failure is, and never as an
         action."""
         self.last_step_failures[step] = str(text)
+        __import__("agentic_core.ops.intake", fromlist=["note"]).note("heartbeat_step", f"heartbeat.{step}", "step_error")  # W2107
 
     def _step_failed(self, step: str, err: BaseException) -> None:
         """Record a beat step that was ATTEMPTED AND FAILED. It NEVER appends to `actions`.
@@ -1319,6 +1320,7 @@ class OrganismHeartbeat:
         two can tell a quiet beat from a broken one, which a shorter actions list alone cannot express.
         """
         self.last_step_failures[step] = f"{err.__class__.__name__}: {err}"
+        __import__("agentic_core.ops.intake", fromlist=["note"]).note("heartbeat_step", f"heartbeat.{step}", err.__class__.__name__)  # W2107
 
     def _compliance_beat(self) -> Optional[Dict[str, Any]]:
         """§11 (W288) — re-screen the least-recently-screened LIVING VSB (round-robin).

@@ -329,6 +329,13 @@ KINDS["notice_id"] = (DRIVEN, "a person's own notice (W2205): looked for only in
 KINDS["alert_id"] = (PLATFORM, _ADMIN + "an alert is read (the ops router: dependencies=[_require_admin], W2101); an "
                                "alert is the platform's own record of a probe or an event, naming ids and counts only")
 KINDS["day"] = (PLATFORM, _ADMIN + "a brief is read (the ops router, W2101); a UK date naming the platform's own brief")
+#  G06 (W2106, W2108; merged round absorbing A04 and A05) - ATS's incidents and problems (agentic_core/api/ops.py): the
+#  platform's own records, under the router mounted with the administrator's dependency; they name service ids, failure
+#  classes and record ids, never a person's words
+KINDS["incident_id"] = (PLATFORM, _ADMIN + "an incident is read or moved (the ops router: dependencies=[_require_admin], "
+                                           "W2101); an incident is the platform's own record of a failure class")
+KINDS["problem_id"] = (PLATFORM, _ADMIN + "a problem is moved (the ops router, W2101); a problem is the platform's own "
+                                          "record of a recurring failure class")
 #  W2205 (the brief W2207) - AN ENTITY'S MEETINGS (routes in agentic_core/api/org.py): GETs and POSTs name the entity, so
 #  they are ENTITY's (test_w1075_); the PUTs are driven by the "vsb_id" recipe as the channels' are (a caller who is not a
 #  member is answered before a meeting or item id is read); test_w2207_ drives the meeting ids themselves

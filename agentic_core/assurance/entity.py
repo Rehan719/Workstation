@@ -29,8 +29,9 @@ by the round named beside it and by no other; an entry carrying any other key is
   * READ (P13.12 ACCEPT 1): only through the entity's own record route, GET /api/v1/vsb/{vsb_id}, after its owner
     check, so another entity's profile and evidence are answered exactly as an unknown id. The listing shows only
     reachable entities (the route's own may()).
-  * ERASURE (P13.12 ACCEPT 3): agentic_core.retention's ERASERS reaches this store: an account id on an evidence entry
-    (by_account) becomes "an erased account". Nothing else here names a person, and no entity is deleted.
+  * ERASURE (P13.12 ACCEPT 3): the hook table (agentic_core/auth/erase_person.py HOOKS) reaches this store: an account
+    id on an evidence entry (by_account) becomes "an erased account". Nothing else here names a person, and no entity
+    is deleted.
 
 Nothing here sets a switch, sends anything, or reads a calibration, a holdout or a tracked platform document into an
 entity's record."""
@@ -394,8 +395,8 @@ def profile_file(entity: Dict[str, Any]) -> str:
 
 # ── erasure ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def erase_person(account_id: Any) -> int:
-    """The erasure's step (agentic_core.retention ERASERS "vsb_assurance"): every evidence entry made by this account
-    keeps its place, its by_account replaced by "an erased account". Each file is read whole first (StoreUnavailable
+    """The erasure's step (the hook table's row HOOKS["vsb_assurance"], run by agentic_core.retention.erase): every
+    evidence entry made by this account keeps its place, its by_account replaced by "an erased account". Each file is read whole first (StoreUnavailable
     stops the erasure, said by the caller). No entity, profile or entry is removed. Returns entries changed."""
     from agentic_core.config import atomic_write_json, store_lock
     if not isinstance(account_id, str) or not account_id:

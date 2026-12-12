@@ -126,6 +126,11 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
                          _limits(300, None, 0, 16), phases=ALL_PHASES, recovery=True),
     "ops.diagnose": _kind("auto_ops_diagnose", "ATS's native diagnosis of an incident (W2109)",
                           _limits(600, 50000, 20, 16), phases=ALL_PHASES),
+    #  W2114 (merged round G06, P8.13) - the daily local snapshot of the register's stores and the two chains, then its
+    #  verification by a restore into an isolated copy; periodic, enqueued only when due (no snapshot yet this UK day);
+    #  no model; its switch stays the Owner's, off until set (FU-2541)
+    "ops.snapshot": _kind("auto_ops_snapshot", "the daily local snapshot of the stores, verified (W2114)",
+                          _limits(1800, None, 0, 1024), phases=ALL_PHASES, periodic=True),
 }
 SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
@@ -771,8 +776,29 @@ def _brief_due() -> bool:
 
 
 RUNNERS["ops.morning_brief"] = _morning_brief
+
+
+async def _snapshot(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2114 (merged round G06, P8.13) - the daily local snapshot (agentic_core/ops/snapshots.py), then its verification
+    from agentic_core.ops import snapshots as _snp2114
+    return await asyncio.to_thread(_snp2114.run_due)
+
+
+def _snapshot_due() -> bool:
+    from agentic_core.ops import snapshots as _snp2114
+    return _snp2114.due()
+
+
+async def _diagnose(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2109 (merged round G06, P8.8) - a native diagnosis of the incident the job names (agentic_core/ops/diagnosis.py)
+    from agentic_core.ops import diagnosis as _dgn2109
+    return await _dgn2109.run_job(job, check)
+
+
+RUNNERS["ops.snapshot"] = _snapshot
+RUNNERS["ops.diagnose"] = _diagnose
 #  W2105 - a periodic kind named here is enqueued only when its due() says so (one that raises is not due)
-DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due}
+DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snapshot": _snapshot_due}
 
 
 def _due(kind: str) -> bool:

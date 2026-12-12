@@ -1496,6 +1496,12 @@
     "scripts/round_tools/captures/w1787_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/ops/OpsIncidents.fixture.json": {
+   "written_by": [
+    "W2106"
+   ],
+   "how": "written by agentic_core/ops/incidents.py itself on a fresh made-up data root (record_event for two made-up services, two transitions and the recovered fact by a made-up administrator's id, the time box's sweep, noisy_rule_problem), its listing() dumped as \"listing\"; \"empty\" is listing()'s shape with no record. test_w2107_ holds the fixture to the module's shape."
+  },
   "apps/workstation-superapp/src/pages/ops/OpsToday.fixture.json": {
    "written_by": [
     "W2104"
