@@ -41415,10 +41415,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3404",
       "note": "OWNER RULING 2026-12-12 (about 17:00 UTC) (W3403), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day were accepted. Decision: one lock change is allowed, removing the unused chromadb dependency; every other lock change stays frozen before launch. NOT MADE (W3403), because the removal is not clean: nothing imports chromadb (agentic_core, scripts, products and tests, by grep), but `poetry lock` without it (every other version kept) drops 41 more packages it alone brought, and three of them are used: websockets, the only WebSocket library uvicorn finds (no wsproto is locked), so a real server would refuse the vitals WebSocket of agentic_core/app_mvp.py (\"Unsupported upgrade request\"), while the TestClient suite would not notice; jsonschema, which scripts/mcp_conformance.py validate_transcript imports and test_w2902_every_served_message_validates_against_the_pinned_official_types runs (a fresh CI install would fail it); and opentelemetry-sdk, whose pin test_w583 L5 holds. Unblocked by the Owner's word to declare websockets (13.1) and jsonschema (4.26.0) at their locked versions in the same change (or to drop the vitals WebSocket and the oracle's jsonschema), with test_w583 L5 changed on purpose; uvloop, httptools and watchfiles would also leave (uvicorn falls back to asyncio and h11).",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER RULING 2026-12-12 (about 17:20 UTC) (W3404), in the Owner's words: \"go with your recommendation\": remove chromadb; keep websockets and jsonschema at their current locked versions, declared as the project's own direct dependencies. Removal only: nothing new added, nothing upgraded. Done (W3404): chromadb leaves pyproject.toml, poetry.lock and requirements.txt together; websockets 13.1 and jsonschema 4.26.0 are declared at the versions the lock held (uvicorn serves the live WebSocket only with websockets, app_mvp.streams_served; scripts/mcp_conformance.py and test_w2902_ import jsonschema). poetry lock drops chromadb and 35 packages it alone brought (opentelemetry-sdk among them, so test_w583 L5 now holds it absent; uvloop, httptools and watchfiles leave, so uvicorn runs on asyncio and h11); pygments moves to the dev group; no remaining package changed version. Grep found no other removed package imported by agentic_core, scripts or tests (uvloop is imported only optionally by a test). The census raises no row for chromadb, and a fresh venv installed as the Dockerfile does imports agentic_core.app_mvp with AI_DISABLE_LOCAL=1. Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2503",

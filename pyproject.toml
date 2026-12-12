@@ -15,7 +15,6 @@ pydantic = "^2.12.5"
 pyyaml = "^6.0.3"
 fastapi = "^0.129.0"
 uvicorn = "^0.41.0"
-chromadb = "^1.5.5"
 psutil = "^7.2.2"
 anthropic = ">=0.109.0"
 openai = "^1.30.1"
@@ -41,6 +40,12 @@ python-jose = {version = "^3.3.0", extras = ["cryptography"]}
 python-multipart = "^0.0.22"
 python-pptx = "^1.0.2"
 torchsde = "^0.2.6"
+# W3404 (FU-2502) - chromadb removed by the Owner's ruling of 2026-12-12 (about 17:20 UTC). Two packages it alone brought in
+# are used by the platform itself, so they are declared here at the versions the lock already held (nothing upgraded):
+# websockets serves the live WebSocket (uvicorn answers a handshake only with it, app_mvp.streams_served), and jsonschema
+# is read by scripts/mcp_conformance.py and test_w2902_
+websockets = "13.1"
+jsonschema = "4.26.0"
 # Payment rails are OPTIONAL and deliberately NOT declared here. Real charges are off in code (W1696):
 # REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them on, so a
 # live key, `pip install stripe` and STRIPE_LIVE_ENABLED together still take no real charge; whether real

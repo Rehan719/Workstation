@@ -47874,43 +47874,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:build",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "build (pypi), 1.4.2",
-   "sources": [
-    "poetry.lock#build"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.4.2"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/build@1.4.2"
-   ],
-   "hashes": [
-    "e605147fe2d9effbd7ea6f1021af85b71b898d8cd19be412861ab1c46b0ea05f"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:cachetools",
    "kind": "library",
    "owner": "poetry.lock",
@@ -48133,43 +48096,6 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:chromadb",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "chromadb (pypi), 1.5.5",
-   "sources": [
-    "poetry.lock#chromadb"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.5.5"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/chromadb@1.5.5"
-   ],
-   "hashes": [
-    "4b176b2f35012e06ebe03f93008ef479741bf4705e1f9a508fa6308bfb3a1e29"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
    "id": "library:pypi:click",
@@ -48732,43 +48658,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:durationpy",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "durationpy (pypi), 0.10",
-   "sources": [
-    "poetry.lock#durationpy"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.10"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/durationpy@0.10"
-   ],
-   "hashes": [
-    "d554654a5454a4a590f7e8ba254b05335cad0b8461d2dc33303bf2cab8ab80dd"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:ecdsa",
    "kind": "library",
    "owner": "poetry.lock",
@@ -49135,43 +49024,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:flatbuffers",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "flatbuffers (pypi), 25.12.19",
-   "sources": [
-    "poetry.lock#flatbuffers"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "25.12.19"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/flatbuffers@25.12.19"
-   ],
-   "hashes": [
-    "95b688173c48c0e7c19dbe3605082327c9ee1008a6b1b9369d31855b05d84f02"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:fonttools",
    "kind": "library",
    "owner": "poetry.lock",
@@ -49322,117 +49174,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:google-auth",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "google-auth (pypi), 2.49.1",
-   "sources": [
-    "poetry.lock#google-auth"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "2.49.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/google-auth@2.49.1"
-   ],
-   "hashes": [
-    "0fd58cdb0b7375cdb5db113afd276de2acae6b399b4c3caf5a680e6ae5901823"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:googleapis-common-protos",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "googleapis-common-protos (pypi), 1.73.0",
-   "sources": [
-    "poetry.lock#googleapis-common-protos"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.73.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/googleapis-common-protos@1.73.0"
-   ],
-   "hashes": [
-    "ba611463293cb994d99492cca18e6bcc3822fed3145de42f7f566f5f9c9623fb"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:grpcio",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "grpcio (pypi), 1.78.0",
-   "sources": [
-    "poetry.lock#grpcio"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.78.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/grpcio@1.78.0"
-   ],
-   "hashes": [
-    "1080a06774f86a2c82447641bb233ff65918448be6620f4a2a0fde43c20aa255"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:h11",
    "kind": "library",
    "owner": "poetry.lock",
@@ -49569,43 +49310,6 @@
    ],
    "hashes": [
     "7f8b17e5c6ddd57cd9b71bdf15517815957d03d6bf7854459b52afce49f8bab4"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:httptools",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "httptools (pypi), 0.7.1",
-   "sources": [
-    "poetry.lock#httptools"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.7.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/httptools@0.7.1"
-   ],
-   "hashes": [
-    "324b1f6e43f44e1a3f14d3e4b8a6ed2b256b87724ec6e6d74caccbf22ae50d74"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -49817,43 +49521,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:importlib-resources",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "importlib-resources (pypi), 6.4.5",
-   "sources": [
-    "poetry.lock#importlib-resources"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "6.4.5"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/importlib-resources@6.4.5"
-   ],
-   "hashes": [
-    "c5c8f6fa4e59518d2b5621456bc0c4fe1d7a080f08edb52f3f4ba3823fd59d4e"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:iniconfig",
    "kind": "library",
    "owner": "poetry.lock",
@@ -50010,7 +49677,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "scripts/mcp_conformance.py (loads it)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50020,7 +49687,7 @@
    "versions": [
     "4.26.0"
    ],
-   "declared": false,
+   "declared": true,
    "scope": "runtime",
    "purl": [
     "pkg:pypi/jsonschema@4.26.0"
@@ -50033,10 +49700,12 @@
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
-   "imported_by": [],
+   "imported_by": [
+    "scripts/mcp_conformance.py (loads it)"
+   ],
    "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+   "lifecycle": "incumbent",
+   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
    "id": "library:pypi:jsonschema-specifications",
@@ -50113,43 +49782,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:kubernetes",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "kubernetes (pypi), 31.0.0",
-   "sources": [
-    "poetry.lock#kubernetes"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "31.0.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/kubernetes@31.0.0"
-   ],
-   "hashes": [
-    "d4715579955bcdb22e3ab1898a69f27022d710c951f29982d71a9b757a72a0f0"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:librt",
    "kind": "library",
    "owner": "poetry.lock",
@@ -50212,43 +49844,6 @@
    ],
    "hashes": [
     "a0d9a8259315de96810d7be4eaa64308014ce10ef3d7ff0d3464c6d73fa20d9a"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:markdown-it-py",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "markdown-it-py (pypi), 4.0.0",
-   "sources": [
-    "poetry.lock#markdown-it-py"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "4.0.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/markdown-it-py@4.0.0"
-   ],
-   "hashes": [
-    "b9be11045d539fabe674f4d6cf547274d3b5d5c9013f4e3324eea60e8e9782e0"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -50374,43 +49969,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:mdurl",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "mdurl (pypi), 0.1.2",
-   "sources": [
-    "poetry.lock#mdurl"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.1.2"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/mdurl@0.1.2"
-   ],
-   "hashes": [
-    "a21160715a59d177ffda15cb55126f962b7747da3ef854253e253458da1e2ccb"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:mesa",
    "kind": "library",
    "owner": "poetry.lock",
@@ -50448,43 +50006,6 @@
    "function": "agent-based simulation",
    "lifecycle": "incumbent",
    "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
-  },
-  {
-   "id": "library:pypi:mmh3",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "mmh3 (pypi), 5.2.1",
-   "sources": [
-    "poetry.lock#mmh3"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "5.2.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/mmh3@5.2.1"
-   ],
-   "hashes": [
-    "fa8d2ea5b9aa3c8a13bf08023293868aa3571448fcf6332cceb1050d8f843cec"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
    "id": "library:pypi:mpmath",
@@ -51290,80 +50811,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:oauthlib",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "oauthlib (pypi), 3.3.1",
-   "sources": [
-    "poetry.lock#oauthlib"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "3.3.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/oauthlib@3.3.1"
-   ],
-   "hashes": [
-    "91037030b3727d3275eddafb3f1cafc1f3242c80478d4ed94d234965156f6abc"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:onnxruntime",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "onnxruntime (pypi), 1.24.4",
-   "sources": [
-    "poetry.lock#onnxruntime"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.24.4"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/onnxruntime@1.24.4"
-   ],
-   "hashes": [
-    "d87d8ca052bcfc2065290ffb0c87cd2189a595d4e8df1203ec42f6b083cb9f36"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:openai",
    "kind": "library",
    "owner": "poetry.lock",
@@ -51470,265 +50917,6 @@
    ],
    "hashes": [
     "0522dc66465834ee956a10da4fd7f8099186bdfada40f305f0fb45a56b72a1c9"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:opentelemetry-exporter-otlp-proto-common",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "opentelemetry-exporter-otlp-proto-common (pypi), 1.40.0",
-   "sources": [
-    "poetry.lock#opentelemetry-exporter-otlp-proto-common"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.40.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/opentelemetry-exporter-otlp-proto-common@1.40.0"
-   ],
-   "hashes": [
-    "e7912c695930288dc059edeb90953a7fdd487ad35e5e4a5296fc72a07cd2d757"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:opentelemetry-exporter-otlp-proto-grpc",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "opentelemetry-exporter-otlp-proto-grpc (pypi), 1.40.0",
-   "sources": [
-    "poetry.lock#opentelemetry-exporter-otlp-proto-grpc"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.40.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/opentelemetry-exporter-otlp-proto-grpc@1.40.0"
-   ],
-   "hashes": [
-    "dfc167f944d8b26e3dd283097e72d7afb2993de6f5f53e6cfaa0fd1735ee44b1"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:opentelemetry-proto",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "opentelemetry-proto (pypi), 1.40.0",
-   "sources": [
-    "poetry.lock#opentelemetry-proto"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.40.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/opentelemetry-proto@1.40.0"
-   ],
-   "hashes": [
-    "d89034d83b3a176cdb7e01e202bc7e82244a41dd22a768e87aee9f08f90ce661"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:opentelemetry-sdk",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "opentelemetry-sdk (pypi), 1.40.0",
-   "sources": [
-    "poetry.lock#opentelemetry-sdk"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.40.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/opentelemetry-sdk@1.40.0"
-   ],
-   "hashes": [
-    "6ababda1dd5d5528b866c73e44f0010559cac4f277ea96683f2a20c81e42bf58"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:opentelemetry-semantic-conventions",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "opentelemetry-semantic-conventions (pypi), 0.61b0",
-   "sources": [
-    "poetry.lock#opentelemetry-semantic-conventions"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.61b0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/opentelemetry-semantic-conventions@0.61b0"
-   ],
-   "hashes": [
-    "9e657f5970b53b388244c5f6fdee300f52ac03805a8b2c8c9f9ec73f45454575"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:orjson",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "orjson (pypi), 3.11.7",
-   "sources": [
-    "poetry.lock#orjson"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "3.11.7"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/orjson@3.11.7"
-   ],
-   "hashes": [
-    "8ef17d2cf220dc571206166cccdf9790cc3f6288155063de54ec93b56e1e0ed2"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:overrides",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "overrides (pypi), 7.7.0",
-   "sources": [
-    "poetry.lock#overrides"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "7.7.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/overrides@7.7.0"
-   ],
-   "hashes": [
-    "23c5c6819fba12f959d3b94466de17fdd33b9de4bc043ea3cd3c9c8879ec37a4"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -52002,43 +51190,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:protobuf",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "protobuf (pypi), 6.33.6",
-   "sources": [
-    "poetry.lock#protobuf"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "6.33.6"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/protobuf@6.33.6"
-   ],
-   "hashes": [
-    "a7209e0d3192e7e48a7cb7c0c06832c32416472f9d01947a71f07925f10862a7"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:psutil",
    "kind": "library",
    "owner": "poetry.lock",
@@ -52105,80 +51256,6 @@
    ],
    "hashes": [
     "13fa210425a00001e81e6a75e42f235d6688726a58672e13ec3750814462fe0f"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:pyasn1-modules",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "pyasn1-modules (pypi), 0.4.2",
-   "sources": [
-    "poetry.lock#pyasn1-modules"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.4.2"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/pyasn1-modules@0.4.2"
-   ],
-   "hashes": [
-    "9672b98509a24934347aef081aac8694b8f4f73eaf8e1b0ef141d7574e8fe41e"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:pybase64",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "pybase64 (pypi), 1.4.3",
-   "sources": [
-    "poetry.lock#pybase64"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.4.3"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/pybase64@1.4.3"
-   ],
-   "hashes": [
-    "397a059bc0f976aeed19f870c14bf9ae6a9a2db788410e76526c4cc7a590bead"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -52392,43 +51469,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:pydantic-settings",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "pydantic-settings (pypi), 2.13.1",
-   "sources": [
-    "poetry.lock#pydantic-settings"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "2.13.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/pydantic-settings@2.13.1"
-   ],
-   "hashes": [
-    "5f6769a9ce0188a682fa39e5a41503aa3463b249aa76681f2533715a57b6c953"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:pygments",
    "kind": "library",
    "owner": "poetry.lock",
@@ -52448,7 +51488,7 @@
     "2.19.2"
    ],
    "declared": false,
-   "scope": "runtime",
+   "scope": "development",
    "purl": [
     "pkg:pypi/pygments@2.19.2"
    ],
@@ -52541,80 +51581,6 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
    "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
-  },
-  {
-   "id": "library:pypi:pypika",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "pypika (pypi), 0.51.1",
-   "sources": [
-    "poetry.lock#pypika"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.51.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/pypika@0.51.1"
-   ],
-   "hashes": [
-    "d3db0030fcfa8b58ef7c67b4f4f62afc08ca8a55010d4fb780ff5510e8438909"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:pyproject-hooks",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "pyproject-hooks (pypi), 1.2.0",
-   "sources": [
-    "poetry.lock#pyproject-hooks"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.2.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/pyproject-hooks@1.2.0"
-   ],
-   "hashes": [
-    "5e5b75b396770aebbf63422918988592112bf8845c0ea4e4147112e9ee4df743"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
    "id": "library:pypi:pyrsistent",
@@ -53190,80 +52156,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:requests-oauthlib",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "requests-oauthlib (pypi), 2.0.0",
-   "sources": [
-    "poetry.lock#requests-oauthlib"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "2.0.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/requests-oauthlib@2.0.0"
-   ],
-   "hashes": [
-    "372bd25457534444ff75b89a01005e779cf4ce1a5762476dd1f02e982fd01ad4"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:rich",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "rich (pypi), 14.3.3",
-   "sources": [
-    "poetry.lock#rich"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "14.3.3"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/rich@14.3.3"
-   ],
-   "hashes": [
-    "75680815a440c94e5faa27f997e21082339d1fff62e71914d61fae4c8aa90856"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:rpds-py",
    "kind": "library",
    "owner": "poetry.lock",
@@ -53527,43 +52419,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:shellingham",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "shellingham (pypi), 1.5.4",
-   "sources": [
-    "poetry.lock#shellingham"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.5.4"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/shellingham@1.5.4"
-   ],
-   "hashes": [
-    "d6f77dbfc4d242511d288a3bb925fbc2a1cd6a5964c084be8fcc0c403fc62a59"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:six",
    "kind": "library",
    "owner": "poetry.lock",
@@ -53744,43 +52599,6 @@
    ],
    "hashes": [
     "053fedf4a81c81a6f6c490818b11bc79cad7facd47faddfafa2113914c9d8686"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:tenacity",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "tenacity (pypi), 8.5.0",
-   "sources": [
-    "poetry.lock#tenacity"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "8.5.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/tenacity@8.5.0"
-   ],
-   "hashes": [
-    "994c9bdc5665b01076d341381d1ee438fddea029d7aff581bb7eaa4d8b0edfe4"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -54207,43 +53025,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:typer",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "typer (pypi), 0.17.5",
-   "sources": [
-    "poetry.lock#typer"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.17.5"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/typer@0.17.5"
-   ],
-   "hashes": [
-    "364bb6b94b00ae0a3c34f04d1c55b64193abe523d4d7fe75b2170301d0c902cc"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:typing-extensions",
    "kind": "library",
    "owner": "poetry.lock",
@@ -54432,117 +53213,6 @@
    "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
-   "id": "library:pypi:uvloop",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "uvloop (pypi), 0.22.1",
-   "sources": [
-    "poetry.lock#uvloop"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.22.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/uvloop@0.22.1"
-   ],
-   "hashes": [
-    "9fdc323391a58cf588acfd7a9a3db99c3a0a43e6b483ccf526bef69fd9ed91f9"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:watchfiles",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "watchfiles (pypi), 1.1.1",
-   "sources": [
-    "poetry.lock#watchfiles"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.1.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/watchfiles@1.1.1"
-   ],
-   "hashes": [
-    "ddbb331093f3a4ed8ae7e4a58f5c44fcf370aa829d839dab95f6028b5b02a873"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:websocket-client",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "websocket-client (pypi), 1.9.0",
-   "sources": [
-    "poetry.lock#websocket-client"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.9.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/websocket-client@1.9.0"
-   ],
-   "hashes": [
-    "4065b54f053e3e0270ce1b5ce4ab2a7446b92bc0b494f29bdc5f6aeaed81566b"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:websockets",
    "kind": "library",
    "owner": "poetry.lock",
@@ -54551,7 +53221,7 @@
     "poetry.lock#websockets"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "agentic_core/app_mvp.py (loads it)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54561,7 +53231,7 @@
    "versions": [
     "13.1"
    ],
-   "declared": false,
+   "declared": true,
    "scope": "runtime",
    "purl": [
     "pkg:pypi/websockets@13.1"
@@ -54574,10 +53244,12 @@
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
-   "imported_by": [],
+   "imported_by": [
+    "agentic_core/app_mvp.py (loads it)"
+   ],
    "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+   "lifecycle": "incumbent",
+   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
    "id": "library:pypi:xlsxwriter",
@@ -67630,982 +66302,760 @@
     "at": "requirements.txt:8"
    },
    {
-    "name": "build",
-    "pin": "1.4.2",
-    "pinned": "exact",
-    "at": "requirements.txt:9"
-   },
-   {
     "name": "cachetools",
     "pin": "6.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:10"
+    "at": "requirements.txt:9"
    },
    {
     "name": "camel-kenlm",
     "pin": "2025.9.16",
     "pinned": "exact",
-    "at": "requirements.txt:11"
+    "at": "requirements.txt:10"
    },
    {
     "name": "camel-tools",
     "pin": "1.5.7",
     "pinned": "exact",
-    "at": "requirements.txt:12"
+    "at": "requirements.txt:11"
    },
    {
     "name": "certifi",
     "pin": "2026.2.25",
     "pinned": "exact",
-    "at": "requirements.txt:13"
+    "at": "requirements.txt:12"
    },
    {
     "name": "cffi",
     "pin": "2.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:14"
+    "at": "requirements.txt:13"
    },
    {
     "name": "charset-normalizer",
     "pin": "3.4.6",
     "pinned": "exact",
-    "at": "requirements.txt:15"
-   },
-   {
-    "name": "chromadb",
-    "pin": "1.5.5",
-    "pinned": "exact",
-    "at": "requirements.txt:16"
+    "at": "requirements.txt:14"
    },
    {
     "name": "click",
     "pin": "8.1.8",
     "pinned": "exact",
-    "at": "requirements.txt:17"
+    "at": "requirements.txt:15"
    },
    {
     "name": "colorama",
     "pin": "0.4.6",
     "pinned": "exact",
-    "at": "requirements.txt:18"
+    "at": "requirements.txt:16"
    },
    {
     "name": "contourpy",
     "pin": "1.3.3",
     "pinned": "exact",
-    "at": "requirements.txt:19"
+    "at": "requirements.txt:17"
    },
    {
     "name": "cryptography",
     "pin": "42.0.8",
     "pinned": "exact",
-    "at": "requirements.txt:20"
+    "at": "requirements.txt:18"
    },
    {
     "name": "cuda-bindings",
     "pin": "13.2.0",
     "pinned": "exact",
-    "at": "requirements.txt:21"
+    "at": "requirements.txt:19"
    },
    {
     "name": "cuda-pathfinder",
     "pin": "1.5.0",
     "pinned": "exact",
-    "at": "requirements.txt:22"
+    "at": "requirements.txt:20"
    },
    {
     "name": "cuda-toolkit",
     "pin": "13.0.2",
     "pinned": "exact",
-    "at": "requirements.txt:23"
+    "at": "requirements.txt:21"
    },
    {
     "name": "cycler",
     "pin": "0.12.1",
     "pinned": "exact",
-    "at": "requirements.txt:24"
+    "at": "requirements.txt:22"
    },
    {
     "name": "defusedxml",
     "pin": "0.7.1",
     "pinned": "exact",
-    "at": "requirements.txt:25"
+    "at": "requirements.txt:23"
    },
    {
     "name": "dill",
     "pin": "0.4.1",
     "pinned": "exact",
-    "at": "requirements.txt:26"
+    "at": "requirements.txt:24"
    },
    {
     "name": "diskcache",
     "pin": "5.6.3",
     "pinned": "exact",
-    "at": "requirements.txt:27"
+    "at": "requirements.txt:25"
    },
    {
     "name": "distro",
     "pin": "1.9.0",
     "pinned": "exact",
-    "at": "requirements.txt:28"
+    "at": "requirements.txt:26"
    },
    {
     "name": "docker",
     "pin": "7.1.0",
     "pinned": "exact",
-    "at": "requirements.txt:29"
+    "at": "requirements.txt:27"
    },
    {
     "name": "docopt",
     "pin": "0.6.2",
     "pinned": "exact",
-    "at": "requirements.txt:30"
+    "at": "requirements.txt:28"
    },
    {
     "name": "docstring-parser",
     "pin": "0.18.0",
     "pinned": "exact",
-    "at": "requirements.txt:31"
-   },
-   {
-    "name": "durationpy",
-    "pin": "0.10",
-    "pinned": "exact",
-    "at": "requirements.txt:32"
+    "at": "requirements.txt:29"
    },
    {
     "name": "ecdsa",
     "pin": "0.19.2",
     "pinned": "exact",
-    "at": "requirements.txt:33"
+    "at": "requirements.txt:30"
    },
    {
     "name": "editdistance",
     "pin": "0.8.1",
     "pinned": "exact",
-    "at": "requirements.txt:34"
+    "at": "requirements.txt:31"
    },
    {
     "name": "emoji",
     "pin": "2.15.0",
     "pinned": "exact",
-    "at": "requirements.txt:35"
+    "at": "requirements.txt:32"
    },
    {
     "name": "et-xmlfile",
     "pin": "2.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:36"
+    "at": "requirements.txt:33"
    },
    {
     "name": "fastapi",
     "pin": "0.129.2",
     "pinned": "exact",
-    "at": "requirements.txt:37"
+    "at": "requirements.txt:34"
    },
    {
     "name": "filelock",
     "pin": "3.25.2",
     "pinned": "exact",
-    "at": "requirements.txt:38"
-   },
-   {
-    "name": "flatbuffers",
-    "pin": "25.12.19",
-    "pinned": "exact",
-    "at": "requirements.txt:39"
+    "at": "requirements.txt:35"
    },
    {
     "name": "fonttools",
     "pin": "4.62.1",
     "pinned": "exact",
-    "at": "requirements.txt:40"
+    "at": "requirements.txt:36"
    },
    {
     "name": "fpdf2",
     "pin": "2.8.7",
     "pinned": "exact",
-    "at": "requirements.txt:41"
+    "at": "requirements.txt:37"
    },
    {
     "name": "fsspec",
     "pin": "2026.2.0",
     "pinned": "exact",
-    "at": "requirements.txt:42"
+    "at": "requirements.txt:38"
    },
    {
     "name": "future",
     "pin": "1.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:43"
-   },
-   {
-    "name": "google-auth",
-    "pin": "2.49.1",
-    "pinned": "exact",
-    "at": "requirements.txt:44"
-   },
-   {
-    "name": "googleapis-common-protos",
-    "pin": "1.73.0",
-    "pinned": "exact",
-    "at": "requirements.txt:45"
-   },
-   {
-    "name": "grpcio",
-    "pin": "1.78.0",
-    "pinned": "exact",
-    "at": "requirements.txt:46"
+    "at": "requirements.txt:39"
    },
    {
     "name": "h11",
     "pin": "0.16.0",
     "pinned": "exact",
-    "at": "requirements.txt:47"
+    "at": "requirements.txt:40"
    },
    {
     "name": "hf-xet",
     "pin": "1.4.2",
     "pinned": "exact",
-    "at": "requirements.txt:48"
+    "at": "requirements.txt:41"
    },
    {
     "name": "httpcore2",
     "pin": "2.3.0",
     "pinned": "exact",
-    "at": "requirements.txt:49"
+    "at": "requirements.txt:42"
    },
    {
     "name": "httpcore",
     "pin": "1.0.9",
     "pinned": "exact",
-    "at": "requirements.txt:50"
-   },
-   {
-    "name": "httptools",
-    "pin": "0.7.1",
-    "pinned": "exact",
-    "at": "requirements.txt:51"
+    "at": "requirements.txt:43"
    },
    {
     "name": "httpx2",
     "pin": "2.3.0",
     "pinned": "exact",
-    "at": "requirements.txt:52"
+    "at": "requirements.txt:44"
    },
    {
     "name": "httpx",
     "pin": "0.28.1",
     "pinned": "exact",
-    "at": "requirements.txt:53"
+    "at": "requirements.txt:45"
    },
    {
     "name": "huggingface-hub",
     "pin": "0.36.2",
     "pinned": "exact",
-    "at": "requirements.txt:54"
+    "at": "requirements.txt:46"
    },
    {
     "name": "idna",
     "pin": "3.11",
     "pinned": "exact",
-    "at": "requirements.txt:55"
+    "at": "requirements.txt:47"
    },
    {
     "name": "importlib-metadata",
     "pin": "8.7.1",
     "pinned": "exact",
-    "at": "requirements.txt:56"
-   },
-   {
-    "name": "importlib-resources",
-    "pin": "6.4.5",
-    "pinned": "exact",
-    "at": "requirements.txt:57"
+    "at": "requirements.txt:48"
    },
    {
     "name": "jinja2",
     "pin": "3.1.6",
     "pinned": "exact",
-    "at": "requirements.txt:58"
+    "at": "requirements.txt:49"
    },
    {
     "name": "jiter",
     "pin": "0.13.0",
     "pinned": "exact",
-    "at": "requirements.txt:59"
+    "at": "requirements.txt:50"
    },
    {
     "name": "joblib",
     "pin": "1.5.3",
     "pinned": "exact",
-    "at": "requirements.txt:60"
+    "at": "requirements.txt:51"
    },
    {
     "name": "jsonschema-specifications",
     "pin": "2025.9.1",
     "pinned": "exact",
-    "at": "requirements.txt:61"
+    "at": "requirements.txt:52"
    },
    {
     "name": "jsonschema",
     "pin": "4.26.0",
     "pinned": "exact",
-    "at": "requirements.txt:62"
+    "at": "requirements.txt:53"
    },
    {
     "name": "kiwisolver",
     "pin": "1.5.0",
     "pinned": "exact",
-    "at": "requirements.txt:63"
-   },
-   {
-    "name": "kubernetes",
-    "pin": "31.0.0",
-    "pinned": "exact",
-    "at": "requirements.txt:64"
+    "at": "requirements.txt:54"
    },
    {
     "name": "lxml",
     "pin": "6.1.3",
     "pinned": "exact",
-    "at": "requirements.txt:65"
-   },
-   {
-    "name": "markdown-it-py",
-    "pin": "4.0.0",
-    "pinned": "exact",
-    "at": "requirements.txt:66"
+    "at": "requirements.txt:55"
    },
    {
     "name": "markupsafe",
     "pin": "3.0.3",
     "pinned": "exact",
-    "at": "requirements.txt:67"
+    "at": "requirements.txt:56"
    },
    {
     "name": "matplotlib",
     "pin": "3.10.8",
     "pinned": "exact",
-    "at": "requirements.txt:68"
-   },
-   {
-    "name": "mdurl",
-    "pin": "0.1.2",
-    "pinned": "exact",
-    "at": "requirements.txt:69"
+    "at": "requirements.txt:57"
    },
    {
     "name": "mesa",
     "pin": "3.0.1",
     "pinned": "exact",
-    "at": "requirements.txt:70"
-   },
-   {
-    "name": "mmh3",
-    "pin": "5.2.1",
-    "pinned": "exact",
-    "at": "requirements.txt:71"
+    "at": "requirements.txt:58"
    },
    {
     "name": "mpmath",
     "pin": "1.3.0",
     "pinned": "exact",
-    "at": "requirements.txt:72"
+    "at": "requirements.txt:59"
    },
    {
     "name": "muddler",
     "pin": "0.1.3",
     "pinned": "exact",
-    "at": "requirements.txt:73"
+    "at": "requirements.txt:60"
    },
    {
     "name": "networkx",
     "pin": "3.5",
     "pinned": "exact",
-    "at": "requirements.txt:74"
+    "at": "requirements.txt:61"
    },
    {
     "name": "numpy",
     "pin": "1.26.4",
     "pinned": "exact",
-    "at": "requirements.txt:75"
+    "at": "requirements.txt:62"
    },
    {
     "name": "nvidia-cublas",
     "pin": "13.1.0.3",
     "pinned": "exact",
-    "at": "requirements.txt:76"
+    "at": "requirements.txt:63"
    },
    {
     "name": "nvidia-cuda-cupti",
     "pin": "13.0.85",
     "pinned": "exact",
-    "at": "requirements.txt:77"
+    "at": "requirements.txt:64"
    },
    {
     "name": "nvidia-cuda-nvrtc",
     "pin": "13.0.88",
     "pinned": "exact",
-    "at": "requirements.txt:78"
+    "at": "requirements.txt:65"
    },
    {
     "name": "nvidia-cuda-runtime",
     "pin": "13.0.96",
     "pinned": "exact",
-    "at": "requirements.txt:79"
+    "at": "requirements.txt:66"
    },
    {
     "name": "nvidia-cudnn-cu13",
     "pin": "9.19.0.56",
     "pinned": "exact",
-    "at": "requirements.txt:80"
+    "at": "requirements.txt:67"
    },
    {
     "name": "nvidia-cufft",
     "pin": "12.0.0.61",
     "pinned": "exact",
-    "at": "requirements.txt:81"
+    "at": "requirements.txt:68"
    },
    {
     "name": "nvidia-cufile",
     "pin": "1.15.1.6",
     "pinned": "exact",
-    "at": "requirements.txt:82"
+    "at": "requirements.txt:69"
    },
    {
     "name": "nvidia-curand",
     "pin": "10.4.0.35",
     "pinned": "exact",
-    "at": "requirements.txt:83"
+    "at": "requirements.txt:70"
    },
    {
     "name": "nvidia-cusolver",
     "pin": "12.0.4.66",
     "pinned": "exact",
-    "at": "requirements.txt:84"
+    "at": "requirements.txt:71"
    },
    {
     "name": "nvidia-cusparse",
     "pin": "12.6.3.3",
     "pinned": "exact",
-    "at": "requirements.txt:85"
+    "at": "requirements.txt:72"
    },
    {
     "name": "nvidia-cusparselt-cu13",
     "pin": "0.8.0",
     "pinned": "exact",
-    "at": "requirements.txt:86"
+    "at": "requirements.txt:73"
    },
    {
     "name": "nvidia-nccl-cu13",
     "pin": "2.28.9",
     "pinned": "exact",
-    "at": "requirements.txt:87"
+    "at": "requirements.txt:74"
    },
    {
     "name": "nvidia-nvjitlink",
     "pin": "13.0.88",
     "pinned": "exact",
-    "at": "requirements.txt:88"
+    "at": "requirements.txt:75"
    },
    {
     "name": "nvidia-nvshmem-cu13",
     "pin": "3.4.5",
     "pinned": "exact",
-    "at": "requirements.txt:89"
+    "at": "requirements.txt:76"
    },
    {
     "name": "nvidia-nvtx",
     "pin": "13.0.85",
     "pinned": "exact",
-    "at": "requirements.txt:90"
-   },
-   {
-    "name": "oauthlib",
-    "pin": "3.3.1",
-    "pinned": "exact",
-    "at": "requirements.txt:91"
-   },
-   {
-    "name": "onnxruntime",
-    "pin": "1.24.4",
-    "pinned": "exact",
-    "at": "requirements.txt:92"
+    "at": "requirements.txt:77"
    },
    {
     "name": "openai",
     "pin": "1.109.1",
     "pinned": "exact",
-    "at": "requirements.txt:93"
+    "at": "requirements.txt:78"
    },
    {
     "name": "openpyxl",
     "pin": "3.1.5",
     "pinned": "exact",
-    "at": "requirements.txt:94"
+    "at": "requirements.txt:79"
    },
    {
     "name": "opentelemetry-api",
     "pin": "1.40.0",
     "pinned": "exact",
-    "at": "requirements.txt:95"
-   },
-   {
-    "name": "opentelemetry-exporter-otlp-proto-common",
-    "pin": "1.40.0",
-    "pinned": "exact",
-    "at": "requirements.txt:96"
-   },
-   {
-    "name": "opentelemetry-exporter-otlp-proto-grpc",
-    "pin": "1.40.0",
-    "pinned": "exact",
-    "at": "requirements.txt:97"
-   },
-   {
-    "name": "opentelemetry-proto",
-    "pin": "1.40.0",
-    "pinned": "exact",
-    "at": "requirements.txt:98"
-   },
-   {
-    "name": "opentelemetry-sdk",
-    "pin": "1.40.0",
-    "pinned": "exact",
-    "at": "requirements.txt:99"
-   },
-   {
-    "name": "opentelemetry-semantic-conventions",
-    "pin": "0.61b0",
-    "pinned": "exact",
-    "at": "requirements.txt:100"
-   },
-   {
-    "name": "orjson",
-    "pin": "3.11.7",
-    "pinned": "exact",
-    "at": "requirements.txt:101"
-   },
-   {
-    "name": "overrides",
-    "pin": "7.7.0",
-    "pinned": "exact",
-    "at": "requirements.txt:102"
+    "at": "requirements.txt:80"
    },
    {
     "name": "packaging",
     "pin": "24.2",
     "pinned": "exact",
-    "at": "requirements.txt:103"
+    "at": "requirements.txt:81"
    },
    {
     "name": "pandas",
     "pin": "2.3.3",
     "pinned": "exact",
-    "at": "requirements.txt:104"
+    "at": "requirements.txt:82"
    },
    {
     "name": "passlib",
     "pin": "1.7.4",
     "pinned": "exact",
-    "at": "requirements.txt:105"
+    "at": "requirements.txt:83"
    },
    {
     "name": "pillow",
     "pin": "12.1.1",
     "pinned": "exact",
-    "at": "requirements.txt:106"
-   },
-   {
-    "name": "protobuf",
-    "pin": "6.33.6",
-    "pinned": "exact",
-    "at": "requirements.txt:107"
+    "at": "requirements.txt:84"
    },
    {
     "name": "psutil",
     "pin": "7.2.2",
     "pinned": "exact",
-    "at": "requirements.txt:108"
-   },
-   {
-    "name": "pyasn1-modules",
-    "pin": "0.4.2",
-    "pinned": "exact",
-    "at": "requirements.txt:109"
+    "at": "requirements.txt:85"
    },
    {
     "name": "pyasn1",
     "pin": "0.6.3",
     "pinned": "exact",
-    "at": "requirements.txt:110"
-   },
-   {
-    "name": "pybase64",
-    "pin": "1.4.3",
-    "pinned": "exact",
-    "at": "requirements.txt:111"
+    "at": "requirements.txt:86"
    },
    {
     "name": "pycparser",
     "pin": "3.0",
     "pinned": "exact",
-    "at": "requirements.txt:112"
+    "at": "requirements.txt:87"
    },
    {
     "name": "pydantic-core",
     "pin": "2.41.5",
     "pinned": "exact",
-    "at": "requirements.txt:113"
-   },
-   {
-    "name": "pydantic-settings",
-    "pin": "2.13.1",
-    "pinned": "exact",
-    "at": "requirements.txt:114"
+    "at": "requirements.txt:88"
    },
    {
     "name": "pydantic",
     "pin": "2.12.5",
     "pinned": "exact",
-    "at": "requirements.txt:115"
-   },
-   {
-    "name": "pygments",
-    "pin": "2.19.2",
-    "pinned": "exact",
-    "at": "requirements.txt:116"
+    "at": "requirements.txt:89"
    },
    {
     "name": "pyparsing",
     "pin": "3.3.2",
     "pinned": "exact",
-    "at": "requirements.txt:117"
+    "at": "requirements.txt:90"
    },
    {
     "name": "pypdf",
     "pin": "6.19.0",
     "pinned": "exact",
-    "at": "requirements.txt:118"
-   },
-   {
-    "name": "pypika",
-    "pin": "0.51.1",
-    "pinned": "exact",
-    "at": "requirements.txt:119"
-   },
-   {
-    "name": "pyproject-hooks",
-    "pin": "1.2.0",
-    "pinned": "exact",
-    "at": "requirements.txt:120"
+    "at": "requirements.txt:91"
    },
    {
     "name": "pyrsistent",
     "pin": "0.20.0",
     "pinned": "exact",
-    "at": "requirements.txt:121"
+    "at": "requirements.txt:92"
    },
    {
     "name": "python-dateutil",
     "pin": "2.9.0.post0",
     "pinned": "exact",
-    "at": "requirements.txt:122"
+    "at": "requirements.txt:93"
    },
    {
     "name": "python-docx",
     "pin": "1.2.0",
     "pinned": "exact",
-    "at": "requirements.txt:123"
+    "at": "requirements.txt:94"
    },
    {
     "name": "python-dotenv",
     "pin": "1.2.2",
     "pinned": "exact",
-    "at": "requirements.txt:124"
+    "at": "requirements.txt:95"
    },
    {
     "name": "python-jose",
     "pin": "3.5.0",
     "pinned": "exact",
-    "at": "requirements.txt:125"
+    "at": "requirements.txt:96"
    },
    {
     "name": "python-multipart",
     "pin": "0.0.22",
     "pinned": "exact",
-    "at": "requirements.txt:126"
+    "at": "requirements.txt:97"
    },
    {
     "name": "python-pptx",
     "pin": "1.0.2",
     "pinned": "exact",
-    "at": "requirements.txt:127"
+    "at": "requirements.txt:98"
    },
    {
     "name": "pytz",
     "pin": "2025.2",
     "pinned": "exact",
-    "at": "requirements.txt:128"
+    "at": "requirements.txt:99"
    },
    {
     "name": "pywin32",
     "pin": "311",
     "pinned": "exact",
-    "at": "requirements.txt:129"
+    "at": "requirements.txt:100"
    },
    {
     "name": "pyyaml",
     "pin": "6.0.3",
     "pinned": "exact",
-    "at": "requirements.txt:130"
+    "at": "requirements.txt:101"
    },
    {
     "name": "referencing",
     "pin": "0.37.0",
     "pinned": "exact",
-    "at": "requirements.txt:131"
+    "at": "requirements.txt:102"
    },
    {
     "name": "regex",
     "pin": "2026.2.28",
     "pinned": "exact",
-    "at": "requirements.txt:132"
-   },
-   {
-    "name": "requests-oauthlib",
-    "pin": "2.0.0",
-    "pinned": "exact",
-    "at": "requirements.txt:133"
+    "at": "requirements.txt:103"
    },
    {
     "name": "requests",
     "pin": "2.33.0",
     "pinned": "exact",
-    "at": "requirements.txt:134"
-   },
-   {
-    "name": "rich",
-    "pin": "14.3.3",
-    "pinned": "exact",
-    "at": "requirements.txt:135"
+    "at": "requirements.txt:104"
    },
    {
     "name": "rpds-py",
     "pin": "0.30.0",
     "pinned": "exact",
-    "at": "requirements.txt:136"
+    "at": "requirements.txt:105"
    },
    {
     "name": "rsa",
     "pin": "4.9.1",
     "pinned": "exact",
-    "at": "requirements.txt:137"
+    "at": "requirements.txt:106"
    },
    {
     "name": "safetensors",
     "pin": "0.7.0",
     "pinned": "exact",
-    "at": "requirements.txt:138"
+    "at": "requirements.txt:107"
    },
    {
     "name": "scikit-learn",
     "pin": "1.8.0",
     "pinned": "exact",
-    "at": "requirements.txt:139"
+    "at": "requirements.txt:108"
    },
    {
     "name": "scipy",
     "pin": "1.17.1",
     "pinned": "exact",
-    "at": "requirements.txt:140"
+    "at": "requirements.txt:109"
    },
    {
     "name": "setuptools",
     "pin": "81.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:141"
-   },
-   {
-    "name": "shellingham",
-    "pin": "1.5.4",
-    "pinned": "exact",
-    "at": "requirements.txt:142"
+    "at": "requirements.txt:110"
    },
    {
     "name": "six",
     "pin": "1.17.0",
     "pinned": "exact",
-    "at": "requirements.txt:143"
+    "at": "requirements.txt:111"
    },
    {
     "name": "sniffio",
     "pin": "1.3.1",
     "pinned": "exact",
-    "at": "requirements.txt:144"
+    "at": "requirements.txt:112"
    },
    {
     "name": "starlette",
     "pin": "0.52.1",
     "pinned": "exact",
-    "at": "requirements.txt:145"
+    "at": "requirements.txt:113"
    },
    {
     "name": "sympy",
     "pin": "1.14.0",
     "pinned": "exact",
-    "at": "requirements.txt:146"
+    "at": "requirements.txt:114"
    },
    {
     "name": "tabulate",
     "pin": "0.10.0",
     "pinned": "exact",
-    "at": "requirements.txt:147"
-   },
-   {
-    "name": "tenacity",
-    "pin": "8.5.0",
-    "pinned": "exact",
-    "at": "requirements.txt:148"
+    "at": "requirements.txt:115"
    },
    {
     "name": "termcolor",
     "pin": "3.3.0",
     "pinned": "exact",
-    "at": "requirements.txt:149"
+    "at": "requirements.txt:116"
    },
    {
     "name": "threadpoolctl",
     "pin": "3.6.0",
     "pinned": "exact",
-    "at": "requirements.txt:150"
+    "at": "requirements.txt:117"
    },
    {
     "name": "tiktoken",
     "pin": "0.12.0",
     "pinned": "exact",
-    "at": "requirements.txt:151"
+    "at": "requirements.txt:118"
    },
    {
     "name": "tokenizers",
     "pin": "0.19.1",
     "pinned": "exact",
-    "at": "requirements.txt:152"
+    "at": "requirements.txt:119"
    },
    {
     "name": "torch",
     "pin": "2.11.0",
     "pinned": "exact",
-    "at": "requirements.txt:153"
+    "at": "requirements.txt:120"
    },
    {
     "name": "torchsde",
     "pin": "0.2.6",
     "pinned": "exact",
-    "at": "requirements.txt:154"
+    "at": "requirements.txt:121"
    },
    {
     "name": "tqdm",
     "pin": "4.67.3",
     "pinned": "exact",
-    "at": "requirements.txt:155"
+    "at": "requirements.txt:122"
    },
    {
     "name": "trampoline",
     "pin": "0.1.2",
     "pinned": "exact",
-    "at": "requirements.txt:156"
+    "at": "requirements.txt:123"
    },
    {
     "name": "transformers",
     "pin": "4.43.4",
     "pinned": "exact",
-    "at": "requirements.txt:157"
+    "at": "requirements.txt:124"
    },
    {
     "name": "triton",
     "pin": "3.6.0",
     "pinned": "exact",
-    "at": "requirements.txt:158"
+    "at": "requirements.txt:125"
    },
    {
     "name": "truststore",
     "pin": "0.10.5",
     "pinned": "exact",
-    "at": "requirements.txt:159"
-   },
-   {
-    "name": "typer",
-    "pin": "0.17.5",
-    "pinned": "exact",
-    "at": "requirements.txt:160"
+    "at": "requirements.txt:126"
    },
    {
     "name": "typing-extensions",
     "pin": "4.15.0",
     "pinned": "exact",
-    "at": "requirements.txt:161"
+    "at": "requirements.txt:127"
    },
    {
     "name": "typing-inspection",
     "pin": "0.4.2",
     "pinned": "exact",
-    "at": "requirements.txt:162"
+    "at": "requirements.txt:128"
    },
    {
     "name": "tzdata",
     "pin": "2025.3",
     "pinned": "exact",
-    "at": "requirements.txt:163"
+    "at": "requirements.txt:129"
    },
    {
     "name": "urllib3",
     "pin": "2.6.3",
     "pinned": "exact",
-    "at": "requirements.txt:164"
+    "at": "requirements.txt:130"
    },
    {
     "name": "uvicorn",
     "pin": "0.41.0",
     "pinned": "exact",
-    "at": "requirements.txt:165"
-   },
-   {
-    "name": "uvloop",
-    "pin": "0.22.1",
-    "pinned": "exact",
-    "at": "requirements.txt:166"
-   },
-   {
-    "name": "watchfiles",
-    "pin": "1.1.1",
-    "pinned": "exact",
-    "at": "requirements.txt:167"
-   },
-   {
-    "name": "websocket-client",
-    "pin": "1.9.0",
-    "pinned": "exact",
-    "at": "requirements.txt:168"
+    "at": "requirements.txt:131"
    },
    {
     "name": "websockets",
     "pin": "13.1",
     "pinned": "exact",
-    "at": "requirements.txt:169"
+    "at": "requirements.txt:132"
    },
    {
     "name": "xlsxwriter",
     "pin": "3.3.1",
     "pinned": "exact",
-    "at": "requirements.txt:170"
+    "at": "requirements.txt:133"
    },
    {
     "name": "zipp",
     "pin": "3.23.0",
     "pinned": "exact",
-    "at": "requirements.txt:171"
+    "at": "requirements.txt:134"
    },
    {
     "name": "playwright",
@@ -76479,9 +74929,9 @@
  "supply_chain": {
   "sbom": {
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
-   "components": 665,
+   "components": 629,
    "locks": {
-    "poetry.lock": "ff858e7ecb20ba3238df32ae9ec6c24576b99eb6fff7805dc8f6fb756cf959ec",
+    "poetry.lock": "e9962841a426e9b00d0b11f913972f9f21e99dfd2fecb085453f11f4a06a9c22",
     "package-lock.json": "576df0588557e09608b5dd941cd46347f8e0987f75bfae9984d140ee59beb1da"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"
@@ -76492,7 +74942,7 @@
      "permissive": 444
     },
     "pypi": {
-     "unknown": 183
+     "unknown": 147
     }
    },
    "fonts": {
@@ -76581,11 +75031,6 @@
    },
    {
     "kind": "declared, imported by nothing",
-    "id": "library:pypi:chromadb",
-    "title": "The declared dependency chromadb is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
     "id": "library:npm:@noble/post-quantum",
     "title": "The declared npm dependency @noble/post-quantum is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
    },
@@ -76645,7 +75090,7 @@
   "embedding": {
    "incumbent": null,
    "alternatives": [],
-   "basis": "none: no embedding backend is used (chromadb is declared and imported by nothing)"
+   "basis": "none: no embedding backend is used (chromadb, declared and imported by nothing, was removed: FU-2502)"
   },
   "agent loop": {
    "incumbent": "resource:sandbox",

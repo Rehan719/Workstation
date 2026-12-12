@@ -10,8 +10,8 @@ import are removed, so nothing writes that memory, nothing reads it and nothing 
 and the avatars recall from VectorMemory (agentic_core/ai/memory.py), which this does not change.
 
 The ruling's reason, which any later memory must meet: if conversation memory is wanted later, it is to be built
-after sign-in, with a retention period and with no outside download. chromadb stays declared until the dependency
-round (W1230) removes it; no module imports it.
+after sign-in, with a retention period and with no outside download. chromadb is no longer declared: W3404 removed it
+by the Owner's ruling of 2026-12-12 (FU-2502); no module imports it.
 
 W1713 (FU-1968, P4.1) - THE DEBATE RECORD IS PER PERSON AND PER SCOPE. Every entry carries its owner (the signed-in
 person who called the meeting, or the single-user owner with sign-in off) and its scope (the chat's: an entity id or

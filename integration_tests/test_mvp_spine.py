@@ -39176,12 +39176,17 @@ def test_w583_p325_what_the_platform_records_when_it_fails(client, tmp_path):
     _req583 = (_root583 / "requirements.txt").read_text(encoding="utf-8", errors="replace")
     #  W583 — ANCHORED TO THE LINE START. `"opentelemetry-api" in text` is satisfied by
     #  `_opentelemetry-api`, so a renamed pin passed the first cut — a substring is not a declaration.
-    for _pin583 in ("opentelemetry-api", "opentelemetry-sdk"):
+    #  W3404 (FU-2502) - changed on purpose: the Owner's ruling of 2026-12-12 (about 17:20 UTC) removed chromadb, and
+    #  opentelemetry-sdk, Required-by chromadb alone, left the lock with it (poetry lock, every other version kept).
+    #  opentelemetry-api is still Required-by anthropic, so its pin is still held; the sdk's is held ABSENT, so the
+    #  lock's export never carries a package nothing requires
+    for _pin583 in ("opentelemetry-api",):
         assert _re583.search(r"(?m)^" + _re583.escape(_pin583) + r"[=<>~\s]", _req583), (
-            "a pin this item explicitly excludes was removed. `pip show` reports it Required-by chromadb, "
-            "which pyproject.toml still declares (and opentelemetry-api by anthropic), and a lock "
-            "lists transitive dependencies BY DESIGN - removing one breaks the install rather than tidying "
+            "a pin this item explicitly excludes was removed. `pip show` reports it Required-by anthropic, and a "
+            "lock lists transitive dependencies BY DESIGN - removing one breaks the install rather than tidying "
             "it", _pin583)
+    assert not _re583.search(r"(?m)^(chromadb|opentelemetry-sdk)[=<>~\s]", _req583), (
+        "chromadb or opentelemetry-sdk is pinned again, though FU-2502 removed chromadb and nothing else requires the sdk")
 
 
 def test_w582_an_area_with_no_owner_is_retired_and_a_deliberation_names_its_real_cause(tmp_path):
@@ -192362,14 +192367,21 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     monkeypatch.undo()
     assert cc.check_findings_raised(held["supply_chain"]["findings"]) == []
     unused = {f["id"] for f in held["supply_chain"]["findings"]}
-    assert {"library:pypi:chromadb", "library:pypi:autogen"} <= unused
+    #  CHANGED ON PURPOSE (W3404, FU-2502): chromadb was removed by the Owner's ruling of 2026-12-12, so it is no row at
+    #  all; websockets and jsonschema, declared in its place, are each read as loaded at the site that names them
+    assert "library:pypi:autogen" in unused and "library:pypi:chromadb" not in unused
+    assert not any(e["id"] == "library:pypi:chromadb" for e in caps)
     lib = {e["id"]: e for e in caps if e["kind"] == "library"}
     assert lib["library:pypi:fastapi"]["imported_by"] and lib["library:pypi:fastapi"]["declared"] is True
     assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
     #  CHANGED ON PURPOSE (G04 review 1, 2026-12-12): W3400's preview launcher (agentic_core/preview/__main__.py) imports
     #  uvicorn too; the Dockerfile's load is still read from its site
     assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/preview/__main__.py"]
-    #  imported_by is read, not written down: a file that imports chromadb makes it imported, and its finding goes
+    assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
+    assert lib["library:pypi:jsonschema"]["imported_by"] == ["scripts/mcp_conformance.py (loads it)"]
+    assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
+    #  imported_by is read, not written down: a file that imports autogen makes it imported, and its finding goes
+    #  (chromadb until W3404 removed it)
     fake = tmp_path / "w3002_root"
     for rel in ("poetry.lock", "package-lock.json", "pyproject.toml", "package.json",
                 "apps/workstation-superapp/package.json", "docs/DEPENDENCY_AUDIT.json", "docs/SOURCES.json",
@@ -192377,11 +192389,11 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
         (fake / rel).parent.mkdir(parents=True, exist_ok=True)
         (fake / rel).write_bytes((root / rel).read_bytes())
     (fake / "agentic_core").mkdir()
-    (fake / "agentic_core" / "w3002_user.py").write_text("import chromadb\n", encoding="utf-8")
+    (fake / "agentic_core" / "w3002_user.py").write_text("import autogen\n", encoding="utf-8")
     rows, sections = cc.library_rows(fake)
     by = {r["id"]: r for r in rows}
-    assert by["library:pypi:chromadb"]["imported_by"] == ["agentic_core/w3002_user.py"]
-    assert "library:pypi:chromadb" not in {f["id"] for f in sections["findings"]}
+    assert by["library:pypi:autogen"]["imported_by"] == ["agentic_core/w3002_user.py"]
+    assert "library:pypi:autogen" not in {f["id"] for f in sections["findings"]}
     assert by["library:pypi:fastapi"]["imported_by"] == [], "imported_by was not read from the tree walked"
 
 
