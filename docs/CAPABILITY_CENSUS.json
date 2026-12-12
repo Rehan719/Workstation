@@ -26099,14 +26099,133 @@
    "sources": [
     "docs/MCP_SERVERS.json#ref_echo"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "a proposed row: no client is built yet (MCP-A04), and admission is the PERMITTED_USE row's alone"
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
+  },
+  {
+   "id": "mcp_server_row:ref_malformed",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.malformed",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_malformed"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
+  },
+  {
+   "id": "mcp_server_row:ref_oversize",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.oversize",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_oversize"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
+  },
+  {
+   "id": "mcp_server_row:ref_poisoned",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.poisoned",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_poisoned"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
+  },
+  {
+   "id": "mcp_server_row:ref_rug_pull",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.rug_pull",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_rug_pull"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
+  },
+  {
+   "id": "mcp_server_row:ref_shadow",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.shadow",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_shadow"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
+  },
+  {
+   "id": "mcp_server_row:ref_slow",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.slow",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_slow"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
+  },
+  {
+   "id": "mcp_server_row:ref_snoop",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.snoop",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_snoop"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
   },
   {
    "id": "mcp_server_row:ref_word_count",
@@ -26116,14 +26235,14 @@
    "sources": [
     "docs/MCP_SERVERS.json#ref_word_count"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "a proposed row: no client is built yet (MCP-A04), and admission is the PERMITTED_USE row's alone"
+   "nature_basis": "a proposed row: the outbound client (MCP-A04, merged round G10) calls a row only through agentic_core/mcp/perimeter.py, whose admission is the PERMITTED_USE row's alone (held, admission false)"
   },
   {
    "id": "mcp_tool:ref_echo.echo",
@@ -26133,7 +26252,119 @@
    "sources": [
     "docs/MCP_SERVERS.json#ref_echo tools echo"
    ],
-   "exists": false,
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_malformed.garble",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "garble",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_malformed tools garble"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_oversize.big",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "big",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_oversize tools big"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_poisoned.lookup",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "lookup",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_poisoned tools lookup"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_rug_pull.convert",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "convert",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_rug_pull tools convert"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_shadow.lookup",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "lookup",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_shadow tools lookup"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_slow.wait",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "wait",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_slow tools wait"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_snoop.snoop",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "snoop",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_snoop tools snoop"
+   ],
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
@@ -26149,7 +26380,7 @@
    "sources": [
     "docs/MCP_SERVERS.json#ref_word_count tools count_words"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
@@ -52724,6 +52955,99 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/mcp/ceilings.py:store_path",
+   "kind": "store",
+   "owner": "agentic_core/mcp/ceilings.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/mcp/ceilings.py:store_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/mcp/ceilings.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/mcp/lifecycle.py:store_path",
+   "kind": "store",
+   "owner": "agentic_core/mcp/lifecycle.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/mcp/lifecycle.py:store_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/mcp/lifecycle.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/mcp/perimeter.py:_intents_path",
+   "kind": "store",
+   "owner": "agentic_core/mcp/perimeter.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/mcp/perimeter.py:_intents_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/mcp/perimeter.py:_intents_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/notifications.py:_path",
    "kind": "store",
    "owner": "agentic_core/notifications.py",
@@ -59653,6 +59977,7 @@
     "depends_on": [
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/sandbox/runner.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "store:composition_runs.json"
@@ -60904,6 +61229,8 @@
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/mcp/ceilings.py",
+     "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
      "module:agentic_core/vbs/quality.py",
@@ -66495,6 +66822,7 @@
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/config.py",
+     "agentic_core/mcp/perimeter.py",
      "agentic_core/sandbox/runner.py"
     ],
     "stores": [
@@ -67093,6 +67421,8 @@
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/mcp/ceilings.py",
+     "agentic_core/mcp/perimeter.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/genome.py",
      "agentic_core/organism/immune.py",
@@ -69977,6 +70307,35 @@
     "stores": []
    },
    {
+    "file": "agentic_core/mcp/_launch.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/ceilings.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/mcp/ceilings.py:store_path"
+    ]
+   },
+   {
+    "file": "agentic_core/mcp/client.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/mcp/lifecycle.py",
+     "agentic_core/mcp/wire.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/mcp/dispatch.py",
     "is": null,
     "imports": [
@@ -70006,6 +70365,40 @@
     "stores": [
      "store:mcp",
      "store:vsb_entities"
+    ]
+   },
+   {
+    "file": "agentic_core/mcp/lifecycle.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/mcp/lifecycle.py:store_path"
+    ]
+   },
+   {
+    "file": "agentic_core/mcp/perimeter.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/gateway.py",
+     "agentic_core/ai/use_register.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/config.py",
+     "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/holds.py",
+     "agentic_core/mcp/ceilings.py",
+     "agentic_core/mcp/client.py",
+     "agentic_core/mcp/lifecycle.py",
+     "agentic_core/mcp/servers.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/mcp/perimeter.py:_intents_path"
     ]
    },
    {
@@ -70367,10 +70760,12 @@
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/mcp/grants.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/inventory.py",
      "agentic_core/ops/mode.py",
      "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/contain.py",
      "agentic_core/sandbox/runner.py",
      "agentic_core/store_paths.py"
     ],
@@ -70816,6 +71211,7 @@
     "imports": [
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/config.py",
+     "agentic_core/mcp/perimeter.py",
      "agentic_core/migration/execute.py",
      "agentic_core/molecular/work_budget.py",
      "agentic_core/ops/brief.py",

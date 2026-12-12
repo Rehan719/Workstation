@@ -596,8 +596,9 @@ def _build() -> Dict[str, Any]:
         caps.append(_entry(f"mcp_server_row:{sid}", "mcp_server_row", "agentic_core.mcp.servers",
                            [f"docs/MCP_SERVERS.json#{sid}"], what=f"{row['trust_class']} server {row['module']}",
                            exists=built, nature=NOT_CLASSIFIED,
-                           nature_basis=f"a {row['lifecycle']} row: no client is built yet (MCP-A04), and admission "
-                                        "is the PERMITTED_USE row's alone"))
+                           nature_basis=f"a {row['lifecycle']} row: the outbound client (MCP-A04, merged round G10) "
+                                        "calls a row only through agentic_core/mcp/perimeter.py, whose admission is "
+                                        "the PERMITTED_USE row's alone (held, admission false)"))
         for t in row["tools"]:
             caps.append(_entry(f"mcp_tool:{sid}.{t['name']}", "mcp_tool", "agentic_core.mcp.servers",
                                [f"docs/MCP_SERVERS.json#{sid} tools {t['name']}"], what=t["name"], exists=built))

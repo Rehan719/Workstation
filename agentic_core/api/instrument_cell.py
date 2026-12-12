@@ -356,6 +356,18 @@ _CHECKED_WORD = {"met": "available", "unmet": "unavailable", "not_declared": "no
 
 def availability(rid: str, app=None) -> Dict[str, Any]:
     """available | prompt_stage_only | not_checked — with the reason, and what was NOT checked."""
+    if isinstance(rid, str) and rid.startswith(_fab.MCP_TOOL_PREFIX):
+        #  W2904 (MCP-A04, merged round G10) - an outbound MCP tool: its row's admission and runtime lifecycle, read
+        #  now through the one perimeter (no registry row, no endpoint: one contained process per call)
+        from agentic_core.mcp import perimeter as _p2904
+        a = _p2904.availability(rid[len(_fab.MCP_TOOL_PREFIX):].partition(".")[0])
+        ok = a["admitted"] is True
+        return {"state": "available" if ok else "not_admitted",
+                "reason": a["why"] if ok else f"refused at {a['step']}: {a['why']}", "lifecycle": a["lifecycle"],
+                "admission_step": a["step"], "runs_engine": ok, "runs_engine_basis": _fab.RUNS_INSTEAD_MCP["basis"],
+                "handler_kind": "mcp_tool", "endpoint_state": "not_checked",
+                "endpoint_basis": "an outbound MCP tool has no endpoint: the perimeter launches its server per call",
+                "endpoint_retired": False, "endpoint_retired_basis": "no endpoint"}
     base = _fab._BY_ID[rid]
     handlers = _handler_ids()
     served = _served(app)

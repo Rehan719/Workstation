@@ -115690,6 +115690,16 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         "agentic_core/sandbox/replay.py::guard_source": [], "agentic_core/sandbox/replay.py::loop_version": [],
         "agentic_core/ai/loop_tools.py::_read_test": [], "agentic_core/ai/context_manifest.py::_store_roots": [],
         "agentic_core/ai/context_manifest.py::_git": [],
+        #  CHANGED ON PURPOSE (G10, W2904/W2905, 2026-12-12): the composition handler's one MCP branch reaches the
+        #  outbound perimeter, so these are now reached from a route. The client's launch reads the sandbox block, its
+        #  own launcher and docs/MCP_SERVERS.json (all in the tree the image holds) and resolves the block's folders
+        #  (runner._denied_roots, _readable: realpath of the tree, the data root and the interpreter, opening no file);
+        #  it launches nothing while no row is admitted (none is). The register's pinned-description check imports
+        #  loop_prompt, whose context manifest and loop tools run git in the tree only for a loop commission (the
+        #  image runs no loop; git and .git are not in it, and a failed git is refused, not read; those three are named
+        #  with G07's entries above)
+        "agentic_core/mcp/client.py::launch_spec": [],
+        "agentic_core/sandbox/runner.py::_denied_roots": [], "agentic_core/sandbox/runner.py::_readable": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -184707,9 +184717,15 @@ def test_w2901_mcp_servers_is_read_strictly(tmp_path):
         return sv.read(work)
     row0 = lambda d: d["rows"][0]                                          # noqa: E731
     tool0 = lambda d: d["rows"][0]["tools"][0]                             # noqa: E731
-    accepted = _read(lambda d: (tool0(d).__setitem__("pinned_description", dict(person)),
+    #  W2904 (merged round G10): an appraised tool also carries the side-effect class and live digest a person pins
+    pins = {"side_effect_class": "S0", "live_digest": "0" * 64}
+    accepted = _read(lambda d: (tool0(d).__setitem__("pinned_description", dict(person)), tool0(d).update(pins),
                                 row0(d).__setitem__("lifecycle", "appraised")))
     assert accepted["ok"], accepted
+
+    def _appraised(**tool):
+        return lambda d: (tool0(d).__setitem__("pinned_description", dict(person)), tool0(d).update(dict(pins, **tool)),
+                          row0(d).__setitem__("lifecycle", "appraised"))
     refusals = {
         "an argv": lambda d: row0(d).__setitem__("argv", ["python", "-m", "x"]),
         "a command": lambda d: row0(d).__setitem__("command", "python"),
@@ -184733,6 +184749,10 @@ def test_w2901_mcp_servers_is_read_strictly(tmp_path):
         "a description over 200 characters": lambda d: tool0(d).__setitem__("pinned_description",
                                                                             {**person, "text": "word " * 41}),
         "an appraised row with no description": lambda d: row0(d).__setitem__("lifecycle", "appraised"),
+        "an appraised tool with no side-effect class": _appraised(side_effect_class=None),
+        "a side-effect class not S0-S5": _appraised(side_effect_class="S6"),
+        "an appraised tool with no live digest": _appraised(live_digest=None),
+        "a live digest that is not a sha256": _appraised(live_digest="0" * 63),
         "a description with no day": lambda d: tool0(d).__setitem__("pinned_description",
                                                                      {**person, "written_on": "yesterday"}),
         "a transport not stdio": lambda d: row0(d).__setitem__("transport", "http"),
@@ -184791,7 +184811,13 @@ def test_w2901_no_official_mcp_package_no_change_record_as_admission_and_the_reg
                 assert "integration_add" not in n.value, (f.name, n.value[:80])
             if isinstance(n, (ast.Import, ast.ImportFrom)):
                 names = [a.name for a in n.names] + [getattr(n, "module", None) or ""]
-                assert not any("change_control" in x or "approvals" in x for x in names), (f.name, names)
+                assert not any("change_control" in x for x in names), (f.name, names)
+                #  W2905 (merged round G10) - the one perimeter calls W2111's approvals for a call's mcp.call approval,
+                #  AFTER admission; admission itself (perimeter.admission) never reads an approval (below)
+                assert f.name == "perimeter.py" or not any("approvals" in x for x in names), (f.name, names)
+        if f.name == "perimeter.py":
+            adm = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "admission")
+            assert "approvals" not in ast.unparse(adm) and "change_control" not in ast.unparse(adm)
     prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
 
     def _covered(rel):
@@ -188266,6 +188292,8 @@ def test_w2808_h10_and_h25_never_open_and_the_callers_are_the_censused_sites(mon
 W2808_RELEASED_CALLERS = {
     "agentic_core/api/wellbeing.py": 1,
     "agentic_core/auth/review_accounts.py": 1,
+    #  G10 (W2904): the one outbound perimeter's last admission step, the hold "MCP connectors" for an outside row
+    "agentic_core/mcp/perimeter.py": 1,
     "agentic_core/religious_domain/authored_lessons/__init__.py": 1,
     "agentic_core/religious_domain/authored_lessons/tracks.py": 1,
     "agentic_core/religious_domain/circle.py": 1,

@@ -38574,10 +38574,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2904",
       "note": "",
-      "slot_source": "W3024 charters P14.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10: agentic_core/mcp/perimeter.py (the one admission order), client.py, _launch.py and lifecycle.py; WS_SANDBOX_NET=none in the block; the snoop server's five attempts refused; a changed or shadowing server quarantines its row; MCP_CLIENT is a switch no child receives (test_w2904_, integration_tests/test_g10_mcp_outbound.py) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2321",
@@ -38591,10 +38596,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2905",
       "note": "",
-      "slot_source": "W3024 charters P14.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10: side-effect classes mapped to W2111's tiers; mcp.call filed as config_major and accepted only on a person's decision (with sign-in off the Owner's console, item 10); a LOW filing, a machine's decision and a page decision with sign-in off refused; one approval, one exact call; the view escapes every character outside printable ASCII (test_w2905_) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2322",
@@ -38608,10 +38618,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2905",
       "note": "",
-      "slot_source": "W3024 charters P14.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10: agentic_core/mcp/ceilings.py (fixed, budget never read); the intent written first and the mcp_call job (off, retries 0); a dispatched intent and a timeout are outcome unknown, never dispatched again, the row suspended for a person (test_w2905_) Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2323",
@@ -40998,11 +41013,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P14.5",
+      "slot": "P14.9",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the platform-client direction is recordable once MCP-A04 (W2904, P14.5) lands the client (the design's OD-M3)"
+      "slot_source": "the client it drives landed with P14.5 (W2904, merged round G10), but the official SDK's example server runs only from the Owner's throwaway folder, outside the launcher's in-tree modules; the record is completed beside FU-2440 with the conformance record (P14.9, MCP-A06, merged round G23), before the Owner's recording (OD-M3)"
     },
     {
       "id": "FU-2470",
@@ -41055,11 +41070,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P8.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2111",
       "note": "",
       "slot_source": "W2111: the standing-approval rule is P8.10's; item 10 (the Owner at the console) lands on it after A06",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G10 (W2111 item 10): python -m agentic_core.ops.approvals decide|ratify, sign-in off only, the payload's digest typed back, refused in a contained process, an agent session or without one terminal; recorded as decided at the console, who typed it not verified; a guard drives a standing approval and an exact one Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2473",
@@ -42251,6 +42271,75 @@
       "note": "",
       "tier": 2,
       "slot_source": "the Owner's act: a held-out case is chosen, written and sealed by the Owner, never a round or an AI"
+    },
+    {
+      "id": "FU-2680",
+      "title": "An admitted MCP tool cannot yet be composed into a saved composition: a composition's ids are checked against the static registry",
+      "why": "G10 (W2904, P14.5) generates an mcp_tool registration only for a row the perimeter admits (resource_fabric.mcp_registrations) and runs a stage of one through the handler's one branch, so a composition run reaches an admitted tool only when a caller names it to the handler; a saved composition still validates its resource ids against the static _REGISTRY (67 rows), which never holds a generated registration. No row is admitted in this tree (docs/PERMITTED_USE.json, admission false; the Owner's C15: no named connector before launch), so nothing is lost today. ACCEPT: when the first row is admitted, composing reads the generated registrations beside the static ones, re-reads admission at run, and a guard composes, saves and runs an admitted reference tool and refuses one whose admission was withdrawn.",
+      "source": "G10 (W2904, P14.5)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/resource_fabric.py",
+        "agentic_core/mcp/perimeter.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
+      "tier": 3
+    },
+    {
+      "id": "FU-2681",
+      "title": "A connector's credential cannot be handed to its contained server by name: the scrubbed environment refuses every variable named as a key or token",
+      "why": "G10 (W2904, P14.5): the design passes a row's credential to its server at launch, read from the machine environment and passed by name only. contain.scrubbed_env refuses any variable whose name ends in _KEY or holds TOKEN, SECRET, PASSWORD or CREDENTIAL, so the client refuses every row naming credential_ref (client.launch_spec) rather than weaken that rule; no credential is admitted before the audit and no named connector exists before launch (the Owner's C15). ACCEPT: when the Owner admits the first connector that needs a key, one named rule hands exactly that row's credential to exactly its child (never another variable, never a switch), the result says so, and a guard shows a second row's child never receives it.",
+      "source": "G10 (W2904, P14.5)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/mcp/client.py",
+        "agentic_core/sandbox/contain.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a credential is needed only by a named connector (P14.13)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914",
+        "file": "agentic_core/mcp/client.py",
+        "by": "W2904",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2682",
+      "title": "No hold named \"MCP connectors\" exists, so the perimeter refuses every outside row at its last step",
+      "why": "G10 (W2904, P14.5): the design's admission order ends with the hold \"MCP connectors\", found by its what. docs/HOLDS_REGISTER.json holds no such row, so agentic_core/mcp/perimeter.py refuses every row of trust class outside at step 8 (a reference row is synthetic and not held by it). That fails closed and matches the Owner's C15 (no named connector before launch). ACCEPT: before the first outside row is admitted, the hold is a row of the register with its site in perimeter.py, its opening condition stated and released only by the Owner's dated record; the holds guards and the census read it; a guard admits a planted outside row and shows it refused until the release.",
+      "source": "G10 (W2904, P14.5)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/mcp/perimeter.py",
+        "docs/HOLDS_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "an outside row exists only with the first connector (P14.13)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914",
+        "file": "agentic_core/mcp/perimeter.py",
+        "by": "W2904",
+        "on": "2026-12-12"
+      }
     }
   ],
   "routes": [

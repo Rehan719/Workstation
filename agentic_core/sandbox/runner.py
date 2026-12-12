@@ -551,6 +551,12 @@ def _block_env(block: pathlib.Path, copy: pathlib.Path, folder: pathlib.Path, tr
             "PYTHONNOUSERSITE": "1"}
 
 
+def block_env(block: pathlib.Path, copy: pathlib.Path, folder: pathlib.Path, tree: pathlib.Path) -> Dict[str, str]:
+    """W2904 (MCP-A04) - _block_env made importable for the outbound MCP client's launcher, unchanged: the one helper
+    that builds the block's settings, so the client's children are blocked as the loop's commands are."""
+    return _block_env(block, copy, folder, tree)
+
+
 #  review 1 (N05): the table's commands that would run a candidate's code with no block at all. vitest runs the
 #  candidate's TypeScript in Node, where the Python block does not reach: a planted test read the platform's keys
 #  from /proc/<parent>/environ and the live tree's .env. Node's permission model (22.x) disables the native modules

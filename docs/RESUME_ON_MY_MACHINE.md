@@ -688,3 +688,27 @@ Nothing is released or approved, nothing leaves the laptop, and it writes only t
 Close the window or press Ctrl+C to turn it off; your normal backend is unchanged. It refuses to start while sign-in,
 sign-up, real money or outside AI is on, or over SSH or Remote Desktop, in a container or on a cloud machine,
 and says which. Type the address yourself: preview refuses a link from another site, and keeps no offline copy.
+
+## Deciding an approval while sign-in is off: the console (W2111 item 10, merged round G10)
+
+With sign-in off no page decision counts as a person's, so an approval that ATS, an outbound MCP call (P14.6) or an
+agent-protocol act (P17) waits on is decided by you at the platform machine's own terminal, never in an agent session:
+
+    python -m agentic_core.ops.approvals decide <cca_id>    # shows the payload, escaped; type approve or reject,
+                                                            # then the payload's sha256 back
+    python -m agentic_core.ops.approvals ratify <cca_id>    # a HIGH record only (commerce, a refund, a mandate):
+                                                            # the Board's ratification, as you direct it
+
+Each refuses with sign-in on (decide on Change Control's page then), inside a contained process or an agent session,
+or unless stdin, stdout and stderr are one terminal. The record says "decided at the console; who typed it is not
+verified by the application". Nothing is decided for you: no AI and no machine path reaches these commands.
+
+An outbound MCP row whose server changed is quarantined, and one whose call ended without a known outcome is suspended;
+neither ever clears itself. After you have looked at it:
+
+    python -m agentic_core.mcp.lifecycle show <row_id>
+    python -m agentic_core.mcp.lifecycle reinstate <row_id>   # type the row id again
+
+No row is admitted in this build (docs/PERMITTED_USE.json, admission false), the client's switch MCP_CLIENT is off, and
+the mcp_call job's switch (auto_mcp_call) is off: as you ruled on 11 December (C10, C13, C15), a server is admitted only
+by your dated row, remote MCP is off at launch, and no named connector exists before launch.
