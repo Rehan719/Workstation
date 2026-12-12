@@ -63,7 +63,7 @@ describe('ScienceHub G33: the Observatory and the instrument increments', () => 
     mount('explore');
     const nav = await screen.findByTestId('science-held-navigator');
     expect(nav.textContent).toBe(`This tab is held: ${g33.not_cleared.detail}.`);
-    expect((await screen.findByTestId('science-held-patterns')).textContent).toBe(`This tab is held: ${g33.not_cleared.detail}.`);
+    await waitFor(() => expect(screen.getByTestId('science-held-patterns').textContent).toBe(`This tab is held: ${g33.not_cleared.detail}.`));
     expect(screen.queryByTestId('scale-row')).toBeNull();
     expect(screen.queryByTestId('scale-mark')).toBeNull();
     expect(screen.queryByTestId('pattern-case')).toBeNull();
