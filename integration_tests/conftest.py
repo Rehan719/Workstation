@@ -226,19 +226,23 @@ def _w2307_older_guards_run_with_a_test_only_hazard_pattern_file(request):
 #  connection is opened, as httpx's own ConnectError (what an unreachable source raises), so the provider's callers take
 #  the path they already take with the source down: the cache, or "unreachable", never a generated text. The product is
 #  unchanged; `python scripts/demo_backend.py prepare` and the fetch-rendering command still fetch on the Owner's
-#  machine. A test that serves its own answers does so on loopback or through its own transport, which this leaves alone.
+#  machine. A test that serves its own answers does so on loopback or through its own transport, which this leaves alone;
+#  and a test that stands its own dial in place of socket.create_connection (test_w2304's pinned-address leg, whose dial
+#  raises before any connection) drives httpx's own sync transport down to that dial, which cannot leave the machine.
 SUITE_LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1", "[::1]", "testserver")
 SUITE_REFUSED_OUTBOUND = []          # (host, url) of each refused request, for a guard to read
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _the_suite_calls_no_outside_service():
+    import socket as _so
     import httpx as _hx
     mp = pytest.MonkeyPatch()
+    system_dial = _so.create_connection
 
-    def _refuse(request):
+    def _refuse(request, dial_stood_in=False):
         host = (request.url.host or "").lower()
-        if host in SUITE_LOCAL_HOSTS:
+        if host in SUITE_LOCAL_HOSTS or dial_stood_in:
             return
         SUITE_REFUSED_OUTBOUND.append((host, str(request.url)))
         raise _hx.ConnectError(f"the test suite calls no outside service: {host} was refused before any connection",
@@ -246,7 +250,7 @@ def _the_suite_calls_no_outside_service():
     sync_send, async_send = _hx.HTTPTransport.handle_request, _hx.AsyncHTTPTransport.handle_async_request
 
     def handle_request(self, request):
-        _refuse(request)
+        _refuse(request, dial_stood_in=_so.create_connection is not system_dial)
         return sync_send(self, request)
 
     async def handle_async_request(self, request):
