@@ -112888,7 +112888,12 @@ def test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_sh
                                              "chiefResult.chief_directive", "String(pack.narrative ?? '').slice(0, 1200)"), {
             "{m.text}": "a person's own words in Converse, as typed",
             "{repoFile.text.slice(0, 4000)}": "a file read from the entity's repository: code, as typed"}),
-        "pages/support/Support.tsx": (("ans.answer",), {}),
+        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18's known errors (W2113) on /support show a record's
+        #  symptoms and procedure, the operator's own words about a failure class (agentic_core/ops/knowledge.py),
+        #  served as untrusted data: shown as typed, never read as markdown, and stated here as G18 left them unstated
+        "pages/support/Support.tsx": (("ans.answer",), {
+            "{r.symptoms}": "a known error's symptoms: the operator's own words, untrusted data shown as typed",
+            "{r.procedure}": "a known error's procedure: the operator's own words, untrusted data shown as typed"}),
         "pages/Deliverables.tsx": (("(viewVer !== null && selected.versions[viewVer]?.content !== undefined "
                                     "? selected.versions[viewVer].content : selected.content) ?? ''",), {}),
         "pages/developers/Generator.tsx": (("result.output",), {"{result.output}": "code a model wrote, as typed"}),
