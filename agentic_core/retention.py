@@ -344,10 +344,11 @@ PROCESS_MEMORY = {
     "agentic_core/body_cap.py:_sweep_pending": _pm(False, "the event loops with one garbage collection pending after a "
                                                           "cut upload (W3100); loop objects only, no person's data"),
     "agentic_core/config.py:_STORE_HANDOFF": _pm(False, "per store lock path contended in the last 0.25 s: until when "
-                                                       "this process lets a waiting process take the lock first; "
-                                                       "spent entries are dropped at each hand-over; no person's "
-                                                       "data"),
-    "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path"),
+                                                       "this process lets a waiting process take the lock first, and "
+                                                       "the random token it held; spent entries are dropped at each "
+                                                       "hand-over; no person's data"),
+    "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path, with the OS lock this process "
+                                                            "holds on it (fd, depth, random token); no person's data"),
     "agentic_core/economy/governance.py:_LEDGER_UNAVAILABLE_SAID": _pm(False, _COUNTS),
     "agentic_core/economy/living_vsbs.py:_FINISHED_VISITS": _pm(False, "per entity: visit markers"),
     "agentic_core/economy/living_vsbs.py:_LEDGER_READS": _pm(False, _COUNTS),

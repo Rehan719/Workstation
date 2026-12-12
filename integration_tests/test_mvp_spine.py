@@ -121,6 +121,16 @@ def client():
             if _t is not None and not _t.done():
                 _t.cancel()
                 await _aio_startup.wait({_t})
+            #  Lock review 2 - ...AND THE JOBS ITS FIRST BEAT STARTED. jobs.on_beat runs each claimed job in a worker task
+            #  of its own, and cancelling the beat does not cancel them: the startup beat's ops.observe job (on by
+            #  default) went on in its thread, writing ops_observations.json, .ops_alerts.json, users.json, vsb_entities
+            #  and agent_messages into the data root while the first test ran. test_w2115_ (run alone, as the module's
+            #  first user of this client) listed the data root before and after a refused drill and found those stores
+            #  changing under it: 3 of 40 runs failed under load on origin/int-base. Waited for here, as the loop is.
+            _w = [w for w in list(getattr(_hb_startup.heartbeat, "_job_workers", {}).values()) if not w.done()]
+            if _w:
+                await _aio_startup.wait(_w, timeout=120)
+                assert all(w.done() for w in _w), "a job the startup beat started was still running after 120 s"
         c.portal.call(_stop_the_startup_loop)
         yield c
         #  ...AND NOTHING STARTED IT AGAIN while this module ran in this worker (POST /heartbeat/start on this loop would).
@@ -6936,6 +6946,44 @@ def test_projects_are_owner_scoped(client):
     assert client.get(f"/api/v1/projects/{pid}").status_code == 404
 
 
+class _held_store_lock:
+    """Hold a store's OS lock the way another process does (its own open of the lock file, no thread lock), for a test
+    that needs the store "locked by another writer". flock belongs to the open file and a Windows byte-range lock to
+    its handle, so this process's own store_lock is refused it too."""
+
+    def __init__(self, store):
+        import pathlib as _pl
+        self.lockpath = _pl.Path(str(store) + ".lock")
+
+    def __enter__(self):
+        from agentic_core.config import _os_try_lock
+        self.lockpath.parent.mkdir(parents=True, exist_ok=True)
+        self.fd = os.open(str(self.lockpath), os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o666)
+        assert _os_try_lock(self.fd), "the lock was already held"
+        return self
+
+    def __exit__(self, *exc):
+        from agentic_core.config import _os_unlock
+        try:
+            _os_unlock(self.fd)               # Windows lets go of a closed handle's lock only when it gets to it
+        finally:
+            os.close(self.fd)
+        return False
+
+
+def _store_lock_is_free(store) -> bool:
+    """Whether nobody holds the store's lock: it can be taken at once, and is let go again."""
+    from agentic_core.config import _os_try_lock, _os_unlock
+    fd = os.open(str(store) + ".lock", os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o666)
+    try:
+        if not _os_try_lock(fd):
+            return False
+        _os_unlock(fd)
+        return True
+    finally:
+        os.close(fd)
+
+
 def test_store_lock_serialises_across_processes(tmp_path):
     """W365 — `store_lock` is a CROSS-PROCESS lock; prove it across real processes.
 
@@ -6989,8 +7037,192 @@ def test_store_lock_serialises_across_processes(tmp_path):
         "— store_lock is not serialising real processes")
     assert sum(doc["by_worker"].values()) == WORKERS * CYCLES
     assert len(doc["by_worker"]) == WORKERS, "a whole worker's writes vanished"
-    # no lockfile left behind to block the next writer
-    assert not (tmp_path / "counter.json.lock").exists(), "lock leaked after the last release"
+    # no lock left held to block the next writer (the lock file itself stays: the OS lock on it is what is held)
+    assert _store_lock_is_free(store), "lock leaked after the last release"
+
+
+def test_store_lock_a_killed_holder_lets_go_at_once(tmp_path):
+    """PR 479 review 3 - store_lock is an OS lock, which the kernel lets go of when its holder dies. A holder killed
+    inside the section (SIGKILL; TerminateProcess on Windows) leaves nothing to break: a waiter takes the lock at once,
+    one waiter at a time, and never while the holder lived. Each section marks itself with an O_EXCL file, so two
+    holders at once would show as a waiter finding a live holder's mark."""
+    import pathlib as _pl
+    import subprocess
+    import sys
+    import time as _time
+
+    store = tmp_path / "crash.json"
+    mark = tmp_path / "inside"
+    repo_root = str(_pl.Path(__file__).resolve().parents[1])
+    head = (f"import sys, os, time\nsys.path.insert(0, {repo_root!r})\n"
+            "from agentic_core.config import store_lock\n"
+            "store, mark, me = sys.argv[1], sys.argv[2], sys.argv[3]\n")
+    holder_src = head + (
+        "with store_lock(store):\n"
+        "    fd = os.open(mark, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, me.encode()); os.close(fd)\n"
+        "    print('held', flush=True)\n"
+        "    time.sleep(600)\n")
+    waiter_src = head + (
+        "print('waiting', flush=True)\n"
+        "with store_lock(store, timeout=60):\n"
+        "    got = time.time()\n"
+        "    try:\n"
+        "        fd = os.open(mark, os.O_CREAT | os.O_EXCL | os.O_WRONLY)\n"
+        "        found = ''\n"
+        "    except FileExistsError:\n"
+        "        found = open(mark).read()\n"
+        "        os.unlink(mark)\n"
+        "        fd = os.open(mark, os.O_CREAT | os.O_EXCL | os.O_WRONLY)\n"
+        "    os.write(fd, me.encode()); os.close(fd)\n"
+        "    time.sleep(0.05)\n"
+        "    os.unlink(mark)\n"
+        "print('acquired', repr(got), 'found', repr(found), flush=True)\n")
+
+    def spawn(src, name):
+        return subprocess.Popen([sys.executable, "-c", src, str(store), str(mark), name],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    for rnd in range(2):
+        holder = spawn(holder_src, "holder")
+        try:
+            assert holder.stdout.readline().strip() == "held", holder.stderr.read()[-400:]
+            waiters = [spawn(waiter_src, f"w{i}") for i in range(3)]
+            for w in waiters:
+                assert w.stdout.readline().strip() == "waiting", w.stderr.read()[-400:]
+            _time.sleep(0.5)
+            assert all(w.poll() is None for w in waiters) and mark.read_text() == "holder", (
+                "a waiter took the lock while its holder lived")
+            killed_at = _time.time()
+            holder.kill()                     # SIGKILL on POSIX, TerminateProcess on Windows
+            holder.wait(timeout=30)
+            got = []
+            for w in waiters:
+                out, err = w.communicate(timeout=120)
+                assert w.returncode == 0, err[-400:]
+                _word, at, _f, found = out.split(maxsplit=3)
+                got.append((float(at), eval(found.strip())))
+        finally:
+            if holder.poll() is None:
+                holder.kill()
+        got.sort()
+        assert got[0][0] - killed_at < 1.5, f"round {rnd}: the first waiter took {got[0][0] - killed_at:.2f}s"
+        assert got[0][1] == "holder" and all(found == "" for _at, found in got[1:]), (
+            f"round {rnd}: two holders at once: {got}")
+        assert not mark.exists() and _store_lock_is_free(store)
+        assert (tmp_path / "crash.json.lock").exists(), "the lock file is kept, never removed"
+
+
+def test_store_lock_reenters_in_one_thread(tmp_path):
+    """Lock review 1 - a nested store_lock on a store its thread already holds is taken at once (flock belongs to the
+    open file, so a second open used to be refused by its own outer lock and time out), and the OS lock stays held
+    until the OUTERMOST exit. Another thread is kept out until then (it waits on the thread lock), and gets in after."""
+    import threading
+    import time as _time
+    from agentic_core.config import store_lock
+
+    store = tmp_path / "nested.json"
+    other: dict = {}
+
+    def _other():
+        with store_lock(store, timeout=5.0):
+            other["at"] = _time.monotonic()
+    t0 = _time.monotonic()
+    with store_lock(store, timeout=0.5):
+        with store_lock(str(store), timeout=0.5):                 # spelt differently: the same store
+            with store_lock(store, timeout=0.5):
+                assert not _store_lock_is_free(store)
+        assert not _store_lock_is_free(store), "a nested exit let go of the outer holder's lock"
+        th = threading.Thread(target=_other, daemon=True)
+        th.start()
+        _time.sleep(0.3)
+        assert "at" not in other, "another thread got in while this one held the lock"
+        left = _time.monotonic()
+    th.join(10)
+    assert other.get("at", 0) >= left, "the other thread never got the lock once it was let go"
+    assert _time.monotonic() - t0 < 5.0, "the nested entries waited out a timeout"
+    assert _store_lock_is_free(store)
+    with store_lock(store, timeout=0.5):                          # and it can be taken again afterwards
+        pass
+    assert _store_lock_is_free(store)
+
+
+def test_store_lock_refuses_a_stuck_holder_in_this_process(tmp_path, monkeypatch):
+    """Lock review 2 - the wait for ANOTHER THREAD of this process is bounded by the same caps as the wait for another
+    process (four timeouts in the background, the timeout plus the request grace inside a request): it used to wait on
+    the thread lock with no timeout, so a holder stuck in this process hung every later caller for ever. The refusal is
+    a TimeoutError, the stuck holder keeps its lock, and once it lets go the store is taken again."""
+    import threading
+    import time as _time
+    from agentic_core import config as _cfg
+    from agentic_core.config import store_lock
+
+    store = tmp_path / "stuck.json"
+    held, let_go = threading.Event(), threading.Event()
+
+    def _stuck():
+        with store_lock(store, timeout=5.0):
+            held.set()
+            let_go.wait(30)
+    th = threading.Thread(target=_stuck, daemon=True)
+    th.start()
+    assert held.wait(10)
+    try:
+        for in_request, cap in ((False, 4 * 0.25), (True, min(4 * 0.25, 0.25 + _cfg._REQUEST_GRACE))):
+            monkeypatch.setattr(_cfg, "_in_request", lambda r=in_request: r)
+            t0 = _time.monotonic()
+            try:
+                with store_lock(store, timeout=0.25):
+                    raise AssertionError("taken while another thread of this process held it")
+            except TimeoutError:
+                pass
+            took = _time.monotonic() - t0
+            assert cap * 0.9 <= took < cap + 2.0, (in_request, took)
+            assert not _store_lock_is_free(store) and th.is_alive(), "the refusal took the stuck holder's lock"
+    finally:
+        let_go.set()
+        th.join(10)
+    monkeypatch.setattr(_cfg, "_in_request", lambda: False)
+    with store_lock(store, timeout=2.0):
+        pass
+    assert _store_lock_is_free(store)
+
+
+def test_store_lock_serialises_threads(tmp_path):
+    """PR 479 review 3 - threads of one process, each with its own store_lock on one store, run the section one at a
+    time and lose no update; and a thread waiting on the lock another thread holds is not refused for it."""
+    import json
+    import threading
+    import time as _time
+    from agentic_core.config import atomic_write_json, read_json_reported, store_lock
+
+    store = tmp_path / "threads.json"
+    atomic_write_json(store, {"total": 0})
+    THREADS, CYCLES = 8, 25
+    state = {"inside": 0, "most": 0}
+    errors = []
+
+    def run():
+        try:
+            for _ in range(CYCLES):
+                with store_lock(store, timeout=30):
+                    state["inside"] += 1
+                    state["most"] = max(state["most"], state["inside"])
+                    doc = read_json_reported(store, {"total": 0})[0]
+                    _time.sleep(0)
+                    doc["total"] += 1
+                    atomic_write_json(store, doc)
+                    state["inside"] -= 1
+        except Exception as e:                                      # pragma: no cover - reported below
+            errors.append(e)
+    ths = [threading.Thread(target=run) for _ in range(THREADS)]
+    for th in ths:
+        th.start()
+    for th in ths:
+        th.join(180)
+    assert not errors and not any(th.is_alive() for th in ths), errors
+    assert state["most"] == 1, "two threads were inside the section at once"
+    assert json.loads(store.read_text(encoding="utf-8"))["total"] == THREADS * CYCLES
+    assert _store_lock_is_free(store)
 
 
 def test_cross_tenant_isolation_under_auth(tmp_path):
@@ -11062,16 +11294,13 @@ def test_w459_cca_decisions_are_serialised(monkeypatch):
     # a record lock held by ANOTHER PROCESS (a fresh lockfile beside the record) that cannot be acquired
     # is "busy" (503) within the short timeout, never a 10s event-loop freeze. (In-process threads
     # serialise on the per-path RLock, which has no deadline — that half is the thread race above.)
-    lockfile = CC._cca_path(cid).with_suffix(".json.lock")
-    lockfile.write_text("held by another process", encoding="utf-8")
     t0 = _t.monotonic()
-    try:
-        CC._update_change(cid, lambda fresh: None)
-        assert False, "a held lock must not be acquired"
-    except HTTPException as busy:
-        assert busy.status_code == 503 and "busy" in busy.detail
-    finally:
-        lockfile.unlink()
+    with _held_store_lock(CC._cca_path(cid)):
+        try:
+            CC._update_change(cid, lambda fresh: None)
+            assert False, "a held lock must not be acquired"
+        except HTTPException as busy:
+            assert busy.status_code == 503 and "busy" in busy.detail
     assert 2.0 <= _t.monotonic() - t0 <= 6.0
 
     # a TimeoutError raised INSIDE the section keeps its own origin
@@ -17187,20 +17416,9 @@ def test_w472_stores_refuse_never_replace_the_class(client, monkeypatch, tmp_pat
     with pytest.raises(StoreUnavailable):
         mutate_json(p, lambda d: dict(d, n=2), {})            # FU-053: mutate_json never mutates what it cannot read
     assert p.read_bytes() == before
-    # FU-021 — a stale lockfile that cannot be removed: the documented timeout still applies
+    # FU-021 — a lock another holder keeps: the documented timeout still applies, and the lock file is never removed
+    #  (PR 479 review 3: an OS lock, so there is no stale lockfile to break)
     store = tmp_path / "locked.json"
-    lockp = store.with_suffix(store.suffix + ".lock")
-    lockp.write_text("held by a crashed process")
-    old = _time.time() - 600
-    os.utime(lockp, (old, old))
-    real_unlink = os.unlink
-
-    def _stubborn(path, *a, **k):
-        if str(path) == str(lockp):
-            raise PermissionError("cannot remove")
-        return real_unlink(path, *a, **k)
-    monkeypatch.setattr(os, "unlink", _stubborn)
-    # bounded: the bug this guards spins forever, so the acquisition runs in a worker and is given 5 seconds
     import threading
     outcome: dict = {}
 
@@ -17212,12 +17430,12 @@ def test_w472_stores_refuse_never_replace_the_class(client, monkeypatch, tmp_pat
             outcome["result"] = "timeout"
         except Exception as e:                                          # pragma: no cover - reported, not hidden
             outcome["result"] = f"{e.__class__.__name__}: {e}"
-    worker = threading.Thread(target=_acquire, daemon=True)
-    worker.start()
-    worker.join(5.0)
-    assert outcome.get("result") == "timeout", outcome.get("result", "the lock loop never returned (it spun without its deadline)")
-    monkeypatch.undo()
-    real_unlink(lockp)
+    with _held_store_lock(store) as held:
+        worker = threading.Thread(target=_acquire, daemon=True)
+        worker.start()
+        worker.join(5.0)
+        assert outcome.get("result") == "timeout", outcome.get("result", "the lock loop never returned (it spun without its deadline)")
+        assert held.lockpath.exists()
 
     # ── the store table: every store the register named, every shape ──
     from agentic_core.economy import living_vsbs as lv
@@ -48892,8 +49110,9 @@ def test_w638_test_entities_are_quarantined_by_the_owners_rule_and_nothing_is_de
     _w("meta/gaas_v5_ueg.json", [{"event": "x", "vsb": "vsb-aaaa0001"}])
 
     def _snapshot():
+        #  a store's lock file is kept beside it and is no data (PR 479 review 3: an OS lock, never removed)
         return {str(p.relative_to(_d)).replace(chr(92), "/"): _h638.sha256(p.read_bytes()).hexdigest()
-                for p in sorted(_d.rglob("*")) if p.is_file()}
+                for p in sorted(_d.rglob("*")) if p.is_file() and p.suffix != ".lock"}
 
     _before = _snapshot()
 
@@ -95773,7 +95992,8 @@ def test_w1158_fu1294_the_genome_ledger_and_the_evidence_graph_live_under_the_da
     blocks = json.loads((tmp_path / "root" / "meta" / "genome_ledger.json").read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): a schema-2 block keeps its mutation (W1764)
     assert [b["zkp_proof"] for b in blocks] == ["w1158-fresh"] and blocks[0]["changed"] == {"w1158": 1}, blocks
-    assert sorted(os.listdir(tmp_path / "root" / "meta")) == ["genome_ledger.json"], "the write left a file beside it"
+    assert sorted(n for n in os.listdir(tmp_path / "root" / "meta") if not n.endswith(".lock")) == [
+        "genome_ledger.json"], "the write left a file beside it"           # its lock file is kept (PR 479 review 3)
     assert list(work.iterdir()) == [], ("written into the working directory", list(work.iterdir()))
     bare = tmp_path / "bare"
     bare.mkdir()
@@ -95827,7 +96047,8 @@ def test_w1158_fu1294_the_genome_ledger_and_the_evidence_graph_live_under_the_da
     #  a proof that cannot be written is in the new block alone, so the write fails part-way, after the blocks before it
     assert g.commit_mutation({"w1158_second": 2}, object()) is False
     assert led.read_bytes() == kept, "a write that failed part-way changed the ledger"
-    assert sorted(os.listdir(led.parent)) == ["genome_ledger.json"], "a failed write left a file beside the ledger"
+    assert sorted(n for n in os.listdir(led.parent) if not n.endswith(".lock")) == ["genome_ledger.json"], (
+        "a failed write left a file beside the ledger")                   # its lock file is kept (PR 479 review 3)
     assert GenomicRegistry(str(blocker / "x" / "genome_ledger.json")).commit_mutation({"w1158": 2}, "w1158-third") is False
 
     #  5. layer 1 is not kept across a restart and nothing else reads the layers; the journey says so
@@ -102226,7 +102447,9 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
                               start_new_session=True)
 
     def folder():
-        return {p.relative_to(data).as_posix(): p.read_bytes() for p in sorted(data.rglob("*")) if p.is_file()}
+        #  a store's lock file is kept beside it and is not its data (PR 479 review 3: an OS lock, never removed)
+        return {p.relative_to(data).as_posix(): p.read_bytes() for p in sorted(data.rglob("*"))
+                if p.is_file() and p.suffix != ".lock"}
     store.write_bytes(raw)
     (data / "jwt_secret.key").write_text("w1198 a made-up signing secret", encoding="utf-8")   # the first boot's
     before = folder()
@@ -102283,8 +102506,8 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
         assert store.read_bytes() == torn, "a store that could not be read whole was replaced"
     #  ...and a lock another writer keeps while core is imported (its import takes the lock to make the first account)
     store.write_bytes(raw)
-    lock = data / "users.json.lock"
-    lock.write_bytes(b"")
+    lock = _held_store_lock(data / "users.json")
+    lock.__enter__()
     try:
         held = folder()
         r = own_process("bob", typed="bob", short_lock=True)
@@ -102299,7 +102522,7 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
             "core imported" in r.stdout or "core not imported" in r.stdout), (r.returncode, r.stdout[-500:])
         assert folder() == held, "remove(), called first, wrote a store locked by another writer"
     finally:
-        lock.unlink()
+        lock.__exit__()
 
     #  R4. IN THIS PROCESS: the store read first is the one written, and is read whole again under its lock
     from agentic_core import config as _config
@@ -102367,8 +102590,8 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
     monkeypatch.setattr(_config, "store_lock", lambda path: real_lock(path, timeout=0.2))
     monkeypatch.setattr("builtins.input", lambda prompt="": "bob")
     held = mine.read_bytes()
-    here_lock = here / "users.json.lock"
-    here_lock.write_bytes(b"")
+    here_lock = _held_store_lock(here / "users.json")
+    here_lock.__enter__()
     try:
         try:
             with core._users_mutation():
@@ -102377,7 +102600,7 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
             busy = exc.detail
         got = rm.main(["bob"])
     finally:
-        here_lock.unlink()
+        here_lock.__exit__()
     out = capsys.readouterr()
     assert busy, "a held lock did not make core's 503, so this leg would be idle"
     assert got == 1 and (f"refused: the users store stayed locked by another writer ({busy}), so nothing was "
@@ -106628,7 +106851,8 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         m.setattr(os, "replace", no_room)
         failed = DC("w1205")      # the constructor returns: the platform still imports
         assert "could not be carried in" in (failed._store_incomplete or ""), failed._store_incomplete
-        assert sorted(p.name for p in d.iterdir()) == ["dcms_registry.json"], sorted(p.name for p in d.iterdir())
+        kept = sorted(p.name for p in d.iterdir() if p.suffix != ".lock")    # a lock file is kept (PR 479 review 3)
+        assert kept == ["dcms_registry.json"], kept
         assert (d / "dcms_registry.json").read_bytes() == old_bytes
     with monkeypatch.context() as m:
         d, led = iso(m, "l6e")
@@ -108534,7 +108758,7 @@ def test_w1210_every_duration_is_read_from_the_monotonic_clock(client, monkeypat
                                                 "the age of a peer's stored last-seen stamp"),
         "agentic_core/ai/native/orchestrator.py": ("time.time() - calendar.timegm(time.strptime(",
                                                    "the age of a stored ISO stamp"),
-        "agentic_core/config.py": ("_time.time() - _os.path.getmtime(", "the age of a lock file's mtime"),
+        #  CHANGED ON PURPOSE (PR 479 review 3): store_lock is an OS lock now and reads no lock file's age
         "agentic_core/api/organism_status.py": ("recent_cutoff = _time.time() - 30 * 86400",
                                                 "a cutoff against stored stamps"),
         #  CHANGED ON PURPOSE (W1712, 2026-11-28, review 1): products.py's forecast had an hour's cache by its file's
@@ -124217,7 +124441,8 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     for p, obj in writes:
         assert p == st.store_path(), ("the pack wrote outside its folder", p)
     assert writes and json.loads(writes[-1][1]) == json.loads(good), "the ledger was not written by the atomic helper"
-    assert not [p for p in (data / st.FOLDER).iterdir() if p.name != st.LEDGER], "the pack left a file beside its ledger"
+    assert not [p for p in (data / st.FOLDER).iterdir() if p.name != st.LEDGER and p.suffix != ".lock"], (
+        "the pack left a file beside its ledger")                         # its lock file is kept (PR 479 review 3)
 
     #  6. THE ALLOWANCE COMPARED (2026-27 above: the allowance is lower), then in 2025-26, step by step
     c = s["allowance_compared"]
@@ -134069,7 +134294,9 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     droot = data_path()
 
     def files():
-        return {p.relative_to(droot).as_posix(): p.stat().st_mtime_ns for p in droot.rglob("*") if p.is_file()}
+        #  a store's lock file is kept beside it and is no data (PR 479 review 3: an OS lock, never removed)
+        return {p.relative_to(droot).as_posix(): p.stat().st_mtime_ns for p in droot.rglob("*")
+                if p.is_file() and p.suffix != ".lock"}
 
     calls = {
         "memorisation-practice": [("GET", f"{prefix}/memorisation/1/2"), ("GET", f"{prefix}/memorisation/1/2/next"),
@@ -146993,7 +147220,8 @@ def test_w1764_the_genome_ledger_keeps_each_mutation_and_its_chain_is_checked_wh
     want = ({f"w1764_alt_{s}{i}" for s in "ab" for i in range(5)} | {f"w1764_thr_{s}{i}" for s in "ab" for i in range(15)}
             | {f"w1764_proc{i}" for i in range(15)})
     assert set(G.replay(on)) == want, sorted(want ^ set(G.replay(on)))[:6]
-    assert G(str(one)).current_genome["traits"] == G.replay(on) and not list(one.parent.glob("*.lock"))
+    assert G(str(one)).current_genome["traits"] == G.replay(on) and all(
+        _store_lock_is_free(str(p)[:-5]) for p in one.parent.glob("*.lock"))
 
     # -- the row, by title -------------------------------------------------------------------------------------------
     import pathlib
@@ -157879,7 +158107,7 @@ def test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and
         #  every file but the hold's own count of a review account's use (agentic_core/holds.py records it)
         out = {}
         for p in sorted(droot.rglob("*"))[:20000]:
-            if p.is_file() and p.name != _ra.USES_NAME:
+            if p.is_file() and p.name not in (_ra.USES_NAME, _ra.USES_NAME + ".lock"):   # and its lock file (PR 479)
                 out[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
         return out
     before = snapshot()
@@ -168004,7 +168232,7 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
     monkeypatch.setattr(_qa.httpx, "AsyncClient", _Client)
     first = client.get("/api/v1/qep/suwar")
     assert first.status_code == 200 and first.json()["total"] == 1, first.text[:300]
-    files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir())
+    files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir() if x.suffix != ".lock")   # its lock is kept
     assert files == ["suwar_index.json"] and len(fetched) == 1, (files, fetched)
     before = (tmp_path / "w1975-cache" / "suwar_index.json").stat().st_mtime_ns
     second = client.get("/api/v1/qep/suwar")
