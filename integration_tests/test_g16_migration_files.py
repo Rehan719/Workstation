@@ -1156,6 +1156,70 @@ def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(t
     assert left == [] and leaks(other) == [] and leaks(name) == []
 
 
+def test_w2114_r12b_a_snapshot_never_copies_a_customers_upload_and_an_erased_subjects_upload_stays_gone(
+        tmp_path, monkeypatch):
+    """r12b review of W2114's verify fix (72fc4524). A customer's upload as received (the quarantine and raw zones'
+    files) is never copied into a snapshot: no restore puts migrations/ back (NEVER_RESTORED_MIGRATIONS), so a copy
+    could never be restored, and it would outlive the subject's erasure until the snapshot aged out. ACCEPT:
+    L1 a held upload, a passed one named .json that is not JSON, and a passed CSV are each named in the manifest's
+       omitted list with why, and no file of the snapshot folder is an upload's or holds an upload's bytes; the
+       mandate's records and staging index are still copied, and the snapshot verifies;
+    L2 after the subject's erasure no file anywhere under the snapshot folder or the mandate's folder is the upload;
+       a restore of an upload's path is refused; a replay leaves it gone."""
+    from agentic_core.auth import erase_person as EP
+    from agentic_core.migration import execute as X, mandate as M, spec as S, staging as ST
+    from agentic_core.ops import snapshots as SN
+    monkeypatch.setattr(SN, "folder", lambda: tmp_path / "r12b_snapshots")
+    assert EP.held() is None, "a hold was left by an earlier test"
+    run = uuid.uuid4().hex[:8]
+    name = f"Cy Madeup{run}"
+    raw_bytes = f"name,tag\n{name},r12b-{run}-upload-only\n".encode("utf-8")
+    bad_bytes = ("{ not json r12b-" + run + "-held").encode("utf-8")
+    mid, by = _one_person_mandate()
+    passed = _land(mid, by, f"{name}.csv", raw_bytes)
+    _land(mid, by, "broken.json", bad_bytes)
+    held_bytes = _xlsx(lambda wb: [wb.active.append(["name"]), wb.active.append([f"held {run}"])])
+    held = _land(mid, by, "held.xlsm", held_bytes)
+    assert passed["zone"] == "raw" and held["zone"] == "quarantine", (passed, held)
+    ST.normalise(mid, S.identity())
+    ST.validate(mid, S.identity())
+    ref = None
+    for r in ST.zone_records(mid, "validated"):
+        X.upsert(mid, r["source_ref"], r["values"])
+        if r["values"].get("name") == name:
+            ref = r["source_ref"]
+    assert ref
+    folder = M.zone_path(mid)
+    uploads = sorted(p.relative_to(folder).as_posix() for z in ("quarantine", "raw") for d in ("files", "spill")
+                     for p in (folder / z / d).rglob("*") if p.is_file())
+    assert any(u.startswith("raw/files/") for u in uploads), uploads
+    assert any(u.startswith("quarantine/files/") for u in uploads), uploads
+    #  L1
+    snap = SN.take(by="r12b")["snapshot"]
+    man = SN.manifest(snap)
+    copied = [r["path"] for r in man["files"]]
+    for u in uploads:
+        rel = f"migrations/{mid}/{u}"
+        assert rel not in copied, rel
+        assert {"path": rel, "why": SN.CUSTOMER_UPLOAD_SAID} in man["omitted"], rel
+    assert f"migrations/{mid}/staging.json" in copied
+    files = [p for p in (SN.folder() / snap).rglob("*") if p.is_file()]
+    assert files and not [p for p in files if f"{mid}/raw/files" in p.as_posix()
+                          or f"{mid}/quarantine/files" in p.as_posix()]
+    assert not [p.name for p in files if any(x in p.read_bytes() for x in (raw_bytes, bad_bytes, held_bytes))]
+    assert SN.verify(snap, by="r12b")["state"] == "verified"
+    #  L2
+    ST.erase_subject(mid, [ref], by=by, reason="r12b a made-up subject")
+    assert not [p for p in folder.rglob("*") if p.is_file() and raw_bytes in p.read_bytes()]
+    assert not [p for p in (SN.folder() / snap).rglob("*") if p.is_file() and raw_bytes in p.read_bytes()]
+    with pytest.raises(SN.Refused):
+        SN._restorable(f"migrations/{mid}/{[u for u in uploads if u.startswith('raw/files/')][0]}")
+    rep = EP.replay(via="r12b replay")
+    assert rep["stopped"] is None and rep["held"] is None, rep
+    assert not [p for p in folder.rglob("*") if p.is_file() and raw_bytes in p.read_bytes()]
+    assert held["item_id"] not in copied
+
+
 def test_g16_no_module_the_round_wrote_executes_evaluates_imports_a_model_or_reaches_the_network():
     """Every module G16 wrote under agentic_core/migration/: no eval, exec, compile or __import__; no subprocess, socket,
     urllib, requests, httpx or pickle; no gateway, orchestrator or native AI import; no switch named or set; every

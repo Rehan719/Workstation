@@ -14,10 +14,11 @@ count; the files it did NOT copy, each with why (never a credential: a key, a se
 omitted and the live one is kept by a restore, and so are the stores that hold credentials under another name,
 CREDENTIAL_STORES (review 1); never the Owner's own records, the K_local model-tag key, a link, or the Owner's local
 preview, whose store is never snapshotted at all (NEVER_COPIED, OWNER_RECORDS, review 2); never a temporary file, a lock
-or a sandbox; never a file no register entry names); the chains; who took it. Refused, with nothing written, when the data volume's free space after the copy
-would fall below the readiness probe's floor (agentic_core/ops/probes.py floors). The newest KEEP (OPS_SNAPSHOTS_KEEP,
-recommended 7, the Owner's ruling MQ10 of 4 Dec 2026) are kept; older ones are removed after a new one is taken. The
-folder and its files are made readable by the server's user only.
+or a sandbox; never a customer's upload as received, the migration quarantine and raw zones' files, which no
+restore puts back (CUSTOMER_UPLOAD_SAID); never a file no register entry names); the chains; who took it. Refused,
+with nothing written, when the data volume's free space after the copy would fall below the readiness probe's floor
+(agentic_core/ops/probes.py floors). The newest KEEP (OPS_SNAPSHOTS_KEEP, recommended 7, the Owner's ruling MQ10 of 4
+Dec 2026) are kept; older ones are removed after a new one is taken. The folder and its files are made readable by the server's user only.
 
 VERIFY (verify()): the snapshot restored into a temporary isolated root outside the data root: every file's sha256
 re-read against the manifest, every JSON store read whole by the strict reader, every JSON-lines store line by line,
@@ -124,6 +125,16 @@ NEVER_RESTORED = {
 NEVER_RESTORED_MIGRATIONS = ("the migration stores (migrations/: mandates and the customer entities' list, appended "
                              "only, and the upload tickets, used once): an older copy would undo a revocation or hand a "
                              "customer business's records back to every administrator, so no restore puts one back")
+#  r12b review of W2114's verify fix - a customer's upload as received (the quarantine and raw zones' files) is never
+#  copied: no restore puts anything under migrations/ back (NEVER_RESTORED_MIGRATIONS), so a copy could never be
+#  restored; it would only outlive the subject's erasure (staging.erase_subject erases the live upload whole, and
+#  nothing erases a snapshot's copy until it ages out) and multiply the largest files on the disk by the snapshots kept.
+#  An upload is recovered only by the Owner's restore of the disk (FU-1288), and the erasure journal's replay erases
+#  again any upload of an erased subject that such a restore brings back (FU-2712)
+CUSTOMER_UPLOAD_SAID = ("a customer's upload as received (the migration quarantine and raw zones' files): never "
+                        "copied; no restore puts migrations/ back, so a copy would only outlive a data subject's "
+                        "erasure; it is recovered only by the Owner's restore of the disk, after which the erasure "
+                        "journal's replay erases again any upload of an erased subject")
 _SNAP_ID = re.compile(r"^snp-[0-9a-f]{12}$")
 
 
@@ -201,6 +212,16 @@ def _records(p: pathlib.Path) -> Optional[int]:
     return None
 
 
+def _customer_upload(rel: str) -> bool:
+    """A customer's uploaded file as received (G16, W3105/W3106): data/migrations/<mandate_id>/<quarantine|raw>/
+    <files|spill>/..., the quarantine and raw zones' kept bytes (and the counted copies of nested archive members while
+    they are screened), never a store the platform writes. A file named .json there is whatever the customer sent (it
+    may be invalid JSON, and is held so)."""
+    parts = pathlib.PurePosixPath(str(rel).replace("\\", "/")).parts
+    return (len(parts) >= 5 and parts[0] == "migrations" and parts[2] in ("quarantine", "raw")
+            and parts[3] in ("files", "spill"))
+
+
 def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[str, str]]]:
     """(the files to copy with their path under the root and register entries, the files omitted with why)."""
     from agentic_core import retention
@@ -230,6 +251,9 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
                 continue
             if name.startswith(".") or name.endswith((".tmp", ".lock")) or ".before-restore-" in name:
                 omitted.append({"path": rel, "why": "a temporary file, a lock or a kept pre-restore copy"})
+                continue
+            if _customer_upload(rel):
+                omitted.append({"path": rel, "why": CUSTOMER_UPLOAD_SAID})
                 continue
             if rel in CREDENTIAL_STORES:
                 omitted.append({"path": rel, "why": CREDENTIAL_STORES[rel]})
@@ -397,15 +421,6 @@ def _save_manifest(sid: str, m: Dict[str, Any]) -> None:
 
 # ── verify ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def _customer_upload(rel: str) -> bool:
-    """A customer's uploaded file as received (G16, W3105/W3106): data/migrations/<mandate_id>/<zone>/files/..., the
-    quarantine and raw zones' kept bytes, screened and read by the migration readers, never a store the platform
-    writes. A file named .json there is whatever the customer sent (it may be invalid JSON, and is held so), so its
-    snapshot is verified by its bytes only, never by a store's parser."""
-    parts = pathlib.PurePosixPath(str(rel).replace("\\", "/")).parts
-    return len(parts) >= 5 and parts[0] == "migrations" and parts[3] == "files"
-
-
 def _check_file(p: pathlib.Path, row: Dict[str, Any]) -> Optional[str]:
     from agentic_core.config import StoreUnavailable, read_json_strict
     if not p.exists():
@@ -413,7 +428,7 @@ def _check_file(p: pathlib.Path, row: Dict[str, Any]) -> Optional[str]:
     if _sha(p) != row["sha256"]:
         return "its bytes are not the bytes the snapshot recorded (sha256 differs)"
     if _customer_upload(row.get("path", "")):
-        return None
+        return None                                     # a snapshot taken before uploads were omitted: bytes only
     if p.suffix == ".json":
         try:
             read_json_strict(p, None)
