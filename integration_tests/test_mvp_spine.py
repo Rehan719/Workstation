@@ -132433,7 +132433,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
     #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
     #  W3401 (2026-12-11), ON PURPOSE: W3401's entry (the Owner's ruling of 11 December) is above W3024's, later too
+    #  W3402 (2026-12-12), ON PURPOSE: W3402's entry (the Owner's ruling of 12 December) is above W3401's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
+               or "(W3402)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -141055,7 +141057,8 @@ _W1958_NEW = ("agentic_core/auth/child_accounts.py", "agentic_core/api/child_mod
 _W1958_ROWS = ("A made-up child's review account sees the adult app", "No consent record names each AI feature",
                "The Children's Code's fifteen standards are not recorded", "No census of the routes a child account",
                "A teacher can be linked to a child's circle with no vetting record",
-               "No safeguarding lead is named")
+               #  W3402 (2026-12-12), ON PURPOSE: FU-2076 retitled on the Owner's ruling of 12 Dec (the lead is named)
+               "OWNER: basic safeguarding training after build complete")
 
 
 def _w1958_files_scan(roots, marker: bytes) -> list:
@@ -141140,7 +141143,9 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         ("recitation_scoring", True, True, ca.COMING_CHILD), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
-    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (False, ca.NO_LEAD_YET, list(ca.URGENT))
+    #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
+    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (True, "", list(ca.URGENT))
+    assert ca.SAFEGUARDING_LEAD == "the Owner"
     rest = json.dumps({k: v for k, v in home.items() if k != "no_ranking"}).lower()
     assert not re.search(r"streak|rank|leaderboard|points|badge|\bxp\b|come back tomorrow|don't break", rest), rest
     for k in ("adm", "user", "adult", "other"):
@@ -141269,10 +141274,12 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
 
     #  L6 - tell someone, to the safeguarding queue
     r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
-    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, False), r.text[:200]
+    #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
+    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
     assert q.status_code == 200 and [m["text"] for m in q.json()["messages"]] == [f"a made-up worry {tag}"]
-    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["said"] == ca.NO_LEAD_YET
+    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["lead_named"] is True
+    assert q.json()["messages"][0]["lead_named"] is True and q.json()["messages"][0]["to"] == "the safeguarding lead"
     for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
         assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
     src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")
@@ -181928,6 +181935,8 @@ _W2822_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "RE
 #  W3401 - the Owner's words of 2026-12-11 (about 21:40 UK time), deciding every open recommendation of that day's paper
 _W3401_WORDS = ("I want to go with all your recommendations, ensure pre release to public everything is build complete "
                 "product")
+#  W3402 - the Owner's words of 2026-12-12 (about 12:20 UK time), accepting the recommendations put in chat that day
+_W3402_WORDS = '"go with your recommendations"'
 
 
 def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owners_twelve_decisions_wait_as_rows():
@@ -183816,6 +183825,15 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
                 out.append(f"{code} ({r['id']}): decided on 2026-12-11 and not recorded with the Owner's words")
             if r["id"] in still or f"Deciding {code} (" in notes:
                 out.append(f"{code} ({r['id']}): decided on 2026-12-11 and still asked of the Owner")
+            continue
+        #  W3402 (2026-12-12), ON PURPOSE: the Owner's ruling of 12 Dec ("go with your recommendations") closed OD-R6
+        #  (the two sittings, docs/OWNER_SITTINGS.md) and OD-M3 (the MCP test runs at Sitting 1): closed by W3402 with
+        #  the Owner's words, off both of the Owner's lists
+        if r.get("closed_by") == "W3402":
+            if code not in ("OD-M3", "OD-R6") or _W3402_WORDS not in str(r.get("close_note") or ""):
+                out.append(f"{code} ({r['id']}): closed by W3402 without the Owner's words of 2026-12-12")
+            if r["id"] in still or f"Deciding {code} (" in notes:
+                out.append(f"{code} ({r['id']}): decided on 2026-12-12 and still asked of the Owner")
             continue
         if not (r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by")
                 and "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"]
@@ -190288,11 +190306,78 @@ def test_w3400_mq22_the_recirculation_preflight_no_longer_constructs_the_simulat
     assert not [n for n in _ast.walk(tree) if isinstance(n, _ast.Name) and "Reconfigulator" in n.id]
     from agentic_core.governance.uci_interceptor import RecirculationPreflight
     assert not hasattr(RecirculationPreflight(), "reconfigulator")
-    #  the repair call itself is the Owner's decision (FU-2208, C3 of the 11 Dec paper): unchanged and still open
-    assert "self.regulator.repair(" in src
+    #  W3402 (2026-12-12), ON PURPOSE: the repair call was the Owner's decision (FU-2208, C3 of the 11 Dec paper); the
+    #  Owner ruled on 12 Dec that it is fixed now, so the call is gone and the row is closed by W3402
+    #  (test_w3402_fu2208_a_failed_action_reads_as_failed_never_as_repaired holds the behaviour)
+    assert not [n for n in _ast.walk(tree) if isinstance(n, _ast.Attribute) and n.attr == "repair"]
     reg = _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
     row = next(r for r in reg["items"] if r.get("id") == "FU-2208")
-    assert row["status"] == "open" and row["slot"] == "OWNER"
+    assert row["status"] == "done" and row.get("closed_by") == "W3402"
+
+
+def test_w3402_fu2208_a_failed_action_reads_as_failed_never_as_repaired():
+    """W3402 (FU-2208; the Owner's ruling of 2026-12-12, C3 of 11 Dec: the failure stands as a failure). The avatar
+    recirculation pre-flight answered an intercepted action that raised with the simulated Regulator's repair inside a
+    "success" result, so the failure read to its caller as a repaired fault. Held: the action's own exception reaches
+    the caller unchanged; no repair is called; nothing the pre-flight records or returns says fixed, reconciled,
+    excised or recovered; the failure is recorded as not repaired; a passing action is unchanged."""
+    import asyncio as _aio
+    import json as _json
+    import pathlib as _pl
+    from agentic_core.governance.uci_interceptor import RecirculationPreflight
+
+    class _ActionFailed(RuntimeError):
+        pass
+
+    async def _fails():
+        raise _ActionFailed("the action's own failure")
+
+    async def _passes():
+        return {"ok": "the caller's own output"}
+
+    pre = RecirculationPreflight("w3402-guard")
+    repairs, logged = [], []
+
+    async def _repair(fault, tier="HDR"):
+        repairs.append((fault, tier))
+        return {**fault, "repair_status": "recovered", "tier": tier}
+
+    _orig_log = pre.ueg.log_minimisation_event
+
+    async def _capture(kind, payload):
+        logged.append((kind, payload))
+        return await _orig_log(kind, payload)
+
+    pre.regulator.repair = _repair
+    pre.ueg.log_minimisation_event = _capture
+    out, raised = None, None
+    try:
+        out = _aio.run(pre.intercept({"intent": "ratify"}, _fails))
+    except _ActionFailed as e:
+        raised = e
+    assert raised is not None and str(raised) == "the action's own failure", (
+        "a failed action did not read as failed to its caller", out)
+    assert repairs == [], ("the simulated Regulator was asked to repair a failed action", repairs)
+    flat = _json.dumps(logged, default=str)
+    for word in ("fixed", "reconciled", "excised", "recovered", "repair_status", "uci_self_healing"):
+        assert f'"{word}"' not in flat, ("the pre-flight recorded a repair for a failed action", word, flat[:400])
+    failed = [p for k, p in logged if k == "uci_action_failed"]
+    assert len(failed) == 1 and failed[0]["repaired"] is False, logged
+    assert "the action's own failure" in failed[0]["error"], logged
+    assert not [k for k, _ in logged if "converged_complete" in str(k)], "a failed action was recorded as completed"
+    #  a passing action is unchanged: its own output, in a success result
+    ok = _aio.run(RecirculationPreflight("w3402-guard-ok").intercept({"intent": "ratify"}, _passes))
+    assert ok["status"] == "success" and ok["result"] == {"ok": "the caller's own output"}, ok
+    #  the source: no repair call is left in the pre-flight, and the register row is closed by this round
+    root = _pl.Path(__file__).resolve().parent.parent
+    src = (root / "agentic_core/governance/uci_interceptor.py").read_text(encoding="utf-8")
+    import ast as _ast
+    calls = [n.func.attr for n in _ast.walk(_ast.parse(src)) if isinstance(n, _ast.Call)
+             and isinstance(n.func, _ast.Attribute)]
+    assert "repair" not in calls, "the pre-flight still calls a repair"
+    reg = _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    row = next(r for r in reg["items"] if r.get("id") == "FU-2208")
+    assert row["status"] == "done" and row.get("closed_by") == "W3402", row
 
 
 #  ================================================================================================================

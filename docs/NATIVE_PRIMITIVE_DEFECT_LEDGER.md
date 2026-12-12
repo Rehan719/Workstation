@@ -349,8 +349,8 @@ inflated into an incident.
   Ziegler-Nichols tuning method and not that method: it multiplies `kp` by 1.01 or 0.99 on the size of one error, where
   Ziegler-Nichols sets the gains from the ultimate gain and period of a sustained oscillation. It runs only inside
   `update_homeostasis` with `auto_tune` true; the class is reached (the UCI interceptor,
-  `agentic_core/governance/uci_interceptor.py`, constructs it with the default `auto_tune=False` and calls `repair`),
-  and no reached module calls `update_homeostasis` or sets `auto_tune`. The class's docstring and the method's now say
+  `agentic_core/governance/uci_interceptor.py`, constructs it with the default `auto_tune=False`, and called `repair`
+  until W3402), and no reached module calls `update_homeostasis` or sets `auto_tune`. The class's docstring and the method's now say
   so. If revived: implement the method it is named for, or rename it to what it does.
 
 ## Entry added by W2101 (ATS's fence; for the Owner's later decision)
@@ -370,3 +370,7 @@ the Owner's to decide, and the interceptor's behaviour is as it was.
   reads, to its caller, as a repaired fault. ATS and the service desk never reach either class (`agentic_core/ops/fence.py`,
   guard test_w2101); `agentic_core/genetic_immune/reconfigulator.py` repeats the simulation and nothing imports it. For
   the Owner: keep the call and have the answer say "not repaired", or let the action's failure stand as a failure.
+  RESOLVED by W3402 (FU-2208 closed) on the Owner's ruling of 2026-12-12 (C3 of 11 Dec: the failure stands as a
+  failure): the pre-flight no longer calls `Regulator.repair()` when an action raises; it records `uci_action_failed`
+  with `repaired: false` and re-raises the action's own exception, so its caller reads the failure as a failure. Guard:
+  test_w3402_fu2208_a_failed_action_reads_as_failed_never_as_repaired.

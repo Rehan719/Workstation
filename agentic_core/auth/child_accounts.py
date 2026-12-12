@@ -22,8 +22,9 @@ CHILD MODE: answers keep to age-appropriate learning topics; a question about th
 "ask your teacher or your parent or guardian"; no ranking, streaks or nudges; a recording is scored on this platform's
 own machine (never sent out) and not kept unless the guardian switched keeping on; high privacy by default. Contact: a
 child account reaches only its own screens (core.child_may_call), so no adult it does not know can reach it; no
-messaging is built for a child. "Tell someone" is on every child page and goes to the safeguarding lead's queue; no lead
-is named yet (the Owner's to name), and the page says so and shows the urgent routes.
+messaging is built for a child. "Tell someone" is on every child page and goes to the safeguarding lead's queue, which the
+administrator's account reads; the lead is the Owner (the Owner's ruling of 2026-12-12, W3402), and the page shows the
+urgent routes.
 """
 from __future__ import annotations
 
@@ -100,7 +101,11 @@ KEEP_ON = ("The guardian switched keeping on: a recording is kept on this platfo
            "and erased if consent is withdrawn.")
 
 #  ── "TELL SOMEONE" AND THE SAFEGUARDING LEAD ─────────────────────────────────────────────────────────────────────
-SAFEGUARDING_LEAD = None               # FU-CA-6: the Owner names the lead; until then the queue is the Owner's to read
+#  W3402 (FU-2076) - the Owner's ruling of 2026-12-12 ("go with your recommendations"; E3 of 11 Dec): the Owner is the
+#  named safeguarding lead, for the review and preview stage (made-up children only). Named by role, never by a personal
+#  name. The queue stays the administrator's to read (GET /api/v1/child-mode/safeguarding), the Owner's own account, so a
+#  child's "tell someone" message still reaches the Owner. The lead's training is after build complete (FU-2076, open).
+SAFEGUARDING_LEAD = "the Owner"
 TELL_SOMEONE = ("If something online or offline has upset you or made you feel unsafe, you can tell someone here. "
                 "A grown-up whose job is keeping children safe will read it.")
 NO_LEAD_YET = ("No safeguarding lead is named yet, so a message here is kept for the platform's Owner to read and pass "
