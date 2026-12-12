@@ -69,28 +69,28 @@ const ObjectiveCell: React.FC<{ objective: string; index: number; usageArea?: st
   };
   const selected = proposal?.selection?.selected || [];
   return (
-    <div data-testid={`domains-objective-${index}`} className="space-y-1 border-t border-slate-800 pt-2">
-      <p className="text-[11px] text-slate-300">{objective}</p>
+    <div data-testid={`domains-objective-${index}`} className="space-y-1 border-t border-subtle pt-2">
+      <p className="text-xs text-ink-secondary">{objective}</p>
       <button type="button" data-testid={`domains-cell-ask-${index}`} disabled={busy} onClick={ask}
-        className="text-[10px] px-3 py-1 rounded-lg bg-slate-800 text-highlight font-bold">What would deliver this?</button>
+        className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-highlight font-bold">What would deliver this?</button>
       {proposal && (
-        <div data-testid={`domains-cell-proposal-${index}`} className="text-[10px] text-slate-400 space-y-1">
+        <div data-testid={`domains-cell-proposal-${index}`} className="text-xs text-ink-muted space-y-1">
           <p>{proposal.what_this_is}</p>
           {selected.length > 0
             ? <p>Proposed: {selected.map((s: any) => s.name || s.id).join(', ')}</p>
             : <p>{proposal.selection?.uncovered_basis || proposal.suggestion_basis}</p>}
           {selected.length > 0 && !run && (
             <button type="button" data-testid={`domains-cell-run-${index}`} disabled={busy} onClick={runIt}
-              className="text-[10px] px-3 py-1 rounded-lg border border-slate-700 text-slate-300">Run it</button>
+              className="text-xs px-3 py-1 rounded-lg border border-subtle text-ink-secondary">Run it</button>
           )}
         </div>
       )}
       {run && (
-        <p data-testid={`domains-cell-ran-${index}`} className="text-[10px] text-slate-400">
+        <p data-testid={`domains-cell-ran-${index}`} className="text-xs text-ink-muted">
           Ran as {run.run_id}: attempted {(run.attempted || []).join(', ') || 'nothing'}. {run.attempt_basis}
         </p>
       )}
-      {msg && <p role="status" className="text-[10px] text-amber-400" data-testid={`domains-cell-message-${index}`}>{msg}</p>}
+      {msg && <p role="status" className="text-xs text-warn" data-testid={`domains-cell-message-${index}`}>{msg}</p>}
     </div>
   );
 };
@@ -110,48 +110,48 @@ export const CockpitDomains: React.FC<{ vsbId: string; objectives?: string[]; do
       setAnswer(await r.json());
     }).catch(() => { if (asked.current === id) setUnread('The Domains could not be read: the backend did not answer.'); });
   }, [vsbId]);
-  if (unread) return <p role="status" data-testid="cockpit-domains-unread" className="text-xs text-amber-400">{unread}</p>;
-  if (!answer) return <p data-testid="cockpit-domains-reading" className="text-xs text-slate-500">Reading the Domains…</p>;
+  if (unread) return <p role="status" data-testid="cockpit-domains-unread" className="text-xs text-warn">{unread}</p>;
+  if (!answer) return <p data-testid="cockpit-domains-reading" className="text-xs text-ink-muted">Reading the Domains…</p>;
   const area = answer.domains.some(d => d.domain === domain) ? domain : undefined;
   return (
     <div data-testid="cockpit-domains" className="space-y-4">
-      <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="cockpit-domains-basis">{answer.basis}</p>
+      <p className="text-xs text-ink-muted leading-relaxed" data-testid="cockpit-domains-basis">{answer.basis}</p>
       <div className="grid md:grid-cols-2 gap-3">
         {answer.domains.map(d => (
-          <div key={d.domain} data-testid={`cockpit-domain-${d.domain}`} className="p-3 rounded-xl border border-slate-800 space-y-1">
+          <div key={d.domain} data-testid={`cockpit-domain-${d.domain}`} className="p-3 rounded-xl border border-subtle space-y-1">
             <a href={d.page} className="text-sm font-bold text-highlight underline">{d.label}</a>
-            {d.price_said && <p className="text-[10px] text-slate-400">{d.price_said}</p>}
+            {d.price_said && <p className="text-xs text-ink-muted">{d.price_said}</p>}
             <ul className="space-y-0.5">
               {d.tools.map(t => (
-                <li key={t.endpoint} className="text-[10px] text-slate-300">
-                  <a href={d.page} className="underline">{t.tool}</a> <span className="text-slate-500">— {t.tier_label}</span>
+                <li key={t.endpoint} className="text-xs text-ink-secondary">
+                  <a href={d.page} className="underline">{t.tool}</a> <span className="text-ink-muted">— {t.tier_label}</span>
                 </li>
               ))}
             </ul>
           </div>
         ))}
-        <div data-testid="cockpit-domain-qep" className="p-3 rounded-xl border border-slate-800 space-y-1">
+        <div data-testid="cockpit-domain-qep" className="p-3 rounded-xl border border-subtle space-y-1">
           <a href={answer.qep.page} className="text-sm font-bold text-highlight underline">{answer.qep.label || answer.qep.name}</a>
-          {answer.qep.price_said && <p className="text-[10px] text-slate-400">{answer.qep.price_said}</p>}
+          {answer.qep.price_said && <p className="text-xs text-ink-muted">{answer.qep.price_said}</p>}
         </div>
       </div>
       <div data-testid="cockpit-domains-records" className="space-y-1">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Records that concern this entity</p>
-        <p className="text-[10px] text-slate-500">{answer.records.said}</p>
-        {answer.records.agreements.map(a => <p key={a.id} className="text-[11px] text-slate-300">Agreement: {a.title || a.id}</p>)}
-        {answer.records.assets.map(a => <p key={a.id} className="text-[11px] text-slate-300">Asset: {a.what || a.id}</p>)}
-        {answer.records.gmp_said && <p data-testid="cockpit-domains-gmp-said" className="text-[10px] text-slate-500">{answer.records.gmp_said}</p>}
+        <p className="text-xs font-semibold text-ink-muted">Records that concern this entity</p>
+        <p className="text-xs text-ink-muted">{answer.records.said}</p>
+        {answer.records.agreements.map(a => <p key={a.id} className="text-xs text-ink-secondary">Agreement: {a.title || a.id}</p>)}
+        {answer.records.assets.map(a => <p key={a.id} className="text-xs text-ink-secondary">Asset: {a.what || a.id}</p>)}
+        {answer.records.gmp_said && <p data-testid="cockpit-domains-gmp-said" className="text-xs text-ink-muted">{answer.records.gmp_said}</p>}
         {(answer.records.gmp || []).map(g => (
-          <p key={g.record_id} data-testid="cockpit-domains-gmp" className="text-[11px] text-slate-300">
+          <p key={g.record_id} data-testid="cockpit-domains-gmp" className="text-xs text-ink-secondary">
             GMP record: {g.record_id}{g.kind ? ` (${g.kind})` : ''}{g.state ? ` - ${g.state}` : ''}
           </p>
         ))}
-        {answer.not_listed.map(s => <p key={s} className="text-[10px] text-slate-500">{s}</p>)}
+        {answer.not_listed.map(s => <p key={s} className="text-xs text-ink-muted">{s}</p>)}
       </div>
       <div data-testid="cockpit-domains-objectives" className="space-y-2">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Your objectives and the Instrument Cell</p>
+        <p className="text-xs font-semibold text-ink-muted">Your objectives and the Instrument Cell</p>
         {(objectives || []).length === 0
-          ? <p className="text-[10px] text-slate-500">This entity's plan holds no objective yet, so there is nothing to ask the Instrument Cell about.</p>
+          ? <p className="text-xs text-ink-muted">This entity's plan holds no objective yet, so there is nothing to ask the Instrument Cell about.</p>
           : (objectives || []).map((o, i) => <ObjectiveCell key={`${i}-${o}`} objective={o} index={i} usageArea={area} />)}
       </div>
     </div>

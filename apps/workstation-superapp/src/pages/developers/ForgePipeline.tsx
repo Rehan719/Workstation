@@ -95,9 +95,9 @@ export const ForgePipeline: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Forge</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Digital Resource Forge</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Forge</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Digital Resource Forge</h1>
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           Compose the IDBO's digital resources — Petri Dish · Incubator · Laboratory · Factory · Generator · Simulator · Reactor —
           into a <span className="text-highlight">swarm-orchestrated cascade pipeline</span> (AI CEO frames → resources process → CoE integrates),
           producing integrated multi-type outputs for Concept→Commercialisation.
@@ -106,28 +106,28 @@ export const ForgePipeline: React.FC = () => {
       </header>
 
       <Card className="p-6">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-4">Select &amp; order resources</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-4">Select &amp; order resources</h3>
         <div className="grid grid-cols-1 @[560px]:grid-cols-2 @[900px]:grid-cols-4 gap-2">
           {resources.map(r => {
             const sel = selected.includes(r.id);
             return (
-              <button key={r.id} type="button" onClick={() => toggle(r.id)} className={`text-left p-3 rounded-xl border transition-all ${sel ? 'bg-highlight/10 border-highlight/50' : 'bg-slate-900 border-slate-800'}`}>
+              <button key={r.id} type="button" onClick={() => toggle(r.id)} className={`text-left p-3 rounded-xl border transition-all ${sel ? 'bg-highlight/10 border-highlight/50' : 'bg-surface border-subtle'}`}>
                 <div className="flex items-center justify-between mb-1">
                   <FlaskConical size={13} className="text-highlight" />
                   {sel && <Check size={12} className="text-highlight" />}
                 </div>
-                <p className="text-[11px] font-black text-white">{r.name}</p>
-                <p className="text-[8px] text-slate-600 italic">{r.biomimetic}</p>
+                <p className="text-xs font-black text-ink">{r.name}</p>
+                <p className="text-xs text-ink-muted italic">{r.biomimetic}</p>
               </button>
             );
           })}
         </div>
-        {selected.length > 0 && <p className="text-[9px] font-mono text-highlight mt-3">pipeline: {selected.join(' → ')}</p>}
+        {selected.length > 0 && <p className="text-xs font-mono text-highlight mt-3">pipeline: {selected.join(' → ')}</p>}
         {/* W508 (P2.8(4)) — each SELECTED stage can be configured, which is what makes these resources
             reconfigurable in practice rather than in their registry entry. */}
         {selected.length > 0 && (
           <div className="mt-4 space-y-2" data-testid="forge-stage-config">
-            <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">
+            <p className="text-xs font-semibold text-ink-muted">
               Per-stage configuration · one key=value per line · reaches that stage's prompt
             </p>
             {selected.map(id => {
@@ -136,8 +136,8 @@ export const ForgePipeline: React.FC = () => {
               return (
                 <div key={id} className="flex gap-2 items-start">
                   <div className="w-28 shrink-0 pt-2">
-                    <span className="block text-[9px] font-mono text-slate-500">{id}</span>
-                    <span className="block text-[8px] text-slate-600" data-testid="forge-stage-declared">
+                    <span className="block text-xs font-mono text-ink-muted">{id}</span>
+                    <span className="block text-xs text-ink-muted" data-testid="forge-stage-declared">
                       {keys === null ? 'its keys were not read'
                         : Object.keys(keys).length ? `declares ${Object.entries(keys).map(([k, t]) => `${k} (${t})`).join(', ')}`
                         : 'declares no key'}
@@ -149,19 +149,19 @@ export const ForgePipeline: React.FC = () => {
                     onChange={e => setStageConfig({ ...stageConfig, [id]: e.target.value })}
                     rows={2}
                     placeholder={first ? `${first}=…` : 'key=value'}
-                    className="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[10px] font-mono text-white placeholder:text-slate-700 focus:outline-none focus:border-highlight/40 resize-none"
+                    className="flex-1 bg-surface border border-subtle rounded-lg px-2 py-1.5 text-xs font-mono text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/40 resize-none"
                   />
                 </div>
               );
             })}
             {unreadableLines.length > 0 && (
-              <p className="text-[9px] font-bold text-amber-400" data-testid="forge-config-unreadable">
+              <p className="text-xs font-bold text-warn" data-testid="forge-config-unreadable">
                 these lines have no <span className="font-mono">=</span> and are NOT sent:{' '}
                 <span className="font-mono">{unreadableLines.join(' · ')}</span>
               </p>
             )}
             {undeclaredKeys.length > 0 && (
-              <p className="text-[9px] font-bold text-amber-400" data-testid="forge-config-undeclared">
+              <p className="text-xs font-bold text-warn" data-testid="forge-config-undeclared">
                 these keys are not ones their stage declares, and are sent as typed all the same:{' '}
                 <span className="font-mono">{undeclaredKeys.join(' · ')}</span>
               </p>
@@ -171,13 +171,13 @@ export const ForgePipeline: React.FC = () => {
       </Card>
 
       <Card className="p-8 space-y-5">
-        <textarea value={objective} onChange={e => setObjective(e.target.value)} rows={3} placeholder="Objective to forge — e.g. 'A halal meal-prep subscription for busy professionals'" className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50 resize-none" />
+        <textarea value={objective} onChange={e => setObjective(e.target.value)} rows={3} placeholder="Objective to forge — e.g. 'A halal meal-prep subscription for busy professionals'" className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
         <div className="flex items-center gap-4">
-          <Button onClick={run} disabled={running || !objective.trim() || selected.length === 0} className="flex items-center gap-2 bg-highlight text-sovereign">
+          <Button onClick={run} disabled={running || !objective.trim() || selected.length === 0} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <Hammer size={16} />}
             {running ? 'Forging pipeline…' : 'Run Forge Pipeline'}
           </Button>
-          {error && <p className="text-vital text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
+          {error && <p className="text-danger text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
         </div>
       </Card>
 
@@ -185,7 +185,7 @@ export const ForgePipeline: React.FC = () => {
         <div className="space-y-3">
           {/* W1975 (F05) - every call of the run floor-served: said first, in plain words */}
           {floorCalls > 0 && <NoModelNotice calls={floorCalls} what="this run" />}
-          <div className="text-[9px] font-mono text-slate-500 flex items-center gap-2 flex-wrap">
+          <div className="text-xs font-mono text-ink-muted flex items-center gap-2 flex-wrap">
             <span>{result.run_id} · {result.pipeline.join(' → ')}</span>
           {/* W508 (P2.8(4)) — RERUN. POST /forge/runs/{id}/rerun has existed with no control to call it, and
               its backend dropped every per-stage config when rebuilding the pipeline, so a "rerun" ran
@@ -209,11 +209,11 @@ export const ForgePipeline: React.FC = () => {
               } catch (e: any) { setError(errorMessage(e)); }
               setRerunning(false);
             }}
-            className="text-[9px] font-black uppercase tracking-widest text-highlight hover:text-white transition-colors disabled:opacity-40">
+            className="text-xs font-semibold text-highlight hover:text-ink transition-colors disabled:opacity-40">
             {rerunning ? 'Rerunning…' : 'Rerun with the same configuration'}
           </button>
           {(result as any).rerun_basis && (
-            <span className="text-[9px] text-slate-500" data-testid="forge-rerun-basis">{(result as any).rerun_basis}</span>
+            <span className="text-xs text-ink-muted" data-testid="forge-rerun-basis">{(result as any).rerun_basis}</span>
           )}
             {/* W494 — the verdict, and what it covers: the gate screens the intent label and a constant
                 attestation sentence, never the pipeline's output. */}
@@ -225,7 +225,7 @@ export const ForgePipeline: React.FC = () => {
             </span>
             <NoModelDetails fold={floorCalls > 0}>
             {(() => { const b = provenanceMapBadge(result.ai_provenance?.served_by, result.ai_provenance?.any_external);
-              return <span data-testid="forge-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+              return <span data-testid="forge-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
             </NoModelDetails>
           </div>
           <FallbackFold fold={floorCalls > 0}>
@@ -233,37 +233,37 @@ export const ForgePipeline: React.FC = () => {
           {/* W979 (FU-399 part 12) - THE FRAMING. The run returns the AI CEO's framing of the objective, the stages
               run after it, and the page never showed it. What served it is kept with it now. */}
           <Card className="p-4 border-slate-800/80">
-            <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">AI CEO framing</p>
-            <p className="text-[9px] font-bold text-slate-600 mb-2" data-testid="forge-ceo-served-by">Served by: {servedBy(result.ceo_served_by)}.</p>
+            <p className="text-xs font-semibold text-ink-muted mb-1">AI CEO framing</p>
+            <p className="text-xs font-bold text-ink-muted mb-2" data-testid="forge-ceo-served-by">Served by: {servedBy(result.ceo_served_by)}.</p>
             {/* W1255 - the framing, each stage's output and the integrated deliverable are rendered by the shared renderer */}
-            <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-testid="forge-ceo-framing"><RichText text={result.ceo_framing} /></div>
+            <div className="text-sm text-ink-secondary leading-relaxed space-y-1" data-testid="forge-ceo-framing"><RichText text={result.ceo_framing} /></div>
           </Card>
           {result.stage_outputs.map((s, i) => (
             <Card key={i} className="p-0 overflow-hidden border-slate-800/80">
-              <button type="button" data-testid="forge-stage-toggle" onClick={() => setOpen(open === String(i) ? '' : String(i))} className={`w-full flex items-center justify-between p-4 text-left ${open === String(i) ? 'bg-slate-800/30' : ''}`}>
-                <div className="flex items-center gap-3"><FlaskConical size={13} className="text-highlight" /><p className="font-black text-white text-sm">{s.name}</p><span className="text-[9px] text-slate-600 italic">{s.biomimetic}</span></div>
-                {open === String(i) ? <ChevronUp size={13} className="text-slate-500" /> : <ChevronDown size={13} className="text-slate-500" />}
+              <button type="button" data-testid="forge-stage-toggle" onClick={() => setOpen(open === String(i) ? '' : String(i))} className={`w-full flex items-center justify-between p-4 text-left ${open === String(i) ? 'bg-surface-raised/30' : ''}`}>
+                <div className="flex items-center gap-3"><FlaskConical size={13} className="text-highlight" /><p className="font-black text-ink text-sm">{s.name}</p><span className="text-xs text-ink-muted italic">{s.biomimetic}</span></div>
+                {open === String(i) ? <ChevronUp size={13} className="text-ink-muted" /> : <ChevronDown size={13} className="text-ink-muted" />}
               </button>
               {open === String(i) && <div className="px-4 pb-5 border-t border-slate-800/50 pt-3">
                 {/* W490 (refutation) — each stage is a persona prompt through the gateway. W805 (FU-823): the API
                     now records what served EACH stage, so the card says it rather than pointing at the run badge. */}
-                <p className="text-[9px] font-bold text-slate-600 mb-2" data-testid="forge-stage-scope">
+                <p className="text-xs font-bold text-ink-muted mb-2" data-testid="forge-stage-scope">
                   Composed by a persona prompt through the gateway, served by {s.served_by ?? 'nothing — the call failed'}.
                   {/* W979 (FU-399 part 12) - what the stage is, in the server's words (W803's kind_basis), not typed here */}
                   {' '}What the stage is: <span data-testid="forge-stage-kind">{s.kind_basis ?? 'not stated by the server'}</span>.
                 </p>
-                <div data-testid="forge-stage-output" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={s.output} /></div></div>}
+                <div data-testid="forge-stage-output" className="text-sm text-ink-secondary leading-relaxed space-y-1"><RichText text={s.output} /></div></div>}
             </Card>
           ))}
           <Card className="p-6 border-highlight/30 bg-highlight/5">
             <div className="flex items-center gap-2 mb-3"><Rocket size={16} className="text-highlight" /><h3 className="font-black text-highlight uppercase tracking-widest text-sm">Integrated Deliverable</h3>
               {(() => { const b = provenanceMapBadge(result.ai_provenance?.served_by, result.ai_provenance?.any_external);
                 //  W979 (FU-399 part 12) - the title said no stage's own provenance was recorded, untrue since W805
-                return <span data-testid="forge-deliverable-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}
+                return <span data-testid="forge-deliverable-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}
                   title={`${b.title ?? ''} — this counts every call in the run: the framing, each stage and the integration. What served each one is said where it is shown.`}>whole run: {b.label}</span>; })()}</div>
-            <p className="text-[9px] font-bold text-slate-600 mb-2" data-testid="forge-integration-served-by">Served by: {servedBy(result.integration_served_by)}.</p>
-            <div data-testid="forge-integrated-deliverable" className="text-sm text-slate-200 leading-relaxed space-y-1"><RichText text={result.integrated_deliverable} /></div>
-            <p className="text-[10px] text-slate-500 mt-3">Next: establish this as a living VSB IDBO entity via Genesis.</p>
+            <p className="text-xs font-bold text-ink-muted mb-2" data-testid="forge-integration-served-by">Served by: {servedBy(result.integration_served_by)}.</p>
+            <div data-testid="forge-integrated-deliverable" className="text-sm text-ink-secondary leading-relaxed space-y-1"><RichText text={result.integrated_deliverable} /></div>
+            <p className="text-xs text-ink-muted mt-3">Next: establish this as a living VSB IDBO entity via Genesis.</p>
           </Card>
           </div>
           </FallbackFold>

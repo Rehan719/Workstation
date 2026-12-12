@@ -110,7 +110,7 @@ export const SearchMeshModal: React.FC<SearchMeshModalProps> = ({ open, onClose 
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[300] flex items-start justify-center pt-[14vh] bg-sovereign/80 backdrop-blur-sm"
+        className="fixed inset-0 z-[300] flex items-start justify-center pt-[14vh] bg-canvas/80 backdrop-blur-sm"
         onClick={onClose}
       >
         <motion.div
@@ -118,25 +118,25 @@ export const SearchMeshModal: React.FC<SearchMeshModalProps> = ({ open, onClose 
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96 }}
           transition={{ duration: 0.15 }}
-          className="w-full max-w-2xl bg-slate-950 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden"
+          className="w-full max-w-2xl bg-overlay border border-subtle rounded-3xl shadow-2xl overflow-hidden"
           onClick={e => e.stopPropagation()}
         >
           {/* Search input */}
-          <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-800">
-            <Search size={17} className="text-aura shrink-0" />
+          <div className="flex items-center gap-3 px-6 py-4 border-b border-subtle">
+            <Search size={17} className="text-accent shrink-0" />
             <input
               ref={inputRef}
               value={query}
               onChange={e => { setQuery(e.target.value); setFocused(0); }}
               placeholder="Search Sovereign Mesh…"
-              className="flex-1 bg-transparent border-none outline-none text-base font-bold placeholder-slate-600 text-white"
+              className="flex-1 bg-transparent border-none outline-none text-base font-bold placeholder-slate-600 text-ink"
             />
             {query && (
-              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" title="Clear search" className="p-1 text-slate-600 hover:text-white transition-colors">
+              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" title="Clear search" className="p-1 text-ink-muted hover:text-ink transition-colors">
                 <X size={14} />
               </button>
             )}
-            <button type="button" onClick={onClose} aria-label="Close search" title="Close search" className="p-1.5 text-slate-600 hover:text-white transition-colors border-l border-slate-800 pl-3 ml-1">
+            <button type="button" onClick={onClose} aria-label="Close search" title="Close search" className="p-1.5 text-ink-muted hover:text-ink transition-colors border-l border-subtle pl-3 ml-1">
               <X size={16} />
             </button>
           </div>
@@ -144,11 +144,11 @@ export const SearchMeshModal: React.FC<SearchMeshModalProps> = ({ open, onClose 
           {/* Results */}
           <div className="max-h-[420px] overflow-y-auto custom-scrollbar p-3">
             {filteredFlat.length === 0 ? (
-              <p className="text-center text-slate-600 font-bold text-sm py-10">No results for "{query}"</p>
+              <p className="text-center text-ink-muted font-bold text-sm py-10">No results for "{query}"</p>
             ) : (
               Object.entries(grouped).map(([category, items]) => (
                 <div key={category} className="mb-3">
-                  <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-600 px-3 mb-1.5">{category}</p>
+                  <p className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted px-3 mb-1.5">{category}</p>
                   {items.map(item => {
                     const idx = globalIdx++;
                     return (
@@ -157,17 +157,17 @@ export const SearchMeshModal: React.FC<SearchMeshModalProps> = ({ open, onClose 
                         onClick={() => go(item)}
                         onMouseEnter={() => setFocused(idx)}
                         className={`w-full flex items-center gap-4 px-4 py-2.5 rounded-xl transition-all group text-left ${
-                          focused === idx ? 'bg-aura/10' : 'hover:bg-slate-900/60'
+                          focused === idx ? 'bg-accent/10' : 'hover:bg-surface/60'
                         }`}
                       >
-                        <div className={`p-2 rounded-lg shrink-0 transition-colors ${focused === idx ? 'bg-aura/10 text-aura' : 'bg-slate-900 text-slate-500'}`}>
+                        <div className={`p-2 rounded-lg shrink-0 transition-colors ${focused === idx ? 'bg-accent/10 text-accent' : 'bg-surface text-ink-muted'}`}>
                           <item.icon size={15} />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-black text-white truncate">{item.label}</p>
-                          <p className="text-[10px] text-slate-500 font-bold truncate">{item.description}</p>
+                          <p className="text-sm font-black text-ink truncate">{item.label}</p>
+                          <p className="text-xs text-ink-muted font-bold truncate">{item.description}</p>
                         </div>
-                        <ArrowRight size={13} className={`shrink-0 transition-colors ${focused === idx ? 'text-aura' : 'text-slate-700'}`} />
+                        <ArrowRight size={13} className={`shrink-0 transition-colors ${focused === idx ? 'text-accent' : 'text-ink-muted'}`} />
                       </button>
                     );
                   })}
@@ -177,11 +177,11 @@ export const SearchMeshModal: React.FC<SearchMeshModalProps> = ({ open, onClose 
           </div>
 
           {/* Footer hints */}
-          <div className="px-6 py-3 border-t border-slate-800 flex items-center gap-5 text-[10px] font-black text-slate-600">
-            <span><kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-[9px] mr-1">↑↓</kbd>Navigate</span>
-            <span><kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-[9px] mr-1">↵</kbd>Open</span>
-            <span><kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-[9px] mr-1">Esc</kbd>Close</span>
-            <span className="ml-auto text-slate-700">{filteredFlat.length} results</span>
+          <div className="px-6 py-3 border-t border-subtle flex items-center gap-5 text-xs font-black text-ink-muted">
+            <span><kbd className="px-1.5 py-0.5 bg-surface-raised rounded text-xs mr-1">↑↓</kbd>Navigate</span>
+            <span><kbd className="px-1.5 py-0.5 bg-surface-raised rounded text-xs mr-1">↵</kbd>Open</span>
+            <span><kbd className="px-1.5 py-0.5 bg-surface-raised rounded text-xs mr-1">Esc</kbd>Close</span>
+            <span className="ml-auto text-ink-muted">{filteredFlat.length} results</span>
           </div>
         </motion.div>
       </div>

@@ -7,7 +7,9 @@ import React from 'react';
 import { provenanceBadge } from '../../lib/api';
 import { Card, Badge } from '@workstation/ui';
 import { BarChart3, Users, Zap, PieChart, ArrowUpRight } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+//  W2408 (merged round G12, D06; P11.16) - the chart says what it shows, has its table, and draws from the tokens
+import { ChartFrame, CHART_AXIS, CHART_GRID, CHART_SURFACE, SIMULATED_DASH, chartColour } from '../../components/ChartFrame';
 
 // W407 — the four stat cards below were HARDCODED ("$4.2B", "+28%", "2.4x", "0.99") and rendered
 // identically whatever the model returned, and the chart read data.projections.* unconditionally.
@@ -49,12 +51,12 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-center gap-2">
         <span data-testid="model-provenance" title={prov.title}
-              className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${prov.cls}`}>
+              className={`text-xs font-black uppercase px-2 py-0.5 rounded ${prov.cls}`}>
           {prov.label}
         </span>
       </div>
       {(data?.sim_results_note || data?.projections_note || data?.generated === false) && (
-        <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">
+        <p role="status" className="text-xs font-bold text-warn leading-relaxed">
           {data?.detail || data?.sim_results_note || data?.projections_note}
         </p>
       )}
@@ -62,43 +64,50 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
          {/* W1019 — a "Market Size" card read data.market_size, a field the route never asks the model for and no
              writer of a simulation emits, so it said "—" over every one. Removed, as the alignment card was. */}
          <StatCard label="ROI Efficiency" value={fmtPct(sim?.aro_efficiency?.resource_optimization_gain)} icon={Zap} color="text-highlight" />
-         <StatCard label="Swarm Multiplier" value={fmtNum(sim?.bto_roadmap?.implementation_speed_multiplier, "x")} icon={Users} color="text-vital" />
+         <StatCard label="Swarm Multiplier" value={fmtNum(sim?.bto_roadmap?.implementation_speed_multiplier, "x")} icon={Users} color="text-danger" />
          {/* W460 (P1.12) — a green "GaaS Alignment" card showed a number the MODEL invented in its JSON; the
              constitutional gate never scored this plan. Removed rather than relabelled. */}
       </div>
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-8">
-         <Card className="@[440px]:col-span-8 p-8 border-slate-900 bg-slate-950/40">
-            <h3 className="text-sm font-black text-white uppercase tracking-widest mb-10 flex items-center gap-3">
-               <BarChart3 size={18} className="text-aura" />
+         <Card className="@[440px]:col-span-8 p-8 border-subtle bg-overlay/40">
+            <h3 className="text-sm font-semibold text-ink mb-10 flex items-center gap-3">
+               <BarChart3 size={18} className="text-accent" />
                Revenue Projections (LTSA Offering)
             </h3>
             {chartData.length === 0 ? (
-               <p className="text-xs text-slate-500 italic py-10">
+               <p className="text-xs text-ink-muted italic py-10">
                   The model returned no financial projections, so none are charted.
                </p>
             ) : (
+            <ChartFrame
+               title="Projected revenue, years 1, 3 and 5"
+               units="Revenue as the model returned it (no currency is stated in its answer)"
+               source={`Source: this simulation's projections (${prov.label}); projected, not measured.`}
+               basis="simulated"
+               table={{ columns: ['Year', 'Projected revenue'], rows: chartData.map(d => [d.name, d.value]) }}
+               data-testid="projections-chart"
+            >
             <div className="h-[300px] w-full">
                <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
-                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#475569', fontSize: 10, fontWeight: 'bold'}} />
-                     <YAxis axisLine={false} tickLine={false} tick={{fill: '#475569', fontSize: 10, fontWeight: 'bold'}} />
+                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} vertical={false} />
+                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: CHART_AXIS, fontSize: 12}} />
+                     <YAxis axisLine={false} tickLine={false} tick={{fill: CHART_AXIS, fontSize: 12}} />
                      <Tooltip
-                        contentStyle={{backgroundColor: '#020617', border: '1px solid #1e293b', borderRadius: '12px'}}
-                        itemStyle={{color: '#64ffda', fontSize: '10px', fontWeight: 'black', textTransform: 'uppercase'}}
+                        contentStyle={{backgroundColor: CHART_SURFACE, border: `1px solid ${CHART_GRID}`, borderRadius: '12px'}}
+                        itemStyle={{color: chartColour(0), fontSize: '12px'}}
                      />
-                     <Bar dataKey="value" radius={[8, 8, 0, 0]}>
-                        {chartData.map((entry, index) => (
-                           <Cell key={`cell-${index}`} fill={index === 2 ? '#64ffda' : '#1e293b'} />
-                        ))}
-                     </Bar>
+                     {/* a projection is a simulation: its bars are dashed and only lightly filled */}
+                     <Bar dataKey="value" radius={[8, 8, 0, 0]} fill={chartColour(0)} fillOpacity={0.35}
+                        stroke={chartColour(0)} strokeDasharray={SIMULATED_DASH} />
                   </BarChart>
                </ResponsiveContainer>
             </div>
+            </ChartFrame>
             )}
          </Card>
 
-         <Card className="@[440px]:col-span-4 p-8 bg-aura/5 border-aura/20 flex flex-col justify-between">
+         <Card className="@[440px]:col-span-4 p-8 bg-accent/5 border-aura/20 flex flex-col justify-between">
             <div>
                {/* W489 (sweep S5.13, C3) — these were JSX LITERALS: a hard-coded attrition-reduction
                    figure, a constant adoption verdict and a three-quarters-full meter, all rendered
@@ -112,21 +121,21 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
                    model's real market_summary and roi_analysis were rendered nowhere at all. Reading a
                    field that does not exist is the same defect as inventing one. These two are what
                    synthesis/api.py actually asks the model for. */}
-               <h3 className="text-sm font-black text-white uppercase tracking-widest mb-6">Market Summary</h3>
+               <h3 className="text-sm font-semibold text-ink mb-6">Market Summary</h3>
                {data?.market_summary || data?.roi_analysis ? (
                  <div className="space-y-3">
                    {data?.market_summary && (
-                     <p className="text-xs text-slate-400 font-bold leading-relaxed">{data.market_summary}</p>
+                     <p className="text-xs text-ink-muted font-bold leading-relaxed">{data.market_summary}</p>
                    )}
                    {data?.roi_analysis && (
-                     <p className="text-[11px] text-slate-500 font-bold leading-relaxed">
-                       <span className="text-slate-400 uppercase tracking-widest text-[9px] block mb-1">ROI analysis</span>
+                     <p className="text-xs text-ink-muted font-bold leading-relaxed">
+                       <span className="text-ink-muted uppercase tracking-widest text-xs block mb-1">ROI analysis</span>
                        {data.roi_analysis}
                      </p>
                    )}
                  </div>
                ) : (
-                 <p className="text-xs text-slate-500 font-bold leading-relaxed" data-testid="no-market-strategy">
+                 <p className="text-xs text-ink-muted font-bold leading-relaxed" data-testid="no-market-strategy">
                    The model returned no market summary, so none is shown.
                  </p>
                )}
@@ -142,8 +151,8 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
           deleted, rendered even when the model returned nothing at all. It now shows the simulation's
           OWN parameters, and says so when there are none rather than showing someone else's numbers
           as this run's. */}
-      <Card className="p-8 border-slate-900 bg-slate-950/20">
-         <h3 className="text-sm font-black text-white uppercase tracking-widest mb-6 flex items-center gap-3">
+      <Card className="p-8 border-subtle bg-overlay/20">
+         <h3 className="text-sm font-semibold text-ink mb-6 flex items-center gap-3">
             <PieChart size={18} className="text-highlight" />
             Simulation Parameters
          </h3>
@@ -158,7 +167,7 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
                ))}
             </div>
          ) : (
-            <p className="text-xs text-slate-500 font-bold leading-relaxed" data-testid="no-sim-parameters">
+            <p className="text-xs text-ink-muted font-bold leading-relaxed" data-testid="no-sim-parameters">
                No simulation parameters were returned{data?.generated === false ? ' — the model produced no simulation for this model' : ''}.
                Nothing is shown here rather than a set of example figures.
             </p>
@@ -169,21 +178,21 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
 };
 
 const StatCard = ({ label, value, icon: Icon, color }: any) => (
-  <Card className="p-6 flex items-center gap-6 bg-slate-950/40 border-slate-900">
-     <div className={`p-4 rounded-2xl bg-slate-900 border border-slate-800 ${color}`}>
+  <Card className="p-6 flex items-center gap-6 bg-overlay/40 border-subtle">
+     <div className={`p-4 rounded-2xl bg-surface border border-subtle ${color}`}>
         <Icon size={24} />
      </div>
      <div>
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{label}</p>
-        <p className="text-2xl font-black text-white">{value}</p>
+        <p className="text-xs font-black text-ink-muted uppercase tracking-widest">{label}</p>
+        <p className="text-2xl font-black text-ink">{value}</p>
      </div>
   </Card>
 );
 
 const SimParam = ({ label, value, detail }: any) => (
-  <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800">
-     <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">{label}</p>
-     <p className="text-sm font-black text-white uppercase">{value}</p>
-     <p className="text-[9px] text-aura font-bold mt-2">{detail}</p>
+  <div className="p-6 rounded-2xl bg-surface/50 border border-subtle">
+     <p className="text-xs font-semibold text-ink-muted mb-1">{label}</p>
+     <p className="text-sm font-black text-ink uppercase">{value}</p>
+     <p className="text-xs text-accent font-bold mt-2">{detail}</p>
   </div>
 );

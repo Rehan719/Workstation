@@ -174,7 +174,7 @@ export const Dialog: React.FC<DialogProps> = ({
       >
         <div data-testid={rest['data-testid']} className={`flex h-full w-full flex-col overflow-hidden ${panelClassName}`.trim()}>
           <div className={hideTitle ? 'sr-only' : 'flex shrink-0 items-center justify-between gap-3 border-b border-subtle px-6 py-4'}>
-            <h2 id={titleId} className="text-sm font-black uppercase tracking-widest text-accent">{title}</h2>
+            <h2 id={titleId} className="text-sm font-semibold text-accent">{title}</h2>
             {!hideTitle && (
               <button type="button" onClick={() => closeRef.current()} aria-label={closeLabel ?? t('dialog.close', 'Close')}
                       title={closeLabel ?? t('dialog.close', 'Close')} className="rounded-md p-1 text-ink-muted hover:text-ink">
@@ -209,7 +209,7 @@ export const Dialog: React.FC<DialogProps> = ({
       <div data-testid={rest['data-testid']}
            className={`${PANEL[edge]} flex flex-col overflow-hidden ${variant === 'dialog' ? 'mt-24' : ''} ${panelClassName}`.trim()}>
         <div className={hideTitle ? 'sr-only' : 'flex shrink-0 items-center justify-between gap-3 border-b border-subtle px-6 py-4'}>
-          <h2 id={titleId} className="text-sm font-black uppercase tracking-widest text-accent">{title}</h2>
+          <h2 id={titleId} className="text-sm font-semibold text-accent">{title}</h2>
           {!hideTitle && (
             <button type="button" onClick={() => closeRef.current()} aria-label={closeLabel ?? t('dialog.close', 'Close')}
                     title={closeLabel ?? t('dialog.close', 'Close')} className="rounded-md p-1 text-ink-muted hover:text-ink">

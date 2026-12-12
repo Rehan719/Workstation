@@ -645,18 +645,18 @@
   {
    "id": "H41",
    "what": "the light theme, the appearance switch, focus mode and saved layouts (Phase 11)",
-   "built_by": "P11.5; W2402 (merged round D02, with W2403)",
+   "built_by": "P11.5; W2402 (merged round D02, with W2403); focus mode and saved layouts: W2406 (merged round G12, D04)",
    "built": true,
    "site": {
     "file": "agentic_core/api/appearance.py",
     "check": "_holds.is_open(\"H41\", who)",
-    "asked_by": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens"
+    "asked_by": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens; W2406: lib/layoutMemory.ts useLayoutsOpen reads the same answer (the provider offers light only where it opens), and components/layout/Shell.tsx keeps the layout per sign-in and offers focus mode only where it opens"
    },
    "how": "gate",
    "opens_to_the_public_when": "the Owner's dated release, with everything else held in Phase 11, after completion (MQ29, ruled 4 Dec)",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "never for a child's account; focus mode and saved layouts join this row when their rounds build them (D04); the dark lift, the 12px floor and reduced motion are defect fixes for every account and are not held",
+   "review_note": "never for a child's account; focus mode and saved layouts joined this row when D04 built them (W2406, merged round G12): for every other account the shell's layout lives for the visit only and focus mode is not offered; the dark lift, the 12px floor and reduced motion are defect fixes for every account and are not held",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {

@@ -35121,7 +35121,7 @@
     },
     {
       "id": "FU-2171",
-      "title": "48 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test",
+      "title": "43 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test",
       "why": "Found in W1771 (merged round M39, 2026-12-04), closing the page-guard census's row (W1738's recommendation). scripts/page_guard_census.py (W1738) classes each spine test that names a page by what it claims; a seen claim (a data-testid, markup, an aria-label, a placeholder or a title) held by no rendered test beside it is held only by a substring scan of the page's source, which can find a string present that no person ever sees (W579's first rendered guard found exactly that). W1771 rendered the claims P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS; totals.open_clause_legs_scan_only 0); the scan-only claims whose test an open plan item names stay on the page-guard census's row; the 320 others are listed in docs/PAGE_GUARD_CENSUS.json (scan_only_no_open_clause, each row marked \"no open item's clause\"). ACCEPT: each is rendered against a captured answer beside its scan (RENDERS) or re-classed with its reason (OVERRIDES), the census re-written, and this row's count falls with them; it closes at 0. Low: no open plan item names their tests, and each scan still holds its string in the source.",
       "source": "W1771 (merged round M39, with W1761 and W1770; 2026-12-04), found while closing the page-guard census's row",
       "found": "2026-12-04",
@@ -35133,7 +35133,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason.",
+      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). G12 (F06's last part, merged round G12, 2026-12-12): 275 of the scan-only seen claims are now held beside their scans by a render (W1976_HELD) and 9 re-classed with their reasons, so 43 remain held only by a scan. Three more are held: W492's (what serves on the Native AI page, by a case added to NativeAI.test.tsx on W1976's capture), W724's and W1970's (a statute provision drawn word for word with what travels with it, closing words after the limbs with no \"()\", a line set out as a list said so: StatutePanel.provision.test.tsx on a new capture, scripts/round_tools/captures/g12_statute_capture.py, the publisher replaced by the made-up sample and no model asked); two are re-classed: test_w3400_pr479_'s seen markers are an HTML document the preview's door marks, and test_w1958_'s App.tsx's closing tags read for the gate's order (OVERRIDES, each with its reason). The 43 left need a capture of a state no kept script yet makes (the probe of every rendered test's page at its end, run in G12, found most of their data-testids drawn by no test on a captured answer: VSBCockpit, GenesisJourney, VSBEconomy, SwarmIntelligence and the cell panel's runs) and are not closed here; the row stays open with its count. Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason.",
       "slot_source": "P5.1 (one tenant, concept to commercial output): the page-guard census carried on, the page guards a person's view needs (the census's row rode P5.1)",
       "tier": 3,
       "batched_into": {
@@ -35533,7 +35533,7 @@
       "slot": "P4.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W2406 (merged round G12, D04, 2026-12-12): not built in G12. The merged plan's G12 row does not list this row, and its ACCEPT is a served header the perimeter sends and a guard reads from the served shell (a server change, P4.1's), with the synthesis studio's website preview and the preview's marked pages to be admitted by it; G12 changed index.html only to name the favicon. The pre-paint script is unchanged, so its hash in W2401's notes still holds. It rides P4.1 for the round that builds the served headers.",
       "slot_source": "the perimeter P4.1 closes before sign-in is switched on is where a served header belongs; no route owns index.html",
       "tier": 3,
       "batched_into": {
@@ -36634,11 +36634,10 @@
     {
       "id": "FU-2237",
       "title": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface",
-      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure.",
+      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure. W2408 (merged round G12, D06, 2026-12-12): page wave 1 moved these pages to the semantic tokens, so the census now says some of the same pairs by their new names (slate-400, -500 and -600 as text are ink-muted, white is ink, sovereign is accent-ink, aura is accent, vital and rose as text are danger, green-400 and emerald as text are ok; slate-900 behind is surface, slate-800 surface-raised): `dark: ink-muted on accent` `dark: accent-ink on surface-raised` `dark: ink on vital` `dark: accent-ink on surface` `dark: accent on accent` `dark: accent-ink on vital/20` `dark: black on surface` `dark: danger on accent` `dark: ink on emerald-600` `dark: ink on violet-500` `dark: ink-muted on amber-500` `dark: ink-muted on emerald-500` `dark: ink-muted on highlight` `dark: ink-muted on violet-500` `dark: ink-muted on white` `dark: ok on green-400` `light: ink-muted on accent` `light: accent-ink on surface-raised` `light: ink on vital` `light: accent-ink on surface` `light: accent on accent` `light: accent-ink on vital/20` `light: black on surface` `light: danger on accent` `light: ink on violet-500` `light: ink-muted on amber-500` `light: ink-muted on emerald-500` `light: ink-muted on highlight` `light: ink-muted on violet-500` `light: ink-muted on white` `light: ok on green-400`.",
       "source": "W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7",
       "found": "2026-12-05",
       "files": [
-        "docs/CONTRAST_CENSUS.json",
         "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
         "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
         "apps/workstation-superapp/src/components/layout/Header.tsx",
@@ -36667,6 +36666,7 @@
         "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
         "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx",
         "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+        "docs/CONTRAST_CENSUS.json",
         "packages/ui/src/CommandCenter.tsx",
         "packages/ui/src/RealmSelector.tsx"
       ],
@@ -42340,6 +42340,70 @@
         "by": "W2904",
         "on": "2026-12-12"
       }
+    },
+    {
+      "id": "FU-2700",
+      "title": "The installed app has no icon of its own: no web app manifest names the IDBO mark",
+      "why": "W2406 (merged round G12, D04; P11.11 clause 1) made the IDBO mark the favicon (public/favicon.svg, drawn from the header's own paths, named by index.html). The clause also asks for it as the PWA icon, and the tree has no web app manifest (public/ holds only sw.js), so there is nothing for an installed app to read an icon from. ACCEPT: a manifest served beside the pages names the mark (SVG and the PNG sizes installers ask for) and the app's name; a guard reads it from the built pages; nothing else of an install is claimed.",
+      "source": "W2406 (merged round G12, D04)",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/index.html",
+        "apps/workstation-superapp/public/favicon.svg"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.11 clause 1 (the mark as the PWA icon) is the clause this leaves open",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2411",
+        "file": "apps/workstation-superapp/index.html",
+        "by": "W2406",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2701",
+      "title": "The Active/Rest/Evolution mode is still kept in the shared store and greys two controls, though nothing can set it any more",
+      "why": "W2406 (merged round G12, D04; P11.11, MQ34 ruled 4 Dec) took the mode selector out of the header and the Apply REST Mode action out of the dock's channels (CommandCenter.tsx): they were the only writers. packages/shared/store.ts still holds currentMode and setCurrentMode, Sidebar.tsx still greys the navigation while it is REST and CommandCenter.tsx still greys its launcher, so the reading code is dead. ACCEPT: the mode, its setter and the two greys are removed (or one reader is given a writer that does something a person can use), with the guard that no file sets or reads a mode nothing writes.",
+      "source": "W2406 (merged round G12, D04)",
+      "found": "2026-12-12",
+      "files": [
+        "packages/shared/store.ts",
+        "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
+        "packages/ui/src/CommandCenter.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the header's mode selector (P11.11 clause 2, MQ34) was the writer; its readers are left",
+      "tier": 3
+    },
+    {
+      "id": "FU-2702",
+      "title": "83 class literals in page wave 1 still draw palette names because a guard or a rendered test reads them by name",
+      "why": "W2408 (merged round G12, D06; P11.15 clause 2): scripts/token_codemod.py never edits a literal a spine guard pins (P11.1's list), a string an integration test that names the file reads, or a class a rendered test of the file reads by name (a selector such as span.text-white, toHaveClass, className.toContain); its dry run lists each of the 83 with the guard's string. They keep the palette names the rest of their pages left (page wave 1's uses fell 80.1%, from 6,413 to 1,274, these among the rest). ACCEPT: each guard or rendered test reads what the page says or a data-testid instead of a class (changed on purpose, its reason said), the codemod is run again on the file, and its dry run lists no skip but Arabic script and data-testids.",
+      "source": "W2408 (merged round G12, D06)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/token_codemod.py",
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
+      "tier": 3
     }
   ],
   "routes": [

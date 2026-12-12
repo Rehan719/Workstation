@@ -1,15 +1,16 @@
-import React, { useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useWorkstationBiometrics } from '../../hooks/useWorkstationBiometrics';
 import { useIdentity } from '../../lib/useIdentity';   // W2407 first-impression pass (D4): who is signed in
 import { BiometricStatus } from '../BiometricStatus';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { CommandPalette } from './CommandPalette';
-import { FourthColumn } from './FourthColumn';
+import { Dock } from './Dock';   // W2406 (merged round G12, D04; P11.12) - the one contextual dock
 import { useStore } from '@workstation/shared';
 import { useResilientWebSocket } from '../../hooks/useResilientWebSocket';
 import { getToken } from '../../lib/auth';
-import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from 'react-resizable-panels';
+import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelGroupHandle, type ImperativePanelHandle } from 'react-resizable-panels';
 import { AvatarWidget } from '../avatar/AvatarWidget';
 import { VoiceVisualizer } from '../avatar/VoiceVisualizer';
 import { ConversationPanel } from '../avatar/ConversationPanel';
@@ -18,7 +19,10 @@ import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu dra
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
-import { progressWidthClass, heightClass, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
+import { heightClass, footerStep, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
+//  W2406 (P11.12 clause 3) - the layout, kept per sign-in and cleared at a change of who is signed in (held with H41)
+import { DEFAULT_LAYOUT, forgetOtherLayouts, readLayout, resetLayout, saveLayout, useLayoutsOpen, useSignInKey,
+         type ShellLayout } from '../../lib/layoutMemory';
 
 interface ShellProps {
   children: (activeTab: string) => React.ReactNode;
@@ -57,23 +61,72 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
 
   const avatar = useAvatarSession();
 
-  // Track inner panel sizes so footer sections align with panels above
-  const [innerSizes, setInnerSizes] = useState<number[]>([60, 30, 10]);
-
-  const [isFourthCollapsed, setIsFourthCollapsed] = useState(true);
-  const fourthPanelRef = useRef<ImperativePanelHandle>(null);
-
-  const toggleFourthColumn = () => {
-    if (isFourthCollapsed) {
-      fourthPanelRef.current?.resize(20);
-      setIsFourthCollapsed(false);
-    } else {
-      fourthPanelRef.current?.collapse();
-      setIsFourthCollapsed(true);
-    }
+  //  W2406 (merged round G12, D04; P11.12) - THE LAYOUT: the navigation's share, the dock (width, fold, tab) and the
+  //  footer's height. Kept under the sign-in held now where saved layouts open (H41, the appearance hold: the Owner's
+  //  review accounts until the release), read again at each change of who is signed in, and never written elsewhere;
+  //  for everyone else it lives for this visit, and a change of who is signed in puts the defaults back
+  const layoutsOpen = useLayoutsOpen();
+  const signIn = useSignInKey();
+  const [layout, setLayoutState] = useState<ShellLayout>(DEFAULT_LAYOUT);
+  const layoutNow = useRef<ShellLayout>(DEFAULT_LAYOUT);
+  const groupRef = useRef<ImperativePanelGroupHandle>(null);
+  const navRef = useRef<ImperativePanelHandle>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const updateLayout = useCallback((part: Partial<ShellLayout>) => {
+    const next = { ...layoutNow.current, ...part };
+    layoutNow.current = next;
+    setLayoutState(next);
+    if (layoutsOpen) saveLayout(next);
+  }, [layoutsOpen]);
+  const drawNav = (share: number | null) => {
+    const s = share ?? 20;   // 0: folded (focus mode)
+    const group = groupRef.current;
+    //  only once both panels are in the group (on a phone there is no group; at the first mount its panels are not yet in)
+    if (group && group.getLayout().length === 2) group.setLayout([s, 100 - s]);
+  };
+  useEffect(() => {
+    forgetOtherLayouts();                       // the last sign-in's layout goes at once, whatever is held
+    const next = layoutsOpen ? readLayout() : { ...DEFAULT_LAYOUT };
+    layoutNow.current = next;
+    setLayoutState(next);
+    drawNav(next.sidebar);
+  }, [signIn, layoutsOpen]);
+  const reset = () => {
+    resetLayout();
+    layoutNow.current = { ...DEFAULT_LAYOUT };
+    setLayoutState({ ...DEFAULT_LAYOUT });
+    drawNav(null);
   };
 
-  const [footerHeightPx, setFooterHeightPx] = useState(96);
+  //  W2406 (P11.12 clause 5) - FOCUS MODE hides the navigation and the dock: presentation only, nothing is closed or
+  //  remounted (the navigation's panel folds and the dock is not drawn). Held with the light theme (H41): offered only
+  //  where saved layouts open
+  const [focusAsked, setFocusAsked] = useState(false);
+  //  a change of who is signed in leaves focus mode: it is the last person's choice, not the next one's
+  useEffect(() => { setFocusAsked(false); }, [signIn]);
+  const focus = layoutsOpen && focusAsked;
+  const wasFocus = useRef(false);
+  useEffect(() => {
+    if (focus === wasFocus.current) return;   // nothing to do at the first mount: the panels draw their own sizes
+    wasFocus.current = focus;
+    drawNav(focus ? 0 : layoutNow.current.sidebar);
+  }, [focus]);
+  const onPanels = (sizes: number[]) => {
+    const share = sizes[0];
+    const width = rootRef.current?.getBoundingClientRect().width ?? 0;
+    //  the dock's default width reads the navigation's drawn width (index.css .ws-dock-default)
+    if (width > 0) rootRef.current?.style.setProperty('--ws-nav', `${Math.round((share / 100) * width)}px`);
+    if (!focus && typeof share === 'number' && share > 0 && share !== layoutNow.current.sidebar) updateLayout({ sidebar: share });
+  };
+
+  //  W2406 (P11.12 clause 4) - the dock's history is read again at a change of who is signed in or of the entity the
+  //  page is on (the cockpit's ?vsb=), and nothing of the last one stays on screen
+  const location = useLocation();
+  const entity = new URLSearchParams(location.search).get('vsb') ?? '';
+  const readKey = `${signIn}|${entity}`;
+
+  const footerHeightPx = layout.footer;
+  const setFooterHeightPx = (px: number) => updateLayout({ footer: px });
   const footerDragState = useRef<{ startY: number; startHeight: number } | null>(null);
 
   const handleFooterResizeStart = (e: React.MouseEvent) => {
@@ -91,6 +144,15 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
     };
     document.addEventListener('mousemove', handleMove);
     document.addEventListener('mouseup', handleUp);
+  };
+  //  W2406 (P11.12 clause 2) - and by keyboard: the arrow keys a step at a time, Home and End its lowest and highest
+  const handleFooterKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowUp') setFooterHeightPx(footerStep(footerHeightPx, 1));
+    else if (e.key === 'ArrowDown') setFooterHeightPx(footerStep(footerHeightPx, -1));
+    else if (e.key === 'Home') setFooterHeightPx(FOOTER_MIN_HEIGHT_PX);
+    else if (e.key === 'End') setFooterHeightPx(FOOTER_MAX_HEIGHT_PX);
+    else return;
+    e.preventDefault();
   };
 
   //  W2407 first-impression pass (D4) - the vitals are asked once the session says a signed-in account or sign-in off,
@@ -120,7 +182,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
 
   // One Sovereign Output body, rendered in the desktop panel AND the mobile sheet
   const sovereignOutput = (
-    <aside className="flex flex-col h-full border-l border-slate-800 bg-slate-900/30 min-w-0">
+    <div className="flex flex-col h-full bg-slate-900/30 min-w-0" data-testid="dock-assistant">
       <div className="shrink-0 px-8 pt-8 pb-4 flex items-center justify-between gap-3">
         {/* W2708 (an adviser demo) - plain words for the panel and its idle lines, not internal labels */}
         <h3 className="text-xs font-black uppercase tracking-widest text-aura truncate">Output</h3>
@@ -163,7 +225,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
           )}
         />
       </div>
-    </aside>
+    </div>
   );
 
   // §2 (W312) — MOBILE: one column. Sidebar becomes a drawer, Sovereign Output a bottom sheet,
@@ -216,84 +278,63 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   }
 
   return (
-    <div className="font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
+    <div ref={rootRef} className="font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
       <CommandPalette
         open={commandOpen}
         setOpen={setCommandOpen}
         setActiveTab={setActiveTab}
       />
 
-      <Header avatar={avatar} />
+      <Header avatar={avatar} focus={focus} onFocus={layoutsOpen ? () => setFocusAsked(f => !f) : undefined} />
 
-      {/* Root horizontal split: sidebar | right content */}
-      <div className="flex-1 min-h-0 overflow-hidden">
-      <PanelGroup direction="horizontal" className="h-full">
-        <Panel defaultSize={20} minSize={12} collapsible className="flex @container min-w-0">
-          <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      {/* W2406 (P11.12) - navigation | the page with its footer | the one dock. Resizing, folding the dock, switching its
+          tab and focus mode change classes and sizes only: the page below is never remounted (a draft survives) */}
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <PanelGroup ref={groupRef} direction="horizontal" className="h-full flex-1 min-w-0" onLayout={onPanels}>
+        <Panel ref={navRef} id="shell-nav" order={1} defaultSize={20} minSize={12} collapsible className="flex @container min-w-0">
+          {/* focus mode: the navigation's panel folds (above) and draws nothing; it stays mounted */}
+          <div className={focus ? 'hidden' : 'contents'} data-testid="shell-nav">
+            <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          </div>
         </Panel>
 
-        <PanelResizeHandle className="w-1 cursor-col-resize bg-slate-900 transition-colors hover:bg-aura/30" />
+        {/* react-resizable-panels' handle: arrow keys, Home and End move it; it is labelled */}
+        <PanelResizeHandle aria-label="Resize the navigation" className="w-1 cursor-col-resize bg-slate-900 transition-colors hover:bg-aura/30 focus-visible:bg-aura/40" />
 
-        {/* Right side: content panels + resizable footer, stacked vertically */}
-        <Panel defaultSize={80} minSize={30} className="flex flex-col min-h-0 min-w-0 overflow-hidden">
-          <div className="flex min-h-0 flex-1 overflow-hidden">
-            <PanelGroup direction="horizontal" onLayout={setInnerSizes}>
-
-              {/* Center: page content */}
-              <Panel defaultSize={65} minSize={30} className="@container min-w-0">
-                <div className="flex flex-col h-full min-w-0">
-                  <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-8 min-w-0">
-                    <div className="mx-auto max-w-full min-w-0">
-                      <PreviewBanner />
-                      <ReviewBand />
-                      {children(activeTab)}
-                    </div>
-                  </main>
-                </div>
-              </Panel>
-
-              <PanelResizeHandle className="w-1 cursor-col-resize bg-slate-900 transition-colors hover:bg-aura/30" />
-
-              {/* Sovereign Output */}
-              <Panel defaultSize={30} minSize={15} collapsible className="@container min-w-0">
-                {sovereignOutput}
-              </Panel>
-
-              <PanelResizeHandle className="w-1 cursor-col-resize bg-slate-900 transition-colors hover:bg-aura/30" />
-
-              {/* Fourth column */}
-              <Panel
-                ref={fourthPanelRef}
-                collapsible
-                collapsedSize={5}
-                defaultSize={5}
-                minSize={5}
-                onCollapse={() => setIsFourthCollapsed(true)}
-                onExpand={() => setIsFourthCollapsed(false)}
-                className="@container min-w-0"
-              >
-                <FourthColumn isCollapsed={isFourthCollapsed} onToggle={toggleFourthColumn} />
-              </Panel>
-
-            </PanelGroup>
+        {/* The page, and the footer below it */}
+        <Panel id="shell-page" order={2} defaultSize={80} minSize={30} className="flex flex-col min-h-0 min-w-0 overflow-hidden">
+          <div className="flex flex-col flex-1 min-h-0 min-w-0 @container">
+            <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-8 min-w-0">
+              <div className="mx-auto max-w-full min-w-0">
+                <PreviewBanner />
+                <ReviewBand />
+                {children(activeTab)}
+              </div>
+            </main>
           </div>
 
           {/* Drag handle to resize footer height */}
           <div
             onMouseDown={handleFooterResizeStart}
-            className="h-1 shrink-0 cursor-row-resize bg-slate-900 transition-colors hover:bg-aura/30"
+            onKeyDown={handleFooterKey}
+            tabIndex={0}
+            className="h-1 shrink-0 cursor-row-resize bg-slate-900 transition-colors hover:bg-aura/30 focus-visible:bg-aura/40"
             role="separator"
             aria-orientation="horizontal"
             aria-label="Resize footer height"
+            aria-valuenow={footerHeightPx}
+            aria-valuemin={FOOTER_MIN_HEIGHT_PX}
+            aria-valuemax={FOOTER_MAX_HEIGHT_PX}
+            data-testid="footer-resize"
           />
 
-          {/* Footer — three sections aligned with the inner panels above */}
+          {/* Footer — the composer and the avatar (the vitals moved into the dock's expert view) */}
           <div className={`flex ${heightClass(footerHeightPx)} shrink-0 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm`}>
-            <div className={`${progressWidthClass(innerSizes[0] ?? 60)} h-full shrink-0 flex items-center justify-center @container min-w-0`}>
+            <div className="flex-1 h-full flex items-center justify-center @container min-w-0">
               <ConversationPanel avatar={avatar} />
             </div>
 
-            <div className={`${progressWidthClass(innerSizes[1] ?? 30)} h-full shrink-0 flex items-center justify-center gap-3 px-3 border-l border-slate-800/40 min-w-0 overflow-hidden`}>
+            <div className="w-44 h-full shrink-0 flex items-center justify-center gap-3 px-3 border-s border-slate-800/40 min-w-0 overflow-hidden">
               <div className="h-[78%] aspect-square shrink-0 min-h-0 opacity-70">
                 <AvatarWidget avatar={avatar} />
               </div>
@@ -301,14 +342,20 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
                 <VoiceVisualizer avatar={avatar} />
               </div>
             </div>
-
-            <div className={`${isFourthCollapsed ? 'w-14' : progressWidthClass(innerSizes[2] ?? 10)} min-w-[3.5rem] h-full shrink-0 flex items-center justify-center border-l border-slate-800/60 @container overflow-hidden`}>
-              <BiometricStatus biometrics={biometrics} compact={true} />
-            </div>
           </div>
 
         </Panel>
       </PanelGroup>
+
+      <Dock
+        assistant={sovereignOutput}
+        expert={<BiometricStatus biometrics={biometrics} compact={true} />}
+        layout={layout}
+        onLayout={updateLayout}
+        onReset={reset}
+        readKey={readKey}
+        hidden={focus}
+      />
       </div>
     </div>
   );

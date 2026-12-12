@@ -199,58 +199,58 @@ export const TransformationDashboard: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Living Alignment</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Vision · Realisation · Transformation</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Living Alignment</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Vision · Realisation · Transformation</h1>
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           One living picture — the realisation figure is API surface coverage (routers mounted, stores non-empty), not delivery: <span className="text-highlight">your vision</span>, how far the
           <span className="text-highlight"> current state realises it</span>, and the <span className="text-highlight">transformation plan</span> to close the gap.
           Continuously self-introspecting.
         </p>
         {pic?.realisation.route_census?.basis && (
-          <p className="text-[10px] text-slate-600 mt-1" data-testid="route-census">Route census: {pic.realisation.route_census.basis}</p>
+          <p className="text-xs text-ink-muted mt-1" data-testid="route-census">Route census: {pic.realisation.route_census.basis}</p>
         )}
       </header>
 
-      {error && <p className="text-vital text-xs font-bold flex items-center gap-2" data-testid="action-error"><AlertCircle size={14} /> {error}</p>}
+      {error && <p className="text-danger text-xs font-bold flex items-center gap-2" data-testid="action-error"><AlertCircle size={14} /> {error}</p>}
 
       {pic && (
         <>
           {/* Overall realisation */}
           <Card className="p-8">
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3"><Eye size={18} className="text-highlight" /><h3 className="text-sm font-black text-white uppercase tracking-wide">Vision Realisation</h3></div>
+              <div className="flex items-center gap-3"><Eye size={18} className="text-highlight" /><h3 className="text-sm font-black text-ink uppercase tracking-wide">Vision Realisation</h3></div>
               <div className="flex gap-2">
-                <Button onClick={orchestrate} disabled={orchestrating} className="flex items-center gap-2 bg-emerald-500 text-sovereign text-xs">
+                <Button onClick={orchestrate} disabled={orchestrating} className="flex items-center gap-2 bg-emerald-500 text-accent-ink text-xs">
                   {orchestrating ? <Loader2 size={14} className="animate-spin" /> : <Workflow size={14} />} Orchestrate
                 </Button>
-                <Button onClick={tick} disabled={ticking} className="flex items-center gap-2 bg-slate-800 text-white text-xs">
+                <Button onClick={tick} disabled={ticking} className="flex items-center gap-2 bg-surface-raised text-ink text-xs">
                   {ticking ? <Loader2 size={14} className="animate-spin" /> : <HeartPulse size={14} />} Tick
                 </Button>
-                <Button onClick={assess} disabled={assessing} className="flex items-center gap-2 bg-highlight text-sovereign text-xs">
+                <Button onClick={assess} disabled={assessing} className="flex items-center gap-2 bg-highlight text-accent-ink text-xs">
                   {assessing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Assess
                 </Button>
               </div>
             </div>
-            <p className="text-slate-400 text-sm font-bold leading-relaxed mb-4">{pic.vision_summary}</p>
+            <p className="text-ink-muted text-sm font-bold leading-relaxed mb-4">{pic.vision_summary}</p>
             <div className="flex items-end gap-3 mb-2">
-              <span className="text-5xl font-black text-emerald-400">{overall}%</span>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">API surface coverage — not delivery (see the delivery plan)</span>
+              <span className="text-5xl font-black text-ok">{overall}%</span>
+              <span className="text-xs font-semibold text-ink-muted mb-2">API surface coverage — not delivery (see the delivery plan)</span>
             </div>
-            <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-surface rounded-full overflow-hidden">
               <div className="h-full bg-gradient-to-r from-emerald-400 to-highlight transition-all duration-700" style={{ width: `${overall}%` }} />
             </div>
             {assessment && (
-              <div className="mt-5 p-4 rounded-2xl bg-slate-950 border border-highlight/20">
+              <div className="mt-5 p-4 rounded-2xl bg-overlay border border-highlight/20">
                 <div className="flex items-center gap-2 flex-wrap mb-2">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-highlight">Assessment</p>
+                  <p className="text-xs font-semibold text-highlight">Assessment</p>
                   {/* W490 — what composed it. On the floor this is a scaffold of the headings the
                       prompt asked for, not an assessment of anything. */}
                   {(() => { const b = provenanceBadge(assessProv?.served_by, assessProv?.is_external);
-                    return <span data-testid="assessment-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                    return <span data-testid="assessment-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                 </div>
                 {/* W1255 - the assessment, rendered by the shared renderer: printed as it came, it reached the reader as raw
                     markdown */}
-                <div data-testid="assessment-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={assessment} /></div>
+                <div data-testid="assessment-text" className="text-sm text-ink-secondary leading-relaxed space-y-1"><RichText text={assessment} /></div>
               </div>
             )}
           </Card>
@@ -259,39 +259,39 @@ export const TransformationDashboard: React.FC = () => {
           {orch && (
             <Card className="p-6 border-emerald-500/30 bg-emerald-500/5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-black text-emerald-400 uppercase tracking-widest text-sm flex items-center gap-2">
+                <h3 className="font-black text-ok uppercase tracking-widest text-sm flex items-center gap-2">
                   <Workflow size={16} /> Transformation Cascade · Chief → Build-to-Order
                 </h3>
                 {/* W481 (FU-122) — three states: a run that checked only presence is NOT ASSESSABLE */}
-                <span className={`text-[10px] font-black uppercase px-2 py-1 rounded ${orch.validation.validated === true ? 'bg-emerald-500/20 text-emerald-400' : orch.validation.validated === false ? 'bg-vital/20 text-vital' : 'bg-slate-800 text-slate-400'}`}
+                <span className={`text-xs font-black uppercase px-2 py-1 rounded ${orch.validation.validated === true ? 'bg-emerald-500/20 text-ok' : orch.validation.validated === false ? 'bg-vital/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}
                       title={orch.validation.validated_basis ?? ''}>
                   {orch.validation.validated === true ? 'VALIDATED' : orch.validation.validated === false ? 'NOT VALIDATED' : 'NOT ASSESSABLE'}
                 </span>
               </div>
               <div className="space-y-2 mb-4">
                 {orch.cascade.map(s => (
-                  <div key={s.step} title={s.basis ?? ''} className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950 border border-slate-900">
-                    <span className="text-[10px] font-black text-slate-600 w-4">{s.step}</span>
+                  <div key={s.step} title={s.basis ?? ''} className="flex items-center gap-3 p-2.5 rounded-xl bg-overlay border border-subtle">
+                    <span className="text-xs font-black text-ink-muted w-4">{s.step}</span>
                     {s.verified === true ? <CheckCircle2 size={13} className={`shrink-0 ${s.checks === 'delivery' ? 'text-emerald-400' : 'text-slate-400'}`} />
-                      : s.verified === null ? <span className="text-slate-500 font-black text-xs w-[13px] text-center shrink-0" aria-label="not assessable">—</span>
-                      : <Circle size={13} className="text-amber-400 shrink-0" />}
+                      : s.verified === null ? <span className="text-ink-muted font-black text-xs w-[13px] text-center shrink-0" aria-label="not assessable">—</span>
+                      : <Circle size={13} className="text-warn shrink-0" />}
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-black text-white truncate">{s.tier} <span className="text-slate-600 font-bold">→ {s.delegates_to}</span></p>
-                      <p className="text-[10px] text-slate-500 truncate">{s.action}</p>
+                      <p className="text-xs font-black text-ink truncate">{s.tier} <span className="text-ink-muted font-bold">→ {s.delegates_to}</span></p>
+                      <p className="text-xs text-ink-muted truncate">{s.action}</p>
                       {/* W509 — the DELIVERY stage's verdict, on the page. It was legible only in the row's
                           `title` tooltip, and a basis that lives in a hover attribute is not on the page: not
                           in a screenshot, not in anything a reader keeps. This is the stage P2.8 is judged on,
                           so which of the four outcomes occurred is rendered rather than hinted. */}
                       {s.checks === 'delivery' && s.basis && (
                         <p data-testid="cascade-delivery-basis"
-                           className={`text-[10px] mt-1 leading-relaxed ${
-                             s.verified === true ? 'text-emerald-400'
-                               : s.verified === false ? 'text-amber-400' : 'text-slate-400'}`}>
+                           className={`text-xs mt-1 leading-relaxed ${
+                             s.verified === true ? 'text-ok'
+                               : s.verified === false ? 'text-warn' : 'text-ink-muted'}`}>
                           {s.basis}
                         </p>
                       )}
                     </div>
-                    <span className="text-[9px] font-bold uppercase text-slate-700">{s.signal}</span>
+                    <span className="text-xs font-bold uppercase text-ink-muted">{s.signal}</span>
                   </div>
                 ))}
               </div>
@@ -304,32 +304,32 @@ export const TransformationDashboard: React.FC = () => {
                       value={`${orch.governance.status}${orch.governance.content_screened === false ? ' — content not screened' : ''}`} />
                 <Stat label="Twin projection" value={String(orch.digital_twin.projection?.projected ?? '—')} />
               </div>
-              <p className="text-[10px] text-slate-500 mt-3 leading-relaxed">{orch.validation.report}</p>
+              <p className="text-xs text-ink-muted mt-3 leading-relaxed">{orch.validation.report}</p>
             </Card>
           )}
 
           {/* Pillars — vision mapped to live evidence */}
           <div>
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2"><Target size={14} /> Vision Pillars (router and store checks — coverage, not delivery)</h3>
+            <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Target size={14} /> Vision Pillars (router and store checks — coverage, not delivery)</h3>
             <div className="space-y-3">
               {pic.realisation.pillars.map(p => (
                 <Card key={p.id} className="p-5">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="font-black text-white text-sm">{p.pillar}</p>
+                    <p className="font-black text-ink text-sm">{p.pillar}</p>
                     {/* W655 (ledger v15 R6.0) - a count of presence checks, said as that; never emerald, never "realised" */}
-                    <span data-testid="pillar-checks" title={p.coverage_basis ?? ''} className="text-[10px] font-black uppercase text-slate-400">
+                    <span data-testid="pillar-checks" title={p.coverage_basis ?? ''} className="text-xs font-black uppercase text-ink-muted">
                       {typeof p.checks_met === 'number' ? `${p.checks_met} of ${p.checks_assessed} checks present` : 'checks not reported'} · coverage, not delivery
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-3">
+                  <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden mb-3">
                     <div className="h-full bg-slate-500 transition-all duration-500" style={{ width: `${p.realisation * 100}%` }} />
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1">
                     {p.evidence.map((e, i) => (
-                      <span key={i} className="flex items-center gap-1.5 text-[10px] font-bold">
-                        {e.met ? <CheckCircle2 size={11} className="text-emerald-400" /> : <Circle size={11} className="text-slate-600" />}
+                      <span key={i} className="flex items-center gap-1.5 text-xs font-bold">
+                        {e.met ? <CheckCircle2 size={11} className="text-emerald-400" /> : <Circle size={11} className="text-ink-muted" />}
                         {/* W613 (FU-504) — null is NOT ASSESSED (the route census could not be read), never "not mounted" */}
-                        <span className={e.met ? 'text-slate-400' : 'text-slate-600'} title={e.basis}>{e.label}{e.met === null ? ' — not assessed' : ''}</span>
+                        <span className={e.met ? 'text-slate-400' : 'text-ink-muted'} title={e.basis}>{e.label}{e.met === null ? ' — not assessed' : ''}</span>
                       </span>
                     ))}
                   </div>
@@ -337,7 +337,7 @@ export const TransformationDashboard: React.FC = () => {
                       in the tooltip only, so "X of Y API modules" stood beside a grey dot with the sentence
                       that says there is no global gate out of sight. */}
                   {p.evidence.filter(e => e.met === false && e.basis).map((e, i) => (
-                    <p key={i} className="text-[10px] text-amber-400/90 font-bold leading-relaxed mt-1" data-testid="pillar-evidence-basis">{e.basis}</p>
+                    <p key={i} className="text-xs text-warn font-bold leading-relaxed mt-1" data-testid="pillar-evidence-basis">{e.basis}</p>
                   ))}
                 </Card>
               ))}
@@ -349,16 +349,16 @@ export const TransformationDashboard: React.FC = () => {
             <h3 className="font-black text-highlight uppercase tracking-widest text-sm mb-4 flex items-center gap-2"><GitBranch size={16} /> Transformation Plan (gap → action)</h3>
             {/* W672 (ledger v16 R6.6) - shown with or without a list: an empty list is where it is most misread */}
             {pic.transformation_plan.immediate_gaps_basis && (
-              <p className="text-[10px] text-slate-500 leading-relaxed mb-3" data-testid="immediate-gaps-basis">{pic.transformation_plan.immediate_gaps_basis}</p>
+              <p className="text-xs text-ink-muted leading-relaxed mb-3" data-testid="immediate-gaps-basis">{pic.transformation_plan.immediate_gaps_basis}</p>
             )}
             {pic.transformation_plan.immediate_gaps.length > 0 && (
               <div className="mb-4">
-                <p className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-2">Immediate gaps</p>
+                <p className="text-xs font-semibold text-warn mb-2">Immediate gaps</p>
                 <div className="space-y-2">
                   {pic.transformation_plan.immediate_gaps.map((g, i) => (
-                    <div key={i} className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-                      <p className="text-sm text-slate-300 font-bold">{g.pillar} <span className="text-amber-400 text-[10px]">({Math.round(g.realisation * 100)}%)</span></p>
-                      <p className="text-[10px] text-slate-600 mt-0.5">missing: {g.missing.join(' · ')}</p>
+                    <div key={i} className="p-3 rounded-xl bg-overlay border border-subtle">
+                      <p className="text-sm text-ink-secondary font-bold">{g.pillar} <span className="text-warn text-xs">({Math.round(g.realisation * 100)}%)</span></p>
+                      <p className="text-xs text-ink-muted mt-0.5">missing: {g.missing.join(' · ')}</p>
                     </div>
                   ))}
                 </div>
@@ -371,7 +371,7 @@ export const TransformationDashboard: React.FC = () => {
                 <PlanList title="Long term" items={pic.transformation_plan.long_term} icon={Map} />
               </div>
             ) : (
-              <p className="text-[10px] text-slate-500" data-testid="plan-lists-basis">{pic.transformation_plan.plan_lists_basis || 'No short- or long-term list is derived.'}</p>
+              <p className="text-xs text-ink-muted" data-testid="plan-lists-basis">{pic.transformation_plan.plan_lists_basis || 'No short- or long-term list is derived.'}</p>
             )}
           </Card>
         </>
@@ -382,11 +382,11 @@ export const TransformationDashboard: React.FC = () => {
           record the server could not read is said, never left out in silence. */}
       {(runs.length > 0 || runsUnreadable.length > 0) && (
         <Card className="p-6">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+          <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2">
             <GitBranch size={14} /> Recent Transformation Orchestrations
           </h3>
           {runsUnreadable.length > 0 && (
-            <p className="text-[10px] text-amber-400 font-bold mb-2" data-testid="runs-unreadable">
+            <p className="text-xs text-warn font-bold mb-2" data-testid="runs-unreadable">
               {runsUnreadable.length} run record{runsUnreadable.length === 1 ? '' : 's'} could not be read, so
               {runsUnreadable.length === 1 ? ' it is' : ' they are'} not listed:{' '}
               {runsUnreadable.map(u => `${u.record} (${u.error})`).join(' · ')}
@@ -394,12 +394,12 @@ export const TransformationDashboard: React.FC = () => {
           )}
           <div className="space-y-2">
             {runs.slice(0, 8).map(r => (
-              <div key={r.transformation_id} data-testid="orchestration-run" className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-900">
+              <div key={r.transformation_id} data-testid="orchestration-run" className="flex items-center justify-between p-2.5 rounded-xl bg-overlay border border-subtle">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-white truncate">{r.objective}</p>
-                  <p className="text-[9px] text-slate-600">{r.scope} · {r.created_at ? new Date(r.created_at).toLocaleString() : '—'}</p>
+                  <p className="text-xs font-bold text-ink truncate">{r.objective}</p>
+                  <p className="text-xs text-ink-muted">{r.scope} · {r.created_at ? new Date(r.created_at).toLocaleString() : '—'}</p>
                 </div>
-                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded shrink-0 ${r.validated === true ? 'bg-emerald-500/20 text-emerald-400' : r.validated === false ? 'bg-vital/20 text-vital' : 'bg-slate-800 text-slate-400'}`}>
+                <span className={`text-xs font-black uppercase px-2 py-0.5 rounded shrink-0 ${r.validated === true ? 'bg-emerald-500/20 text-ok' : r.validated === false ? 'bg-vital/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}>
                   {r.validated === true ? 'VALIDATED' : r.validated === false ? 'NOT VALIDATED' : 'NOT ASSESSABLE'}
                 </span>
               </div>
@@ -411,34 +411,34 @@ export const TransformationDashboard: React.FC = () => {
       {/* W462 — every task a round found and did not do, slotted into the delivery plan and scheduled */}
       {followups && (
         <Card className="p-6" data-testid="followups-card">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2">
+          <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2">
             <ListChecks size={14} /> Delivery plan — live
           </h3>
-          <p className="text-[9px] text-slate-600 mb-3" data-testid="plan-live-stamp">
+          <p className="text-xs text-ink-muted mb-3" data-testid="plan-live-stamp">
             {followupsAt
               ? `Read from the delivery plan and the follow-up register at ${followupsAt} · refreshes every minute`
               : (followupsErr ? 'The delivery plan has not been read yet · retrying every minute' : 'Reading the delivery plan…')}
             {followupsErr && followupsAt ? ` · the last refresh failed (${followupsErr}) — showing the plan as last read` : ''}
           </p>
           {!followups.available ? (
-            <p className="text-[11px] text-slate-500">{followups.reason ?? 'The follow-up register is not readable here.'}</p>
+            <p className="text-xs text-ink-muted">{followups.reason ?? 'The follow-up register is not readable here.'}</p>
           ) : (
             <>
               {/* W486 — where this is going, from the plan's own record. Never a date: rounds, the rate
                   they were measured from, and a plain refusal when no projection can be justified. */}
               {followups.forecast && (
-                <div className="mb-3 p-3 rounded-xl bg-slate-950 border border-slate-800" data-testid="plan-pace">
-                  <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1">Where this is going</p>
+                <div className="mb-3 p-3 rounded-xl bg-overlay border border-subtle" data-testid="plan-pace">
+                  <p className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-1">Where this is going</p>
                   {followups.forecast.assessable && followups.forecast.rate_used ? (
                     <>
-                      <p className="text-[11px] font-black text-white">
+                      <p className="text-xs font-black text-ink">
                         {followups.forecast.next_item?.rounds_projected != null && (
                           <>~{followups.forecast.next_item.rounds_projected} round{followups.forecast.next_item.rounds_projected === 1 ? '' : 's'} to finish {followups.forecast.next_item.slot}
-                            <span className="text-slate-500 font-bold"> ({followups.forecast.next_item.open_rows} open rows)</span> · </>
+                            <span className="text-ink-muted font-bold"> ({followups.forecast.next_item.open_rows} open rows)</span> · </>
                         )}
                         ~{followups.forecast.all_rows_rounds_projected} round{followups.forecast.all_rows_rounds_projected === 1 ? '' : 's'} for all {followups.forecast.open_rows} open rows
                       </p>
-                      <p className="text-[9px] text-slate-500 mt-1 leading-relaxed">
+                      <p className="text-xs text-ink-muted mt-1 leading-relaxed">
                         At {followups.forecast.rate_used.closed_per_round} rows closed per round, measured over{' '}
                         {followups.forecast.rate_used.rounds} round{followups.forecast.rate_used.rounds === 1 ? '' : 's'} ({followups.forecast.rate_used.source}),
                         net {followups.forecast.rate_used.net_per_round} per round after new findings.
@@ -447,12 +447,12 @@ export const TransformationDashboard: React.FC = () => {
                         {' '}Arithmetic over an observed mean, in rounds — not a date and not a promise.
                       </p>
                       {/* W499 — the plan's own completion, which this page did not show at all */}
-                      <p className="text-[11px] font-black text-white mt-2" data-testid="plan-completion-pace">
+                      <p className="text-xs font-black text-ink mt-2" data-testid="plan-completion-pace">
                         {followups.forecast.items_rounds_projected != null
                           ? <>~{followups.forecast.items_rounds_projected} round{followups.forecast.items_rounds_projected === 1 ? '' : 's'} for the {followups.forecast.items_open_build} open BUILD plan items</>
                           : <>{followups.forecast.items_open_build} open build plan items — NOT PROJECTED</>}
                         {followups.forecast.items_open_owner_switch > 0 && (
-                          <span className="text-slate-500 font-bold"> · {followups.forecast.items_open_owner_switch} the Owner flips ({followups.forecast.items_owner_switch_slots.join(', ')}) — not projected</span>
+                          <span className="text-ink-muted font-bold"> · {followups.forecast.items_open_owner_switch} the Owner flips ({followups.forecast.items_owner_switch_slots.join(', ')}) — not projected</span>
                         )}
                       </p>
                       {/* W501 — the bundle a round would take, with what it costs and what it is not */}
@@ -460,18 +460,18 @@ export const TransformationDashboard: React.FC = () => {
                         const bn = followups.bundles!.bundles[0];
                         const cl = followups.bundles!.ceiling;
                         return (
-                          <p className="text-[10px] font-bold text-sky-300 mt-2" data-testid="next-bundle">
+                          <p className="text-xs font-bold text-info mt-2" data-testid="next-bundle">
                             NEXT BUNDLE: {bn.slot} — one subsystem, {bn.size} row{bn.size === 1 ? '' : 's'} across {bn.files_count} file{bn.files_count === 1 ? '' : 's'}
-                            {bn.component_size > bn.size && <span className="text-slate-500"> · cut from a {bn.component_size}-row component</span>}
-                            {bn.also_touching.length > 0 && <span className="text-slate-500"> · advances {bn.also_touching.join(', ')} (advances — their own ACCEPT criteria close them)</span>}
+                            {bn.component_size > bn.size && <span className="text-ink-muted"> · cut from a {bn.component_size}-row component</span>}
+                            {bn.also_touching.length > 0 && <span className="text-ink-muted"> · advances {bn.also_touching.join(', ')} (advances — their own ACCEPT criteria close them)</span>}
                             {bn.above_measured_ceiling && cl?.rows != null && (
-                              <span className="text-amber-400"> · LARGER THAN ANY ROUND YET ({cl.rows} is the most closed{cl.rounds?.length ? `, ${cl.rounds.join(', ')}` : ''})</span>
+                              <span className="text-warn"> · LARGER THAN ANY ROUND YET ({cl.rows} is the most closed{cl.rounds?.length ? `, ${cl.rounds.join(', ')}` : ''})</span>
                             )}
-                            {bn.possibly_under_connected && <span className="text-slate-500"> · single row: possibly under-connected, not isolated</span>}
+                            {bn.possibly_under_connected && <span className="text-ink-muted"> · single row: possibly under-connected, not isolated</span>}
                           </p>
                         );
                       })() : null}
-                      <p className="text-[9px] text-slate-500 mt-1 leading-relaxed" data-testid="plan-completion-basis">
+                      <p className="text-xs text-ink-muted mt-1 leading-relaxed" data-testid="plan-completion-basis">
                         At {followups.forecast.item_build_rate_per_round} plan items per round — a rate measured
                         entirely on {followups.forecast.item_rate_phases.join(', ') || 'no completed phase'}, so it is the rate
                         THAT work closed at, applied to phases whose work differs.
@@ -483,7 +483,7 @@ export const TransformationDashboard: React.FC = () => {
                       </p>
                     </>
                   ) : (
-                    <p className="text-[11px] font-bold text-amber-400" data-testid="plan-pace-not-assessable">
+                    <p className="text-xs font-bold text-warn" data-testid="plan-pace-not-assessable">
                       No projection: {followups.forecast.not_assessable_because || 'the pace is not assessable yet'}.
                     </p>
                   )}
@@ -491,39 +491,39 @@ export const TransformationDashboard: React.FC = () => {
               )}
               {followups.plan && (
                 <div className="mb-3" data-testid="plan-now">
-                  <p className="text-[10px] text-slate-400" hidden={followups.plan.readable === false || followups.plan.total === 0}>
+                  <p className="text-xs text-ink-muted" hidden={followups.plan.readable === false || followups.plan.total === 0}>
                     Done {followups.plan.done} of {followups.plan.total} items — {followups.plan.phases.map(p => `${p.phase} ${p.done}/${p.total}`).join(' · ')}
                   </p>
                   {followups.plan.readable === false || followups.plan.total === 0 ? (
-                    <p className="text-[11px] font-black text-amber-400 mt-1" data-testid="plan-unreadable">
+                    <p className="text-xs font-black text-warn mt-1" data-testid="plan-unreadable">
                       The delivery plan could not be read — no items were found in it, so nothing here says what is next or done.
                     </p>
                   ) : followups.plan.next && followups.plan.next.held ? (
                     //  W1770 (FU-1901, P5.22) - a held next item is where a round works, not what a round can close: the line says
                     //  the hold and names the first open build item a round can close, with its riders, all from the answer
                     <>
-                      <p className="text-[11px] font-black text-white mt-1" data-testid="plan-next">
-                        Next: {followups.plan.next.slot} <span className="text-slate-300 font-bold">{followups.plan.next.title}</span>
-                        <span className="text-amber-400 font-bold"> — HELD UNTIL {followups.plan.next.held_until}</span>
+                      <p className="text-xs font-black text-ink mt-1" data-testid="plan-next">
+                        Next: {followups.plan.next.slot} <span className="text-ink-secondary font-bold">{followups.plan.next.title}</span>
+                        <span className="text-warn font-bold"> — HELD UNTIL {followups.plan.next.held_until}</span>
                       </p>
-                      <p className="text-[11px] font-black text-white mt-1" data-testid="plan-next-unheld">
+                      <p className="text-xs font-black text-ink mt-1" data-testid="plan-next-unheld">
                         {followups.plan.next_unheld
-                          ? <>The first open build item a round can close: {followups.plan.next_unheld.slot} <span className="text-slate-300 font-bold">{followups.plan.next_unheld.title}</span>
-                              <span className="text-slate-500 font-bold"> — {ridersSaid(followups.plan.next_unheld.followups)}</span></>
+                          ? <>The first open build item a round can close: {followups.plan.next_unheld.slot} <span className="text-ink-secondary font-bold">{followups.plan.next_unheld.title}</span>
+                              <span className="text-ink-muted font-bold"> — {ridersSaid(followups.plan.next_unheld.followups)}</span></>
                           : 'The first open build item a round can close: none - every open build item is held.'}
                       </p>
                     </>
                   ) : followups.plan.next ? (
-                    <p className="text-[11px] font-black text-white mt-1" data-testid="plan-next">
-                      Next: {followups.plan.next.slot} <span className="text-slate-300 font-bold">{followups.plan.next.title}</span>
-                      <span className="text-slate-500 font-bold"> — {ridersSaid(followups.plan.next.followups)}</span>
+                    <p className="text-xs font-black text-ink mt-1" data-testid="plan-next">
+                      Next: {followups.plan.next.slot} <span className="text-ink-secondary font-bold">{followups.plan.next.title}</span>
+                      <span className="text-ink-muted font-bold"> — {ridersSaid(followups.plan.next.followups)}</span>
                     </p>
                   ) : (
-                    <p className="text-[11px] font-black text-emerald-400 mt-1">Every delivery-plan item is done.</p>
+                    <p className="text-xs font-black text-ok mt-1">Every delivery-plan item is done.</p>
                   )}
                 </div>
               )}
-              <p className="text-[10px] text-slate-500 mb-3">
+              <p className="text-xs text-ink-muted mb-3">
                 {followups.counts.open} follow-ups open · {followups.counts.scheduled} ride a plan item ({followups.counts.high} high)
                 {followups.counts.unscheduled ? ` · ${followups.counts.unscheduled} unscheduled` : ''} · {followups.counts.awaiting_owner} awaiting the Owner · {followups.counts.done} done
               </p>
@@ -532,7 +532,7 @@ export const TransformationDashboard: React.FC = () => {
                 const pr = followups.priority;
                 const gp = pr && pr.gate_phase ? pr.completion.by_phase[pr.gate_phase] : undefined;
                 return pr ? (
-                  <p className="text-[10px] text-slate-500 mb-3" data-testid="plan-priority">
+                  <p className="text-xs text-ink-muted mb-3" data-testid="plan-priority">
                     Rows run highest priority first (vision area × truth tier × reach × criticality × breadth × effort; weights in {pr.config})
                     {gp && gp.weighted_pct != null ? ` · follow-up completion weighted by priority — ${pr.gate_phase}: ${gp.weighted_pct}% of its rows' priority closed (${gp.rows_closed} of ${gp.rows_closed + gp.rows_open} rows)` : ''}
                     {pr.config_problems.length ? ` · the weights file has a problem, defaults serve: ${pr.config_problems[0]}` : ''}
@@ -540,41 +540,41 @@ export const TransformationDashboard: React.FC = () => {
                 ) : null;
               })()}
               {!followups.integrity.ok && (
-                <p className="text-[10px] text-amber-400 font-bold mb-3" title={followups.integrity.problems.join('\n')}>
+                <p className="text-xs text-warn font-bold mb-3" title={followups.integrity.problems.join('\n')}>
                   The register is out of step with the plan — {followups.integrity.problems.length} problem(s): {followups.integrity.problems[0]}
                 </p>
               )}
               <div className="space-y-3">
                 {followups.schedule.map(s => (
                   <div key={s.slot}>
-                    <p className="text-[10px] font-black text-white">{s.slot} <span className="text-slate-600 font-bold">— {s.title}</span>
+                    <p className="text-xs font-black text-ink">{s.slot} <span className="text-ink-muted font-bold">— {s.title}</span>
                       {/* W499 — an item a round cannot close says so where it is queued */}
                       {s.delivered_by === 'owner-switch' && (
-                        <span className="ml-2 text-[9px] text-amber-400 font-bold" data-testid={`slot-kind-${s.slot}`}>the Owner flips this — no round closes it</span>
+                        <span className="ml-2 text-xs text-warn font-bold" data-testid={`slot-kind-${s.slot}`}>the Owner flips this — no round closes it</span>
                       )}</p>
                     {s.items.map(r => (
-                      <p key={r.id} className="text-[10px] text-slate-400 mt-1 pl-3" title={`${r.why} (found ${r.source})${r.slot_source ? `\nplaced on ${r.slot} deliberately — ${r.slot_source}` : ''}${r.priority ? `\npriority ${r.priority.score}: ` + Object.entries(r.priority.basis).map(([k, v]) => `${k} — ${v}`).join('; ') : ''}`}>
-                        <span className={r.severity === 'high' ? 'text-amber-400 font-black' : 'text-slate-500 font-black'}>{r.id} · {r.severity}{r.priority ? ` · p ${r.priority.score}` : ''}</span>{r.slot_source && <span className="ml-1 text-[9px] text-sky-400 font-bold" data-testid={`row-placed-${r.id}`}>placed here on purpose</span>} {r.title}
+                      <p key={r.id} className="text-xs text-ink-muted mt-1 pl-3" title={`${r.why} (found ${r.source})${r.slot_source ? `\nplaced on ${r.slot} deliberately — ${r.slot_source}` : ''}${r.priority ? `\npriority ${r.priority.score}: ` + Object.entries(r.priority.basis).map(([k, v]) => `${k} — ${v}`).join('; ') : ''}`}>
+                        <span className={r.severity === 'high' ? 'text-warn font-black' : 'text-ink-muted font-black'}>{r.id} · {r.severity}{r.priority ? ` · p ${r.priority.score}` : ''}</span>{r.slot_source && <span className="ml-1 text-xs text-info font-bold" data-testid={`row-placed-${r.id}`}>placed here on purpose</span>} {r.title}
                       </p>
                     ))}
                   </div>
                 ))}
                 {(followups.unscheduled ?? []).length > 0 && (
                   <div data-testid="plan-unscheduled">
-                    <p className="text-[10px] font-black text-amber-400">Unscheduled <span className="text-slate-500 font-bold">— riding no open plan item; each needs a slot</span></p>
+                    <p className="text-xs font-black text-warn">Unscheduled <span className="text-ink-muted font-bold">— riding no open plan item; each needs a slot</span></p>
                     {(followups.unscheduled ?? []).map(r => (
-                      <p key={r.id} className="text-[10px] text-slate-400 mt-1 pl-3" title={`${r.why} (found ${r.source})`}>
-                        <span className="text-amber-400 font-black">{r.id} · slot {r.slot}</span> {r.title}
+                      <p key={r.id} className="text-xs text-ink-muted mt-1 pl-3" title={`${r.why} (found ${r.source})`}>
+                        <span className="text-warn font-black">{r.id} · slot {r.slot}</span> {r.title}
                       </p>
                     ))}
                   </div>
                 )}
                 {followups.awaiting_owner.length > 0 && (
                   <div>
-                    <p className="text-[10px] font-black text-white">Awaiting the Owner <span className="text-slate-600 font-bold">— recorded, never scheduled without your instruction</span></p>
+                    <p className="text-xs font-black text-ink">Awaiting the Owner <span className="text-ink-muted font-bold">— recorded, never scheduled without your instruction</span></p>
                     {followups.awaiting_owner.map(r => (
-                      <p key={r.id} className="text-[10px] text-slate-400 mt-1 pl-3" title={`${r.why} (found ${r.source})`}>
-                        <span className="text-slate-500 font-black">{r.id}</span> {r.title}
+                      <p key={r.id} className="text-xs text-ink-muted mt-1 pl-3" title={`${r.why} (found ${r.source})`}>
+                        <span className="text-ink-muted font-black">{r.id}</span> {r.title}
                       </p>
                     ))}
                   </div>
@@ -589,17 +589,17 @@ export const TransformationDashboard: React.FC = () => {
 };
 
 const Stat: React.FC<{ label: string; value: string; icon?: React.ComponentType<any> }> = ({ label, value, icon: Icon }) => (
-  <div className="p-2 rounded-xl bg-slate-950 border border-slate-900">
-    <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-1 flex items-center justify-center gap-1">{Icon && <Icon size={9} />}{label}</p>
-    <p className="text-xs font-black text-emerald-400 truncate">{value}</p>
+  <div className="p-2 rounded-xl bg-overlay border border-subtle">
+    <p className="text-xs font-semibold text-ink-muted mb-1 flex items-center justify-center gap-1">{Icon && <Icon size={9} />}{label}</p>
+    <p className="text-xs font-black text-ok truncate">{value}</p>
   </div>
 );
 
 const PlanList: React.FC<{ title: string; items: string[]; icon: React.ComponentType<any> }> = ({ title, items, icon: Icon }) => (
   <div>
-    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-1.5"><Icon size={12} /> {title}</p>
+    <p className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-1.5"><Icon size={12} /> {title}</p>
     <ul className="space-y-1.5">
-      {items.map((it, i) => <li key={i} className="text-[11px] text-slate-500 leading-relaxed flex gap-2"><span className="text-slate-700">›</span>{it}</li>)}
+      {items.map((it, i) => <li key={i} className="text-xs text-ink-muted leading-relaxed flex gap-2"><span className="text-ink-muted">›</span>{it}</li>)}
     </ul>
   </div>
 );

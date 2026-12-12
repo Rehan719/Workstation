@@ -50,6 +50,42 @@ export const FOOTER_MIN_HEIGHT_PX = HEIGHT_STEPS[0].px;
 export const FOOTER_MAX_HEIGHT_PX = HEIGHT_STEPS[HEIGHT_STEPS.length - 1].px;
 
 /**
+ * W2406 (merged round G12, D04; P11.12 clause 2) - THE ONE RIGHT DOCK'S WIDTH, as the person sets it with its handle
+ * (pointer, arrow keys, Home and End): literal arbitrary-width classes in 16px steps from 288 to 560, so the dock is
+ * never sized by an inline style. Until the person sets one, the dock draws its default from index.css's
+ * `.ws-dock-default` (clamp(320px, (viewport - nav) x 0.382, 440px)); folded, it is the 56px rail.
+ */
+const DOCK_WIDTH_CLASSES: Record<number, string> = {
+  288: 'w-[288px]', 304: 'w-[304px]', 320: 'w-[320px]', 336: 'w-[336px]', 352: 'w-[352px]', 368: 'w-[368px]',
+  384: 'w-[384px]', 400: 'w-[400px]', 416: 'w-[416px]', 432: 'w-[432px]', 448: 'w-[448px]', 464: 'w-[464px]',
+  480: 'w-[480px]', 496: 'w-[496px]', 512: 'w-[512px]', 528: 'w-[528px]', 544: 'w-[544px]', 560: 'w-[560px]',
+};
+
+export const DOCK_STEP_PX = 16;
+export const DOCK_MIN_PX = 288;
+export const DOCK_MAX_PX = 560;
+export const DOCK_DEFAULT_PX = 384;      // where a keyboard resize starts when the default's width cannot be measured
+export const DOCK_RAIL_PX = 56;
+
+/** The nearest step at or inside the dock's bounds. */
+export function dockWidthPx(px: number): number {
+  const clamped = Math.max(DOCK_MIN_PX, Math.min(DOCK_MAX_PX, px));
+  return DOCK_MIN_PX + Math.round((clamped - DOCK_MIN_PX) / DOCK_STEP_PX) * DOCK_STEP_PX;
+}
+
+export function dockWidthClass(px: number): string {
+  return DOCK_WIDTH_CLASSES[dockWidthPx(px)] ?? 'w-[384px]';
+}
+
+/** The footer's next height step up (dir 1) or down (dir -1) from px, inside its bounds: its handle's arrow keys. */
+export function footerStep(px: number, dir: 1 | -1): number {
+  const now = HEIGHT_STEPS.findIndex(s => s.px >= px);
+  const at = now < 0 ? HEIGHT_STEPS.length - 1 : now;
+  const next = HEIGHT_STEPS[Math.max(0, Math.min(HEIGHT_STEPS.length - 1, at + dir))];
+  return next.px;
+}
+
+/**
  * Same snapping idea as `heightClass`, but for a draggable column *width*
  * (the far-right Workstation dock) — literal `w-N` classes only.
  */

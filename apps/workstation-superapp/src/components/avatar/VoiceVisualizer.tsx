@@ -37,7 +37,7 @@ export const VoiceVisualizer: React.FC<VoiceVisualizerProps> = ({ avatar }) => {
 
   const isLive = speaking || recording;
   const liveValue = speaking ? amplitude : recording ? micAmplitude : 0;
-  const barColor = speaking ? 'text-aura' : 'text-emerald-400';
+  const barColor = speaking ? 'text-accent' : 'text-ok';
   const statusLabel = speaking ? 'Avatar speaking' : recording ? 'Listening' : 'Idle';
 
   return (
@@ -61,7 +61,7 @@ export const VoiceVisualizer: React.FC<VoiceVisualizerProps> = ({ avatar }) => {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        <span className={`text-[8px] font-black uppercase tracking-widest truncate ${isLive ? barColor : 'text-slate-600'}`}>
+        <span className={`text-xs font-semibold truncate ${isLive ? barColor : 'text-ink-muted'}`}>
           {statusLabel}
         </span>
       </div>
@@ -73,12 +73,12 @@ export const VoiceVisualizer: React.FC<VoiceVisualizerProps> = ({ avatar }) => {
           disabled={!canRewind}
           aria-label="Rewind avatar's last reply 5 seconds"
           title="Rewind 5s"
-          className="shrink-0 p-1 rounded-md text-slate-500 hover:text-aura disabled:opacity-30 disabled:hover:text-slate-500 transition-colors"
+          className="shrink-0 p-1 rounded-md text-ink-muted hover:text-accent disabled:opacity-30 disabled:hover:text-ink-muted transition-colors"
         >
           <RotateCcw size={10} />
         </button>
 
-        {volume === 0 ? <VolumeX size={10} className="shrink-0 text-slate-600" /> : <Volume2 size={10} className="shrink-0 text-slate-600" />}
+        {volume === 0 ? <VolumeX size={10} className="shrink-0 text-ink-muted" /> : <Volume2 size={10} className="shrink-0 text-ink-muted" />}
         <input
           type="range"
           min={0}

@@ -14,8 +14,8 @@ const ASSETS = '/api/v1/assets';
 const FIELDS = ['kind', 'owns', 'possesses', 'maintains', 'insures', 'returned', 'returned_when'] as const;
 type Field = typeof FIELDS[number];
 const KINDS = ['purchase', 'hire', 'lease', 'hire-purchase', 'service subscription', 'not stated'];
-const field = 'w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200';
-const button = 'px-3 py-1.5 rounded-lg bg-slate-800 text-[10px] font-black uppercase tracking-widest text-aura disabled:opacity-40';
+const field = 'w-full p-2 rounded-lg bg-overlay border border-subtle text-xs text-ink-secondary';
+const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40';
 
 type Stated = { as_stated: string; clause: string };
 type Term = Stated & { entered_by: string; entered_at: string };
@@ -90,45 +90,45 @@ export default function EquipmentPanel({ agreementId, equipment, ended, onRecord
 
   return (
     <div className="space-y-1" data-testid="equipment-panel">
-      <p className="text-[11px] font-black text-slate-100">Equipment arrangements, as the document states them</p>
-      <p data-testid="equipment-basis" className="text-[10px] text-slate-500">{equipment.basis}</p>
-      {equipment.arrangements.length === 0 && <p data-testid="equipment-none" className="text-[11px] text-slate-500">{equipment.said}</p>}
+      <p className="text-xs font-black text-ink-secondary">Equipment arrangements, as the document states them</p>
+      <p data-testid="equipment-basis" className="text-xs text-ink-muted">{equipment.basis}</p>
+      {equipment.arrangements.length === 0 && <p data-testid="equipment-none" className="text-xs text-ink-muted">{equipment.said}</p>}
       {equipment.arrangements.map(x => (
-        <div key={x.id} className="space-y-1 p-2 rounded-lg border border-slate-800" data-testid="equipment-arrangement">
-          <p data-testid="equipment-version" className="text-[10px] text-slate-400">
+        <div key={x.id} className="space-y-1 p-2 rounded-lg border border-subtle" data-testid="equipment-arrangement">
+          <p data-testid="equipment-version" className="text-xs text-ink-muted">
             {`Arrangement ${x.id}, version ${x.version} (${x.hash}).${x.history.length ? ` ${x.history.length} earlier version(s) kept.` : ''}`}
           </p>
           <ul className="space-y-1">
             {FIELDS.map(k => {
               const t = x.terms[k];
               return t ? (
-                <li key={k} data-testid="equipment-term" className="text-[11px] text-slate-300">
+                <li key={k} data-testid="equipment-term" className="text-xs text-ink-secondary">
                   {`${label(k)}: ${t.as_stated} (${t.clause}), entered by ${t.entered_by} at ${t.entered_at}.`}
                 </li>
               ) : (
-                <li key={k} data-testid="equipment-not-entered" className="text-[11px] text-slate-500">{`${label(k)}: `}{x.not_entered_said}</li>
+                <li key={k} data-testid="equipment-not-entered" className="text-xs text-ink-muted">{`${label(k)}: `}{x.not_entered_said}</li>
               );
             })}
           </ul>
-          <p data-testid="equipment-label" className="text-[10px] text-slate-400">
+          <p data-testid="equipment-label" className="text-xs text-ink-muted">
             {'basis' in x.supplier_label
               ? `The supplier's label: ${x.supplier_label.as_stated} (${x.supplier_label.clause}). ${x.supplier_label.basis}`
               : x.supplier_label.said}
           </p>
-          <p data-testid="equipment-asset" className="text-[10px] text-slate-400">
+          <p data-testid="equipment-asset" className="text-xs text-ink-muted">
             {x.asset.what ? `It names the asset record ${x.asset.what} (${x.asset.asset_id}).` : x.asset.said}
           </p>
-          <div data-testid="equipment-hand-off" className="space-y-1 text-[10px] text-amber-300">
+          <div data-testid="equipment-hand-off" className="space-y-1 text-xs text-warn">
             <p data-testid="equipment-treatment">{`Accounting treatment: ${x.hand_off.accounting_treatment}; ${x.hand_off.listed_as}.`}</p>
             <p data-testid="equipment-regime">
               {x.hand_off.reporting_regime.as_stated
                 ? `Reporting regime, as stated by ${x.hand_off.reporting_regime.entered_by} at ${x.hand_off.reporting_regime.entered_at}: ${x.hand_off.reporting_regime.as_stated}.`
                 : x.hand_off.reporting_regime.said}
             </p>
-            <p data-testid="equipment-hand-off-basis" className="text-slate-500">{x.hand_off.basis}</p>
-            {x.hand_off.said && <p data-testid="equipment-source-unread" className="text-rose-300">{x.hand_off.said}</p>}
+            <p data-testid="equipment-hand-off-basis" className="text-ink-muted">{x.hand_off.basis}</p>
+            {x.hand_off.said && <p data-testid="equipment-source-unread" className="text-danger">{x.hand_off.said}</p>}
             {(x.hand_off.rows ?? []).map(row => (
-              <p key={row.id} data-testid="equipment-source" className="text-slate-400">
+              <p key={row.id} data-testid="equipment-source" className="text-ink-muted">
                 {row.said ? `${row.id}: ${row.said}` : `${(row.names ?? [row.id]).join('; ')}: read on ${row.read_on} at ${row.page}${row.recently_checked ? '' : ` (${row.checked_basis})`}. `}
                 {!row.said && <span>{row.not_read}</span>}
               </p>
@@ -169,13 +169,13 @@ export default function EquipmentPanel({ agreementId, equipment, ended, onRecord
             <option value="">{chosen ? 'The asset record: unchanged' : 'The asset record: none named'}</option>
             {(assets ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.what}</option>)}
           </select>
-          {assetsErr && <p data-testid="equipment-assets-unread" className="text-[11px] text-rose-300">{assetsErr}</p>}
+          {assetsErr && <p data-testid="equipment-assets-unread" className="text-xs text-danger">{assetsErr}</p>}
           <button type="button" className={button} disabled={busy} onClick={record}>
             {chosen ? `Save ${chosen.id} as version ${chosen.version + 1}` : 'Record this arrangement'}
           </button>
         </div>
       )}
-      {err && <p data-testid="equipment-error" className="text-[11px] text-rose-300">{err}</p>}
+      {err && <p data-testid="equipment-error" className="text-xs text-danger">{err}</p>}
     </div>
   );
 }

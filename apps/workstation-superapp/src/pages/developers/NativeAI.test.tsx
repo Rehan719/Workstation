@@ -80,6 +80,20 @@ describe('NativeAI, rendered against its routes\' own answers', () => {
     expect(screen.queryByText('Deterministic floor active')).toBeNull();
   });
 
+  //  G12 (F06's last part, FU-2171; W492's scan) - what serves is said where the model list is: on the captured answer no
+  //  local model is read, so the native floor serves, with the local estate's sentence and the route's basis as the
+  //  title (W492's two branches; this is the floor's)
+  it('says what serves: the native floor, the local estate in the route\'s words, and the basis as its title', async () => {
+    serve();
+    render(<NativeAI />);
+    const lc = answers['/api/v1/native-ai/lifecycle'].body as { serving_basis: string; configured_default: string;
+                                                                  local_estate: { sentence: string } };
+    await waitFor(() => expect(screen.getByTestId('serving-default').textContent).toContain('Serving: the native floor'));
+    expect(screen.getByTestId('serving-default').getAttribute('title')).toBe(lc.serving_basis);
+    expect(screen.getByTestId('local-estate-reading').textContent).toBe(
+      ` — ${lc.local_estate.sentence} (${lc.configured_default} is configured but absent)`);
+  });
+
   // W1242c - next to serve, by what a call declares, in the route's own words: the floor for both on the captured
   // status, and, with the switch on, a key set and no local model, the external provider for a declared call
   it('says next to serve by what a call declares, in the route\'s own words', async () => {

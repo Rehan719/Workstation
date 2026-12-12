@@ -104,10 +104,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode; available?: Ap
         if (live && n === asked) setOpened(h.open === true ? APPEARANCE_OPEN : APPEARANCE_AVAILABLE);
       });
     };
+    //  review 1 of G12: at a change of who is signed in the last person's answer is not the next one's: held (only
+    //  dark, so no saved layout or focus mode, lib/layoutMemory.ts) until the new sign-in's own answer arrives
+    const anew = () => { setOpened(APPEARANCE_AVAILABLE); ask(); };
     ask();
-    window.addEventListener('ws:identity', ask);
+    window.addEventListener('ws:identity', anew);
     window.addEventListener('ws:user-prefs', ask);
-    return () => { live = false; window.removeEventListener('ws:identity', ask); window.removeEventListener('ws:user-prefs', ask); };
+    return () => { live = false; window.removeEventListener('ws:identity', anew); window.removeEventListener('ws:user-prefs', ask); };
   }, [given]);
   const [state, setState] = useState(readStored);
   const [deviceDark, setDeviceDark] = useState(() => deviceQuery()?.matches ?? true);

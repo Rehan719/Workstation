@@ -14,7 +14,7 @@ export const SignInChanged: React.FC = () => {
   //  this page's own address, without its fragment: a link to the same address with one would only scroll
   const here = window.location.href.split('#')[0];
   return (
-    <p role="alert" className="text-[11px] font-bold text-amber-400 mt-2 leading-relaxed max-w-2xl">
+    <p role="alert" className="text-xs font-bold text-warn mt-2 leading-relaxed max-w-2xl">
       {PAGE_SIGN_IN_CHANGED}{' '}
       <a href={here} className="underline text-sky-300 hover:text-sky-200">Reload this page</a>
       {' '}to see, and act on, what the account signed in now holds.

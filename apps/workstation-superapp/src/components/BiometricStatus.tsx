@@ -62,7 +62,7 @@ function cardioClass(flow: number, live: boolean = true): string {
   // W489 — the labels named the wrong thing: 'healthy' was the host being IDLE and 'working' was the
   // host being busy. The colours are unchanged; what they mean is now stated correctly.
   if (flow > 80) return 'bg-emerald-500';   // host has spare capacity — green
-  if (flow > 40) return 'bg-aura';           // host busy — teal
+  if (flow > 40) return 'bg-accent';           // host busy — teal
   return 'bg-vital';                          // host saturated — red
 }
 
@@ -116,13 +116,13 @@ function ecgColor(b: WorkstationBiometrics): string {
     switch (b.communication.neurotransmitter) {
       case 'Dopamine':  return 'text-cyan-400';
       case 'Oxytocin':  return 'text-pink-400';
-      case 'Serotonin': return 'text-green-400';
+      case 'Serotonin': return 'text-ok';
     }
   }
   switch (b.cognition.state) {
     case 'FLOURISHING': return 'text-violet-400';
-    case 'STRESSED':    return 'text-amber-400';
-    default:            return 'text-emerald-400';
+    case 'STRESSED':    return 'text-warn';
+    default:            return 'text-ok';
   }
 }
 
@@ -196,14 +196,14 @@ export const BiometricStatus: React.FC<BiometricStatusProps> = ({
           className={`w-1.5 h-1.5 rounded-full shrink-0 ${commCol} animate-pulse ${commDur} [animation-delay:600ms]`}
           title={COMM_TITLE}
         />
-        <span className="hidden @[56px]:block text-[7px] font-black uppercase tracking-widest text-slate-500 mt-0.5">
+        <span className="hidden @[56px]:block text-[7px] font-semibold text-ink-muted mt-0.5">
           {label}
         </span>
       </div>
 
       {/* Wide: horizontal pill + label */}
       <div className="hidden @[90px]:flex flex-col items-center gap-1">
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-700/60 bg-slate-900/60">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-700/60 bg-surface/60">
           <span
             className={`w-1.5 h-1.5 rounded-full shrink-0 ${cardioCol} animate-pulse ${cardioDur}`}
             title={CARDIO_TITLE}
@@ -222,7 +222,7 @@ export const BiometricStatus: React.FC<BiometricStatusProps> = ({
             title={COMM_TITLE}
           />
         </div>
-        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400 truncate">
+        <span className="text-xs font-semibold text-ink-muted truncate">
           {label}
         </span>
       </div>

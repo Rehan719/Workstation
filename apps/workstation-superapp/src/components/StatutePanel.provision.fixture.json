@@ -1,0 +1,230 @@
+{
+ "ask": {
+  "kind": "ukpga",
+  "year": "2099",
+  "number": "1",
+  "section": "7"
+ },
+ "url": "/api/v1/law/statute/ukpga/2099/1/section/7",
+ "answers": {
+  "provision": {
+   "status": 200,
+   "body": {
+    "act": "Sample Provisions Measure",
+    "heading": "A made-up heading.",
+    "section": "7",
+    "parts": [
+     {
+      "level": 1,
+      "number": "7",
+      "text": ""
+     },
+     {
+      "level": 2,
+      "number": "1",
+      "text": "WORDS-ONE of the first part marked up, then a comma."
+     },
+     {
+      "level": 2,
+      "number": "2",
+      "text": "WORDS-TWO opening words—"
+     },
+     {
+      "level": 3,
+      "number": "a",
+      "text": "WORDS-A the first limb, or"
+     },
+     {
+      "level": 3,
+      "number": "b",
+      "text": "WORDS-B the second limb."
+     }
+    ],
+    "sha256": "ced65b5504bad51d21aed592f1dfa48618b34a3b21b4012c208a7af3a32dc26d",
+    "version_dated": "2099-01-02",
+    "extent": "E+W",
+    "changes_not_yet_applied_to_this_provision": [
+     {
+      "Type": "words substituted",
+      "AffectedProvisions": "s. 7(2)(a)",
+      "AffectingClass": "UnitedKingdomPublicGeneralAct",
+      "AffectingYear": "2099",
+      "AffectingNumber": "5"
+     },
+     {
+      "Type": "repealed",
+      "AffectedProvisions": "ss. 6-8",
+      "AffectingClass": "UnitedKingdomPublicGeneralAct",
+      "AffectingYear": "2099",
+      "AffectingNumber": "6"
+     }
+    ],
+    "changes_not_yet_applied_count": 2,
+    "changes_not_yet_applied_across_the_act": 4,
+    "changes_basis": "the publisher's own list of amendments it has not yet written into this text. 2 listed for this provision: the text may not be the law as it now stands.",
+    "fidelity": {
+     "checked": true,
+     "matches": true,
+     "first_difference": null,
+     "basis": "an automated check by this platform: each part shown, its number and its words, was compared character for character with the same part read a second time from the publisher's answer to this request, by a separate reading of that answer's raw text (its mark-up taken away and its whitespace made single spaces, as the shown words are; a table is set aside, as this answer says when there is one), and the whole text shown with the provision's words read whole, and matches. It checks the copy, not the law"
+    },
+    "publisher": "legislation.gov.uk",
+    "address": "https://www.legislation.gov.uk/ukpga/2099/1/section/7",
+    "licence": "Contains public sector information licensed under the Open Government Licence v3.0. (c) Crown and database right.",
+    "fetched_at": "2026-12-12T10:09:03Z",
+    "stored": false,
+    "composed": false,
+    "what_this_is": "the publisher's text of one provision, word for word. It is not advice, not an explanation, and not a statement that it applies to anyone's situation"
+   }
+  },
+  "closing": {
+   "status": 200,
+   "body": {
+    "act": "Sample Provisions Measure",
+    "heading": "A made-up heading.",
+    "section": "7",
+    "parts": [
+     {
+      "level": 1,
+      "number": "7",
+      "text": ""
+     },
+     {
+      "level": 2,
+      "number": "1",
+      "text": "WORDS-ONE of the first part marked up, then a comma."
+     },
+     {
+      "level": 2,
+      "number": "2",
+      "text": "WORDS-TWO opening words—"
+     },
+     {
+      "level": 3,
+      "number": "a",
+      "text": "WORDS-A the first limb, or"
+     },
+     {
+      "level": 3,
+      "number": "b",
+      "text": "WORDS-B the second limb."
+     },
+     {
+      "level": 2,
+      "number": "",
+      "text": "G12-CLOSING words.",
+      "after_its_parts": true
+     }
+    ],
+    "sha256": "6185597eb49522d574630a41f1581e1ac23108b3698203e6c4b604649cc1cd44",
+    "version_dated": "2099-01-02",
+    "extent": "E+W",
+    "changes_not_yet_applied_to_this_provision": [
+     {
+      "Type": "words substituted",
+      "AffectedProvisions": "s. 7(2)(a)",
+      "AffectingClass": "UnitedKingdomPublicGeneralAct",
+      "AffectingYear": "2099",
+      "AffectingNumber": "5"
+     },
+     {
+      "Type": "repealed",
+      "AffectedProvisions": "ss. 6-8",
+      "AffectingClass": "UnitedKingdomPublicGeneralAct",
+      "AffectingYear": "2099",
+      "AffectingNumber": "6"
+     }
+    ],
+    "changes_not_yet_applied_count": 2,
+    "changes_not_yet_applied_across_the_act": 4,
+    "changes_basis": "the publisher's own list of amendments it has not yet written into this text. 2 listed for this provision: the text may not be the law as it now stands.",
+    "fidelity": {
+     "checked": true,
+     "matches": true,
+     "first_difference": null,
+     "basis": "an automated check by this platform: each part shown, its number and its words, was compared character for character with the same part read a second time from the publisher's answer to this request, by a separate reading of that answer's raw text (its mark-up taken away and its whitespace made single spaces, as the shown words are; a table is set aside, as this answer says when there is one), and the whole text shown with the provision's words read whole, and matches. It checks the copy, not the law"
+    },
+    "publisher": "legislation.gov.uk",
+    "address": "https://www.legislation.gov.uk/ukpga/2099/1/section/7",
+    "licence": "Contains public sector information licensed under the Open Government Licence v3.0. (c) Crown and database right.",
+    "fetched_at": "2026-12-12T10:09:03Z",
+    "stored": false,
+    "composed": false,
+    "what_this_is": "the publisher's text of one provision, word for word. It is not advice, not an explanation, and not a statement that it applies to anyone's situation"
+   }
+  },
+  "listed": {
+   "status": 200,
+   "body": {
+    "act": "Sample Provisions Measure",
+    "heading": "A made-up heading.",
+    "section": "7",
+    "parts": [
+     {
+      "level": 1,
+      "number": "7",
+      "text": ""
+     },
+     {
+      "level": 2,
+      "number": "1",
+      "text": "G12-LISTED one G12-LISTED two WORDS-ONE of the first part marked up, then a comma.",
+      "set_out_as": [
+       "a list"
+      ]
+     },
+     {
+      "level": 2,
+      "number": "2",
+      "text": "WORDS-TWO opening words—"
+     },
+     {
+      "level": 3,
+      "number": "a",
+      "text": "WORDS-A the first limb, or"
+     },
+     {
+      "level": 3,
+      "number": "b",
+      "text": "WORDS-B the second limb."
+     }
+    ],
+    "sha256": "95b06672b901fadd581d4614dd46c050019593ad464ebe7c113843fb08212e96",
+    "version_dated": "2099-01-02",
+    "extent": "E+W",
+    "changes_not_yet_applied_to_this_provision": [
+     {
+      "Type": "words substituted",
+      "AffectedProvisions": "s. 7(2)(a)",
+      "AffectingClass": "UnitedKingdomPublicGeneralAct",
+      "AffectingYear": "2099",
+      "AffectingNumber": "5"
+     },
+     {
+      "Type": "repealed",
+      "AffectedProvisions": "ss. 6-8",
+      "AffectingClass": "UnitedKingdomPublicGeneralAct",
+      "AffectingYear": "2099",
+      "AffectingNumber": "6"
+     }
+    ],
+    "changes_not_yet_applied_count": 2,
+    "changes_not_yet_applied_across_the_act": 4,
+    "changes_basis": "the publisher's own list of amendments it has not yet written into this text. 2 listed for this provision: the text may not be the law as it now stands.",
+    "fidelity": {
+     "checked": true,
+     "matches": true,
+     "first_difference": null,
+     "basis": "an automated check by this platform: each part shown, its number and its words, was compared character for character with the same part read a second time from the publisher's answer to this request, by a separate reading of that answer's raw text (its mark-up taken away and its whitespace made single spaces, as the shown words are; a table is set aside, as this answer says when there is one), and the whole text shown with the provision's words read whole, and matches. It checks the copy, not the law"
+    },
+    "publisher": "legislation.gov.uk",
+    "address": "https://www.legislation.gov.uk/ukpga/2099/1/section/7",
+    "licence": "Contains public sector information licensed under the Open Government Licence v3.0. (c) Crown and database right.",
+    "fetched_at": "2026-12-12T10:09:03Z",
+    "stored": false,
+    "composed": false,
+    "what_this_is": "the publisher's text of one provision, word for word. It is not advice, not an explanation, and not a statement that it applies to anyone's situation"
+   }
+  }
+ }
+}

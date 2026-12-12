@@ -117,7 +117,7 @@ export const DeliveryMethod: React.FC = () => {
   if (err) {
     return (
       <Card className="p-6">
-        <p role="alert" data-testid="method-unavailable" className="text-[11px] font-bold text-vital flex items-start gap-2">
+        <p role="alert" data-testid="method-unavailable" className="text-xs font-bold text-danger flex items-start gap-2">
           <AlertCircle size={14} className="mt-0.5 shrink-0" />
           {/* the method could not be read — NOT "the platform has no method". Different statements. */}
           The delivery method could not be read, so nothing about it is shown: {err}. This is not a statement
@@ -127,7 +127,7 @@ export const DeliveryMethod: React.FC = () => {
     );
   }
   if (!data) {
-    return <Card className="p-6"><Loader2 size={16} className="animate-spin text-slate-500" /></Card>;
+    return <Card className="p-6"><Loader2 size={16} className="animate-spin text-ink-muted" /></Card>;
   }
 
   const lessons: Lesson[] = data.lessons ?? [];
@@ -139,36 +139,36 @@ export const DeliveryMethod: React.FC = () => {
   return (
     <div className="space-y-6">
       <Card className="p-6">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-2">
+        <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2 mb-2">
           <BookOpen size={14} /> The delivery method · held by the arms-length agency
         </h3>
-        <p className="text-[11px] text-slate-400 leading-relaxed">
+        <p className="text-xs text-ink-muted leading-relaxed">
           Every rule here was produced by a defect, and each one names it — a rule with no defect behind it is
           an opinion. The method is amended only through Change Control: a confirmed defect becomes a{' '}
-          <span className="text-white font-bold">candidate</span>, and the agency ratifies it.
+          <span className="text-ink font-bold">candidate</span>, and the agency ratifies it.
         </p>
 
         {/* THE HEADLINE IS THE HONEST ONE: how little of this a tool can catch. */}
         <div className="flex flex-wrap gap-2 mt-4" data-testid="method-enforcement">
-          <span className="text-[9px] font-black uppercase px-2 py-1 rounded bg-emerald-500/10 text-emerald-400">
+          <span className="text-xs font-black uppercase px-2 py-1 rounded bg-emerald-500/10 text-ok">
             {enf.mechanically_enforced} of {enf.lessons_total} mechanically enforced
           </span>
-          <span className="text-[9px] font-black uppercase px-2 py-1 rounded bg-amber-500/10 text-amber-400">
+          <span className="text-xs font-black uppercase px-2 py-1 rounded bg-amber-500/10 text-warn">
             {enf.judgement_only} judgement only
           </span>
         </div>
-        <p className="text-[10px] text-amber-400 font-bold mt-2 leading-relaxed" data-testid="method-not-a-badge">
+        <p className="text-xs text-warn font-bold mt-2 leading-relaxed" data-testid="method-not-a-badge">
           {/* the item's own named risk, refused on the surface that would otherwise carry it */}
           This is not a compliance badge. Most of the method is judgement a change record cannot expose, so a
           method check answers NOT ASSESSABLE for most requirements — and each lesson below that nothing
           enforces says why no tool covers it.
         </p>
-        {enf.basis && <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">{enf.basis}</p>}
+        {enf.basis && <p className="text-xs text-ink-muted mt-2 leading-relaxed">{enf.basis}</p>}
       </Card>
 
       {/* W1257 - THE CONTENTS: each section opens on its own, and opening one closes the one that was open */}
       <Card className="p-5" data-testid="method-contents">
-        <p className="text-[11px] text-slate-300 leading-relaxed mb-3">
+        <p className="text-xs text-ink-secondary leading-relaxed mb-3">
           Contents. Open a section to read it; opening another closes the one you had open.
         </p>
         <ul className="space-y-2">
@@ -181,12 +181,12 @@ export const DeliveryMethod: React.FC = () => {
           ] as [MethodSection, string, string, string | null][]).map(([id, title, what, failed]) => (
             <li key={id} data-testid="method-section">
               <button type="button" aria-expanded={open === id} onClick={() => setOpen(o => (o === id ? null : id))}
-                className={`text-[11px] font-black uppercase tracking-widest transition-all ${open === id ? 'text-white' : 'text-aura hover:text-white'}`}>
+                className={`text-xs font-semibold transition-all ${open === id ? 'text-ink' : 'text-accent hover:text-ink'}`}>
                 {title}
               </button>
-              <p className="text-[10px] text-slate-500 leading-relaxed">{what}</p>
+              <p className="text-xs text-ink-muted leading-relaxed">{what}</p>
               {failed && (
-                <p data-testid="method-section-unread" className="text-[10px] font-bold text-vital leading-relaxed">
+                <p data-testid="method-section-unread" className="text-xs font-bold text-danger leading-relaxed">
                   This section could not be read. Open it to see why.
                 </p>
               )}
@@ -203,8 +203,8 @@ export const DeliveryMethod: React.FC = () => {
             key={g}
             type="button"
             onClick={() => setGroup(g)}
-            className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-              group === g ? 'bg-slate-800 text-white' : 'text-slate-500 hover:text-white'
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              group === g ? 'bg-surface-raised text-ink' : 'text-ink-muted hover:text-ink'
             }`}
           >
             {g === 'all' ? `All ${lessons.length}` : `${GROUP_LABEL[g] ?? g} ${lessons.filter(l => l.group === g).length}`}
@@ -221,13 +221,13 @@ export const DeliveryMethod: React.FC = () => {
             <Card key={l.id} className="p-4" data-testid="method-lesson">
               <button type="button" aria-expanded={isOpen} onClick={() => setOpenLesson(isOpen ? null : l.id)}
                 className="w-full text-left flex items-start justify-between gap-3">
-                <span className="text-[12px] font-bold text-white leading-relaxed">{l.rule}</span>
+                <span className="text-[12px] font-bold text-ink leading-relaxed">{l.rule}</span>
                 {enforced ? (
-                  <span className="shrink-0 text-[9px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 flex items-center gap-1">
+                  <span className="shrink-0 text-xs font-black uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-ok flex items-center gap-1">
                     <ShieldCheck size={11} /> enforced
                   </span>
                 ) : (
-                  <span className="shrink-0 text-[9px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 flex items-center gap-1">
+                  <span className="shrink-0 text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-500/10 text-warn flex items-center gap-1">
                     <ShieldAlert size={11} /> judgement only
                   </span>
                 )}
@@ -236,11 +236,11 @@ export const DeliveryMethod: React.FC = () => {
               <div data-testid="method-lesson-details" className="mt-2">
               <div className="flex items-center gap-2">
                 <Technical>
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-500">
+                  <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-surface text-ink-muted">
                     {l.id}
                   </span>
                 </Technical>
-                <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-400">
+                <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-surface text-ink-muted">
                   {GROUP_LABEL[l.group] ?? l.group}
                 </span>
               </div>
@@ -248,30 +248,30 @@ export const DeliveryMethod: React.FC = () => {
               {/* THE DEFECT, shown with every rule that is opened (W1257: one rule is open at a time). It is the
                   evidence for the rule, and a reader must be able to judge the rule by it rather than by how the
                   rule is phrased. */}
-              <p className="text-[10px] text-slate-500 mt-2 leading-relaxed" data-testid="method-defect">
-                <span className="font-black uppercase tracking-widest text-slate-600">The defect that produced it · </span>
+              <p className="text-xs text-ink-muted mt-2 leading-relaxed" data-testid="method-defect">
+                <span className="font-black uppercase tracking-widest text-ink-muted">The defect that produced it · </span>
                 {l.defect}
               </p>
-              <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                <span className="font-black uppercase tracking-widest text-slate-600">How to apply it · </span>
+              <p className="text-xs text-ink-muted mt-2 leading-relaxed">
+                <span className="font-black uppercase tracking-widest text-ink-muted">How to apply it · </span>
                 {l.apply}
               </p>
 
-              <p className="text-[10px] mt-2 leading-relaxed">
+              <p className="text-xs mt-2 leading-relaxed">
                 {enforced ? (
-                  <span className="text-emerald-400 flex items-start gap-1">
+                  <span className="text-ok flex items-start gap-1">
                     <Wrench size={11} className="mt-0.5 shrink-0" />
                     <span><span className="font-black uppercase tracking-widest">Caught by · </span>{l.enforced_by}</span>
                   </span>
                 ) : (
-                  <span className="text-amber-400/90">
+                  <span className="text-warn">
                     <span className="font-black uppercase tracking-widest">Nothing enforces this · </span>
                     {l.why_not_enforced || 'no reason is recorded, which is itself a gap'}
                   </span>
                 )}
               </p>
               {l.ratified && (
-                <p className="text-[10px] mt-1 text-slate-400 leading-relaxed" data-testid="lesson-ratified">
+                <p className="text-xs mt-1 text-ink-muted leading-relaxed" data-testid="lesson-ratified">
                   <span className="font-black uppercase tracking-widest">Entered by · </span>{l.ratified}
                 </p>
               )}
@@ -287,38 +287,38 @@ export const DeliveryMethod: React.FC = () => {
       {/* W509 — WHICH OF THESE RULES IS FAILING. A register that cannot show that is a document. */}
       {open === 'loop' && (
       <Card className="p-6" data-testid="method-learning">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-2">
+        <h3 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2">
           <RefreshCw size={14} /> The learning loop · which of these rules is failing
         </h3>
         {loopErr ? (
-          <p role="alert" data-testid="learning-unavailable" className="text-[11px] font-bold text-vital">
+          <p role="alert" data-testid="learning-unavailable" className="text-xs font-bold text-danger">
             The loop's state could not be read, so no breach is shown: {loopErr}. This is not a statement that
             no rule has been breached.
           </p>
         ) : !loop ? (
-          <Loader2 size={14} className="animate-spin text-slate-500" />
+          <Loader2 size={14} className="animate-spin text-ink-muted" />
         ) : (
           <>
-            <p className="text-[10px] text-slate-400 leading-relaxed">{loop.loop}</p>
+            <p className="text-xs text-ink-muted leading-relaxed">{loop.loop}</p>
             {(loop.breached ?? []).length === 0 ? (
-              <p className="text-[10px] text-slate-400 mt-3 leading-relaxed" data-testid="learning-none-recorded">
+              <p className="text-xs text-ink-muted mt-3 leading-relaxed" data-testid="learning-none-recorded">
                 {/* NOT "no rule has been broken" — a different statement, and the one nothing can support */}
-                No breach has been <span className="text-white font-bold">recorded</span> against any rule.
+                No breach has been <span className="text-ink font-bold">recorded</span> against any rule.
                 Nothing observes a breach, so this is not a statement that none has happened.
               </p>
             ) : (
               <div className="space-y-2 mt-3">
                 {(loop.breached ?? []).map((b: any) => (
                   <div key={b.lesson_id} data-testid="learning-breach"
-                       className="flex items-start gap-2 text-[10px] leading-relaxed">
+                       className="flex items-start gap-2 text-xs leading-relaxed">
                     <span className={`font-black uppercase px-2 py-0.5 rounded shrink-0 ${
-                      b.at_or_over_threshold ? 'bg-vital/15 text-vital' : 'bg-amber-500/10 text-amber-400'}`}>
+                      b.at_or_over_threshold ? 'bg-vital/15 text-danger' : 'bg-amber-500/10 text-warn'}`}>
                       {b.breaches_recorded}×
                     </span>
                     <span className="min-w-0">
-                      <span className="font-mono text-slate-500">{b.lesson_id}</span> · {b.rule}
+                      <span className="font-mono text-ink-muted">{b.lesson_id}</span> · {b.rule}
                       {b.at_or_over_threshold && (
-                        <span className="block text-vital mt-0.5">
+                        <span className="block text-danger mt-0.5">
                           At the threshold and nothing enforces it — a change has been raised asking for a
                           tool, because a rule broken after being written is a mechanism failure.
                         </span>
@@ -328,11 +328,11 @@ export const DeliveryMethod: React.FC = () => {
                 ))}
               </div>
             )}
-            <p className="text-[10px] text-amber-400/90 mt-3 leading-relaxed" data-testid="learning-limit">
+            <p className="text-xs text-warn mt-3 leading-relaxed" data-testid="learning-limit">
               {loop.what_this_cannot_see}
             </p>
             {loop.currency && (
-              <p className="text-[10px] text-slate-300 mt-2 leading-relaxed" data-testid="learning-currency">
+              <p className="text-xs text-ink-secondary mt-2 leading-relaxed" data-testid="learning-currency">
                 {typeof loop.currency.rounds_since_the_method_last_learned === 'number'
                   ? `The latest round a lesson cites is W${loop.currency.latest_round_a_lesson_cites}; the latest round in the history is W${loop.currency.latest_round_the_history_declares} (${loop.currency.rounds_since_the_method_last_learned} round ids later). `
                   : 'How current the method is could not be read here. '}
@@ -348,53 +348,53 @@ export const DeliveryMethod: React.FC = () => {
           surfaces showing two rates would be two records disagreeing about one fact. */}
       {open === 'pace' && (
       <Card className="p-6" data-testid="method-pace-discipline">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-2">
+        <h3 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2">
           <TrendingUp size={14} /> Forecasting · what the pace figure cannot know
         </h3>
         {paceErr ? (
-          <p role="alert" data-testid="pace-unavailable" className="text-[11px] font-bold text-vital">
+          <p role="alert" data-testid="pace-unavailable" className="text-xs font-bold text-danger">
             The forecasting discipline could not be read: {paceErr}. No rate is substituted.
           </p>
         ) : !pace ? (
-          <Loader2 size={14} className="animate-spin text-slate-500" />
+          <Loader2 size={14} className="animate-spin text-ink-muted" />
         ) : (
           <>
-            <p className="text-[10px] text-slate-400 leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               The projection is computed by{' '}
-              <span className="font-mono text-slate-500">{pace.projection_computed_by}</span> and served at{' '}
-              <span className="font-mono text-slate-500">{pace.also_served_at}</span>. {pace.what_this_adds}.
+              <span className="font-mono text-ink-muted">{pace.projection_computed_by}</span> and served at{' '}
+              <span className="font-mono text-ink-muted">{pace.also_served_at}</span>. {pace.what_this_adds}.
             </p>
             {pace.which_rate_measures_completion && (
-              <p className="text-[10px] text-white mt-3 leading-relaxed" data-testid="pace-lever">
-                <span className="font-black uppercase tracking-widest text-slate-600">The lever · </span>
+              <p className="text-xs text-ink mt-3 leading-relaxed" data-testid="pace-lever">
+                <span className="font-black uppercase tracking-widest text-ink-muted">The lever · </span>
                 {pace.which_rate_measures_completion.rows_per_round} rows per round and{' '}
                 {pace.which_rate_measures_completion.items_per_round} items per round — and only{' '}
-                <span className="text-emerald-400 font-bold">{pace.which_rate_measures_completion.the_lever}</span>{' '}
+                <span className="text-ok font-bold">{pace.which_rate_measures_completion.the_lever}</span>{' '}
                 measures completion. {pace.which_rate_measures_completion.why}
               </p>
             )}
             {pace.the_count_overstates?.why_it_is_an_upper_bound && (
-              <p className="text-[10px] text-amber-400/90 mt-2 leading-relaxed" data-testid="pace-overstates">
+              <p className="text-xs text-warn mt-2 leading-relaxed" data-testid="pace-overstates">
                 <span className="font-black uppercase tracking-widest">The count over-states · </span>
                 {pace.the_count_overstates.why_it_is_an_upper_bound}
               </p>
             )}
             {pace.cost_of_a_round && (
-              <p className="text-[10px] text-slate-400 mt-2 leading-relaxed" data-testid="pace-cost">
-                <span className="font-black uppercase tracking-widest text-slate-600">
+              <p className="text-xs text-ink-muted mt-2 leading-relaxed" data-testid="pace-cost">
+                <span className="font-black uppercase tracking-widest text-ink-muted">
                   What a round costs · dominated by {pace.cost_of_a_round.dominated_by} ·{' '}
                 </span>
                 {(pace.cost_of_a_round.components ?? []).join(' · ')}. {pace.cost_of_a_round.wall_clock_is_not_work}
               </p>
             )}
             {Object.keys(pace.blocked_by_ruling?.items ?? {}).length > 0 && (
-              <p className="text-[10px] text-sky-400/90 mt-2 leading-relaxed" data-testid="pace-blocked">
+              <p className="text-xs text-info mt-2 leading-relaxed" data-testid="pace-blocked">
                 <span className="font-black uppercase tracking-widest">Blocked by ruling · </span>
                 {Object.entries(pace.blocked_by_ruling.items).map(([k, v]) => `${k} behind ${v}`).join(' · ')}.
                 {' '}{pace.blocked_by_ruling.consequence}
               </p>
             )}
-            <p className="text-[10px] text-slate-500 mt-2 leading-relaxed" data-testid="pace-limit">{pace.limits}</p>
+            <p className="text-xs text-ink-muted mt-2 leading-relaxed" data-testid="pace-limit">{pace.limits}</p>
           </>
         )}
       </Card>
@@ -402,53 +402,53 @@ export const DeliveryMethod: React.FC = () => {
 
       {open === 'classes' && (
       <Card className="p-6">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-2">
+        <h3 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2">
           <Search size={14} /> The defect classes · shapes, not rules
         </h3>
         {classErr ? (
-          <p role="alert" data-testid="classes-unavailable" className="text-[11px] font-bold text-vital">
+          <p role="alert" data-testid="classes-unavailable" className="text-xs font-bold text-danger">
             {/* not "there are no classes" — a different statement */}
             The defect classes could not be read, so none are shown: {classErr}. This is not a statement that
             the method holds no classes.
           </p>
         ) : !classes ? (
-          <Loader2 size={14} className="animate-spin text-slate-500" />
+          <Loader2 size={14} className="animate-spin text-ink-muted" />
         ) : (
           <>
-            <p className="text-[10px] text-slate-400 leading-relaxed">{classes.about}</p>
-            <p className="text-[10px] text-amber-400 font-bold mt-2 leading-relaxed" data-testid="classes-basis">
+            <p className="text-xs text-ink-muted leading-relaxed">{classes.about}</p>
+            <p className="text-xs text-warn font-bold mt-2 leading-relaxed" data-testid="classes-basis">
               {/* the honest headline of the section, exactly as the enforcement share is for the lessons */}
               {classes.basis}
             </p>
             <div className="space-y-4 mt-4">
               {(classes.defect_classes ?? []).map((c: DefectClass) => (
                 <div key={c.id} data-testid="defect-class">
-                  <p className="text-[11px] font-bold text-white">
-                    <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-500 mr-2">
+                  <p className="text-xs font-bold text-ink">
+                    <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-surface text-ink-muted mr-2">
                       {c.id}
                     </span>
                     {c.name}
                     {c.also_called && (
-                      <span className="text-[9px] text-slate-600 uppercase tracking-widest ml-2">· {c.also_called}</span>
+                      <span className="text-xs text-ink-muted uppercase tracking-widest ml-2">· {c.also_called}</span>
                     )}
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">{c.shape}</p>
-                  <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">
-                    <span className="font-black uppercase tracking-widest text-slate-600">How it is found · </span>
+                  <p className="text-xs text-ink-muted mt-1 leading-relaxed">{c.shape}</p>
+                  <p className="text-xs text-ink-muted mt-1 leading-relaxed">
+                    <span className="font-black uppercase tracking-widest text-ink-muted">How it is found · </span>
                     {c.how_to_find}
                   </p>
                   {c.measured && (
-                    <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">
-                      <span className="font-black uppercase tracking-widest text-slate-600">Measured · </span>
+                    <p className="text-xs text-ink-muted mt-1 leading-relaxed">
+                      <span className="font-black uppercase tracking-widest text-ink-muted">Measured · </span>
                       {c.measured}
                     </p>
                   )}
-                  <p className="text-[10px] text-emerald-400/90 mt-1 leading-relaxed">
+                  <p className="text-xs text-ok mt-1 leading-relaxed">
                     <span className="font-black uppercase tracking-widest">The fix · </span>{c.the_fix}
                   </p>
                   {/* what is NOT in the class. Without it a screen re-proposes settled cases every sweep. */}
                   {c.not_this_class && (
-                    <p className="text-[10px] text-sky-400/90 mt-1 leading-relaxed" data-testid="class-exclusions">
+                    <p className="text-xs text-info mt-1 leading-relaxed" data-testid="class-exclusions">
                       <span className="font-black uppercase tracking-widest">Not this class · </span>
                       {c.not_this_class}
                     </p>
@@ -457,13 +457,13 @@ export const DeliveryMethod: React.FC = () => {
               ))}
             </div>
             {(classes.not_screenable ?? []).length > 0 && (
-              <div className="mt-5 pt-4 border-t border-slate-800" data-testid="classes-not-screenable">
-                <p className="text-[9px] font-black uppercase tracking-widest text-amber-400 mb-2">
+              <div className="mt-5 pt-4 border-t border-subtle" data-testid="classes-not-screenable">
+                <p className="text-xs font-semibold text-warn mb-2">
                   No screen can find these — they are not reported clear
                 </p>
                 {(classes.not_screenable ?? []).map((n: any) => (
-                  <p key={n.defect_class} className="text-[10px] text-slate-400 leading-relaxed mt-1">
-                    <span className="font-mono text-slate-500">{n.defect_class}</span> · {n.why}
+                  <p key={n.defect_class} className="text-xs text-ink-muted leading-relaxed mt-1">
+                    <span className="font-mono text-ink-muted">{n.defect_class}</span> · {n.why}
                   </p>
                 ))}
               </div>
@@ -475,11 +475,11 @@ export const DeliveryMethod: React.FC = () => {
 
       {open === 'mechanisms' && (
       <Card className="p-6">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">
+        <h3 className="text-xs font-semibold text-ink-muted mb-3">
           The mechanisms · and what each one cannot do
         </h3>
         {group !== 'all' && (
-          <p data-testid="method-mechanisms-filtered" className="text-[10px] text-slate-400 leading-relaxed mb-3">
+          <p data-testid="method-mechanisms-filtered" className="text-xs text-ink-muted leading-relaxed mb-3">
             Showing the tools for {GROUP_LABEL[group] ?? group} only, as chosen under The rules. Choose All there to see every tool.
           </p>
         )}
@@ -488,16 +488,16 @@ export const DeliveryMethod: React.FC = () => {
             .filter(m => group === 'all' || m.group === group)
             .map(m => (
               <div key={m.id} data-testid="method-mechanism">
-                <p className="text-[11px] font-bold text-white">
-                  {m.name} <span className="text-[9px] text-slate-600 uppercase tracking-widest">· {GROUP_LABEL[m.group] ?? m.group}</span>
+                <p className="text-xs font-bold text-ink">
+                  {m.name} <span className="text-xs text-ink-muted uppercase tracking-widest">· {GROUP_LABEL[m.group] ?? m.group}</span>
                 </p>
-                <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">{m.what}</p>
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">{m.what}</p>
                 {(m.entry_points ?? []).length > 0 && (
                   <Technical><p className="text-[9px] text-slate-600 mt-1 font-mono">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>
                 )}
                 {/* a mechanism with no stated limit is one nobody has tested — so the limit is rendered,
                     not hidden behind a link */}
-                <p className="text-[10px] text-amber-400/90 mt-1 leading-relaxed" data-testid="method-mechanism-limit">
+                <p className="text-xs text-warn mt-1 leading-relaxed" data-testid="method-mechanism-limit">
                   <span className="font-black uppercase tracking-widest">Known limit · </span>{m.known_limit}
                 </p>
               </div>

@@ -64,27 +64,27 @@ export const PostingReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
 
   return (
     <div data-testid="posting-reversal" className="mt-4 space-y-2">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Postings, and correcting one by reversal</h4>
+      <h4 className="text-xs font-semibold text-ink-muted">Postings, and correcting one by reversal</h4>
       {readError ? (
-        <p data-testid="postings-unread" role="alert" className="text-[11px] font-bold text-amber-400">
+        <p data-testid="postings-unread" role="alert" className="text-xs font-bold text-warn">
           Could not read this entity's postings — {readError}
         </p>
       ) : !postings ? (
-        <p className="text-[10px] text-slate-600">Reading this entity's postings…</p>
+        <p className="text-xs text-ink-muted">Reading this entity's postings…</p>
       ) : (
         <>
           {postings.without_id.said && (
-            <p data-testid="postings-without-id" className="text-[10px] text-slate-400">{postings.without_id.said}</p>
+            <p data-testid="postings-without-id" className="text-xs text-ink-muted">{postings.without_id.said}</p>
           )}
           <ul className="space-y-1">
             {postings.recent.map(p => (
-              <li key={p.posting_id} data-testid={`posting-${p.posting_id}`} className="text-[10px] text-slate-300">
+              <li key={p.posting_id} data-testid={`posting-${p.posting_id}`} className="text-xs text-ink-secondary">
                 <span className="font-mono">{p.posting_id}</span> · Dr {p.debit} / Cr {p.credit} · {p.amount} WST · {p.memo}
-                {p.reverses && <span data-testid={`posting-reverses-${p.posting_id}`} className="block text-slate-500">Reverses {p.reverses}: {p.reason} (asked by {p.requested_by})</span>}
-                {p.reversed_by && <span data-testid={`posting-reversed-by-${p.posting_id}`} className="block text-slate-500">Reversed by {p.reversed_by}</span>}
+                {p.reverses && <span data-testid={`posting-reverses-${p.posting_id}`} className="block text-ink-muted">Reverses {p.reverses}: {p.reason} (asked by {p.requested_by})</span>}
+                {p.reversed_by && <span data-testid={`posting-reversed-by-${p.posting_id}`} className="block text-ink-muted">Reversed by {p.reversed_by}</span>}
                 {p.reversible && (
                   <button type="button" data-testid={`reverse-${p.posting_id}`} onClick={() => { setAsking(p); setAnswer(null); setRefused(''); }}
-                    className="ml-2 text-[9px] font-black uppercase tracking-widest text-amber-300 underline">Correct by reversal</button>
+                    className="ml-2 text-xs font-semibold text-warn underline">Correct by reversal</button>
                 )}
               </li>
             ))}
@@ -93,11 +93,11 @@ export const PostingReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       )}
       {asking && (
         <div className="space-y-2">
-          <label className="block text-[10px] text-slate-400">
+          <label className="block text-xs text-ink-muted">
             Why was posting {asking.posting_id} wrong?
             <textarea aria-label={`Why was posting ${asking.posting_id} wrong?`} data-testid="reversal-reason" value={reason}
               onChange={e => setReason(e.target.value)}
-              className="block w-full mt-1 text-xs bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-200" />
+              className="block w-full mt-1 text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary" />
           </label>
           <AskPerson
             question={`Reverse posting ${asking.posting_id}?`}
@@ -116,8 +116,8 @@ export const PostingReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             onChoose={id => { const p = asking; setAsking(null); if (id === 'reverse' && p) void reverse(p); }} />
         </div>
       )}
-      {answer && <p data-testid="reversal-answer" className="text-[11px] text-slate-300">{answer.note}</p>}
-      {refused && <p data-testid="reversal-refused" role="alert" className="text-[11px] font-bold text-amber-400">{refused}</p>}
+      {answer && <p data-testid="reversal-answer" className="text-xs text-ink-secondary">{answer.note}</p>}
+      {refused && <p data-testid="reversal-refused" role="alert" className="text-xs font-bold text-warn">{refused}</p>}
     </div>
   );
 };

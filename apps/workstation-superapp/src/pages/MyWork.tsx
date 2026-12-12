@@ -112,16 +112,16 @@ export const MyWork: React.FC = () => {
     <div className="space-y-8 pb-16">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-aura mb-2">Workstation IDBO · Your History</p>
-          <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">My Work</h1>
-          <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-2">Workstation IDBO · Your History</p>
+          <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">My Work</h1>
+          <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
             The outputs you&rsquo;ve generated — revisit, copy, download or remove them.{' '}
             {signedIn
               ? 'Saved to your account workspace on the server, so they follow you across devices and browsers.'
               : 'Saved locally in this browser (not on a server), so nothing is lost on navigation.'}
           </p>
           {syncing && (
-            <p className="text-[10px] font-bold text-slate-600 mt-1">Checking your workspace…</p>
+            <p className="text-xs font-bold text-ink-muted mt-1">Checking your workspace…</p>
           )}
           {syncError && (
             <p role="alert" className="text-[10px] font-bold text-vital mt-1">
@@ -132,7 +132,7 @@ export const MyWork: React.FC = () => {
           {signInMoved && <SignInChanged />}
           {/* W1254 - the result a link was made for: opened below, or said not to be here, with what that means */}
           {askedFor && (
-            <p role="status" data-testid="mywork-asked" className="text-[11px] font-bold text-sky-300 mt-2 leading-relaxed">
+            <p role="status" data-testid="mywork-asked" className="text-xs font-bold text-info mt-2 leading-relaxed">
               {(() => {
                 const rec = records.find(r => r.id === askedFor);
                 if (rec) return `Opened below: ${rec.title.replace(/[.!?]+$/, '')}.`;
@@ -146,7 +146,7 @@ export const MyWork: React.FC = () => {
         </div>
         {records.length > 0 && (
           <Button type="button" onClick={() => setAskingClear(true)}
-            variant="outline" className="text-[10px] border-slate-800 text-slate-400 shrink-0">
+            variant="outline" className="text-xs border-subtle text-ink-muted shrink-0">
             <Trash2 size={14} /> Clear all
           </Button>
         )}
@@ -166,20 +166,20 @@ export const MyWork: React.FC = () => {
       {/* Do not assert "nothing saved" while the workspace pull is still in flight — that verdict
           was wrong for every signed-in user on a device that had not synced yet. */}
       {records.length === 0 && syncing ? (
-        <Card className="p-10 text-center border-dashed border-slate-800">
-          <Clock size={28} className="mx-auto text-slate-700 mb-3" />
-          <p className="text-slate-500 font-black uppercase tracking-widest text-xs">Loading your workspace…</p>
+        <Card className="p-10 text-center border-dashed border-subtle">
+          <Clock size={28} className="mx-auto text-ink-muted mb-3" />
+          <p className="text-ink-muted font-semibold text-xs">Loading your workspace…</p>
         </Card>
       ) : records.length === 0 ? (
-        <Card className="p-12 text-center border-dashed border-slate-800">
-          <FolderOpen className="mx-auto text-slate-700 mb-4" size={44} />
-          <p className="text-slate-500 font-black uppercase tracking-widest text-xs mb-2">No saved outputs yet</p>
-          <p className="text-slate-600 text-xs max-w-md mx-auto mb-6">
+        <Card className="p-12 text-center border-dashed border-subtle">
+          <FolderOpen className="mx-auto text-ink-muted mb-4" size={44} />
+          <p className="text-ink-muted font-semibold text-xs mb-2">No saved outputs yet</p>
+          <p className="text-ink-muted text-xs max-w-md mx-auto mb-6">
             Run a domain tool or a Genesis journey, and your results will appear here automatically.
           </p>
           <div className="flex items-center justify-center gap-3 flex-wrap">
-            <Button type="button" onClick={() => navigate('/domains')} className="bg-aura text-sovereign text-xs"><Sparkles size={14} /> Open Domains</Button>
-            <Button type="button" onClick={() => navigate('/genesis')} variant="outline" className="text-xs border-slate-800 text-slate-300">Start a Genesis</Button>
+            <Button type="button" onClick={() => navigate('/domains')} className="bg-accent text-accent-ink text-xs"><Sparkles size={14} /> Open Domains</Button>
+            <Button type="button" onClick={() => navigate('/genesis')} variant="outline" className="text-xs border-subtle text-ink-secondary">Start a Genesis</Button>
           </div>
         </Card>
       ) : (
@@ -191,61 +191,61 @@ export const MyWork: React.FC = () => {
               <Card key={rec.id} id={`work-${rec.id}`} className={`p-5${rec.id === askedFor ? ' border-sky-500/40' : ''}`}>
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <button type="button" onClick={() => setOpenId(open ? null : rec.id)} className="flex items-center gap-3 min-w-0 text-left flex-1">
-                    <div className="w-9 h-9 rounded-xl bg-aura/10 flex items-center justify-center shrink-0"><Sparkles size={15} className="text-aura" /></div>
+                    <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center shrink-0"><Sparkles size={15} className="text-accent" /></div>
                     <div className="min-w-0">
-                      <p className="font-black text-white text-sm truncate">{rec.title}</p>
-                      <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 flex items-center gap-2 mt-0.5">
+                      <p className="font-black text-ink text-sm truncate">{rec.title}</p>
+                      <p className="text-xs font-semibold text-ink-muted flex items-center gap-2 mt-0.5">
                         <Clock size={9} /> {new Date(rec.ts).toLocaleString()}
-                        {rec.domain ? <span className="text-slate-500">· {rec.domain}</span> : null}
+                        {rec.domain ? <span className="text-ink-muted">· {rec.domain}</span> : null}
                         {rec.provenance ? (() => { const sb: any = rec.provenance?.served_by; const b = (sb && typeof sb === 'object') ? provenanceMapBadge(sb, (rec.provenance as any)?.any_external ?? rec.provenance?.is_external) : provenanceBadge(sb, rec.provenance?.is_external); return <span className={`px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>· {b.label}</span>; })() : null}
                         {/* W337 — refinement history is visible: the latest text IS the record; priors kept */}
-                        {(rec.refineCount ?? 0) > 0 ? <span className="text-aura">· v{(rec.refineCount ?? 0) + 1} ({rec.versions?.length ?? 0} prior kept)</span> : null}
+                        {(rec.refineCount ?? 0) > 0 ? <span className="text-accent">· v{(rec.refineCount ?? 0) + 1} ({rec.versions?.length ?? 0} prior kept)</span> : null}
                       </p>
                     </div>
                   </button>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onClick={() => copy(rec)} aria-label="Copy" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1">
-                      {copiedId === rec.id ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+                    <button type="button" onClick={() => copy(rec)} aria-label="Copy" className="text-xs font-black uppercase px-2 py-1 rounded bg-surface-raised text-ink-secondary hover:text-ink flex items-center gap-1">
+                      {copiedId === rec.id ? <Check size={11} className="text-ok" /> : <Copy size={11} />}
                     </button>
-                    <button type="button" onClick={() => download(rec)} aria-label="Download" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1"><Download size={11} /></button>
+                    <button type="button" onClick={() => download(rec)} aria-label="Download" className="text-xs font-black uppercase px-2 py-1 rounded bg-surface-raised text-ink-secondary hover:text-ink flex items-center gap-1"><Download size={11} /></button>
                     {/* W303 - any saved work can become a venture: the bridge carries the OUTPUT */}
-                    <button type="button" aria-label="Commercialise via Genesis" onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title: rec.title, domain: rec.domain, input: rec.input || rec.title, output: rec.output })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${rec.domain ? `&domain=${encodeURIComponent(rec.domain)}` : ""}`); }} className="text-[8px] font-black uppercase px-2 py-1 rounded bg-highlight/15 text-highlight hover:bg-highlight/25 flex items-center gap-1"><Sparkles size={11} /> Venture</button>
-                    <button type="button" onClick={() => { if (!stillTheirs()) return; removeOutput(rec.id); refresh(); }} aria-label="Remove" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-400 hover:text-vital flex items-center gap-1"><Trash2 size={11} /></button>
+                    <button type="button" aria-label="Commercialise via Genesis" onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title: rec.title, domain: rec.domain, input: rec.input || rec.title, output: rec.output })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${rec.domain ? `&domain=${encodeURIComponent(rec.domain)}` : ""}`); }} className="text-xs font-black uppercase px-2 py-1 rounded bg-highlight/15 text-highlight hover:bg-highlight/25 flex items-center gap-1"><Sparkles size={11} /> Venture</button>
+                    <button type="button" onClick={() => { if (!stillTheirs()) return; removeOutput(rec.id); refresh(); }} aria-label="Remove" className="text-xs font-black uppercase px-2 py-1 rounded bg-surface-raised text-ink-muted hover:text-danger flex items-center gap-1"><Trash2 size={11} /></button>
                   </div>
                 </div>
                 {rec.input && (
-                  <p className="text-[10px] text-slate-600 italic mt-3 line-clamp-2">Asked: {rec.input}</p>
+                  <p className="text-xs text-ink-muted italic mt-3 line-clamp-2">Asked: {rec.input}</p>
                 )}
                 {open && (
                   <>
                     {/* W1255 - the saved output, rendered by the shared renderer: set in a <pre> as it was saved, it reached
                         the reader as raw markdown. What the person asked is shown as typed, above. */}
-                    <div data-testid="mywork-output" className="mt-3 text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+                    <div data-testid="mywork-output" className="mt-3 text-xs text-ink-secondary leading-relaxed bg-overlay border border-subtle rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
                       <RichText text={rec.output} />
                     </div>
                     {/* §9 (W-versions) — the prior refinement versions were STORED but unviewable;
                         each is now readable + copyable (newest prior first). */}
                     {(rec.versions?.length ?? 0) > 0 && (
                       <div className="mt-2 space-y-1.5">
-                        <p className="text-[8px] font-black uppercase tracking-widest text-slate-600">Prior versions ({rec.versions!.length})</p>
+                        <p className="text-xs font-semibold text-ink-muted">Prior versions ({rec.versions!.length})</p>
                         {rec.versions!.slice().reverse().map((v, i) => {
                           const label = `${rec.id}-v${rec.versions!.length - 1 - i}`;
                           const vopen = openId === label;
                           return (
-                            <div key={label} className="border border-slate-900 rounded-lg">
+                            <div key={label} className="border border-subtle rounded-lg">
                               <div className="flex items-center justify-between px-3 py-1.5">
                                 <button type="button" onClick={() => setOpenId(vopen ? rec.id : label)}
-                                  className="text-[9px] font-black uppercase text-slate-400 hover:text-aura">
+                                  className="text-xs font-black uppercase text-ink-muted hover:text-accent">
                                   v{rec.versions!.length - 1 - i} · {new Date(v.refinedAt).toLocaleString()}
                                 </button>
                                 {/* W485 (refutation) — the THIRD copy path: a prior version leaves the
                                     platform exactly as the latest one does, so it carries the same label. */}
                                 <button type="button" aria-label="Copy this version"
                                   onClick={() => { try { navigator.clipboard.writeText(provenanceHeader(rec) + v.output); } catch { silenceIsRight('the button shows Copied only when the copy succeeded, so a failed copy is seen as no confirmation')(); } }}
-                                  className="text-[8px] font-black uppercase text-slate-500 hover:text-aura">Copy</button>
+                                  className="text-xs font-black uppercase text-ink-muted hover:text-accent">Copy</button>
                               </div>
                               {vopen && (
-                                <div data-testid="mywork-version-output" className="text-[10px] text-slate-400 leading-relaxed bg-slate-950 rounded-b-lg p-3 max-h-[300px] overflow-y-auto space-y-1"><RichText text={v.output} /></div>
+                                <div data-testid="mywork-version-output" className="text-xs text-ink-muted leading-relaxed bg-overlay rounded-b-lg p-3 max-h-[300px] overflow-y-auto space-y-1"><RichText text={v.output} /></div>
                               )}
                             </div>
                           );

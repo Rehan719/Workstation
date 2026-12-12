@@ -27,18 +27,18 @@ export const EconomyForAccount: React.FC = () => {
     return () => { live = false; };
   }, [identity, admin]);
   if (identity && admin) return <VSBEconomy />;
-  if (err) return <p role="alert" data-testid="economy-own-unread" className="text-xs text-vital font-bold">Your entities could not be read, so no economy is shown: {err}</p>;
-  if (!identity || !own) return <p data-testid="economy-reading" className="text-xs text-slate-500">Reading your entities…</p>;
+  if (err) return <p role="alert" data-testid="economy-own-unread" className="text-xs text-danger font-bold">Your entities could not be read, so no economy is shown: {err}</p>;
+  if (!identity || !own) return <p data-testid="economy-reading" className="text-xs text-ink-muted">Reading your entities…</p>;
   const asked = sp.get('vsb');
   if (!asked && own.length === 0) {
     return (
-      <div data-testid="economy-no-entity" className="p-8 rounded-2xl border border-slate-800 space-y-3">
-        <h2 className="text-lg font-black text-white uppercase tracking-tight">No entity yet</h2>
-        <p className="text-xs text-slate-400 font-bold leading-relaxed">
+      <div data-testid="economy-no-entity" className="p-8 rounded-2xl border border-subtle space-y-3">
+        <h2 className="text-lg font-black text-ink uppercase tracking-tight">No entity yet</h2>
+        <p className="text-xs text-ink-muted font-bold leading-relaxed">
           An economy belongs to an enterprise, and this account has none yet, so there is nothing to show here. A
           Genesis makes one; its economy (virtual WST: no real money moves) is then shown on this page.
         </p>
-        <Link to="/genesis" data-testid="economy-no-entity-genesis" className="inline-block text-xs font-black uppercase tracking-widest text-highlight">
+        <Link to="/genesis" data-testid="economy-no-entity-genesis" className="inline-block text-xs font-semibold text-highlight">
           Start a Genesis
         </Link>
       </div>

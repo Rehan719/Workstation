@@ -34,13 +34,13 @@ export function everyCallFloorServed(served: ServedBy[]): number {
 /** The notice, said before anything the fallback produced: that no model answered, what is shown, how one is added. */
 export const NoModelNotice: React.FC<{ calls: number; what: string }> = ({ calls, what }) => (
   <div role="status" data-testid="no-model-notice" className="p-4 rounded-xl border border-amber-500/40 bg-amber-500/5 space-y-1.5">
-    <p data-testid="no-model-said" className="text-sm font-bold text-amber-300 leading-relaxed">
+    <p data-testid="no-model-said" className="text-sm font-bold text-warn leading-relaxed">
       {`No AI model answered: ${what} made ${calls} call${calls === 1 ? '' : 's'}, and the platform's fallback served every one, so nothing here was written by a model.`}
     </p>
-    <p data-testid="no-model-shown" className="text-xs text-slate-300 leading-relaxed">
+    <p data-testid="no-model-shown" className="text-xs text-ink-secondary leading-relaxed">
       What the fallback produced arranges the words it was given under its headings. It is folded below; what served each call is in the details.
     </p>
-    <p data-testid="no-model-how" className="text-xs text-slate-300 leading-relaxed">
+    <p data-testid="no-model-how" className="text-xs text-ink-secondary leading-relaxed">
       Adding a model is the Owner's decision. A local model run on this server is used first whenever one is up.
     </p>
   </div>
@@ -53,7 +53,7 @@ export const FallbackFold: React.FC<{ fold: boolean; children: React.ReactNode }
   return (
     <div className="space-y-2">
       <button type="button" data-testid="no-model-fold-toggle" aria-expanded={shown} onClick={() => setShown(s => !s)}
-        className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white underline underline-offset-2">
+        className="text-xs font-semibold text-ink-muted hover:text-ink underline underline-offset-2">
         {shown ? 'Hide what the fallback produced' : 'Show what the fallback produced'}
       </button>
       <div data-testid="no-model-fold" hidden={!shown}>{children}</div>
@@ -66,7 +66,7 @@ export const NoModelDetails: React.FC<{ fold: boolean; children: React.ReactNode
   if (!fold) return <>{children}</>;
   return (
     <details data-testid="no-model-details" className="inline-block">
-      <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: what served each call</summary>
+      <summary className="text-xs font-semibold text-ink-muted cursor-pointer select-none">Details: what served each call</summary>
       {children}
     </details>
   );

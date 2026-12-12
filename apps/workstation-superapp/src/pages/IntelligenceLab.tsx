@@ -86,13 +86,13 @@ export const IntelligenceLab: React.FC = () => {
   return (
     <div className="space-y-10 pb-24">
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">
           Intelligence Engines
         </p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">
           Intelligence Lab
         </h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-xl leading-relaxed">
+        <p className="text-ink-muted font-bold mt-2 max-w-xl leading-relaxed">
           {isBDP
             ? 'Business Development Process: 8 stages, each one structured prompt through the in-house gateway. Each card says what served it.'
             : 'Scientific Process Intelligence: 8 stages from problem formulation to dissemination, each one structured prompt through the in-house gateway. Each card says what served it.'}
@@ -107,7 +107,7 @@ export const IntelligenceLab: React.FC = () => {
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-sm uppercase tracking-wide transition-all ${
             isBDP
               ? 'bg-highlight/20 text-highlight border border-highlight/40'
-              : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+              : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
           }`}
         >
           <TrendingUp size={16} />
@@ -119,7 +119,7 @@ export const IntelligenceLab: React.FC = () => {
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-sm uppercase tracking-wide transition-all ${
             !isBDP
               ? 'bg-highlight/20 text-highlight border border-highlight/40'
-              : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+              : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
           }`}
         >
           <Microscope size={16} />
@@ -130,11 +130,11 @@ export const IntelligenceLab: React.FC = () => {
       {/* Stage tracker */}
       <Card className="p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+          <h3 className="text-xs font-semibold text-ink-muted">
             8-Stage Pipeline
           </h3>
           {running && (
-            <span className="text-[10px] font-black text-highlight uppercase tracking-widest">
+            <span className="text-xs font-black text-highlight uppercase tracking-widest">
               {progress}% returned
             </span>
           )}
@@ -147,18 +147,18 @@ export const IntelligenceLab: React.FC = () => {
             return (
               <div
                 key={name}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider border transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                   outcome === 'model'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                    ? 'bg-emerald-500/10 text-ok border-emerald-500/20'
                     : outcome === 'failed'
-                    ? 'bg-vital/10 text-vital border-vital/20'
+                    ? 'bg-vital/10 text-danger border-vital/20'
                     : outcome === 'external'
-                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                    ? 'bg-amber-500/10 text-warn border-amber-500/20'
                     : outcome === 'floor'
-                    ? 'bg-slate-800 text-slate-400 border-slate-700'
+                    ? 'bg-surface-raised text-ink-muted border-subtle'
                     : active
                     ? 'bg-highlight/10 text-highlight border-highlight/30 animate-pulse'
-                    : 'bg-slate-900 text-slate-600 border-slate-800'
+                    : 'bg-surface text-ink-muted border-subtle'
                 }`}
               >
                 {result ? <StageMark data={result.data as StageData} size={10} /> : active ? <Loader2 size={10} className="animate-spin" /> : <Circle size={10} />}
@@ -172,7 +172,7 @@ export const IntelligenceLab: React.FC = () => {
       {/* Input */}
       <Card className="p-8 space-y-6">
         <div>
-          <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+          <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
             {isBDP ? 'Business Challenge / Opportunity' : 'Research Question / Scientific Problem'}
           </label>
           <textarea
@@ -184,22 +184,22 @@ export const IntelligenceLab: React.FC = () => {
                 : 'State your research question, hypothesis to investigate, or scientific problem...'
             }
             rows={4}
-            className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none"
           />
         </div>
 
         <div>
-          <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Domain</label>
+          <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Domain</label>
           <div className="flex flex-wrap gap-2">
             {DOMAINS.map(d => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDomain(d)}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   domain === d
                     ? 'bg-highlight/20 text-highlight border border-highlight/40'
-                    : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+                    : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                 }`}
               >
                 {d}
@@ -211,22 +211,22 @@ export const IntelligenceLab: React.FC = () => {
         {/* §7 user design control — reconfigure the engine before running */}
         <div className="grid grid-cols-1 @[560px]:grid-cols-2 gap-4">
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Rigor</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Rigor</label>
             <div className="flex flex-wrap gap-2">
               {(['standard', 'rigorous', 'exhaustive'] as const).map(r => (
                 <button key={r} type="button" onClick={() => setRigor(r)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-                    rigor === r ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    rigor === r ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
                   {r}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Focus lens <span className="text-slate-600 normal-case font-bold">(optional)</span></label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Focus lens <span className="text-ink-muted normal-case font-bold">(optional)</span></label>
             <input value={focus} onChange={e => setFocus(e.target.value)}
               placeholder="e.g. unit economics + compliance"
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-[11px] text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-lg px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
           </div>
         </div>
 
@@ -240,7 +240,7 @@ export const IntelligenceLab: React.FC = () => {
             {running ? 'Running Intelligence Pipeline...' : `Run ${isBDP ? 'BDP' : 'SPI'} Engine`}
           </Button>
           {error && (
-            <p className="text-vital text-xs font-bold flex items-center gap-2">
+            <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}
             </p>
           )}
@@ -250,7 +250,7 @@ export const IntelligenceLab: React.FC = () => {
       {/* Results: accordion per stage */}
       {stageEvents.length > 0 && (
         <div className="space-y-3" ref={feedRef}>
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+          <h3 className="text-xs font-semibold text-ink-muted">
             Analysis Results — {ranCount(stageEvents)} of {stageNames.length} stages ran
           </h3>
           {stageEvents.map((ev, i) => (
@@ -258,30 +258,30 @@ export const IntelligenceLab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setExpanded(expanded === i ? null : i)}
-                className="w-full flex items-center justify-between p-5 text-left hover:bg-slate-800/30 transition-all"
+                className="w-full flex items-center justify-between p-5 text-left hover:bg-surface-raised/30 transition-all"
               >
                 <div className="flex items-center gap-3">
                   <StageMark data={ev.data as StageData} />
                   <div>
-                    <p className="font-black text-white text-sm">{ev.label}</p>
-                    <p className="text-[9px] font-bold uppercase text-slate-500 mt-0.5 flex items-center gap-2">
+                    <p className="font-black text-ink text-sm">{ev.label}</p>
+                    <p className="text-xs font-bold uppercase text-ink-muted mt-0.5 flex items-center gap-2">
                       Stage {ev.data?.stage_num} of {ev.data?.total ?? stageNames.length}
                       <StageBadge data={ev.data as StageData} />
                     </p>
                   </div>
                 </div>
                 {expanded === i ? (
-                  <ChevronUp size={14} className="text-slate-500 shrink-0" />
+                  <ChevronUp size={14} className="text-ink-muted shrink-0" />
                 ) : (
-                  <ChevronDown size={14} className="text-slate-500 shrink-0" />
+                  <ChevronDown size={14} className="text-ink-muted shrink-0" />
                 )}
               </button>
               {expanded === i && (
                 <div className="px-5 pb-5 border-t border-slate-800/50">
                   {stageOutcome(ev.data as StageData) === 'floor' && (
-                    <p className="text-[10px] font-bold text-amber-400/80 mt-4">{FLOOR_STAGE_NOTE}</p>
+                    <p className="text-xs font-bold text-warn mt-4">{FLOOR_STAGE_NOTE}</p>
                   )}
-                  <div className="text-sm text-slate-300 leading-relaxed mt-4 space-y-1" data-answer>
+                  <div className="text-sm text-ink-secondary leading-relaxed mt-4 space-y-1" data-answer>
                     <RichText text={ev.content} />
                   </div>
                 </div>
@@ -291,14 +291,14 @@ export const IntelligenceLab: React.FC = () => {
 
           {/* Executive summary / complete */}
           {completeEvent && (
-            <Card className="p-6 border-aura/20 bg-aura/5">
+            <Card className="p-6 border-aura/20 bg-accent/5">
               <div className="flex items-center gap-3 mb-4">
-                <Zap size={18} className="text-aura" />
-                <h3 className="font-black text-aura uppercase tracking-widest text-sm">
+                <Zap size={18} className="text-accent" />
+                <h3 className="font-black text-accent uppercase tracking-widest text-sm">
                   {completeEvent.label}
                 </h3>
               </div>
-              <div className="text-sm text-slate-200 leading-relaxed space-y-1" data-answer>
+              <div className="text-sm text-ink-secondary leading-relaxed space-y-1" data-answer>
                 <RichText text={completeEvent.content} />
               </div>
             </Card>
@@ -306,7 +306,7 @@ export const IntelligenceLab: React.FC = () => {
 
           {/* Still streaming */}
           {running && (
-            <div className="flex items-center gap-2 p-4 text-slate-500">
+            <div className="flex items-center gap-2 p-4 text-ink-muted">
               <Loader2 size={14} className="animate-spin" />
               <span className="text-xs font-bold">Generating next stage...</span>
             </div>

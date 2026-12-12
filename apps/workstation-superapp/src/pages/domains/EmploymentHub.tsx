@@ -54,21 +54,21 @@ export const EmploymentHub: React.FC = () => {
     <div className="space-y-12 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div className="min-w-0">
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase break-words">Nexus of Talent</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter uppercase break-words">Nexus of Talent</h1>
           <div className="flex flex-wrap items-center gap-y-2 gap-x-4">
-             <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Workforce Orchestration • Skill Mesh • Employment Hub</p>
+             <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">Workforce Orchestration • Skill Mesh • Employment Hub</p>
              {/* W493 (FU-154, sweep S10.5, C4) - saved preferences, not adaptations: only these
                  badges read the values; no affordance is gated on the mode and no request carries
                  the tone. */}
-             <Badge color="highlight" className="text-[8px] shrink-0"
+             <Badge color="highlight" className="text-xs shrink-0"
                     title="a saved preference - no affordance on this hub is gated on it yet">{layout} MODE (saved pref.)</Badge>
-             <Badge color="aura" className="text-[8px] shrink-0"
+             <Badge color="aura" className="text-xs shrink-0"
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
         <div className="flex flex-wrap gap-4 shrink-0">
            <Button variant="outline" onClick={handleCareerPath}><History size={18} /> Career Path</Button>
-           <Button onClick={handleNewOpportunity} className="bg-aura text-sovereign shadow-xl shadow-aura/20">
+           <Button onClick={handleNewOpportunity} className="bg-accent text-accent-ink shadow-xl shadow-aura/20">
               <Briefcase size={18} /> New Opportunity
            </Button>
         </div>
@@ -76,13 +76,13 @@ export const EmploymentHub: React.FC = () => {
 
       <Card className="p-10 space-y-10">
          <div className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-center gap-6 border-b border-white/5 pb-8">
-            <h3 className="text-2xl font-black text-white flex items-center gap-4 uppercase tracking-tight min-w-0 shrink-0">
-               <Layers size={24} className="text-aura shrink-0" />
+            <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight min-w-0 shrink-0">
+               <Layers size={24} className="text-accent shrink-0" />
                <span className="truncate">Employment Engines</span>
             </h3>
-            <div className="flex gap-2 @[480px]:gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800 max-w-full overflow-x-auto custom-scrollbar">
+            <div className="flex gap-2 @[480px]:gap-4 p-1 rounded-2xl bg-surface border border-subtle max-w-full overflow-x-auto custom-scrollbar">
                {([['studio', T['studio'].title], ['cv', 'CV Tailor'], ['cover', 'Cover Letter'], ['application', 'Application Form'], ['interview', 'Interview Prep'], ['path', 'Career Path'], ['salary', 'Salary Negotiation']] as [string, string][]).map(([id, label]) => (
-                 <button key={id} type="button" onClick={() => setActiveTab(id)} className={`shrink-0 whitespace-nowrap px-3 @[480px]:px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === id ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>{label}</button>
+                 <button key={id} type="button" onClick={() => setActiveTab(id)} className={`shrink-0 whitespace-nowrap px-3 @[480px]:px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === id ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>{label}</button>
                ))}
             </div>
          </div>
@@ -95,7 +95,7 @@ export const EmploymentHub: React.FC = () => {
             ) : activeTab === 'cv' ? (
               <DomainTool
                 title={T['cv'].title}
-                description={<>Tailor your CV to a target role — Workstation's <span className="text-aura">own</span> AI rewrites it as achievement-led, ATS-friendly bullets, in-house.</>}
+                description={<>Tailor your CV to a target role — Workstation's <span className="text-accent">own</span> AI rewrites it as achievement-led, ATS-friendly bullets, in-house.</>}
                 endpoint="/api/v1/employment/cv"
                 resultKey="cv"
                 submitLabel="Tailor CV"
@@ -109,7 +109,7 @@ export const EmploymentHub: React.FC = () => {
             ) : activeTab === 'cover' ? (
               <DomainTool
                 title={T['cover'].title}
-                description={<>Draft a focused, tailored cover letter — Workstation's <span className="text-aura">own</span> AI, in-house, no generic filler.</>}
+                description={<>Draft a focused, tailored cover letter — Workstation's <span className="text-accent">own</span> AI, in-house, no generic filler.</>}
                 endpoint="/api/v1/employment/cover-letter"
                 resultKey="cover_letter"
                 submitLabel="Draft cover letter"
@@ -123,7 +123,7 @@ export const EmploymentHub: React.FC = () => {
             ) : activeTab === 'application' ? (
               <DomainTool
                 title={T['application'].title}
-                description={<>Paste the person specification and your experience — Workstation's <span className="text-aura">own</span> AI drafts a criterion-by-criterion supporting statement and answers your form questions, in-house, never inventing experience.</>}
+                description={<>Paste the person specification and your experience — Workstation's <span className="text-accent">own</span> AI drafts a criterion-by-criterion supporting statement and answers your form questions, in-house, never inventing experience.</>}
                 endpoint="/api/v1/employment/application"
                 resultKey="statement"
                 submitLabel="Draft application"
@@ -139,7 +139,7 @@ export const EmploymentHub: React.FC = () => {
             ) : activeTab === 'interview' ? (
               <DomainTool
                 title={T['interview'].title}
-                description={<>Prepare for an interview — Workstation's <span className="text-aura">own</span> AI gives likely questions + STAR frameworks, in-house.</>}
+                description={<>Prepare for an interview — Workstation's <span className="text-accent">own</span> AI gives likely questions + STAR frameworks, in-house.</>}
                 endpoint="/api/v1/employment/interview-prep"
                 resultKey="prep"
                 submitLabel="Prepare"
@@ -152,7 +152,7 @@ export const EmploymentHub: React.FC = () => {
             ) : activeTab === 'path' ? (
               <DomainTool
                 title={T['path'].title}
-                description={<>Map a development roadmap from your current to your target role — Workstation's <span className="text-aura">own</span> AI, in-house, with an honest assessment.</>}
+                description={<>Map a development roadmap from your current to your target role — Workstation's <span className="text-accent">own</span> AI, in-house, with an honest assessment.</>}
                 endpoint="/api/v1/employment/career-path"
                 resultKey="roadmap"
                 submitLabel="Map roadmap"
@@ -166,7 +166,7 @@ export const EmploymentHub: React.FC = () => {
             ) : activeTab === 'salary' ? (
               <DomainTool
                 title={T['salary'].title}
-                description={<>Build a compensation strategy — Workstation's <span className="text-aura">own</span> AI gives market positioning, a target range, negotiation scripts, non-salary levers and BATNA, in-house. Reasoned guidance, not live salary data.</>}
+                description={<>Build a compensation strategy — Workstation's <span className="text-accent">own</span> AI gives market positioning, a target range, negotiation scripts, non-salary levers and BATNA, in-house. Reasoned guidance, not live salary data.</>}
                 endpoint="/api/v1/employment/salary-negotiation"
                 resultKey="plan"
                 submitLabel="Build strategy"

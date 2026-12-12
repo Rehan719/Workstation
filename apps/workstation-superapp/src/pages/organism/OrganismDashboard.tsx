@@ -83,32 +83,32 @@ interface SignalFeed {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const MODE_META: Record<string, { label: string; color: string; glow: string }> = {
-  FULL_POWER: { label: 'Full Power',  color: 'text-green-400',  glow: 'shadow-green-500/30' },
-  NOMINAL:    { label: 'Nominal',     color: 'text-blue-400',   glow: 'shadow-blue-500/30'  },
-  DEGRADED:   { label: 'Degraded',    color: 'text-yellow-400', glow: 'shadow-yellow-500/30'},
+  FULL_POWER: { label: 'Full Power',  color: 'text-ok',  glow: 'shadow-green-500/30' },
+  NOMINAL:    { label: 'Nominal',     color: 'text-info',   glow: 'shadow-blue-500/30'  },
+  DEGRADED:   { label: 'Degraded',    color: 'text-warn', glow: 'shadow-yellow-500/30'},
   EMERGENCY:  { label: 'Emergency',   color: 'text-red-400',    glow: 'shadow-red-500/40'   },
   // W494 — nothing measured, nothing decided. Never shown as a healthy mode.
-  UNKNOWN:    { label: 'Not assessed', color: 'text-slate-400', glow: ''                    },
+  UNKNOWN:    { label: 'Not assessed', color: 'text-ink-muted', glow: ''                    },
 };
 
 const THREAT_COLOR: Record<string, string> = {
-  NONE:     'text-green-400',
-  LOW:      'text-blue-400',
-  MODERATE: 'text-yellow-400',
+  NONE:     'text-ok',
+  LOW:      'text-info',
+  MODERATE: 'text-warn',
   HIGH:     'text-orange-400',
   CRITICAL: 'text-red-500',
 };
 
 const AROUSAL_COLOR: Record<string, string> = {
-  DORMANT:     'text-slate-400',
-  RESTING:     'text-blue-400',
-  ALERT:       'text-yellow-400',
+  DORMANT:     'text-ink-muted',
+  RESTING:     'text-info',
+  ALERT:       'text-warn',
   HYPERACTIVE: 'text-red-400',
 };
 
 const SIGNAL_COLOR: Record<string, string> = {
-  sensory:   'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  motor:     'bg-green-500/20 text-green-300 border-green-500/30',
+  sensory:   'bg-blue-500/20 text-info border-blue-500/30',
+  motor:     'bg-green-500/20 text-ok border-green-500/30',
   reflex:    'bg-red-500/20 text-red-300 border-red-500/30',
   cognitive: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
 };
@@ -129,7 +129,7 @@ function HealthBar({ value, className = '' }: { value: number; className?: strin
 }
 
 function SystemCard({
-  icon: Icon, title, children, accent = 'border-white/10'
+  icon: Icon, title, children, accent = 'border-subtle'
 }: {
   icon: LucideIcon;
   title: string;
@@ -138,7 +138,7 @@ function SystemCard({
 }) {
   return (
     <div className={`bg-white/5 border ${accent} rounded-xl p-4 flex flex-col gap-3`}>
-      <div className="flex items-center gap-2 text-sm font-semibold text-white/70 uppercase tracking-wider">
+      <div className="flex items-center gap-2 text-sm font-semibold text-ink uppercase tracking-wider">
         <Icon size={14} className="opacity-60" />
         {title}
       </div>
@@ -222,7 +222,7 @@ export const OrganismDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64 text-white/40">
+      <div className="flex items-center justify-center h-64 text-ink">
         <Loader2 size={28} className="animate-spin mr-3" />
         <span className="font-mono text-sm tracking-widest uppercase">Connecting to IDBO Organism...</span>
       </div>
@@ -232,8 +232,8 @@ export const OrganismDashboard: React.FC = () => {
   if (!status && refused) {
     return (
       <div className="p-8 space-y-2" data-testid="organism-administrators">
-        <p className="text-sm font-black text-white uppercase tracking-tight">The organism's status is the administrator's page</p>
-        <p className="text-xs text-slate-400 font-bold leading-relaxed">
+        <p className="text-sm font-black text-ink uppercase tracking-tight">The organism's status is the administrator's page</p>
+        <p className="text-xs text-ink-muted font-bold leading-relaxed">
           Only an administrator's account reads it, so nothing of it is shown here (the server answered: {refused}).
         </p>
       </div>
@@ -259,18 +259,18 @@ export const OrganismDashboard: React.FC = () => {
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-3">
-            <Wifi size={22} className="text-green-400 animate-pulse" />
+          <h1 className="text-2xl font-black text-ink tracking-tight flex items-center gap-3">
+            <Wifi size={22} className="text-ok animate-pulse" />
             IDBO Organism
           </h1>
-          <p className="text-sm text-white/40 mt-1 font-mono">
+          <p className="text-sm text-ink mt-1 font-mono">
             {status.organism} v{status.version} &nbsp;·&nbsp; Updated {lastUpdated}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={loadAll}
-            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white/80 transition-colors"
+            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-ink hover:text-ink transition-colors"
             title="Refresh"
           >
             <RefreshCw size={15} />
@@ -290,21 +290,21 @@ export const OrganismDashboard: React.FC = () => {
       {cognition?.organism && (
         <div className="bg-violet-500/5 border border-violet-500/25 rounded-2xl p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-black uppercase tracking-widest text-violet-300 flex items-center gap-2">
+            <span className="text-xs font-semibold text-violet-300 flex items-center gap-2">
               <Cpu size={14} /> Cognition control · native AI fabric (§6)
             </span>
-            <span className={`text-[10px] font-black uppercase px-2 py-1 rounded ${
-              cognition.posture === 'full' ? 'bg-green-500/20 text-green-400'
-              : cognition.posture === 'reduced' ? 'bg-amber-500/20 text-amber-400'
+            <span className={`text-xs font-black uppercase px-2 py-1 rounded ${
+              cognition.posture === 'full' ? 'bg-green-500/20 text-ok'
+              : cognition.posture === 'reduced' ? 'bg-amber-500/20 text-warn'
               : 'bg-red-500/20 text-red-400'}`}>{cognition.posture}</span>
           </div>
-          <p className="text-[11px] text-white/45 leading-relaxed">
+          <p className="text-xs text-ink leading-relaxed">
             {/* W633 (FU-570) — said from the model's own flags: on the current model ATP cannot fall */}
             The organism is governing how much AI cognition the swarm admits. {cognition.organism?.atp_can_fall === false
               ? 'ATP here is a SIMULATION that cannot fall (production always exceeds consumption), so it does not limit runs.'
               : 'Each run expends simulated ATP.'} Max parallel agents now: <span className="text-violet-300 font-bold">{cognition.max_parallel}</span>
             {/* W756 (FU-1114) */}{cognition.work_budget?.holds && <span data-testid="organism-work-budget-reason"> — held at 1 by the work budget: {cognition.work_budget.basis}</span>}
-            {cognition.organism.should_throttle && <span className="text-amber-400"> · throttling</span>}.
+            {cognition.organism.should_throttle && <span className="text-warn"> · throttling</span>}.
           </p>
         </div>
       )}
@@ -313,32 +313,32 @@ export const OrganismDashboard: React.FC = () => {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`bg-white/5 border border-white/10 rounded-2xl p-5 shadow-lg ${mode.glow}`}
+        className={`bg-white/5 border border-subtle rounded-2xl p-5 shadow-lg ${mode.glow}`}
       >
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
-            <span className={`text-lg font-black uppercase tracking-widest ${mode.color}`}>
+            <span className={`text-lg font-semibold ${mode.color}`}>
               {mode.label}
             </span>
-            <span className="text-white/30 text-sm">|</span>
-            <span className="text-white/60 text-sm font-mono">
+            <span className="text-ink text-sm">|</span>
+            <span className="text-ink text-sm font-mono">
               {systems.circadian.cycle.replace('_', ' ')}
               {systems.circadian.is_peak_focus && (
-                <span className="ml-2 text-green-400 text-xs">PEAK FOCUS</span>
+                <span className="ml-2 text-ok text-xs">PEAK FOCUS</span>
               )}
             </span>
           </div>
           {/* W494 (FU-110) — the headline was the BLENDED figure, of which 60% is not measured when
               no circuit is tracked: a self-healing term defaulted to 1.0 and a simulated metabolic
               term. The measured figure is the headline now, and the blend is stated beside it. */}
-          <span className="text-3xl font-black text-white" data-testid="composite-health-headline">
+          <span className="text-3xl font-black text-ink" data-testid="composite-health-headline">
             {/* W494 (refutation) - the else-arm fell back to the BLEND, which on the organism's error
                 path is the constant 0.9 with no term measured: the headline then read 90% under the
                 label "measured". Nothing measured is its own state. */}
             {typeof status.composite_health_measured_only === 'number'
-              ? <>{Math.round(status.composite_health_measured_only * 100)}<span className="text-sm font-normal text-white/40">%</span></>
+              ? <>{Math.round(status.composite_health_measured_only * 100)}<span className="text-sm font-normal text-ink">%</span></>
               : <span className="text-base font-bold text-slate-400">not measured</span>}
-            <span className="block text-[9px] font-bold text-white/40 tracking-normal text-right"
+            <span className="block text-xs font-bold text-ink tracking-normal text-right"
                   title={status.composite_health_basis}>
               {typeof status.composite_health_measured_only === 'number'
                 ? `measured · blended ${Math.round(status.composite_health * 100)}%`
@@ -349,7 +349,7 @@ export const OrganismDashboard: React.FC = () => {
         <HealthBar value={typeof status.composite_health_measured_only === 'number'
                      ? status.composite_health_measured_only : 0} />
         {status.mode_basis && (
-          <p className="text-[10px] text-slate-400 mt-1" data-testid="mode-basis">{status.mode_basis}</p>
+          <p className="text-xs text-ink-muted mt-1" data-testid="mode-basis">{status.mode_basis}</p>
         )}
         {/* W491 (refutation) - this rendered only while the two numbers DIFFERED. The metabolic term is
             an ATP simulator that climbs monotonically to its cap, so on any server polled for ~20s the
@@ -361,7 +361,7 @@ export const OrganismDashboard: React.FC = () => {
           if (!unmeasured.length) return null;
           const share = unmeasured.reduce((a, [, t]) => a + (Number(t.weight) || 0), 0);
           return (
-            <p className="text-[10px] text-amber-400/80 font-bold mt-1" data-testid="composite-health-basis"
+            <p className="text-xs text-warn font-bold mt-1" data-testid="composite-health-basis"
                title={unmeasured.map(([k, t]) => `${k}: ${t.basis || 'not measured'}`).join(' | ')}>
               {/* W494 — the headline above is now the MEASURED figure, so this names the BLEND it is
                   shown beside rather than describing the displayed number as part-unmeasured. */}
@@ -371,23 +371,23 @@ export const OrganismDashboard: React.FC = () => {
             </p>
           );
         })()}
-        <p className="text-xs text-white/40 mt-2 font-mono">{status.health_summary}</p>
+        <p className="text-xs text-ink mt-2 font-mono">{status.health_summary}</p>
 
         {/* Recommended behaviour chips */}
         <div className="flex gap-2 mt-3 flex-wrap">
-          <span className={`px-2 py-0.5 rounded text-xs font-mono border ${recommended.should_throttle ? 'bg-red-500/15 text-red-300 border-red-500/30' : 'bg-green-500/15 text-green-300 border-green-500/30'}`}>
+          <span className={`px-2 py-0.5 rounded text-xs font-mono border ${recommended.should_throttle ? 'bg-red-500/15 text-red-300 border-red-500/30' : 'bg-green-500/15 text-ok border-green-500/30'}`}>
             {recommended.should_throttle ? 'THROTTLE' : 'FULL THROUGHPUT'}
           </span>
-          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-white/50 border border-white/10">
+          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-ink border border-subtle">
             {recommended.max_parallel_agents} parallel agents
           </span>
-          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-white/50 border border-white/10">
+          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-ink border border-subtle">
             temp: {recommended.temperature}
           </span>
-          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-white/50 border border-white/10">
+          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-ink border border-subtle">
             {systems.reconfiguration.preferred_provider} provider{systems.reconfiguration.preferred_provider_wired === false ? ' · stored only' : ''}
           </span>
-          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-white/50 border border-white/10">
+          <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-ink border border-subtle">
             {systems.reconfiguration.rpm_limit} RPM
           </span>
         </div>
@@ -409,75 +409,75 @@ export const OrganismDashboard: React.FC = () => {
 
       {/* ── Biomimetic Systems Grid ─────────────────────────────────────── */}
       <div>
-        <h2 className="text-xs uppercase tracking-widest text-white/30 font-semibold mb-3">Biomimetic Systems</h2>
+        <h2 className="text-xs uppercase tracking-widest text-ink font-semibold mb-3">Biomimetic Systems</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
 
           {/* Immune */}
-          <SystemCard icon={Shield} title="Immune" accent={systems.immune.health < 0.5 ? 'border-red-500/30' : 'border-white/10'}>
+          <SystemCard icon={Shield} title="Immune" accent={systems.immune.health < 0.5 ? 'border-red-500/30' : 'border-subtle'}>
             {/* W658 - with no call observed the figure is the absence of failures, not a reading: say so, draw no bar */}
-            <div data-testid="dash-immune-reading" className="text-2xl font-black text-white" title={systems.immune.observed_basis ?? undefined}>{immuneReading(systems.immune)}</div>
+            <div data-testid="dash-immune-reading" className="text-2xl font-black text-ink" title={systems.immune.observed_basis ?? undefined}>{immuneReading(systems.immune)}</div>
             {systems.immune.observations_in_window !== 0 && <HealthBar value={systems.immune.health} />}
-            <div className="flex justify-between text-xs text-white/40 font-mono">
-              <span className={THREAT_COLOR[systems.immune.threat_level] ?? 'text-white/40'}>
+            <div className="flex justify-between text-xs text-ink font-mono">
+              <span className={THREAT_COLOR[systems.immune.threat_level] ?? 'text-ink'}>
                 {systems.immune.threat_level}
               </span>
               <span>{systems.immune.errors_in_window} errors</span>
               {(systems.immune.review_flags_in_window ?? 0) > 0 && (
-                <span data-testid="dash-immune-review-flags" className="text-amber-400">{systems.immune.review_flags_in_window} review flag(s)</span>
+                <span data-testid="dash-immune-review-flags" className="text-warn">{systems.immune.review_flags_in_window} review flag(s)</span>
               )}
             </div>
           </SystemCard>
 
           {/* Nervous */}
-          <SystemCard icon={Brain} title="Nervous" accent="border-white/10">
+          <SystemCard icon={Brain} title="Nervous" accent="border-subtle">
             <div className="flex items-end gap-1">
-              <span className="text-2xl font-black text-white">{systems.nervous.signals_last_60s}</span>
-              <span className="text-xs text-white/40 mb-1">signals/60s</span>
+              <span className="text-2xl font-black text-ink">{systems.nervous.signals_last_60s}</span>
+              <span className="text-xs text-ink mb-1">signals/60s</span>
             </div>
             <div className="text-xs font-mono space-y-0.5">
-              <div className={`${AROUSAL_COLOR[systems.nervous.arousal_state] ?? 'text-white/50'} font-semibold`}>
+              <div className={`${AROUSAL_COLOR[systems.nervous.arousal_state] ?? 'text-ink'} font-semibold`}>
                 {systems.nervous.arousal_state}
               </div>
-              <div className="text-white/30">{systems.nervous.signal_rate_per_second.toFixed(2)} sig/s</div>
-              <div className="text-white/30">{systems.nervous.reflex_arcs} reflex arcs</div>
+              <div className="text-ink">{systems.nervous.signal_rate_per_second.toFixed(2)} sig/s</div>
+              <div className="text-ink">{systems.nervous.reflex_arcs} reflex arcs</div>
             </div>
           </SystemCard>
 
           {/* Self-Healing */}
-          <SystemCard icon={Heart} title="Self-Healing" accent={systems.self_healing.open_circuits > 0 ? 'border-yellow-500/30' : 'border-white/10'}>
+          <SystemCard icon={Heart} title="Self-Healing" accent={systems.self_healing.open_circuits > 0 ? 'border-yellow-500/30' : 'border-subtle'}>
             {systems.self_healing.overall_health === null ? (
-              <div className="text-lg font-black text-white/40">no data yet</div>
+              <div className="text-lg font-black text-ink">no data yet</div>
             ) : (<>
-              <div className="text-2xl font-black text-white">{Math.round(systems.self_healing.overall_health * 100)}%</div>
+              <div className="text-2xl font-black text-ink">{Math.round(systems.self_healing.overall_health * 100)}%</div>
               <HealthBar value={systems.self_healing.overall_health} />
             </>)}
-            <div className="text-xs font-mono text-white/40">
+            <div className="text-xs font-mono text-ink">
               {systems.self_healing.open_circuits === 0
-                ? <span className="text-green-400">All circuits closed</span>
-                : <span className="text-yellow-400">{systems.self_healing.open_circuits} circuit{systems.self_healing.open_circuits !== 1 ? 's' : ''} open</span>
+                ? <span className="text-ok">All circuits closed</span>
+                : <span className="text-warn">{systems.self_healing.open_circuits} circuit{systems.self_healing.open_circuits !== 1 ? 's' : ''} open</span>
               }
             </div>
           </SystemCard>
 
           {/* Metabolic */}
-          <SystemCard icon={Zap} title="Metabolic" accent="border-white/10">
+          <SystemCard icon={Zap} title="Metabolic" accent="border-subtle">
             {/* W902 (FU-1112, S18.1) - the figure is derived from the work budget, with its basis */}
             <div className="flex items-end gap-1">
-              <span className="text-2xl font-black text-white" data-testid="organism-work-budget-left">
+              <span className="text-2xl font-black text-ink" data-testid="organism-work-budget-left">
                 {systems.metabolic.energy_ratio != null ? `${Math.round(systems.metabolic.energy_ratio * 100)}%` : '—'}
               </span>
             </div>
             <HealthBar value={systems.metabolic.energy_ratio ?? 0} />
-            <div className="text-xs font-mono text-white/30" title={systems.metabolic.energy_basis}>
+            <div className="text-xs font-mono text-ink" title={systems.metabolic.energy_basis}>
               work budget left · {systems.metabolic.energy_acts ? 'the energy thresholds read it' : 'read by nothing while the budget is switched off'}
             </div>
             {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
-            {systems.metabolic.energy_scope_said && <div className="text-xs font-mono text-white/40" data-testid="organism-energy-scope">{systems.metabolic.energy_scope_said}</div>}
+            {systems.metabolic.energy_scope_said && <div className="text-xs font-mono text-ink" data-testid="organism-energy-scope">{systems.metabolic.energy_scope_said}</div>}
             {/* S18.1 / S18.6 (W743) - the budget that CAN run down, in seconds, each busy entity's own share of it
                 and the carrying capacity derived from them: every figure with its basis, in text */}
             {systems.work_budget && (systems.work_budget.unavailable
-              ? <div className="text-[10px] font-mono text-amber-400/80">Work budget unreadable: {systems.work_budget.unavailable}</div>
-              : <div className="mt-2 space-y-1 text-[10px] font-mono text-white/50" data-testid="organism-work-budget">
+              ? <div className="text-xs font-mono text-warn">Work budget unreadable: {systems.work_budget.unavailable}</div>
+              : <div className="mt-2 space-y-1 text-xs font-mono text-ink" data-testid="organism-work-budget">
                   <div>Work budget: {systems.work_budget.seconds_spent}s of {systems.work_budget.capacity_seconds}s this window — {systems.work_budget.gate_basis}. {systems.work_budget.spend_basis}</div>
                   {systems.work_budget.fraction_basis && <div data-testid="organism-work-budget-fraction">{systems.work_budget.fraction_basis}</div>}
                   <div data-testid="organism-carrying-capacity">
@@ -498,50 +498,50 @@ export const OrganismDashboard: React.FC = () => {
           </SystemCard>
 
           {/* Circadian */}
-          <SystemCard icon={Clock} title="Circadian" accent="border-white/10">
-            <div className="text-sm font-black text-white">{systems.circadian.cycle.replace(/_/g, ' ')}</div>
-            <div className={`text-xs font-mono ${systems.circadian.is_peak_focus ? 'text-green-400' : 'text-white/40'}`}>
+          <SystemCard icon={Clock} title="Circadian" accent="border-subtle">
+            <div className="text-sm font-black text-ink">{systems.circadian.cycle.replace(/_/g, ' ')}</div>
+            <div className={`text-xs font-mono ${systems.circadian.is_peak_focus ? 'text-ok' : 'text-ink'}`}>
               {systems.circadian.is_peak_focus ? 'Peak focus window' : 'Off-peak window'}
             </div>
           </SystemCard>
 
           {/* Genome */}
-          <SystemCard icon={Dna} title="Genome" accent="border-white/10">
+          <SystemCard icon={Dna} title="Genome" accent="border-subtle">
             {/* W495 (FU-129, S8.2) - this printed the number of JSON files in genomes/ under a label
                 claiming they were all ENCODED, while every stored genome carries encoded:false: the
                 deterministic floor cannot declare traits, and each record says its vector is not an
                 analysis of the entity. The count is labelled "stored" and the encoded number is stated
                 separately. (The old label is not quoted here - a guard forbids that phrase in this file.) */}
-            <div className="text-2xl font-black text-white" data-testid="genome-count">{systems.genome.total_genomes}</div>
-            <div className="text-xs font-mono text-white/30">
+            <div className="text-2xl font-black text-ink" data-testid="genome-count">{systems.genome.total_genomes}</div>
+            <div className="text-xs font-mono text-ink">
               stored genomes
               {typeof systems.genome.encoded_genomes === 'number'
                 ? ` · ${systems.genome.encoded_genomes} encoded` : ''}
             </div>
             {systems.genome.encoded_basis && systems.genome.encoded_genomes === 0 && systems.genome.total_genomes > 0 && (
-              <div className="text-[9px] text-amber-400/80 mt-1 leading-relaxed" data-testid="genome-encoded-basis">
+              <div className="text-xs text-warn mt-1 leading-relaxed" data-testid="genome-encoded-basis">
                 {systems.genome.encoded_basis}
               </div>
             )}
           </SystemCard>
 
           {/* Reconfiguration */}
-          <SystemCard icon={Settings} title="Reconfig" accent="border-white/10">
+          <SystemCard icon={Settings} title="Reconfig" accent="border-subtle">
             <div className="text-xs font-mono space-y-1">
               <div className="flex justify-between">
-                <span className="text-white/40">Features active</span>
-                <span className="text-white">{systems.reconfiguration.features_active}</span>
+                <span className="text-ink">Features active</span>
+                <span className="text-ink">{systems.reconfiguration.features_active}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/40">Domains on</span>
-                <span className="text-white">{systems.reconfiguration.domains_enabled}</span>
+                <span className="text-ink">Domains on</span>
+                <span className="text-ink">{systems.reconfiguration.domains_enabled}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/40">RPM limit</span>
-                <span className="text-white">{systems.reconfiguration.rpm_limit}</span>
+                <span className="text-ink">RPM limit</span>
+                <span className="text-ink">{systems.reconfiguration.rpm_limit}</span>
               </div>
               {systems.reconfiguration.wiring_basis && (
-                <p data-testid="reconfig-wiring-basis" className="text-[10px] text-amber-300/80 leading-snug pt-1">
+                <p data-testid="reconfig-wiring-basis" className="text-xs text-warn leading-snug pt-1">
                   {systems.reconfiguration.wiring_basis}
                 </p>
               )}
@@ -549,18 +549,18 @@ export const OrganismDashboard: React.FC = () => {
           </SystemCard>
 
           {/* Nervous signal types */}
-          <SystemCard icon={Activity} title="Signal Types" accent="border-white/10">
+          <SystemCard icon={Activity} title="Signal Types" accent="border-subtle">
             {Object.entries(systems.nervous.by_type).length > 0 ? (
               <div className="text-xs font-mono space-y-1">
                 {Object.entries(systems.nervous.by_type).map(([type, count]) => (
                   <div key={type} className="flex justify-between">
-                    <span className={SIGNAL_COLOR[type]?.split(' ')[1] ?? 'text-white/40'}>{type}</span>
-                    <span className="text-white">{count as number}</span>
+                    <span className={SIGNAL_COLOR[type]?.split(' ')[1] ?? 'text-ink'}>{type}</span>
+                    <span className="text-ink">{count as number}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-xs text-white/30 font-mono">No signals yet</div>
+              <div className="text-xs text-ink font-mono">No signals yet</div>
             )}
           </SystemCard>
 
@@ -569,12 +569,12 @@ export const OrganismDashboard: React.FC = () => {
 
       {/* ── Operations: Lifecycle + VSB + CCA ──────────────────────────── */}
       <div>
-        <h2 className="text-xs uppercase tracking-widest text-white/30 font-semibold mb-3">Operations</h2>
+        <h2 className="text-xs uppercase tracking-widest text-ink font-semibold mb-3">Operations</h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
 
           {/* Lifecycle pipeline */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-white/60 uppercase tracking-wider mb-4">
+          <div className="bg-white/5 border border-subtle rounded-xl p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink uppercase tracking-wider mb-4">
               <TrendingUp size={13} className="opacity-60" />
               Concept → Commercialise
             </div>
@@ -583,18 +583,18 @@ export const OrganismDashboard: React.FC = () => {
                 const count = operations.lifecycle.by_stage[stage] ?? 0;
                 return (
                   <React.Fragment key={stage}>
-                    {i > 0 && <ChevronRight size={12} className="text-white/20 flex-shrink-0" />}
+                    {i > 0 && <ChevronRight size={12} className="text-ink flex-shrink-0" />}
                     <div className={`flex-1 text-center p-2 rounded-lg ${count > 0 ? 'bg-blue-500/20 border border-blue-500/30' : 'bg-white/3 border border-white/5'}`}>
-                      <div className="text-lg font-black text-white">{count}</div>
-                      <div className="text-xs text-white/40 capitalize">{stage}</div>
+                      <div className="text-lg font-black text-ink">{count}</div>
+                      <div className="text-xs text-ink capitalize">{stage}</div>
                     </div>
                   </React.Fragment>
                 );
               })}
             </div>
-            <div className="flex justify-between text-xs font-mono text-white/40">
+            <div className="flex justify-between text-xs font-mono text-ink">
               <span>{operations.lifecycle.total_projects} total</span>
-              <span className={`${operations.lifecycle.pipeline_health === 'FLOURISHING' ? 'text-green-400' : 'text-white/40'}`}>
+              <span className={`${operations.lifecycle.pipeline_health === 'FLOURISHING' ? 'text-ok' : 'text-ink'}`}>
                 {operations.lifecycle.pipeline_health}
               </span>
               <span>{Math.round(operations.lifecycle.commercialisation_rate * 100)}% commercial</span>
@@ -602,25 +602,25 @@ export const OrganismDashboard: React.FC = () => {
           </div>
 
           {/* VSB entities */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-white/60 uppercase tracking-wider mb-4">
+          <div className="bg-white/5 border border-subtle rounded-xl p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink uppercase tracking-wider mb-4">
               <Building2 size={13} className="opacity-60" />
               VSB Entities
             </div>
             <div className="flex gap-4 mb-3">
               <div className="text-center">
-                <div className="text-3xl font-black text-white">{operations.vsb.total}</div>
-                <div className="text-xs text-white/40">total</div>
+                <div className="text-3xl font-black text-ink">{operations.vsb.total}</div>
+                <div className="text-xs text-ink">total</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-black text-green-400">{operations.vsb.operational}</div>
-                <div className="text-xs text-white/40">operational</div>
+                <div className="text-3xl font-black text-ok">{operations.vsb.operational}</div>
+                <div className="text-xs text-ink">operational</div>
               </div>
             </div>
             {operations.vsb.domains.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {operations.vsb.domains.slice(0, 6).map(d => (
-                  <span key={d} className="px-2 py-0.5 rounded text-xs bg-blue-500/15 text-blue-300 border border-blue-500/20 font-mono">
+                  <span key={d} className="px-2 py-0.5 rounded text-xs bg-blue-500/15 text-info border border-blue-500/20 font-mono">
                     {d}
                   </span>
                 ))}
@@ -629,21 +629,21 @@ export const OrganismDashboard: React.FC = () => {
           </div>
 
           {/* Change Control Agency */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-white/60 uppercase tracking-wider mb-4">
+          <div className="bg-white/5 border border-subtle rounded-xl p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink uppercase tracking-wider mb-4">
               <GitMerge size={13} className="opacity-60" />
               Change Control Agency
             </div>
             <div className="grid grid-cols-4 gap-2 text-center">
               {[
-                { label: 'Pending',     count: operations.change_control.pending,     color: 'text-yellow-400' },
+                { label: 'Pending',     count: operations.change_control.pending,     color: 'text-warn' },
                 { label: 'Awaiting Board', count: operations.change_control.awaiting_board_ratification ?? 0, color: 'text-orange-300' },
-                { label: 'Approved',    count: operations.change_control.approved,    color: 'text-green-400'  },
-                { label: 'Implemented', count: operations.change_control.implemented, color: 'text-blue-400'   },
+                { label: 'Approved',    count: operations.change_control.approved,    color: 'text-ok'  },
+                { label: 'Implemented', count: operations.change_control.implemented, color: 'text-info'   },
               ].map(({ label, count, color }) => (
                 <div key={label} className="bg-white/5 rounded-lg p-2">
                   <div className={`text-2xl font-black ${color}`}>{count}</div>
-                  <div className="text-xs text-white/40">{label}</div>
+                  <div className="text-xs text-ink">{label}</div>
                 </div>
               ))}
             </div>
@@ -669,17 +669,17 @@ export const OrganismDashboard: React.FC = () => {
       {signals && signals.signals.length > 0 && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs uppercase tracking-widest text-white/30 font-semibold flex items-center gap-2">
+            <h2 className="text-xs uppercase tracking-widest text-ink font-semibold flex items-center gap-2">
               <Radio size={12} className="opacity-60 animate-pulse" />
               Nervous System Signal Feed
             </h2>
-            <span className={`text-xs font-mono ${AROUSAL_COLOR[signals.arousal_state] ?? 'text-white/40'}`}>
+            <span className={`text-xs font-mono ${AROUSAL_COLOR[signals.arousal_state] ?? 'text-ink'}`}>
               {signals.arousal_state} &middot; {signals.signal_rate_per_second.toFixed(2)} sig/s
             </span>
           </div>
           {/* W491 (refutation) - this feed is a page, not the trail: it fetches 30 and shows 25, and the
               nervous system's own lifetime total is already on the status payload this page reads. */}
-          <p className="text-[10px] text-white/35 font-bold mb-2" data-testid="signal-feed-scope">
+          <p className="text-xs text-ink font-bold mb-2" data-testid="signal-feed-scope">
             latest {Math.min(25, signals.signals.length)} of {signals.signals.length} fetched
             {systems?.nervous?.total_signals
               ? ` · ${Object.values(systems.nervous.total_signals).reduce((a, b) => a + (Number(b) || 0), 0)} signals since start`
@@ -695,13 +695,13 @@ export const OrganismDashboard: React.FC = () => {
                 transition={{ delay: i * 0.02 }}
                 className="flex items-center gap-2 text-xs font-mono"
               >
-                <span className={`px-1.5 py-0.5 rounded border text-[10px] uppercase ${SIGNAL_COLOR[sig.signal_type] ?? 'bg-white/5 text-white/40 border-white/10'}`}>
+                <span className={`px-1.5 py-0.5 rounded border text-xs uppercase ${SIGNAL_COLOR[sig.signal_type] ?? 'bg-white/5 text-ink border-subtle'}`}>
                   {sig.signal_type}
                 </span>
-                <span className="text-white/30 text-[10px] flex-shrink-0">{sig.age_seconds}s ago</span>
-                <span className="text-white/30 flex-shrink-0 w-32 truncate">{sig.source}</span>
-                <span className="text-white/50 flex-1 truncate">{sig.payload}</span>
-                <span className="text-white/20 flex-shrink-0">
+                <span className="text-ink text-xs flex-shrink-0">{sig.age_seconds}s ago</span>
+                <span className="text-ink flex-shrink-0 w-32 truncate">{sig.source}</span>
+                <span className="text-ink flex-1 truncate">{sig.payload}</span>
+                <span className="text-ink flex-shrink-0">
                   {(sig.intensity * 100).toFixed(0)}%
                 </span>
               </motion.div>

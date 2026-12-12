@@ -70,21 +70,21 @@ export const AvatarClearancePanel: React.FC = () => {
   const active = (rats ?? []).filter(r => !r.revoked_at);
   return (
     <div className="space-y-3" data-testid="avatar-clearance-panel">
-      <h3 className="text-sm font-black text-white uppercase tracking-wide">What I want the avatar for</h3>
-      <p className="text-[11px] text-slate-500 leading-relaxed">
+      <h3 className="text-sm font-black text-ink uppercase tracking-wide">What I want the avatar for</h3>
+      <p className="text-xs text-ink-muted leading-relaxed">
         The avatar's replies are checked by a constitutional clearance chain. One check asks whether you approved
         what the avatar is doing: a message on its own never counts. Record it once here; you can withdraw it at
         any time. The approval covers a MODE, not particular words. {highImpact.length > 0 && <>High-impact modes
         ({highImpact.join(', ')}) also need the Owner's co-signature.</>}
       </p>
-      {err && <p className="text-[10px] text-vital" data-testid="avatar-clearance-error">{err}</p>}
+      {err && <p className="text-xs text-danger" data-testid="avatar-clearance-error">{err}</p>}
       <ul className="space-y-1" data-testid="avatar-ratifications">
-        {rats === null && err && <li className="text-[10px] text-amber-400/90" data-testid="avatar-ratifications-unread">The approvals were not read, so whether one is recorded is not known.</li>}
-        {rats !== null && active.length === 0 && <li className="text-[10px] text-amber-400/90" data-testid="avatar-ratifications-none">No approval is recorded, so replies are not cleared by the chain.</li>}
+        {rats === null && err && <li className="text-xs text-warn" data-testid="avatar-ratifications-unread">The approvals were not read, so whether one is recorded is not known.</li>}
+        {rats !== null && active.length === 0 && <li className="text-xs text-warn" data-testid="avatar-ratifications-none">No approval is recorded, so replies are not cleared by the chain.</li>}
         {active.map(r => (
-          <li key={r.id} className="text-[10px] text-slate-300 flex items-center gap-2">
+          <li key={r.id} className="text-xs text-ink-secondary flex items-center gap-2">
             <span>{String(r.purpose)} · modes {(r.modes || []).join(', ')} · signed by {(r.signatories || []).join(', ')}</span>
-            <button type="button" className="px-2 py-0.5 rounded border border-slate-700 text-[9px]"
+            <button type="button" className="px-2 py-0.5 rounded border border-subtle text-xs"
               onClick={() => revoke(r.id)}>Withdraw</button>
           </li>
         ))}
@@ -92,7 +92,7 @@ export const AvatarClearancePanel: React.FC = () => {
       {/* P3.30 (ledger v16 R5.5) — said BEFORE the button, and only while it is true: the condition reads the goals
           payload this panel already fetches. No goals editor is added here (the Owner ruled that it waits). */}
       {goals && !(Array.isArray(goals.objectives) && goals.objectives.length > 0) && (
-        <p className="text-[10px] text-amber-400/90 leading-relaxed" data-testid="avatar-approval-without-goals">
+        <p className="text-xs text-warn leading-relaxed" data-testid="avatar-approval-without-goals">
           Before you record an approval: no reply goals are recorded ({String(goals.basis ?? 'the goals record was not read')}).
           With an approval and no goals, the chain runs on every reply in that mode and withholds it. With no
           approval the avatar's ordinary answer is shown and marked as not cleared. Reply goals are set by the Owner.
@@ -100,13 +100,13 @@ export const AvatarClearancePanel: React.FC = () => {
       )}
       <div className="flex gap-2">
         <input value={purpose} onChange={e => setPurpose(e.target.value)} placeholder="e.g. help me revise maths"
-          className="flex-1 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-[11px] text-slate-200"
+          className="flex-1 bg-overlay border border-subtle rounded px-2 py-1 text-xs text-ink-secondary"
           data-testid="avatar-ratification-purpose" />
         <button type="button" disabled={!purpose.trim()} onClick={record} data-testid="avatar-ratification-record"
-          className="px-3 py-1 rounded bg-slate-800 text-[10px] text-white disabled:opacity-40">Record approval</button>
+          className="px-3 py-1 rounded bg-surface-raised text-xs text-ink disabled:opacity-40">Record approval</button>
       </div>
       {signInMoved && <SignInChanged />}
-      <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="avatar-balance-goals">
+      <p className="text-xs text-ink-muted leading-relaxed" data-testid="avatar-balance-goals">
         Reply goals (set by the Owner):{' '}
         {goals === null
           ? (goalsErr ? `not read — ${goalsErr}` : '')

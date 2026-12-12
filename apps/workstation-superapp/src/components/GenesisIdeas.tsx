@@ -25,18 +25,18 @@ export const GenesisIdeas: React.FC = () => {
   }, []);
 
   if (err) {
-    return <p data-testid="genesis-ideas-unread" className="text-[10px] text-amber-300">Your ideas so far could not be read ({err}), so none is listed here.</p>;
+    return <p data-testid="genesis-ideas-unread" className="text-xs text-warn">Your ideas so far could not be read ({err}), so none is listed here.</p>;
   }
   if (!ideas || ideas.length === 0) return null;
   return (
-    <section data-testid="genesis-ideas" aria-label="Your ideas so far" className="space-y-2 rounded-xl border border-slate-800 p-4">
-      <h2 className="text-xs font-black uppercase tracking-widest text-highlight">Your ideas so far</h2>
+    <section data-testid="genesis-ideas" aria-label="Your ideas so far" className="space-y-2 rounded-xl border border-subtle p-4">
+      <h2 className="text-xs font-semibold text-highlight">Your ideas so far</h2>
       <ul className="space-y-2">
         {ideas.map(i => {
           const id = encodeURIComponent(i.vsb_id);
           return (
-            <li key={i.vsb_id} data-testid="genesis-idea" className="text-[11px] text-slate-300 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span data-testid="genesis-idea-name" className="font-bold text-white">{i.name || i.vsb_id}</span>
+            <li key={i.vsb_id} data-testid="genesis-idea" className="text-xs text-ink-secondary flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span data-testid="genesis-idea-name" className="font-bold text-ink">{i.name || i.vsb_id}</span>
               <Link data-testid="genesis-idea-plan" to={`/vsb-cockpit?vsb=${id}&tab=plan`} className="underline text-highlight">Its plan</Link>
               <Link data-testid="genesis-idea-documents" to={`/vsb-cockpit?vsb=${id}&tab=deliverables`} className="underline text-highlight">Its documents</Link>
               {i.has_website ? (
@@ -45,13 +45,13 @@ export const GenesisIdeas: React.FC = () => {
                   Its website (a new tab)
                 </button>
               ) : (
-                <span data-testid="genesis-idea-no-website" className="text-slate-500">no website made yet</span>
+                <span data-testid="genesis-idea-no-website" className="text-ink-muted">no website made yet</span>
               )}
             </li>
           );
         })}
       </ul>
-      {siteErr && <p role="alert" data-testid="genesis-idea-website-error" className="text-[10px] text-amber-300">The website could not be opened: {siteErr}</p>}
+      {siteErr && <p role="alert" data-testid="genesis-idea-website-error" className="text-xs text-warn">The website could not be opened: {siteErr}</p>}
     </section>
   );
 };

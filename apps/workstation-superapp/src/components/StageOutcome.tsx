@@ -35,18 +35,18 @@ export const FLOOR_STAGE_NOTE =
 
 export const StageMark: React.FC<{ data?: StageData | null; size?: number; className?: string }> = ({ data, size = 14, className = '' }) => {
   const k = stageOutcome(data);
-  if (k === 'failed') return <XCircle size={size} className={`text-vital shrink-0 ${className}`} aria-label="stage did not run" />;
-  if (k === 'floor') return <CircleDashed size={size} className={`text-slate-500 shrink-0 ${className}`} aria-label="structured floor scaffold" />;
+  if (k === 'failed') return <XCircle size={size} className={`text-danger shrink-0 ${className}`} aria-label="stage did not run" />;
+  if (k === 'floor') return <CircleDashed size={size} className={`text-ink-muted shrink-0 ${className}`} aria-label="structured floor scaffold" />;
   if (k === 'external') return <CheckCircle2 size={size} className={`text-amber-400 shrink-0 ${className}`} aria-label="served by an external accelerant (opt-in)" />;
-  return <CheckCircle2 size={size} className={`text-emerald-400 shrink-0 ${className}`} aria-label="served by a model" />;
+  return <CheckCircle2 size={size} className={`text-ok shrink-0 ${className}`} aria-label="served by a model" />;
 };
 
 export const StageBadge: React.FC<{ data?: StageData | null }> = ({ data }) => {
   if (stageOutcome(data) === 'failed') {
-    return <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital">did not run</span>;
+    return <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">did not run</span>;
   }
   const b = provenanceBadge(data?.served_by, data?.is_external);
-  return <span title={b.title} className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}>{b.label}</span>;
+  return <span title={b.title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}>{b.label}</span>;
 };
 
 // The run summary the backend puts on a pipeline's 'complete' event.

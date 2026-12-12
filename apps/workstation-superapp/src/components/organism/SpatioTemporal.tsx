@@ -20,13 +20,13 @@ const SpatioTemporal: React.FC = () => {
     }, [timeScale]);
 
     return (
-        <div className="p-5 bg-black/90 text-white rounded-xl border border-cyan-400/60">
+        <div className="p-5 bg-black/90 text-ink rounded-xl border border-cyan-400/60">
             <div className="flex justify-between items-center mb-5">
-                <h2 className="text-xs font-black uppercase tracking-widest text-cyan-400">
+                <h2 className="text-xs font-semibold text-cyan-400">
                     4D Spatio-Temporal Dashboard (L14) — a drawing: nothing here reads any data
                 </h2>
                 <div className="flex items-center gap-3">
-                    <label htmlFor="time-scale" className="text-[10px] uppercase tracking-widest text-slate-500 font-black">
+                    <label htmlFor="time-scale" className="text-xs uppercase tracking-widest text-ink-muted font-black">
                         Time Scale
                     </label>
                     <input
@@ -41,7 +41,7 @@ const SpatioTemporal: React.FC = () => {
                 </div>
             </div>
 
-            <div className="relative h-36 border border-slate-900 bg-gradient-to-b from-black to-slate-950 rounded-lg overflow-hidden">
+            <div className="relative h-36 border border-subtle bg-gradient-to-b from-black to-slate-950 rounded-lg overflow-hidden">
                 <svg width="100%" height="100%" aria-label="An illustrative curve. It is a fixed path, not a plot of any measurement.">
                     <path d="M0 75 Q 100 20, 200 75 T 400 75" fill="none" stroke="#00d4ff" strokeWidth="2" strokeDasharray="10,5" />
                     <circle cx="200" cy="75" r="5" fill="#fff" />
@@ -50,11 +50,11 @@ const SpatioTemporal: React.FC = () => {
             </div>
 
             <div className="mt-5 text-xs font-mono">
-                <div className="flex justify-between text-slate-600">
+                <div className="flex justify-between text-ink-muted">
                     <span>Browser clock, scaled ×{timeScale}: {new Date(currentTime).toISOString()}</span>
                     <span data-testid="spatio-clock-basis">the only live value on this panel</span>
                 </div>
-                <div className="mt-2.5 text-slate-500 font-black text-[10px] uppercase tracking-widest"
+                <div className="mt-2.5 text-ink-muted font-black text-xs uppercase tracking-widest"
                      data-testid="spatio-basis">
                     No distributed sync exists and no second site is connected — this panel reports nothing
                 </div>

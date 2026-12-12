@@ -36,51 +36,51 @@ export const WhereHelpIs: React.FC = () => {
     }
   }, [help]);
 
-  const h3 = 'text-sm font-black uppercase tracking-wider text-slate-300';
+  const h3 = 'text-sm font-black uppercase tracking-wider text-ink-secondary';
   return (
-    <section id="where-help-is" data-testid="where-help-is" className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-4">
-      <h2 className="text-xl font-black uppercase tracking-wider text-slate-300">Where help from a person is</h2>
+    <section id="where-help-is" data-testid="where-help-is" className="border border-subtle rounded-2xl p-6 bg-surface/40 space-y-4">
+      <h2 className="text-xl font-black uppercase tracking-wider text-ink-secondary">Where help from a person is</h2>
       {readError && (
-        <p role="alert" data-testid="where-help-refusal" className="text-vital font-bold">
+        <p role="alert" data-testid="where-help-refusal" className="text-danger font-bold">
           Where help is could not be read: {readError}
         </p>
       )}
-      {!readError && !help && <p className="text-slate-500 font-bold animate-pulse">Reading…</p>}
+      {!readError && !help && <p className="text-ink-muted font-bold animate-pulse">Reading…</p>}
       {help && (
         <>
           {/* W1166 (P5.11 clause 4) - the urgent routes, before anything else */}
           <div data-testid="where-help-urgent"><UrgentRoutes routes={help.urgent} basis={help.urgent_basis} /></div>
           <div data-testid="where-help-scholar" className="space-y-2">
             <h3 className={h3}>{help.a_qualified_scholar.heading}</h3>
-            <ol className="list-decimal ml-5 space-y-1 text-sm text-slate-300">
+            <ol className="list-decimal ml-5 space-y-1 text-sm text-ink-secondary">
               {help.a_qualified_scholar.steps.map(s => <li key={s}>{s}</li>)}
             </ol>
-            <p data-testid="where-help-scholar-none" className="text-xs text-slate-400">{help.a_qualified_scholar.names_none_because}</p>
-            <p data-testid="where-help-scholar-platform" className="text-xs text-slate-400">{help.a_qualified_scholar.this_platform}</p>
+            <p data-testid="where-help-scholar-none" className="text-xs text-ink-muted">{help.a_qualified_scholar.names_none_because}</p>
+            <p data-testid="where-help-scholar-platform" className="text-xs text-ink-muted">{help.a_qualified_scholar.this_platform}</p>
           </div>
           <div data-testid="where-help-legal" className="space-y-2">
             <h3 className={h3}>Regulated and free legal help</h3>
-            <ul className="space-y-1 text-sm text-slate-300">
+            <ul className="space-y-1 text-sm text-ink-secondary">
               {help.regulated_and_free_help.map(e => (
                 <li key={e.link} data-testid="where-help-legal-entry">
-                  <span><a href={e.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{e.name}</a> — {e.for_what}</span>
+                  <span><a href={e.link} target="_blank" rel="noreferrer" className="underline text-info">{e.name}</a> — {e.for_what}</span>
                   {/* W1163 (P5.11 clause 3) - for whom, and when the page that says so was read: NOT RECENTLY CHECKED ninety days on */}
-                  <span data-testid="where-help-legal-checked" className="block text-[10px] text-slate-500">{placeSaid(e)}</span>
+                  <span data-testid="where-help-legal-checked" className="block text-xs text-ink-muted">{placeSaid(e)}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="space-y-1">
             <h3 className={h3}>What this platform is not</h3>
-            <ul data-testid="where-help-not" className="text-xs text-slate-400 list-disc ml-5">
+            <ul data-testid="where-help-not" className="text-xs text-ink-muted list-disc ml-5">
               {help.this_platform_is_not.map(s => <li key={s}>{s}</li>)}
             </ul>
           </div>
           <div className="space-y-1">
             <h3 className={h3}>How to complain about an answer</h3>
-            <p data-testid="where-help-complain" className="text-sm text-slate-300">{help.to_complain}</p>
+            <p data-testid="where-help-complain" className="text-sm text-ink-secondary">{help.to_complain}</p>
           </div>
-          <p data-testid="where-help-basis" className="text-[10px] text-slate-600">{help.basis}</p>
+          <p data-testid="where-help-basis" className="text-xs text-ink-muted">{help.basis}</p>
         </>
       )}
     </section>

@@ -52,7 +52,7 @@ export const Introspection: React.FC = () => {
   // implies a measurement that does not exist.
   if (bioError) {
     return (
-      <div role="alert" className="p-8 text-vital font-bold">
+      <div role="alert" className="p-8 text-danger font-bold">
         {/* W994 - a failed poll after a reading said none was received */}
         {bioError} {everRead
           ? 'The last reading is not shown, because it may no longer be current.'
@@ -61,7 +61,7 @@ export const Introspection: React.FC = () => {
     );
   }
   if (!bio) {
-    return <div className="p-8 text-aura animate-pulse font-black uppercase tracking-widest">Reading organism vitals…</div>;
+    return <div className="p-8 text-accent animate-pulse font-black uppercase tracking-widest">Reading organism vitals…</div>;
   }
   const activeSignal = bio.communication.neurotransmitter;
   // W574 (M1 R4.0) — THIS IS THE IMMUNE SUBSYSTEM'S HEALTH, RENAMED. The immune figure was aliased
@@ -78,18 +78,18 @@ export const Introspection: React.FC = () => {
     >
       <header>
         <h1 className="text-6xl font-black mb-3 tracking-tighter neon-text uppercase">Self Vision</h1>
-        <p className="text-slate-500 font-bold text-lg max-w-2xl leading-relaxed">
-          Real-time introspection of the Workstation's <span className="text-aura">biochemical resonance</span> and homeostatic state.
+        <p className="text-ink-muted font-bold text-lg max-w-2xl leading-relaxed">
+          Real-time introspection of the Workstation's <span className="text-accent">biochemical resonance</span> and homeostatic state.
         </p>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="col-span-full rounded-2xl border border-slate-800 bg-slate-950 p-5">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Signalling</p>
+        <div className="col-span-full rounded-2xl border border-subtle bg-overlay p-5">
+          <p className="text-xs font-semibold text-ink-muted mb-1">Signalling</p>
           <p className="text-lg font-black text-white">
             {activeSignal}{bio.communication.is_active ? "" : " · idle"}
           </p>
-          <p className="text-[10px] text-slate-500 font-semibold mt-1">
+          <p className="text-xs text-ink-muted font-semibold mt-1">
             <span data-testid="signalling-basis">{bio.communication.basis || 'What this name stands for could not be read.'}</span> Levels
             are not measured, so none are shown.
           </p>
@@ -103,10 +103,10 @@ export const Introspection: React.FC = () => {
              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
              className="absolute inset-0 opacity-10 bg-aura-glow"
           ></motion.div>
-          <Activity size={80} className="text-vital mb-8 animate-pulse z-10" />
+          <Activity size={80} className="text-danger mb-8 animate-pulse z-10" />
           <h3 className="text-4xl font-black z-10">Immune Health</h3>
           <p className="text-6xl font-black neon-text mt-2 z-10" data-testid="introspection-immune-health" title={bio.immune.observed_basis ?? undefined}>{bio.immune.observations_in_window === 0 ? immuneReading(bio.immune) : `${(immuneHealth * 100).toFixed(2)}%`}</p>
-          <p className="text-slate-500 mt-3 text-[10px] z-10 max-w-sm text-center leading-relaxed">
+          <p className="text-ink-muted mt-3 text-xs z-10 max-w-sm text-center leading-relaxed">
             The immune subsystem reporting on itself — not a whole-system figure. Nothing on this page
             measures the platform overall.
           </p>
@@ -119,7 +119,7 @@ export const Introspection: React.FC = () => {
 
         <div className="glass-card p-12 h-[400px] flex flex-col justify-between">
           <h3 className="text-2xl font-black flex items-center gap-3">
-            <Brain size={24} className="text-aura" />
+            <Brain size={24} className="text-accent" />
             Live Biometrics
           </h3>
           <div className="space-y-6">
@@ -129,9 +129,9 @@ export const Introspection: React.FC = () => {
              {/* W994 (FU-399 part 26) - labelled the work budget left, this bar drew `efficiency`, the mean of the
                  budget and the stages' efficiency (95% where the budget was 90%). It draws the budget, and no
                  figure when the budget is not known. */}
-             <LoadVisual label="Work budget left" value={bio.metabolic.energy_ratio != null ? Math.round(bio.metabolic.energy_ratio * 100) : null} color="bg-aura" />
+             <LoadVisual label="Work budget left" value={bio.metabolic.energy_ratio != null ? Math.round(bio.metabolic.energy_ratio * 100) : null} color="bg-accent" />
              {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
-             {bio.metabolic.energy_scope_said && <p className="text-[9px] text-slate-500" data-testid="introspection-energy-scope">{bio.metabolic.energy_scope_said}</p>}
+             {bio.metabolic.energy_scope_said && <p className="text-xs text-ink-muted" data-testid="introspection-energy-scope">{bio.metabolic.energy_scope_said}</p>}
              {/* W489 (sweep S11.14, C3) — this bar is 100 − host CPU%: a full bar means the HOST IS
                  IDLE, which read as a healthy platform. Labelled for what it measures. */}
              <LoadVisual label={`Host CPU headroom${(bio.cardiovascular as any).host_cpu_window_seconds != null ? ` (over ${(bio.cardiovascular as any).host_cpu_window_seconds} s)` : ''}`} value={Math.round(bio.cardiovascular.resource_flow)} color="bg-highlight" />
@@ -144,10 +144,10 @@ export const Introspection: React.FC = () => {
               { icon: Shield, label: 'Immune', val: bio.immune.threat_level },
               { icon: Cpu, label: 'Nervous', val: bio.nervous.arousal_state },
             ].map(({ icon: Icon, label, val }) => (
-              <div key={label} className="flex items-center gap-2 bg-slate-900/40 rounded-xl px-3 py-2" data-testid="introspection-vital">
-                <Icon size={12} className="text-slate-500 shrink-0" />
+              <div key={label} className="flex items-center gap-2 bg-surface/40 rounded-xl px-3 py-2" data-testid="introspection-vital">
+                <Icon size={12} className="text-ink-muted shrink-0" />
                 <div>
-                  <p className="text-[8px] font-black uppercase tracking-widest text-slate-600">{label}</p>
+                  <p className="text-xs font-semibold text-ink-muted">{label}</p>
                   <p className="text-[10px] font-black text-white">{val}</p>
                 </div>
               </div>
@@ -160,9 +160,9 @@ export const Introspection: React.FC = () => {
 };
 
 const RESONANCE_COLORS: Record<string, { border: string; bg: string; text: string; solid: string }> = {
-  '#64ffda': { border: 'border-aura',      bg: 'bg-aura/10',      text: 'text-aura',      solid: 'bg-aura' },
+  '#64ffda': { border: 'border-aura',      bg: 'bg-accent/10',      text: 'text-accent',      solid: 'bg-accent' },
   '#ffd740': { border: 'border-highlight', bg: 'bg-highlight/10', text: 'text-highlight', solid: 'bg-highlight' },
-  '#ff5252': { border: 'border-vital',     bg: 'bg-vital/10',     text: 'text-vital',     solid: 'bg-vital' },
+  '#ff5252': { border: 'border-vital',     bg: 'bg-vital/10',     text: 'text-danger',     solid: 'bg-vital' },
 };
 
 const ResonanceBall = ({ label, value, color, icon: Icon }: any) => {
@@ -176,7 +176,7 @@ const ResonanceBall = ({ label, value, color, icon: Icon }: any) => {
        >
           <Icon size={32} className={c.text} />
        </motion.div>
-       <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em] mb-2 z-10">{label} Resonance</p>
+       <p className="text-xs font-black uppercase text-ink-muted tracking-[0.3em] mb-2 z-10">{label} Resonance</p>
        <div className={`text-5xl font-black z-10 ${c.text}`}>{(value * 100).toFixed(1)}%</div>
        <div className="absolute inset-x-0 bottom-0 h-1 bg-white/5 overflow-hidden">
           <motion.div
@@ -192,7 +192,7 @@ const ResonanceBall = ({ label, value, color, icon: Icon }: any) => {
 
 const LoadVisual = ({ label, value, color }: any) => (
   <div data-testid="load-visual">
-    <div className="flex justify-between text-[10px] font-black uppercase text-slate-500 tracking-widest mb-4">
+    <div className="flex justify-between text-xs font-semibold text-ink-muted mb-4">
       <span>{label}</span>
       <span className="text-white">{typeof value === 'number' ? `${value}%` : 'not measured'}</span>
     </div>

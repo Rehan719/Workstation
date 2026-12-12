@@ -12,7 +12,7 @@ class ChannelBoundary extends React.Component<{ children: React.ReactNode }, { e
   static getDerivedStateFromError() { return { err: true }; }
   render() {
     if (this.state.err) return (
-      <div className="p-8 text-center text-[10px] font-black uppercase text-slate-600 tracking-widest">
+      <div className="p-8 text-center text-xs font-black uppercase text-ink-muted tracking-widest">
         Channel stream unavailable
       </div>
     );
@@ -47,17 +47,17 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
   };
 
   const channels = [
-    { id: 'avatar', name: 'Avatar', icon: User, color: 'text-aura', description: 'Real-time Interaction' },
+    { id: 'avatar', name: 'Avatar', icon: User, color: 'text-accent', description: 'Real-time Interaction' },
     { id: 'notification', name: 'Notification', icon: Bell, color: 'text-highlight', description: 'System Alerts' },
-    { id: 'signal', name: 'Signal', icon: Radio, color: 'text-vital', description: 'Agent Pheromones' },
-    { id: 'summary', name: 'Summary', icon: FileText, color: 'text-aura', description: 'AI Reports' },
+    { id: 'signal', name: 'Signal', icon: Radio, color: 'text-danger', description: 'Agent Pheromones' },
+    { id: 'summary', name: 'Summary', icon: FileText, color: 'text-accent', description: 'AI Reports' },
     { id: 'dashboard', name: 'Dashboard', icon: BarChart3, color: 'text-highlight', description: 'Live Metrics' },
-    { id: 'predictive', name: 'Predictive', icon: Sparkles, color: 'text-vital', description: 'Forecasting' },
-    { id: 'neural', name: 'Neural Link', icon: Zap, color: 'text-vital', description: 'L13 Interface' },
-    { id: 'spatio', name: 'Spatio-Temporal', icon: Clock, color: 'text-aura', description: 'L14 Mapping' },
-    { id: 'forge', name: 'Swarm Designer', icon: Cpu, color: 'text-aura', description: 'Opens Native AI' },
+    { id: 'predictive', name: 'Predictive', icon: Sparkles, color: 'text-danger', description: 'Forecasting' },
+    { id: 'neural', name: 'Neural Link', icon: Zap, color: 'text-danger', description: 'L13 Interface' },
+    { id: 'spatio', name: 'Spatio-Temporal', icon: Clock, color: 'text-accent', description: 'L14 Mapping' },
+    { id: 'forge', name: 'Swarm Designer', icon: Cpu, color: 'text-accent', description: 'Opens Native AI' },
     { id: 'holo', name: 'Holo Forge', icon: Sparkles, color: 'text-highlight', description: '3D Immersion' },
-    { id: 'ethical', name: 'Ethical', icon: ShieldCheck, color: 'text-aura', description: 'Constitutional AI' },
+    { id: 'ethical', name: 'Ethical', icon: ShieldCheck, color: 'text-accent', description: 'Constitutional AI' },
   ];
 
   useEffect(() => {
@@ -112,12 +112,12 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
               aria-label={channel.name}
               title={channel.description}
               onClick={() => setActiveChannel(channel.id)}
-              className="flex flex-col items-center gap-2 p-3 rounded-2xl transition-all bg-slate-900/70 border border-slate-800/60 text-slate-500 hover:bg-slate-800 hover:text-white hover:border-slate-700 hover:scale-[1.03]"
+              className="flex flex-col items-center gap-2 p-3 rounded-2xl transition-all bg-surface/70 border border-slate-800/60 text-ink-muted hover:bg-surface-raised hover:text-ink hover:border-subtle hover:scale-[1.03]"
             >
               <channel.icon size={18} className={channel.color} />
               <div className="text-center">
-                <span className="text-[8px] font-black uppercase tracking-widest block leading-tight text-slate-300">{channel.name}</span>
-                <span className="text-[7px] text-slate-600 font-bold leading-tight">{channel.description}</span>
+                <span className="text-xs font-semibold block leading-tight text-ink-secondary">{channel.name}</span>
+                <span className="text-[7px] text-ink-muted font-bold leading-tight">{channel.description}</span>
               </div>
             </button>
           ))}
@@ -134,19 +134,19 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-[480px] bg-slate-950/90 border border-aura/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
+                className="w-[480px] bg-overlay/90 border border-aura/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
               >
-                <div className="p-8 border-b border-white/5 bg-aura/5 flex justify-between items-center">
+                <div className="p-8 border-b border-white/5 bg-accent/5 flex justify-between items-center">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-aura flex items-center justify-center text-sovereign shadow-xl shadow-aura/20">
+                    <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center text-accent-ink shadow-xl shadow-aura/20">
                       {(() => { const ch = channels.find(c => c.id === activeChannel); if (!ch) return null; const Icon = ch.icon; return <Icon size={24} />; })()}
                     </div>
                     <div>
-                      <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeChannel} Channel</h3>
-                      <p className="text-[10px] font-black text-aura uppercase tracking-widest">Multi-Modal Fabric v3.0</p>
+                      <h3 className="text-xl font-black text-ink uppercase tracking-tight">{activeChannel} Channel</h3>
+                      <p className="text-xs font-black text-accent uppercase tracking-widest">Multi-Modal Fabric v3.0</p>
                     </div>
                   </div>
-                  <button type="button" onClick={() => setActiveChannel(null)} aria-label="Close channel" title="Close channel" className="p-3 text-slate-500 hover:text-white hover:bg-white/5 rounded-2xl transition-all">
+                  <button type="button" onClick={() => setActiveChannel(null)} aria-label="Close channel" title="Close channel" className="p-3 text-ink-muted hover:text-ink hover:bg-white/5 rounded-2xl transition-all">
                     <X size={20} />
                   </button>
                 </div>
@@ -176,7 +176,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
         onClick={() => setOpen(o => !o)}
         aria-label="Channels"
         title="Channels"
-        className={`p-3 rounded-xl transition-all flex items-center gap-1 ${open ? 'bg-aura text-sovereign' : 'bg-slate-800 text-aura hover:scale-105'} ${currentMode === 'REST' ? 'grayscale-[50%] opacity-80' : ''}`}
+        className={`p-3 rounded-xl transition-all flex items-center gap-1 ${open ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-accent hover:scale-105'} ${currentMode === 'REST' ? 'grayscale-[50%] opacity-80' : ''}`}
       >
         {/* A STATIC three-bar glyph. W491 (FU-179): these bars used to animate continuously, which on a
             Channels control reads as live channel traffic - nothing here measures any. A control's icon
@@ -196,7 +196,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: dropDirection === 'up' ? 8 : -8, scale: 0.96 }}
             transition={{ duration: 0.15 }}
-            className={`absolute left-0 w-80 p-3 rounded-3xl bg-slate-950/95 border border-slate-900 backdrop-blur-3xl shadow-2xl z-[110] grid grid-cols-3 gap-2 ${
+            className={`absolute left-0 w-80 p-3 rounded-3xl bg-overlay/95 border border-subtle backdrop-blur-3xl shadow-2xl z-[110] grid grid-cols-3 gap-2 ${
               dropDirection === 'up' ? 'bottom-full mb-3' : 'top-full mt-3'
             }`}
           >
@@ -207,18 +207,18 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
                 aria-label={channel.name}
                 title={channel.description}
                 onClick={() => { setActiveChannel(channel.id); setOpen(false); }}
-                className="flex flex-col items-center gap-2 p-3 rounded-2xl transition-all bg-slate-900 text-slate-500 hover:bg-slate-800 hover:text-white hover:scale-105"
+                className="flex flex-col items-center gap-2 p-3 rounded-2xl transition-all bg-surface text-ink-muted hover:bg-surface-raised hover:text-ink hover:scale-105"
               >
                 <channel.icon size={20} />
-                <span className="text-[8px] font-black uppercase tracking-widest text-center leading-tight">{channel.name}</span>
+                <span className="text-xs font-semibold text-center leading-tight">{channel.name}</span>
               </button>
             ))}
 
-            <div className="col-span-3 h-px bg-slate-900 my-1" />
+            <div className="col-span-3 h-px bg-surface my-1" />
 
             <div className="col-span-3 flex items-center justify-center gap-2 pb-1">
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-              <span className="text-[8px] font-black text-slate-700 uppercase tracking-widest">Live</span>
+              <span className="text-xs font-black text-ink-muted uppercase tracking-widest">Live</span>
             </div>
           </motion.div>
         )}
@@ -236,16 +236,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
                animate={{ opacity: 1, scale: 1 }}
                exit={{ opacity: 0, scale: 0.9 }}
                onClick={(e) => e.stopPropagation()}
-               className="w-[480px] bg-slate-950/90 border border-aura/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
+               className="w-[480px] bg-overlay/90 border border-aura/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
             >
-               <div className="p-8 border-b border-white/5 bg-aura/5 flex justify-between items-center">
+               <div className="p-8 border-b border-white/5 bg-accent/5 flex justify-between items-center">
                   <div className="flex items-center gap-4">
-                     <div className="w-12 h-12 rounded-2xl bg-aura flex items-center justify-center text-sovereign shadow-xl shadow-aura/20">
+                     <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center text-accent-ink shadow-xl shadow-aura/20">
                         {(() => { const ch = channels.find(c => c.id === activeChannel); if (!ch) return null; const Icon = ch.icon; return <Icon size={24} />; })()}
                      </div>
                      <div>
-                        <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeChannel} Channel</h3>
-                        <p className="text-[10px] font-black text-aura uppercase tracking-widest">Multi-Modal Fabric v3.0</p>
+                        <h3 className="text-xl font-black text-ink uppercase tracking-tight">{activeChannel} Channel</h3>
+                        <p className="text-xs font-black text-accent uppercase tracking-widest">Multi-Modal Fabric v3.0</p>
                      </div>
                   </div>
                   <button
@@ -253,7 +253,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
                     onClick={() => setActiveChannel(null)}
                     aria-label="Close channel"
                     title="Close channel"
-                    className="p-3 text-slate-500 hover:text-white hover:bg-white/5 rounded-2xl transition-all"
+                    className="p-3 text-ink-muted hover:text-ink hover:bg-white/5 rounded-2xl transition-all"
                   >
                      <X size={20} />
                   </button>
@@ -279,12 +279,11 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
 const REALM_ORDER = ['LEARNER', 'DEVELOPER', 'ENTERPRISE', 'SCHOLAR', 'GENOME', 'UNIFIED'] as const;
 
 const ChannelContent = ({ id }: { id: string }) => {
-   const { currentRealm, currentMode, setCurrentRealm, setCurrentMode } = useStore();
+   const { currentRealm, setCurrentRealm } = useStore();
    const [calibrating, setCalibrating] = useState(false);
    const [calibrated, setCalibrated] = useState(false);
    const [calibrateNote, setCalibrateNote] = useState('');
    const [suggestionDismissed, setSuggestionDismissed] = useState(false);
-   const [restApplied, setRestApplied] = useState(false);
 
    const handleSwitchPersona = () => {
       const idx = REALM_ORDER.indexOf(currentRealm as any);
@@ -300,33 +299,32 @@ const ChannelContent = ({ id }: { id: string }) => {
       setCalibrateNote('Voice calibration is not built — nothing was calibrated');
    };
 
-   const handleApplyRest = () => {
-      setCurrentMode('REST');
-      setRestApplied(true);
-   };
+   //  W2406 (merged round G12, D04; P11.11, MQ34 ruled 4 Dec) - the rest action is gone with the header's
+   //  Active/Rest/Evolution selector: its only effect was a grey launcher, so it was a control that did nothing a
+   //  person could use. The suggestion stays, as fixed text, with its Dismiss.
 
    const contents: Record<string, any> = {
       avatar: (
          <div className="space-y-6 text-center">
             <div className="relative mx-auto w-40 h-40">
                <div className="absolute inset-0 rounded-full border-4 border-aura/20 animate-pulse-slow" />
-               <div className="w-full h-full rounded-full bg-slate-900 border-2 border-aura flex items-center justify-center overflow-hidden">
-                  <User size={80} className="text-aura opacity-30" />
+               <div className="w-full h-full rounded-full bg-surface border-2 border-aura flex items-center justify-center overflow-hidden">
+                  <User size={80} className="text-accent opacity-30" />
                </div>
                <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-emerald-500 border-4 border-slate-950 flex items-center justify-center">
-                  <Activity size={14} className="text-white" />
+                  <Activity size={14} className="text-ink" />
                </div>
             </div>
             <div className="space-y-2">
-               <h4 className="text-lg font-black text-white">Avatar — no stream connected</h4>
-               <p className="text-xs text-slate-400 font-bold leading-relaxed px-6">
-                  Nothing streams here and no latency is measured. Persona: <span className="text-aura uppercase tracking-widest">{currentRealm}</span>.
+               <h4 className="text-lg font-black text-ink">Avatar — no stream connected</h4>
+               <p className="text-xs text-ink-muted font-bold leading-relaxed px-6">
+                  Nothing streams here and no latency is measured. Persona: <span className="text-accent uppercase tracking-widest">{currentRealm}</span>.
                </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
-               <Button variant="outline" className="text-[9px]" onClick={handleSwitchPersona}>Switch Persona</Button>
-               <Button variant="outline" className="text-[9px]" onClick={handleCalibrateVoice} disabled={calibrating}>
-                  {calibrating ? <Loader2 size={14} className="animate-spin" /> : calibrated ? <CheckCircle2 size={14} className="text-emerald-500" /> : null}
+               <Button variant="outline" className="text-xs" onClick={handleSwitchPersona}>Switch Persona</Button>
+               <Button variant="outline" className="text-xs" onClick={handleCalibrateVoice} disabled={calibrating}>
+                  {calibrating ? <Loader2 size={14} className="animate-spin" /> : calibrated ? <CheckCircle2 size={14} className="text-ok" /> : null}
                   {calibrateNote || 'Calibrate Voice'}
                </Button>
             </div>
@@ -344,20 +342,20 @@ const ChannelContent = ({ id }: { id: string }) => {
       ),
       predictive: (
          <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-slate-900/50 border border-white/5 space-y-6">
+            <div className="p-6 rounded-3xl bg-surface/50 border border-white/5 space-y-6">
                <div className="flex justify-between items-center">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Time-Series Forecast — not built</p>
-                  <TrendingUp size={16} className="text-aura" />
+                  <p className="text-xs font-black text-ink-muted uppercase tracking-widest">Time-Series Forecast — not built</p>
+                  <TrendingUp size={16} className="text-accent" />
                </div>
-               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No forecast is computed — nothing streams into this channel</p>
+               <p className="text-xs font-bold text-ink-muted uppercase tracking-widest">No forecast is computed — nothing streams into this channel</p>
                <div className="space-y-4">
-                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-900">
-                     <Activity size={18} className="text-vital" />
-                     <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">No prediction is made — no model runs here.</p>
+                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-overlay border border-subtle">
+                     <Activity size={18} className="text-danger" />
+                     <p className="text-xs font-bold text-ink-secondary uppercase tracking-widest">No prediction is made — no model runs here.</p>
                   </div>
-                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-900">
-                     <Zap size={18} className="text-aura" />
-                     <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">No energy telemetry is connected — nothing is detected.</p>
+                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-overlay border border-subtle">
+                     <Zap size={18} className="text-accent" />
+                     <p className="text-xs font-bold text-ink-secondary uppercase tracking-widest">No energy telemetry is connected — nothing is detected.</p>
                   </div>
                </div>
             </div>
@@ -366,25 +364,20 @@ const ChannelContent = ({ id }: { id: string }) => {
             {!suggestionDismissed && (
               <div className="space-y-4">
                  <div className="flex items-center gap-3">
-                    <Brain size={18} className="text-aura" />
+                    <Brain size={18} className="text-accent" />
                     {/* W496 (FU-112) — no reinforcement learner produces this; it is one fixed suggestion. */}
-                    <h4 className="text-sm font-black text-white uppercase tracking-widest">Suggestion (fixed — not learned)</h4>
+                    <h4 className="text-sm font-black text-ink uppercase tracking-widest">Suggestion (fixed — not learned)</h4>
                  </div>
-                 <div className="p-6 rounded-3xl bg-aura/5 border border-aura/10 border-dashed space-y-4">
-                    <p className="text-xs text-slate-400 font-bold leading-relaxed italic">
+                 <div className="p-6 rounded-3xl bg-accent/5 border border-aura/10 border-dashed space-y-4">
+                    <p className="text-xs text-ink-muted font-bold leading-relaxed italic">
                        {/* W496 (FU-112) — the previous sentence described an optimisation as being in
                            progress. The click sets a UI mode flag whose only effect is to grey this
                            dock's launcher button: nothing is optimised, scheduled or sent. The old
                            wording is not quoted here — a guard forbids it in this file. */}
-                       {restApplied
-                         ? 'REST is now this view’s mode. That is all the click did — it greys this dock’s launcher and changes nothing else; no work is paused, rescheduled or sent anywhere.'
-                         : "Nothing measures your session length here — this suggestion is illustrative, not a reading: a REST transition after a long WORK stretch aids cognitive durability."}
+                       {"Nothing measures your session length here — this suggestion is illustrative, not a reading: a REST transition after a long WORK stretch aids cognitive durability."}
                     </p>
                     <div className="flex gap-3">
-                       <Button className="flex-1 text-[9px] py-2" onClick={handleApplyRest} disabled={restApplied}>
-                          {restApplied ? 'Rest Mode Active' : 'Apply REST Mode'}
-                       </Button>
-                       <Button variant="ghost" className="text-[9px] py-2" onClick={() => setSuggestionDismissed(true)}>Dismiss</Button>
+                       <Button variant="ghost" className="text-xs py-2" onClick={() => setSuggestionDismissed(true)}>Dismiss</Button>
                     </div>
                  </div>
               </div>
@@ -394,7 +387,7 @@ const ChannelContent = ({ id }: { id: string }) => {
       forge: (
          <div className="space-y-4 p-6" data-testid="swarm-designer-card">
             {/* W460 (P1.12) — the Agent Forge canvas was retired: its nodes reached no swarm. */}
-            <p className="text-sm text-slate-300 font-bold leading-relaxed">
+            <p className="text-sm text-ink-secondary font-bold leading-relaxed">
                The swarm cascade designer is on Native AI: role + instruction stages, saved, editable and runnable;
                each stage reports which resource served it.
             </p>
@@ -404,7 +397,7 @@ const ChannelContent = ({ id }: { id: string }) => {
       holo: (
          <div className="p-8 text-center space-y-4">
             <Sparkles size={32} className="text-highlight mx-auto opacity-50" />
-            <p className="text-xs font-black text-slate-500 uppercase tracking-widest">3D holographic view — not built; nothing is loading</p>
+            <p className="text-xs font-black text-ink-muted uppercase tracking-widest">3D holographic view — not built; nothing is loading</p>
          </div>
       ),
       dashboard: (
@@ -414,15 +407,15 @@ const ChannelContent = ({ id }: { id: string }) => {
       ),
       ethical: (
          <div className="space-y-6">
-            <div className="p-8 rounded-3xl bg-aura/5 border border-aura/20 relative overflow-hidden">
+            <div className="p-8 rounded-3xl bg-accent/5 border border-aura/20 relative overflow-hidden">
                <div className="absolute top-0 right-0 p-4 opacity-10">
-                  <ShieldCheck size={60} className="text-aura" />
+                  <ShieldCheck size={60} className="text-accent" />
                </div>
-               <p className="text-[10px] font-black text-aura uppercase tracking-widest mb-4">Constitutional Alignment</p>
+               <p className="text-xs font-semibold text-accent mb-4">Constitutional Alignment</p>
                {/* W460 (P1.12) — this said the session "conforms to Floor 24 mandates", showed a green IDLE veto
                    window and a 0.08 / 0.1 privacy budget. Nothing evaluates a session; no veto window or ε budget
                    exists anywhere in the backend. */}
-               <p className="text-sm text-white font-bold leading-relaxed relative z-10" data-testid="ethical-not-evaluated">
+               <p className="text-sm text-ink font-bold leading-relaxed relative z-10" data-testid="ethical-not-evaluated">
                   Per-session constitutional conformance is not evaluated. Actions routed through the gaas.v5 gate are
                   recorded on the UEG ledger — open the audit to read them.
                </p>
@@ -435,10 +428,10 @@ const ChannelContent = ({ id }: { id: string }) => {
 
    return contents[id] || (
       <div className="p-20 text-center space-y-6">
-         <div className="w-16 h-16 rounded-2xl bg-slate-900 mx-auto flex items-center justify-center text-slate-700 animate-pulse">
+         <div className="w-16 h-16 rounded-2xl bg-surface mx-auto flex items-center justify-center text-ink-muted animate-pulse">
             <Radio size={32} />
          </div>
-         <p className="text-[10px] text-slate-600 font-black uppercase tracking-widest">
+         <p className="text-xs text-ink-muted font-black uppercase tracking-widest">
             No real-time stream is connected — nothing is initializing
          </p>
       </div>

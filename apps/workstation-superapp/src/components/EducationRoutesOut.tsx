@@ -29,17 +29,17 @@ export const EducationRoutesOut: React.FC = () => {
   }, []);
   return (
     <section data-testid="education-routes-out" className="space-y-3">
-      <h4 className="text-lg font-black text-white">Where to go for funding, qualifications, admissions and providers</h4>
-      <p className="text-sm text-slate-400">Each is the official page, with the nation it is for and the day it was read here. Nothing is worked out for you: the page says what applies to your own case.</p>
-      {note && <p data-testid="education-routes-out-note" className="text-amber-400 text-sm">{note}</p>}
+      <h4 className="text-lg font-black text-ink">Where to go for funding, qualifications, admissions and providers</h4>
+      <p className="text-sm text-ink-muted">Each is the official page, with the nation it is for and the day it was read here. Nothing is worked out for you: the page says what applies to your own case.</p>
+      {note && <p data-testid="education-routes-out-note" className="text-warn text-sm">{note}</p>}
       {(routes || []).map(r => (
         <div key={r.id} data-testid="education-route-out" className="text-sm space-y-1">
-          <p className="font-bold text-white">{r.subject}</p>
+          <p className="font-bold text-ink">{r.subject}</p>
           {r.page
             ? <p><a href={r.page} target="_blank" rel="noopener noreferrer" className="text-highlight underline">{r.what_the_page_is}</a> · for {nations(r.nation)}</p>
-            : <p className="text-amber-400">No page is named: {r.status_said}</p>}
-          {r.page && <p data-testid="education-route-out-read" className={r.recently_checked === false ? 'text-amber-400' : 'text-slate-400'}>{r.recently_checked === false ? 'Not recently checked: ' : 'Read: '}{r.status_said}.</p>}
-          {r.not_read && <p className="text-slate-500">Not read here: {r.not_read}.</p>}
+            : <p className="text-warn">No page is named: {r.status_said}</p>}
+          {r.page && <p data-testid="education-route-out-read" className={r.recently_checked === false ? 'text-warn' : 'text-ink-muted'}>{r.recently_checked === false ? 'Not recently checked: ' : 'Read: '}{r.status_said}.</p>}
+          {r.not_read && <p className="text-ink-muted">Not read here: {r.not_read}.</p>}
         </div>
       ))}
     </section>

@@ -119,22 +119,22 @@ export const AttachDocument: React.FC<AttachDocumentProps> = ({ onText, hint, cl
         className="hidden" aria-hidden="true" tabIndex={-1} />
       <div className="flex items-center gap-2 flex-wrap">
         <button type="button" onClick={() => fileRef.current?.click()} disabled={busy}
-          className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white disabled:opacity-50 flex items-center gap-1.5">
+          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-subtle text-ink-muted hover:text-ink disabled:opacity-50 flex items-center gap-1.5">
           <Paperclip size={11} /> {busy ? 'Reading PDF…' : 'Attach document'}
         </button>
         {attached && (
-          <span className="text-[9px] font-bold text-aura flex items-center gap-1.5 bg-aura/10 px-2 py-1 rounded-lg">
+          <span className="text-xs font-bold text-accent flex items-center gap-1.5 bg-accent/10 px-2 py-1 rounded-lg">
             {attached.name}{attached.truncated ? ' (truncated)' : ''}
-            <button type="button" aria-label="Clear attached note" onClick={() => setAttached(null)} className="text-slate-500 hover:text-white"><X size={10} /></button>
+            <button type="button" aria-label="Clear attached note" onClick={() => setAttached(null)} className="text-ink-muted hover:text-ink"><X size={10} /></button>
           </span>
         )}
-        <span className="text-[9px] text-slate-600">{hint ?? 'your own data — read in-browser, stays with this request'}</span>
+        <span className="text-xs text-ink-muted">{hint ?? 'your own data — read in-browser, stays with this request'}</span>
         {/* P3.30 (ledger v16 R2.13) — said beside the control for every caller: it is NOT inside the hint, which
             a caller replaces. It describes the accept list above; if image or media intake is ever added there,
             this sentence goes. */}
-        <span className="text-[9px] text-slate-600" data-testid="attach-not-read">Text files and text-layer PDFs only — images, audio and video are not read.</span>
+        <span className="text-xs text-ink-muted" data-testid="attach-not-read">Text files and text-layer PDFs only — images, audio and video are not read.</span>
       </div>
-      {err && <p className="text-[9px] text-amber-400 font-bold">{err}</p>}
+      {err && <p className="text-xs text-warn font-bold">{err}</p>}
     </div>
   );
 };

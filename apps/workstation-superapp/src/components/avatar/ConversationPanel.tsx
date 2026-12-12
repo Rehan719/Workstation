@@ -61,21 +61,21 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
       {pendingImage && (
         <div className="shrink-0 mt-2 flex items-center gap-2">
           <img src={pendingImage} alt="Pending attachment" className="h-9 w-9 rounded-lg object-cover border border-aura/30" />
-          <button type="button" onClick={() => setPendingImage(null)} className="text-[9px] font-black uppercase text-slate-500 hover:text-red-400">Remove</button>
+          <button type="button" onClick={() => setPendingImage(null)} className="text-xs font-black uppercase text-ink-muted hover:text-red-400">Remove</button>
         </div>
       )}
 
       <div className="shrink-0 mt-2 flex items-end gap-2">
-        <div className="flex-1 flex items-end gap-2 bg-slate-900/90 border rounded-3xl px-4 py-2.5 shadow-2xl backdrop-blur-md transition-all duration-200 border-slate-700/40 focus-within:border-aura/40 min-w-0">
+        <div className="flex-1 flex items-end gap-2 bg-surface/90 border rounded-3xl px-4 py-2.5 shadow-2xl backdrop-blur-md transition-all duration-200 border-slate-700/40 focus-within:border-aura/40 min-w-0">
           <input ref={fileInputRef} type="file" accept="image/*" className="hidden" aria-label={t('avatar.attachImage', 'Attach image')} onChange={handleImagePick} />
-          <button type="button" onClick={() => fileInputRef.current?.click()} aria-label={t('avatar.attachImage', 'Attach image')} title="Attach image" className="shrink-0 p-1.5 rounded-xl text-slate-500 hover:text-aura transition-colors">
+          <button type="button" onClick={() => fileInputRef.current?.click()} aria-label={t('avatar.attachImage', 'Attach image')} title="Attach image" className="shrink-0 p-1.5 rounded-xl text-ink-muted hover:text-accent transition-colors">
             <ImagePlus size={15} />
           </button>
           {/* W325 — the speak-replies capability was exported but reachable from NO component */}
           <button type="button" onClick={() => setSpeakReplies(!speakReplies)}
             aria-label={speakReplies ? 'Disable spoken replies' : 'Enable spoken replies'}
             title={speakReplies ? 'Spoken replies ON (browser-native voice)' : 'Spoken replies OFF'}
-            className={`shrink-0 p-1.5 rounded-xl transition-colors ${speakReplies ? 'text-aura' : 'text-slate-500 hover:text-aura'}`}>
+            className={`shrink-0 p-1.5 rounded-xl transition-colors ${speakReplies ? 'text-accent' : 'text-ink-muted hover:text-accent'}`}>
             {speakReplies ? <Volume2 size={15} /> : <VolumeX size={15} />}
           </button>
           <textarea
@@ -84,7 +84,7 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
             onChange={(e) => { setInput(e.target.value); autoResize(); }}
             placeholder="Message the avatar…"
             rows={1}
-            className="flex-1 min-w-0 bg-transparent text-sm text-white placeholder-slate-600 resize-none focus:outline-none leading-relaxed font-medium min-h-6 max-h-40"
+            className="flex-1 min-w-0 bg-transparent text-sm text-ink placeholder-slate-600 resize-none focus:outline-none leading-relaxed font-medium min-h-6 max-h-40"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -99,12 +99,12 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
           disabled={(!input.trim() && !pendingImage) || sending}
           aria-label="Send message to avatar"
           title="Send message to avatar"
-          className={`flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center transition-all duration-150 ${(input.trim() || pendingImage) && !sending ? 'bg-aura text-sovereign shadow-lg shadow-aura/20 hover:scale-110 active:scale-95' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}
+          className={`flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center transition-all duration-150 ${(input.trim() || pendingImage) && !sending ? 'bg-accent text-accent-ink shadow-lg shadow-aura/20 hover:scale-110 active:scale-95' : 'bg-surface-raised text-ink-muted cursor-not-allowed'}`}
         >
           <ArrowUp size={15} />
         </button>
         {messages.length > 0 && (
-          <button type="button" onClick={clearConversation} aria-label="Clear chat history" title="Clear chat history" className="flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-slate-800 text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition-all">
+          <button type="button" onClick={clearConversation} aria-label="Clear chat history" title="Clear chat history" className="flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-surface-raised text-ink-muted hover:text-red-400 hover:bg-red-500/10 transition-all">
             <Trash2 size={14} />
           </button>
         )}
@@ -113,7 +113,7 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
       {messages.length === 0 && (
         <p className="shrink-0 mt-1.5 text-[10px] text-slate-600 font-bold leading-relaxed">
           Ask anything — by text or voice; an attached image is read only where a local vision model is installed.
-          Your question is sent with the <span className="text-aura/70">{context}</span> context, and each reply says
+          Your question is sent with the <span className="text-accent">{context}</span> context, and each reply says
           whether a model or the deterministic floor answered it.
         </p>
       )}

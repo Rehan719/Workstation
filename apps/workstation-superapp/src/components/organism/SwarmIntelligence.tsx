@@ -3,6 +3,8 @@ import { ReadFailures, useReadFailures } from '../../components/ReadFailures';  
 import { qmsChip, provenanceMapBadge, complianceChip, errorMessage, layerTitle, axiosDetail, immuneReading, bodyOrNull, bodyDetail } from '../../lib/api';
 import axios from 'axios';
 import { Loader2, Send, Cpu, RefreshCw, Zap, ChevronDown, ChevronUp } from 'lucide-react';
+//  W2408 (merged round G12, D06; P11.16) - the scatter says what it shows, has its table, and draws from the tokens
+import { ChartFrame, CHART_AXIS, CHART_GRID, chartColour } from '../ChartFrame';
 
 interface SwarmRun {
   run_id: string;
@@ -19,11 +21,11 @@ interface SwarmRun {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  STABLE:   'border-green-400  text-green-400',
-  EVOLVING: 'border-yellow-400 text-yellow-400',
-  COMPLETE: 'border-blue-400   text-blue-400',
+  STABLE:   'border-green-400  text-ok',
+  EVOLVING: 'border-yellow-400 text-warn',
+  COMPLETE: 'border-blue-400   text-info',
   FAILED:   'border-red-400    text-red-400',
-  default:  'border-white/20   text-white/40',
+  default:  'border-white/20   text-ink',
 };
 
 function RunCard({ run }: { run: SwarmRun }) {
@@ -40,25 +42,25 @@ function RunCard({ run }: { run: SwarmRun }) {
     <div className={`p-2.5 bg-[#111] mb-2 rounded-md border-l-[3px] ${colorCls.split(' ')[0]} cursor-pointer`} onClick={() => setOpen(o => !o)}>
       <div className="flex justify-between items-start">
         <div>
-          <div className="text-xs font-bold text-white truncate max-w-[200px]">{run.task.slice(0, 50)}{run.task.length > 50 ? '…' : ''}</div>
-          <div className="text-[10px] text-[#666] mt-0.5">
+          <div className="text-xs font-bold text-ink truncate max-w-[200px]">{run.task.slice(0, 50)}{run.task.length > 50 ? '…' : ''}</div>
+          <div className="text-xs text-[#666] mt-0.5">
             {agents.length > 0 ? `${agents.join(', ')}` : 'Swarm'}
     {/* W491 — whether the CEO router chose these, or the default set ran because it could not */}
     {run.routing_source === 'fallback' && (
-      <span className="text-amber-400/80" data-testid="routing-fallback"> (default set — the router named nothing usable)</span>
+      <span className="text-warn" data-testid="routing-fallback"> (default set — the router named nothing usable)</span>
     )}
     {' · '}{run.run_id.slice(-8)}
           </div>
         </div>
         <div className="text-right shrink-0 ml-2">
-          <div className={`text-[9px] ${colorCls.split(' ')[1] ?? 'text-white/40'}`} title={qmsC?.title}>
+          <div className={`text-xs ${colorCls.split(' ')[1] ?? 'text-ink'}`} title={qmsC?.title}>
             {qmsC ? qmsC.label : `${run.duration_ms ?? '—'}ms`}
           </div>
-          {open ? <ChevronUp size={10} className="ml-auto text-white/30 mt-1" /> : <ChevronDown size={10} className="ml-auto text-white/30 mt-1" />}
+          {open ? <ChevronUp size={10} className="ml-auto text-ink mt-1" /> : <ChevronDown size={10} className="ml-auto text-ink mt-1" />}
         </div>
       </div>
       {open && synthesis && (
-        <pre className="mt-2 text-[9px] text-white/50 font-mono whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto border-t border-white/8 pt-2">
+        <pre className="mt-2 text-xs text-ink font-mono whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto border-t border-white/8 pt-2">
           {synthesis.slice(0, 800)}{synthesis.length > 800 ? '\n…' : ''}
         </pre>
       )}
@@ -234,15 +236,17 @@ const SwarmIntelligence: React.FC = () => {
     .slice(0, 8)
     .map(r => ({ x: Math.min(95, 5 + (r.duration_ms! / 60000) * 90),
                  y: (r as any).quality.delivery_coverage }));
+  //  W2408 (P11.16) - the chart's table: each plotted run's measured duration, as the run recorded it
+  const paretoMs = assessedRuns.slice(0, 8).map(r => r.duration_ms!);
 
   return (
-    <div className="p-5 bg-[#050505] text-white rounded-2xl border border-[#1a1a1a]">
+    <div className="p-5 bg-[#050505] text-ink rounded-2xl border border-[#1a1a1a]">
       <ReadFailures failures={readFailures} />
       <div className="flex items-center justify-between mb-5">
         <h2 className="text-fuchsia-500 text-lg font-bold uppercase">Swarm Intelligence Hub</h2>
         {/* W1063 - it read the delegate runs alone, and had no name */}
         <button type="button" onClick={() => { loadRuns(); loadCascadeRuns(); }} aria-label="Read the run lists again"
-          title="Read the run lists again" className="p-1.5 rounded hover:bg-white/5 text-white/30 hover:text-white/60">
+          title="Read the run lists again" className="p-1.5 rounded hover:bg-white/5 text-ink hover:text-ink">
           <RefreshCw size={13} />
         </button>
       </div>
@@ -258,7 +262,7 @@ const SwarmIntelligence: React.FC = () => {
             onChange={e => setTask(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && delegate()}
             placeholder="Describe the mission for the agent swarm..."
-            className="flex-1 bg-[#111] border border-[#222] rounded-lg px-3 py-2 text-xs text-white placeholder-[#444] focus:outline-none focus:border-fuchsia-800"
+            className="flex-1 bg-[#111] border border-[#222] rounded-lg px-3 py-2 text-xs text-ink placeholder-[#444] focus:outline-none focus:border-fuchsia-800"
           />
           <button
             onClick={delegate}
@@ -272,13 +276,13 @@ const SwarmIntelligence: React.FC = () => {
 
         {/* §5 user design-control — choose which specialist C-Suite officers run (each drives its own CoE) */}
         <div className="mt-2 flex flex-wrap items-center gap-1">
-          <span className="text-[8px] font-black uppercase tracking-widest text-white/30 mr-1">C-Suite</span>
+          <span className="text-xs font-semibold text-ink mr-1">C-Suite</span>
           {CSUITE_POOL.map(role => {
             const on = csuiteSel.includes(role);
             return (
               <button key={role} type="button" disabled={delegating}
                 onClick={() => setCsuiteSel(s => on ? s.filter(x => x !== role) : [...s, role])}
-                className={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded border transition-colors disabled:opacity-50 ${on ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40' : 'bg-white/5 text-white/30 border-white/10 hover:text-white/60'}`}>
+                className={`text-xs font-semibold px-1.5 py-0.5 rounded border transition-colors disabled:opacity-50 ${on ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40' : 'bg-white/5 text-ink border-subtle hover:text-ink'}`}>
                 {role}
               </button>
             );
@@ -287,28 +291,28 @@ const SwarmIntelligence: React.FC = () => {
 
         {/* W292 — ground the cascade in a living plan + optionally deliver ONE of its objectives */}
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="text-[8px] font-black uppercase tracking-widest text-white/40">Living plan:</span>
+          <span className="text-xs font-semibold text-ink">Living plan:</span>
           <select value={scopeSel} onChange={e => setScopeSel(e.target.value)} disabled={delegating}
-            className="text-[9px] bg-black/40 border border-white/10 rounded px-1.5 py-1 text-white/70 focus:outline-none">
+            className="text-xs bg-black/40 border border-subtle rounded px-1.5 py-1 text-ink focus:outline-none">
             <option value="workstation">workstation</option>
             {scopes.map(v => <option key={v.vsb_id} value={v.vsb_id}>{v.name || v.vsb_id}</option>)}
           </select>
           {scopeSel !== 'workstation' && (
             <select value={objectiveSel} onChange={e => setObjectiveSel(e.target.value)} disabled={delegating}
-              className="text-[9px] bg-black/40 border border-white/10 rounded px-1.5 py-1 text-white/70 focus:outline-none max-w-[260px]">
+              className="text-xs bg-black/40 border border-subtle rounded px-1.5 py-1 text-ink focus:outline-none max-w-[260px]">
               <option value="">(no objective binding)</option>
               {objectives.map(o => <option key={o.id} value={o.id}>[{o.status}] {o.title.slice(0, 50)}</option>)}
             </select>
           )}
-          <span className="text-[8px] text-white/25">the Chief/CEO tiers ground in this plan; a bound QMS-passed run advances the objective</span>
-          <span data-testid="cascade-axis-fixed" className="text-[8px] text-white/40">runs as domain {CASCADE_AXIS.domain} · realm {CASCADE_AXIS.realm} — fixed on this tab whatever the mission says; no CoE specialism is sent</span>
+          <span className="text-xs text-ink">the Chief/CEO tiers ground in this plan; a bound QMS-passed run advances the objective</span>
+          <span data-testid="cascade-axis-fixed" className="text-xs text-ink">runs as domain {CASCADE_AXIS.domain} · realm {CASCADE_AXIS.realm} — fixed on this tab whatever the mission says; no CoE specialism is sent</span>
         </div>
 
         {streaming && !cascade && (
-          <div className="mt-3 flex items-center gap-2 text-[10px] text-white/40"><Loader2 size={12} className="animate-spin" /> The living organisation is delivering — Chief → Board → AI CEO → C-Suite → CoE → BTO → Build-to-Order…</div>
+          <div className="mt-3 flex items-center gap-2 text-xs text-ink"><Loader2 size={12} className="animate-spin" /> The living organisation is delivering — Chief → Board → AI CEO → C-Suite → CoE → BTO → Build-to-Order…</div>
         )}
         {streamOutput && (
-          <div ref={outputRef} className="mt-3 max-h-48 overflow-y-auto font-mono text-[9px] text-green-400 bg-black/40 rounded-lg p-3 leading-relaxed whitespace-pre-wrap border border-white/5">
+          <div ref={outputRef} className="mt-3 max-h-48 overflow-y-auto font-mono text-xs text-ok bg-black/40 rounded-lg p-3 leading-relaxed whitespace-pre-wrap border border-white/5">
             {streamOutput}
             {streaming && <span className="animate-pulse">█</span>}
           </div>
@@ -317,15 +321,15 @@ const SwarmIntelligence: React.FC = () => {
           <div className="mt-3 space-y-2">
             {/* §5↔§6 — the living organisation's delivery, in-house + governed + provenance-sealed */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[8px] font-black uppercase tracking-widest text-fuchsia-400">Living-Organisation delivery</span>
-              <span data-testid="cascade-axis" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">run as: {CASCADE_AXIS.domain} / {CASCADE_AXIS.realm}</span>
-              {(() => { const b = provenanceMapBadge(cascade.ai_provenance?.served_by, cascade.ai_provenance?.any_external); return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+              <span className="text-xs font-semibold text-fuchsia-400">Living-Organisation delivery</span>
+              <span data-testid="cascade-axis" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted">run as: {CASCADE_AXIS.domain} / {CASCADE_AXIS.realm}</span>
+              {(() => { const b = provenanceMapBadge(cascade.ai_provenance?.served_by, cascade.ai_provenance?.any_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
               {/* W494 (FU-130) — an emerald chip read as governance over the whole cascade. The gate
                   receives the intent label, the domain and a constant attestation sentence; it never
                   sees what any tier produced, so it cannot come out otherwise for a well-formed
                   request. Neutral, and it names what was screened. */}
               {cascade.governance && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                       title={cascade.governance.scope} data-testid="cascade-gov-chip">
                   intent gate: {cascade.governance.status}
                   {cascade.governance.content_screened === false ? ' · content not screened' : ''}
@@ -335,44 +339,44 @@ const SwarmIntelligence: React.FC = () => {
                   record of operation) and sends `operated_this_run` instead. Reading the removed field made
                   this chip vanish silently, so the honest list never reached the page. */}
               {Array.isArray(cascade.management_systems?.operated_this_run) && cascade.management_systems.operated_this_run.length > 0 && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300"
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-info"
                       title={cascade.management_systems.operated_basis}
                       data-testid="mgmt-operated-chip">mgmt operated: {cascade.management_systems.operated_this_run.join('·')}</span>
               )}
               {(() => { const c = qmsChip(cascade.quality, 'QMS gate:'); return c && (
-                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`}
+                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`}
                   title={`${c.title}\n§10 quality bar: ${(cascade.quality.bar || []).join(' · ')}${cascade.quality.quality_record_hash ? `\nDocument-controlled under the QMS (DCMS) · record ${String(cascade.quality.quality_record_hash).slice(0, 16)}…` : ''}`}>
                   {c.label}
                 </span>
               ); })()}
               {cascade.biomimetic?.immune && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300" title={layerTitle(cascade.biomimetic)}>
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300" title={layerTitle(cascade.biomimetic)}>
                   organism: immune {immuneReading(cascade.biomimetic.immune)} · {cascade.biomimetic.circadian}
                 </span>
               )}
               {cascade.quality?.compliance && (
                 (() => { const _c = complianceChip(cascade.quality.compliance); return (
-                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                     {_c.label}
                   </span>); })()
               )}
-              {cascade.ueg_hash && <span className="text-[8px] font-mono text-white/30" title={cascade.ueg_hash}>UEG {String(cascade.ueg_hash).slice(0, 12)}…</span>}
+              {cascade.ueg_hash && <span className="text-xs font-mono text-ink" title={cascade.ueg_hash}>UEG {String(cascade.ueg_hash).slice(0, 12)}…</span>}
               {/* W278/W284 — the organism's posture BEHAVIORALLY shaped this run */}
               {cascade.homeostasis_adaptation && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
                   title={`honest cognitive demand reported: ${cascade.homeostasis_adaptation.demand_nodes_reported} calls`}>
                   §8 tempo: {cascade.homeostasis_adaptation.csuite_concurrent ? `concurrent ×${cascade.homeostasis_adaptation.granted_parallel}` : 'sequential'} · demand {cascade.homeostasis_adaptation.demand_nodes_reported}
                 </span>
               )}
               {/* W280/W284 — the objective this run delivered on the living plan */}
               {cascade.plan_binding && (
-                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${cascade.plan_binding.advanced ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>
+                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cascade.plan_binding.advanced ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>
                   plan: {cascade.plan_binding.result}
                 </span>
               )}
               {/* W271/W284 — BMS/EMS COMPUTE over this run's own telemetry (simulated constants, honestly labelled) */}
               {cascade.management_systems?.bms && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300"
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-ink-secondary"
                       title={cascade.management_systems.bms.status_basis || cascade.management_systems.bms.caveat}
                       data-testid="bms-chip">
                   BMS {String(cascade.management_systems.bms.status).replace(/_/g, ' ')}
@@ -384,7 +388,7 @@ const SwarmIntelligence: React.FC = () => {
                   this run's. The run's own estimate and the process total are now separate numbers, and
                   the constant is labelled a constant in a neutral chip like the BMS one above. */}
               {cascade.management_systems?.ems && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300" title={cascade.management_systems.ems.caveat} data-testid="ems-chip">
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-ink-secondary" title={cascade.management_systems.ems.caveat} data-testid="ems-chip">
                   EMS · CO₂ this run {cascade.management_systems.ems.co2_kg_this_run}kg (est.)
                   {cascade.management_systems.ems.process_total_co2_kg != null
                     ? ` · process total ${cascade.management_systems.ems.process_total_co2_kg}kg` : ''}
@@ -402,31 +406,31 @@ const SwarmIntelligence: React.FC = () => {
               ['Products & Services catalogue', cascade.products_services_catalogue],
             ] as [string, string][]).filter(([, v]) => v).map(([label, text]) => (
               <details key={label} className="bg-black/40 rounded-lg border border-white/5">
-                <summary className="text-[9px] font-black uppercase tracking-widest text-white/60 px-3 py-2 cursor-pointer">{label}</summary>
+                <summary className="text-xs font-semibold text-ink px-3 py-2 cursor-pointer">{label}</summary>
                 {/* W1063 - each tier whole: it was cut at 1,400 characters, unmarked, in a box that scrolls */}
-                <pre className="text-[9px] text-white/50 font-mono whitespace-pre-wrap leading-relaxed max-h-44 overflow-y-auto px-3 pb-3">{String(text)}</pre>
+                <pre className="text-xs text-ink font-mono whitespace-pre-wrap leading-relaxed max-h-44 overflow-y-auto px-3 pb-3">{String(text)}</pre>
               </details>
             ))}
             {/* §5 — the specialist C-Suite, each officer driving its own Centre of Excellence */}
             {Array.isArray(cascade.csuite_roster?.engaged) && cascade.csuite_roster.engaged.length > 0 && (
               <details className="bg-black/40 rounded-lg border border-white/5">
-                <summary className="text-[9px] font-black uppercase tracking-widest text-white/60 px-3 py-2 cursor-pointer">
+                <summary className="text-xs font-semibold text-ink px-3 py-2 cursor-pointer">
                   C-Suite → Centres of Excellence ({cascade.csuite_roster.engaged.length} officers, each drives a CoE)
                 </summary>
                 <div className="px-3 pb-3 space-y-2">
                   {/* W660 (FU-715) - a role that was asked for and did not run is named, with the reason */}
                   {Array.isArray(cascade.csuite_roster.not_run) && cascade.csuite_roster.not_run.length > 0 && (
-                    <p data-testid="cascade-roles-not-run" className="text-[9px] text-amber-400 leading-relaxed">
+                    <p data-testid="cascade-roles-not-run" className="text-xs text-warn leading-relaxed">
                       {typeof cascade.csuite_roster.basis === 'string' ? cascade.csuite_roster.basis : 'Some roles asked for did not run.'}{' '}
                       {cascade.csuite_roster.not_run.map((n: any) => `${String(n?.role)}: ${String(n?.why)}`).join(' · ')}
                     </p>
                   )}
                   {cascade.csuite_roster.engaged.map((role: string) => (
                     <div key={role} className="border-t border-white/5 pt-2">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-fuchsia-300">{role}</p>
-                      <pre className="text-[9px] text-white/45 font-mono whitespace-pre-wrap leading-relaxed max-h-28 overflow-y-auto">{String(cascade.level_2_csuite?.[role] || '')}</pre>
+                      <p className="text-xs font-semibold text-fuchsia-300">{role}</p>
+                      <pre className="text-xs text-ink font-mono whitespace-pre-wrap leading-relaxed max-h-28 overflow-y-auto">{String(cascade.level_2_csuite?.[role] || '')}</pre>
                       {cascade.level_3_coe?.[`${role} CoE`] && (
-                        <pre className="mt-1 text-[9px] text-sky-300/50 font-mono whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto border-l border-sky-500/20 pl-2">↳ CoE — {String(cascade.level_3_coe[`${role} CoE`])}</pre>
+                        <pre className="mt-1 text-xs text-info font-mono whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto border-l border-sky-500/20 pl-2">↳ CoE — {String(cascade.level_3_coe[`${role} CoE`])}</pre>
                       )}
                     </div>
                   ))}
@@ -438,7 +442,7 @@ const SwarmIntelligence: React.FC = () => {
               <details className="bg-black/40 rounded-lg border border-white/5">
                 {/* W801 (FU-982, ledger v17 R3[6]) - the heading follows what the run applied. It said each tier
                     develops the one below on runs that applied no development action at all. */}
-                <summary data-testid="cascade-appraisal-heading" title={cascade.development_applied_basis ?? undefined} className="text-[9px] font-black uppercase tracking-widest text-white/60 px-3 py-2 cursor-pointer">
+                <summary data-testid="cascade-appraisal-heading" title={cascade.development_applied_basis ?? undefined} className="text-xs font-semibold text-ink px-3 py-2 cursor-pointer">
                   {Object.keys(cascade.development_applied ?? {}).filter((k: string) => k !== 'not_persisted').length > 0
                     ? `Management appraisal & development (an earlier cycle's development action was given to ${Object.keys(cascade.development_applied ?? {}).filter((k: string) => k !== 'not_persisted').length} tier(s); whether each acted on it is not assessed)`
                     : 'Management appraisal (this run applied no development action from an earlier cycle)'}
@@ -446,8 +450,8 @@ const SwarmIntelligence: React.FC = () => {
                 <div className="px-3 pb-3 space-y-2">
                   {Object.entries(cascade.appraisals).map(([k, v]: any) => (
                     <div key={k} className="border-t border-white/5 pt-2">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-amber-300/80">{String(k).replace(/_/g, ' ')}</p>
-                      <pre className="text-[9px] text-white/45 font-mono whitespace-pre-wrap leading-relaxed max-h-28 overflow-y-auto">{String(v)}</pre>
+                      <p className="text-xs font-semibold text-warn">{String(k).replace(/_/g, ' ')}</p>
+                      <pre className="text-xs text-ink font-mono whitespace-pre-wrap leading-relaxed max-h-28 overflow-y-auto">{String(v)}</pre>
                     </div>
                   ))}
                 </div>
@@ -459,7 +463,7 @@ const SwarmIntelligence: React.FC = () => {
                 the facilities that ran, and each row says which kind it was. */}
             {Array.isArray(cascade.fabric_requisitions) && cascade.fabric_requisitions.length > 0 && (
               <details className="bg-black/40 rounded-lg border border-white/5">
-                <summary className="text-[9px] font-black uppercase tracking-widest text-white/60 px-3 py-2 cursor-pointer"
+                <summary className="text-xs font-semibold text-ink px-3 py-2 cursor-pointer"
                          data-testid="fabric-requisitions-heading">
                   §7 fabric requisitioned ({cascade.fabric_requisitions.length}) —{' '}
                   {cascade.fabric_requisitions_summary?.facilities_ran
@@ -472,19 +476,19 @@ const SwarmIntelligence: React.FC = () => {
                 <div className="px-3 pb-3 space-y-2">
                   {cascade.fabric_requisitions.map((f: any) => (
                     <div key={f.resource} className="border-t border-white/5 pt-2">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-aura">{f.resource}{' '}
-                        <span className={`font-mono normal-case ${f.kind === 'facility_run' ? 'text-emerald-300/70' : 'text-slate-400'}`}
+                      <p className="text-xs font-semibold text-accent">{f.resource}{' '}
+                        <span className={`font-mono normal-case ${f.kind === 'facility_run' ? 'text-ok' : 'text-ink-muted'}`}
                               data-testid={`fabric-kind-${f.resource}`}>
                           {f.kind === 'facility_run' ? `ran ${f.endpoint ?? ''}` : (f.kind_phrase ?? f.kind ?? 'kind not recorded')}
                         </span> · match ×{f.match_hits}</p>
-                      {f.output && <pre className="text-[9px] text-white/45 font-mono whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto">{String(f.output)}</pre>}
+                      {f.output && <pre className="text-xs text-ink font-mono whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto">{String(f.output)}</pre>}
                     </div>
                   ))}
                 </div>
               </details>
             )}
             {cascade.management_systems?.document_control && Object.keys(cascade.management_systems.document_control).length > 0 && (
-              <p className="text-[8px] text-white/30 leading-relaxed">Document-controlled (DCMS, SHA3-512): {Object.entries(cascade.management_systems.document_control).map(([k, v]: any) => `${k} ${String(v).slice(0, 8)}…`).join('  ·  ')}</p>
+              <p className="text-xs text-ink leading-relaxed">Document-controlled (DCMS, SHA3-512): {Object.entries(cascade.management_systems.document_control).map(([k, v]: any) => `${k} ${String(v).slice(0, 8)}…`).join('  ·  ')}</p>
             )}
           </div>
         )}
@@ -497,17 +501,17 @@ const SwarmIntelligence: React.FC = () => {
             <Zap size={10} /> Recent Swarm Runs
           </h3>
           {loading ? (
-            <div className="flex items-center gap-2 text-white/30 text-xs">
+            <div className="flex items-center gap-2 text-ink text-xs">
               <Loader2 size={12} className="animate-spin" /> Loading…
             </div>
           ) : runsErr ? (
             /* W493 (refutation) - the page's PRIMARY run list still said "no swarm runs yet" when the
                read had FAILED; the FU-202 fix only reached the feed panel below it. */
-            <p className="text-[10px] text-amber-400" data-testid="swarm-runs-panel-unreadable">
+            <p className="text-xs text-warn" data-testid="swarm-runs-panel-unreadable">
               The run list could not be read ({runsErr}) — whether any run exists is unknown.
             </p>
           ) : runs.length === 0 ? (
-            <p className="text-[10px] text-[#444]" data-testid="swarm-runs-panel-empty">No delegate run is recorded yet. This panel lists runs of POST /swarm/delegate. The control above does not make one: it runs an org cascade, which is recorded under Org Cascade History.</p>
+            <p className="text-xs text-[#444]" data-testid="swarm-runs-panel-empty">No delegate run is recorded yet. This panel lists runs of POST /swarm/delegate. The control above does not make one: it runs an org cascade, which is recorded under Org Cascade History.</p>
           ) : (
             <div className="max-h-60 overflow-y-auto">
               {runs.slice(0, 8).map(r => <RunCard key={r.run_id} run={r} />)}
@@ -522,13 +526,13 @@ const SwarmIntelligence: React.FC = () => {
           </h3>
           {/* W493 (refutation) - an unreadable cascade list is not an empty one either */}
           {cascadeErr ? (
-            <p className="text-[10px] text-amber-400" data-testid="cascade-runs-unreadable">
+            <p className="text-xs text-warn" data-testid="cascade-runs-unreadable">
               The cascade history could not be read ({cascadeErr}) — whether any cascade ran is unknown.
             </p>
           ) : !cascadeListed ? (
-            <p className="text-[10px] text-[#666]" data-testid="cascade-runs-reading">Reading the cascade history…</p>
+            <p className="text-xs text-[#666]" data-testid="cascade-runs-reading">Reading the cascade history…</p>
           ) : cascadeRuns.length === 0 ? (
-            <p className="text-[10px] text-[#444]" data-testid="cascade-runs-empty">
+            <p className="text-xs text-[#444]" data-testid="cascade-runs-empty">
               {cascadeIncomplete !== null
                 ? "The cascade history could not be read whole, so whether any cascade ran is unknown."
                 : "No persisted cascade runs yet."}
@@ -537,7 +541,7 @@ const SwarmIntelligence: React.FC = () => {
             <>
             {cascadeIncomplete !== null && (
               <p data-testid="cascade-runs-incomplete" title={cascadeIncomplete || undefined}
-                 className="text-[9px] font-bold text-amber-400 mb-1">
+                 className="text-xs font-bold text-warn mb-1">
                 runs are missing from this history — it could not be read whole
               </p>
             )}
@@ -545,33 +549,33 @@ const SwarmIntelligence: React.FC = () => {
               {cascadeRuns.slice(0, 8).map((cr: any) => (
                 <div key={cr.run_id} className="border-t border-white/5 first:border-t-0 pt-1.5 first:pt-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[8px] font-mono text-white/30">{cr.run_id}</span>
-                    <span className="text-[10px] text-white/70 font-bold truncate max-w-[180px]" title={cr.mission}>{cr.mission}</span>
+                    <span className="text-xs font-mono text-ink">{cr.run_id}</span>
+                    <span className="text-xs text-ink font-bold truncate max-w-[180px]" title={cr.mission}>{cr.mission}</span>
                     {(() => { const c = qmsChip(cr.quality); return c && (
-                      <span className={`text-[8px] font-black uppercase px-1 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                      <span className={`text-xs font-black uppercase px-1 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                     ); })()}
-                    {cr.appraisals && <span className="text-[8px] text-amber-300/60">{Object.keys(cr.appraisals).length} appraisals</span>}
+                    {cr.appraisals && <span className="text-xs text-warn">{Object.keys(cr.appraisals).length} appraisals</span>}
                     {/* W491 — a chip on a past run says whether that resource ran or was only read */}
                     {(cr.fabric_requisitions ?? []).map((f: any) => (
                       <span key={f.resource}
                             title={f.kind === 'facility_run' ? `ran ${f.endpoint ?? ''}`
                                    : f.kind ? 'read only — no facility ran for this mission'
                                    : 'what this resource did was not recorded on this run'}
-                            className={`text-[8px] font-black uppercase px-1 py-0.5 rounded ${
-                              f.kind === 'facility_run' ? 'bg-aura/10 text-aura' : 'bg-slate-800 text-slate-400'}`}>
+                            className={`text-xs font-black uppercase px-1 py-0.5 rounded ${
+                              f.kind === 'facility_run' ? 'bg-accent/10 text-accent' : 'bg-surface-raised text-ink-muted'}`}>
                         {f.resource}{f.kind && f.kind !== 'facility_run' ? ' (read)' : ''}
                       </span>
                     ))}
-                    {cr.plan_binding?.result && <span className="text-[8px] text-emerald-400/70">plan: {cr.plan_binding.result}</span>}
+                    {cr.plan_binding?.result && <span className="text-xs text-ok">plan: {cr.plan_binding.result}</span>}
                   </div>
                   {/* W851 (FU-1049) - a person accepts THIS version of an entity's delivery; acceptance earns nothing by itself */}
                   {cr.acceptance ? (
-                    <p data-testid="cascade-run-accepted" className="text-[8px] text-emerald-400/80" title={cr.acceptance.earns_basis}>
+                    <p data-testid="cascade-run-accepted" className="text-xs text-ok" title={cr.acceptance.earns_basis}>
                       accepted by {cr.acceptance.accepted_by}{cr.acceptance.accepted_by_verified ? '' : ' (not verified)'} at {cr.acceptance.at} — version {String(cr.acceptance.delivery_sha256).slice(0, 12)}
                       {' — '}{cr.acceptance.earned_wst == null ? 'earned nothing by itself' : `earned ${cr.acceptance.earned_wst} WST`}
                     </p>
                   ) : cr.acceptance_basis ? (
-                    <p data-testid="cascade-run-acceptance-unread" className="text-[8px] text-amber-400">{cr.acceptance_basis}</p>
+                    <p data-testid="cascade-run-acceptance-unread" className="text-xs text-warn">{cr.acceptance_basis}</p>
                   ) : cr.delivery_sha256 && cr.business_plan_scope && cr.business_plan_scope !== 'workstation' ? (
                     <>
                     <button type="button" data-testid="cascade-run-accept"
@@ -583,11 +587,11 @@ const SwarmIntelligence: React.FC = () => {
                           loadCascadeRuns();
                         } catch (e) { setAcceptErr({ run: cr.run_id, why: `Not accepted: ${errorMessage(e)}` }); }
                       }}
-                      className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded border border-white/10 text-white/50 hover:text-emerald-300">
+                      className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-subtle text-ink hover:text-ok">
                       accept this delivery
                     </button>
                     {acceptErr && acceptErr.run === cr.run_id && (
-                      <p role="alert" data-testid="cascade-run-accept-error" className="text-[8px] text-amber-400">{acceptErr.why}</p>
+                      <p role="alert" data-testid="cascade-run-accept-error" className="text-xs text-warn">{acceptErr.why}</p>
                     )}
                     </>
                   ) : null}
@@ -615,32 +619,41 @@ const SwarmIntelligence: React.FC = () => {
               ? ` — ${assessedRuns.length - paretoPoints.length} more assessed run(s) beyond the 8 plotted`
               : ''}
           </h3>
+          <ChartFrame
+            title="QMS coverage against run duration"
+            units="Coverage: the share of the quality gate's checks met (0 to 1); duration: the run's measured time (the axis spans 0 to 60 s; a slower run sits at its end)"
+            source="Source: this session's swarm runs, as each run recorded them; only runs the quality gate assessed are plotted."
+            basis="measured"
+            table={{ columns: ['Run', 'Coverage', 'Duration (ms)'], rows: paretoPoints.map((p, i) => [i + 1, p.y, paretoMs[i]]) }}
+            data-testid="pareto-chart"
+          >
           <svg viewBox="0 0 100 100" className="w-full h-[120px]" aria-label="QMS coverage vs duration scatter">
-            <line x1="0" y1="100" x2="100" y2="100" stroke="#333" strokeWidth="0.5" />
-            <line x1="0" y1="0" x2="0" y2="100" stroke="#333" strokeWidth="0.5" />
+            <line x1="0" y1="100" x2="100" y2="100" stroke={CHART_GRID} strokeWidth="0.5" />
+            <line x1="0" y1="0" x2="0" y2="100" stroke={CHART_GRID} strokeWidth="0.5" />
             {paretoPoints.map((p, i) => (
               <circle
                 key={i}
                 cx={p.x}
                 cy={100 - p.y * 95}
                 r="2.5"
-                fill="#ff00ff"
+                fill={chartColour(3)}
               />
             ))}
             {paretoPoints.length === 0 && (
-              <text x="50" y="55" fontSize="5" fill="#555" textAnchor="middle">
+              <text x="50" y="55" fontSize="5" fill={CHART_AXIS} textAnchor="middle">
                 {unassessedRunCount > 0
                   ? `no gate-assessed runs — ${unassessedRunCount} run(s) could not be assessed`
                   : 'no measured runs yet — nothing simulated'}
               </text>
             )}
-            <text x="95" y="99" fontSize="5" fill="#444" textAnchor="end">Duration</text>
-            <text x="4" y="6" fontSize="5" fill="#444">Coverage</text>
+            <text x="95" y="99" fontSize="5" fill={CHART_AXIS} textAnchor="end">Duration</text>
+            <text x="4" y="6" fontSize="5" fill={CHART_AXIS}>Coverage</text>
           </svg>
+          </ChartFrame>
           {runs.length > 0 && (
             <div className="mt-2 space-y-1">
               {runs.slice(0, 3).map(r => (
-                <div key={r.run_id} className="flex justify-between text-[9px] text-[#555]">
+                <div key={r.run_id} className="flex justify-between text-xs text-[#555]">
                   <span className="truncate max-w-[140px]">{r.task.slice(0, 30)}…</span>
                   <span className="text-fuchsia-500">{r.duration_ms ? `${r.duration_ms}ms` : '—'}</span>
                 </div>
@@ -654,7 +667,7 @@ const SwarmIntelligence: React.FC = () => {
       <div className="mt-5 bg-[#0a0a0a] p-4 rounded-xl border border-[#111]">
         {/* W493 (FU-202) - nothing streams: this renders the last completed delegate runs */}
         <h3 className="text-xs text-[#666] mb-2.5 uppercase tracking-widest" data-testid="emergence-heading">Completed delegate runs (most recent first)</h3>
-        <div className="font-mono text-[10px] text-green-400 space-y-1">
+        <div className="font-mono text-xs text-ok space-y-1">
           {runs.length > 0 ? (
             runs.slice(0, 5).map(r => (
               <div key={r.run_id}>
@@ -666,7 +679,7 @@ const SwarmIntelligence: React.FC = () => {
             <div className="text-[#666]" data-testid="emergence-loading">[--:--:--] READING: loading the run list…</div>
           ) : runsErr ? (
             /* W493 (FU-202) - the run list could not be READ; nothing is known about the swarm */
-            <div className="text-amber-400" data-testid="swarm-runs-unreadable">
+            <div className="text-warn" data-testid="swarm-runs-unreadable">
               [--:--:--] UNREADABLE: the swarm run list could not be read ({runsErr}) — whether any run
               exists is unknown.
             </div>

@@ -62,15 +62,15 @@ interface OrchRun {
 // ── Stage config ──────────────────────────────────────────────────────────────
 
 const STAGE_META: Record<string, { icon: React.FC<any>; color: string }> = {
-  init:               { icon: Sparkles,    color: 'text-aura' },
+  init:               { icon: Sparkles,    color: 'text-accent' },
   cognitive:          { icon: Brain,       color: 'text-violet-400' },
   // W489 — not a tick: the cascade returns literals, so a green check would report a pass nothing earned
   cognitive_complete: { icon: ListTree,    color: 'text-slate-400' },
   mjm:                { icon: ListTree,    color: 'text-highlight' },
   mjm_complete:       { icon: ListTree,    color: 'text-slate-400' },
-  gaas:               { icon: ShieldCheck, color: 'text-sky-400' },
+  gaas:               { icon: ShieldCheck, color: 'text-info' },
   gaas_complete:      { icon: CheckCircle2,color: 'text-emerald-400' },
-  ceo_strategy:       { icon: Bot,         color: 'text-aura' },
+  ceo_strategy:       { icon: Bot,         color: 'text-accent' },
   // W670 (ledger v16 R2.7) — these three ticked green whatever happened. The neutral icon is the default;
   // the feed below ticks ceo_complete and genome_complete only when the event's own data says it was earned.
   ceo_complete:       { icon: ListTree,    color: 'text-slate-400' },
@@ -78,8 +78,8 @@ const STAGE_META: Record<string, { icon: React.FC<any>; color: string }> = {
   genome_complete:    { icon: ListTree,    color: 'text-slate-400' },
   swarm:              { icon: Bot,         color: 'text-orange-400' },
   swarm_complete:     { icon: ListTree,    color: 'text-slate-400' },
-  complete:           { icon: Sparkles,    color: 'text-aura' },
-  error:              { icon: AlertCircle, color: 'text-vital' },
+  complete:           { icon: Sparkles,    color: 'text-accent' },
+  error:              { icon: AlertCircle, color: 'text-danger' },
 };
 const STAGE_EARNED = { icon: CheckCircle2 as React.FC<any>, color: 'text-emerald-400' };
 
@@ -195,11 +195,11 @@ export const VSBSpawnStudio: React.FC = () => {
   return (
     <div className="space-y-10 pb-24">
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-aura mb-2">VSB Enterprises</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-2">VSB Enterprises</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">
           VSB Spawn Studio
         </h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-xl leading-relaxed">
+        <p className="text-ink-muted font-bold mt-2 max-w-xl leading-relaxed">
           Spawn a Virtual Sovereign Business from a challenge. Runs the pipeline:
           Six Cognitive Engines → MJM → GaaS → CEO Strategy → Genome.
         </p>
@@ -209,7 +209,7 @@ export const VSBSpawnStudio: React.FC = () => {
             basis. They are still not in this pipeline, because they are regulative and the spawn path
             runs the cascade, so the page says what runs here rather than what exists. The two cascade
             rows still carry no green tick for a literal. */}
-        <p className="text-[11px] text-slate-600 font-bold mt-2 max-w-xl leading-relaxed" data-testid="spawn-pipeline-basis">
+        <p className="text-xs text-ink-muted font-bold mt-2 max-w-xl leading-relaxed" data-testid="spawn-pipeline-basis">
           The six engines return fixed markers rather than reading your challenge, and MJM re-runs the same six.
           Three meta engines (Niyyah, Tafakkur, Tawazun) now compute — a quorum counted from real
           signatures, drift against a recorded baseline, and a Pareto frontier — but this pipeline does
@@ -217,7 +217,7 @@ export const VSBSpawnStudio: React.FC = () => {
         </p>
         {/* P3.30 r5 (Owner ruling 2026-10-11) - one door establishes an enterprise: Genesis. This page's own
             pipeline is no longer started from here; the button carries what was typed to Genesis. */}
-        <p className="text-[11px] text-amber-400/90 font-bold mt-2 max-w-xl leading-relaxed" data-testid="spawn-one-door">
+        <p className="text-xs text-warn font-bold mt-2 max-w-xl leading-relaxed" data-testid="spawn-one-door">
           Enterprises are now established in Genesis, the one door (Owner ruling 2026-10-11). This page no
           longer creates one: the button below takes what you wrote to Genesis. The pipeline described above
           is kept on the server and is not started from this page. Entities already spawned stay listed below.
@@ -227,7 +227,7 @@ export const VSBSpawnStudio: React.FC = () => {
       {/* Input form */}
       <Card className="p-8 space-y-6">
         <div>
-          <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">
+          <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">
             Challenge / Business Concept
           </label>
           <textarea
@@ -235,23 +235,23 @@ export const VSBSpawnStudio: React.FC = () => {
             onChange={e => setChallenge(e.target.value)}
             placeholder="Describe the business challenge or opportunity you want to address..."
             rows={4}
-            className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-aura/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50 resize-none"
           />
         </div>
 
         <div className="flex flex-wrap gap-6">
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Domain</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Domain</label>
             <div className="flex flex-wrap gap-2">
               {DOMAINS.map(d => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDomain(d)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     domain === d
-                      ? 'bg-aura/20 text-aura border border-aura/40'
-                      : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
                   {d}
@@ -261,17 +261,17 @@ export const VSBSpawnStudio: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Scope</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Scope</label>
             <div className="flex gap-2">
               {SCOPES.map(s => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setScope(s)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     scope === s
                       ? 'bg-highlight/20 text-highlight border border-highlight/40'
-                      : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'
+                      : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
                   {s}
@@ -291,7 +291,7 @@ export const VSBSpawnStudio: React.FC = () => {
             {spawning ? 'Spawning VSB...' : 'Continue in Genesis'}
           </Button>
           {error && (
-            <p className="text-vital text-xs font-bold flex items-center gap-2">
+            <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}
             </p>
           )}
@@ -301,7 +301,7 @@ export const VSBSpawnStudio: React.FC = () => {
       {/* Live pipeline feed */}
       {events.length > 0 && (
         <Card className="p-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4">
+          <h3 className="text-sm font-semibold text-ink-muted mb-4">
             Pipeline Feed
           </h3>
           <div
@@ -312,24 +312,24 @@ export const VSBSpawnStudio: React.FC = () => {
               // W460 — the gate's row is coloured by its verdict: green only for an evaluated pass
               const meta = ev.stage === 'gaas_complete'
                 ? (ev.data?.passed === true ? STAGE_META.gaas_complete
-                   : ev.data?.passed === false ? { icon: Circle, color: 'text-vital' }
-                   : { icon: ShieldCheck, color: 'text-slate-500' })
+                   : ev.data?.passed === false ? { icon: Circle, color: 'text-danger' }
+                   : { icon: ShieldCheck, color: 'text-ink-muted' })
                 : ev.stage === 'ceo_complete' && ev.data?.composed === true ? STAGE_EARNED
                 : ev.stage === 'genome_complete' && ev.data?.encoded === true ? STAGE_EARNED
-                : (STAGE_META[ev.stage] ?? { icon: Circle, color: 'text-slate-500' });
+                : (STAGE_META[ev.stage] ?? { icon: Circle, color: 'text-ink-muted' });
               const Icon = meta.icon;
               return (
-                <div key={i} className="flex gap-3 items-start p-3 rounded-xl bg-slate-950/50 border border-slate-900">
+                <div key={i} className="flex gap-3 items-start p-3 rounded-xl bg-overlay/50 border border-subtle">
                   <Icon size={16} className={`mt-0.5 shrink-0 ${meta.color}`} />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    <p className="text-xs font-semibold text-ink-muted">
                       {ev.label}
                     </p>
-                    <p className="text-sm text-slate-300 mt-0.5 leading-relaxed line-clamp-3">
+                    <p className="text-sm text-ink-secondary mt-0.5 leading-relaxed line-clamp-3">
                       {ev.content}
                     </p>
                     {ev.data?.vsb_id && (
-                      <p className="text-[9px] font-mono text-aura mt-1">
+                      <p className="text-xs font-mono text-accent mt-1">
                         ID: {ev.data.vsb_id}
                       </p>
                     )}
@@ -338,7 +338,7 @@ export const VSBSpawnStudio: React.FC = () => {
               );
             })}
             {spawning && (
-              <div className="flex items-center gap-2 p-3 text-slate-500">
+              <div className="flex items-center gap-2 p-3 text-ink-muted">
                 <Loader2 size={14} className="animate-spin" />
                 <span className="text-xs font-bold">Processing next stage...</span>
               </div>
@@ -350,7 +350,7 @@ export const VSBSpawnStudio: React.FC = () => {
       {/* Existing VSB entities */}
       <Card className="p-6">
         <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
-          <h3 className="text-sm font-black uppercase tracking-widest text-white">
+          <h3 className="text-sm font-semibold text-ink">
             Spawned Entities ({listFailed ? 'not read' : entities.length})
           </h3>
           <div className="flex items-center gap-2">
@@ -360,7 +360,7 @@ export const VSBSpawnStudio: React.FC = () => {
                 value={entityFilter}
                 onChange={e => { setEntityFilter(e.target.value); setShowAllEntities(false); }}
                 placeholder="Filter by name, domain, stage, id…"
-                className="min-w-[200px] bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-xs text-slate-300"
+                className="min-w-[200px] bg-overlay border border-subtle rounded-lg px-3 py-2 text-xs text-ink-secondary"
               />
             )}
             <button
@@ -368,7 +368,7 @@ export const VSBSpawnStudio: React.FC = () => {
               onClick={fetchEntities}
               aria-label="Refresh VSB entities"
               title="Refresh entities"
-              className="p-2 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-white transition-all"
+              className="p-2 rounded-lg hover:bg-surface-raised text-ink-muted hover:text-ink transition-all"
             >
               <RefreshCw size={14} className={loadingEntities ? 'animate-spin' : ''} />
             </button>
@@ -376,10 +376,10 @@ export const VSBSpawnStudio: React.FC = () => {
         </div>
 
         {listFailed && (
-          <p role="alert" data-testid="spawn-entities-unread" className="text-vital text-xs font-bold mb-4">{listFailed}</p>
+          <p role="alert" data-testid="spawn-entities-unread" className="text-danger text-xs font-bold mb-4">{listFailed}</p>
         )}
         {entities.length === 0 ? (listFailed ? null : (
-          <p className="text-slate-600 text-sm font-bold uppercase tracking-widest text-center py-10">
+          <p className="text-ink-muted text-sm font-bold uppercase tracking-widest text-center py-10">
             No VSB entities yet. Establish your first one in Genesis.
           </p>
         )) : (() => {
@@ -392,24 +392,24 @@ export const VSBSpawnStudio: React.FC = () => {
           return (
           <div className="space-y-3">
             {matched.length === 0 && (
-              <p className="text-slate-600 text-xs font-bold uppercase tracking-widest text-center py-6">No entity matches “{entityFilter}”.</p>
+              <p className="text-ink-muted text-xs font-bold uppercase tracking-widest text-center py-6">No entity matches “{entityFilter}”.</p>
             )}
             {visible.map(e => (
               <React.Fragment key={e.vsb_id}>
               <div
                 onClick={() => openDetail(e.vsb_id)}
-                className="flex items-center justify-between p-4 rounded-xl bg-slate-950/60 border border-slate-900 hover:border-aura/20 transition-all cursor-pointer"
+                className="flex items-center justify-between p-4 rounded-xl bg-overlay/60 border border-subtle hover:border-aura/20 transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-xl bg-aura/10 flex items-center justify-center">
-                    <Bot size={14} className="text-aura" />
+                  <div className="w-8 h-8 rounded-xl bg-accent/10 flex items-center justify-center">
+                    <Bot size={14} className="text-accent" />
                   </div>
                   <div>
-                    <p className="font-black text-white text-sm">{e.name || e.vsb_id}</p>
+                    <p className="font-black text-ink text-sm">{e.name || e.vsb_id}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[9px] font-bold uppercase text-slate-500">{domainLabel(e.domain)}</span>
-                      <span className="text-slate-700">•</span>
-                      <span className="text-[9px] font-bold uppercase text-slate-500">{e.stage}</span>
+                      <span className="text-xs font-bold uppercase text-ink-muted">{domainLabel(e.domain)}</span>
+                      <span className="text-ink-muted">•</span>
+                      <span className="text-xs font-bold uppercase text-ink-muted">{e.stage}</span>
                     </div>
                   </div>
                 </div>
@@ -417,31 +417,31 @@ export const VSBSpawnStudio: React.FC = () => {
                   {e.has_board && (
                     <button type="button"
                       onClick={(ev) => { ev.stopPropagation(); navigate(`/vsb-cockpit?vsb=${e.vsb_id}`); }}
-                      className="text-[8px] font-black uppercase px-2 py-1 rounded-lg bg-highlight/15 text-highlight hover:bg-highlight/25 transition-all"
+                      className="text-xs font-black uppercase px-2 py-1 rounded-lg bg-highlight/15 text-highlight hover:bg-highlight/25 transition-all"
                       title="Open this entity in the Cockpit">
                       Open in Cockpit
                     </button>
                   )}
                   {e.has_board && (
-                    <span className="text-[8px] font-black uppercase px-2 py-1 rounded-lg bg-aura/10 text-aura"
+                    <span className="text-xs font-black uppercase px-2 py-1 rounded-lg bg-accent/10 text-accent"
                       title="Has a Board and an economy record">
                       ⬢ {e.entity_type || 'org'}
                     </span>
                   )}
-                  <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-lg ${
+                  <span className={`text-xs font-black uppercase px-2 py-1 rounded-lg ${
                     e.status === 'operating'
-                      ? 'bg-emerald-500/10 text-emerald-400'
+                      ? 'bg-emerald-500/10 text-ok'
                       : String(e.status ?? '').startsWith('held')
-                      ? 'bg-vital/15 text-vital'
-                      : 'bg-slate-800 text-slate-500'
+                      ? 'bg-vital/15 text-danger'
+                      : 'bg-surface-raised text-ink-muted'
                   }`}>
                     {e.status || 'spawned'}
                   </span>
-                  <div className="flex items-center gap-1 text-[9px] text-slate-600">
+                  <div className="flex items-center gap-1 text-xs text-ink-muted">
                     <Clock size={10} />
                     {e.created_at ? new Date(e.created_at).toLocaleDateString() : '—'}
                   </div>
-                  <ChevronRight size={14} className={`text-slate-700 transition-transform ${selected === e.vsb_id ? 'rotate-90' : ''}`} />
+                  <ChevronRight size={14} className={`text-ink-muted transition-transform ${selected === e.vsb_id ? 'rotate-90' : ''}`} />
                 </div>
               </div>
               {selected === e.vsb_id && (
@@ -453,7 +453,7 @@ export const VSBSpawnStudio: React.FC = () => {
             ))}
             {!showAllEntities && matched.length > CAP && (
               <button type="button" onClick={() => setShowAllEntities(true)}
-                className="w-full text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white py-3 rounded-xl border border-slate-900 hover:border-slate-700 transition-all">
+                className="w-full text-xs font-semibold text-ink-muted hover:text-ink py-3 rounded-xl border border-subtle hover:border-subtle transition-all">
                 Showing {CAP} of {matched.length}{q ? ' matches' : ''} — show all
               </button>
             )}
@@ -486,8 +486,8 @@ const VSBDetailPanel: React.FC<{
   }, [d?.vsb_id]);
   //  W1039 - a read that failed is said here, where the entity was opened; it said "Loading org…" for good
   if (!d) return failed
-    ? <p role="alert" data-testid="spawn-detail-failed" className="ml-4 px-4 py-3 text-[10px] text-vital font-bold">{failed}</p>
-    : <div className="ml-4 px-4 py-3 text-[10px] text-slate-600 font-bold uppercase tracking-widest">Loading org…</div>;
+    ? <p role="alert" data-testid="spawn-detail-failed" className="ml-4 px-4 py-3 text-xs text-danger font-bold">{failed}</p>
+    : <div className="ml-4 px-4 py-3 text-xs text-ink-muted font-bold uppercase tracking-widest">Loading org…</div>;
   const directors = d.board?.directors ?? [];
   const ns = d.native_swarm;
 
@@ -520,43 +520,43 @@ const VSBDetailPanel: React.FC<{
     setSwarmBusy(false);
   };
   return (
-    <div className="ml-4 mb-2 p-4 rounded-xl bg-slate-950 border border-aura/15 space-y-4">
+    <div className="ml-4 mb-2 p-4 rounded-xl bg-overlay border border-aura/15 space-y-4">
       <ReadFailures failures={readFailures} />
       <div>
-        <p className="text-[9px] font-black uppercase tracking-widest text-aura mb-1.5">Board of Directors (arms-length)</p>
+        <p className="text-xs font-semibold text-accent mb-1.5">Board of Directors (arms-length)</p>
         {/* W492 (refutation) - this fallback asserted a trained twin when the board sent no title */}
-        <p className="text-xs font-bold text-white">{d.board?.chief?.title ?? "Chief — the Owner's standing charter (no twin model trained)"}</p>
+        <p className="text-xs font-bold text-ink">{d.board?.chief?.title ?? "Chief — the Owner's standing charter (no twin model trained)"}</p>
         <div className="flex flex-wrap gap-1.5 mt-1.5">
           {directors.map((dir, i) => (
-            <span key={i} className="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-400">{dir.title ?? dir.name ?? dir.id}</span>
+            <span key={i} className="text-xs font-bold px-2 py-0.5 rounded bg-surface text-ink-muted">{dir.title ?? dir.name ?? dir.id}</span>
           ))}
-          {directors.length === 0 && <span className="text-[9px] text-slate-600">No directors recorded</span>}
+          {directors.length === 0 && <span className="text-xs text-ink-muted">No directors recorded</span>}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-emerald-400 mb-1">Economy</p>
-          <p className="text-[11px] text-slate-300 font-bold">{d.economy?.entity_name ?? d.economy?.entity_type ?? '—'}</p>
-          <p className="text-[9px] text-slate-600">{d.economy?.currency ?? 'WST (virtual)'}</p>
-          {d.no_company_formed && <p data-testid="spawn-no-company-formed" className="text-[9px] text-slate-500 mt-1 leading-relaxed">{d.no_company_formed}</p>}
+          <p className="text-xs font-semibold text-ok mb-1">Economy</p>
+          <p className="text-xs text-ink-secondary font-bold">{d.economy?.entity_name ?? d.economy?.entity_type ?? '—'}</p>
+          <p className="text-xs text-ink-muted">{d.economy?.currency ?? 'WST (virtual)'}</p>
+          {d.no_company_formed && <p data-testid="spawn-no-company-formed" className="text-xs text-ink-muted mt-1 leading-relaxed">{d.no_company_formed}</p>}
         </div>
         <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-highlight mb-1">Living Business Plan</p>
-          <a href={`/business-plan?scope=${d.business_plan_scope ?? d.vsb_id}`} className="text-[11px] text-aura font-bold underline">Open plan →</a>
+          <p className="text-xs font-semibold text-highlight mb-1">Living Business Plan</p>
+          <a href={`/business-plan?scope=${d.business_plan_scope ?? d.vsb_id}`} className="text-xs text-accent font-bold underline">Open plan →</a>
         </div>
       </div>
       <div>
-        <Button onClick={onOrchestrate} disabled={busy} className="flex items-center gap-2 bg-aura text-sovereign text-xs">
+        <Button onClick={onOrchestrate} disabled={busy} className="flex items-center gap-2 bg-accent text-accent-ink text-xs">
           {busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} Orchestrate transformation (Chief → BTO)
         </Button>
-        {orchFailed && <p role="alert" data-testid="spawn-orchestrate-failed" className="mt-2 text-[10px] text-vital font-bold">{orchFailed}</p>}
+        {orchFailed && <p role="alert" data-testid="spawn-orchestrate-failed" className="mt-2 text-xs text-danger font-bold">{orchFailed}</p>}
         {orch && (
-          <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+          <div className="mt-3 p-3 rounded-xl bg-surface/60 border border-subtle">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[9px] font-black uppercase text-slate-400">
+              <span className="text-xs font-black uppercase text-ink-muted">
                 {orch.validation.verified_stages}/{orch.validation.assessable_stages ?? orch.validation.stages} assessable · gov {orch.governance.status} · twin projection {String(orch.digital_twin.projection?.projected ?? '—')}
               </span>
-              <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${orch.validation.validated === true ? 'bg-emerald-500/20 text-emerald-400' : orch.validation.validated === false ? 'bg-vital/20 text-vital' : 'bg-slate-800 text-slate-400'}`}
+              <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${orch.validation.validated === true ? 'bg-emerald-500/20 text-ok' : orch.validation.validated === false ? 'bg-vital/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}
                     title={orch.validation.validated_basis ?? ''}>
                 {orch.validation.validated === true ? 'VALIDATED' : orch.validation.validated === false ? 'NOT VALIDATED' : 'NOT ASSESSABLE'}
               </span>
@@ -564,10 +564,10 @@ const VSBDetailPanel: React.FC<{
             {/* W481 — a tick is emerald only for a DELIVERY check; presence/decision/artifact are neutral */}
             <div className="flex flex-wrap gap-1">
               {orch.cascade.map(s => (
-                <span key={s.step} title={s.basis ?? ''} className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-slate-950 text-slate-500 flex items-center gap-1">
+                <span key={s.step} title={s.basis ?? ''} className="text-xs font-bold px-1.5 py-0.5 rounded bg-overlay text-ink-muted flex items-center gap-1">
                   {s.verified === true ? <CheckCircle2 size={8} className={s.checks === 'delivery' ? 'text-emerald-400' : 'text-slate-400'} />
-                    : s.verified === null ? <span className="text-slate-500" aria-label="not assessable">—</span>
-                    : <Circle size={8} className="text-vital" />}{s.tier.split(' ')[0]}
+                    : s.verified === null ? <span className="text-ink-muted" aria-label="not assessable">—</span>
+                    : <Circle size={8} className="text-danger" />}{s.tier.split(' ')[0]}
                 </span>
               ))}
             </div>
@@ -576,26 +576,26 @@ const VSBDetailPanel: React.FC<{
       </div>
 
       {ns && (
-        <div className="pt-1 border-t border-slate-900">
-          <p className="text-[9px] font-black uppercase tracking-widest text-aura mb-1 mt-3 flex items-center gap-1.5"><Network size={11} /> Native delivery swarm (owned, in-house)</p>
-          <p className="text-[9px] text-slate-600 mb-1.5">{ns.org.join(' → ')}</p>
+        <div className="pt-1 border-t border-subtle">
+          <p className="text-xs font-semibold text-accent mb-1 mt-3 flex items-center gap-1.5"><Network size={11} /> Native delivery swarm (owned, in-house)</p>
+          <p className="text-xs text-ink-muted mb-1.5">{ns.org.join(' → ')}</p>
           {/* W633 (FU-568) — the same sentence the Cockpit carries */}
-          <p data-testid="spawn-swarm-template-note" className="text-[9px] text-amber-400/80 mb-1.5">Started from the same fixed template every VSB receives — not synthesised or optimised for this solution.</p>
+          <p data-testid="spawn-swarm-template-note" className="text-xs text-warn mb-1.5">Started from the same fixed template every VSB receives — not synthesised or optimised for this solution.</p>
           <div className="flex flex-wrap gap-1 mb-2">
             {ns.stages.map((s, i) => (
-              <span key={i} className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-aura/80">{i + 1}. {s}</span>
+              <span key={i} className="text-xs font-bold px-1.5 py-0.5 rounded bg-surface text-accent">{i + 1}. {s}</span>
             ))}
           </div>
-          <Button onClick={runSwarm} disabled={swarmBusy} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[11px]">
+          <Button onClick={runSwarm} disabled={swarmBusy} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
             {swarmBusy ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />} Run this VSB's swarm
           </Button>
-          {swarmErr && <p className="mt-2 text-[10px] text-vital font-bold">{swarmErr}</p>}
+          {swarmErr && <p className="mt-2 text-xs text-danger font-bold">{swarmErr}</p>}
           {swarmRun && (
-            <div className="mt-2 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-              {(() => { const b = provenanceMapBadge(provenanceMapFromTrace(swarmRun.trace), swarmRun.any_external); return <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label} · {swarmRun.stages} stages</span>; })()}
+            <div className="mt-2 p-3 rounded-xl bg-surface/60 border border-subtle">
+              {(() => { const b = provenanceMapBadge(provenanceMapFromTrace(swarmRun.trace), swarmRun.any_external); return <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label} · {swarmRun.stages} stages</span>; })()}
               <div className="mt-2 space-y-1">
                 {swarmRun.trace.map(t => (
-                  <p key={t.step} className="text-[9px] text-slate-500"><span className="text-aura/80 font-bold">{t.step}. {t.role}</span> <span className="text-slate-600">· served by {t.served_by}</span></p>
+                  <p key={t.step} className="text-xs text-ink-muted"><span className="text-accent font-bold">{t.step}. {t.role}</span> <span className="text-ink-muted">· served by {t.served_by}</span></p>
                 ))}
               </div>
             </div>
@@ -603,28 +603,28 @@ const VSBDetailPanel: React.FC<{
         </div>
       )}
 
-      <div className="pt-1 border-t border-slate-900">
+      <div className="pt-1 border-t border-subtle">
         <div className="flex items-center justify-between mb-1 mt-3">
-          <p className="text-[9px] font-black uppercase tracking-widest text-highlight flex items-center gap-1.5"><FileText size={11} /> Living deliverables ({"this entity's deliverables" in readFailures ? 'not read' : deliverables.length})</p>
+          <p className="text-xs font-semibold text-highlight flex items-center gap-1.5"><FileText size={11} /> Living deliverables ({"this entity's deliverables" in readFailures ? 'not read' : deliverables.length})</p>
           <div className="flex items-center gap-1.5">
             <select aria-label="Deliverable type" value={delivType} onChange={e => setDelivType(e.target.value)}
-              className="text-[9px] font-black uppercase bg-slate-900 border border-slate-800 rounded text-slate-300 px-1.5 py-0.5">
+              className="text-xs font-black uppercase bg-surface border border-subtle rounded text-ink-secondary px-1.5 py-0.5">
               {(delivTypes.length ? delivTypes : ['brief']).map(t => <option key={t} value={t}>{t}</option>)}
             </select>
-            <button onClick={produceDeliverable} disabled={delivBusy} className="text-[9px] font-black uppercase text-aura flex items-center gap-1 disabled:opacity-50">
+            <button onClick={produceDeliverable} disabled={delivBusy} className="text-xs font-black uppercase text-accent flex items-center gap-1 disabled:opacity-50">
               {delivBusy ? <Loader2 size={10} className="animate-spin" /> : <Sparkles size={10} />} Produce
             </button>
           </div>
         </div>
-        {delivErr && <p role="alert" data-testid="deliverable-produce-failed" className="text-[9px] text-vital font-bold">{delivErr}</p>}
+        {delivErr && <p role="alert" data-testid="deliverable-produce-failed" className="text-xs text-danger font-bold">{delivErr}</p>}
         {/* W1039 - an unread list is not said as "None yet" beneath the notice that it was not read */}
-        {deliverables.length === 0 && !delivErr && !("this entity's deliverables" in readFailures) && <p className="text-[9px] text-slate-600">None yet — produce one, or use the Deliverables page.</p>}
+        {deliverables.length === 0 && !delivErr && !("this entity's deliverables" in readFailures) && <p className="text-xs text-ink-muted">None yet — produce one, or use the Deliverables page.</p>}
         <div className="space-y-1">
           {deliverables.map(dv => (
-            <a key={dv.id} href="/deliverables" className="flex items-center gap-2 text-[10px] p-1.5 rounded-lg bg-slate-950 border border-slate-900 hover:border-aura/30">
-              <span className="font-bold text-white truncate">{dv.title}</span>
-              <span className="text-[8px] text-slate-600 uppercase">{dv.type}</span>
-              {dv.served_by && (() => { const b = provenanceBadge(dv.served_by, (dv as any).is_external); return <span className={`ml-auto text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+            <a key={dv.id} href="/deliverables" className="flex items-center gap-2 text-xs p-1.5 rounded-lg bg-overlay border border-subtle hover:border-aura/30">
+              <span className="font-bold text-ink truncate">{dv.title}</span>
+              <span className="text-xs text-ink-muted uppercase">{dv.type}</span>
+              {dv.served_by && (() => { const b = provenanceBadge(dv.served_by, (dv as any).is_external); return <span className={`ml-auto text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
             </a>
           ))}
         </div>

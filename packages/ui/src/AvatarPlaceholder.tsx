@@ -56,10 +56,10 @@ export const AvatarPlaceholder = ({ mood = 'thinking' }: { mood?: string }) => {
   return (
     <div
       ref={mountRef}
-      className="relative w-72 h-72 rounded-full overflow-hidden bg-slate-900/20 border border-slate-800 shadow-2xl flex items-center justify-center backdrop-blur-3xl group"
+      className="relative w-72 h-72 rounded-full overflow-hidden bg-surface/20 border border-subtle shadow-2xl flex items-center justify-center backdrop-blur-3xl group"
     >
-      <div className="absolute inset-0 bg-aura/5 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-      <div className="absolute bottom-6 px-4 py-1 rounded-full bg-slate-900/60 text-[10px] font-mono text-aura uppercase tracking-widest border border-aura/20">
+      <div className="absolute inset-0 bg-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+      <div className="absolute bottom-6 px-4 py-1 rounded-full bg-surface/60 text-xs font-mono text-accent uppercase tracking-widest border border-aura/20">
         AI CEO v3.0 Status: {mood}
       </div>
     </div>

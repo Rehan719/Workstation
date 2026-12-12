@@ -3,6 +3,8 @@ import { axiosDetail, bodyOrNull, complianceChip, errorMessage, provenanceMapBad
 import { Card, Button } from '@workstation/ui';
 import { BarChart3, LineChart, ScatterChart, Loader2, Sparkles } from 'lucide-react';
 import { RichText } from '../../components/RichText';   // W1255 - the insight is rendered, never raw markdown
+//  W2408 (merged round G12, D06; P11.16) - the chart says what it shows, has its table, and draws from the tokens
+import { ChartFrame } from '../../components/ChartFrame';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 interface StudioPoint { label: string; value: number; z?: number | null }
@@ -64,8 +66,8 @@ const Chart: React.FC<{ result: StudioResult }> = ({ result }) => {
       {/* baseline + axis labels */}
       <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} className="stroke-slate-700" strokeWidth={1} />
       <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} className="stroke-slate-700" strokeWidth={1} />
-      <text x={PAD - 6} y={y(vmax) + 4} textAnchor="end" className="fill-slate-500 text-[9px]">{vmax}</text>
-      <text x={PAD - 6} y={H - PAD + 4} textAnchor="end" className="fill-slate-500 text-[9px]">{vmin}</text>
+      <text x={PAD - 6} y={y(vmax) + 4} textAnchor="end" className="fill-slate-500 text-xs">{vmax}</text>
+      <text x={PAD - 6} y={H - PAD + 4} textAnchor="end" className="fill-slate-500 text-xs">{vmin}</text>
 
       {result.chart_type === 'bar' && pts.map((p, i) => {
         const bw = Math.max(8, (W - 2 * PAD) / pts.length * 0.6);
@@ -84,13 +86,13 @@ const Chart: React.FC<{ result: StudioResult }> = ({ result }) => {
       {result.chart_type === 'scatter' && pts.map((p, i) => {
         const bx = PAD + (i + 0.5) * ((W - 2 * PAD) / pts.length);
         const r = result.dimensions === 3 ? 4 + ((p.z ?? 0) / zmax) * 16 : 6;
-        return <circle key={i} cx={bx} cy={y(p.value)} r={r} className="fill-current text-aura/70" />;
+        return <circle key={i} cx={bx} cy={y(p.value)} r={r} className="fill-current text-accent" />;
       })}
 
       {/* point labels */}
       {pts.map((p, i) => {
         const lx = result.chart_type === 'line' ? x(i) : PAD + (i + 0.5) * ((W - 2 * PAD) / pts.length);
-        return <text key={i} x={lx} y={H - PAD + 14} textAnchor="middle" className="fill-slate-400 text-[9px]">{p.label}</text>;
+        return <text key={i} x={lx} y={H - PAD + 14} textAnchor="middle" className="fill-slate-400 text-xs">{p.label}</text>;
       })}
     </svg>
   );
@@ -149,9 +151,9 @@ export const ReactorStudio: React.FC = () => {
   return (
     <div className="space-y-8 pb-24">
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Reactor · Studio</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Studio</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Reactor · Studio</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Studio</h1>
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           The Reactor's <span className="text-highlight">2D/3D visual analytics &amp; insight</span> — render bar, line, or
           scatter charts over a <span className="text-highlight">real</span> data series, with computed statistics and an
           in-house insight narrative. Visualises the data you provide; never invents numbers.
@@ -161,30 +163,30 @@ export const ReactorStudio: React.FC = () => {
       <Card className="p-6 space-y-4">
         <div className="grid grid-cols-1 @[560px]:grid-cols-2 gap-3">
           <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Chart title…"
-            className="text-xs font-bold bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-white" />
+            className="text-xs font-bold bg-overlay border border-subtle rounded-xl p-2.5 text-ink" />
           <input value={domain} onChange={e => setDomain(e.target.value)} placeholder="Domain…"
-            className="text-xs bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300" />
+            className="text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary" />
         </div>
         <div className="flex flex-wrap gap-2">
           {CHARTS.map(c => (
             <button key={c.id} type="button" onClick={() => setChartType(c.id)}
-              className={`flex items-center gap-1.5 text-[10px] font-black uppercase px-3 py-1.5 rounded-lg ${chartType === c.id ? 'bg-highlight text-sovereign' : 'bg-slate-900 text-slate-400'}`}>
+              className={`flex items-center gap-1.5 text-xs font-black uppercase px-3 py-1.5 rounded-lg ${chartType === c.id ? 'bg-highlight text-accent-ink' : 'bg-surface text-ink-muted'}`}>
               <c.icon size={12} /> {c.name}
             </button>
           ))}
         </div>
         <div>
-          <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-1 block">
+          <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-1 block">
             Data series — one per line: <span className="font-mono normal-case">label, value[, z]</span>
           </label>
           <textarea value={seriesText} onChange={e => setSeriesText(e.target.value)} rows={5}
-            className="w-full text-xs font-mono bg-slate-950 border border-slate-900 rounded-xl p-3 text-slate-300" />
+            className="w-full text-xs font-mono bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary" />
         </div>
         <div className="flex items-center gap-3">
-          <Button onClick={render} disabled={running} className="flex items-center gap-2 bg-highlight text-sovereign">
+          <Button onClick={render} disabled={running} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} Render analytics
           </Button>
-          {error && <p className="text-vital text-xs font-bold">{error}</p>}
+          {error && <p className="text-danger text-xs font-bold">{error}</p>}
         </div>
       </Card>
 
@@ -192,45 +194,55 @@ export const ReactorStudio: React.FC = () => {
         <div className="grid grid-cols-1 @[900px]:grid-cols-[1fr_300px] gap-6">
           <Card className="p-6">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-sm font-black text-white">{result.title}</h3>
-              <span className="text-[9px] font-black uppercase text-slate-500">{result.dimensions}D · {result.chart_type}</span>
+              <h3 className="text-sm font-black text-ink">{result.title}</h3>
+              <span className="text-xs font-black uppercase text-ink-muted">{result.dimensions}D · {result.chart_type}</span>
             </div>
-            <Chart result={result} />
+            <ChartFrame
+              title={`The series you entered, as a ${result.chart_type} chart`}
+              units={`The values you entered${result.dimensions === 3 ? ', with z as each point\'s size' : ''}; no unit is stated`}
+              source="Source: the series typed on this page, charted as entered; nothing is measured or simulated here."
+              basis="entered"
+              table={{ columns: result.dimensions === 3 ? ['Label', 'Value', 'z'] : ['Label', 'Value'],
+                       rows: result.series.map(p => (result.dimensions === 3 ? [p.label, p.value, p.z ?? '—'] : [p.label, p.value])) }}
+              data-testid="studio-chart"
+            >
+              <Chart result={result} />
+            </ChartFrame>
           </Card>
           <div className="space-y-4">
             <Card className="p-5">
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Analytics</h4>
-              <dl className="space-y-1.5 text-[11px]">
+              <h4 className="text-xs font-semibold text-ink-muted mb-3">Analytics</h4>
+              <dl className="space-y-1.5 text-xs">
                 {[['Points', result.analytics.count], ['Total', result.analytics.total], ['Mean', result.analytics.mean],
                   // W506 (FU-170) - a tie is NAMED. `tied_with` is empty in the ordinary case, so a
                   // real winner still reads as a winner and nothing is invented.
                   ['Max', extremum(result.analytics.max)],
                   ['Min', extremum(result.analytics.min)],
                   ['Range', result.analytics.range]].map(([k, v]) => (
-                  <div key={String(k)} className="flex justify-between"><dt className="text-slate-500">{k}</dt><dd className="text-white font-bold">{v}</dd></div>
+                  <div key={String(k)} className="flex justify-between"><dt className="text-ink-muted">{k}</dt><dd className="text-ink font-bold">{v}</dd></div>
                 ))}
               </dl>
             </Card>
             <Card className="p-5">
               <div className="flex flex-wrap items-center gap-1.5 mb-2">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Insight</h4>
-                {(() => { const b = provenanceMapBadge(result.ai_provenance.served_by, result.ai_provenance.any_external); return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                <h4 className="text-xs font-semibold text-ink-muted">Insight</h4>
+                {(() => { const b = provenanceMapBadge(result.ai_provenance.served_by, result.ai_provenance.any_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                 {(() => {
                   /* W449 — was a hard-coded green 'QMS · doc-controlled' from document_controlled alone (true for
                      every floor delivery); now the real three-state verdict, doc-controlled noted inside it. */
                   const c = qmsChip(result.quality_assurance?.quality); return c && (
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                   );
                 })()}
                 {result.quality_assurance?.quality?.compliance && (
                   (() => { const _c = complianceChip(result.quality_assurance.quality.compliance); return (
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                       {_c.label}
                     </span>); })()
                 )}
               </div>
               {/* W1255 - the insight, rendered by the shared renderer */}
-              <div data-testid="reactor-insight" className="text-[11px] text-slate-400 leading-relaxed max-h-72 overflow-y-auto space-y-1"><RichText text={result.insight} /></div>
+              <div data-testid="reactor-insight" className="text-xs text-ink-muted leading-relaxed max-h-72 overflow-y-auto space-y-1"><RichText text={result.insight} /></div>
             </Card>
           </div>
         </div>

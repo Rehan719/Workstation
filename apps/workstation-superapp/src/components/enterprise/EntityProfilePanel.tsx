@@ -62,51 +62,51 @@ export const EntityProfilePanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     }
   };
 
-  const input = 'bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white';
+  const input = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-profile" className="space-y-3">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">Financial profile</h4>
+      <h4 className="text-xs font-semibold text-highlight">Financial profile</h4>
       {readError ? (
-        <p data-testid="entity-profile-unread" role="alert" className="text-[11px] font-bold text-amber-400">
+        <p data-testid="entity-profile-unread" role="alert" className="text-xs font-bold text-warn">
           Could not read this entity's profile — {readError}
         </p>
       ) : !profile ? (
-        <p className="text-[10px] text-slate-600">Reading this entity's profile…</p>
+        <p className="text-xs text-ink-muted">Reading this entity's profile…</p>
       ) : (
         <>
-          <p data-testid="entity-profile-status" className="text-[11px] text-slate-300">
-            Status: <span className="font-bold text-white">{profile.status.status}</span> — {profile.status.basis}.
+          <p data-testid="entity-profile-status" className="text-xs text-ink-secondary">
+            Status: <span className="font-bold text-ink">{profile.status.status}</span> — {profile.status.basis}.
           </p>
-          <p data-testid="entity-profile-form" className="text-[11px] text-slate-300">
+          <p data-testid="entity-profile-form" className="text-xs text-ink-secondary">
             {profile.economic_form.entity_type ?? profile.economic_form.not_recorded}: {profile.economic_form.said}.
             {' '}{profile.economic_form.no_company_formed}
           </p>
           <ul className="space-y-1">
             {Object.entries(profile.fields).map(([k, f]) => (
-              <li key={k} data-testid={`entity-profile-field-${k}`} className="text-[11px] text-slate-300">
-                <span className="font-bold text-white">{NAMES[k] ?? k}:</span>{' '}
+              <li key={k} data-testid={`entity-profile-field-${k}`} className="text-xs text-ink-secondary">
+                <span className="font-bold text-ink">{NAMES[k] ?? k}:</span>{' '}
                 {f.value ? <>{f.value} — {f.said}{f.declared_at ? `, ${f.declared_at}` : ''}</> : f.said}
               </li>
             ))}
           </ul>
-          <p data-testid="entity-profile-not-held" className="text-[10px] text-slate-500">{profile.not_held}</p>
+          <p data-testid="entity-profile-not-held" className="text-xs text-ink-muted">{profile.not_held}</p>
           <div className="flex flex-wrap gap-2 items-end">
-            <label className="text-[10px] text-slate-400">Field
+            <label className="text-xs text-ink-muted">Field
               <select aria-label="Field to declare" data-testid="entity-profile-field" value={field}
                 onChange={e => setField(e.target.value)} className={`block mt-1 ${input}`}>
                 {Object.keys(profile.fields).map(k => <option key={k} value={k}>{NAMES[k] ?? k}</option>)}
               </select>
             </label>
-            <label className="text-[10px] text-slate-400 flex-1">As you declare it (empty takes it back)
+            <label className="text-xs text-ink-muted flex-1">As you declare it (empty takes it back)
               <input aria-label="As you declare it" data-testid="entity-profile-value" value={value}
                 onChange={e => setValue(e.target.value)} className={`block w-full mt-1 ${input}`} />
             </label>
             <button type="button" data-testid="entity-profile-declare" onClick={() => void declare()}
-              className="text-[10px] font-black uppercase tracking-widest text-white border border-slate-700 rounded-lg px-3 py-2">Declare</button>
+              className="text-xs font-semibold text-ink border border-subtle rounded-lg px-3 py-2">Declare</button>
           </div>
         </>
       )}
-      {refused && <p data-testid="entity-profile-refused" role="alert" className="text-[11px] font-bold text-amber-400">{refused}</p>}
+      {refused && <p data-testid="entity-profile-refused" role="alert" className="text-xs font-bold text-warn">{refused}</p>}
     </div>
   );
 };

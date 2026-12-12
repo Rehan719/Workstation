@@ -6,7 +6,7 @@ const synapseClass: Record<SynapseLevel, string> = {
     hot: 'bg-green-400 shadow-[0_0_10px_#4ade80]',
     mid: 'bg-green-600',
     low: 'bg-green-900/60',
-    off: 'bg-slate-900',
+    off: 'bg-surface',
 };
 
 function toLevel(val: number, linked: boolean): SynapseLevel {
@@ -34,15 +34,15 @@ const NeuralLink: React.FC = () => {
     }, []);
 
     return (
-        <div className="p-5 bg-black/90 text-white rounded-xl border border-green-400/60">
+        <div className="p-5 bg-black/90 text-ink rounded-xl border border-green-400/60">
             <div className="flex justify-between items-center mb-5">
-                <h2 className="text-xs font-black uppercase tracking-widest text-green-400 [text-shadow:0_0_10px_#4ade80]">
+                <h2 className="text-xs font-semibold text-ok [text-shadow:0_0_10px_#4ade80]">
                     Neural Link Bridge (L13)
                 </h2>
                 <button
                     type="button"
                     onClick={() => setIsLinked(prev => !prev)}
-                    className={`border border-green-400 px-4 py-1.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-colors ${isLinked ? 'bg-green-400 text-black' : 'bg-slate-900 text-green-400 hover:bg-green-400/10'}`}
+                    className={`border border-green-400 px-4 py-1.5 rounded-2xl text-xs font-semibold transition-colors ${isLinked ? 'bg-green-400 text-black' : 'bg-surface text-ok hover:bg-green-400/10'}`}
                 >
                     {isLinked ? 'SYNAPSE ACTIVE' : 'INITIALIZE LINK'}
                 </button>
@@ -65,7 +65,7 @@ const NeuralLink: React.FC = () => {
                 is a certification claim of the same class as the invented SHARIA_AUDIT approval,
                 which is why it is replaced with NOT CHECKED rather than dropped: the reader should
                 see that the check is missing, not that the row never existed. */}
-            <div className="mt-5 text-[10px] text-green-900 font-mono">
+            <div className="mt-5 text-xs text-green-900 font-mono">
                 <div className="flex justify-between">
                     <span>Telemetry Bandwidth: NOT MEASURED</span>
                     <span>Article 1200 Compliance: NOT CHECKED</span>

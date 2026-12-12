@@ -164,12 +164,12 @@ export const DigitalReactor: React.FC = () => {
     <div className="space-y-8 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6 border-b border-white/5 pb-8">
         <div>
-          <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-5xl font-black mb-1 text-aura break-words uppercase tracking-tighter">Digital Reactor</h1>
+          <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-5xl font-black mb-1 text-accent break-words uppercase tracking-tighter">Digital Reactor</h1>
           {/* W495 (FU-127, S8.7) — the previous subtitle called this a real domain simulation, which
               describes an execution. The page asks an owned tier to WRITE how a pipeline would behave;
               nothing is simulated in the engineering sense. The old wording is not quoted here: a guard
               forbids it in this file. */}
-          <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest">Written pipeline trace · nothing executed · Layer A5</p>
+          <p className="text-ink-muted font-bold uppercase text-xs tracking-widest">Written pipeline trace · nothing executed · Layer A5</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap shrink-0">
           <select
@@ -177,13 +177,13 @@ export const DigitalReactor: React.FC = () => {
             onChange={e => setDomain(e.target.value as Domain)}
             aria-label="Select simulation domain"
             disabled={isRunning}
-            className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-[10px] font-black uppercase text-white focus:outline-none focus:border-aura disabled:opacity-40"
+            className="bg-surface border border-subtle rounded-xl px-3 py-2 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura disabled:opacity-40"
           >
             {DOMAINS.map(d => <option key={d} value={d}>{d.charAt(0).toUpperCase()+d.slice(1)}</option>)}
           </select>
           <Button
             onClick={handleLaunch}
-            className={isRunning ? 'bg-vital text-white' : 'bg-aura text-sovereign'}
+            className={isRunning ? 'bg-vital text-ink' : 'bg-accent text-accent-ink'}
           >
             {isRunning
               ? <><Square size={16} fill="currentColor" /> Stop</>
@@ -194,32 +194,32 @@ export const DigitalReactor: React.FC = () => {
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-3 gap-8 min-h-[560px]">
         {/* Left: params */}
-        <aside className="p-6 rounded-[2rem] bg-slate-900/40 border border-slate-800 flex flex-col gap-6">
-          <h3 className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Run Parameter</h3>
+        <aside className="p-6 rounded-[2rem] bg-surface/40 border border-subtle flex flex-col gap-6">
+          <h3 className="text-xs font-black uppercase text-ink-muted tracking-[0.2em]">Run Parameter</h3>
           <div className="space-y-4 flex-1">
             <div>
-              <label htmlFor="reactor-serving" className="text-[9px] font-black uppercase tracking-widest text-slate-500 block mb-2">Which owned tier serves the run</label>
+              <label htmlFor="reactor-serving" className="text-xs font-semibold text-ink-muted block mb-2">Which owned tier serves the run</label>
               <select
                 id="reactor-serving"
                 value={serving}
                 onChange={e => setServing(e.target.value)}
                 disabled={isRunning}
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-[10px] font-black uppercase text-white focus:outline-none focus:border-aura disabled:opacity-40"
+                className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura disabled:opacity-40"
               >
                 {SERVING.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
               </select>
-              <p className="text-[9px] text-slate-500 mt-2 leading-relaxed">{servingNote}</p>
+              <p className="text-xs text-ink-muted mt-2 leading-relaxed">{servingNote}</p>
             </div>
-            <p className="text-[9px] text-slate-500 leading-relaxed border-t border-slate-800 pt-4">
+            <p className="text-xs text-ink-muted leading-relaxed border-t border-subtle pt-4">
               This is the only parameter the run honours. Four switches that used to sit here were wired
               to nothing — no code anywhere read them — and have been removed rather than left to imply
               behaviour that does not exist.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-900 flex items-start gap-3">
-            <Bug size={18} className="text-slate-500 shrink-0 mt-0.5" />
-            <p className="text-[9px] font-bold text-slate-400 leading-relaxed">
+          <div className="p-4 rounded-xl bg-overlay border border-subtle flex items-start gap-3">
+            <Bug size={18} className="text-ink-muted shrink-0 mt-0.5" />
+            <p className="text-xs font-bold text-ink-muted leading-relaxed">
               The run produces a WRITTEN TRACE of how a {domain} pipeline would behave. No data enters a
               node, no latency is injected, no fault is simulated and no quality gate runs.
             </p>
@@ -227,24 +227,24 @@ export const DigitalReactor: React.FC = () => {
         </aside>
 
         {/* Main: console */}
-        <main className="@[440px]:col-span-2 rounded-[2rem] bg-slate-950/70 border border-aura/20 flex flex-col overflow-hidden">
-          <div className="flex items-center gap-2 px-5 py-3 border-b border-slate-800 shrink-0">
-            <Terminal size={12} className="text-aura" />
-            <span className="text-[9px] font-black uppercase tracking-widest text-aura">Reactor Console</span>
-            {isRunning && <Loader2 size={10} className="text-aura animate-spin ml-auto" />}
+        <main className="@[440px]:col-span-2 rounded-[2rem] bg-overlay/70 border border-aura/20 flex flex-col overflow-hidden">
+          <div className="flex items-center gap-2 px-5 py-3 border-b border-subtle shrink-0">
+            <Terminal size={12} className="text-accent" />
+            <span className="text-xs font-semibold text-accent">Reactor Console</span>
+            {isRunning && <Loader2 size={10} className="text-accent animate-spin ml-auto" />}
             {isDone && (
               <span className="ml-auto flex items-center gap-2">
                 {provBadge && (
-                  <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${provBadge.cls}`} title={provBadge.title}>{provBadge.label}</span>
+                  <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${provBadge.cls}`} title={provBadge.title}>{provBadge.label}</span>
                 )}
-                <CheckCircle2 size={10} className="text-emerald-500" aria-label="the trace finished streaming" />
+                <CheckCircle2 size={10} className="text-ok" aria-label="the trace finished streaming" />
               </span>
             )}
           </div>
 
           <div
             ref={logRef}
-            className="flex-1 overflow-y-auto p-5 font-mono text-[10px] leading-relaxed space-y-0.5"
+            className="flex-1 overflow-y-auto p-5 font-mono text-xs leading-relaxed space-y-0.5"
           >
             {log.length === 0 && !isRunning ? (
               <div className="h-full flex flex-col items-center justify-center text-center gap-4 opacity-30 pointer-events-none">
@@ -254,29 +254,29 @@ export const DigitalReactor: React.FC = () => {
             ) : (
               log.map((line, i) => {
                 const cls = line.startsWith('[ERROR]') ? 'text-red-400'
-                  : line.startsWith('[SYSTEM]') ? 'text-aura'
+                  : line.startsWith('[SYSTEM]') ? 'text-accent'
                   : line.includes('[INIT]') || line.includes('[PROCESS]') ? 'text-highlight'
-                  : line.includes('[VALIDATE]') ? 'text-yellow-400'
-                  : line.includes('[OUTPUT]') || line.includes('[METRICS]') ? 'text-emerald-400'
-                  : 'text-slate-400';
+                  : line.includes('[VALIDATE]') ? 'text-warn'
+                  : line.includes('[OUTPUT]') || line.includes('[METRICS]') ? 'text-ok'
+                  : 'text-ink-muted';
                 return <p key={i} className={cls}>{line}</p>;
               })
             )}
             {isRunning && (
-              <p className="text-aura animate-pulse">▌</p>
+              <p className="text-accent animate-pulse">▌</p>
             )}
           </div>
 
           {(isDone || log.length > 0) && (
-            <div className="p-4 bg-slate-900/80 border-t border-slate-800 flex justify-between items-center shrink-0 flex-wrap gap-3">
-              <div className="flex gap-3 text-[8px] font-black uppercase text-slate-500">
+            <div className="p-4 bg-surface/80 border-t border-subtle flex justify-between items-center shrink-0 flex-wrap gap-3">
+              <div className="flex gap-3 text-xs font-black uppercase text-ink-muted">
                 {runId && <span>Run: {runId}</span>}
                 {durationMs > 0 && <span>{durationMs}ms</span>}
               </div>
               <button
                 type="button"
                 onClick={handleExport}
-                className="flex items-center gap-2 px-3 py-1.5 border border-slate-700 rounded-xl text-[9px] font-black text-slate-400 hover:text-white hover:border-aura/50 transition-all uppercase tracking-widest"
+                className="flex items-center gap-2 px-3 py-1.5 border border-subtle rounded-xl text-xs font-black text-ink-muted hover:text-ink hover:border-aura/50 transition-all uppercase tracking-widest"
               >
                 <Download size={11} /> Export Trace
               </button>

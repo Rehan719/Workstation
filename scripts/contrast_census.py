@@ -119,7 +119,9 @@ class Palette:
         if sem is not None and name not in (self.tokens.get("names") or {}):
             alpha *= sem.get("alpha", 1.0)
             name = sem[self.theme]
-            role = "bg"            # a semantic utility draws its name's own value (tailwind.config.js)
+            #  a semantic utility draws its name's own value (tailwind.config.js); W2408 (merged round G12, D06): as
+            #  text, a semantic text utility draws its name's text value (build_tokens.py's --ws-<name>-text)
+            role = "text" if role == "text" and "text" in (sem.get("roles") or []) else "bg"
         spec = self.tokens["names"].get(name) or {}
         value = text_value(spec, self.theme) if role == "text" else spec.get(self.theme)
         if not value:
@@ -223,6 +225,62 @@ def compute(tokens: dict, census: dict, rows: dict | None = None) -> dict:
     return doc
 
 
+# ── W2408 (merged round G12, D06; P11.16 clause 1) - THE CHARTS LEG: the categorical colours under colour-vision deficiency
+#  The three dichromacies are simulated by Machado, Oliveira and Fernandes' matrices at full severity (2009), applied to
+#  linear RGB; two colours are told apart by their CIE76 distance in CIELAB (D65), and each colour is a graphic on the
+#  canvas, at 3:1 or more. A simulation states a computed distance, nothing about any person's sight.
+CVD = {
+    "none": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+    "protan": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    "deutan": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+    "tritan": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900)),
+}
+
+
+def _lab(linear) -> tuple:
+    r, g, b = linear
+    x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+    f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116   # noqa: E731
+    return (116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z)))
+
+
+def simulate(hex_value: str, kind: str) -> tuple:
+    """The colour as the simulation draws it, in CIELAB."""
+    lin = [_channel(c) for c in rgb_of(hex_value)]
+    m = CVD[kind]
+    return _lab(tuple(max(0.0, min(1.0, sum(m[i][j] * lin[j] for j in range(3)))) for i in range(3)))
+
+
+def charts(tokens: dict) -> dict:
+    """The charts leg: for each theme and simulation, the least distance between two categorical colours (and the pair),
+    and each colour's ratio on the canvas; distinguishable when every least distance and ratio clears its floor."""
+    spec = tokens.get("charts") or {}
+    names = list(spec.get("categorical") or [])
+    floor_e, floor_g = spec.get("delta_e_floor", 12), spec.get("graphic_floor", 3.0)
+    out = {"categorical": names, "delta_e_floor": floor_e, "graphic_floor": floor_g}
+    for theme in THEMES:
+        canvas = tokens["names"]["sovereign"][theme]
+        vals = {n: tokens["names"][n][theme] for n in names}
+        least = {}
+        for kind in CVD:
+            labs = {n: simulate(v, kind) for n, v in vals.items()}
+            best = None
+            for i, a in enumerate(names):
+                for b in names[i + 1:]:
+                    dist = sum((p - q) ** 2 for p, q in zip(labs[a], labs[b])) ** 0.5
+                    if best is None or dist < best[0]:
+                        best = (dist, a, b)
+            least[kind] = {"delta_e": round(best[0], 1) if best else None, "pair": list(best[1:]) if best else []}
+        on = {n: round(contrast_ratio(rgb_of(v), rgb_of(canvas)), 2) for n, v in vals.items()}
+        out[theme] = {"least_delta_e": least, "on_canvas": on,
+                      "distinguishable": len(names) == 6 and all(v["delta_e"] is not None and v["delta_e"] >= floor_e
+                                                                  for v in least.values())
+                      and all(r >= floor_g for r in on.values())}
+    return out
+
+
 def measure(root: pathlib.Path = ROOT, census: dict | None = None, tokens: dict | None = None) -> dict:
     sys.path.insert(0, str(root / "scripts"))
     import appearance_census
@@ -236,6 +294,7 @@ def measure(root: pathlib.Path = ROOT, census: dict | None = None, tokens: dict 
                   "row naming this file says it. It states ratios and floors and nothing more."),
         "floors": FLOORS,
         **compute(tokens, census, registered(root)),
+        "charts": charts(tokens),
     }
 
 

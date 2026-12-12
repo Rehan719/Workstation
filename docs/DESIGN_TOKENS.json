@@ -65,7 +65,7 @@
     "light": null,
     "alpha_floor": {
      "dark": null,
-     "light": 0.85
+     "light": null
     }
    },
    "roles": [
@@ -174,7 +174,7 @@
     "light": null,
     "alpha_floor": {
      "dark": null,
-     "light": 0.8
+     "light": null
     }
    },
    "roles": [
@@ -189,7 +189,7 @@
     "light": "#1a673b",
     "alpha_floor": {
      "dark": null,
-     "light": 0.85
+     "light": null
     }
    },
    "roles": [
@@ -491,8 +491,8 @@
     "dark": null,
     "light": "#1d5da4",
     "alpha_floor": {
-     "dark": 0.6,
-     "light": 0.85
+     "dark": null,
+     "light": null
     }
    },
    "roles": [
@@ -621,7 +621,7 @@
    "light": "#dce4e7",
    "text": {
     "dark": "#748398",
-    "light": "#566874"
+    "light": "#596a76"
    },
    "roles": [
     "bg",
@@ -729,7 +729,7 @@
     "light": null,
     "alpha_floor": {
      "dark": 0.5,
-     "light": 0.7
+     "light": 0.65
     }
    },
    "roles": [
@@ -983,5 +983,88 @@
    ]
   }
  },
- "motion": {}
+ "motion": {},
+ "roles": {
+  "about": "W2408 (merged round G12, D06; P11.15 clause 1) - the table scripts/token_codemod.py reads: each palette name a page draws, by role, mapped to the semantic token that says what it is for. A name not in a role's table is left as written (a status fill, a gradient, a brand colour with no semantic role). Text keeps no opacity modifier once mapped (a semantic text token is drawn whole, never under the legibility floor); a background keeps its opacity; a border is mapped only where it carries none or the hairline's own (/10).",
+  "text": {
+   "white": "ink",
+   "slate-100": "ink-secondary",
+   "slate-200": "ink-secondary",
+   "slate-300": "ink-secondary",
+   "slate-400": "ink-muted",
+   "slate-500": "ink-muted",
+   "slate-600": "ink-muted",
+   "slate-700": "ink-muted",
+   "aura": "accent",
+   "emerald-300": "ok",
+   "emerald-400": "ok",
+   "emerald-500": "ok",
+   "green-300": "ok",
+   "green-400": "ok",
+   "amber-300": "warn",
+   "amber-400": "warn",
+   "amber-500": "warn",
+   "yellow-400": "warn",
+   "rose-300": "danger",
+   "rose-400": "danger",
+   "vital": "danger",
+   "sky-300": "info",
+   "sky-400": "info",
+   "blue-300": "info",
+   "blue-400": "info",
+   "sovereign": "accent-ink"
+  },
+  "bg": {
+   "sovereign": "canvas",
+   "slate-900": "surface",
+   "slate-800": "surface-raised",
+   "slate-950": "overlay",
+   "aura": "accent"
+  },
+  "border": {
+   "slate-700": "subtle",
+   "slate-800": "subtle",
+   "slate-900": "subtle",
+   "white": "subtle",
+   "slate-500": "strong",
+   "slate-600": "strong"
+  },
+  "sizes": {
+   "text-[8px]": "text-xs",
+   "text-[9px]": "text-xs",
+   "text-[10px]": "text-xs",
+   "text-[11px]": "text-xs"
+  },
+  "labels": {
+   "from": [
+    "font-black",
+    "uppercase",
+    "tracking-widest"
+   ],
+   "to": [
+    "font-semibold"
+   ]
+  },
+  "measured": {
+   "about": "the fall P11.15's ACCEPT asks for, measured by scripts/appearance_census.py over WAVE_1's files: every use of a palette or brand name (the token file's names, less surface, which is a semantic name too), in every role, before (the census at the round's base) and after the codemod",
+   "base": "origin/int-base 69d89d39 (12 Dec 2026), the same at 16871eca after G07 and G10",
+   "files": 140,
+   "base_uses": 6413,
+   "after_uses": 1274
+  }
+ },
+ "charts": {
+  "about": "W2408 (merged round G12, D06; P11.16 clause 1) - what a chart draws with. The categorical colours are six token names, in order, chosen so that every two stay apart under the three common colour-vision deficiencies in both themes and each clears 3:1 on the canvas (scripts/contrast_census.py computes it: the charts leg); a status is drawn with the semantic status names (ok, warn, danger, info, unavailable, simulated), never a categorical colour. A simulated series is drawn dashed and labelled; a chart never says measured unless its data says so.",
+  "categorical": [
+   "blue-300",
+   "yellow-400",
+   "emerald-400",
+   "fuchsia-500",
+   "rose-500",
+   "sky-100"
+  ],
+  "delta_e_floor": 12,
+  "graphic_floor": 3.0,
+  "simulated_dash": "4 3"
+ }
 }

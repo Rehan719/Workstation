@@ -1,11 +1,11 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { History, Bot, GitCommit, ChevronRight, ChevronLeft, RefreshCw } from 'lucide-react';
+import { GitCommit, RefreshCw } from 'lucide-react';
 import { CommandCenter } from '@workstation/ui';
 import { NativeAgentPanel } from '../NativeAgentPanel';
 import { errorMessage } from '../../lib/api';   // W1028 - a failed read said as what it was
 
-type DockTab = 'channels' | 'projects' | 'agents';
+export type DockTab = 'channels' | 'projects' | 'agents';
 
 interface CommitEntry { hash: string; author: string; date: string; message: string; }
 interface SessionSummary { session_id: string; avatar_id: string; context: string; message_count: number; last_message?: string | null; }
@@ -13,12 +13,15 @@ interface SessionSummary { session_id: string; avatar_id: string; context: strin
 
 interface FourthColumnProps {
   isCollapsed: boolean;
-  onToggle: () => void;
+  //  W2406 (P11.12) - the tab the one dock shows (it chose the tab; this column draws its body)
+  activeTab: DockTab;
+  //  W2406 (P11.12 clause 4) - who is signed in and the entity the page is on: at a change of either the history is
+  //  read again (an earlier answer is set aside, as an earlier opening's is) and the channels and the agents are
+  //  drawn afresh, so nothing of the last sign-in or entity stays on screen
+  readKey?: string;
 }
 
-export const FourthColumn: React.FC<FourthColumnProps> = ({ isCollapsed, onToggle }) => {
-  // Default to 'projects' so the panel opens on history when first expanded
-  const [activeTab, setActiveTab] = useState<DockTab>('projects');
+export const FourthColumn: React.FC<FourthColumnProps> = ({ isCollapsed, activeTab, readKey = '' }) => {
   // W491 (FU-179) - the log is the PLATFORM's own source history, and an unreadable log is not an
   // empty one; both facts have to reach the panel or it reads as the user's project activity.
   //  W1067 - each list is read on its own, each time the history is opened, and held as unread (null) until its
@@ -58,122 +61,19 @@ export const FourthColumn: React.FC<FourthColumnProps> = ({ isCollapsed, onToggl
       .catch(e => { if (asked === reads.current) setGitErr(`The platform commits could not be read: ${errorMessage(e)}`); });
   }, []);
 
+  //  W2406 - and again at a change of who is signed in or of the entity (readKey): readDock clears what was read for
+  //  the last one at once and sets aside any answer still out for it (the opening it belongs to is over)
   useEffect(() => {
     if (!isCollapsed && activeTab === 'projects') readDock();
-  }, [isCollapsed, activeTab, readDock]);
+  }, [isCollapsed, activeTab, readDock, readKey]);
 
-  // Compact button rail shown when panel is collapsed
-  if (isCollapsed) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-4 px-1.5 h-full border-l border-slate-800/60 bg-sovereign/60 backdrop-blur-sm">
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label="Expand fourth column"
-          title="Expand"
-          className="p-2 rounded-lg text-slate-500 hover:text-aura transition-colors"
-        >
-          <ChevronLeft size={14} />
-        </button>
-
-        {/* Channels */}
-        <button
-          type="button"
-          onClick={() => { setActiveTab('channels'); onToggle(); }}
-          aria-label="Channels"
-          title="Channels"
-          className="p-2 rounded-lg text-slate-500 hover:text-aura transition-colors"
-        >
-          <div className="flex items-end gap-0.5 h-[14px] w-[14px]" aria-hidden="true">
-            <span className="w-1 origin-bottom rounded-full bg-current h-[40%]" />
-            <span className="w-1 origin-bottom rounded-full bg-current h-[70%]" />
-            <span className="w-1 origin-bottom rounded-full bg-current h-[55%]" />
-          </div>
-        </button>
-
-        {/* History / Projects */}
-        <button
-          type="button"
-          onClick={() => { setActiveTab('projects'); onToggle(); }}
-          aria-label="Projects & Sessions"
-          title="Projects & Sessions"
-          className="p-2 rounded-lg text-slate-500 hover:text-aura transition-colors"
-        >
-          <History size={14} />
-        </button>
-
-        {/* Agents */}
-        {/* W488 (sweep S13.3, C5) — the tooltip said "External AI Agents"; the button opens
-            NativeAgentPanel, the IN-HOUSE assistant served by Workstation's own fabric (external is
-            opt-in and off by default). The aria-label was already right; the tooltip contradicted it. */}
-        <button
-          type="button"
-          onClick={() => { setActiveTab('agents'); onToggle(); }}
-          aria-label="In-house assistant"
-          title="In-house assistant — served by Workstation's own fabric"
-          className="p-2 rounded-lg text-slate-500 hover:text-aura transition-colors"
-        >
-          <Bot size={14} />
-        </button>
-      </div>
-    );
-  }
-
-  // Expanded: full content
+  //  W2406 (merged round G12, D04; P11.12) - the rail, the tabs and the fold are the one dock's (components/layout/
+  //  Dock.tsx); this column draws the body of the tab the dock shows: the channels, the history or the agents
   return (
-    <div className="flex flex-col h-full border-l border-slate-800/60 bg-sovereign/60 backdrop-blur-sm @container min-w-0">
-      {/* Tab nav */}
-      <div className="shrink-0 border-b border-slate-800/40">
-        <div className="flex items-stretch gap-px p-1.5">
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-label="Collapse fourth column"
-            title="Collapse"
-            className="p-2 rounded-lg text-slate-500 hover:text-aura transition-colors shrink-0"
-          >
-            <ChevronRight size={14} />
-          </button>
-
-          {([
-            {
-              id: 'channels' as DockTab,
-              label: 'Channels',
-              icon: (
-                <div className="flex items-end gap-0.5 h-[12px] w-[12px] shrink-0" aria-hidden="true">
-                  <span className="w-0.5 origin-bottom rounded-full bg-current h-[40%]" />
-                  <span className="w-0.5 origin-bottom rounded-full bg-current h-[70%]" />
-                  <span className="w-0.5 origin-bottom rounded-full bg-current h-[55%]" />
-                </div>
-              ),
-            },
-            { id: 'projects' as DockTab, label: 'History', icon: <History size={12} className="shrink-0" /> },
-            { id: 'agents'   as DockTab, label: 'Agents',  icon: <Bot size={12} className="shrink-0" /> },
-          ] as const).map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              aria-label={tab.label}
-              title={tab.label}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all ${
-                activeTab === tab.id
-                  ? 'bg-aura/15 text-aura'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/50'
-              }`}
-            >
-              {tab.icon}
-              <span className="text-[9px] font-black uppercase tracking-widest truncate @[160px]:inline hidden">
-                {tab.label}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
+    <div className="flex flex-col h-full min-w-0" data-testid="dock-panel-body">
       {/* Content */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3">
-        {activeTab === 'channels' && <CommandCenter tiled />}
+        {activeTab === 'channels' && <CommandCenter key={readKey} tiled />}
 
         {activeTab === 'projects' && (
           <div className="space-y-5">
@@ -254,7 +154,7 @@ export const FourthColumn: React.FC<FourthColumnProps> = ({ isCollapsed, onToggl
           </div>
         )}
 
-        {activeTab === 'agents' && <NativeAgentPanel />}
+        {activeTab === 'agents' && <NativeAgentPanel key={readKey} />}
       </div>
     </div>
   );

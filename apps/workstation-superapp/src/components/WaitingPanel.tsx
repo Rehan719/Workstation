@@ -31,31 +31,31 @@ export default function WaitingPanel() {
   const items: any[] = w?.items ?? [];
   return (
     <div className="space-y-3" data-testid="waiting-panel">
-      <h3 className="text-lg font-black text-white uppercase tracking-tight">What waits on you</h3>
-      {w === null && !err && <p className="text-[11px] text-slate-500">Reading what waits on you…</p>}
-      {err && <p data-testid="waiting-unread" className="text-[11px] text-rose-300">{err}</p>}
-      {w && w.not_kept && <p data-testid="waiting-not-kept" className="text-[11px] text-amber-300">{w.not_kept}</p>}
+      <h3 className="text-lg font-black text-ink uppercase tracking-tight">What waits on you</h3>
+      {w === null && !err && <p className="text-xs text-ink-muted">Reading what waits on you…</p>}
+      {err && <p data-testid="waiting-unread" className="text-xs text-danger">{err}</p>}
+      {w && w.not_kept && <p data-testid="waiting-not-kept" className="text-xs text-warn">{w.not_kept}</p>}
       {w && (w.unread ?? []).map((u: any) => (
-        <p key={u.store} data-testid="waiting-store-unread" className="text-[11px] text-rose-300">{u.said}</p>
+        <p key={u.store} data-testid="waiting-store-unread" className="text-xs text-danger">{u.said}</p>
       ))}
       {w && (items.length === 0 ? (
-        <p data-testid="waiting-none" className="text-[11px] text-slate-500">{w.said}</p>
+        <p data-testid="waiting-none" className="text-xs text-ink-muted">{w.said}</p>
       ) : (
         <ul className="space-y-1">
           {items.map((i: any) => (
-            <li key={keyOf(i)} data-testid="waiting-item" className="text-[11px] text-slate-300">
+            <li key={keyOf(i)} data-testid="waiting-item" className="text-xs text-ink-secondary">
               {`${i.what} (${i.ref ? `${i.ref}, ` : ''}on ${i.on}): ${asClause(String(i.said ?? ''))}${i.kind === 'falls_due' && !i.confirmed ? '; not confirmed by a person yet' : ''}. It is acted on in ${i.where}.`}
             </li>
           ))}
         </ul>
       ))}
       {w && (
-        <p data-testid="waiting-reads" className="text-[10px] text-slate-500">
+        <p data-testid="waiting-reads" className="text-xs text-ink-muted">
           {`This list reads ${(w.reads ?? []).join('; ')}.${(w.not_read_yet ?? []).length ? ` It does not read yet: ${(w.not_read_yet ?? []).join('; ')}.` : ''} ${w.date_basis ?? ''}`}
         </p>
       )}
       <button type="button" disabled={busy} onClick={read}
-        className="px-3 py-1.5 rounded-lg bg-slate-800 text-[10px] font-black uppercase tracking-widest text-aura disabled:opacity-40">
+        className="px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40">
         Read it again
       </button>
     </div>

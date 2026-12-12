@@ -20110,7 +20110,10 @@ def test_w488_the_page_and_the_api_say_the_same_thing(client):
     # ── FU-149 (S13.3): the tooltip names what the button opens ─────────────────────────────────
     fc = (root / "apps/workstation-superapp/src/components/layout/FourthColumn.tsx").read_text(encoding="utf-8")
     assert 'title="External AI Agents"' not in fc
-    assert 'title="In-house assistant' in fc
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12): the rail and the tabs are the one dock's (Dock.tsx)
+    dk = (root / "apps/workstation-superapp/src/components/layout/Dock.tsx").read_text(encoding="utf-8")
+    assert "External AI Agents" not in dk
+    assert "title: \"In-house assistant — served by Workstation's own fabric\"" in dk
 
     # ── FU-150 (S5.7): the page does not claim provisioning the API denies ──────────────────────
     bto_api = (root / "agentic_core/catalog/bto.py").read_text(encoding="utf-8")
@@ -22936,7 +22939,10 @@ def test_w496_a_default_is_not_a_decision(client, monkeypatch, tmp_path):
     _cc = (root / "packages/ui/src/CommandCenter.tsx").read_text(encoding="utf-8")
     assert "Cognitive durability optimization in progress" not in _cc
     assert "RL-Powered Suggestions" not in _cc              # nothing learns this suggestion
-    assert "greys this dock" in _cc                          # it says what the click did
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.11; MQ34 ruled 4 Dec): the click that only greyed this dock's
+    #  launcher is gone with the header's mode selector (a control that did nothing); the suggestion stays fixed text
+    assert "greys this dock" not in _cc and "handleApplyRest" not in _cc and "Apply REST Mode" not in _cc
+    assert "this suggestion is illustrative, not a reading" in _cc   # it says what it is
 
     # ── FU-258: an unattributed write is recorded and recalled by nobody ───────────────────────────
     from agentic_core.ai.memory import memory as _mem
@@ -70815,7 +70821,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/build_tokens.py": "renders docs/DESIGN_TOKENS.json into tokens.css (--check exits 1 when it is stale)",
         #  CHANGED ON PURPOSE (G05, W2309, 2026-12-11): a generator; with no labelled set it writes "uncalibrated"
         "scripts/science_calibrate.py": "writes docs/SCIENCE_CALIBRATION.json from the data root's labelled set "
-                                        "(--check exits 1 on typed figures or figures with no set)"}
+                                        "(--check exits 1 on typed figures or figures with no set)",
+        #  CHANGED ON PURPOSE (W2408, merged round G12, D06, 2026-12-12): a codemod, not a census; its dry run lists each
+        #  literal it would change and each it skips, and --check exits 1 while a dry run would change anything
+        "scripts/token_codemod.py": "rewrites page wave 1's class strings by the token file's roles (--check exits 1 "
+                                    "while a dry run would change anything)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -82714,8 +82724,11 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-05, W2701): lib/auth.ts names one more silence, a catch holding only it: storage
     #  refused when the reason an ended sign-in gave is kept for the sign-in page, which then says only that the
     #  session ended (42 -> 43, 47 -> 48)
-    assert len(in_catch) == 43, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 48 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (2026-12-12, W2406, merged round G12): lib/layoutMemory.ts names three silences, each a catch
+    #  holding only it: with browser storage refused, no other sign-in's layout can be removed, none is kept, and no
+    #  kept one is there to reset (43 -> 46, 48 -> 51)
+    assert len(in_catch) == 46, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 51 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -88964,7 +88977,10 @@ def test_w1067_fu1254_the_fourth_column_reads_each_list_on_its_own_and_git_s_rea
     assert "const asked = ++reads.current;" in fc
     assert ".then(s => { if (asked === reads.current) setSessions(s.data || []); })" in fc
     assert "if (asked !== reads.current) return;\n        setCommits(g.data.commits || []);" in fc
-    assert "  }, []);\n\n  useEffect(() => {\n    if (!isCollapsed && activeTab === 'projects') readDock();\n  }, [isCollapsed, activeTab, readDock]);" in fc
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12): the one dock chooses the tab, and the history is read
+    #  again at a change of who is signed in or of the entity (readKey), its earlier answer set aside by readDock
+    assert ("  }, []);\n\n  useEffect(() => {\n    if (!isCollapsed && activeTab === 'projects') readDock();\n"
+            "  }, [isCollapsed, activeTab, readDock, readKey]);") in fc
     assert "onClick={readDock}" in fc and 'aria-label="Read the sessions and the commits again"' in fc
     #  each list says its own state: unread until its read answers, and its own failure in its own place
     assert "useState<SessionSummary[] | null>(null)" in fc and "useState<CommitEntry[] | null>(null)" in fc
@@ -112576,7 +112592,11 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
     assert renders == ["components/layout/Header.tsx"], ("the switch is not the header's one", renders)
     hd = code("components/layout/Header.tsx")
     assert hd.count("<TechnicalDetailsToggle />") == 1 and "import { TechnicalDetailsToggle } from '../TechnicalDetails';" in hd
-    assert code("components/layout/Shell.tsx").count("<Header avatar={avatar} />") == 2, "a layout without the header"
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12): the desktop's header is also given focus mode (held)
+    shell_code = code("components/layout/Shell.tsx")
+    assert shell_code.count("<Header avatar={avatar} />") == 1 and shell_code.count(
+        "<Header avatar={avatar} focus={focus} onFocus={layoutsOpen ? () => setFocusAsked(f => !f) : undefined} />") == 1, \
+        "a layout without the header"
     #  3. THE CENSUS
     labels = ("§10 bar:", "Deterministic floor active", "polling every 10s — live SSE unavailable (auth mode or stream error)",
               "stream connected (SSE)")
@@ -126770,8 +126790,11 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     #  the learner's own offline record is kept for, and reads it back only for (W1776), through the one reader
     #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): lib/recents.ts reads the account the
     #  stored token was issued to, through the one reader, for the key of that sign-in's recents (test_w2407)
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12, 2026-12-12): lib/layoutMemory.ts reads it the same way,
+    #  through the one reader, for the key of that sign-in's shell layout (test_w2406)
     assert sorted(f for f, c in code.items() if re.search(r"\baccountOf\(", c)) == [
-        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/offlinePack.ts", "lib/recents.ts", "lib/sameSignIn.ts"], (
+        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/layoutMemory.ts", "lib/offlinePack.ts", "lib/recents.ts",
+        "lib/sameSignIn.ts"], (
         "the account is read somewhere this guard does not know")
     assert "import { accountOf } from './sameSignIn';" in _code_only(read(FE + "lib/offlinePack.ts"))
 
@@ -143242,6 +143265,10 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
     assert {"workstation_token", "workstation_refresh", "ws_user_prefs_v1", "ws:appearance", "ws_tour_seen_v1",
             "ws:technical-details", "ws_output_history_v1", "ws_genesis_memory_v1:*", "ws_draft_*",
             "ws_genesis_*", "ws:recents:*",
+            #  CHANGED ON PURPOSE (2026-12-12, W2406, merged round G12): ws:layout:* (lib/layoutMemory.ts): the shell's
+            #  layout (navigation share, dock width, fold and tab, footer height) under the sign-in that made it, removed
+            #  at each change of who is signed in; held (H41) for every account but the review accounts; it names no one
+            "ws:layout:*",
             #  CHANGED ON PURPOSE (2026-12-05, W2701): ws_sign_in_ended_said (lib/auth.ts), in one tab's session storage:
             #  the server's own sentence for why a sign-in ended, kept for the sign-in page and removed once said; it
             #  names no one
@@ -163318,8 +163345,10 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): tokens.css now holds a light block and the text
     #  splits and opacity floors (--ws-<name>-text, --ws-<name>-text-floor); every name keeps its variable in the dark block
     _dark_block = css.split('[data-appearance="light"]', 1)[0]
+    #  CHANGED ON PURPOSE (W2408, merged round G12, D06, 2026-12-12): a semantic text utility also declares
+    #  --ws-<name>-text (its name's text value), so those lines are counted apart
     assert all(f"\n  --ws-{k}: " in _dark_block for k in tokens["names"]) and len(re.findall(
-        r"(?m)^  --ws-[a-z0-9-]+: var\(", _dark_block)) == sum(1 for k, v in tokens["semantic"].items() if v["dark"] != k), \
+        r"(?m)^  --ws-[a-z0-9-]+(?<!-text): var\(", _dark_block)) == sum(1 for k, v in tokens["semantic"].items() if v["dark"] != k), \
         "L5: a token without its variable"
     index_css = (root / _D01_APP / "src/index.css").read_text(encoding="utf-8")
     assert index_css.index('@import "./styles/tokens.css";') < index_css.index("@tailwind base;")
@@ -179450,9 +179479,10 @@ def test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_wi
                        ("Sovereign Output<", shell), ("Simulation Engine", shell),
                        ("multi-modal synthesis", shell), ("L12 Fabric", shell), ("Sovereign Journey", gj)):
         assert gone not in text, gone
-    assert "Workstation IDBO · from an idea to a working business" in header
-    assert ('<p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-600 truncate hidden md:block">'
-            in header)
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.11): the decorative tagline left the header; the place (the
+    #  section and the page, from the one navigation registry) is said there instead
+    assert "Workstation IDBO · from an idea to a working business" not in header and "tracking-[0.22em]" not in header
+    assert "Where you are" in header and "placeOf(location.pathname)" in header   # the place (test_w2406_ holds it)
     for line in ('<h3 className="text-xs font-black uppercase tracking-widest text-aura truncate">Output<',
                  '<p className="mb-2 text-[10px] font-bold uppercase text-slate-500">Ready<',
                  '<span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Ready<'):

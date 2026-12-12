@@ -262,6 +262,14 @@
     "scripts/round_tools/captures/w1106_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/StatutePanel.provision.fixture.json": {
+   "written_by": [
+    "G12"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g12_statute_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/SupportClaims.fixture.json": {
    "written_by": [
     "W964",

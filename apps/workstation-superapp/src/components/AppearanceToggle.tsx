@@ -64,17 +64,17 @@ export const AppearanceToggle: React.FC = () => {
       <button ref={button} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls="appearance-menu"
         aria-label="Appearance" title="Appearance: Light, Dark or Follow this device" data-testid="appearance-toggle"
         onClick={() => (open ? close() : openAt(current))} onKeyDown={onButtonKey}
-        className="flex items-center gap-2 py-2 px-2.5 rounded-xl border bg-slate-900 border-slate-800 text-slate-400 hover:text-white transition-all">
+        className="flex items-center gap-2 py-2 px-2.5 rounded-xl border bg-surface border-subtle text-ink-muted hover:text-ink transition-all">
         <Now size={14} aria-hidden="true" />
       </button>
       {open && (
         <div id="appearance-menu" role="menu" aria-label="Appearance" data-testid="appearance-menu"
-          className="absolute right-0 mt-2 w-56 p-1 rounded-xl border bg-slate-900 border-slate-800 z-[110]">
+          className="absolute right-0 mt-2 w-56 p-1 rounded-xl border bg-surface border-subtle z-[110]">
           {offered.map(({ value, label, Icon }, i) => (
             <button key={value} ref={el => { items.current[i] = el; }} type="button" role="menuitemradio"
               aria-checked={appearance === value} tabIndex={i === active ? 0 : -1}
               onClick={() => choose(value)} onFocus={() => setActive(i)}
-              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-left ${appearance === value ? 'bg-slate-800 text-aura' : 'text-slate-300 hover:bg-slate-800'}`}>
+              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-left ${appearance === value ? 'bg-surface-raised text-accent' : 'text-ink-secondary hover:bg-surface-raised'}`}>
               <Icon size={14} aria-hidden="true" />
               <span>{label}</span>
             </button>

@@ -39,13 +39,13 @@ export const MyWeek: React.FC = () => {
     return <div className="p-6"><h1 className="text-lg font-bold">My week</h1><p data-testid="myweek-held" className="text-sm">{held}</p></div>;
   }
   if (readErr) {
-    return <div className="p-6"><h1 className="text-lg font-bold">My week</h1><p data-testid="myweek-read-failed" className="text-sm text-amber-400">{readErr}</p></div>;
+    return <div className="p-6"><h1 className="text-lg font-bold">My week</h1><p data-testid="myweek-read-failed" className="text-sm text-warn">{readErr}</p></div>;
   }
   if (!mine) return <div className="p-6"><p data-testid="myweek-loading">Reading your week...</p></div>;
   return (
     <div className="p-6 space-y-3">
       <h1 className="text-lg font-bold">My week</h1>
-      <p data-testid="myweek-form-says" className="text-xs text-slate-400">{mine.form_says}</p>
+      <p data-testid="myweek-form-says" className="text-xs text-ink-muted">{mine.form_says}</p>
       <form data-testid="myweek-form" onSubmit={ev => {
         ev.preventDefault();
         act(apiJson('/api/v1/wellbeing/entries', { method: 'POST', body: { week, text } }));
@@ -54,8 +54,8 @@ export const MyWeek: React.FC = () => {
         <textarea data-testid="myweek-text" aria-label="Your week" value={text} onChange={e => setText(e.target.value)} />
         <button data-testid="myweek-save" type="submit">Keep it</button>
       </form>
-      {said && <p data-testid="myweek-said" className="text-xs text-emerald-300">{said}</p>}
-      {actErr && <p data-testid="myweek-act-failed" className="text-xs text-amber-400">{actErr}</p>}
+      {said && <p data-testid="myweek-said" className="text-xs text-ok">{said}</p>}
+      {actErr && <p data-testid="myweek-act-failed" className="text-xs text-warn">{actErr}</p>}
       {mine.entries.length === 0
         ? <p data-testid="myweek-empty" className="text-xs">You have kept nothing here yet.</p>
         : (

@@ -69,7 +69,7 @@ export function inlineParts(line: string): InlinePart[] {
 function inline(line: string): React.ReactNode[] {
   return inlineParts(line).map((p, k) => {
     if (p.kind === 'bold') return <strong key={k} className="font-bold text-white">{p.text}</strong>;
-    if (p.kind === 'code') return <code key={k} className="px-1 py-0.5 rounded bg-black/30 text-aura font-mono text-[11px]">{p.text}</code>;
+    if (p.kind === 'code') return <code key={k} className="px-1 py-0.5 rounded bg-black/30 text-accent font-mono text-xs">{p.text}</code>;
     if (p.kind === 'em') return <em key={k} className="italic">{p.text}</em>;
     return <React.Fragment key={k}>{p.text}</React.Fragment>;
   });
@@ -123,7 +123,7 @@ export function renderRichText(text: string): React.ReactNode[] {
     out.push(
       <ul key={`ul${out.length}`} className="space-y-0.5">
         {items.map((it, k) => (
-          <li key={k} className="flex gap-2 pl-1"><span aria-hidden="true" className="text-aura">•</span><span>{inline(it)}</span></li>
+          <li key={k} className="flex gap-2 pl-1"><span aria-hidden="true" className="text-accent">•</span><span>{inline(it)}</span></li>
         ))}
       </ul>);
     items = [];
@@ -134,7 +134,7 @@ export function renderRichText(text: string): React.ReactNode[] {
     if (!fence) return;
     out.push(
       <pre key={`pre${out.length}`} data-richtext="code"
-        className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words bg-black/30 rounded-lg p-3 overflow-x-auto">
+        className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words bg-black/30 rounded-lg p-3 overflow-x-auto">
         <code>{code.join('\n')}</code>
       </pre>);
     fence = 0;
@@ -164,7 +164,7 @@ export function renderRichText(text: string): React.ReactNode[] {
       //  technical label, shown beside it only with "Show technical details" on
       const lens = lensOf(h[2]);
       out.push(React.createElement(HEADING_TAG[h[1].length - 1],
-        { key: `h${out.length}`, className: 'font-black text-white mt-1' },
+        { key: `h${out.length}`, className: 'font-black text-ink mt-1' },
         lens ? <LensName heading={h[2]} lens={lens} /> : inline(h[2])));
       continue;
     }

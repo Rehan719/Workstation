@@ -77,12 +77,12 @@ const WITHDRAWALS: { verb: string; path: string; who: string }[] = [
 const WITHDRAWABLE = new Set(['offered', 'accepted', 'delivered']);
 
 const STATUS_TONE: Record<string, string> = {
-  declined:  'text-slate-500',
-  cancelled: 'text-slate-500',
-  offered:   'text-slate-400',
+  declined:  'text-ink-muted',
+  cancelled: 'text-ink-muted',
+  offered:   'text-ink-muted',
   accepted:  'text-highlight',
-  delivered: 'text-aura',
-  settled:   'text-emerald-400',
+  delivered: 'text-accent',
+  settled:   'text-ok',
 };
 
 /** Formats `served_by` whatever shape it arrives in.
@@ -241,10 +241,10 @@ export const ServiceContracts: React.FC<{ entities: Entity[] }> = ({ entities })
   return (
     <Card className="p-5 space-y-4">
       <div>
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+        <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2">
           <Handshake size={14} /> §15 · Service contracts between entities
         </h3>
-        <p className="text-slate-500 text-xs font-semibold mt-2 leading-relaxed max-w-3xl">
+        <p className="text-ink-muted text-xs font-semibold mt-2 leading-relaxed max-w-3xl">
           One entity commissions another. The provider accepts, then delivers — which runs a real
           org cascade scoped to that entity and binds its quality verdict — and the client settles
           through the governed transfer rail. Virtual WST; no real-money rail is involved.
@@ -254,31 +254,31 @@ export const ServiceContracts: React.FC<{ entities: Entity[] }> = ({ entities })
       {/* Offer */}
       <div className="grid grid-cols-1 @[720px]:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">Client (commissions &amp; pays)</span>
+          <span className="text-xs font-semibold text-ink-muted">Client (commissions &amp; pays)</span>
           <select value={client} onChange={e => setClient(e.target.value)} aria-label="Client entity"
-            className="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+            className="bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink">
             <option value="">Select an entity…</option>
             {entities.map(e => <option key={e.vsb_id} value={e.vsb_id}>{e.name || e.vsb_id}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">Provider (accepts &amp; delivers)</span>
+          <span className="text-xs font-semibold text-ink-muted">Provider (accepts &amp; delivers)</span>
           <select value={provider} onChange={e => setProvider(e.target.value)} aria-label="Provider entity"
-            className="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+            className="bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink">
             <option value="">Select an entity…</option>
             {entities.filter(e => e.vsb_id !== client).map(e => <option key={e.vsb_id} value={e.vsb_id}>{e.name || e.vsb_id}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 @[720px]:col-span-2">
-          <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">Brief</span>
+          <span className="text-xs font-semibold text-ink-muted">Brief</span>
           <textarea value={brief} onChange={e => setBrief(e.target.value)} rows={2}
             placeholder="What is being commissioned?"
-            className="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white resize-none" />
+            className="bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink resize-none" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">Price (WST, virtual)</span>
+          <span className="text-xs font-semibold text-ink-muted">Price (WST, virtual)</span>
           <input type="number" min="0" value={price} onChange={e => setPrice(e.target.value)}
-            className="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
+            className="bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink" />
         </label>
         <div className="flex items-end">
           <Button type="button" onClick={offer} disabled={offering || !client || !provider || !brief.trim()}>
@@ -289,32 +289,32 @@ export const ServiceContracts: React.FC<{ entities: Entity[] }> = ({ entities })
 
       {error && (
         <div role="alert" data-testid="contract-action-error" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
-          <AlertTriangle size={12} className="text-vital shrink-0 mt-0.5" />
-          <p className="text-[10px] font-bold text-vital leading-relaxed">{error}</p>
+          <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
+          <p className="text-xs font-bold text-danger leading-relaxed">{error}</p>
         </div>
       )}
       {loadErr && (
         <div role="alert" data-testid="contracts-load-error" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
-          <AlertTriangle size={12} className="text-vital shrink-0 mt-0.5" />
-          <p className="text-[10px] font-bold text-vital leading-relaxed">{loadErr}</p>
+          <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
+          <p className="text-xs font-bold text-danger leading-relaxed">{loadErr}</p>
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded-xl border border-aura/30 bg-aura/10 px-3 py-2">
-          <p className="text-[10px] font-bold text-aura leading-relaxed">{notice}</p>
+        <div role="status" className="rounded-xl border border-aura/30 bg-accent/10 px-3 py-2">
+          <p className="text-xs font-bold text-accent leading-relaxed">{notice}</p>
         </div>
       )}
 
       {/* Ledger of contracts */}
       {loading ? (
-        <p className="text-[10px] font-bold text-slate-600 flex items-center gap-2"><Loader2 size={11} className="animate-spin" /> Loading contracts…</p>
+        <p className="text-xs font-bold text-ink-muted flex items-center gap-2"><Loader2 size={11} className="animate-spin" /> Loading contracts…</p>
       ) : contracts.length === 0 ? (loadErr ? (
         //  W997 - a refused read showed its failure and, below it, "No contracts yet": an unread list as an empty one
-        <p className="text-xs text-amber-400/90 font-bold py-4" data-testid="contracts-unread">
+        <p className="text-xs text-warn font-bold py-4" data-testid="contracts-unread">
           The contracts could not be read, so this is not a list of none.
         </p>
       ) : (
-        <p className="text-xs text-slate-500 italic py-4">
+        <p className="text-xs text-ink-muted italic py-4">
           No contracts yet. Offer one above — nothing is created until you do.
         </p>
       )) : (
@@ -323,43 +323,43 @@ export const ServiceContracts: React.FC<{ entities: Entity[] }> = ({ entities })
             const step = NEXT_ACTION[c.status];
             const q = qualityText(c.delivery?.quality);
             return (
-              <div key={c.id} className="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-1.5">
+              <div key={c.id} className="rounded-xl border border-subtle bg-overlay/50 p-3 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 min-w-0">
+                  <div className="flex items-center gap-2 text-xs font-bold text-ink-muted min-w-0">
                     <span className="truncate max-w-[180px]">{nameOf(c.client_vsb)}</span>
-                    <ArrowRight size={11} className="text-slate-600 shrink-0" />
+                    <ArrowRight size={11} className="text-ink-muted shrink-0" />
                     <span className="truncate max-w-[180px]">{nameOf(c.provider_vsb)}</span>
                   </div>
-                  <span className={`text-[9px] font-black uppercase tracking-widest ${STATUS_TONE[c.status] ?? 'text-slate-500'}`}>
+                  <span className={`text-xs font-semibold ${STATUS_TONE[c.status] ?? 'text-ink-muted'}`}>
                     {c.status}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{c.brief}</p>
+                <p className="text-xs text-ink-muted leading-relaxed">{c.brief}</p>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 flex-wrap text-[9px] font-black uppercase tracking-widest text-slate-600">
-                    <span className="text-aura">{c.price_wst.toLocaleString()} WST</span>
+                  <div className="flex items-center gap-2 flex-wrap text-xs font-semibold text-ink-muted">
+                    <span className="text-accent">{c.price_wst.toLocaleString()} WST</span>
                     {q && <><span>·</span><span>quality {q}</span></>}
                     {servedByText(c.delivery?.served_by) && <><span>·</span><span>served by {servedByText(c.delivery?.served_by)}</span></>}
                     {c.delivery?.kpi_gate?.applied === false && (
-                      <><span>·</span><span data-testid="contract-kpi-gate" className="text-amber-400" title={c.delivery.kpi_gate.basis}>no KPI check on this delivery</span></>
+                      <><span>·</span><span data-testid="contract-kpi-gate" className="text-warn" title={c.delivery.kpi_gate.basis}>no KPI check on this delivery</span></>
                     )}
                     {c.status !== 'settled' && c.settlement && (c.settlement.outcome ? UNPAID_OUTCOME[c.settlement.outcome] : c.settlement.held) && (
-                      <Badge className="text-[8px]" data-testid="contract-settlement-outcome">
+                      <Badge className="text-xs" data-testid="contract-settlement-outcome">
                         {c.settlement.outcome ? UNPAID_OUTCOME[c.settlement.outcome] : 'settlement held'}
                       </Badge>
                     )}
-                    {c.settling?.since && <Badge className="text-[8px]">settlement in progress</Badge>}
+                    {c.settling?.since && <Badge className="text-xs">settlement in progress</Badge>}
                     {c.delivering?.since && (
-                      <Badge className="text-[8px]" data-testid="contract-delivering">delivery in progress</Badge>
+                      <Badge className="text-xs" data-testid="contract-delivering">delivery in progress</Badge>
                     )}
                     {c.withdrawn?.from_status && (
-                      <Badge className="text-[8px]" data-testid="contract-withdrawn">
+                      <Badge className="text-xs" data-testid="contract-withdrawn">
                         {c.status} by the {c.withdrawn.by} — from {c.withdrawn.from_status}
                       </Badge>
                     )}
                     {c.status === 'settled' && c.settlement?.transfer_id && <><span>·</span><span>transfer {String(c.settlement.transfer_id)}</span></>}
                     {c.status === 'accepted' && (
-                      <span className="normal-case tracking-normal font-semibold text-slate-500">
+                      <span className="normal-case tracking-normal font-semibold text-ink-muted">
                         · delivering runs a full org cascade (~22 model calls) — expect 15–25 minutes
                       </span>
                     )}
@@ -368,13 +368,13 @@ export const ServiceContracts: React.FC<{ entities: Entity[] }> = ({ entities })
                   {WITHDRAWABLE.has(c.status) && !c.settling?.since && !c.delivering?.since && WITHDRAWALS.map(w => (
                     <Button key={w.path} type="button" onClick={() => advance(c, w.path)} disabled={busy === c.id}
                       data-testid={`contract-${w.path}`}
-                      className="text-[9px] px-2 py-1.5 bg-transparent border border-white/10 text-slate-400">
+                      className="text-xs px-2 py-1.5 bg-transparent border border-subtle text-ink-muted">
                       {`${w.verb} (${w.who})`}
                     </Button>
                   ))}
                   {step && (
                     <Button type="button" onClick={() => advance(c)} disabled={busy === c.id}
-                      className="text-[9px] px-3 py-1.5">
+                      className="text-xs px-3 py-1.5">
                       {busy === c.id
                         ? <span className="flex items-center gap-1.5"><Loader2 size={11} className="animate-spin" />
                             {step.path === 'deliver' ? `${elapsed}s` : ''}</span>

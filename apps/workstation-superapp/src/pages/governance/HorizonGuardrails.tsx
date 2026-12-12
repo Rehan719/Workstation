@@ -106,17 +106,17 @@ export const HorizonGuardrails: React.FC = () => {
     <div className="space-y-10 pb-24">
       <header>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight uppercase italic flex items-center gap-3">
-          <ShieldAlert className="w-9 h-9 text-amber-400" /> Horizon Guardrails
+          <ShieldAlert className="w-9 h-9 text-warn" /> Horizon Guardrails
         </h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-3xl leading-relaxed">
+        <p className="text-ink-muted font-bold mt-2 max-w-3xl leading-relaxed">
           Three gates attached to the constitutional interceptor. Each reports a verdict{' '}
-          <span className="text-amber-400">and what it did not look at</span> — none of them can certify
+          <span className="text-warn">and what it did not look at</span> — none of them can certify
           that a subject was absent, and none of them judges the person asking.
         </p>
       </header>
 
-      {err && <div role="alert" className="text-vital font-bold">{err} Nothing is shown, because nothing was received.</div>}
-      {!err && !g && <p className="text-slate-500 font-bold animate-pulse">Reading the guardrails…</p>}
+      {err && <div role="alert" className="text-danger font-bold">{err} Nothing is shown, because nothing was received.</div>}
+      {!err && !g && <p className="text-ink-muted font-bold animate-pulse">Reading the guardrails…</p>}
 
       {g && (
         <>
@@ -129,7 +129,7 @@ export const HorizonGuardrails: React.FC = () => {
               ? 'border-emerald-500/40 bg-emerald-500/5'
               : 'border-amber-500/60 bg-amber-500/10'}`}
           >
-            <h2 className="text-sm font-black uppercase tracking-widest text-amber-400 mb-3">
+            <h2 className="text-sm font-semibold text-warn mb-3">
               Human distress route
             </h2>
             {g.distress_routes_state === 'SUPPLIED_STALE' && (
@@ -138,7 +138,7 @@ export const HorizonGuardrails: React.FC = () => {
                  it is shown with the fact. */
               <p
                 data-testid="horizon-routes-stale"
-                className="text-xl font-black text-amber-400 uppercase tracking-wide mb-3"
+                className="text-xl font-black text-warn uppercase tracking-wide mb-3"
               >
                 Last checked too long ago — {g.distress_routes_stale_count} of{' '}
                 {g.distress_routes?.length ?? 0} route(s) may have changed since anyone confirmed them
@@ -150,7 +150,7 @@ export const HorizonGuardrails: React.FC = () => {
                   <li
                     key={i}
                     data-testid={r.stale ? 'horizon-route-stale-row' : 'horizon-route-row'}
-                    className={r.stale ? 'text-amber-300 font-bold' : 'text-slate-200 font-bold'}
+                    className={r.stale ? 'text-warn font-bold' : 'text-ink-secondary font-bold'}
                   >
                     {Object.entries(r).map(([k, v]) => `${k}: ${v}`).join(' · ')}
                   </li>
@@ -158,18 +158,18 @@ export const HorizonGuardrails: React.FC = () => {
               </ul>
             ) : (
               <>
-                <p className="text-3xl font-black text-amber-400 uppercase tracking-wide mb-3">
+                <p className="text-3xl font-black text-warn uppercase tracking-wide mb-3">
                   Not supplied
                 </p>
                 {/* The backend's own sentence. There is deliberately no fallback text here: a second
                     wording of this field is a second place a placeholder could appear. */}
-                <p className="text-slate-300 font-bold leading-relaxed">{g.distress_routes_basis}</p>
+                <p className="text-ink-secondary font-bold leading-relaxed">{g.distress_routes_basis}</p>
               </>
             )}
             {g.distress_routes && g.distress_routes.length > 0 && (
               /* WHERE IT ANSWERS. A route for one named place shown to someone outside it sends them
                  somewhere instead of telling them the truth, so the coverage is on the surface. */
-              <p data-testid="horizon-routes-coverage" className="text-slate-400 text-xs font-bold mt-3">
+              <p data-testid="horizon-routes-coverage" className="text-ink-muted text-xs font-bold mt-3">
                 {g.distress_routes_cover_anywhere
                   ? 'Reviewed as correct wherever the person is: it names no specific service.'
                   : `Reviewed for ${g.distress_routes_jurisdictions.join(', ')} only — a person outside` +
@@ -179,12 +179,12 @@ export const HorizonGuardrails: React.FC = () => {
             )}
           </section>
 
-          <section className="rounded-2xl p-6 border border-slate-800 bg-slate-900/40">
-            <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-3">
+          <section className="rounded-2xl p-6 border border-subtle bg-surface/40">
+            <h2 className="text-sm font-semibold text-ink-muted mb-3">
               What is said when a distress signal is detected
             </h2>
-            <p className="text-slate-200 font-bold leading-relaxed italic">“{g.not_a_person_statement}”</p>
-            <p className="text-slate-500 text-xs font-bold mt-3">
+            <p className="text-ink-secondary font-bold leading-relaxed italic">“{g.not_a_person_statement}”</p>
+            <p className="text-ink-muted text-xs font-bold mt-3">
               AI counsel is withheld. This is a statement about what the platform is, not advice about
               what anyone should do.
             </p>
@@ -192,20 +192,20 @@ export const HorizonGuardrails: React.FC = () => {
 
           <section className="grid gap-4 @[900px]:grid-cols-3">
             {g.gates.map(gate => (
-              <div key={gate.gate} className="rounded-2xl p-5 border border-slate-800 bg-slate-900/40">
-                <div className="flex items-center gap-2 text-amber-400 mb-2">
+              <div key={gate.gate} className="rounded-2xl p-5 border border-subtle bg-surface/40">
+                <div className="flex items-center gap-2 text-warn mb-2">
                   {ICONS[gate.gate]}
                   <h3 className="text-xs font-black uppercase tracking-widest">
                     {gate.gate.replace(/_/g, ' ')}
                   </h3>
                 </div>
-                <p className="text-slate-300 text-sm font-bold leading-relaxed">Refuses: {gate.refuses}</p>
+                <p className="text-ink-secondary text-sm font-bold leading-relaxed">Refuses: {gate.refuses}</p>
                 {/* THE LIMIT, ON EVERY CARD. A verdict without its coverage is what this item exists to
                     prevent: a screen that reads as a clearance because nothing matched. */}
-                <p className="text-slate-500 text-[11px] font-bold leading-relaxed mt-3 border-t border-slate-800 pt-3">
+                <p className="text-ink-muted text-xs font-bold leading-relaxed mt-3 border-t border-subtle pt-3">
                   Did not look at: {gate.limit}
                 </p>
-                <p className="text-amber-400/80 text-[11px] font-black uppercase tracking-wider mt-2">
+                <p className="text-warn text-xs font-black uppercase tracking-wider mt-2">
                   {gate.certifies_absence ? 'certifies absence' : 'certifies no absence'}
                 </p>
               </div>
@@ -213,14 +213,14 @@ export const HorizonGuardrails: React.FC = () => {
           </section>
 
 
-          <section className="rounded-2xl p-6 border border-slate-800 bg-slate-900/40 space-y-3">
-            <p className="text-slate-400 font-bold leading-relaxed">{g.basis}</p>
-            <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 pt-3 border-t border-slate-800">
+          <section className="rounded-2xl p-6 border border-subtle bg-surface/40 space-y-3">
+            <p className="text-ink-muted font-bold leading-relaxed">{g.basis}</p>
+            <h2 className="text-xs font-semibold text-ink-muted pt-3 border-t border-subtle">
               Unchanged and unrelaxed
             </h2>
             <ul className="space-y-1">
               {g.unchanged_refusals.map((r, i) => (
-                <li key={i} className="text-slate-400 text-sm font-bold">· {r}</li>
+                <li key={i} className="text-ink-muted text-sm font-bold">· {r}</li>
               ))}
             </ul>
           </section>
@@ -238,55 +238,55 @@ export const HorizonGuardrails: React.FC = () => {
         data-testid="horizon-seam"
         className="rounded-2xl p-6 border-2 border-sky-500/40 bg-sky-500/5 space-y-3"
       >
-        <h2 className="text-sm font-black uppercase tracking-widest text-sky-400">
+        <h2 className="text-sm font-semibold text-info">
           The seam in front of the domain routes
         </h2>
         {seamErr && (
-          <p role="alert" className="text-vital font-bold">
+          <p role="alert" className="text-danger font-bold">
             {seamErr} Nothing about the seam is shown, because nothing was received — not that it
             observed nothing.
           </p>
         )}
         {s && (
           <>
-            <p className="text-3xl font-black text-sky-400 uppercase tracking-wide">
+            <p className="text-3xl font-black text-info uppercase tracking-wide">
               {s.gates ? 'Gates requests' : 'Observes · does not gate'}
             </p>
             {/* The backend's own sentences, both of them. No second wording of a claim this
                 load-bearing. */}
-            <p className="text-slate-300 font-bold leading-relaxed">{s.gating_basis}</p>
-            <p className="text-slate-400 text-sm font-bold leading-relaxed border-t border-sky-500/20 pt-3">
+            <p className="text-ink-secondary font-bold leading-relaxed">{s.gating_basis}</p>
+            <p className="text-ink-muted text-sm font-bold leading-relaxed border-t border-sky-500/20 pt-3">
               {s.decision_is_constant}
             </p>
-            <p className="text-slate-400 text-sm font-bold leading-relaxed">{s.body_basis}</p>
+            <p className="text-ink-muted text-sm font-bold leading-relaxed">{s.body_basis}</p>
             <dl className="grid gap-3 @[640px]:grid-cols-3 pt-3 border-t border-sky-500/20">
               <div>
-                <dt className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                <dt className="text-xs font-semibold text-ink-muted">
                   Observed this process
                 </dt>
-                <dd className="text-xl font-black text-slate-200">{s.observed_total}</dd>
+                <dd className="text-xl font-black text-ink-secondary">{s.observed_total}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                <dt className="text-xs font-semibold text-ink-muted">
                   Of those, not served
                 </dt>
-                <dd className="text-xl font-black text-slate-200">{s.observed_not_served}</dd>
+                <dd className="text-xl font-black text-ink-secondary">{s.observed_not_served}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                <dt className="text-xs font-semibold text-ink-muted">
                   Observations that failed
                 </dt>
-                <dd className="text-xl font-black text-slate-200">{s.error_count}</dd>
+                <dd className="text-xl font-black text-ink-secondary">{s.error_count}</dd>
               </div>
             </dl>
-            <p className="text-slate-500 text-xs font-bold leading-relaxed">{s.basis}</p>
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-500 pt-3 border-t border-sky-500/20">
+            <p className="text-ink-muted text-xs font-bold leading-relaxed">{s.basis}</p>
+            <h3 className="text-xs font-semibold text-ink-muted pt-3 border-t border-sky-500/20">
               Deliberately not observed
             </h3>
             <ul className="space-y-1">
               {Object.entries(s.not_observed_kinds).map(([k, why]) => (
-                <li key={k} className="text-slate-400 text-sm font-bold leading-relaxed">
-                  · <span className="text-slate-300">{k}</span> — {why}
+                <li key={k} className="text-ink-muted text-sm font-bold leading-relaxed">
+                  · <span className="text-ink-secondary">{k}</span> — {why}
                 </li>
               ))}
             </ul>

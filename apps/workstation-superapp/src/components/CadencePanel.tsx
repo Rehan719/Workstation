@@ -18,17 +18,17 @@ export const CadencePanel: React.FC<{ scope: string }> = ({ scope }) => {
   }, [scope]);
   return (
     <div className="space-y-2" data-testid="cadence-panel">
-      <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Living cadence (§17.3)</h3>
-      {err && <p className="text-[10px] text-vital">{err}</p>}
+      <h3 className="text-xs font-semibold text-ink-muted">Living cadence (§17.3)</h3>
+      {err && <p className="text-xs text-danger">{err}</p>}
       {st && Object.entries(st.layers || {}).map(([layer, l]: [string, any]) => (
-        <p key={layer} className="text-[10px] text-slate-400" data-testid={`cadence-layer-${layer}`}>
-          <span className="font-black uppercase text-slate-300">{layer.replace('_', ' ')}</span> ({l.period}):{' '}
+        <p key={layer} className="text-xs text-ink-muted" data-testid={`cadence-layer-${layer}`}>
+          <span className="font-black uppercase text-ink-secondary">{layer.replace('_', ' ')}</span> ({l.period}):{' '}
           {l.ever_refreshed ? `last refreshed ${String(l.last_refresh_at).slice(0, 10)} · ${l.refresh_count} on record` : 'never refreshed'}
           {' · '}{l.due?.due ? 'DUE' : 'not due'} — {l.due?.reason}
           {/* P3.30 (ledger v13 R3[7], v16 R3.9) — what served the latest refresh and on what basis, as body text:
               the layer's sentence is derived from the plan's own counts unless a caller supplied it. */}
           {l.latest && (
-            <span className="block text-[9px] text-amber-300/80" data-testid={`cadence-source-${layer}`}>
+            <span className="block text-xs text-warn" data-testid={`cadence-source-${layer}`}>
               latest refresh served by {String(l.latest.served_by ?? 'not recorded')}
               {l.latest.applied === false ? ' — kept as a proposal, not written to the plan' : ''}
               {l.latest.provenance_basis ? `. ${String(l.latest.provenance_basis)}` : '. No basis was recorded for it.'}
@@ -36,7 +36,7 @@ export const CadencePanel: React.FC<{ scope: string }> = ({ scope }) => {
           )}
         </p>
       ))}
-      {st?.signals_basis && <p className="text-[9px] text-amber-300/80" data-testid="cadence-signals">{st.signals_basis}.</p>}
+      {st?.signals_basis && <p className="text-xs text-warn" data-testid="cadence-signals">{st.signals_basis}.</p>}
     </div>
   );
 };

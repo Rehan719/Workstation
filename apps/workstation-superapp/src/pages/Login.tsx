@@ -141,8 +141,8 @@ export const Login: React.FC = () => {
   return (
     <div className="max-w-lg mx-auto space-y-8 pb-24 pt-10">
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">Workstation IDBO · Access</p>
-        <h1 className="text-4xl font-black tracking-tight text-white uppercase italic">Sign in</h1>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">Workstation IDBO · Access</p>
+        <h1 className="text-4xl font-black tracking-tight text-ink uppercase italic">Sign in</h1>
       </header>
 
       {/* W1253 - a session that ended says so, in plain words, and what happens once the person signs in again */}
@@ -151,7 +151,7 @@ export const Login: React.FC = () => {
           <div role="status" data-testid="session-ended" className="space-y-1">
             <p className="text-sm text-sky-200 font-bold">{endedWhy ?? 'Your session ended. Sign in again to carry on.'}</p>
             {back !== '/' && (
-              <p data-testid="session-ended-back" className="text-[11px] text-slate-300 leading-relaxed">
+              <p data-testid="session-ended-back" className="text-xs text-ink-secondary leading-relaxed">
                 Once you are signed in you will go back to the page you were on. What you were typing in the Genesis idea
                 box or in an enterprise's Converse box is still there.
               </p>
@@ -162,7 +162,7 @@ export const Login: React.FC = () => {
 
       {who?.mode === 'auth-off' && (
         <Card className="p-5 border-amber-500/30 bg-amber-500/5">
-          <p className="text-[11px] text-amber-300 font-bold flex items-center gap-2"><ShieldCheck size={14} />
+          <p className="text-xs text-warn font-bold flex items-center gap-2"><ShieldCheck size={14} />
             Single-user mode — authentication is currently OFF (AUTH_ENABLED=false), so the whole
             platform is open without a sign-in. Multi-user isolation activates when the Owner enables auth.</p>
         </Card>
@@ -170,56 +170,56 @@ export const Login: React.FC = () => {
 
       {/* W930 - a session the server's answer did not settle is said, never shown as auth off */}
       {who?.mode === 'unknown' && (
-        <p role="status" data-testid="session-not-known" className="text-[11px] text-amber-300 font-bold">
+        <p role="status" data-testid="session-not-known" className="text-xs text-warn font-bold">
           Whether you are signed in is not known: {who.basis}
         </p>
       )}
 
       {who?.mode !== 'authenticated' && step && (
         <Card className="p-6 space-y-4">
-          <p data-testid="second-factor-step" className="text-sm text-white font-bold flex items-center gap-2"><ShieldCheck size={14} />
+          <p data-testid="second-factor-step" className="text-sm text-ink font-bold flex items-center gap-2"><ShieldCheck size={14} />
             {useRecovery ? 'Type one of your recovery codes. Each works once.' : 'Type the code your authenticator app shows.'}</p>
-          <p className="text-[11px] text-slate-400 leading-relaxed">{step.said}</p>
+          <p className="text-xs text-ink-muted leading-relaxed">{step.said}</p>
           <input data-testid="second-factor-code" value={code} onChange={e => setCode(e.target.value)}
             placeholder={useRecovery ? 'Recovery code' : '6-digit code'} autoComplete="one-time-code"
             inputMode={useRecovery ? 'text' : 'numeric'} onKeyDown={e => e.key === 'Enter' && verify()}
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
           <div className="flex items-center gap-3">
-            <Button onClick={verify} disabled={busy || !code.trim()} data-testid="second-factor-verify" className="flex items-center gap-2 bg-highlight text-sovereign text-sm">
+            <Button onClick={verify} disabled={busy || !code.trim()} data-testid="second-factor-verify" className="flex items-center gap-2 bg-highlight text-accent-ink text-sm">
               {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Verify
             </Button>
             <button type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(''); }}
-              className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              className="text-xs font-black uppercase tracking-[0.2em] text-ink-muted">
               {useRecovery ? 'Use a code from the app' : 'Use a recovery code'}
             </button>
             <button type="button" onClick={() => { setStep(null); setCode(''); setError(''); }}
-              className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Start again</button>
+              className="text-xs font-black uppercase tracking-[0.2em] text-ink-muted">Start again</button>
           </div>
-          {error && <p className="text-vital text-xs font-bold">{error}</p>}
-          <p className="text-[10px] text-slate-500">Lost the app and the recovery codes? The platform's administrator can reset a
+          {error && <p className="text-danger text-xs font-bold">{error}</p>}
+          <p className="text-xs text-ink-muted">Lost the app and the recovery codes? The platform's administrator can reset a
             learner's second factor; the Owner resets an administrator's on the machine.</p>
         </Card>
       )}
 
       {who?.mode === 'authenticated' ? (
         <Card className="p-6 space-y-3">
-          <p className="text-sm text-white font-black">Signed in as {who.username} <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-highlight/15 text-highlight ml-1">{who.role}</span></p>
-          <Button onClick={logout} className="bg-slate-800 text-white text-xs">Sign out</Button>
+          <p className="text-sm text-ink font-black">Signed in as {who.username} <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-highlight/15 text-highlight ml-1">{who.role}</span></p>
+          <Button onClick={logout} className="bg-surface-raised text-ink text-xs">Sign out</Button>
         </Card>
       ) : step ? null : (
         <Card className="p-6 space-y-4">
           <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Username" autoComplete="username"
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
           <input value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" type="password" autoComplete="current-password"
             onKeyDown={e => e.key === 'Enter' && login()}
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
           <div className="flex items-center gap-3">
-            <Button onClick={login} disabled={busy || !username.trim() || !password} className="flex items-center gap-2 bg-highlight text-sovereign text-sm">
+            <Button onClick={login} disabled={busy || !username.trim() || !password} className="flex items-center gap-2 bg-highlight text-accent-ink text-sm">
               {busy ? <Loader2 size={15} className="animate-spin" /> : <LogIn size={15} />} Sign in
             </Button>
-            {error && <p className="text-vital text-xs font-bold">{error}</p>}
+            {error && <p className="text-danger text-xs font-bold">{error}</p>}
           </div>
-          <p className="text-[10px] text-slate-500 flex items-center gap-1.5" data-testid="signup-state"><KeyRound size={12} />
+          <p className="text-xs text-ink-muted flex items-center gap-1.5" data-testid="signup-state"><KeyRound size={12} />
             {cfgErr ? `Whether self-serve signup is on could not be read (${cfgErr}).`
               : cfg === null ? 'Reading whether self-serve signup is on…'
               : cfg.self_serve_signup_enabled
@@ -231,36 +231,36 @@ export const Login: React.FC = () => {
       {/* W297 — self-serve signup: rendered ONLY when the Owner's flag is genuinely on */}
       {who?.mode !== 'authenticated' && cfg?.self_serve_signup_enabled && (
         <Card className="p-6 space-y-3 border-emerald-500/30">
-          <p className="text-[10px] font-black uppercase tracking-widest text-emerald-400 flex items-center gap-2"><UserPlus size={13} /> Create an account (Owner-enabled self-serve)</p>
+          <p className="text-xs font-semibold text-ok flex items-center gap-2"><UserPlus size={13} /> Create an account (Owner-enabled self-serve)</p>
           <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-2">
             <input value={su.username} onChange={e => setSu({ ...su, username: e.target.value })} placeholder="Username (≥3 chars)"
-              className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white" />
+              className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink" />
             <input value={su.password} onChange={e => setSu({ ...su, password: e.target.value })} placeholder="Password (≥8 chars)" type="password"
-              className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white" />
+              className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink" />
           </div>
           <div className="flex items-center gap-3">
-            <Button onClick={signup} className="bg-emerald-500/20 text-emerald-300 text-xs">Create account</Button>
-            {suMsg && <p className="text-[11px] text-slate-400">{suMsg}</p>}
+            <Button onClick={signup} className="bg-emerald-500/20 text-ok text-xs">Create account</Button>
+            {suMsg && <p className="text-xs text-ink-muted">{suMsg}</p>}
           </div>
         </Card>
       )}
 
       {who?.mode === 'authenticated' && who.role === 'admin' && (
         <Card className="p-6 space-y-3 border-sky-500/30">
-          <p className="text-[10px] font-black uppercase tracking-widest text-sky-300 flex items-center gap-2"><UserPlus size={13} /> Add a user (Owner-curated registration)</p>
+          <p className="text-xs font-semibold text-info flex items-center gap-2"><UserPlus size={13} /> Add a user (Owner-curated registration)</p>
           <div className="grid grid-cols-1 @[480px]:grid-cols-3 gap-2">
             <input value={nu.username} onChange={e => setNu({ ...nu, username: e.target.value })} placeholder="Username"
-              className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white" />
+              className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink" />
             <input value={nu.password} onChange={e => setNu({ ...nu, password: e.target.value })} placeholder="Password" type="password"
-              className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white" />
+              className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink" />
             <select value={nu.role} onChange={e => setNu({ ...nu, role: e.target.value })}
-              className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
+              className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink">
               <option value="user">user</option><option value="viewer">viewer</option><option value="admin">admin</option>
             </select>
           </div>
           <div className="flex items-center gap-3">
-            <Button onClick={addUser} className="bg-sky-500/20 text-sky-300 text-xs">Create user</Button>
-            {nuMsg && <p className="text-[11px] text-slate-400">{nuMsg}</p>}
+            <Button onClick={addUser} className="bg-sky-500/20 text-info text-xs">Create user</Button>
+            {nuMsg && <p className="text-xs text-ink-muted">{nuMsg}</p>}
           </div>
         </Card>
       )}

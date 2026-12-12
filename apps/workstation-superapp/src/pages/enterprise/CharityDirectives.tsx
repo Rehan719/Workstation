@@ -122,18 +122,18 @@ export const CharityDirectives: React.FC = () => {
   return (
     <Card className="p-5 space-y-4">
       <div>
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+        <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2">
           <HeartHandshake size={14} /> §5 · Charity directives
         </h3>
-        <p className="text-slate-500 text-xs font-semibold mt-2 leading-relaxed max-w-3xl">
+        <p className="text-ink-muted text-xs font-semibold mt-2 leading-relaxed max-w-3xl">
           Where the charity stage of the profit waterfall is directed, and what it must never fund.
-          These govern allocation of <span className="text-slate-400">virtual WST</span> — no real
+          These govern allocation of <span className="text-ink-muted">virtual WST</span> — no real
           money moves, and live charity rails stay gated behind your authorisation and a compliance
           review.
         </p>
         {loaded && (
           <>
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mt-2"
+          <p className="text-xs font-semibold text-ink-muted mt-2"
              data-testid="directives-provenance">
             {loaded.priorities_source === 'owner'
               ? `set by you · ${loaded.updated_at ?? 'no timestamp recorded'}`
@@ -144,12 +144,12 @@ export const CharityDirectives: React.FC = () => {
                   : `still on defaults${loaded.source ? ` · ${loaded.source}` : ''}`}
           </p>
           {loaded.priorities_source !== 'owner' && loaded.priorities_note && (
-            <p className="text-[9px] text-amber-400 font-bold mt-1" data-testid="directives-note">
+            <p className="text-xs text-warn font-bold mt-1" data-testid="directives-note">
               {loaded.priorities_note}
             </p>
           )}
           {loaded.directives_match_note && (
-            <p className={`text-[9px] font-bold mt-1 ${((loaded.priorities_unknown?.length ?? 0) + (loaded.exclusions_unknown?.length ?? 0)) > 0 ? 'text-amber-400' : 'text-slate-500'}`}
+            <p className={`text-xs font-bold mt-1 ${((loaded.priorities_unknown?.length ?? 0) + (loaded.exclusions_unknown?.length ?? 0)) > 0 ? 'text-warn' : 'text-ink-muted'}`}
                data-testid="directives-match-note">
               {loaded.directives_match_note}
             </p>
@@ -161,46 +161,46 @@ export const CharityDirectives: React.FC = () => {
       <ReadFailures failures={readFailures} />
       {/* W1002 - until the directives are read the form holds nothing read: it says so, and is not offered */}
       <label className="flex flex-col gap-1">
-        <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">Priorities (comma-separated)</span>
+        <span className="text-xs font-semibold text-ink-muted">Priorities (comma-separated)</span>
         <input value={priorities} onChange={e => setPriorities(e.target.value)}
           aria-label="Charity priorities" disabled={!loaded}
           placeholder={loaded ? 'clean_water, orphan_sponsorship, …' : 'not read'}
-          className="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
+          className="bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink" />
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">Exclusions — never funded (comma-separated)</span>
+        <span className="text-xs font-semibold text-ink-muted">Exclusions — never funded (comma-separated)</span>
         <input value={exclusions} onChange={e => setExclusions(e.target.value)}
           aria-label="Charity exclusions" disabled={!loaded}
           placeholder={loaded ? 'none set' : 'not read'}
-          className="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
+          className="bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink" />
       </label>
 
       <label className="flex items-center gap-2 cursor-pointer">
         <input type="checkbox" checked={require100} onChange={e => setRequire100(e.target.checked)} disabled={!loaded}
           aria-label="Require 100% of the charity allocation to reach the cause"
           className="accent-aura" />
-        <span className="text-[10px] font-bold text-slate-400">
+        <span className="text-xs font-bold text-ink-muted">
           Require 100% of the charity allocation to reach the cause (no deductions)
         </span>
       </label>
 
       {error && (
         <div role="alert" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
-          <AlertTriangle size={12} className="text-vital shrink-0 mt-0.5" />
-          <p className="text-[10px] font-bold text-vital leading-relaxed" data-testid="directives-save-error">{error}</p>
+          <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
+          <p className="text-xs font-bold text-danger leading-relaxed" data-testid="directives-save-error">{error}</p>
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded-xl border border-aura/30 bg-aura/10 px-3 py-2">
-          <p className="text-[10px] font-bold text-aura leading-relaxed">{notice}</p>
+        <div role="status" className="rounded-xl border border-aura/30 bg-accent/10 px-3 py-2">
+          <p className="text-xs font-bold text-accent leading-relaxed">{notice}</p>
         </div>
       )}
 
       {unmatched.length > 0 && (
         <div role="alert" className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-          <AlertTriangle size={12} className="text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-[10px] font-bold text-amber-400 leading-relaxed">
+          <AlertTriangle size={12} className="text-warn shrink-0 mt-0.5" />
+          <p className="text-xs font-bold text-warn leading-relaxed">
             {unmatched.join(', ')} match{unmatched.length === 1 ? 'es' : ''} no cause in the pool below — a
             mistyped id saves fine but silently steers nothing. Use the exact ids shown.
           </p>
@@ -216,35 +216,35 @@ export const CharityDirectives: React.FC = () => {
 
       {/* W442 — the ranked pool these directives act on, rendered where they are edited so the
           Owner can SEE the re-ranking (and the exact ids). */}
-      <div className="pt-2 border-t border-slate-900">
-        <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-2">
+      <div className="pt-2 border-t border-subtle">
+        <p className="text-xs font-semibold text-ink-muted mb-2">
           Charity candidates — the ranked pool (weights are curated editorial values, not measurements)
         </p>
         {/* W1002 - with the pool unread, the ids typed are checked against nothing: said, not left silent */}
         {readFailures['the charity candidates'] && (
-          <p className="text-[10px] font-bold text-amber-400" data-testid="directives-ids-unchecked">
+          <p className="text-xs font-bold text-warn" data-testid="directives-ids-unchecked">
             The ids typed here are not checked against the causes: the charity candidates could not be read.
           </p>
         )}
         <div className="space-y-1.5">
           {pool.map(c => (
-            <div key={c.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-slate-900 text-[10px]">
+            <div key={c.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-overlay border border-subtle text-xs">
               <div className="min-w-0 flex items-center gap-2">
-                <span className="font-mono text-slate-500 shrink-0">{c.id}</span>
-                <span className="text-slate-300 font-bold truncate">{c.cause}</span>
+                <span className="font-mono text-ink-muted shrink-0">{c.id}</span>
+                <span className="text-ink-secondary font-bold truncate">{c.cause}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className={`px-1.5 py-0.5 rounded font-black uppercase text-[8px] ${String(c.weights_source || '').startsWith('owner_signal') ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-800 text-slate-400'}`}
+                <span className={`px-1.5 py-0.5 rounded font-black uppercase text-xs ${String(c.weights_source || '').startsWith('owner_signal') ? 'bg-amber-500/15 text-warn' : 'bg-surface-raised text-ink-muted'}`}
                   title={c.weights_source}>
                   {String(c.weights_source || 'curated').startsWith('owner_signal') ? 'ingested (caller-asserted)' : 'curated'}
                 </span>
-                <span className="font-mono text-slate-400">score {c.score}</span>
+                <span className="font-mono text-ink-muted">score {c.score}</span>
               </div>
             </div>
           ))}
         </div>
         {loaded?.live_signals && (
-          <p className="text-[9px] text-slate-600 mt-2">
+          <p className="text-xs text-ink-muted mt-2">
             Live signal ingestion: {loaded.live_signals.enabled
               ? `ENABLED — ${loaded.live_signals.approved_signal_count} approved signal${loaded.live_signals.approved_signal_count === 1 ? '' : 's'} in the pool (values are caller-asserted, labelled as such)`
               : 'disabled — Owner-gated; no fabricated feeds'}. 100%-donation flags are eligibility rules, verified: not_checked.

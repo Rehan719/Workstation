@@ -58,46 +58,46 @@ export const SetPassword: React.FC = () => {
   return (
     <div className="max-w-lg mx-auto space-y-8 pb-24 pt-10">
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">Workstation IDBO · Access</p>
-        <h1 className="text-4xl font-black tracking-tight text-white uppercase italic">Set your password</h1>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">Workstation IDBO · Access</p>
+        <h1 className="text-4xl font-black tracking-tight text-ink uppercase italic">Set your password</h1>
       </header>
 
       {setFor ? (
         <Card className="p-6 space-y-3" data-testid="password-set">
-          <p role="status" className="text-sm text-white font-bold">
+          <p role="status" className="text-sm text-ink font-bold">
             Your password is set. Sign in with {setFor} and your new password.
           </p>
-          <p className="text-[11px] text-slate-400">This page signed you in to nothing, and the link no longer works.</p>
+          <p className="text-xs text-ink-muted">This page signed you in to nothing, and the link no longer works.</p>
           <Link to="/login" className="text-xs text-highlight font-bold underline">Go to the sign-in page</Link>
         </Card>
       ) : token === null ? (
-        <p className="text-[11px] text-slate-400">Reading the link…</p>
+        <p className="text-xs text-ink-muted">Reading the link…</p>
       ) : token === '' ? (
         <Card className="p-6" data-testid="no-link">
-          <p role="status" className="text-sm text-amber-300 font-bold">
+          <p role="status" className="text-sm text-warn font-bold">
             This address holds no set-password link. Open the link from the message you were sent, whole, or ask the
             person who sent it for a new one.
           </p>
         </Card>
       ) : (
         <Card className="p-6 space-y-4">
-          <p className="text-[11px] text-slate-400 leading-relaxed">
+          <p className="text-xs text-ink-muted leading-relaxed">
             Choose a password of at least {MIN_LENGTH} characters and type it twice. The link works once: once your
             password is set, you sign in on the sign-in page.
           </p>
           <input value={password} onChange={e => setPassword(e.target.value)} placeholder="New password" type="password"
             autoComplete="new-password" aria-label="New password"
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted" />
           <input value={again} onChange={e => setAgain(e.target.value)} placeholder="The same password again" type="password"
             autoComplete="new-password" aria-label="The same password again" onKeyDown={e => e.key === 'Enter' && send()}
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted" />
           <div className="flex items-center gap-3">
             <Button onClick={send} disabled={busy || !password || !again}
-              className="flex items-center gap-2 bg-highlight text-sovereign text-sm">
+              className="flex items-center gap-2 bg-highlight text-accent-ink text-sm">
               {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Set my password
             </Button>
           </div>
-          {error && <p role="alert" data-testid="set-password-error" className="text-vital text-xs font-bold">{error}</p>}
+          {error && <p role="alert" data-testid="set-password-error" className="text-danger text-xs font-bold">{error}</p>}
         </Card>
       )}
     </div>

@@ -19,23 +19,23 @@ const USES: [string, string][] = [
   ['workplace', 'in a workplace'], ['road', 'on a road'], ['footway', 'on a public footway'], ['air', 'in the air'],
   ['elsewhere', 'somewhere else'],
 ];
-const field = 'w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200';
-const button = 'px-3 py-1.5 rounded-lg bg-slate-800 text-[10px] font-black uppercase tracking-widest text-aura disabled:opacity-40';
+const field = 'w-full p-2 rounded-lg bg-overlay border border-subtle text-xs text-ink-secondary';
+const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40';
 
 //  one fact, as the route answered it: each piece of evidence with who attached it, when, when it lapses and its
 //  state, or the route's own "not evidenced"
 function FactBlock({ f }: { f: any }) {
   return (
-    <li data-testid="asset-fact" className="text-[11px] text-slate-300">
-      <span className="font-black text-slate-100">{f.name}</span>{': '}
+    <li data-testid="asset-fact" className="text-xs text-ink-secondary">
+      <span className="font-black text-ink-secondary">{f.name}</span>{': '}
       {(f.evidence ?? []).length === 0 ? (
-        <span className="text-slate-500">{f.said}</span>
+        <span className="text-ink-muted">{f.said}</span>
       ) : (
         <span>
           {(f.evidence ?? []).map((e: any) => (
             <span key={e.id} data-testid="asset-evidence" className="block">
               {`${e.evidence}${e.named_person ? `, declared by ${e.named_person}` : ''} - attached by ${e.attached_by} at ${e.attached_at}, lapses on ${e.lapses_on}: ${e.state}`}
-              {e.withdrawn_because && <span data-testid="asset-withdrawn" className="block text-amber-300">{`Withdrawn: ${e.withdrawn_because}`}</span>}
+              {e.withdrawn_because && <span data-testid="asset-withdrawn" className="block text-warn">{`Withdrawn: ${e.withdrawn_because}`}</span>}
             </span>
           ))}
         </span>
@@ -149,26 +149,26 @@ export default function AssetsPanel() {
   return (
     <div className="space-y-6" data-testid="assets-panel">
       <div className="space-y-1">
-        <h3 className="text-lg font-black text-white uppercase tracking-tight">Physical assets held under these agreements</h3>
-        <p className="text-[11px] text-slate-400">
+        <h3 className="text-lg font-black text-ink uppercase tracking-tight">Physical assets held under these agreements</h3>
+        <p className="text-xs text-ink-muted">
           A vehicle, a robot, a drone or an instrument, as a record and its evidence: six facts kept apart, each with who
           attached it, when and when it lapses.
         </p>
-        {list?.controlled_basis && <p data-testid="assets-not-controlled" className="text-[10px] text-amber-300">{list.controlled_basis}</p>}
+        {list?.controlled_basis && <p data-testid="assets-not-controlled" className="text-xs text-warn">{list.controlled_basis}</p>}
       </div>
 
-      {list === null && !listErr && <p className="text-[11px] text-slate-500">Reading the asset records…</p>}
-      {listErr && <p data-testid="assets-unread" className="text-[11px] text-rose-300">{listErr}</p>}
-      {list && list.kept === false && <p data-testid="assets-not-kept" className="text-[11px] text-amber-300">{list.not_kept_because}</p>}
+      {list === null && !listErr && <p className="text-xs text-ink-muted">Reading the asset records…</p>}
+      {listErr && <p data-testid="assets-unread" className="text-xs text-danger">{listErr}</p>}
+      {list && list.kept === false && <p data-testid="assets-not-kept" className="text-xs text-warn">{list.not_kept_because}</p>}
 
       {list && list.kept === true && (
         <>
-          {list.judged_basis && <p data-testid="assets-not-judged" className="text-[10px] text-slate-400">{list.judged_basis}</p>}
+          {list.judged_basis && <p data-testid="assets-not-judged" className="text-xs text-ink-muted">{list.judged_basis}</p>}
           <section className="space-y-2">
-            <h4 className="text-[11px] font-black text-slate-200 uppercase tracking-widest">Enter an asset</h4>
-            {!choices && !partiesErr && !agreementsErr && <p className="text-[11px] text-slate-500">Reading the parties and agreements…</p>}
-            {partiesErr && <p data-testid="assets-parties-unread" className="text-[11px] text-rose-300">{partiesErr}</p>}
-            {agreementsErr && <p data-testid="assets-agreements-unread" className="text-[11px] text-rose-300">{agreementsErr}</p>}
+            <h4 className="text-xs font-black text-ink-secondary uppercase tracking-widest">Enter an asset</h4>
+            {!choices && !partiesErr && !agreementsErr && <p className="text-xs text-ink-muted">Reading the parties and agreements…</p>}
+            {partiesErr && <p data-testid="assets-parties-unread" className="text-xs text-danger">{partiesErr}</p>}
+            {agreementsErr && <p data-testid="assets-agreements-unread" className="text-xs text-danger">{agreementsErr}</p>}
             {choices && (
               <div className="grid grid-cols-2 gap-2" data-testid="assets-form">
                 <input aria-label="What the asset is" className={field} placeholder="What it is, as you would describe it" value={a.what} onChange={e => setA({ ...a, what: e.target.value })} />
@@ -192,16 +192,16 @@ export default function AssetsPanel() {
               </div>
             )}
             {choices && <button type="button" className={button} disabled={busy === 'asset'} onClick={enter}>Enter this asset</button>}
-            {errs.asset && <p data-testid="assets-error" className="text-[11px] text-rose-300">{errs.asset}</p>}
+            {errs.asset && <p data-testid="assets-error" className="text-xs text-danger">{errs.asset}</p>}
           </section>
 
           <section className="space-y-2">
-            <h4 className="text-[11px] font-black text-slate-200 uppercase tracking-widest">Asset records</h4>
-            {(list.assets ?? []).length === 0 && <p data-testid="assets-none" className="text-[11px] text-slate-500">No asset is recorded yet.</p>}
+            <h4 className="text-xs font-black text-ink-secondary uppercase tracking-widest">Asset records</h4>
+            {(list.assets ?? []).length === 0 && <p data-testid="assets-none" className="text-xs text-ink-muted">No asset is recorded yet.</p>}
             <ul className="space-y-1">
               {(list.assets ?? []).map((x: any) => (
                 <li key={x.id} data-testid="asset-row">
-                  <button type="button" className="text-left text-[11px] text-sky-300 underline" onClick={() => openRecord(x.id)}>
+                  <button type="button" className="text-left text-xs text-info underline" onClick={() => openRecord(x.id)}>
                     {`${x.what} - held under ${x.held_under?.title ?? x.held_under?.agreement_id}`}
                   </button>
                 </li>
@@ -209,46 +209,46 @@ export default function AssetsPanel() {
             </ul>
           </section>
 
-          {openErr && <p data-testid="asset-open-error" className="text-[11px] text-rose-300">{openErr}</p>}
+          {openErr && <p data-testid="asset-open-error" className="text-xs text-danger">{openErr}</p>}
           {open && (
-            <section className="space-y-3 p-4 rounded-xl border border-slate-800" data-testid="asset-open">
-              <h4 className="text-[12px] font-black text-white">{open.what}</h4>
+            <section className="space-y-3 p-4 rounded-xl border border-subtle" data-testid="asset-open">
+              <h4 className="text-[12px] font-black text-ink">{open.what}</h4>
               {/* W1751 (FU-1973) - the entity of the person's own it concerns, never its owner or possessor */}
               {open.concerns_entity && (
-                <p data-testid="asset-concerns" className="text-[10px] text-slate-400">{`It concerns your entity ${open.concerns_entity}. ${open.concerns_basis ?? ''}`}</p>
+                <p data-testid="asset-concerns" className="text-xs text-ink-muted">{`It concerns your entity ${open.concerns_entity}. ${open.concerns_basis ?? ''}`}</p>
               )}
-              <p data-testid="asset-held" className="text-[10px] text-slate-400">
+              <p data-testid="asset-held" className="text-xs text-ink-muted">
                 {`Owned by ${open.owned_by?.name ?? open.owned_by?.party_id}; possessed by ${open.possessed_by?.name ?? open.possessed_by?.party_id}; held under ${open.held_under?.title ?? open.held_under?.agreement_id}. ${open.held_under?.basis}`}
               </p>
               {/* W1811 (P5.18 clause 6) - the equipment arrangements that name this record, as the route lists them */}
               {(open.arrangements ?? []).map((g: any) => (
-                <p key={g.arrangement_id} data-testid="asset-arrangement" className="text-[10px] text-slate-400">
+                <p key={g.arrangement_id} data-testid="asset-arrangement" className="text-xs text-ink-muted">
                   {`Named by the equipment arrangement ${g.arrangement_id} on ${g.agreement_title ?? g.agreement_id}${g.kind ? `, as the document states it: ${g.kind}` : ''}.`}
                 </p>
               ))}
               <ul className="space-y-1">{(open.facts ?? []).map((f: any) => <FactBlock key={f.fact} f={f} />)}</ul>
               <div className="space-y-1" data-testid="asset-rules">
-                <p className="text-[11px] font-black text-slate-100">
+                <p className="text-xs font-black text-ink-secondary">
                   {open.rules?.use_name ? `Which rules apply, used ${open.rules.use_name}` : 'Which rules apply'}
                 </p>
                 {(open.rules?.rows ?? []).length === 0 ? (
-                  <p data-testid="asset-rules-said" className="text-[11px] text-amber-300">{open.rules?.said}</p>
+                  <p data-testid="asset-rules-said" className="text-xs text-warn">{open.rules?.said}</p>
                 ) : (
                   <ul className="space-y-1">
                     {(open.rules?.rows ?? []).map((r: any) => (
-                      <li key={r.id} data-testid="asset-rule-row" className="text-[10px] text-slate-300">
+                      <li key={r.id} data-testid="asset-rule-row" className="text-xs text-ink-secondary">
                         {r.said ? `${r.id}: ${r.said}` : `${(r.names ?? [r.id])[0]} (${r.kind}, ${(r.nation ?? []).join(', ')}): read on ${r.read_on}, by ${r.read_by}. It says: ${r.says} Not read: ${r.not_read}.${r.stands && r.stands !== 'current' ? ` Marked ${r.stands} in the register.` : ''}${r.recently_checked ? '' : ` Not recently checked: ${r.checked_basis}.`}`}
                       </li>
                     ))}
                   </ul>
                 )}
-                <p data-testid="asset-rules-basis" className="text-[10px] text-slate-500">{open.rules?.basis}</p>
+                <p data-testid="asset-rules-basis" className="text-xs text-ink-muted">{open.rules?.basis}</p>
                 <select aria-label="It would be used" className={field} value={use} onChange={e => setUse(e.target.value)}>
                   <option value="">It would be used: choose</option>
                   {USES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
                 </select>
                 <button type="button" className={button} disabled={busy === 'use'} onClick={recordUse}>Record where it would be used</button>
-                {errs.use && <p data-testid="asset-use-error" className="text-[11px] text-rose-300">{errs.use}</p>}
+                {errs.use && <p data-testid="asset-use-error" className="text-xs text-danger">{errs.use}</p>}
               </div>
               <div className="space-y-1" data-testid="asset-evidence-form">
                 <select aria-label="Evidence for" className={field} value={ev.fact} onChange={e => setEv({ ...ev, fact: e.target.value })}>
@@ -260,7 +260,7 @@ export default function AssetsPanel() {
                   <input aria-label="The person declaring it ready" className={field} placeholder="Who declares it ready" value={ev.named_person} onChange={e => setEv({ ...ev, named_person: e.target.value })} />
                 )}
                 <button type="button" className={button} disabled={busy === 'evidence'} onClick={attach}>Attach this evidence</button>
-                {errs.evidence && <p data-testid="asset-evidence-error" className="text-[11px] text-rose-300">{errs.evidence}</p>}
+                {errs.evidence && <p data-testid="asset-evidence-error" className="text-xs text-danger">{errs.evidence}</p>}
               </div>
             </section>
           )}

@@ -46,7 +46,7 @@ export const ServingNow: React.FC<{ className?: string }> = ({ className }) => {
   const status = useServingStatus();
   if (status === undefined) return null;
   return (
-    <p data-testid="serving-now" className={className ?? 'text-[10px] text-amber-400/80 mt-1 max-w-2xl leading-relaxed'}>
+    <p data-testid="serving-now" className={className ?? 'text-xs text-warn mt-1 max-w-2xl leading-relaxed'}>
       {servingSentence(status)}
     </p>
   );

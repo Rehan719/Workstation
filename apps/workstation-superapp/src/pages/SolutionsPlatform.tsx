@@ -77,8 +77,8 @@ const DEPLOY_MODES = [
 
 const PHASES = [
   { id: 'design', label: 'Design',  icon: Brain,   color: 'text-violet-400',   bg: 'bg-violet-500/10 border-violet-500/20', active: 'border-violet-500' },
-  { id: 'build',  label: 'Build',   icon: Wrench,  color: 'text-amber-400',    bg: 'bg-amber-500/10 border-amber-500/20',   active: 'border-amber-500' },
-  { id: 'launch', label: 'Launch',  icon: Rocket,  color: 'text-emerald-400',  bg: 'bg-emerald-500/10 border-emerald-500/20', active: 'border-emerald-500' },
+  { id: 'build',  label: 'Build',   icon: Wrench,  color: 'text-warn',    bg: 'bg-amber-500/10 border-amber-500/20',   active: 'border-amber-500' },
+  { id: 'launch', label: 'Launch',  icon: Rocket,  color: 'text-ok',  bg: 'bg-emerald-500/10 border-emerald-500/20', active: 'border-emerald-500' },
 ] as const;
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -300,10 +300,10 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
       {/* Header */}
       <header>
-        <h1 className="text-3xl @[440px]:text-4xl @[900px]:text-5xl font-black mb-1 text-white tracking-tighter uppercase italic break-words">
-          Solutions <span className="text-aura">Platform</span>
+        <h1 className="text-3xl @[440px]:text-4xl @[900px]:text-5xl font-black mb-1 text-ink tracking-tighter uppercase italic break-words">
+          Solutions <span className="text-accent">Platform</span>
         </h1>
-        <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">
+        <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">
           Design · Build · Launch — AI-Mediated Sovereign Solutions
         </p>
       </header>
@@ -321,11 +321,11 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                 type="button"
                 onClick={() => unlocked && setActivePhase(phase.id as Phase)}
                 disabled={!unlocked}
-                className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border-2 transition-all font-black text-[10px] uppercase tracking-widest ${
+                className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border-2 transition-all font-semibold text-xs ${
                   isActive ? `${phase.bg} ${phase.active} ${phase.color}` :
-                  st === 'done' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' :
-                  unlocked ? 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-700 hover:text-white' :
-                  'bg-slate-950 border-slate-900 text-slate-700 cursor-not-allowed'
+                  st === 'done' ? 'bg-emerald-500/10 border-emerald-500/30 text-ok' :
+                  unlocked ? 'bg-surface border-subtle text-ink-muted hover:border-subtle hover:text-ink' :
+                  'bg-overlay border-subtle text-ink-muted cursor-not-allowed'
                 }`}
               >
                 {st === 'done' ? <CheckCircle2 size={14} /> : <Icon size={14} />}
@@ -333,7 +333,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                 {st === 'running' && <Loader2 size={11} className="animate-spin" />}
               </button>
               {i < PHASES.length - 1 && (
-                <div className={`h-px flex-1 mx-1 transition-all ${status[PHASES[i].id as Phase] === 'done' ? 'bg-emerald-500/40' : 'bg-slate-800'}`} />
+                <div className={`h-px flex-1 mx-1 transition-all ${status[PHASES[i].id as Phase] === 'done' ? 'bg-emerald-500/40' : 'bg-surface-raised'}`} />
               )}
             </React.Fragment>
           );
@@ -351,36 +351,36 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                 <Card className="p-6 border-violet-500/20 bg-violet-500/5 flex flex-col gap-5">
                   <div className="flex items-center gap-2">
                     <Brain size={16} className="text-violet-400" />
-                    <span className="text-[9px] font-black text-violet-400 uppercase tracking-[0.25em]">Solution Brief</span>
+                    <span className="text-xs font-black text-violet-400 uppercase tracking-[0.25em]">Solution Brief</span>
                   </div>
 
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Solution Name</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">Solution Name</label>
                     <input
                       value={spec.solution_name}
                       onChange={e => setSpec(s => ({ ...s, solution_name: e.target.value }))}
                       placeholder="e.g. Sovereign Healthcare Intelligence..."
                       aria-label="Solution Name"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-violet-500/50 transition-colors"
+                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink placeholder-slate-600 outline-none focus:border-violet-500/50 transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">AI model note</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">AI model note</label>
                     <select
                       value={spec.ai_model}
                       onChange={e => setSpec(s => ({ ...s, ai_model: e.target.value }))}
                       title="A note recorded on the spec - this control does not choose which model serves the build"
                       aria-label="AI model note"
                       data-testid="ai-model-note"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-500/50 transition-colors"
+                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink outline-none focus:border-violet-500/50 transition-colors"
                     >
                       {AI_MODELS.map(m => <option key={m} value={m}>{m}</option>)}
                     </select>
                   </div>
 
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Domain Scope</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">Domain Scope</label>
                     <div className="flex flex-wrap gap-1.5">
                       {DOMAINS.map(d => {
                         const active = spec.domains.includes(d);
@@ -389,8 +389,8 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                             key={d}
                             type="button"
                             onClick={() => setSpec(s => ({ ...s, domains: active ? s.domains.filter(x => x !== d) : [...s.domains, d] }))}
-                            className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider transition-all border ${
-                              active ? 'bg-violet-500/20 border-violet-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-600 hover:border-slate-700 hover:text-slate-300'
+                            className={`px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider transition-all border ${
+                              active ? 'bg-violet-500/20 border-violet-500 text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle hover:text-ink-secondary'
                             }`}
                           >{d}</button>
                         );
@@ -399,19 +399,19 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                   </div>
 
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Solution Description</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">Solution Description</label>
                     <textarea
                       value={spec.description}
                       onChange={e => setSpec(s => ({ ...s, description: e.target.value }))}
                       placeholder="Describe the problem, target users, and the outcome you need to achieve..."
                       aria-label="Solution Description"
                       rows={4}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-violet-500/50 transition-colors resize-none"
+                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink placeholder-slate-600 outline-none focus:border-violet-500/50 transition-colors resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">
                       Objectives {spec.objectives.length > 0 && <span className="text-violet-400">({spec.objectives.length})</span>}
                     </label>
                     <div className="flex gap-2 mb-2">
@@ -421,19 +421,19 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                         onKeyDown={e => e.key === 'Enter' && addObjective()}
                         placeholder="Add an objective and press Enter..."
                         aria-label="Add objective"
-                        className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 outline-none focus:border-violet-500/50 transition-colors"
+                        className="flex-1 bg-overlay border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder-slate-600 outline-none focus:border-violet-500/50 transition-colors"
                       />
                       <button type="button" onClick={addObjective}
-                        className="px-3 py-2 bg-violet-500/20 border border-violet-500/40 text-violet-400 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-violet-500/30 transition-colors">
+                        className="px-3 py-2 bg-violet-500/20 border border-violet-500/40 text-violet-400 rounded-xl text-xs font-semibold hover:bg-violet-500/30 transition-colors">
                         Add
                       </button>
                     </div>
                     {spec.objectives.map((obj, i) => (
-                      <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 mb-1">
+                      <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface mb-1">
                         <Target size={9} className="text-violet-400 shrink-0" />
-                        <span className="text-[10px] text-slate-300 font-bold flex-1">{obj}</span>
+                        <span className="text-xs text-ink-secondary font-bold flex-1">{obj}</span>
                         <button type="button" onClick={() => setSpec(s => ({ ...s, objectives: s.objectives.filter((_, j) => j !== i) }))}
-                          className="text-slate-700 hover:text-red-400 transition-colors text-[9px]">✕</button>
+                          className="text-ink-muted hover:text-red-400 transition-colors text-xs">✕</button>
                       </div>
                     ))}
                   </div>
@@ -442,10 +442,10 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     type="button"
                     onClick={handleDesign}
                     disabled={designing || !spec.description.trim()}
-                    className={`flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${
+                    className={`flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-semibold text-xs transition-all ${
                       !designing && spec.description.trim()
-                        ? 'bg-violet-500 text-white hover:bg-violet-400 hover:scale-[1.01] shadow-lg shadow-violet-500/20'
-                        : 'bg-slate-800 text-slate-600 cursor-not-allowed'
+                        ? 'bg-violet-500 text-ink hover:bg-violet-400 hover:scale-[1.01] shadow-lg shadow-violet-500/20'
+                        : 'bg-surface-raised text-ink-muted cursor-not-allowed'
                     }`}
                   >
                     {designing ? <><Loader2 size={14} className="animate-spin" /> Designing with AI...</> : <><Sparkles size={14} /> Generate Specification</>}
@@ -455,33 +455,33 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
               {/* Right: AI-generated spec */}
               <div className="flex flex-col gap-4">
-                <Card className={`flex-1 p-6 min-h-[400px] flex flex-col transition-all ${spec.generated_spec ? 'border-violet-500/30' : 'border-slate-800'}`}>
+                <Card className={`flex-1 p-6 min-h-[400px] flex flex-col transition-all ${spec.generated_spec ? 'border-violet-500/30' : 'border-subtle'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                       <TerminalSquare size={14} className="text-violet-400" />
-                      <span className="text-[9px] font-black text-violet-400 uppercase tracking-[0.25em]">Generated Specification</span>
+                      <span className="text-xs font-black text-violet-400 uppercase tracking-[0.25em]">Generated Specification</span>
                       {spec.generated_spec && specServedBy && (() => {
                         const b = provenanceBadge(specServedBy.by, specServedBy.external);
                         return <span data-testid="spec-provenance" title={b.title}
-                                     className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}>{b.label}</span>;
+                                     className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}>{b.label}</span>;
                       })()}
                     </div>
                     {spec.generated_spec && (
                       <button type="button" onClick={() => setActivePhase('build')}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-emerald-500/30 transition-colors">
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-ok rounded-xl text-xs font-semibold hover:bg-emerald-500/30 transition-colors">
                         Proceed to Build <ArrowRight size={10} />
                       </button>
                     )}
                   </div>
                   {!spec.generated_spec && !designing && (
                     <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-700">
+                      <div className="w-12 h-12 rounded-full bg-surface border border-subtle flex items-center justify-center text-ink-muted">
                         <Brain size={22} />
                       </div>
                       <div>
-                        <p className="text-sm font-black text-slate-700 uppercase tracking-tight italic">No Specification Yet</p>
-                        <p className="text-xs text-slate-600 font-bold mt-1 max-w-xs">Fill in the solution brief and click Generate Specification.</p>
-                        {designErr && <p data-testid="spec-error" className="text-[11px] text-vital font-bold mt-3 max-w-xs">{designErr}</p>}
+                        <p className="text-sm font-black text-ink-muted uppercase tracking-tight italic">No Specification Yet</p>
+                        <p className="text-xs text-ink-muted font-bold mt-1 max-w-xs">Fill in the solution brief and click Generate Specification.</p>
+                        {designErr && <p data-testid="spec-error" className="text-xs text-danger font-bold mt-3 max-w-xs">{designErr}</p>}
                       </div>
                     </div>
                   )}
@@ -498,7 +498,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     <div className="flex-1 overflow-y-auto">
                       {/* W1255 - the specification, rendered by the shared renderer: set in a <pre> as it came, it reached
                           the reader as raw markdown */}
-                      <div data-testid="spec-text" className="text-[11px] text-slate-300 leading-relaxed break-words space-y-1"><RichText text={spec.generated_spec} /></div>
+                      <div data-testid="spec-text" className="text-xs text-ink-secondary leading-relaxed break-words space-y-1"><RichText text={spec.generated_spec} /></div>
                     </div>
                   )}
                 </Card>
@@ -506,18 +506,18 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                 {/* Design capabilities overview */}
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { icon: Cpu,       label: 'AI Portal',       desc: 'Model routing & agent config', color: 'text-blue-400' },
+                    { icon: Cpu,       label: 'AI Portal',       desc: 'Model routing & agent config', color: 'text-info' },
                     { icon: Network,   label: 'Multi-Domain',    desc: 'Cross-domain mesh planning', color: 'text-cyan-400' },
                     { icon: Code2,     label: 'Spec Generator',  desc: 'AI-authored solution specs', color: 'text-violet-400' },
                     { icon: Target,    label: 'Objectives',      desc: 'Goal-driven architecture', color: 'text-pink-400' },
                   ].map(c => {
                     const Icon = c.icon;
                     return (
-                      <div key={c.label} className="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-900 border border-slate-800">
+                      <div key={c.label} className="flex items-center gap-3 px-3 py-3 rounded-xl bg-surface border border-subtle">
                         <Icon size={14} className={c.color} />
                         <div className="min-w-0">
-                          <p className="text-[9px] font-black text-white uppercase tracking-widest">{c.label}</p>
-                          <p className="text-[9px] text-slate-600 font-bold">{c.desc}</p>
+                          <p className="text-xs font-black text-ink uppercase tracking-widest">{c.label}</p>
+                          <p className="text-xs text-ink-muted font-bold">{c.desc}</p>
                         </div>
                       </div>
                     );
@@ -537,13 +537,13 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
               <div className="flex flex-col gap-4">
                 <Card className="p-6 border-amber-500/20 bg-amber-500/5 flex flex-col gap-5">
                   <div className="flex items-center gap-2">
-                    <Wrench size={16} className="text-amber-400" />
-                    <span className="text-[9px] font-black text-amber-400 uppercase tracking-[0.25em]">Infrastructure Configuration</span>
+                    <Wrench size={16} className="text-warn" />
+                    <span className="text-xs font-black text-warn uppercase tracking-[0.25em]">Infrastructure Configuration</span>
                   </div>
 
                   {/* Deploy mode */}
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Deployment Mode</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-2">Deployment Mode</label>
                     <div className="grid grid-cols-2 gap-2">
                       {DEPLOY_MODES.map(m => {
                         const Icon = m.icon;
@@ -554,12 +554,12 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                             type="button"
                             onClick={() => setBuildConfig(c => ({ ...c, mode: m.id }))}
                             className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border transition-all text-left ${
-                              active ? 'bg-amber-500/20 border-amber-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-700'
+                              active ? 'bg-amber-500/20 border-amber-500 text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle'
                             }`}
                           >
-                            <Icon size={13} className={active ? 'text-amber-400' : ''} />
-                            <span className="text-[9px] font-black uppercase tracking-widest">{m.label}</span>
-                            <span className="text-[8px] text-slate-600">{m.desc}</span>
+                            <Icon size={13} className={active ? 'text-warn' : ''} />
+                            <span className="text-xs font-black uppercase tracking-widest">{m.label}</span>
+                            <span className="text-xs text-ink-muted">{m.desc}</span>
                           </button>
                         );
                       })}
@@ -568,7 +568,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
                   {/* Scale tier */}
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Scale Tier</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-2">Scale Tier</label>
                     <div className="space-y-1.5">
                       {SCALE_TIERS.map(t => {
                         const active = buildConfig.scale_tier === t.id;
@@ -578,11 +578,11 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                             type="button"
                             onClick={() => setBuildConfig(c => ({ ...c, scale_tier: t.id }))}
                             className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl border transition-all ${
-                              active ? 'bg-amber-500/20 border-amber-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-700'
+                              active ? 'bg-amber-500/20 border-amber-500 text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle'
                             }`}
                           >
-                            <span className="text-[9px] font-black uppercase tracking-widest">{t.label}</span>
-                            <span className="text-[9px] text-slate-600">{t.desc}</span>
+                            <span className="text-xs font-black uppercase tracking-widest">{t.label}</span>
+                            <span className="text-xs text-ink-muted">{t.desc}</span>
                           </button>
                         );
                       })}
@@ -591,8 +591,8 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
                   {/* Node count */}
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">
-                      Node Count: <span className="text-amber-400">{buildConfig.nodes}</span>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">
+                      Node Count: <span className="text-warn">{buildConfig.nodes}</span>
                     </label>
                     <input
                       type="range"
@@ -604,19 +604,19 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                       aria-label="Node Count"
                       className="w-full accent-amber-400"
                     />
-                    <div className="flex justify-between text-[8px] text-slate-700 font-bold mt-0.5">
+                    <div className="flex justify-between text-xs text-ink-muted font-bold mt-0.5">
                       <span>1</span><span>25</span><span>50</span><span>100</span>
                     </div>
                   </div>
 
                   {/* Facility type */}
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Facility Type</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">Facility Type</label>
                     <select
                       value={buildConfig.facility_type}
                       onChange={e => setBuildConfig(c => ({ ...c, facility_type: e.target.value }))}
                       title="Facility Type"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-amber-500/50 transition-colors"
+                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink outline-none focus:border-amber-500/50 transition-colors"
                     >
                       {FACILITY_TYPES.map(f => <option key={f} value={f}>{f}</option>)}
                     </select>
@@ -624,8 +624,8 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
                   {/* Regions */}
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">
-                      Deployment Regions {buildConfig.regions.length > 1 && <span className="text-amber-400">({buildConfig.regions.length} selected)</span>}
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">
+                      Deployment Regions {buildConfig.regions.length > 1 && <span className="text-warn">({buildConfig.regions.length} selected)</span>}
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       {REGIONS.map(r => {
@@ -635,8 +635,8 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                             key={r}
                             type="button"
                             onClick={() => toggleRegion(r)}
-                            className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider transition-all border ${
-                              active ? 'bg-amber-500/20 border-amber-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-600 hover:border-slate-700 hover:text-slate-300'
+                            className={`px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider transition-all border ${
+                              active ? 'bg-amber-500/20 border-amber-500 text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle hover:text-ink-secondary'
                             }`}
                           >{r}</button>
                         );
@@ -648,10 +648,10 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     type="button"
                     onClick={handleBuild}
                     disabled={building || buildConfig.regions.length === 0}
-                    className={`flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${
+                    className={`flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-semibold text-xs transition-all ${
                       !building && buildConfig.regions.length > 0
-                        ? 'bg-amber-500 text-sovereign hover:bg-amber-400 hover:scale-[1.01] shadow-lg shadow-amber-500/20'
-                        : 'bg-slate-800 text-slate-600 cursor-not-allowed'
+                        ? 'bg-amber-500 text-accent-ink hover:bg-amber-400 hover:scale-[1.01] shadow-lg shadow-amber-500/20'
+                        : 'bg-surface-raised text-ink-muted cursor-not-allowed'
                     }`}
                   >
                     {/* W1045 - named for what it does: it records a plan in the browser and provisions nothing */}
@@ -662,25 +662,25 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
               {/* Build result + capabilities */}
               <div className="flex flex-col gap-4">
-                <Card className={`flex-1 p-6 min-h-[320px] flex flex-col transition-all ${builtConfig ? 'border-amber-500/30' : 'border-slate-800'}`}>
+                <Card className={`flex-1 p-6 min-h-[320px] flex flex-col transition-all ${builtConfig ? 'border-amber-500/30' : 'border-subtle'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <Database size={14} className="text-amber-400" />
-                      <span className="text-[9px] font-black text-amber-400 uppercase tracking-[0.25em]">Deployment Plan (not provisioned)</span>
+                      <Database size={14} className="text-warn" />
+                      <span className="text-xs font-black text-warn uppercase tracking-[0.25em]">Deployment Plan (not provisioned)</span>
                     </div>
                     {builtConfig && (
                       <button type="button" onClick={() => setActivePhase('launch')}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-emerald-500/30 transition-colors">
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-ok rounded-xl text-xs font-semibold hover:bg-emerald-500/30 transition-colors">
                         Proceed to Launch <ArrowRight size={10} />
                       </button>
                     )}
                   </div>
                   {!builtConfig && !building && (
                     <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-700">
+                      <div className="w-12 h-12 rounded-full bg-surface border border-subtle flex items-center justify-center text-ink-muted">
                         <Server size={22} />
                       </div>
-                      <p className="text-xs text-slate-600 font-bold">Configure infrastructure and click Build.</p>
+                      <p className="text-xs text-ink-muted font-bold">Configure infrastructure and click Build.</p>
                     </div>
                   )}
                   {building && (
@@ -689,15 +689,15 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                         <div className="absolute inset-0 rounded-full border-2 border-amber-500/20 animate-ping" />
                         <div className="w-16 h-16 rounded-full border-2 border-amber-500 animate-spin border-t-transparent" />
                       </div>
-                      <p className="text-amber-400 font-black uppercase tracking-[0.25em] text-xs animate-pulse">Recording the deployment plan...</p>
+                      <p className="text-warn font-black uppercase tracking-[0.25em] text-xs animate-pulse">Recording the deployment plan...</p>
                     </div>
                   )}
                   {builtConfig && !building && (
                     <div className="flex-1 space-y-3 overflow-y-auto">
                       {Object.entries(builtConfig).map(([k, v]) => (
                         <div key={k} className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-800/60 last:border-0">
-                          <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest shrink-0">{k.replace(/_/g, ' ')}</span>
-                          <span className="text-[10px] text-slate-300 font-bold text-right">{Array.isArray(v) ? v.join(', ') : String(v)}</span>
+                          <span className="text-xs font-semibold text-ink-muted shrink-0">{k.replace(/_/g, ' ')}</span>
+                          <span className="text-xs text-ink-secondary font-bold text-right">{Array.isArray(v) ? v.join(', ') : String(v)}</span>
                         </div>
                       ))}
                     </div>
@@ -706,18 +706,18 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { icon: Globe,   label: 'Global Scale',  desc: 'Multi-region sovereign mesh', color: 'text-emerald-400' },
+                    { icon: Globe,   label: 'Global Scale',  desc: 'Multi-region sovereign mesh', color: 'text-ok' },
                     { icon: Factory, label: 'Industrial',     desc: 'OT/SCADA integration layer', color: 'text-orange-400' },
-                    { icon: Shield,  label: 'Audit', desc: 'launch readiness reads the UEG chain integrity — this plan itself is not gated', color: 'text-amber-400' },
+                    { icon: Shield,  label: 'Audit', desc: 'launch readiness reads the UEG chain integrity — this plan itself is not gated', color: 'text-warn' },
                     { icon: Gauge,   label: 'Performance',   desc: 'Real-time TPS benchmarking', color: 'text-cyan-400' },
                   ].map(c => {
                     const Icon = c.icon;
                     return (
-                      <div key={c.label} className="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-900 border border-slate-800">
+                      <div key={c.label} className="flex items-center gap-3 px-3 py-3 rounded-xl bg-surface border border-subtle">
                         <Icon size={14} className={c.color} />
                         <div className="min-w-0">
-                          <p className="text-[9px] font-black text-white uppercase tracking-widest">{c.label}</p>
-                          <p className="text-[9px] text-slate-600 font-bold">{c.desc}</p>
+                          <p className="text-xs font-black text-ink uppercase tracking-widest">{c.label}</p>
+                          <p className="text-xs text-ink-muted font-bold">{c.desc}</p>
                         </div>
                       </div>
                     );
@@ -737,50 +737,50 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
               <div className="flex flex-col gap-4">
                 <Card className="p-6 border-emerald-500/20 bg-emerald-500/5 flex flex-col gap-5">
                   <div className="flex items-center gap-2">
-                    <Rocket size={16} className="text-emerald-400" />
+                    <Rocket size={16} className="text-ok" />
                     {/* W494 - named an execution runtime that does not exist in the codebase */}
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.25em]">Mission Control · plan only</span>
+                    <span className="text-xs font-black text-ink-muted uppercase tracking-[0.25em]">Mission Control · plan only</span>
                   </div>
 
                   {/* Summary */}
-                  <div className="space-y-2 p-4 rounded-2xl bg-slate-950 border border-slate-800">
-                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Plan summary — nothing is launched from this page</p>
-                    <div className="grid grid-cols-2 gap-2 text-[10px]">
+                  <div className="space-y-2 p-4 rounded-2xl bg-overlay border border-subtle">
+                    <p className="text-xs font-black text-ink-muted uppercase tracking-widest">Plan summary — nothing is launched from this page</p>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-slate-600">Solution:</span>
-                        <span className="text-white font-bold ml-1.5 truncate">{spec.solution_name || '—'}</span>
+                        <span className="text-ink-muted">Solution:</span>
+                        <span className="text-ink font-bold ml-1.5 truncate">{spec.solution_name || '—'}</span>
                       </div>
                       <div>
-                        <span className="text-slate-600">Nodes:</span>
-                        <span className="text-white font-bold ml-1.5">{buildConfig.nodes}</span>
+                        <span className="text-ink-muted">Nodes:</span>
+                        <span className="text-ink font-bold ml-1.5">{buildConfig.nodes}</span>
                       </div>
                       <div>
-                        <span className="text-slate-600">Regions:</span>
-                        <span className="text-white font-bold ml-1.5">{buildConfig.regions.length}</span>
+                        <span className="text-ink-muted">Regions:</span>
+                        <span className="text-ink font-bold ml-1.5">{buildConfig.regions.length}</span>
                       </div>
                       <div>
-                        <span className="text-slate-600">Mode:</span>
-                        <span className="text-white font-bold ml-1.5 uppercase">{buildConfig.mode}</span>
+                        <span className="text-ink-muted">Mode:</span>
+                        <span className="text-ink font-bold ml-1.5 uppercase">{buildConfig.mode}</span>
                       </div>
                       <div>
-                        <span className="text-slate-600">Domains:</span>
-                        <span className="text-aura font-bold ml-1.5">{spec.domains.length || 'All'}</span>
+                        <span className="text-ink-muted">Domains:</span>
+                        <span className="text-accent font-bold ml-1.5">{spec.domains.length || 'All'}</span>
                       </div>
                       <div>
-                        <span className="text-slate-600">Plan:</span>
-                        <span className="text-emerald-400 font-bold ml-1.5">{builtConfig ? 'recorded' : '—'}</span>
+                        <span className="text-ink-muted">Plan:</span>
+                        <span className="text-ok font-bold ml-1.5">{builtConfig ? 'recorded' : '—'}</span>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Mission Name</label>
+                    <label className="text-xs font-semibold text-ink-muted block mb-1.5">Mission Name</label>
                     <input
                       value={missionName}
                       onChange={e => setMissionName(e.target.value)}
                       placeholder="e.g. OMEGA-HEALTH-001..."
                       aria-label="Mission Name"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-emerald-500/50 transition-colors font-mono uppercase"
+                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink placeholder-slate-600 outline-none focus:border-emerald-500/50 transition-colors font-mono uppercase"
                     />
                   </div>
 
@@ -791,10 +791,10 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     type="button"
                     onClick={handleLaunch}
                     disabled={launching || !missionName.trim() || status.launch === 'done'}
-                    className={`flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${
+                    className={`flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-semibold text-xs transition-all ${
                       !launching && missionName.trim() && status.launch !== 'done'
-                        ? 'bg-emerald-500 text-sovereign hover:bg-emerald-400 hover:scale-[1.01] shadow-lg shadow-emerald-500/20'
-                        : 'bg-slate-800 text-slate-600 cursor-not-allowed'
+                        ? 'bg-emerald-500 text-accent-ink hover:bg-emerald-400 hover:scale-[1.01] shadow-lg shadow-emerald-500/20'
+                        : 'bg-surface-raised text-ink-muted cursor-not-allowed'
                     }`}
                   >
                     {launching
@@ -809,7 +809,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     <button
                       type="button"
                       onClick={() => { setStatus({ design: 'idle', build: 'idle', launch: 'idle' }); setBuiltConfig(null); setMissionId(null); setMissionLog([]); setSpec({ solution_name: '', ai_model: AI_MODELS[0], domains: [], description: '', objectives: [] }); setMissionName(''); setActivePhase('design'); }}
-                      className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-500 border border-slate-800 hover:border-slate-700 hover:text-white transition-all"
+                      className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl font-semibold text-xs text-ink-muted border border-subtle hover:border-subtle hover:text-ink transition-all"
                     >
                       <RefreshCw size={12} /> New Mission
                     </button>
@@ -819,43 +819,43 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
               {/* Mission log */}
               <div className="flex flex-col gap-4">
-                <Card className={`flex-1 p-6 flex flex-col transition-all ${missionId ? 'border-emerald-500/30' : 'border-slate-800'}`}>
+                <Card className={`flex-1 p-6 flex flex-col transition-all ${missionId ? 'border-emerald-500/30' : 'border-subtle'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <MonitorPlay size={14} className="text-emerald-400" />
-                      <span className="text-[9px] font-black text-emerald-400 uppercase tracking-[0.25em]">Readiness Log</span>
-                      {missionId && <span className="text-[9px] font-mono text-slate-600">{missionId}</span>}
+                      <MonitorPlay size={14} className="text-ok" />
+                      <span className="text-xs font-black text-ok uppercase tracking-[0.25em]">Readiness Log</span>
+                      {missionId && <span className="text-xs font-mono text-ink-muted">{missionId}</span>}
                     </div>
                     {status.launch === 'done' && (
                       <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-[8px] font-black text-emerald-400 uppercase tracking-widest">Checked</span>
+                        <span className="text-xs font-black text-ok uppercase tracking-widest">Checked</span>
                       </div>
                     )}
                   </div>
 
                   {!missionId && (
                     <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-700">
+                      <div className="w-12 h-12 rounded-full bg-surface border border-subtle flex items-center justify-center text-ink-muted">
                         <Rocket size={22} />
                       </div>
-                      <p className="text-xs text-slate-600 font-bold">Configure the mission and click Launch.</p>
+                      <p className="text-xs text-ink-muted font-bold">Configure the mission and click Launch.</p>
                     </div>
                   )}
 
                   {missionId && (
                     <div ref={logRef} className="flex-1 overflow-y-auto space-y-1.5 font-mono min-h-[320px] max-h-[420px]">
                       {missionLog.map((entry, i) => (
-                        <div key={i} className="flex items-start gap-3 text-[10px]">
-                          <span className="text-slate-700 shrink-0">{entry.time}</span>
-                          <span className={`shrink-0 ${entry.level === 'success' ? 'text-emerald-400' : entry.level === 'warn' ? 'text-amber-400' : 'text-slate-500'}`}>
+                        <div key={i} className="flex items-start gap-3 text-xs">
+                          <span className="text-ink-muted shrink-0">{entry.time}</span>
+                          <span className={`shrink-0 ${entry.level === 'success' ? 'text-ok' : entry.level === 'warn' ? 'text-warn' : 'text-ink-muted'}`}>
                             {entry.level === 'success' ? '✓' : entry.level === 'warn' ? '⚠' : '›'}
                           </span>
-                          <span className={entry.level === 'success' ? 'text-emerald-300 font-bold' : 'text-slate-400'}>{entry.msg}</span>
+                          <span className={entry.level === 'success' ? 'text-ok font-bold' : 'text-ink-muted'}>{entry.msg}</span>
                         </div>
                       ))}
                       {launching && (
-                        <div className="flex items-center gap-2 text-[10px] text-slate-600">
+                        <div className="flex items-center gap-2 text-xs text-ink-muted">
                           <Loader2 size={9} className="animate-spin" />
                           <span>Processing...</span>
                         </div>
@@ -870,18 +870,18 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                        do not exist: the first label appears nowhere in the backend or the rest of the
                        frontend, and no telemetry, metrics or mission-history store is wired to this
                        page. They name what the page actually produces. */
-                    { icon: Zap,      label: 'Mission plan',  desc: 'A deployment plan; nothing is provisioned', color: 'text-slate-400' },
-                    { icon: Activity, label: 'Readiness log', desc: 'Which services answered, on this page only', color: 'text-slate-400' },
-                    { icon: BarChart3, label: 'No metrics',   desc: 'Nothing measures a mission yet', color: 'text-slate-500' },
-                    { icon: GitBranch, label: 'No history',   desc: 'Missions are not stored or versioned', color: 'text-slate-500' },
+                    { icon: Zap,      label: 'Mission plan',  desc: 'A deployment plan; nothing is provisioned', color: 'text-ink-muted' },
+                    { icon: Activity, label: 'Readiness log', desc: 'Which services answered, on this page only', color: 'text-ink-muted' },
+                    { icon: BarChart3, label: 'No metrics',   desc: 'Nothing measures a mission yet', color: 'text-ink-muted' },
+                    { icon: GitBranch, label: 'No history',   desc: 'Missions are not stored or versioned', color: 'text-ink-muted' },
                   ].map(c => {
                     const Icon = c.icon;
                     return (
-                      <div key={c.label} className="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-900 border border-slate-800">
+                      <div key={c.label} className="flex items-center gap-3 px-3 py-3 rounded-xl bg-surface border border-subtle">
                         <Icon size={14} className={c.color} />
                         <div className="min-w-0">
-                          <p className="text-[9px] font-black text-white uppercase tracking-widest">{c.label}</p>
-                          <p className="text-[9px] text-slate-600 font-bold">{c.desc}</p>
+                          <p className="text-xs font-black text-ink uppercase tracking-widest">{c.label}</p>
+                          <p className="text-xs text-ink-muted font-bold">{c.desc}</p>
                         </div>
                       </div>
                     );

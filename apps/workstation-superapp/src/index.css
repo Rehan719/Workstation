@@ -74,6 +74,14 @@
   overflow: hidden;
 }
 
+/* W2406 (merged round G12, D04; P11.12 clause 2) - the one dock's width until the person sets one: 0.382 of what the
+   navigation leaves, never under 320px or over 440px. --ws-nav is the navigation's drawn width, which the shell writes on
+   its own element as the navigation is resized (16rem until it has); a width the person sets is a literal class
+   (lib/progressWidth.ts dockWidthClass). */
+.ws-dock-default {
+  width: clamp(320px, calc((100vw - var(--ws-nav, 16rem)) * 0.382), 440px);
+}
+
 /* Accessibility: a visible keyboard-focus ring on interactive elements. :focus-visible only
    matches keyboard navigation, so mouse/touch interaction is unaffected. */
 :focus-visible {

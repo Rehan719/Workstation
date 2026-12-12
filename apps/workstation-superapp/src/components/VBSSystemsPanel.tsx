@@ -32,8 +32,8 @@ interface DefectSummary { gates_run: number; defects_total: number; gate_failure
 //  was never in the page.
 function Chip({ tone, children, title, 'data-testid': testId }: { tone: 'ok' | 'warn' | 'dim'; children: React.ReactNode;
                                                                   title?: string; 'data-testid'?: string }) {
-  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-emerald-400' : tone === 'warn' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-400';
-  return <span title={title} data-testid={testId} className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
+  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-ok' : tone === 'warn' ? 'bg-amber-500/20 text-warn' : 'bg-surface-raised text-ink-muted';
+  return <span title={title} data-testid={testId} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
 
 export const VBSSystemsPanel: React.FC = () => {
@@ -190,22 +190,22 @@ export const VBSSystemsPanel: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {err && <p className="text-vital text-xs font-bold">{err}</p>}
+      {err && <p className="text-danger text-xs font-bold">{err}</p>}
       <ReadFailures failures={readFailures} />
 
       {/* catalogue: the real-vs-simulated split IS the content */}
       {systems && (
         <div className="grid grid-cols-1 @[560px]:grid-cols-2 @[900px]:grid-cols-3 gap-2">
           {systems.map(s => (
-            <div key={s.id} className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[11px] font-black text-white mb-1">{s.name} {s.owned_by && <span className="text-slate-600">(owned by {s.owned_by.toUpperCase()})</span>}</p>
-              {s.real.map((r, i) => <p key={i} className="text-[9px] text-emerald-400/80">✓ {r}</p>)}
-              {s.simulated.map((r, i) => <p key={i} className="text-[9px] text-amber-400/80">≈ simulated: {r}</p>)}
+            <div key={s.id} className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-black text-ink mb-1">{s.name} {s.owned_by && <span className="text-ink-muted">(owned by {s.owned_by.toUpperCase()})</span>}</p>
+              {s.real.map((r, i) => <p key={i} className="text-xs text-ok">✓ {r}</p>)}
+              {s.simulated.map((r, i) => <p key={i} className="text-xs text-warn">≈ simulated: {r}</p>)}
               {/* W497 (FU-201) - a system with nothing simulated can still have a LIMIT on what its
                   instruments can measure, and "nothing simulated" was read as "nothing to qualify". */}
-              {(s.limits ?? []).map((r, i) => <p key={i} className="text-[9px] text-amber-400/80" data-testid={`vbs-limit-${s.id}`}>⚠ limit: {r}</p>)}
-              {s.simulated.length === 0 && (s.limits ?? []).length === 0 && <p className="text-[9px] text-slate-600 italic">nothing simulated</p>}
-              {s.simulated.length === 0 && (s.limits ?? []).length > 0 && <p className="text-[9px] text-slate-600 italic">nothing simulated — see the limit above</p>}
+              {(s.limits ?? []).map((r, i) => <p key={i} className="text-xs text-warn" data-testid={`vbs-limit-${s.id}`}>⚠ limit: {r}</p>)}
+              {s.simulated.length === 0 && (s.limits ?? []).length === 0 && <p className="text-xs text-ink-muted italic">nothing simulated</p>}
+              {s.simulated.length === 0 && (s.limits ?? []).length > 0 && <p className="text-xs text-ink-muted italic">nothing simulated — see the limit above</p>}
             </div>
           ))}
         </div>
@@ -214,7 +214,7 @@ export const VBSSystemsPanel: React.FC = () => {
       <div className="grid grid-cols-1 @[900px]:grid-cols-2 gap-4">
         {/* QMS — gates + the defect loop. W1757 (M19, review 1) - no clause of a standard is named (P5.10's BOUNDARY) */}
         <Card className="p-5">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-2"><ShieldCheck size={14} /> QMS — quality gates + the correct→re-verify defect loop</h4>
+          <h4 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2"><ShieldCheck size={14} /> QMS — quality gates + the correct→re-verify defect loop</h4>
           {defects && (
             <div className="flex items-center gap-1.5 flex-wrap mb-3">
               <Chip tone="dim">{defects.summary.gates_run} gates run</Chip>
@@ -269,13 +269,13 @@ export const VBSSystemsPanel: React.FC = () => {
             </div>
           )}
           <div className="flex items-center gap-2 flex-wrap mb-3">
-            <span className="text-[9px] font-black uppercase text-slate-500" title="a what-if over figures you type — recorded separately, it does not move the rate above">run a what-if gate:</span>
+            <span className="text-xs font-black uppercase text-ink-muted" title="a what-if over figures you type — recorded separately, it does not move the rate above">run a what-if gate:</span>
             <input type="number" step="0.01" min={0} max={1} value={gateCov} onChange={e => setGateCov(Number(e.target.value))}
-              className="w-20 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" aria-label="coverage" />
-            <label className="text-[9px] text-slate-500 flex items-center gap-1">
+              className="w-20 text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary" aria-label="coverage" />
+            <label className="text-xs text-ink-muted flex items-center gap-1">
               <input type="checkbox" checked={gateStubs} onChange={e => setGateStubs(e.target.checked)} /> stubs found
             </label>
-            <Button onClick={runGate} disabled={!!busy} className="flex items-center gap-1.5 bg-aura text-sovereign text-[10px]">
+            <Button onClick={runGate} disabled={!!busy} className="flex items-center gap-1.5 bg-accent text-accent-ink text-xs">
               {busy === 'gate' ? <Loader2 size={11} className="animate-spin" /> : <Play size={11} />} Gate
             </Button>
             {gateRes && <Chip tone={gateRes.passed ? 'ok' : 'warn'} title={gateRes.basis}>{gateRes.passed ? 'PASSED' : `FAILED (min ${gateRes.min_coverage})`}</Chip>}
@@ -286,10 +286,10 @@ export const VBSSystemsPanel: React.FC = () => {
           <div className="max-h-40 overflow-y-auto space-y-1 mb-2">
             {(defects?.defects ?? []).map(d => (
               <button key={d.id} type="button" onClick={() => { setSelDefect(d.id); setLoopResult(''); }}
-                className={`w-full text-left p-2 rounded-lg border text-[10px] transition-colors ${selDefect === d.id ? 'border-aura/40 bg-aura/5' : 'border-slate-900 bg-slate-950 hover:border-slate-700'}`}>
-                <span className="font-mono text-slate-400">{d.id}</span> · {d.label} ·{' '}
-                <span className={d.status === 'open' ? 'text-amber-400' : d.status === 'closed' ? 'text-emerald-400' : d.status === 'corrected' ? 'text-sky-300' : 'text-slate-400'}>{d.status.replace(/_/g, ' ')}</span>
-                {(d.status === 'open' || d.status === 'corrected') && d.label_live === false && <span className="text-slate-500"> · no live surface uses this label</span>}
+                className={`w-full text-left p-2 rounded-lg border text-xs transition-colors ${selDefect === d.id ? 'border-aura/40 bg-accent/5' : 'border-subtle bg-overlay hover:border-subtle'}`}>
+                <span className="font-mono text-ink-muted">{d.id}</span> · {d.label} ·{' '}
+                <span className={d.status === 'open' ? 'text-warn' : d.status === 'closed' ? 'text-ok' : d.status === 'corrected' ? 'text-info' : 'text-ink-muted'}>{d.status.replace(/_/g, ' ')}</span>
+                {(d.status === 'open' || d.status === 'corrected') && d.label_live === false && <span className="text-ink-muted"> · no live surface uses this label</span>}
               </button>
             ))}
             {/* W534 — AN EMPTY LIST IS NOT THE SAME CLAIM AS AN UNREADABLE ONE. This said "no
@@ -297,22 +297,22 @@ export const VBSSystemsPanel: React.FC = () => {
                 as a positive statement that there are none — a failure shown as an absence, and
                 the most flattering possible reading of a store nobody could read. */}
             {defects && defects.defects.length === 0 && (defects.listing_is_incomplete
-              ? <p className="text-[10px] text-amber-400 italic" title={defects.store_incomplete}>
+              ? <p className="text-xs text-warn italic" title={defects.store_incomplete}>
                   the defect list could NOT be read — this is not a record of zero defects
                 </p>
-              : <p className="text-[10px] text-slate-600 italic">no defects recorded — a failed gate opens one, including a failed what-if</p>)}
+              : <p className="text-xs text-ink-muted italic">no defects recorded — a failed gate opens one, including a failed what-if</p>)}
           </div>
           {selRow && (
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900 space-y-2">
-              <p className="text-[9px] text-slate-500">
+            <div className="p-3 rounded-xl bg-overlay border border-subtle space-y-2">
+              <p className="text-xs text-ink-muted">
                 {selRow.id} · {selRow.status} · coverage {selRow.meta?.coverage ?? '—'}
-                {selRow.reverify_basis && <> · reverified via <span className={selRow.reverify_basis === 'measured_from_content' ? 'text-emerald-400' : 'text-amber-400'}>{selRow.reverify_basis}</span></>}
+                {selRow.reverify_basis && <> · reverified via <span className={selRow.reverify_basis === 'measured_from_content' ? 'text-ok' : 'text-warn'}>{selRow.reverify_basis}</span></>}
               </p>
               {selRow.status === 'open' && (
                 <div className="flex items-center gap-2">
                   <input value={correction} onChange={e => setCorrection(e.target.value)}
-                    className="flex-1 text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-300" placeholder="what was corrected…" />
-                  <Button onClick={correctDefect} disabled={!!busy || !correction.trim()} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+                    className="flex-1 text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="what was corrected…" />
+                  <Button onClick={correctDefect} disabled={!!busy || !correction.trim()} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
                     {busy === 'correct' ? <Loader2 size={11} className="animate-spin" /> : <Wrench size={11} />} Correct
                   </Button>
                 </div>
@@ -320,56 +320,56 @@ export const VBSSystemsPanel: React.FC = () => {
               {selRow.status === 'corrected' && (
                 <div>
                   <textarea value={reverifyContent} onChange={e => setReverifyContent(e.target.value)} rows={2}
-                    className="w-full text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-300 mb-1.5"
+                    className="w-full text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary mb-1.5"
                     placeholder="paste the CORRECTED delivery — the platform measures it (section requirements when the defect stores them; length + stub instruments otherwise — the basis says which)" />
-                  <Button onClick={reverifyDefect} disabled={!!busy || !reverifyContent.trim()} className="flex items-center gap-1.5 bg-aura text-sovereign text-[10px]">
+                  <Button onClick={reverifyDefect} disabled={!!busy || !reverifyContent.trim()} className="flex items-center gap-1.5 bg-accent text-accent-ink text-xs">
                     {busy === 'reverify' ? <Loader2 size={11} className="animate-spin" /> : <RotateCcw size={11} />} Re-verify
                   </Button>
                 </div>
               )}
               {/* W853 (FU-1038) - out of the loop without a re-verification: the reason is kept, the rate does not move */}
               {(selRow.status === 'open' || selRow.status === 'corrected') && (
-                <div className="pt-2 border-t border-slate-900 space-y-1.5" data-testid="defect-dispose">
-                  <p className="text-[9px] text-slate-500">Or take it out of the loop without a re-verification: your reason is kept on the defect, it is never a gate pass, and the rate does not move.</p>
+                <div className="pt-2 border-t border-subtle space-y-1.5" data-testid="defect-dispose">
+                  <p className="text-xs text-ink-muted">Or take it out of the loop without a re-verification: your reason is kept on the defect, it is never a gate pass, and the rate does not move.</p>
                   <input value={disposeReason} onChange={e => setDisposeReason(e.target.value)} data-testid="defect-dispose-reason"
-                    className="w-full text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-300"
+                    className="w-full text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary"
                     placeholder="why: the surface that was retired, the development run that opened it and how you know, or what you did to try to reproduce it…" />
                   {selRow.label_live !== false && (
                     <input value={retiredRoute} onChange={e => setRetiredRoute(e.target.value)} data-testid="defect-retired-route"
-                      className="w-full text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-300"
+                      className="w-full text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary"
                       placeholder="its label is one a live surface still uses: to close it as retired, name the route it came through (/api/…); it is checked against the routes this platform mounts" />
                   )}
                   <div className="flex items-center gap-2 flex-wrap">
                     <Button onClick={() => disposeDefect('close-source-retired')} disabled={!!busy || disposeReason.trim().length < 12}
-                      data-testid="defect-close-retired" className="flex items-center gap-1.5 bg-slate-900 text-slate-300 text-[10px]">
+                      data-testid="defect-close-retired" className="flex items-center gap-1.5 bg-surface text-ink-secondary text-xs">
                       {busy === 'close-source-retired' ? <Loader2 size={11} className="animate-spin" /> : <Archive size={11} />} Close — source retired
                     </Button>
                     <Button onClick={() => disposeDefect('not-reproducible')} disabled={!!busy || disposeReason.trim().length < 12}
-                      data-testid="defect-not-reproducible" className="flex items-center gap-1.5 bg-slate-900 text-slate-300 text-[10px]">
+                      data-testid="defect-not-reproducible" className="flex items-center gap-1.5 bg-surface text-ink-secondary text-xs">
                       {busy === 'not-reproducible' ? <Loader2 size={11} className="animate-spin" /> : <HelpCircle size={11} />} Not reproducible
                     </Button>
                     <Button onClick={() => disposeDefect('development-run')} disabled={!!busy || disposeReason.trim().length < 12}
-                      data-testid="defect-development-run" className="flex items-center gap-1.5 bg-slate-900 text-slate-300 text-[10px]">
+                      data-testid="defect-development-run" className="flex items-center gap-1.5 bg-surface text-ink-secondary text-xs">
                       {busy === 'development-run' ? <Loader2 size={11} className="animate-spin" /> : <Archive size={11} />} Opened by a development run
                     </Button>
                   </div>
                 </div>
               )}
               {selRow.closure && (
-                <p className="text-[9px] text-slate-400" data-testid="defect-closure" title={selRow.closure.basis}>
+                <p className="text-xs text-ink-muted" data-testid="defect-closure" title={selRow.closure.basis}>
                   {DISPOSED[selRow.closure.how] ?? selRow.closure.how.replace(/_/g, ' ')} by {selRow.closure.by}{selRow.closure.by_verified ? '' : ' (typed, sign-in off)'} at {selRow.closure.at}{selRow.closure.status_before ? ` (it was ${selRow.closure.status_before})` : ''}: {selRow.closure.reason}
                   {selRow.closure.retired_route && <> · it came through {selRow.closure.retired_route}</>}
                   {selRow.closure.source_check && <> · {selRow.closure.source_check}</>}
                 </p>
               )}
-              {loopResult && <p className="text-[10px] text-slate-300">{loopResult}</p>}
+              {loopResult && <p className="text-xs text-ink-secondary">{loopResult}</p>}
             </div>
           )}
         </Card>
 
         {/* DCMS — versioned seals with a recomputed integrity fraction */}
         <Card className="p-5">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-2"><FileCheck2 size={14} /> DCMS — SHA3-512 document control (owned by the QMS)</h4>
+          <h4 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2"><FileCheck2 size={14} /> DCMS — SHA3-512 document control (owned by the QMS)</h4>
           {docCtl && (
             <div className="flex items-center gap-1.5 flex-wrap mb-3">
               <Chip tone={docCtl.qms_owns_dcms ? 'ok' : 'warn'}>QMS owns DCMS: {String(docCtl.qms_owns_dcms)}</Chip>
@@ -381,14 +381,14 @@ export const VBSSystemsPanel: React.FC = () => {
           )}
           <div className="space-y-2">
             <input value={artifactId} onChange={e => setArtifactId(e.target.value)}
-              className="w-full text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300" placeholder="artifact id" />
+              className="w-full text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="artifact id" />
             <textarea value={artifactText} onChange={e => setArtifactText(e.target.value)} rows={2}
-              className="w-full text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300" placeholder="artifact content…" />
-            <Button onClick={commitArtifact} disabled={!!busy || !artifactId.trim()} className="flex items-center gap-1.5 bg-aura text-sovereign text-[10px]">
+              className="w-full text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="artifact content…" />
+            <Button onClick={commitArtifact} disabled={!!busy || !artifactId.trim()} className="flex items-center gap-1.5 bg-accent text-accent-ink text-xs">
               {busy === 'commit' ? <Loader2 size={11} className="animate-spin" /> : <FileCheck2 size={11} />} Commit version
             </Button>
             {commitRes && (
-              <p className="text-[9px] text-slate-500 font-mono break-all">
+              <p className="text-xs text-ink-muted font-mono break-all">
                 v{commitRes.version} · sha3_512 {commitRes.hash.slice(0, 32)}… · integrity {Math.round((commitRes.audit_integrity ?? 0) * 100)}%
               </p>
             )}
@@ -397,47 +397,47 @@ export const VBSSystemsPanel: React.FC = () => {
 
         {/* BMS + EMS — real arithmetic, simulated constants DISCLOSED */}
         <Card className="p-5">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-2"><Coins size={14} /> BMS economics · <Leaf size={14} /> EMS efficiency</h4>
+          <h4 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2"><Coins size={14} /> BMS economics · <Leaf size={14} /> EMS efficiency</h4>
           <div className="flex items-center gap-2 flex-wrap mb-2">
             <input type="number" min={1} value={insights} onChange={e => setInsights(Number(e.target.value))}
-              className="w-20 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" aria-label="insights" />
-            <span className="text-[9px] text-slate-600">insights</span>
+              className="w-20 text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary" aria-label="insights" />
+            <span className="text-xs text-ink-muted">insights</span>
             <input type="number" min={0} value={wh} onChange={e => setWh(Number(e.target.value))}
-              className="w-20 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" aria-label="wh" />
-            <span className="text-[9px] text-slate-600">Wh</span>
-            <Button onClick={runEcon} disabled={!!busy} className="bg-slate-900 text-aura text-[10px]">Economics</Button>
-            <Button onClick={runEff} disabled={!!busy} className="bg-slate-900 text-aura text-[10px]">Efficiency</Button>
+              className="w-20 text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary" aria-label="wh" />
+            <span className="text-xs text-ink-muted">Wh</span>
+            <Button onClick={runEcon} disabled={!!busy} className="bg-surface text-accent text-xs">Economics</Button>
+            <Button onClick={runEff} disabled={!!busy} className="bg-surface text-accent text-xs">Efficiency</Button>
           </div>
           {econ && (
-            <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-900 mb-2">
-              <p className="text-[11px] text-slate-300">
+            <div className="p-2.5 rounded-lg bg-overlay border border-subtle mb-2">
+              <p className="text-xs text-ink-secondary">
                 cost/insight ${Number(econ.cost_per_insight).toFixed(6)} ·{' '}
                 {/* W494 (FU-103 refutation) — this printed the raw token "not_assessed" mid-sentence with
                     nothing saying why the verdict was withheld. Clause (3): the basis travels. */}
                 <span title={econ.status_basis} data-testid="vbs-bms-status">
                   {String(econ.status).replace(/_/g, ' ')}
                 </span> ·{' '}
-                roi {econ.roi === null ? <span className="text-slate-500">null — {econ.roi_basis}</span> : Number(econ.roi).toFixed(2)}
+                roi {econ.roi === null ? <span className="text-ink-muted">null — {econ.roi_basis}</span> : Number(econ.roi).toFixed(2)}
               </p>
               {econ.status_basis && (
-                <p className="text-[8px] text-amber-400/80 mt-1 leading-relaxed" data-testid="vbs-bms-basis">
+                <p className="text-xs text-warn mt-1 leading-relaxed" data-testid="vbs-bms-basis">
                   {econ.status_basis}
                 </p>
               )}
-              <p className="text-[8px] text-amber-400/70 mt-1">simulated: {(econ.simulated || []).join(' · ')}</p>
+              <p className="text-xs text-warn mt-1">simulated: {(econ.simulated || []).join(' · ')}</p>
             </div>
           )}
           {eff && (
-            <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-900">
-              <p className="text-[11px] text-slate-300">CO2 total {Number(eff.total_co2_kg).toFixed(5)} kg <span className="text-slate-600">({eff.scope})</span></p>
-              <p className="text-[8px] text-amber-400/70 mt-1">simulated: {(eff.simulated || []).join(' · ')} — the CO2 accrual is the real part</p>
+            <div className="p-2.5 rounded-lg bg-overlay border border-subtle">
+              <p className="text-xs text-ink-secondary">CO2 total {Number(eff.total_co2_kg).toFixed(5)} kg <span className="text-ink-muted">({eff.scope})</span></p>
+              <p className="text-xs text-warn mt-1">simulated: {(eff.simulated || []).join(' · ')} — the CO2 accrual is the real part</p>
             </div>
           )}
         </Card>
 
         {/* Mycelial backbone — honest names for simulated figures */}
         <Card className="p-5">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-2"><Network size={14} /> Mycelial backbone</h4>
+          <h4 className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-2"><Network size={14} /> Mycelial backbone</h4>
           {bbHealth && (
             <div className="flex items-center gap-1.5 flex-wrap mb-3">
               <Chip tone="dim">{bbHealth.active_nodes} nodes</Chip>
@@ -450,8 +450,8 @@ export const VBSSystemsPanel: React.FC = () => {
           )}
           <div className="flex items-center gap-2">
             <input value={agentId} onChange={e => setAgentId(e.target.value)}
-              className="flex-1 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300" placeholder="agent id" />
-            <Button onClick={registerAgent} disabled={!!busy || !agentId.trim()} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+              className="flex-1 text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="agent id" />
+            <Button onClick={registerAgent} disabled={!!busy || !agentId.trim()} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
               {busy === 'register' ? <Loader2 size={11} className="animate-spin" /> : <Network size={11} />} Register DID
             </Button>
           </div>

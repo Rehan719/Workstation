@@ -9,12 +9,12 @@ import { seesAdminPages } from '../../lib/roles';
 //  person); any other account is told whose it is, and nothing under /api/v1/board is asked
 export const BoardForAccount: React.FC = () => {
   const identity = useIdentity();
-  if (!identity) return <p data-testid="board-reading" className="text-xs text-slate-500">Reading the session…</p>;
+  if (!identity) return <p data-testid="board-reading" className="text-xs text-ink-muted">Reading the session…</p>;
   if (seesAdminPages(identity)) return <BoardOfDirectors />;
   return (
-    <div data-testid="board-administrators" className="p-8 rounded-2xl border border-slate-800 space-y-2">
-      <h2 className="text-lg font-black text-white uppercase tracking-tight">The Board is the administrator's</h2>
-      <p className="text-xs text-slate-400 font-bold leading-relaxed">
+    <div data-testid="board-administrators" className="p-8 rounded-2xl border border-subtle space-y-2">
+      <h2 className="text-lg font-black text-ink uppercase tracking-tight">The Board is the administrator's</h2>
+      <p className="text-xs text-ink-muted font-bold leading-relaxed">
         The Board's charter, its status, the changes waiting for its ratification and the Chief's instructions are
         read and set by the platform's administrator alone, so nothing of the Board is shown to this account.
       </p>

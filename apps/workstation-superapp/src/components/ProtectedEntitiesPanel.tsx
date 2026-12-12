@@ -53,21 +53,21 @@ export const ProtectedEntitiesPanel: React.FC = () => {
   const named = Object.entries((rec?.named ?? {}) as Record<string, string>);
   return (
     <div className="space-y-3" data-testid="protected-entities-panel">
-      <h3 className="text-sm font-black text-white uppercase tracking-wide">Protected enterprises</h3>
-      {rec && <p className="text-[11px] text-slate-400 leading-relaxed" data-testid="protected-entities-rule">{String(rec.rule ?? '')}</p>}
+      <h3 className="text-sm font-black text-ink uppercase tracking-wide">Protected enterprises</h3>
+      {rec && <p className="text-xs text-ink-muted leading-relaxed" data-testid="protected-entities-rule">{String(rec.rule ?? '')}</p>}
       {rec && (
-        <p className={`text-[11px] leading-relaxed font-bold ${rec.state === 'named' ? 'text-emerald-400' : 'text-amber-400'}`}
+        <p className={`text-xs leading-relaxed font-bold ${rec.state === 'named' ? 'text-ok' : 'text-warn'}`}
            data-testid="protected-entities-state">{String(rec.basis ?? '')}</p>
       )}
-      {err && <p className="text-[10px] text-vital" data-testid="protected-entities-error">{err}</p>}
-      {msg && <p className="text-[10px] text-emerald-400" data-testid="protected-entities-saved">{msg}</p>}
+      {err && <p className="text-xs text-danger" data-testid="protected-entities-error">{err}</p>}
+      {msg && <p className="text-xs text-ok" data-testid="protected-entities-saved">{msg}</p>}
       {rec && (
         <ul className="space-y-1" data-testid="protected-entities-list">
           {((rec.apex ?? []) as string[]).map(a => (
-            <li key={a} className="text-[10px] text-slate-300">{a} · the apex</li>
+            <li key={a} className="text-xs text-ink-secondary">{a} · the apex</li>
           ))}
           {named.map(([id, why]) => (
-            <li key={id} className="text-[10px] text-slate-300">{id} · {String(why)}</li>
+            <li key={id} className="text-xs text-ink-secondary">{id} · {String(why)}</li>
           ))}
         </ul>
       )}
@@ -76,19 +76,19 @@ export const ProtectedEntitiesPanel: React.FC = () => {
           <div key={i} className="flex flex-wrap gap-2">
             <input aria-label={`Enterprise id ${i + 1}`} value={r.id} placeholder="vsb-…"
               onChange={e => setRows(prev => prev.map((x, k) => (k === i ? { ...x, id: e.target.value } : x)))}
-              className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 font-mono" />
+              className="bg-overlay border border-subtle rounded-lg px-3 py-2 text-xs text-ink-secondary font-mono" />
             <input aria-label={`Why enterprise ${i + 1} is protected`} value={r.why} placeholder="why it is protected"
               onChange={e => setRows(prev => prev.map((x, k) => (k === i ? { ...x, why: e.target.value } : x)))}
-              className="flex-1 min-w-[180px] bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300" />
+              className="flex-1 min-w-[180px] bg-overlay border border-subtle rounded-lg px-3 py-2 text-xs text-ink-secondary" />
           </div>
         ))}
-        <label className="flex items-center gap-2 text-[10px] text-slate-400">
+        <label className="flex items-center gap-2 text-xs text-ink-muted">
           <input type="checkbox" checked={confirm} onChange={e => setConfirm(e.target.checked)} />
           This is the Owner's own direction.
         </label>
         <button type="button" onClick={save} disabled={!confirm || rows.every(r => !r.id.trim())}
           data-testid="protected-entities-save"
-          className="px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest bg-aura/20 text-aura border border-aura/40 disabled:opacity-40">
+          className="px-3 py-2 rounded-lg text-xs font-semibold bg-accent/20 text-accent border border-aura/40 disabled:opacity-40">
           Name these as protected
         </button>
         {signInMoved && <SignInChanged />}

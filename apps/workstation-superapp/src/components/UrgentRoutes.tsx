@@ -33,32 +33,32 @@ export default function UrgentRoutes({ routes, basis }: { routes?: UrgentRoute[]
   return (
     <section data-testid="urgent-routes" aria-label="If it is urgent"
       className="rounded-xl border border-rose-500/40 bg-rose-500/5 p-4 space-y-3">
-      <h3 className="text-xs font-black uppercase tracking-widest text-rose-300">If it is urgent</h3>
+      <h3 className="text-xs font-semibold text-danger">If it is urgent</h3>
       {Array.isArray(routes) && routes.length > 0 ? routes.map(r => (
         <div key={r.id} data-testid="urgent-route" className="space-y-1">
-          <p data-testid="urgent-situation" className="text-sm font-bold text-white">{r.situation}</p>
-          <ul className="list-disc ml-5 text-xs text-slate-200 space-y-0.5">
+          <p data-testid="urgent-situation" className="text-sm font-bold text-ink">{r.situation}</p>
+          <ul className="list-disc ml-5 text-xs text-ink-secondary space-y-0.5">
             {r.steps.map(s => <li key={s} data-testid="urgent-step">{s}</li>)}
           </ul>
           {r.places.length > 0 && (
-            <ul className="ml-5 text-[11px] text-slate-300 space-y-0.5">
+            <ul className="ml-5 text-xs text-ink-secondary space-y-0.5">
               {r.places.map(p => (
                 <li key={`${p.nation}|${p.name}`} data-testid="urgent-place">
                   {p.link
-                    ? <a href={p.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{urgentPlaceSaid(p)}</a>
+                    ? <a href={p.link} target="_blank" rel="noreferrer" className="underline text-info">{urgentPlaceSaid(p)}</a>
                     : urgentPlaceSaid(p)}
                 </li>
               ))}
             </ul>
           )}
-          {r.here && <p data-testid="urgent-here" className="text-[11px] text-slate-300">{r.here}</p>}
-          {r.not_read_said && <p data-testid="urgent-not-read" className="text-[10px] text-amber-300">Not read: {r.not_read_said}.</p>}
-          <p data-testid="urgent-read" className="text-[10px] text-slate-500">
+          {r.here && <p data-testid="urgent-here" className="text-xs text-ink-secondary">{r.here}</p>}
+          {r.not_read_said && <p data-testid="urgent-not-read" className="text-xs text-warn">Not read: {r.not_read_said}.</p>}
+          <p data-testid="urgent-read" className="text-xs text-ink-muted">
             Read: {r.sources.map(urgentSourceSaid).join('; ')}.
           </p>
         </div>
       )) : <p data-testid="urgent-missing" className="text-xs font-bold text-rose-300">{URGENT_MISSING}</p>}
-      {basis && <p data-testid="urgent-basis" className="text-[10px] text-slate-500">{basis}</p>}
+      {basis && <p data-testid="urgent-basis" className="text-xs text-ink-muted">{basis}</p>}
     </section>
   );
 }

@@ -24,18 +24,18 @@ export const MyFeedback: React.FC = () => {
   return (
     <section data-testid="my-feedback" className="space-y-3">
       <h4 className="text-xl font-black uppercase tracking-tight">Your feedback</h4>
-      {failed && <p data-testid="my-feedback-failed" className="text-xs text-amber-400">Your feedback could not be read: {failed}</p>}
-      {!failed && items === null && <p className="text-xs text-slate-500">Reading your feedback…</p>}
+      {failed && <p data-testid="my-feedback-failed" className="text-xs text-warn">Your feedback could not be read: {failed}</p>}
+      {!failed && items === null && <p className="text-xs text-ink-muted">Reading your feedback…</p>}
       {items !== null && items.length === 0 && (
-        <p data-testid="my-feedback-none" className="text-xs text-slate-500">You have left no feedback.</p>
+        <p data-testid="my-feedback-none" className="text-xs text-ink-muted">You have left no feedback.</p>
       )}
       {(items || []).map(it => (
-        <div key={it.feedback_id} data-testid="my-feedback-item" className="rounded-xl border border-slate-800 p-3 space-y-1">
-          <p className="text-xs text-slate-200 break-words">{it.text}</p>
-          <p className="text-[10px] text-slate-500">{it.page || '(no page)'} · {it.left_at}</p>
-          <p data-testid="my-feedback-state" className="text-[10px] text-slate-400">What became of it: {it.state}</p>
+        <div key={it.feedback_id} data-testid="my-feedback-item" className="rounded-xl border border-subtle p-3 space-y-1">
+          <p className="text-xs text-ink-secondary break-words">{it.text}</p>
+          <p className="text-xs text-ink-muted">{it.page || '(no page)'} · {it.left_at}</p>
+          <p data-testid="my-feedback-state" className="text-xs text-ink-muted">What became of it: {it.state}</p>
           {it.ai_simulated && (
-            <p data-testid="my-feedback-label" className="text-[10px] text-amber-400">{it.label}</p>
+            <p data-testid="my-feedback-label" className="text-xs text-warn">{it.label}</p>
           )}
         </div>
       ))}

@@ -114,54 +114,54 @@ export const EntitySpecialists: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     }
   };
 
-  const field = 'bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white';
+  const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-specialists" className="space-y-3">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">This entity's own specialists</h4>
+      <h4 className="text-xs font-semibold text-highlight">This entity's own specialists</h4>
       {readError ? (
-        <p data-testid="specialists-unread" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">
+        <p data-testid="specialists-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's roster — {readError}
         </p>
       ) : !roster ? (
-        <p className="text-[10px] text-slate-600">Reading this entity's roster…</p>
+        <p className="text-xs text-ink-muted">Reading this entity's roster…</p>
       ) : (
         <>
-          <div className="space-y-1 border border-slate-800 rounded-lg p-3">
-            <p data-testid="specialists-recommendation" className={`text-[11px] leading-relaxed ${roster.recommendation.recommended ? 'text-highlight font-bold' : 'text-slate-400'}`}>
+          <div className="space-y-1 border border-subtle rounded-lg p-3">
+            <p data-testid="specialists-recommendation" className={`text-xs leading-relaxed ${roster.recommendation.recommended ? 'text-highlight font-bold' : 'text-ink-muted'}`}>
               {roster.recommendation.said}
             </p>
-            <p data-testid="specialists-charge" className="text-[10px] text-slate-400 leading-relaxed">{roster.recommendation.charge}</p>
-            <p data-testid="specialists-when" className="text-[10px] text-slate-400 leading-relaxed">{roster.recommendation.when_warranted}</p>
+            <p data-testid="specialists-charge" className="text-xs text-ink-muted leading-relaxed">{roster.recommendation.charge}</p>
+            <p data-testid="specialists-when" className="text-xs text-ink-muted leading-relaxed">{roster.recommendation.when_warranted}</p>
           </div>
-          <p data-testid="specialists-basis" className="text-[10px] text-slate-500 leading-relaxed">{roster.basis}</p>
-          <p data-testid="specialists-credential" className="text-[10px] text-slate-500 leading-relaxed">Credentials: {roster.credential_basis}.</p>
-          <p data-testid="specialists-places" className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+          <p data-testid="specialists-basis" className="text-xs text-ink-muted leading-relaxed">{roster.basis}</p>
+          <p data-testid="specialists-credential" className="text-xs text-ink-muted leading-relaxed">Credentials: {roster.credential_basis}.</p>
+          <p data-testid="specialists-places" className="text-xs font-semibold text-ink-secondary">
             {roster.places_left} of {roster.limit} places free
           </p>
           {roster.active.length === 0 && (
-            <p data-testid="specialists-none" className="text-[10px] text-slate-600">No specialist holds a place on this entity's roster.</p>
+            <p data-testid="specialists-none" className="text-xs text-ink-muted">No specialist holds a place on this entity's roster.</p>
           )}
           {roster.active.map(s => (
-            <div key={s.specialist_id} data-testid={`specialist-${s.specialist_id}`} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-              <p className="text-sm font-black text-white">{s.name} — {s.discipline}</p>
-              <p className="text-[10px] text-slate-400">Credential as stated: {s.credential_as_stated}</p>
-              <p className="text-[10px] text-slate-400">Reviews: {s.reviews} · the place lapses on {s.lapses_on}</p>
+            <div key={s.specialist_id} data-testid={`specialist-${s.specialist_id}`} className="p-3 rounded-xl bg-surface border border-subtle space-y-1">
+              <p className="text-sm font-black text-ink">{s.name} — {s.discipline}</p>
+              <p className="text-xs text-ink-muted">Credential as stated: {s.credential_as_stated}</p>
+              <p className="text-xs text-ink-muted">Reviews: {s.reviews} · the place lapses on {s.lapses_on}</p>
               <div className="flex gap-2 items-center">
                 <input value={reasons[s.specialist_id] ?? ''} aria-label={`Reason for retiring ${s.name}`}
                   placeholder="Reason for retiring"
                   onChange={e => setReasons(r => ({ ...r, [s.specialist_id]: e.target.value }))} className={field} />
                 <button type="button" disabled={busy} onClick={() => retire(s)}
-                  className="text-[10px] font-black uppercase text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg">Retire</button>
+                  className="text-xs font-black uppercase text-ink-secondary border border-subtle px-3 py-1.5 rounded-lg">Retire</button>
               </div>
             </div>
           ))}
           {roster.lapsed.map(s => (
-            <p key={s.specialist_id} data-testid={`specialist-lapsed-${s.specialist_id}`} className="text-[10px] text-slate-500">
+            <p key={s.specialist_id} data-testid={`specialist-lapsed-${s.specialist_id}`} className="text-xs text-ink-muted">
               {s.name} — {s.discipline} · lapsed: the place ran to {s.lapses_on}
             </p>
           ))}
           {roster.retired.map(s => (
-            <p key={s.specialist_id} data-testid={`specialist-retired-${s.specialist_id}`} className="text-[10px] text-slate-500">
+            <p key={s.specialist_id} data-testid={`specialist-retired-${s.specialist_id}`} className="text-xs text-ink-muted">
               {s.name} — {s.discipline} · retired {s.retired_at} by {s.retired_by}: {s.retired_reason}
             </p>
           ))}
@@ -181,9 +181,9 @@ export const EntitySpecialists: React.FC<{ vsbId: string }> = ({ vsbId }) => {
               onChange={e => setForm(f => ({ ...f, lapses_on: e.target.value }))} className={field} />
           </div>
           <button type="button" disabled={busy} onClick={attach}
-            className="text-[10px] font-black uppercase text-sovereign bg-highlight px-3 py-1.5 rounded-lg">Attach a specialist</button>
-          {refused && <p data-testid="specialists-refused" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">{refused}</p>}
-          {done && <p data-testid="specialists-done" className="text-[11px] text-slate-300">{done}</p>}
+            className="text-xs font-black uppercase text-accent-ink bg-highlight px-3 py-1.5 rounded-lg">Attach a specialist</button>
+          {refused && <p data-testid="specialists-refused" role="alert" className="text-xs font-bold text-warn leading-relaxed">{refused}</p>}
+          {done && <p data-testid="specialists-done" className="text-xs text-ink-secondary">{done}</p>}
         </>
       )}
     </div>
