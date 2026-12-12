@@ -246,6 +246,14 @@ def _preview_refusal() -> str:
     return ""
 
 
+def _owner_only(p, mode: int) -> None:
+    """PR 479 (Windows CI) - a snapshot's folder 0700 and its files 0600, where the mode bits say who may read them
+    (POSIX). On Windows os.chmod sets only the read-only bit and says nothing of who may read, so nothing is asked of it
+    there (a Windows ACL check is FU-2474's)."""
+    if os.name == "posix":
+        os.chmod(p, mode)
+
+
 def _copy(src: pathlib.Path, dst: pathlib.Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     if src.suffix in (".db", ".sqlite"):
@@ -257,7 +265,7 @@ def _copy(src: pathlib.Path, dst: pathlib.Path) -> None:
             b.close()
     else:
         shutil.copyfile(src, dst)
-    os.chmod(dst, 0o600)
+    _owner_only(dst, 0o600)
 
 
 def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, Any]:
@@ -280,7 +288,7 @@ def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, A
     sid = C.new_id("StoreSnapshot")
     base = folder()
     base.mkdir(parents=True, exist_ok=True)
-    os.chmod(base, 0o700)
+    _owner_only(base, 0o700)
     tmp = base / f".{sid}.making"
     tmp.mkdir()
     try:
@@ -308,7 +316,7 @@ def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, A
             raise Refused(500, "the manifest is not in its shape: " + "; ".join(probs))
         from agentic_core.config import atomic_write_json
         atomic_write_json(tmp / MANIFEST, man)
-        os.chmod(tmp / MANIFEST, 0o600)
+        _owner_only(tmp / MANIFEST, 0o600)
         os.replace(tmp, base / sid)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -366,7 +374,7 @@ def _save_manifest(sid: str, m: Dict[str, Any]) -> None:
     p = folder() / sid / MANIFEST
     with store_lock(p):
         atomic_write_json(p, m)
-    os.chmod(p, 0o600)
+    _owner_only(p, 0o600)
 
 
 # ── verify ─────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -6984,6 +6984,40 @@ def _store_lock_is_free(store) -> bool:
         os.close(fd)
 
 
+def test_pr479_the_windows_lock_byte_lies_past_the_lock_files_own_bytes(tmp_path, monkeypatch):
+    """PR 479 (Windows CI) - Windows locked byte 0 of "<store>.lock", inside the bytes the holder writes, so while one
+    process held a store's lock a read of the whole lock file by any other (w1675's scan of the data folder) was refused
+    with EACCES. The Windows branch now locks one byte far past them. Run here through the Windows branch with a
+    stand-in msvcrt that records where each lock and unlock lands (the lock itself is Windows'; this checks only the
+    offset the code hands it)."""
+    import pathlib
+    import sys
+    import types
+    from agentic_core import config as C
+    seen = []
+    fake = types.SimpleNamespace(LK_NBLCK=2, LK_UNLCK=0,
+                                 locking=lambda fd, mode, n: seen.append((mode, os.lseek(fd, 0, os.SEEK_CUR), n)))
+    store = tmp_path / "w479.json"
+    with C.store_lock(store):                            # the lock file as a real holder leaves it
+        pass
+    lockfile = pathlib.Path(str(store) + ".lock")
+    held = lockfile.read_bytes()
+    assert len(held) >= C._WAITER_AT, held
+    fd = os.open(str(lockfile), os.O_RDWR)
+    try:
+        monkeypatch.setitem(sys.modules, "msvcrt", fake)
+        monkeypatch.setattr(C.os, "name", "nt")
+        assert C._os_try_lock(fd) is True
+        C._os_unlock(fd)
+    finally:
+        monkeypatch.undo()
+        os.close(fd)
+    assert [(m, n) for m, _, n in seen] == [(2, 1), (0, 1)], seen
+    assert all(at == C._OS_LOCK_AT for _, at, _ in seen), seen
+    assert C._OS_LOCK_AT > C._WAITER_AT + C._TOKEN_LEN and C._OS_LOCK_AT < 2 ** 31
+    assert lockfile.read_bytes() == held, "locking moved or wrote the lock file's own bytes"
+
+
 def test_store_lock_serialises_across_processes(tmp_path):
     """W365 — `store_lock` is a CROSS-PROCESS lock; prove it across real processes.
 
@@ -191434,8 +191468,16 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert om and "credential" in om[0]["why"], om
     assert not [p for p in paths if S.CREDENTIAL.search(pathlib.Path(p).name)], "L1: a credential was copied"
     snapdir = S.folder() / t["snapshot"]
-    assert (os.stat(S.folder()).st_mode & 0o077) == 0 and (os.stat(snapdir / "files" / "ops_incidents.json").st_mode
-                                                           & 0o077) == 0
+    #  PR 479 (Windows CI): the folder 0700 and the copy 0600 where the mode bits say who may read (POSIX); on Windows
+    #  os.chmod sets only the read-only bit, so there the folder is a folder and the copy a plain file the keeper can
+    #  remove (it is removed below); a Windows ACL check is FU-2474's
+    if os.name == "posix":
+        assert (os.stat(S.folder()).st_mode & 0o077) == 0 and (os.stat(snapdir / "files" / "ops_incidents.json").st_mode
+                                                               & 0o077) == 0
+    else:
+        assert S.folder().is_dir() and not os.path.islink(S.folder())
+        assert (snapdir / "files" / "ops_incidents.json").is_file() and \
+            os.access(snapdir / "files" / "ops_incidents.json", os.W_OK)
     monkeypatch.setenv(S.KEEP_SETTING, "2")
     t2, t3 = S.take(by="w2114"), S.take(by="w2114")
     assert t3["removed_older"] == [t["snapshot"]] and not snapdir.exists(), t3
@@ -193432,19 +193474,61 @@ def test_w2307_review1_the_screen_refuses_links_shared_writes_and_hidden_nesting
     os.chmod(plain, 0o644)
     monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
     assert hazard.state()["configured"] is True
+    #  PR 479 (Windows CI): the link and not-a-plain-file legs run on every platform (a link leg is skipped only where
+    #  Windows cannot make a link), the any-account-may-write leg where the mode bits say who may write (POSIX); and
+    #  the by-name branch Windows takes (no O_NOFOLLOW, no dir_fd, no mode bits) is run here too, by taking it on purpose
+    posix = os.name == "posix"
     link = tmp_path / "plain" / "link.json"
-    link.symlink_to(plain)
-    monkeypatch.setattr(hazard, "pattern_path", lambda: link)
-    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
-    (tmp_path / "linked").symlink_to(tmp_path / "plain")
-    monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "linked" / "patterns.json")
-    assert hazard.state()["why"] == hazard.WHY_UNSAFE
-    os.chmod(plain, 0o646)
-    monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
-    got = hazard.screen(["made-up sediment"], "question")
-    assert (got["outcome"], got["why"]) == ("held", hazard.WHY_UNSAFE), got
-    os.chmod(plain, 0o644)
-    assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
+    linked = tmp_path / "linked"
+    try:
+        link.symlink_to(plain)
+        linked.symlink_to(tmp_path / "plain", target_is_directory=True)
+    except OSError:
+        assert not posix, "a link could not be made"                     # Windows without the symlink privilege
+        link = linked = None
+    a_folder = tmp_path / "plain" / "folder.json"
+    a_folder.mkdir()
+
+    def r1_links_and_folders():
+        if link is not None:
+            monkeypatch.setattr(hazard, "pattern_path", lambda: link)
+            assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+            monkeypatch.setattr(hazard, "pattern_path", lambda: linked / "patterns.json")
+            assert hazard.state()["why"] == hazard.WHY_UNSAFE
+        monkeypatch.setattr(hazard, "pattern_path", lambda: a_folder)
+        assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "plain" / "missing.json")
+        assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_NO_FILE)
+        monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
+        assert hazard.state()["configured"] is True
+    r1_links_and_folders()
+    if posix:
+        os.chmod(plain, 0o646)
+        got = hazard.screen(["made-up sediment"], "question")
+        assert (got["outcome"], got["why"]) == ("held", hazard.WHY_UNSAFE), got
+        os.chmod(plain, 0o644)
+        assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
+        #  the by-name branch, as Windows takes it: links, junction-free folders and a folder in place of the file are
+        #  refused the same; the mode bits are not read (on Windows they say nothing of who may write)
+        with monkeypatch.context() as mp:
+            mp.setattr(hazard, "_by_descriptors", lambda: False)
+            mp.setattr(hazard, "_posix", lambda: False)
+            r1_links_and_folders()
+            os.chmod(plain, 0o646)
+            assert hazard.state()["configured"] is True
+            os.chmod(plain, 0o644)
+            #  a file swapped for another between the check by name and the open is refused
+            real_open = hazard.os.open
+            other = tmp_path / "plain" / "other.json"
+            other.write_bytes(raw)
+
+            def swapped(path, flags, *a, **k):
+                return real_open(other if str(path) == str(plain) else path, flags, *a, **k)
+            mp.setattr(hazard.os, "open", swapped)
+            assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        assert hazard.state()["configured"] is True
+    else:
+        assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
     good = json.loads(raw)
     for hidden in ("((placeholder+))+z", "(?:(?:placeholder)*)+", "(?=(placeholder+))+"):
         doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": hidden}])])
@@ -193583,11 +193667,18 @@ def test_w2307_review2_the_pattern_file_cannot_harm_the_server_the_screen_reads_
     real.mkdir(parents=True)
     (real / "patterns.json").write_bytes(raw)
     (data / "science").mkdir(parents=True)
-    (data / "science" / "hazard_screen").symlink_to(real)
     monkeypatch.setattr(hazard, "data_path", lambda *parts: data.joinpath(*parts))
     monkeypatch.setattr(hazard, "pattern_path", lambda: data / hazard.PATTERN_REL)
-    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
-    (data / "science" / "hazard_screen").unlink()
+    try:                                                # PR 479: skipped only where Windows cannot make a link
+        (data / "science" / "hazard_screen").symlink_to(real, target_is_directory=True)
+    except OSError:
+        assert os.name != "posix", "a link could not be made"
+    else:
+        assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        with monkeypatch.context() as mp:               # the by-name branch Windows takes refuses it the same
+            mp.setattr(hazard, "_by_descriptors", lambda: False)
+            assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        (data / "science" / "hazard_screen").unlink()
     (data / "science" / "hazard_screen").mkdir()
     plain = data / hazard.PATTERN_REL
     plain.write_bytes(raw)

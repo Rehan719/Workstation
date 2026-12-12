@@ -356,7 +356,10 @@ def _load() -> Tuple[Dict[str, Any], List[Tuple[str, Any]], Dict[str, Any]]:
         raise NotConfigured(WHY_UNSAFE if os.path.lexists(path) else WHY_NO_FILE) from None
     try:
         st = os.fstat(fd)
-        if not _stat.S_ISREG(st.st_mode) or st.st_mode & _stat.S_IWOTH:
+        #  PR 479 (Windows CI): the regular file is asked on every platform; "any account may write it" only where the
+        #  mode bits say who may write (POSIX). On Windows st_mode is 0o666 for every file not marked read-only, so the
+        #  check refused every file there and held every science door; a Windows ACL check is FU-2474's.
+        if not _stat.S_ISREG(st.st_mode) or (_posix() and st.st_mode & _stat.S_IWOTH):
             raise NotConfigured(WHY_UNSAFE)
         if st.st_size > MAX_FILE_BYTES:
             raise NotConfigured(WHY_DIGEST)
@@ -442,9 +445,56 @@ class _Timed:
         return self.rx.search(text, timeout=max(0.001, timeout))
 
 
+def _posix() -> bool:
+    """Whether the mode bits say who may write a file (POSIX). A function, so a test can take the other branch."""
+    return os.name == "posix"
+
+
+def _by_descriptors() -> bool:
+    """Whether each folder can be opened without following a link and the next name opened inside it (O_NOFOLLOW and
+    dir_fd: Linux, macOS). Windows has neither; there _open_by_names asks the same by name. A function, for tests."""
+    return bool(getattr(os, "O_NOFOLLOW", 0)) and os.open in getattr(os, "supports_dir_fd", set())
+
+
+def _is_link(p) -> bool:
+    """A symbolic link, or on Windows a junction (a linked folder islink does not report)."""
+    return os.path.islink(p) or bool(getattr(os.path, "isjunction", lambda _q: False)(p))
+
+
+def _open_by_names(base: pathlib.Path, parts: Tuple[str, ...]) -> int:
+    """PR 479 (Windows CI) - where a folder cannot be opened without following a link (no O_NOFOLLOW, no dir_fd), the
+    equivalent asked by name: no folder below `base` on the way and not the file itself is a link or a junction, the
+    file is a regular file (lstat, not followed), and the file opened is that same file (its device and index, read
+    again from the open descriptor), with the names asked again after the open. A link swapped in between the checks
+    and the open is refused; a file swapped for another is refused. Anything else raises NotConfigured (fail closed)."""
+    p = os.path.join(base, *parts)
+
+    def no_link_on_the_way():
+        for k in range(1, len(parts) + 1):
+            if _is_link(os.path.join(base, *parts[:k])):
+                raise NotConfigured(WHY_UNSAFE)
+    no_link_on_the_way()
+    before = os.lstat(p)                                # FileNotFoundError: the caller says no file
+    if not _stat.S_ISREG(before.st_mode):
+        raise NotConfigured(WHY_UNSAFE)
+    fd = os.open(p, os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        no_link_on_the_way()
+        now = os.fstat(fd)
+        #  the volume compared by its low 32 bits: on Windows a stat by name may give the volume's 64-bit serial and
+        #  one by handle its 32-bit serial, the low half of the same number
+        if now.st_ino != before.st_ino or (now.st_dev ^ before.st_dev) & 0xFFFFFFFF or not _stat.S_ISREG(now.st_mode):
+            raise NotConfigured(WHY_UNSAFE)
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
 def _open_unlinked(path) -> int:
     """A read-only descriptor of `path`, every folder below the data root (or the one folder holding a file that lies
-    elsewhere) opened with O_NOFOLLOW and the next name opened inside it; a link anywhere there raises NotConfigured."""
+    elsewhere) opened with O_NOFOLLOW and the next name opened inside it; a link anywhere there raises NotConfigured.
+    Where that cannot be done (Windows) the same is asked by name (_open_by_names)."""
     nofollow = getattr(os, "O_NOFOLLOW", 0)
     p = pathlib.Path(os.path.abspath(path))
     root = pathlib.Path(os.path.abspath(data_path()))
@@ -454,10 +504,10 @@ def _open_unlinked(path) -> int:
     except ValueError:
         parts = (p.parent.name, p.name) if p.parent.name else (p.name,)
         base = p.parent.parent if p.parent.name else p.parent
-    if not parts or not nofollow or os.open not in getattr(os, "supports_dir_fd", set()):
-        if os.path.islink(p) or os.path.islink(p.parent):
-            raise NotConfigured(WHY_UNSAFE)
-        return os.open(p, os.O_RDONLY | nofollow)
+    if not parts:                                       # the data root itself: a folder, not a plain file
+        raise NotConfigured(WHY_UNSAFE)
+    if not _by_descriptors():
+        return _open_by_names(base, parts)
     dirflags = os.O_RDONLY | nofollow | getattr(os, "O_DIRECTORY", 0)
     cur = os.open(base, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
     try:
