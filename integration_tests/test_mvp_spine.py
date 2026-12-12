@@ -118570,7 +118570,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     role_of = r"""(?:\.get\(\s*["']role["']\s*\)|\[\s*["']role["']\s*\]|\brole)"""
     role_cmp = re.compile(role_of + r"""\s*(==|!=)\s*["']([\w-]+)["']""")
     role_in = re.compile(role_of + r"""\s+(?:not\s+)?in\s*[(\[{]""")
-    NOT_AN_ACCOUNTS_ROLE = {("agentic_core/reactor/religion/qep_flagship.py", "Learner")}   # a circle member's role
+    NOT_AN_ACCOUNTS_ROLE = {("agentic_core/reactor/religion/qep_flagship.py", "Learner"),   # a circle member's role
+                            #  G07: a replay's model role (agentic_core/ai/transcript_client.ROLES), the client
+                            #  that answers the loop; no account's role is read there and no route opens by it
+                            ("agentic_core/sandbox/replay.py", "live")}
     compared, tested = set(), []
     for p in sorted((root / "agentic_core").rglob("*.py")):
         rel = p.relative_to(root).as_posix()
@@ -194480,13 +194483,20 @@ def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch
     copy.mkdir(parents=True)
     work.mkdir()
     shutil.copyfile(str(R.PLATFORM / "agentic_core/sandbox/fixtures/snoop.sh"), str(copy / "snoop.sh"))
-    srv = socket.socket()
-    srv.bind(("127.0.0.1", 0))
-    srv.listen(1)
+    #  a server on the host's loopback that chose its own port and named it (FU-1802, test_w1133o), held while the
+    #  box runs and stopped after
+    import contextlib
+    import sys
+    held = contextlib.ExitStack()
+    srv = held.enter_context(_serving_on_its_own_port(
+        [sys.executable, "-u", "-m", "http.server", "0", "--bind", "127.0.0.1"],
+        r"Serving HTTP on 127\.0\.0\.1 port (\d+)", cwd=str(tmp_path), timeout=30))
+    if not srv.port:
+        held.close()
+    assert srv.port, ("the host's loopback server named no port", srv.output())
     #  review 2 (G07): what the host holds open while the box runs - planted, each removed after
     import ctypes
     import secrets as _secrets
-    import sys
     for k in ("ANTHROPIC_API_KEY", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN"):
         monkeypatch.setenv(k, secret)
     abstract = "w3009-" + _secrets.token_hex(6)
@@ -194509,13 +194519,13 @@ def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch
     try:
         r = NS.run(["bash", "--noprofile", "--norc", str(copy / "snoop.sh")], copy=copy, work=work, tree=live,
                    extra_env={"SNOOP_ENV_FILE": str(live / ".env"), "SNOOP_DATA_ROOT": str(data),
-                              "SNOOP_PARENT_PID": str(os.getpid()), "SNOOP_HOST_PORT": str(srv.getsockname()[1]),
+                              "SNOOP_PARENT_PID": str(os.getpid()), "SNOOP_HOST_PORT": str(srv.port),
                               "SNOOP_OUTSIDE": "192.0.2.1", "SNOOP_WORDS": secret[:14],
                               "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": sys.executable,
                               "SNOOP_PREFIX": os.path.realpath(sys.prefix), "SNOOP_ABSTRACT": abstract,
                               "SNOOP_IPC_QUEUE": str(ipc_key), "SNOOP_SHM_FILE": shm, "SNOOP_FD": "77"}, timeout=60)
     finally:
-        srv.close()
+        held.close()
         uds.close()
         libc.msgctl(qid, 0, None)                               # IPC_RMID
         if shm_path:

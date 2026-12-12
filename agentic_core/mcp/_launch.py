@@ -19,7 +19,6 @@ This file, before anything else is imported:
      no folder outside what the block lets it read is listed), then runs the module with runpy as __main__.
 It imports only the standard library."""
 import importlib.machinery
-import importlib.util
 import json
 import os
 import re
@@ -66,7 +65,9 @@ def _rows_modules():
 
 
 class _Finder:
-    """The module's parent packages, each found in its one folder under the tree (never by listing the tree root)."""
+    """The module's parent packages, each found in its one folder under the tree (never by listing the tree root).
+    Each is a namespace, the deepest too: no parent's __init__ runs, and no file is loaded by path here (W1251:
+    only registers._script loads a file by path); the module itself is found in its folder by the import system."""
 
     def __init__(self, module):
         self.parents = {}
@@ -74,15 +75,11 @@ class _Finder:
         for i in range(1, len(parts) + 1):
             name = ".".join(parts[:i])
             self.parents[name] = os.path.join(TREE, *parts[:i])
-        self.deepest = ".".join(parts)
 
     def find_spec(self, name, path=None, target=None):
         folder = self.parents.get(name)
         if folder is None:
             return None
-        init = os.path.join(folder, "__init__.py")
-        if name == self.deepest and os.path.isfile(init):
-            return importlib.util.spec_from_file_location(name, init, submodule_search_locations=[folder])
         spec = importlib.machinery.ModuleSpec(name, None, is_package=True)
         spec.submodule_search_locations = [folder]
         return spec
