@@ -339,8 +339,10 @@ PROCESS_MEMORY = {
     #  W3100 review 2 - the event loops with a spool sweep pending (at most one each, gone when it runs): no request's data
     "agentic_core/body_cap.py:_sweep_pending": _pm(False, "the event loops with one garbage collection pending after a "
                                                           "cut upload (W3100); loop objects only, no person's data"),
-    "agentic_core/config.py:_STORE_HANDOFF": _pm(False, "per store lock path: until when this process lets a waiting "
-                                                       "process take the lock first; no person's data"),
+    "agentic_core/config.py:_STORE_HANDOFF": _pm(False, "per store lock path contended in the last 0.25 s: until when "
+                                                       "this process lets a waiting process take the lock first; "
+                                                       "spent entries are dropped at each hand-over; no person's "
+                                                       "data"),
     "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path"),
     "agentic_core/economy/governance.py:_LEDGER_UNAVAILABLE_SAID": _pm(False, _COUNTS),
     "agentic_core/economy/living_vsbs.py:_FINISHED_VISITS": _pm(False, "per entity: visit markers"),

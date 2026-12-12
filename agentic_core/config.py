@@ -315,6 +315,32 @@ def read_json_reported(path, default):
 _STORE_THREAD_LOCKS: dict = {}
 _STORE_HANDOFF: dict = {}          # lockfile path -> monotonic time until which this process lets a waiter go first
 _STORE_LOCKS_GUARD = None
+_HANDOFF_FOR = 0.25                # how long a releasing process lets a marked waiter go first (s)
+#  The 40 s ceiling (four timeouts) is for background work. A request's thread is held for as long as it waits, and a
+#  client or proxy gives up long before 40 s, so inside a request the wait while the lock changes hands is capped at
+#  the timeout plus this grace - 15 s at the default - and the request is answered with its retryable refusal.
+_REQUEST_GRACE = 5.0
+
+
+def _in_request() -> bool:
+    """True inside an HTTP request (the ops middleware gave it an id). Read without importing: config is imported
+    first, and a process that never served a request has no such module loaded."""
+    import sys
+    m = sys.modules.get("agentic_core.ops.observations")
+    try:
+        return bool(m is not None and m.current_request_id())
+    except Exception:                       # noqa: BLE001 - never raises into a writer
+        return False
+
+
+def _set_handoff(key: str, until: float) -> None:
+    """Remember a hand-over, and drop every one already over: an entry lives at most _HANDOFF_FOR seconds past the
+    last release of a contended store, so the dict holds only the stores contended in the last quarter second."""
+    import time as _time
+    now = _time.monotonic()
+    for k in [k for k, v in list(_STORE_HANDOFF.items()) if v <= now]:
+        _STORE_HANDOFF.pop(k, None)
+    _STORE_HANDOFF[key] = until
 
 
 def _thread_lock_for(path) -> "object":
@@ -385,6 +411,40 @@ class store_lock:
         except OSError:
             pass
 
+    def _break_stale(self, holder) -> bool:
+        """Remove the stale lockfile `holder` named, and only that one. Two waiters that both saw it stale used to
+        race: the first removed it and took the lock, then the second's removal took away the FIRST's new lockfile
+        and it took the lock too (two holders of a money store at once). Breaking now happens under a second
+        O_EXCL file, and the lockfile is re-read there: only the file judged stale, still stale, is removed."""
+        import os as _os, time as _time
+        brk = str(self._lockpath) + ".break"
+        try:
+            bfd = _os.open(brk, _os.O_CREAT | _os.O_EXCL | _os.O_RDWR)
+        except (FileExistsError, PermissionError):
+            #  another process is breaking it; a breaker that died inside those few calls left its file behind
+            try:
+                if _time.time() - _os.path.getmtime(brk) > self._stale_after:
+                    _os.unlink(brk)
+            except OSError:
+                pass
+            return False
+        except OSError:
+            return False
+        try:
+            st = _os.stat(str(self._lockpath))
+            if (st.st_ino, st.st_mtime_ns) != holder or _time.time() - st.st_mtime <= self._stale_after:
+                return False
+            _os.unlink(str(self._lockpath))
+            return True
+        except OSError:
+            return False
+        finally:
+            _os.close(bfd)
+            try:
+                _os.unlink(brk)
+            except OSError:
+                pass
+
     def _step_aside(self):
         """Wait (bounded) for another process to take the lock after this one let a waiter's turn come."""
         import os as _os, time as _time
@@ -410,7 +470,8 @@ class store_lock:
         deadline = started + self._timeout
         #  The timeout says the HOLDER is stuck, not that the store is busy: while the lock keeps changing hands the
         #  deadline moves on, up to a hard ceiling of four timeouts, after which the write is still refused.
-        ceiling = started + 4 * self._timeout
+        ceiling = started + (min(4 * self._timeout, self._timeout + _REQUEST_GRACE) if _in_request()
+                             else 4 * self._timeout)
         seen = None
         while True:
             try:
@@ -432,15 +493,11 @@ class store_lock:
                     if seen is not None and holder != seen:
                         deadline = min(ceiling, max(deadline, _time.monotonic() + self._timeout))
                     seen = holder
-                    age = _time.time() - _os.path.getmtime(str(self._lockpath))
-                    if age > self._stale_after:
+                    if _time.time() - st.st_mtime > self._stale_after:
                         # W472 (register FU-021) — `continue` only once the stale file is gone; a stale lockfile
                         # that cannot be removed used to be retried without sleeping and without the deadline
-                        try:
-                            _os.unlink(str(self._lockpath))
+                        if self._break_stale(holder):
                             continue
-                        except OSError:
-                            pass
                 except OSError:
                     pass
                 if _time.monotonic() >= deadline:
@@ -485,8 +542,9 @@ class store_lock:
                         break
                 try:
                     marked = _os.stat(str(self._waitpath)).st_mtime_ns
-                    if marked >= self._acquired_ns:      # another process waited while this one held the lock
-                        _STORE_HANDOFF[str(self._lockpath)] = _time.monotonic() + 0.25
+                    #  a mark dated ahead of now (the wall clock was stepped back) is a dead one, not a waiter
+                    if self._acquired_ns <= marked <= _time.time_ns() + 1_000_000_000:
+                        _set_handoff(str(self._lockpath), _time.monotonic() + _HANDOFF_FOR)
                     else:                                # nobody is waiting: the mark is not left behind
                         _os.unlink(str(self._waitpath))
                 except OSError:
