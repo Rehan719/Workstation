@@ -218,6 +218,48 @@ def _w2307_older_guards_run_with_a_test_only_hazard_pattern_file(request):
         mp.undo()
 
 
+#  THE SUITE CALLS NO OUTSIDE SERVICE (fix of int-base, 2026-12-12). With an empty cache in the suite's own data root,
+#  the religion routes' Qur'an provider (agentic_core/religious_domain/api.py fetch_ayah_arabic and its siblings, which
+#  read api.alquran.cloud cache-first) went out to the provider from the tafsir, QEP and domain-tool guards; a sandbox's
+#  proxy refused it and a machine with a network would have been answered by the provider, so the same test read two
+#  ways. Here every request the app makes through httpx to a host that is not this machine is refused BEFORE any
+#  connection is opened, as httpx's own ConnectError (what an unreachable source raises), so the provider's callers take
+#  the path they already take with the source down: the cache, or "unreachable", never a generated text. The product is
+#  unchanged; `python scripts/demo_backend.py prepare` and the fetch-rendering command still fetch on the Owner's
+#  machine. A test that serves its own answers does so on loopback or through its own transport, which this leaves alone.
+SUITE_LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1", "[::1]", "testserver")
+SUITE_REFUSED_OUTBOUND = []          # (host, url) of each refused request, for a guard to read
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _the_suite_calls_no_outside_service():
+    import httpx as _hx
+    mp = pytest.MonkeyPatch()
+
+    def _refuse(request):
+        host = (request.url.host or "").lower()
+        if host in SUITE_LOCAL_HOSTS:
+            return
+        SUITE_REFUSED_OUTBOUND.append((host, str(request.url)))
+        raise _hx.ConnectError(f"the test suite calls no outside service: {host} was refused before any connection",
+                               request=request)
+    sync_send, async_send = _hx.HTTPTransport.handle_request, _hx.AsyncHTTPTransport.handle_async_request
+
+    def handle_request(self, request):
+        _refuse(request)
+        return sync_send(self, request)
+
+    async def handle_async_request(self, request):
+        _refuse(request)
+        return await async_send(self, request)
+    mp.setattr(_hx.HTTPTransport, "handle_request", handle_request)
+    mp.setattr(_hx.AsyncHTTPTransport, "handle_async_request", handle_async_request)
+    try:
+        yield
+    finally:
+        mp.undo()
+
+
 # ── W537 (FU-301, P2.17 bar (b)2b) — A STALLED RUN MUST NOT READ AS A PASS ──────────────────────
 # Three of six parallel runs stalled at 74%, 89% and 57% with every worker in flight, and NOTHING
 # reported it: on a stall the session never finishes, so pytest_sessionfinish never fires and no summary
