@@ -32,6 +32,7 @@ import { Knowledge } from '../../components/org/Knowledge';   // W2209 (G17) - t
 import { Observations } from '../../components/org/Observations';   // W2215 (G17) - the AI CEO's counts, to the owner
 import { OrganisationView } from '../../components/org/OrganisationView';   // W2203 (R02) - the organisation view tab
 import { CommissionTrace } from '../../components/governance/CommissionTrace';   // W2014 (G07) - the entity's own commissions
+import { OpsEntitySupport } from '../../components/enterprise/OpsEntitySupport';   // G18 (W2116) - the entity's own support
 
 // The VSB Enterprise Cockpit — interact with a generated living VSB IDBO Enterprise: its
 // organisational structure, the Chief's digital twin + Board, the living business plan
@@ -1529,6 +1530,7 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><EntityProfilePanel vsbId={selected} /></Card>}{/* W1803 (P5.9 clause 1) */}
               {selected && <Card className="p-6"><InvoicesPanel vsbId={selected} /></Card>}{/* W1804 (P5.9 clause 2) */}
               {selected && <Card className="p-6"><CommissionTrace entity={selected} /></Card>}{/* W2013, W2014 (P7.14, P7.12): the founder's own commissions */}
+              {selected && <Card className="p-6"><OpsEntitySupport vsbId={selected} /></Card>}{/* G18 (W2116, W2117; P8.15): the entity's own support */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><Coins size={14} /> Economic model — {economy.entity_name || economy.entity_type || 'entity'}</h4>

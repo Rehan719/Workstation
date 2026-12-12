@@ -16,9 +16,15 @@ this module holds the shapes G06 reads and writes, and names the others by refer
   BY REFERENCE (their own modules keep them; nothing here re-declares them): SupportTicket (agentic_core/support,
   P8.1), AlertEvent (agentic_core/ops/alerts.py, W2104), ServiceHealthObservation (agentic_core/ops/observations.py,
   W2103), ServiceDependency (agentic_core/ops/inventory.py, W2102).
-  NOT ADDED (no consumer yet): RemediationProposal, RemediationExecution, VerificationResult, RecoveryRunbook,
-  NotificationDelivery, SupportKnowledgeRecord, TechnicalImprovementProposal - each comes with the round that first
-  reads it (A06's executions are agentic_core/ops/approvals.py's records; A07 the verification and the knowledge).
+  NOT ADDED (no consumer yet): RemediationProposal, RemediationExecution, RecoveryRunbook, NotificationDelivery -
+  each comes with the round that first reads it (A06's executions are agentic_core/ops/approvals.py's records).
+
+  G18 (A07 W2112 + W2113, A09 W2116 + W2117) adds the shapes it reads and writes:
+  VerificationResult           agentic_core/ops/verify.py (a person's, never the proposer's or the executor's)
+  SupportKnowledgeRecord       agentic_core/ops/knowledge.py (a candidate until another person accepts it)
+  TechnicalImprovementProposal agentic_core/ops/problems.py (a reproduction package, filed as a commission; no code)
+  EntitySupportConsent         agentic_core/ops/federation.py (an entity owner's dated consent for one incident)
+  EntityFixOffer               agentic_core/ops/actions.py (a fix verified on the platform, offered to one entity)
 
 PROVENANCE is the envelope every record carries: {"by": who or what wrote it (an account id, never a name; or a module
 name), "via": the writer (route, command, job kind, intake source), "at": UTC instant, "request_id": the request's id
@@ -83,13 +89,43 @@ SHAPES: Dict[str, Dict[str, Any]] = {
         "timestamps": ("at",),
         "migration": "version 1 (G06): the first",
     },
+    "VerificationResult": {
+        "version": 1, "id_prefix": "vrf", "consumer": "agentic_core/ops/verify.py",
+        "required": ("id", "version", "subject", "subject_id", "checks", "outcome", "verifier", "at", "provenance"),
+        "timestamps": ("at",),
+        "migration": "version 1 (G18): the first",
+    },
+    "SupportKnowledgeRecord": {
+        "version": 1, "id_prefix": "kno", "consumer": "agentic_core/ops/knowledge.py",
+        "required": ("id", "version", "scope", "status", "symptoms", "causes", "procedure", "evidence_refs",
+                     "incident", "verification", "proposed_by", "review_date", "provenance", "record_version"),
+        "timestamps": ("accepted_at", "deprecated_at"),
+        "migration": "version 1 (G18): the first",
+    },
+    "TechnicalImprovementProposal": {
+        "version": 1, "id_prefix": "tip", "consumer": "agentic_core/ops/problems.py",
+        "required": ("id", "version", "problem", "package", "at", "provenance"),
+        "timestamps": ("at",),
+        "migration": "version 1 (G18): the first",
+    },
+    "EntitySupportConsent": {
+        "version": 1, "id_prefix": "cns", "consumer": "agentic_core/ops/federation.py",
+        "required": ("id", "version", "vsb_id", "incident", "by", "at", "expires_at"),
+        "timestamps": ("at", "expires_at", "withdrawn_at"),
+        "migration": "version 1 (G18): the first",
+    },
+    "EntityFixOffer": {
+        "version": 1, "id_prefix": "fix", "consumer": "agentic_core/ops/actions.py",
+        "required": ("id", "version", "vsb_id", "fix", "action_id", "state", "at", "transitions"),
+        "timestamps": ("at",),
+        "migration": "version 1 (G18): the first",
+    },
 }
 BY_REFERENCE = {"SupportTicket": "agentic_core/support/tickets.py (P8.1)",
                 "AlertEvent": "agentic_core/ops/alerts.py (W2104)",
                 "ServiceHealthObservation": "agentic_core/ops/observations.py (W2103)",
                 "ServiceDependency": "agentic_core/ops/inventory.py (W2102)"}
-NOT_ADDED = ("RemediationProposal", "RemediationExecution", "VerificationResult", "RecoveryRunbook",
-             "NotificationDelivery", "SupportKnowledgeRecord", "TechnicalImprovementProposal")
+NOT_ADDED = ("RemediationProposal", "RemediationExecution", "RecoveryRunbook", "NotificationDelivery")
 
 
 def now_iso(t: Optional[float] = None) -> str:

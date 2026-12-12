@@ -8,7 +8,7 @@
   "listing_filtered": "a listing, count, aggregate or export of every row: its rows pass owner_ids.listed / listed_rows (a customer business's only under a current grant)"
  },
  "counts": {
-  "entity_record": 15,
+  "entity_record": 17,
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 13,
@@ -1375,7 +1375,7 @@
    "function": "reach",
    "kind": "admin_reach",
    "n": 1,
-   "line": 203,
+   "line": 206,
    "class": "entity_record",
    "why": "a mandate's crosswalk is reached as its customer entity's records are (G16, BM-06)"
   },
@@ -1407,6 +1407,15 @@
    "why": "an administrator-only or operators' notice kind's audience"
   },
   {
+   "file": "agentic_core/ops/actions.py",
+   "function": "verify_fix",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 318,
+   "class": "entity_record",
+   "why": "G18 (W2117): an administrator verifies a fix applied to an entity only where admin_reach holds for it (a customer business needs its owner's grant); the verification reads evidence refs, never the entity's records"
+  },
+  {
    "file": "agentic_core/ops/approvals.py",
    "function": "_a_person",
    "kind": "role_test",
@@ -1414,6 +1423,15 @@
    "line": 653,
    "class": "platform_op",
    "why": "whether a Change Control decider is a person's administrator account"
+  },
+  {
+   "file": "agentic_core/ops/federation.py",
+   "function": "admin_may_read",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 240,
+   "class": "entity_record",
+   "why": "G18 (W2117, P8.15 clause 3): an entity's incident opens to an administrator only under its owner's current consent AND admin_reach for the entity; each read logged on the consent"
   },
   {
    "file": "agentic_core/organism/genome.py",

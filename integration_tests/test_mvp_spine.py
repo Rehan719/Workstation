@@ -118595,6 +118595,15 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/org/{vsb_id}/meetings/{meeting_id}/records/{record_id}/remove"): (
             "a participant blanks their own part of a meeting's synthetic records (W2214), kept as removed; it "
             "moves no money, setting or account; a reviewer is answered by the meeting's readers and holds"),
+        #  CHANGED ON PURPOSE (2026-12-12, G18 W2117): an entity owner withdraws their own consent for the platform to
+        #  read one incident
+        ("POST", "/api/v1/support/entity/{vsb_id}/consent/{consent_id}/withdraw"): (
+            "the entity's owner withdraws their own consent for the platform to read one incident (W2117); it moves no "
+            "money, setting or account, and anyone but the owner is answered as for an unknown entity"),
+        #  CHANGED ON PURPOSE (2026-12-12, review 1 of G18, W2116): an entity owner withdraws their own standing approval
+        ("POST", "/api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw"): (
+            "the entity's owner withdraws their own standing approval for one person to run one entity action (W2116); "
+            "it moves no money, setting or account, and anyone but the owner is answered as for an unknown entity"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -165709,7 +165718,11 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
                 #  CHANGED ON PURPOSE (2026-12-11, G06: W2106, W2108): moving an incident or a problem, recording its
                 #  recovered fact and asking for a diagnosis write ATS's incidents and diagnoses stores only, never the
                 #  mode (agentic_core/ops/incidents.py and diagnosis.py read the mode and never write it)
-                and not r.path.startswith(("/api/v1/ops/incidents/", "/api/v1/ops/problems/"))], (
+                and not r.path.startswith(("/api/v1/ops/incidents/", "/api/v1/ops/problems/"))
+                #  CHANGED ON PURPOSE (2026-12-12, G18: W2113, W2117): proposing, accepting, re-confirming or
+                #  deprecating a known error and offering or verifying an entity's fix write ATS's knowledge and entity
+                #  actions stores only, never the mode (agentic_core/ops/knowledge.py and actions.py never import it)
+                and not r.path.startswith(("/api/v1/ops/knowledge", "/api/v1/ops/fixes"))], (
         "L3: an ops route other than the stop writes")
 
     def body(value="ACT_LOW", **over):
@@ -191283,6 +191296,13 @@ def test_w2106_incidents_are_records_with_a_resumable_lifecycle_and_four_separat
     assert f["responded"] and f["acted"] and f["recovered"] is None and f["confirmed"] is None, f
     cur = incidents.record_recovered(iid, ["probe:stores healthy"], person)
     assert cur["state"] == "verifying", "L5: the recovered fact moved the state"
+    #  CHANGED ON PURPOSE (G18, W2112, P8.11 clause 1): resolved now also needs a closure verification of PASS by a
+    #  person who neither proposed nor ran the fix (agentic_core/ops/verify.py); a third administrator verifies it here
+    from agentic_core.ops import verify as _vrf2112
+    monkeypatch.setattr(_vrf2112, "store_path", lambda: tmp_path / "g06_verifications.json")
+    _vrf2112.verify_incident(iid, "closure", {k: {"result": "PASS", "evidence": ["w2106:read"]}
+                                              for k in _vrf2112.CHECKS},
+                             {"username": who["c"], "user_id": "uid-" + who["c"], "role": "admin"})
     cur = incidents.transition(iid, "resolved", cur["record_version"], person)
     assert all(cur["facts"][k] for k in incidents.FACTS) and cur["resolved"] is True
 

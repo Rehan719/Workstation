@@ -50,6 +50,12 @@ export default defineConfig(({ mode }) => {
       // renders no page; it is here because this is the only JavaScript runner the repository's CI declares
       include: ['src/**/*.test.{ts,tsx}'],
       restoreMocks: true,
+      // review 2 of G18 - the rendered pages (the Cockpit's 19 files above all) are slow renders against captured
+      // answers. On a loaded machine (four busy processes beside it) VSBCockpit.actions.test.tsx failed every run with
+      // its page right: a wait ran out (Testing Library's 1s, vitest.setup.ts), and its slowest files come near the 5s
+      // test budget. The budgets are time only: no assertion changes, and a wait that never holds still fails.
+      testTimeout: 30000,
+      hookTimeout: 30000,
     },
   }
 })

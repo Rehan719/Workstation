@@ -36,7 +36,9 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": [
+     "OPS-24"
+    ]
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
@@ -62,7 +64,12 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": [
+     "OPS-01",
+     "OPS-02",
+     "OPS-22",
+     "OPS-23"
+    ]
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
@@ -309,7 +316,8 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": "untested",
+    "untested_because": "no OPS row tests this boundary: ATS's attacks are about support, incidents and entities; the children's and religious release is held by the holds register and its own guards (W2702, W3400), and gets its partition's rows when a round names them"
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V4 Access Control"
@@ -335,7 +343,8 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": "untested",
+    "untested_because": "no OPS row tests this boundary: ATS never moves money (money is an Owner's act in agentic_core/ops/approvals.py OWNER_ACTS); the money gates are their own rounds'"
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API6 Unrestricted Access to Sensitive Business Flows"
@@ -360,7 +369,8 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G02 (V04, V05)",
-    "legs": "untested"
+    "legs": "untested",
+    "untested_because": "no OPS row tests this boundary: the calibration sandbox is G02's (V04, V05), driven by its own guards; ATS's drills and rehearsal share only the tester sandbox's maker"
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V1 Architecture"
@@ -397,7 +407,9 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": [
+     "OPS-07"
+    ]
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API4 Unrestricted Resource Consumption",
@@ -424,7 +436,8 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": "untested",
+    "untested_because": "no OPS row tests this boundary: the Owner's local preview is G01's (W3400), guarded by its own legs"
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API8 Security Misconfiguration",
@@ -486,7 +499,9 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": [
+     "OPS-19"
+    ]
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery",
@@ -517,7 +532,8 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": "untested",
+    "untested_because": "no OPS row tests this boundary: ATS does not see CI runs (incidents.NOT_ASSESSED says so)"
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V14.1 Build and Deploy",
@@ -553,7 +569,18 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": [
+     "OPS-03",
+     "OPS-04",
+     "OPS-08",
+     "OPS-09",
+     "OPS-12",
+     "OPS-14",
+     "OPS-15",
+     "OPS-16",
+     "OPS-20",
+     "OPS-21"
+    ]
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V4.1 General Access Control Design",
@@ -586,7 +613,11 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": [
+     "OPS-10",
+     "OPS-17",
+     "OPS-18"
+    ]
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V8.3 Sensitive Private Data",
@@ -618,7 +649,9 @@
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested"
+    "legs": [
+     "OPS-25"
+    ]
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V8.3 Sensitive Private Data"

@@ -1,0 +1,260 @@
+{
+ "panel": {
+  "vsb_id": "vsb-g18capture",
+  "tickets": [
+   {
+    "ticket_id": "tkt-e220eee0e02b",
+    "state": "open",
+    "state_words": "open: asked, not answered yet",
+    "stored_state": "open",
+    "query": "a made-up question about the business",
+    "created_at": 1797077498.8750563,
+    "answered_at": null,
+    "answer": null,
+    "provenance_basis": null,
+    "next_step": null,
+    "confirmed": null,
+    "vsb_id": "vsb-g18capture",
+    "escalated": false,
+    "history": [],
+    "history_not_shown": 0,
+    "messages": [],
+    "messages_not_shown": 0,
+    "may_reopen": false
+   }
+  ],
+  "incidents": [
+   {
+    "id": "inc-d93919393ae6",
+    "version": 1,
+    "scope": "entity",
+    "vsb_id": "vsb-g18capture",
+    "service": "compliance:vsb:vsb-g18capture",
+    "failure_class": "screen_unreadable",
+    "severity": "medium",
+    "priority": "P3",
+    "priority_basis": "docs/OPS_PRIORITY.json: severity medium against criticality not declared",
+    "criticality": "not declared",
+    "state": "detected",
+    "state_since": "2026-12-12T12:11:38Z",
+    "opened_at": "2026-12-12T12:11:38Z",
+    "updated_at": "2026-12-12T12:11:38Z",
+    "event_count": 1,
+    "events": [
+     {
+      "source": "immune",
+      "at": "2026-12-12T12:11:38Z",
+      "ref": null,
+      "request_id": null
+     }
+    ],
+    "transitions": [
+     {
+      "from": "observed",
+      "to": "detected",
+      "by": "ats (immune)",
+      "person": false,
+      "evidence": [],
+      "at": "2026-12-12T12:11:38Z"
+     }
+    ],
+    "facts": {
+     "responded": null,
+     "acted": null,
+     "recovered": null,
+     "confirmed": null
+    },
+    "problem": null,
+    "diagnosis": null,
+    "record_version": 1,
+    "made_up": false,
+    "provenance": {
+     "by": "ats (immune)",
+     "via": "agentic_core/ops/intake.py",
+     "at": "2026-12-12T12:11:38Z",
+     "request_id": null,
+     "made_up": false
+    },
+    "resolved": false
+   },
+   {
+    "id": "inc-699d842d8a49",
+    "version": 1,
+    "scope": "entity",
+    "vsb_id": "vsb-g18capture",
+    "service": "compliance:vsb:vsb-g18capture",
+    "failure_class": "compliance_regression",
+    "severity": "medium",
+    "priority": "P3",
+    "priority_basis": "docs/OPS_PRIORITY.json: severity medium against criticality not declared",
+    "criticality": "not declared",
+    "state": "detected",
+    "state_since": "2026-12-12T12:11:38Z",
+    "opened_at": "2026-12-12T12:11:38Z",
+    "updated_at": "2026-12-12T12:11:38Z",
+    "event_count": 1,
+    "events": [
+     {
+      "source": "immune",
+      "at": "2026-12-12T12:11:38Z",
+      "ref": null,
+      "request_id": null
+     }
+    ],
+    "transitions": [
+     {
+      "from": "observed",
+      "to": "detected",
+      "by": "ats (immune)",
+      "person": false,
+      "evidence": [],
+      "at": "2026-12-12T12:11:38Z"
+     }
+    ],
+    "facts": {
+     "responded": null,
+     "acted": null,
+     "recovered": null,
+     "confirmed": null
+    },
+    "problem": null,
+    "diagnosis": null,
+    "record_version": 1,
+    "made_up": false,
+    "provenance": {
+     "by": "ats (immune)",
+     "via": "agentic_core/ops/intake.py",
+     "at": "2026-12-12T12:11:38Z",
+     "request_id": null,
+     "made_up": false
+    },
+    "resolved": false
+   }
+  ],
+  "problems": [],
+  "services": [
+   "compliance:vsb:vsb-g18capture"
+  ],
+  "probes": [],
+  "probes_said": "no probe covers this entity's services yet: its compliance screen's regressions open its incidents (the heartbeat's rotation)",
+  "knowledge": [],
+  "consent": {
+   "consents": [
+    {
+     "id": "cns-b5a21a56ca73",
+     "version": 1,
+     "vsb_id": "vsb-g18capture",
+     "incident": "inc-699d842d8a49",
+     "by": "the administrator (sign-in is off)",
+     "at": "2026-12-12T12:11:38Z",
+     "expires_at": "2026-12-26T12:11:38Z",
+     "days": 14,
+     "withdrawn_at": null,
+     "said": "the platform's administrators may read incident inc-699d842d8a49 until 2026-12-26T12:11:38Z or until you withdraw this; every read is logged here",
+     "current": true
+    }
+   ],
+   "reads": [
+    {
+     "consent": "cns-b5a21a56ca73",
+     "vsb_id": "vsb-g18capture",
+     "incident": "inc-699d842d8a49",
+     "by": "the administrator (sign-in is off)",
+     "at": "2026-12-12T12:11:38Z",
+     "what": "read the incident's record"
+    }
+   ],
+   "default_days": 14,
+   "most_days": 30
+  },
+  "actions": {
+   "offers": [
+    {
+     "id": "fix-6994b4538b3c",
+     "version": 1,
+     "vsb_id": "vsb-g18capture",
+     "fix": "inc-d3b35a0328cb",
+     "action_id": "entity.store_read",
+     "state": "offered",
+     "at": "2026-12-12T12:11:39Z",
+     "offered_by": "the administrator (sign-in is off)",
+     "transitions": [
+      {
+       "to": "offered",
+       "by": "the administrator (sign-in is off)",
+       "at": "2026-12-12T12:11:39Z"
+      }
+     ],
+     "said": "a fix verified on the platform, offered as a proposal: nothing applies until the owner accepts it, and it is done only when a verification by another person reads PASS here"
+    }
+   ],
+   "approvals": [],
+   "runs": [],
+   "actions": [
+    {
+     "action_id": "entity.store_read",
+     "what": "the entity's own stores read whole by the strict reader",
+     "runs": true
+    },
+    {
+     "action_id": "entity.rescreen",
+     "what": "the entity's compliance re-screen (the same writer the heartbeat's rotation uses)",
+     "runs": true
+    },
+    {
+     "action_id": "entity.reship",
+     "what": "the entity's repository re-shipped",
+     "runs": false,
+     "not_run": "not run from here: shipping is the entity owner's own door on the Cockpit (it reads the latest screen first); ATS never ships"
+    }
+   ]
+  },
+  "basis": "your entity's support is yours: the platform sees your incidents as counts only, unless you consent for one incident, and every read under a consent is listed here",
+  "staffing": "none",
+  "staffing_sentence": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team."
+ },
+ "empty": {
+  "vsb_id": "vsb-g18capture",
+  "tickets": [],
+  "incidents": [],
+  "problems": [],
+  "services": [
+   "compliance:vsb:vsb-g18capture"
+  ],
+  "probes": [],
+  "probes_said": "no probe covers this entity's services yet: its compliance screen's regressions open its incidents (the heartbeat's rotation)",
+  "knowledge": [],
+  "consent": {
+   "consents": [],
+   "reads": [],
+   "default_days": 14,
+   "most_days": 30
+  },
+  "actions": {
+   "offers": [],
+   "approvals": [],
+   "runs": [],
+   "actions": [
+    {
+     "action_id": "entity.store_read",
+     "what": "the entity's own stores read whole by the strict reader",
+     "runs": true
+    },
+    {
+     "action_id": "entity.rescreen",
+     "what": "the entity's compliance re-screen (the same writer the heartbeat's rotation uses)",
+     "runs": true
+    },
+    {
+     "action_id": "entity.reship",
+     "what": "the entity's repository re-shipped",
+     "runs": false,
+     "not_run": "not run from here: shipping is the entity owner's own door on the Cockpit (it reads the latest screen first); ATS never ships"
+    }
+   ]
+  },
+  "basis": "your entity's support is yours: the platform sees your incidents as counts only, unless you consent for one incident, and every read under a consent is listed here",
+  "staffing": "none",
+  "staffing_sentence": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team."
+ }
+}

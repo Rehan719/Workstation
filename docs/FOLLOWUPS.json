@@ -41338,18 +41338,18 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P8.16",
+      "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G18 (W2118): rehearsed as S20 with the switch off; the enqueue with the switch on is not built",
       "tier": 3,
       "batched_into": {
-        "round": "W2118",
+        "round": "W2216",
         "file": "agentic_core/organism/jobs.py",
-        "by": "W2109",
-        "on": "2026-12-11"
+        "by": "W2118",
+        "on": "2026-12-12"
       },
-      "slot_source": "P8.16, not P2.40 (the organism's area): the row is ATS's unasked work (a native diagnosis the beat would enqueue), which P8.16's rehearsal must cover before anything runs unasked (A10, W2118)"
+      "slot_source": "P2.40 (the organism's area, by its route) since W2118 (merged round G18, 2026-12-12): P8.16's rehearsal covered the half that must hold before anything runs unasked (docs/OPS_REHEARSAL.json S20: nothing enqueues ops.diagnose while its switch is off); the beat's enqueue with the switch on is the organism's job queue work"
     },
     {
       "id": "FU-2541",
@@ -42786,6 +42786,41 @@
       "note": "",
       "tier": 2,
       "slot_source": "G17's own find (W2213): P9.8 clause 2 reuses W1917's screen share and whiteboard once they exist"
+    },
+    {
+      "id": "FU-2719",
+      "title": "No recovery action records its rollback, so a failed rollback is neither driven nor measured",
+      "why": "W2118 (merged round G18, P8.16 clause 1) maps the input's attack 'failed rollback' to this row (docs/ATTACK_CENSUS.json OPS-18): agentic_core/ops/approvals.py registers each action's rollback as words, and no action records a rollback's run or its outcome, so the scorecard's rollback_successes reads 'not measured' (W2112). ACCEPT: when P8.9's typed actions are built (W2110), each run records its rollback (ran, outcome, verified by P8.11), a guard drives a failing rollback to an escalation, OPS-18 names that guard, and the scorecard counts rollback successes over rollbacks run.",
+      "source": "W2118 (merged round G18, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/ops/approvals.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "P8.9 (W2110, A06: the typed recovery actions, each with its rollback), which the route does not name: a rollback is recorded when an action is a fabric resource that runs one (W2118's census row OPS-18)"
+    },
+    {
+      "id": "FU-2720",
+      "title": "Map the ATS input's own 22 done-conditions, 0-7 ladder and 20 scenarios once the input's text is in the tree",
+      "why": "W2118 and W2119 (merged round G18, P8.16 and P8.17) built the rehearsal's twenty scenarios and ATS's completion record from the charter's own clauses, because the input the charter cites (its items 32, 37 and 40) is not in the repository (its 21 attacks are named in P8.16 clause 1 itself and are the census's OPS-01 to OPS-21): the completion record maps P8.1-P8.17 to their guards and names the level reached on ATS's own modes (PROPOSE), not on the input's 0-7 ladder. ACCEPT: the Owner puts the input's text in the tree (or its four lists); docs/OPS_REHEARSAL.json's completion maps each of its 22 done-conditions to a guard, a record or 'not met: why', the maturity statement names the input's level with evidence, and any scenario of the input not already a scenario is added.",
+      "source": "W2119 (merged round G18, 2026-12-12)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/OPS_REHEARSAL.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
     }
   ],
   "routes": [

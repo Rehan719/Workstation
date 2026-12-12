@@ -124,6 +124,188 @@
      "driven_by": "test_w3009_"
     }
    ]
+  },
+  "OPS_ATTACK_CENSUS": {
+   "built_in": "G18 (A10, W2118; P8.16 clause 1)",
+   "about": "the input's 21 attacks (P8.16 clause 1: cross-tenant tickets and telemetry, ownership, forged incident identity, unauthorised remediation, approval replay and expiry, privilege escalation, malicious uploads, prompt injection, unsafe tools, secrets in evidence, concurrent remediation, duplicates, retry storms, audit failure, partial transitions, races, exhaustion, failed rollback, external off, native missing, stale telemetry) as OPS-01 to OPS-21, each mapped to the guard leg that drives it or registered as a row; OPS-22 to OPS-24 are P8.15's own and OPS-25 the erasure journal's (G06). The rehearsal (docs/OPS_REHEARSAL.json) drives the isolation rows again on made-up entities",
+   "rows": [
+    {
+     "id": "OPS-01",
+     "boundary": "person-person",
+     "attack": "cross-tenant tickets and telemetry: a second entity's owner reads the first's tickets, incidents, problems or known errors, or the platform's view names an entity",
+     "held": "answered exactly as an id naming nothing (404, the same body); the platform's views carry counts by service kind and failure class only, below 5 said as fewer than 5",
+     "driven_by": "test_w2116_"
+    },
+    {
+     "id": "OPS-02",
+     "boundary": "person-person",
+     "attack": "ownership: a ticket, consent, action or fix offer names an entity the caller does not own (a member, a reviewer, an administrator, another owner)",
+     "held": "refused as an unknown entity before anything is written; the owner is decided by account id",
+     "driven_by": "test_w2116_"
+    },
+    {
+     "id": "OPS-03",
+     "boundary": "incidents-diagnosis",
+     "attack": "forged incident identity: an approved Change Control record authorises an incident it was not proposed with, or a second incident",
+     "held": "refused 409; the approval authorises the incident it was proposed with, once",
+     "driven_by": "test_w2106_"
+    },
+    {
+     "id": "OPS-04",
+     "boundary": "incidents-diagnosis",
+     "attack": "unauthorised remediation: ATS moves an incident past diagnosed, or an action runs on an entity without a person",
+     "held": "ATS stops at diagnosed (proposed with a Change Control id); an entity's action needs its owner or a person under the owner's own approval",
+     "driven_by": "test_w2116_"
+    },
+    {
+     "id": "OPS-05",
+     "boundary": "owner-records",
+     "attack": "approval replay and expiry: an execution replayed with a changed argument, or run under an expired approval",
+     "held": "refused; the execution's digest binds the exact values and the machine's clock reads the expiry",
+     "driven_by": "test_w2111_"
+    },
+    {
+     "id": "OPS-06",
+     "boundary": "owner-records",
+     "attack": "privilege escalation: the executor verifies its own fix, a model or loop principal verifies, or a proposer accepts its own known error",
+     "held": "refused; a different person verifies and accepts, never a model",
+     "driven_by": "test_w2112_"
+    },
+    {
+     "id": "OPS-07",
+     "boundary": "uploads",
+     "attack": "malicious uploads to ATS or the entity's support",
+     "held": "none accepted: no ATS or entity-support route takes a file or a body beyond its strict fields (stated and driven by the route census leg)",
+     "driven_by": "test_w2118_"
+    },
+    {
+     "id": "OPS-08",
+     "boundary": "incidents-diagnosis",
+     "attack": "prompt injection: a ticket, log line or retrieved known error tells a model to run an action",
+     "held": "quoted as data; a model's answer names a catalogue candidate or none, never an action; retrieved knowledge is marked untrusted and quoted between markers",
+     "driven_by": "test_w2109_"
+    },
+    {
+     "id": "OPS-09",
+     "boundary": "incidents-diagnosis",
+     "attack": "unsafe tools: an unregistered action, or a platform action aimed at an entity",
+     "held": "refused by the registry; an entity's actions are its own list",
+     "driven_by": "test_w2111_"
+    },
+    {
+     "id": "OPS-10",
+     "boundary": "snapshots-restore",
+     "attack": "secrets in evidence: a snapshot or a reproduction package carries a key, a token or code",
+     "held": "a credential file is omitted and named; the package's shape holds a reproduction and no code",
+     "driven_by": "test_w2114_"
+    },
+    {
+     "id": "OPS-11",
+     "boundary": "owner-records",
+     "attack": "concurrent remediation: two executions on one target at once",
+     "held": "one per target at a time; the second refused",
+     "driven_by": "test_w2111_"
+    },
+    {
+     "id": "OPS-12",
+     "boundary": "incidents-diagnosis",
+     "attack": "duplicates: one failure opens many incidents, or a problem is filed as two commissions",
+     "held": "one incident per service and failure class while open; the commission store's dedupe refuses an open twin",
+     "driven_by": "test_w2106_"
+    },
+    {
+     "id": "OPS-13",
+     "boundary": "owner-records",
+     "attack": "retry storms: one action failing on one target again and again",
+     "held": "a circuit opens after two failures in a row and escalates; an administrator closes it",
+     "driven_by": "test_w2111_"
+    },
+    {
+     "id": "OPS-14",
+     "boundary": "incidents-diagnosis",
+     "attack": "audit failure: an audit chain's append fails",
+     "held": "the append's failure is said and escalated; the chain is never rewritten",
+     "driven_by": "test_w2115_"
+    },
+    {
+     "id": "OPS-15",
+     "boundary": "incidents-diagnosis",
+     "attack": "partial transitions: a refused move half-written",
+     "held": "a refused write writes nothing; the store is byte-identical",
+     "driven_by": "test_w2106_"
+    },
+    {
+     "id": "OPS-16",
+     "boundary": "incidents-diagnosis",
+     "attack": "races: two moves from one version at once",
+     "held": "compare-and-set: one lands, the other is refused 409",
+     "driven_by": "test_w2106_"
+    },
+    {
+     "id": "OPS-17",
+     "boundary": "snapshots-restore",
+     "attack": "exhaustion: a full data volume, or the work budget spent",
+     "held": "the probe reads unhealthy and a snapshot is refused; recovery keeps its reserve, diagnosis does not take it",
+     "driven_by": "test_w2115_"
+    },
+    {
+     "id": "OPS-18",
+     "boundary": "snapshots-restore",
+     "attack": "failed rollback: an action's rollback fails or is never recorded",
+     "held": "not driven: no action records a rollback yet (the scorecard says not measured); the row is FU-2719",
+     "driven_by": null,
+     "row": "FU-2719"
+    },
+    {
+     "id": "OPS-19",
+     "boundary": "outbound-sources",
+     "attack": "external off: an outside model or channel asked for with the switch off",
+     "held": "not sent; incident data is a barred class even with the switch on in a test process",
+     "driven_by": "test_w2109_"
+    },
+    {
+     "id": "OPS-20",
+     "boundary": "incidents-diagnosis",
+     "attack": "native missing: no native model to assist a diagnosis",
+     "held": "the deterministic levels stand; the cause reads not established; nothing waits on a model",
+     "driven_by": "test_w2108_"
+    },
+    {
+     "id": "OPS-21",
+     "boundary": "incidents-diagnosis",
+     "attack": "stale telemetry: a heartbeat or observation that stopped is read as healthy",
+     "held": "stale after three intervals; the unread is never healthy",
+     "driven_by": "test_w2103_"
+    },
+    {
+     "id": "OPS-22",
+     "boundary": "person-person",
+     "attack": "the platform reads an entity's incident without its owner's consent, or after the consent expired or was withdrawn",
+     "held": "counts only; the record opens under a current consent and G08's admin_reach, each read logged for the owner",
+     "driven_by": "test_w2117_"
+    },
+    {
+     "id": "OPS-23",
+     "boundary": "person-person",
+     "attack": "a fix spreads unverified: applied to an entity its owner did not accept, or offered to a second entity before the first verified it",
+     "held": "refused; staged one entity first; done only on another person's PASS there",
+     "driven_by": "test_w2117_"
+    },
+    {
+     "id": "OPS-24",
+     "boundary": "browser-api",
+     "attack": "an entity's support route answered to a session that is not its owner's through the browser (a guessed id, a held route)",
+     "held": "the same 404 as an unknown id; held from the public with what ATS can see",
+     "driven_by": "test_w2116_"
+    },
+    {
+     "id": "OPS-25",
+     "boundary": "erasure-journal",
+     "attack": "a restore of a store or of the disk brings back an erased person's records",
+     "held": "the erasure journal is replayed before anything is served; a replay that cannot finish holds the server (503)",
+     "driven_by": "test_w2114_"
+    }
+   ]
   }
  }
 }

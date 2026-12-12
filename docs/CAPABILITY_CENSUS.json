@@ -4256,6 +4256,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/ops/knowledge",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/knowledge",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/knowledge",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ops/problems/{problem_id}/package",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/problems/{problem_id}/package",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/problems/{problem_id}/package",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/ops/ready",
    "kind": "route",
    "owner": "agentic_core.api.ops",
@@ -4266,6 +4304,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/ops/ready",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ops/scorecard",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/scorecard",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/scorecard",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -7758,6 +7815,50 @@
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
     "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/support/entity/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#GET /api/v1/support/entity/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/entity/{vsb_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/support/knowledge",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#GET /api/v1/support/knowledge",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/knowledge",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
    ],
    "effective": "not measured",
    "native": "not classified",
@@ -13880,6 +13981,43 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/ops/fixes",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/fixes",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/fixes",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/fixes/{offer_id}/verify",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/fixes/{offer_id}/verify",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/fixes/{offer_id}/verify",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/ops/incidents/{incident_id}/diagnose",
    "kind": "route",
    "owner": "agentic_core.api.ops",
@@ -13923,6 +14061,77 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/ops/incidents/{incident_id}/transition",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/incidents/{incident_id}/verify",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/incidents/{incident_id}/verify",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/incidents/{incident_id}/verify",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/knowledge",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/knowledge",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/knowledge",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/knowledge/{record_id}/{move}",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/knowledge/{record_id}/{move}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census record_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/knowledge/{record_id}/{move}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/problems/{problem_id}/commission",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/problems/{problem_id}/commission",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/problems/{problem_id}/commission",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -16896,6 +17105,126 @@
    "executes": "not run here",
    "verified": [
     "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/entity/{vsb_id}/actions/{action_id}/run",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#POST /api/v1/support/entity/{vsb_id}/actions/{action_id}/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/entity/{vsb_id}/actions/{action_id}/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/entity/{vsb_id}/approvals",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#POST /api/v1/support/entity/{vsb_id}/approvals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/entity/{vsb_id}/approvals",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#POST /api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/entity/{vsb_id}/consent",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#POST /api/v1/support/entity/{vsb_id}/consent",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/entity/{vsb_id}/consent",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/entity/{vsb_id}/consent/{consent_id}/withdraw",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#POST /api/v1/support/entity/{vsb_id}/consent/{consent_id}/withdraw",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/entity/{vsb_id}/consent/{consent_id}/withdraw",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/entity/{vsb_id}/fixes/{offer_id}/{move}",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#POST /api/v1/support/entity/{vsb_id}/fixes/{offer_id}/{move}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/entity/{vsb_id}/fixes/{offer_id}/{move}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
    ],
    "effective": "not measured",
    "native": "not classified",
@@ -33923,7 +34252,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 348 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 350 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -34015,6 +34344,7 @@
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
@@ -34266,6 +34596,7 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
@@ -42843,7 +43174,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 590 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 593 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43014,6 +43345,8 @@
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.tsx",
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx",
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
@@ -43411,6 +43744,7 @@
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.tsx",
@@ -46469,7 +46803,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 362 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 364 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46568,6 +46902,7 @@
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
@@ -46828,6 +47163,7 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
@@ -58211,6 +58547,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:ops_entity_actions.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/actions.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_entity_actions.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/actions.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:ops_incidents.json",
    "kind": "store",
    "owner": "agentic_core/ops/incidents.py",
@@ -58231,6 +58598,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/ops/incidents.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ops_knowledge.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/knowledge.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_knowledge.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/knowledge.py:store_path"
     ]
    },
    "exists": true,
@@ -58324,6 +58722,68 @@
     "register": "in the register",
     "writers": [
      "agentic_core/ops/channels.py:sink_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ops_support_consents.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/federation.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_support_consents.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/federation.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ops_verifications.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/verify.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_verifications.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/verify.py:store_path"
     ]
    },
    "exists": true,
@@ -63079,7 +63539,7 @@
    "id": "route_group:agentic_core/api/ops.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ops",
-   "what": "17 route path(s) whose handlers are written in agentic_core/api/ops.py",
+   "what": "25 route path(s) whose handlers are written in agentic_core/api/ops.py",
    "sources": [
     "agentic_core/api/ops.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -63094,19 +63554,31 @@
      "check:holds",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/ops/actions.py",
      "module:agentic_core/ops/alerts.py",
      "module:agentic_core/ops/approvals.py",
      "module:agentic_core/ops/brief.py",
+     "module:agentic_core/ops/commission_bridge.py",
      "module:agentic_core/ops/diagnosis.py",
+     "module:agentic_core/ops/federation.py",
      "module:agentic_core/ops/incidents.py",
      "module:agentic_core/ops/inventory.py",
+     "module:agentic_core/ops/knowledge.py",
      "module:agentic_core/ops/mode.py",
      "module:agentic_core/ops/observations.py",
      "module:agentic_core/ops/probes.py",
+     "module:agentic_core/ops/problems.py",
+     "module:agentic_core/ops/scope.py",
+     "module:agentic_core/ops/scorecard.py",
      "module:agentic_core/ops/snapshots.py",
+     "module:agentic_core/ops/verify.py",
+     "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/auth/core.py"
     ],
-    "guards": "none"
+    "guards": [
+     "test_w1075_",
+     "test_w1719_"
+    ]
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/api/ops.py",
@@ -64011,7 +64483,7 @@
    "id": "route_group:agentic_core/api/support.py",
    "kind": "route_group",
    "owner": "agentic_core.api.support",
-   "what": "7 route path(s) whose handlers are written in agentic_core/api/support.py",
+   "what": "15 route path(s) whose handlers are written in agentic_core/api/support.py",
    "sources": [
     "agentic_core/api/support.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -64028,11 +64500,17 @@
      "module:agentic_core/attestation/__init__.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/ops/actions.py",
      "module:agentic_core/ops/alerts.py",
+     "module:agentic_core/ops/federation.py",
+     "module:agentic_core/ops/incidents.py",
+     "module:agentic_core/ops/knowledge.py",
+     "module:agentic_core/ops/scope.py",
      "module:agentic_core/support/satisfaction.py",
      "module:agentic_core/support/tickets.py",
      "module:agentic_core/ueg/registry.py",
      "route_group:agentic_core/api/change_control.py",
+     "route_group:agentic_core/api/ops.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -69626,19 +70104,28 @@
     "is": "route_group:agentic_core/api/ops.py",
     "imports": [
      "agentic_core/api/_strict_models.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/holds.py",
+     "agentic_core/ops/actions.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/ops/brief.py",
+     "agentic_core/ops/commission_bridge.py",
      "agentic_core/ops/diagnosis.py",
+     "agentic_core/ops/federation.py",
      "agentic_core/ops/incidents.py",
      "agentic_core/ops/inventory.py",
+     "agentic_core/ops/knowledge.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/observations.py",
      "agentic_core/ops/probes.py",
-     "agentic_core/ops/snapshots.py"
+     "agentic_core/ops/problems.py",
+     "agentic_core/ops/scope.py",
+     "agentic_core/ops/scorecard.py",
+     "agentic_core/ops/snapshots.py",
+     "agentic_core/ops/verify.py"
     ],
     "stores": []
    },
@@ -70078,12 +70565,18 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/change_control.py",
+     "agentic_core/api/ops.py",
      "agentic_core/api/vsb.py",
      "agentic_core/attestation/__init__.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/ops/actions.py",
      "agentic_core/ops/alerts.py",
+     "agentic_core/ops/federation.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/knowledge.py",
+     "agentic_core/ops/scope.py",
      "agentic_core/support/satisfaction.py",
      "agentic_core/support/tickets.py",
      "agentic_core/ueg/registry.py"
@@ -73450,6 +73943,24 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ops/actions.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/scope.py",
+     "agentic_core/ops/verify.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:ops_entity_actions.json"
+    ]
+   },
+   {
     "file": "agentic_core/ops/alerts.py",
     "is": null,
     "imports": [
@@ -73500,6 +74011,7 @@
      "agentic_core/config.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py",
+     "agentic_core/ops/federation.py",
      "agentic_core/ops/incidents.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/observations.py",
@@ -73521,6 +74033,16 @@
      "store:ops_sandbox/dead_letter.jsonl",
      "store:ops_sandbox/sink.jsonl"
     ]
+   },
+   {
+    "file": "agentic_core/ops/commission_bridge.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/commissions.py",
+     "agentic_core/ops/problems.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/ops/contracts.py",
@@ -73554,6 +74076,23 @@
     ]
    },
    {
+    "file": "agentic_core/ops/federation.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/scope.py",
+     "agentic_core/ops/verify.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:ops_support_consents.json"
+    ]
+   },
+   {
     "file": "agentic_core/ops/fence.py",
     "is": null,
     "imports": [],
@@ -73570,6 +74109,7 @@
      "agentic_core/ops/contracts.py",
      "agentic_core/ops/inventory.py",
      "agentic_core/ops/probes.py",
+     "agentic_core/ops/verify.py",
      "agentic_core/retention.py",
      "agentic_core/ueg/registry.py"
     ],
@@ -73592,6 +74132,22 @@
     "is": null,
     "imports": [],
     "stores": []
+   },
+   {
+    "file": "agentic_core/ops/knowledge.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/federation.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/scope.py",
+     "agentic_core/ops/verify.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:ops_knowledge.json"
+    ]
    },
    {
     "file": "agentic_core/ops/mode.py",
@@ -73637,12 +74193,48 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ops/problems.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/diagnosis.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/inventory.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ops/sandbox.py",
     "is": null,
     "imports": [
      "agentic_core/config.py",
      "agentic_core/ops/probes.py",
      "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ops/scope.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/ops/federation.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ops/scorecard.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/brief.py",
+     "agentic_core/ops/federation.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/inventory.py",
+     "agentic_core/ops/verify.py",
+     "agentic_core/support/tickets.py"
     ],
     "stores": []
    },
@@ -73667,6 +74259,22 @@
     "stores": [
      "store:MANIFEST.json",
      "store:computed:agentic_core/ops/snapshots.py:folder"
+    ]
+   },
+   {
+    "file": "agentic_core/ops/verify.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:ops_verifications.json"
     ]
    },
    {

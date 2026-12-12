@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 233,
-  "rendered_test_files": 349,
-  "testids_declared": 2260,
-  "testids_exercised": 1675,
-  "testids_not_exercised": 585,
+  "pages": 234,
+  "rendered_test_files": 351,
+  "testids_declared": 2285,
+  "testids_exercised": 1692,
+  "testids_not_exercised": 593,
   "testid_templates": 121,
   "testid_templates_exercised": 71
  },
@@ -6552,6 +6552,16 @@
    "testids": 11,
    "testids_exercised": 9
   },
+  "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 19,
+   "testids_exercised": 12
+  },
   "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.tsx": {
    "tests": 1,
    "seen": 0,
@@ -7908,9 +7918,9 @@
    "source": 0,
    "unclassified": 2,
    "driving_a_route": 6,
-   "rendered_tests": 3,
-   "testids": 17,
-   "testids_exercised": 14
+   "rendered_tests": 4,
+   "testids": 23,
+   "testids_exercised": 19
   },
   "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx": {
    "tests": 4,
@@ -11364,6 +11374,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
@@ -13876,6 +13887,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ],
@@ -16613,6 +16625,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ]
@@ -16967,6 +16980,7 @@
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.flags.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ],
@@ -20998,6 +21012,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/SupportClaims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ],
@@ -21062,6 +21077,7 @@
     "apps/workstation-superapp/src/components/StatutePanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ]
@@ -21672,6 +21688,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ],
@@ -27830,6 +27847,163 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "entity-support": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-support-accept": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-apply": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-support-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-consent": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-consented": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-support-decline": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-support-incident": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-knowledge": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-support-no-incident": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-no-offer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-no-read": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-offer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-probes-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-read": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
+  },
+  "entity-support-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-support-ticket": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-support-withdraw": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx"
+   ]
   },
   "entity-work-review": {
    "pages": [
@@ -39804,6 +39978,58 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-knowledge": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "support-knowledge-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx"
+   ]
+  },
+  "support-knowledge-record": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx"
+   ]
+  },
+  "support-knowledge-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx"
+   ]
+  },
+  "support-knowledge-search": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx"
+   ]
+  },
+  "support-knowledge-untrusted": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx"
    ]
   },
   "support-rating-result": {

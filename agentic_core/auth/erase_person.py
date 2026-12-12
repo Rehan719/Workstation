@@ -113,6 +113,17 @@ HOOKS = {
                 "and turns blanked with every item derived from them, their display label in adopted minutes made \"a "
                 "participant\" (MQ21), and the live rooms of the process left; nothing is deleted (G17)",
                 "the account's id", "agentic_core.org:erase_hook"),
+    #  G18 (W2112, W2113, W2116, W2117; merged round G18): ATS's verifications, knowledge, entity consents and actions
+    "ops_verifications.json": ("ATS's verifications: the verifier's account id taken out (\"an erased account\"); every "
+                               "result is kept (W2112)", "the account's id", "agentic_core.ops.verify:erase_hook"),
+    "ops_knowledge.json": ("ATS's known errors: the account id of who proposed, accepted, re-confirmed or deprecated one "
+                           "taken out (W2113)", "the account's id", "agentic_core.ops.knowledge:erase_hook"),
+    "ops_support_consents.json": ("an entity owner's consents and the reads logged under them: the account id taken out "
+                                  "(W2117); no consent is removed", "the account's id",
+                                  "agentic_core.ops.federation:erase_hook"),
+    "ops_entity_actions.json": ("an entity's standing approvals, runs and fix offers: the account id taken out (W2116); "
+                                "nothing is removed and no entity is touched", "the account's id",
+                                "agentic_core.ops.actions:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

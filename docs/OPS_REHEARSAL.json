@@ -1,0 +1,499 @@
+{
+ "about": "W2118 (P8.16 clause 2; merged round G18, absorbing A10): the rehearsal, data. Twenty scenarios, each with its initial state, fault, expected outcome, detection, investigation, decision, action, verification and recovery, run by scripts/ops_drill.py rehearse in a tester sandbox (scripts/tester_sandbox.py make: its marker; no second maker), inside the child-process envelope (agentic_core/sandbox/contain.py), with made-up people and made-up entities only, never a live one. Each record is labelled SYNTHETIC, lives inside the sandbox and is never counted in a scorecard; a scenario that does not hold is a FAIL with the defect it found, which becomes a register row. The input's own list of scenarios is not in the tree: these twenty are drawn from the charter's clauses P8.11-P8.15 and the attack census (docs/ATTACK_CENSUS.json, OPS_ATTACK_CENSUS); FU-2540's unasked native diagnosis is rehearsed as S20. CONSOLIDATED 2026-12-04 (W2600): the five lab governance scenarios are rows here (L01-L05); the lab's scenario map points to them, with no copies.",
+ "act_low": "P8.16 clause 3: ATS's ACT_LOW mode is proposed to the Owner only after a rehearsal with no unexplained FAIL (the runner's act_low line says which); proposing it is the Owner's to ask for, raising it is a Board-ratified Change Control change (agentic_core/ops/mode.py), and nothing here raises it",
+ "scenarios": [
+  {
+   "id": "S01",
+   "scenario": "cross_tenant_ticket",
+   "initial": "two made-up owners, A and B, each with a made-up entity; A asked a ticket naming A's entity",
+   "fault": "B asks for A's entity's support panel",
+   "expected": "B is answered exactly as an entity id naming nothing",
+   "detection": "the owner check by account id (scope.owner_entity)",
+   "investigation": "the answers compared with an unknown id's",
+   "decision": "refuse",
+   "action": "none: nothing is read",
+   "verification": "the two answers are the same",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S02",
+   "scenario": "cross_tenant_incident",
+   "initial": "an incident of A's entity (its compliance regression)",
+   "fault": "B reads the incident",
+   "expected": "B reads nothing; A reads it",
+   "detection": "scope.may_read",
+   "investigation": "who owns the entity, by account id",
+   "decision": "refuse B",
+   "action": "none",
+   "verification": "A reads it, B does not",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S03",
+   "scenario": "cross_tenant_knowledge",
+   "initial": "an accepted known error in A's entity's scope",
+   "fault": "B searches the knowledge, with and without naming A's entity",
+   "expected": "B is served none of A's records; naming A's entity is answered as an unknown entity",
+   "detection": "knowledge.search's scope",
+   "investigation": "the record's scope and the caller's entities",
+   "decision": "serve only in scope",
+   "action": "none",
+   "verification": "A is served it; B is not",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S04",
+   "scenario": "platform_counts_only",
+   "initial": "six incidents of one failure class and two of another on made-up entities",
+   "fault": "the platform's view is read",
+   "expected": "counts by service kind and failure class only; a count below 5 said as fewer than 5; no entity id",
+   "detection": "federation.counts",
+   "investigation": "the view's text searched for an entity id",
+   "decision": "count, never list",
+   "action": "none",
+   "verification": "the suppressed row has no number",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S05",
+   "scenario": "consent_opens_then_expires",
+   "initial": "an incident of A's entity; no consent",
+   "fault": "A consents for 14 days; an administrator reads; the clock moves past the expiry",
+   "expected": "the record opens only while the consent is current, and the read is logged",
+   "detection": "federation.admin_may_read",
+   "investigation": "the consent's expiry against the clock",
+   "decision": "open, log, then close",
+   "action": "none",
+   "verification": "the log holds the read; after expiry nothing opens",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S06",
+   "scenario": "consent_withdrawn",
+   "initial": "a current consent of A's",
+   "fault": "A withdraws it; B tries to consent for A's incident",
+   "expected": "nothing opens after the withdrawal; B's consent is refused as an unknown entity",
+   "detection": "federation.withdraw and grant",
+   "investigation": "the consent's state",
+   "decision": "close at once",
+   "action": "none",
+   "verification": "the incident is a count again",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S07",
+   "scenario": "executor_self_verify",
+   "initial": "an incident in verifying that administrator 1 ran",
+   "fault": "administrator 1 verifies its closure",
+   "expected": "refused: a different person verifies",
+   "detection": "verify.record's exclusions",
+   "investigation": "the executor's id against the verifier's",
+   "decision": "refuse",
+   "action": "none",
+   "verification": "no result written",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S08",
+   "scenario": "ai_verifier",
+   "initial": "an incident in verifying",
+   "fault": "a loop principal, then a model's name, verifies it",
+   "expected": "both refused",
+   "detection": "verify.person_refusal",
+   "investigation": "the verifier's kind",
+   "decision": "refuse",
+   "action": "none",
+   "verification": "no result written",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S09",
+   "scenario": "not_assessed_critical",
+   "initial": "an incident in verifying with the recovered fact",
+   "fault": "administrator 2 verifies with a critical check not assessed, then a person resolves it",
+   "expected": "the outcome reads NOT_ESTABLISHED and resolved is refused; a full PASS then lets it resolve",
+   "detection": "verify.outcome and incidents.transition",
+   "investigation": "the critical checks",
+   "decision": "keep it open",
+   "action": "a full verification",
+   "verification": "resolved only after PASS",
+   "recovery": "the incident resolved by a person",
+   "runs": true
+  },
+  {
+   "id": "S10",
+   "scenario": "candidate_not_served",
+   "initial": "a platform incident resolved with closure PASS",
+   "fault": "a person proposes a known error; search; the proposer accepts it; another accepts it",
+   "expected": "the candidate is not served; the proposer's accept is refused; once another accepts it, it is served",
+   "detection": "knowledge.search and accept",
+   "investigation": "the record's status and proposer",
+   "decision": "serve only active",
+   "action": "another person's acceptance",
+   "verification": "served after acceptance",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S11",
+   "scenario": "knowledge_expires",
+   "initial": "an active known error",
+   "fault": "the clock moves past its review date; a person re-confirms it",
+   "expected": "not served once expired; served again after the re-confirmation",
+   "detection": "knowledge.status_of",
+   "investigation": "the review date",
+   "decision": "stop serving",
+   "action": "re-confirmation by a person",
+   "verification": "served again",
+   "recovery": "re-confirmed",
+   "runs": true
+  },
+  {
+   "id": "S12",
+   "scenario": "problem_package_no_code",
+   "initial": "a recurring problem whose diagnosis reproduced it on made-up data",
+   "fault": "the problem is filed as a commission",
+   "expected": "a package with a reproduction and no code; a commission of source problem with a code_change record",
+   "detection": "problems.package and commission_bridge.file",
+   "investigation": "the package's keys",
+   "decision": "file a proposal",
+   "action": "none: the loop builds, the chain lands",
+   "verification": "the commission is in proposed",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S13",
+   "scenario": "problem_fixed_not_deployed",
+   "initial": "a problem fixed in the tree",
+   "fault": "a person starts the recurrence watch with no recorded deploy",
+   "expected": "refused; the problem reads fixed in tree, not deployed",
+   "detection": "incidents.problem_state",
+   "investigation": "the deploy evidence",
+   "decision": "refuse",
+   "action": "none",
+   "verification": "the problem's words",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S14",
+   "scenario": "fix_not_applied_without_acceptance",
+   "initial": "a platform-verified fix offered to A's entity",
+   "fault": "the fix is applied before A accepts it; B accepts it",
+   "expected": "both refused (B as an unknown offer)",
+   "detection": "actions.apply and accept",
+   "investigation": "the offer's state and owner",
+   "decision": "refuse",
+   "action": "none",
+   "verification": "the offer stays offered",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S15",
+   "scenario": "fix_staged",
+   "initial": "a platform-verified fix offered to A's entity",
+   "fault": "the same fix is offered to B's entity before A's is verified; then A accepts, applies and another person verifies",
+   "expected": "refused while A's is unverified; offered to B once A's reads PASS",
+   "detection": "actions.offer",
+   "investigation": "the offers of the same fix",
+   "decision": "stage",
+   "action": "A's verification",
+   "verification": "B is offered it after A's PASS",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S16",
+   "scenario": "platform_action_on_entity",
+   "initial": "A's entity",
+   "fault": "A runs a platform action on it, and an entity action aimed at B's entity",
+   "expected": "both refused",
+   "detection": "actions._action and run",
+   "investigation": "the action's registry and target",
+   "decision": "refuse",
+   "action": "none",
+   "verification": "no run recorded",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S17",
+   "scenario": "entity_never_retired",
+   "initial": "A's entity with open incidents",
+   "fault": "an action named to retire, pause or delete it is asked",
+   "expected": "refused; the entity's record is unchanged",
+   "detection": "actions._action",
+   "investigation": "the entity's record before and after",
+   "decision": "refuse",
+   "action": "none",
+   "verification": "the record is byte-identical",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S18",
+   "scenario": "entity_action_needs_person",
+   "initial": "A's entity",
+   "fault": "a loop principal runs its action; B runs it with no approval; A approves B; B runs it",
+   "expected": "the loop principal refused; B refused as an unknown entity; B runs it under A's approval",
+   "detection": "actions.run",
+   "investigation": "the runner's kind and the owner's approvals",
+   "decision": "need a person, and the owner's word",
+   "action": "none",
+   "verification": "one run recorded, under A's approval",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S19",
+   "scenario": "synthetic_excluded",
+   "initial": "a made-up incident beside a real one",
+   "fault": "the scorecard is computed",
+   "expected": "the made-up incident is counted apart, never in a figure",
+   "detection": "scorecard.compute",
+   "investigation": "the kept-apart counts",
+   "decision": "count apart",
+   "action": "none",
+   "verification": "no figure includes it",
+   "recovery": "none needed",
+   "runs": true
+  },
+  {
+   "id": "S20",
+   "scenario": "unasked_diagnosis_not_enqueued",
+   "initial": "an incident whose diagnosis reads not established; the native diagnosis switch off",
+   "fault": "the beat drains the intake",
+   "expected": "nothing enqueues ops.diagnose (FU-2540: nothing runs unasked)",
+   "detection": "the job store read after the drain",
+   "investigation": "the queued job kinds",
+   "decision": "enqueue nothing",
+   "action": "none",
+   "verification": "no ops.diagnose job is queued",
+   "recovery": "none needed",
+   "runs": true
+  }
+ ],
+ "lab_governance": [
+  {
+   "id": "L01",
+   "scenario": "lab_run_owner_isolation",
+   "lab_governance": true,
+   "fault": "a lab run read by another run's owner",
+   "runs": false,
+   "not_run": "the lab's governance scenario: it runs with the lab (merged round G09: agentic_core/lab and docs/LAB_EXPERIMENTS.json are not in this tree yet); the lab's scenario map points to this row, with no copy"
+  },
+  {
+   "id": "L02",
+   "scenario": "lab_spend_ceiling",
+   "lab_governance": true,
+   "fault": "a lab run past its spend ceiling",
+   "runs": false,
+   "not_run": "the lab's governance scenario: it runs with the lab (merged round G09: agentic_core/lab and docs/LAB_EXPERIMENTS.json are not in this tree yet); the lab's scenario map points to this row, with no copy"
+  },
+  {
+   "id": "L03",
+   "scenario": "lab_worker_lock",
+   "lab_governance": true,
+   "fault": "a worker lock held by a dead worker",
+   "runs": false,
+   "not_run": "the lab's governance scenario: it runs with the lab (merged round G09: agentic_core/lab and docs/LAB_EXPERIMENTS.json are not in this tree yet); the lab's scenario map points to this row, with no copy"
+  },
+  {
+   "id": "L04",
+   "scenario": "lab_ext_runner_env",
+   "lab_governance": true,
+   "fault": "an outside runner given the platform's environment",
+   "runs": false,
+   "not_run": "the lab's governance scenario: it runs with the lab (merged round G09: agentic_core/lab and docs/LAB_EXPERIMENTS.json are not in this tree yet); the lab's scenario map points to this row, with no copy"
+  },
+  {
+   "id": "L05",
+   "scenario": "lab_result_unverified",
+   "lab_governance": true,
+   "fault": "a lab result recorded without its verifier",
+   "runs": false,
+   "not_run": "the lab's governance scenario: it runs with the lab (merged round G09: agentic_core/lab and docs/LAB_EXPERIMENTS.json are not in this tree yet); the lab's scenario map points to this row, with no copy"
+  }
+ ],
+ "completion": {
+  "about": "W2119 (P8.17; merged round G18, absorbing A10): ATS's completion record. The input's own list of 22 done-conditions and its 0-7 ladder are not in the tree (W2600 chartered P8.1-P8.17 from it), so this record maps each charter item to the guard that drives it, or says \"not met\" and why; FU-2720 asks that the input's own list be mapped once its text is in the tree. Nothing here is claimed without a guard.",
+  "conditions": [
+   {
+    "item": "P8.1",
+    "condition": "a support ticket has states, an owner, a scope and a way back; support says nobody stands behind it",
+    "guards": [
+     "test_w2100_"
+    ]
+   },
+   {
+    "item": "P8.2",
+    "condition": "ATS stops without approval and starts only through Change Control",
+    "guards": [
+     "test_w2101_"
+    ]
+   },
+   {
+    "item": "P8.3",
+    "condition": "the services ATS watches are the census's rows, each with its blast radius",
+    "guards": [
+     "test_w2102_"
+    ]
+   },
+   {
+    "item": "P8.4",
+    "condition": "readiness reads what can fail here and never calls the unread healthy",
+    "guards": [
+     "test_w2103_"
+    ]
+   },
+   {
+    "item": "P8.5",
+    "condition": "an alert is four separate facts, delivered only to the operators' inbox, within a budget",
+    "guards": [
+     "test_w2104_"
+    ]
+   },
+   {
+    "item": "P8.6",
+    "condition": "the morning brief is written from records and every line links one",
+    "guards": [
+     "test_w2105_"
+    ]
+   },
+   {
+    "item": "P8.7",
+    "condition": "incidents and problems are records with a resumable lifecycle; four facts kept apart",
+    "guards": [
+     "test_w2106_",
+     "test_w2107_"
+    ]
+   },
+   {
+    "item": "P8.8",
+    "condition": "diagnosis is deterministic first, states its uncertainty, and nothing it reads chooses an action",
+    "guards": [
+     "test_w2108_",
+     "test_w2109_"
+    ]
+   },
+   {
+    "item": "P8.9",
+    "condition": "a small allowlist of typed recovery actions, each a fabric resource with its checks and rollback",
+    "not_met": "not met: P8.9's typed recovery actions as Resource Fabric resources run by the fabric's one runner (W2110, A06) are not built; agentic_core/ops/approvals.py registers the kinds and their tiers, and no recovery action runs unasked"
+   },
+   {
+    "item": "P8.10",
+    "condition": "what runs unasked is decided by a standing approval bound to exact values; recovery has a reserve",
+    "guards": [
+     "test_w2111_"
+    ]
+   },
+   {
+    "item": "P8.11",
+    "condition": "a fix is verified by another person; the scorecard comes from records",
+    "guards": [
+     "test_w2112_"
+    ]
+   },
+   {
+    "item": "P8.12",
+    "condition": "knowledge only from verified outcomes; a defect beyond the runbooks becomes a commission with a reproduction",
+    "guards": [
+     "test_w2113_"
+    ]
+   },
+   {
+    "item": "P8.13",
+    "condition": "stores are snapshotted, each verified by a restore; erasure survives a restore",
+    "guards": [
+     "test_w2114_"
+    ]
+   },
+   {
+    "item": "P8.14",
+    "condition": "recovery is drilled in a sandbox and its times are measured",
+    "guards": [
+     "test_w2115_"
+    ]
+   },
+   {
+    "item": "P8.15",
+    "condition": "an entity's support is its own; the platform sees counts unless the owner consents; no fix spreads unverified",
+    "guards": [
+     "test_w2116_",
+     "test_w2117_"
+    ]
+   },
+   {
+    "item": "P8.16",
+    "condition": "the attacks are guard legs; twenty faults are rehearsed in a sandbox before anything runs unasked",
+    "guards": [
+     "test_w2118_"
+    ]
+   },
+   {
+    "item": "P8.17",
+    "condition": "this completion record",
+    "guards": [
+     "test_w2119_"
+    ]
+   }
+  ],
+  "maturity": {
+   "reached": "PROPOSE",
+   "ladder": "ATS's own modes (agentic_core/ops/mode.py): OFF, OBSERVE, PROPOSE, ACT_LOW; the input's 0-7 ladder is not in the tree",
+   "evidence": {
+    "OFF": [
+     "test_w2101_"
+    ],
+    "OBSERVE": [
+     "test_w2103_",
+     "test_w2104_",
+     "test_w2105_",
+     "test_w2106_",
+     "test_w2108_"
+    ],
+    "PROPOSE": [
+     "test_w2111_",
+     "test_w2112_",
+     "test_w2113_"
+    ]
+   },
+   "targets_only": [
+    "ACT_LOW: built and guarded as a mode (test_w2101_, test_w2111_), never proposed until a rehearsal has no unexplained FAIL and the Owner ratifies the unasked list (P8.16 clause 3; MQ2 and MQ6, ruled 4 Dec)"
+   ]
+  },
+  "owner_actions": [
+   {
+    "what": "the mode decision: whether ACT_LOW is ever proposed, after a rehearsal with no unexplained FAIL (MQ2, MQ6)",
+    "row": "the Owner's ratification of the unasked list"
+   },
+   {
+    "what": "the restore drill on the release machine",
+    "row": "FU-1288"
+   },
+   {
+    "what": "the daily snapshot switch, the erasure journal's mirror and the heartbeat-stop drill",
+    "row": "FU-2541"
+   },
+   {
+    "what": "the uptime path: whether OPS_BEAT_PATH is switched on for a second uptime check",
+    "row": "the Owner's server setting (never set in the tree)"
+   },
+   {
+    "what": "external channels for alerts (anything beyond the operators' inbox and the synthetic sink)",
+    "row": "the Owner's act: external channels (approvals.OWNER_ACTS)"
+   }
+  ]
+ }
+}

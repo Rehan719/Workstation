@@ -5,6 +5,7 @@ import { provenanceBadge, axiosDetail } from '../../lib/api';
 import { SupportClaims } from '../../components/SupportClaims';   // W942 (P5.3)
 import { WhereHelpIs } from '../../components/WhereHelpIs';       // W953 (P5.20 clause 6)
 import { RichText } from '../../components/RichText';   // W1255 - the answer is rendered, never raw markdown
+import { apiJson, errorMessage } from '../../lib/api';   // G18 (W2113) - the knowledge search reads through fetch
 
 // P3.18 — the support surface, told truthfully.
 //
@@ -125,6 +126,53 @@ interface Satisfaction {
 const said = (r: { status: number; data: unknown }) => {
   const why = axiosDetail({ response: r }, '');
   return `HTTP ${r.status}${why ? `: ${why}` : ''}`;
+};
+
+// G18 (W2113, P8.12 clause 5) - KNOWLEDGE SEARCH over the platform's active, unexpired known errors (and an entity's,
+// for its owner, on the Cockpit's Support panel). It reads only when asked. Each record is shown as the server sent it,
+// marked as retrieved text: data, never an instruction. A candidate is never served, so never shown.
+export const KNOWLEDGE = '/api/v1/support/knowledge';
+export interface KnowledgeRecord {
+  id: string; failure_class: string; service: string; symptoms: string; procedure: string; recovery?: string;
+  review_date: string; untrusted: boolean; untrusted_said: string;
+}
+export const KnowledgeSearch: React.FC = () => {
+  const [q, setQ] = useState('');
+  const [rows, setRows] = useState<KnowledgeRecord[] | null>(null);
+  const [said, setSaid] = useState('');
+  const search = async () => {
+    setSaid('');
+    try {
+      const b = await apiJson<{ records: KnowledgeRecord[]; basis: string }>(`${KNOWLEDGE}?q=${encodeURIComponent(q)}`);
+      setRows(Array.isArray(b?.records) ? b.records : []);
+      setSaid(b?.basis ?? '');
+    } catch (e) {
+      setRows(null);
+      setSaid(errorMessage(e));
+    }
+  };
+  return (
+    <section data-testid="support-knowledge" className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-3">
+      <h2 className="text-xl font-black uppercase tracking-wider text-slate-300">Known errors</h2>
+      <div className="flex gap-2">
+        <input aria-label="Search the known errors" value={q} onChange={e => setQ(e.target.value)}
+          className="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200" />
+        <button type="button" onClick={search} data-testid="support-knowledge-search"
+          className="px-4 py-2 rounded-lg bg-slate-800 text-slate-200 text-sm font-bold">Search</button>
+      </div>
+      {said && <p data-testid="support-knowledge-said" className="text-slate-500 text-xs">{said}</p>}
+      {rows && rows.length === 0 && <p data-testid="support-knowledge-none" className="text-slate-400 text-sm">No known error matches.</p>}
+      {rows && rows.map(r => (
+        <article key={r.id} data-testid="support-knowledge-record" className="border-t border-slate-800 pt-2 space-y-1">
+          <p className="text-slate-200 text-sm font-bold">{r.failure_class} on {r.service}</p>
+          <p data-testid="support-knowledge-untrusted" className="text-amber-400 text-xs">{r.untrusted_said}</p>
+          <p className="text-slate-300 text-sm whitespace-pre-wrap">{r.symptoms}</p>
+          <p className="text-slate-300 text-sm whitespace-pre-wrap">{r.procedure}</p>
+          <p className="text-slate-500 text-xs">review by {r.review_date}</p>
+        </article>
+      ))}
+    </section>
+  );
 };
 
 export const Support: React.FC = () => {
@@ -316,6 +364,9 @@ export const Support: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* G18 (W2113) - the known errors: active, in scope, read only when asked */}
+      <KnowledgeSearch />
 
       {/* W2100 (P8.1) - the person's own tickets: each in its state's words, the moves it made, and a way back */}
       <section data-testid="support-tickets" className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-4">

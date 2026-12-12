@@ -110,6 +110,12 @@ NEVER_RESTORED = {
                               "restore puts it back",
     "migration_customer_import_release.json": "the Owner's customer-import release (P16.26): an older copy would undo a "
                                               "later withdrawal, so no restore puts it back",
+    #  G18 (W2117, W2116; P8.15) - an entity owner's consents and standing approvals
+    "ops_support_consents.json": "an entity owner's consents for the platform to read one incident, and the log of "
+                                 "every read under them: an older copy would bring back a consent withdrawn since and "
+                                 "forget the reads logged since, so no restore puts it back",
+    "ops_entity_actions.json": "an entity owner's standing approvals for its actions and its fix offers: an older copy "
+                               "would bring back an approval withdrawn since, so no restore puts it back",
     **CREDENTIAL_STORES,
 }
 #  review 1 of G08 (P16.1, P16.4) - every store under migrations/ (the mandates, appended only; the list of customer

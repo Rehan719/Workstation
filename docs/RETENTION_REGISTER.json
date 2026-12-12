@@ -4169,6 +4169,98 @@
    "holds": "ATS's incidents and problems (W2106 + W2107, P8.7): per incident its service id, failure class, severity, priority and criticality, its state and each transition (from, to, the mover's account id or ATS's module, the evidence refs: record ids, a Change Control id, a diagnosis id, and the time), its four facts kept apart (responded, acted, recovered, confirmed: when, by whom by account id, with evidence refs), its events (the source, a record's id or a route group, the request id, the time; the newest 50) and their count; per problem its service, failure class, state, incidents and moves; FU-2292's noisy-rule problems name the rule and the UK day. No name, no ticket's, exception's or log's words, no path parameter"
   },
   {
+   "store": "ops_verifications.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/verify.py:store_path"
+   ],
+   "lives": [
+    "ops_verifications.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person is not an administrator, and only an administrator verifies an incident's execution or closure (the ops router's mount); W2112's guard drives the hook",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the verifier's account id taken out (\"an erased account\"; W2112); every result is kept",
+    "key": "the account's id"
+   },
+   "holds": "ATS's verifications (W2112, P8.11): per result its subject (an execution, a closure or an entity's fix) and its id, the entity id when it is an entity's, each check's word (PASS, FAIL, NOT_ASSESSED) with its evidence refs (record and probe ids), the outcome, the verifier's account id and the time. No name, no ticket's words"
+  },
+  {
+   "store": "ops_knowledge.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/knowledge.py:store_path"
+   ],
+   "lives": [
+    "ops_knowledge.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows resolves an incident with a verification, which a known error needs (W2113's guard drives the hook)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id of who proposed, accepted, re-confirmed or deprecated a record taken out (W2113)",
+    "key": "the account's id"
+   },
+   "holds": "ATS's known errors (W2113, P8.12): per record its scope (the platform's, or an entity's id), status, the operator's words about a failure class (symptoms, causes, versions, procedure, preconditions, risks, recovery), its incident's and verification's ids, evidence refs, the proposer's and accepter's account ids and its review date. Never a ticket's words, a person's name or an exception's text"
+  },
+  {
+   "store": "ops_support_consents.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/federation.py:store_path"
+   ],
+   "lives": [
+    "ops_support_consents.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person owns no entity with an incident (W2117's guard drives the hook)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id of the owner who consented and of each administrator who read under a consent taken out (W2117); no consent or log line is removed",
+    "key": "the account's id"
+   },
+   "holds": "an entity owner's dated consents for the platform's administrators to read one incident (W2117, P8.15 clause 3): the entity's and the incident's ids, the owner's account id, when it was given, when it expires and whether it was withdrawn; and each read under a consent (the administrator's account id, when, what). No words, no name"
+  },
+  {
+   "store": "ops_entity_actions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/actions.py:store_path"
+   ],
+   "lives": [
+    "ops_entity_actions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person runs no entity action and is offered no fix (W2116's guard drives the hook)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the account id on each standing approval, run and fix offer taken out (W2116); nothing is removed and no entity is touched",
+    "key": "the account's id"
+   },
+   "holds": "an entity's own actions (W2116, W2117; P8.15 clauses 2 and 4): the owner's standing approvals (action, the person it is for by account id, expiry, withdrawal), each run (action, who by account id, under what, when, whether it read ok and the action's own sentence) and each fix offered to the entity (the platform incident it fixes, the action, its state and moves with account ids). No words, no name"
+  },
+  {
    "store": "ops_diagnoses.json",
    "kind": "data_path",
    "writer": [

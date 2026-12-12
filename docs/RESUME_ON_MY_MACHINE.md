@@ -597,6 +597,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
     Default if you say nothing: the switch off, the mirror unset, the drill unrun.
+  - FU-2720 (G18: W2118, W2119): the ATS input's own lists (its twenty scenarios, 22 done-conditions and 0-7
+    ladder) are not in the tree; put its text in the tree so a round maps each. Default if you say nothing: the
+    completion record stays mapped to the charter's P8.1-P8.17, the level said on ATS's own modes (PROPOSE).
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, once G09 lands; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
