@@ -41,6 +41,11 @@ THIS = pathlib.Path(__file__).resolve()
 CHILD = THIS.parent / "_ext_child.py"
 NAME = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/lab_ext)/[a-z][a-z0-9_]{0,40}\.py$")
+#  The allow-list (a fixed list, not a pattern): the repo-tracked adapter files a lock may name. A lock names its adapter
+#  in a header line, and a lock can come from a folder a caller hands run(), so the name alone decides nothing: it must
+#  be one of these, and its resolved real path must be that same file inside the repo (no link out, nothing planted
+#  beside it). _ext_child.py keeps the same list (it imports nothing of the tree); the guard holds the two equal.
+ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py",)
 HEADER = re.compile(r"^#\s*([a-z_]+):\s*(.*)$")
 STATUSES = ("pinned", "pending")
 EXIT_NO_BLOCK = 3            # _ext_child.py's exits
@@ -74,9 +79,22 @@ def read_lock(path: pathlib.Path) -> Dict[str, Any]:
         raise Refused(f"{path.name}: a lock naming a pending package is not pinned: nothing is started from it")
     if head["status"] == "pinned" and not all("==" in r and "record-sha256=" in r for r in head["requirements"]):
         raise Refused(f"{path.name}: a pinned lock pins every package by version and its installed record's sha256")
-    if head.get("adapter") and not ADAPTER.match(head["adapter"]):
-        raise Refused(f"{path.name}: an adapter is a file under agentic_core/lab/workers/ or the guard's fixtures")
+    if head.get("adapter") and (not ADAPTER.match(head["adapter"]) or head["adapter"] not in ADAPTERS):
+        raise Refused(f"{path.name}: an adapter is one of the repo's adapter files (ext_runner.ADAPTERS), under "
+                      "agentic_core/lab/workers/ or the guard's fixtures")
     return head
+
+
+def _adapter_real(adapter: str) -> str:
+    """The adapter's resolved real path: one of ADAPTERS, a regular file whose real path is that same file inside the
+    repo. Refused otherwise."""
+    if not isinstance(adapter, str) or adapter not in ADAPTERS or not ADAPTER.match(adapter):
+        raise Refused("the adapter is not one of the repo's adapter files (ext_runner.ADAPTERS)")
+    root = os.path.realpath(str(ROOT))
+    real = os.path.realpath(os.path.join(root, adapter))
+    if real != os.path.join(root, *adapter.split("/")) or not os.path.isfile(real):
+        raise Refused("the adapter's real path is not that file inside the repo")
+    return real
 
 
 def locks(folder: Optional[pathlib.Path] = None) -> List[Dict[str, Any]]:
@@ -149,7 +167,7 @@ def launch_spec(head: Dict[str, Any], work: pathlib.Path, folder: Optional[pathl
     benv = runner.block_env(block, work, work, ROOT)
     reads = [p for p in benv["WS_SANDBOX_READ"].split(os.pathsep) if p]
     folder = pathlib.Path(folder or LOCKS)
-    reads += [os.path.realpath(str(p)) for p in (CHILD, folder, ROOT / head["adapter"])]
+    reads += [os.path.realpath(str(p)) for p in (CHILD, folder)] + [_adapter_real(head["adapter"])]
     site = env_site(head["lib"])
     if site is not None:
         reads.append(os.path.realpath(str(site)))

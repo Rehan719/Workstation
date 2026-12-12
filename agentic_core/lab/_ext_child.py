@@ -4,8 +4,8 @@ settings and WS_SANDBOX_NET=none. No module imports this file; it imports only t
 
 Before anything else it asserts the block is loaded (its sitecustomize is the one in WS_SANDBOX_BLOCK, the network is
 none, and a listing of the live tree is refused): otherwise exit 3. It reads the lock the parent admitted
-(WS_EXT_LOCKS/<lib>.txt) and checks the adapter is the lock's and lies under agentic_core/lab/workers/ or the guard's
-fixtures: otherwise exit 4. It takes the tree and its own folder off sys.path, puts the environment's own site
+(WS_EXT_LOCKS/<lib>.txt) and checks the adapter is the lock's and one of ADAPTERS, the repo's adapter files, its
+resolved real path that same file inside the repo: otherwise exit 4. It takes the tree and its own folder off sys.path, puts the environment's own site
 folder first where one exists, loads the adapter by its file path, reads one JSON request line, and writes one JSON
 answer line {ok, result | why}."""
 import json
@@ -17,6 +17,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__
 HERE = os.path.dirname(os.path.realpath(__file__))
 NAME = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/lab_ext)/[a-z][a-z0-9_]{0,40}\.py$")
+#  The allow-list, as ext_runner.ADAPTERS (this file imports nothing of the tree; the guard holds the two equal): the
+#  path the parent hands over (WS_EXT_ADAPTER, the lock in WS_EXT_LOCKS) is run only when it is one of these and its
+#  resolved real path is that same repo-tracked file inside the repo.
+ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py",)
 EXIT_NO_BLOCK = 3
 EXIT_REFUSED = 4
 
@@ -68,17 +72,19 @@ def main(argv):
         _die(EXIT_REFUSED, "the worker lock could not be read whole")
     if head.get("adapter") != adapter or not ADAPTER.match(adapter) or head.get("status") not in ("pinned", "pending"):
         _die(EXIT_REFUSED, "the adapter is not the lock's")
+    real_root = os.path.realpath(ROOT)
+    path = os.path.realpath(os.path.join(real_root, adapter))
+    if adapter not in ADAPTERS or path != os.path.join(real_root, *adapter.split("/")):
+        _die(EXIT_REFUSED, "the adapter is not one of the repo's adapter files")
     sys.path[:] = [p for p in sys.path if p and os.path.realpath(p) not in (ROOT, HERE)]
     site = os.environ.get("WS_EXT_SITE") or ""
     if site:
         sys.path.insert(0, site)
     #  W1251 - this process imports nothing of the tree (it is the contained child, not the serving process), so it
     #  cannot reach registers._script: the adapter is read whole and run as a module of its own, as privacy_facts runs
-    #  the tree's filter. Which file it is was fixed above (the lock's adapter, matching ADAPTER: a file of
-    #  agentic_core/lab/workers/, which the image holds, or the guard's fixtures), and the sandbox block admits that
-    #  one file to be read.
+    #  the tree's filter. Which file it is was fixed above (the lock's adapter, one of ADAPTERS, by its resolved real
+    #  path inside the repo), and the sandbox block admits that one file to be read.
     import types
-    path = os.path.join(ROOT, adapter)
     try:
         with open(path, "rb") as f:
             src = f.read()
@@ -87,7 +93,7 @@ def main(argv):
     mod = types.ModuleType("ext_worker_" + lib)
     mod.__file__ = path
     sys.modules[mod.__name__] = mod
-    exec(compile(src, path, "exec"), mod.__dict__)          # noqa: S102 - the lock's own adapter, checked above
+    exec(compile(src, path, "exec"), mod.__dict__)          # noqa: S102 - one of ADAPTERS, by real path, checked above
     line = sys.stdin.buffer.readline(256 * 1024 + 2)
     try:
         ans = {"ok": True, "result": mod.handle(json.loads(line.decode("utf-8")))}

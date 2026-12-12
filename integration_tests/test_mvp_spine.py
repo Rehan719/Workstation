@@ -115748,9 +115748,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  ext_runner.run, which reads a lock by its name under that folder (or a folder a guard hands it) and resolves
         #  the block's folders and the lock's adapter (a pattern under agentic_core/lab/workers/ or the guard's
         #  fixtures) for the child's settings; the child (_ext_child.py) is reached by no import. It launches nothing
-        #  while no lock is pinned (none is)
+        #  while no lock is pinned (none is). CHANGED ON PURPOSE (2026-12-12): _adapter_real resolves the lock's adapter,
+        #  one of ext_runner.ADAPTERS (a fixed list of repo-tracked files), to its real path inside the repo
         "agentic_core/lab/ext_runner.py::lock": [], "agentic_core/lab/ext_runner.py::read_lock": [],
-        "agentic_core/lab/ext_runner.py::launch_spec": [],
+        "agentic_core/lab/ext_runner.py::launch_spec": [], "agentic_core/lab/ext_runner.py::_adapter_real": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -189097,9 +189098,21 @@ def test_w2902_a_transcript_carrying_a_path_a_user_or_a_host_is_refused_before_i
     assert mc.transcripts_problems(dict(unrec, note="conformant")), "an unrecorded section said conformant"
     assert mc.transcripts_problems(dict(unrec, recorded_by="the Owner's run (script)"))
     assert mc.transcripts_problems(dict(t, recorded_by="the Owner"))
+    #  The Owner's ruling of 12 December (W3402; OD-M3, FU-2396 closed) put the recording at Sitting 1: the step is
+    #  told in docs/OWNER_SITTINGS.md's Sitting 1 checklist, and the local notes point there.
     resume = " ".join((root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8").split())
-    assert "python scripts/mcp_conformance.py record" in resume and "W2902" in resume and \
-        "outside the clone" in resume, "the Owner is not told the step"
+    assert "the MCP protocol test runs at Sitting 1 (OD-M3)" in resume and "docs/OWNER_SITTINGS.md" in resume, \
+        "the local notes do not send the Owner to the sitting"
+    sittings = (root / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")
+    sitting1 = sittings.split("## Sitting 1", 1)[1].split("\n## ", 1)[0]
+    step = [ln for ln in sitting1.splitlines() if "MCP protocol test runs" in ln]
+    assert len(step) == 1, "Sitting 1 does not carry the MCP protocol test runs"
+    step = " ".join(step[0].split())
+    for words in ("OD-M3", "FU-2396", "outside the clone", "never into the clone's own venv",
+                  "python scripts/mcp_conformance.py record", "python scripts/mcp_conformance.py check",
+                  "docs/MCP_CONFORMANCE.json"):
+        assert words in step, ("the Owner is not told the step", words)
+    assert "mcp_conformance.py record" not in sittings.split("## Sitting 2", 1)[1], "the step is told at Sitting 2"
 
 
 #  W2111 (merged round A06, P8.10) - what runs unasked: a standing approval bound to exact values, a reserved recovery

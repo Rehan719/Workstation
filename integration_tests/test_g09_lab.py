@@ -713,3 +713,63 @@ def test_w3012_every_added_library_in_its_own_environment_behind_a_subprocess_bo
         ran = asyncio.run(F._run_real_resource_handler(regs[0]["id"], {"request": {"numbers": [4, 6]}}, "", "general"))
         assert ran["ran"] == F.RUNS_INSTEAD_EXT["runs"] and ran["result"]["mean"] == 5.0, ran
     assert [hashlib.sha256(p.read_bytes()).hexdigest() for p in lock_files] == before
+
+
+def test_w3012_the_child_runs_only_a_repo_tracked_adapter_by_its_real_path(tmp_path):
+    """The child's exec(compile(...)) runs one file: the path the parent hands it (WS_EXT_ADAPTER, a lock in
+    WS_EXT_LOCKS, a lock from a folder a caller hands run()) is admitted only when it is one of the repo's adapter
+    files (ext_runner.ADAPTERS, the same list in _ext_child.py), each repo-tracked, and its resolved real path is that
+    same file inside the repo. A planted adapter (a name the pattern admits, beside the fixture, linked out of the
+    repo) is refused by read_lock, by launch_spec and by the child itself, even with the block granting its read; and
+    the child runs it only after the block is checked loaded with the network none."""
+    from agentic_core.lab import ext_runner as X
+    child_src = (ROOT / "agentic_core/lab/_ext_child.py").read_text(encoding="utf-8")
+    tree = ast.parse(child_src)
+    child_list = [ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                  and any(getattr(t, "id", "") == "ADAPTERS" for t in n.targets)]
+    assert child_list == [X.ADAPTERS] and X.ADAPTERS, "the child's allow-list is not ext_runner's"
+    for rel in X.ADAPTERS:
+        assert X.ADAPTER.match(rel) and (ROOT / rel).is_file() and not (ROOT / rel).is_symlink(), rel
+        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch", rel], capture_output=True)
+        assert tracked.returncode == 0, ("not repo-tracked", rel)
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    order = [ast.unparse(s) for s in main.body]
+    assert "_block_loaded" in order[0] and "_die(EXIT_NO_BLOCK" in order[0], "the block is not checked first"
+    assert sum("exec(" in s for s in order) == 1 and "ADAPTERS" in "".join(order[:[i for i, s in enumerate(order)
+                                                                                 if "exec(" in s][0]])
+    if not POSIX:
+        return
+    outside = tmp_path / "outside_adapter.py"
+    outside.write_text("def handle(request):\n    return 'PLANTED-ADAPTER-RAN'\n", encoding="utf-8")
+    planted_rel = "integration_tests/fixtures/lab_ext/g09_planted_adapter.py"
+    planted = ROOT / planted_rel
+    assert not planted.exists()
+    planted.symlink_to(outside)
+    try:
+        assert X.ADAPTER.match(planted_rel), "the planted name is one the pattern alone admits"
+        lock_dir = _fixture_locks(tmp_path / "planted", adapter=planted_rel)
+        with pytest.raises(X.Refused, match="adapter"):
+            X.read_lock(lock_dir / "g09_stats_worker.txt")
+        work = tmp_path / "w1"
+        work.mkdir()
+        with pytest.raises(X.Refused, match="adapter"):
+            X.launch_spec({"lib": "g09_stats_worker", "adapter": planted_rel}, work, lock_dir)
+        # the child on its own: a parent that handed it the planted path and let the block read it
+        work = tmp_path / "w2"
+        work.mkdir()
+        spec = X.launch_spec({"lib": "g09_stats_worker", "adapter": FIXTURE_ADAPTER}, work, lock_dir)
+        env = dict(spec["env"], WS_EXT_ADAPTER=planted_rel)
+        env["WS_SANDBOX_READ"] = env["WS_SANDBOX_READ"] + os.pathsep + os.path.realpath(str(outside))
+        got = subprocess.run(spec["argv"], input=b'{"numbers": [1]}\n', capture_output=True, timeout=120,
+                             cwd=spec["cwd"], env=env)
+        assert b"PLANTED-ADAPTER-RAN" not in got.stdout, "the child ran an adapter off the allow-list"
+        assert got.returncode == X.EXIT_REFUSED and b"refused" in got.stderr, (got.returncode, got.stderr[-300:])
+        # and the allowed adapter still runs, through the same hand-built launch
+        work = tmp_path / "w3"
+        work.mkdir()
+        spec = X.launch_spec({"lib": "g09_stats_worker", "adapter": FIXTURE_ADAPTER}, work, _fixture_locks(tmp_path / "g"))
+        good = subprocess.run(spec["argv"], input=b'{"numbers": [1, 3]}\n', capture_output=True, timeout=120,
+                              cwd=spec["cwd"], env=spec["env"])
+        assert good.returncode == 0 and json.loads(good.stdout)["result"]["mean"] == 2.0, good.stderr[-300:]
+    finally:
+        planted.unlink()
