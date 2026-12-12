@@ -18,7 +18,8 @@ THE FOUR ORPHAN KINDS (P13.6 ACCEPT 2), each refused by --check:
   * a hold with no release condition: a holds register row whose opens_to_the_public_when is empty;
   * a census surface with no slice: a route or page of the capability census in no slice of AUDIT_SLICES.json;
   * a person-keyed store with no retention row: a store of the erasure hook table (erase_person.HOOKS, the stores keyed
-    by an account) with no row of the retention register.
+    by an account) with no row of the retention register (a row named by the store, or, for a row keyed by its round,
+    a row whose erasure method names that row of the hook table).
 
 THE CASES (docs/ASSURANCE_CASES.json, hand-written; ACCEPT 3 and 4): each names its evidence (every reference resolved:
 a guard prefix that exists, a plan item, a file in the tree), at least one defeater and its residual uncertainty. No
@@ -133,10 +134,14 @@ def orphans(root: Path, items, blocks, names: Set[str], holds: List[Dict[str, An
     no_release = [f"{h.get('id')}: no release condition" for h in holds
                   if not str(h.get("opens_to_the_public_when") or "").strip()]
     no_slice = [p for p in part.get("problems") or [] if p.startswith("a surface is in no slice")]
-    rows = [str(s.get("store")) for s in (retention.get("stores") or []) + (retention.get("pending") or [])
-            if isinstance(s, dict)]
+    listed = [s for s in (retention.get("stores") or []) + (retention.get("pending") or []) if isinstance(s, dict)]
+    rows = [str(s.get("store")) for s in listed]
+    #  a hook row keyed by its round, not by a store (G17's "org_g17": "the store or the round", erase_person.HOOKS),
+    #  has its rows where the register's erasure method names that row of the hook table
+    by_row = {k for k in hooks for s in listed
+              if f"the hook table's row \"{k}\"" in str((s.get("erasure") or {}).get("method") or "")}
     no_row = [f"{k}: a store of the erasure hook table with no retention row" for k in hooks
-              if not any(r == k or r.startswith(k + "/") for r in rows)]
+              if not any(r == k or r.startswith(k + "/") for r in rows) and k not in by_row]
     return {"mandatory_clause_without_guard": no_guard, "hold_without_release_condition": no_release,
             "census_surface_without_slice": no_slice, "person_keyed_store_without_retention_row": no_row}
 
