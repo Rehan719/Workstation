@@ -194031,8 +194031,9 @@ def test_w2010_the_verifier_names_each_planted_fault_the_reviewer_drives_its_lis
     accts = {f"loop-{r}": {"user_id": f"u-g07-{r}", "username": f"loop-{r}", "role": _lp3.LOOP_ROLE,
                            "account_kind": _lp3.ACCOUNT_KIND, "made_by": _lp3.COMMAND, "loop_role": r}
              for r in _lp3.ROLES}
-    _orig3 = _core3._load_users
-    monkeypatch.setattr(_core3, "_load_users", lambda: accts)
+    _orig3 = _core3._load_users_strict
+    #  W1710: the reviewer reads the users store whole (_load_users_strict), and refuses one that cannot be
+    monkeypatch.setattr(_core3, "_load_users_strict", lambda: accts)
     monkeypatch.setattr(RV, "_loop_accounts", _loop_accounts)
     byid = RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
                      reviewer_id="loop-reviewer", builder_id="u-g07-builder", verifier_id="loop-verifier")
@@ -194050,7 +194051,16 @@ def test_w2010_the_verifier_names_each_planted_fault_the_reviewer_drives_its_lis
             RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
                       reviewer_id=rid, builder_id=bid, verifier_id=vid)
         assert "compared by account id" in str(no.value), str(no.value)
-    monkeypatch.setattr(_core3, "_load_users", _orig3)
+    from fastapi import HTTPException as _HE3
+
+    def _unread3():
+        raise _HE3(status_code=503, detail=_core3.USERS_STORE_UNREAD)
+    monkeypatch.setattr(_core3, "_load_users_strict", _unread3)
+    with pytest.raises(RV.Refused) as no:
+        RV.review(weight="pages", candidate=_G07_FIX, verification=good, guard_source=_G07_GUARD,
+                  reviewer_id="loop-reviewer", builder_id="loop-builder", verifier_id="loop-verifier")
+    assert "could not be read whole" in str(no.value), str(no.value)
+    monkeypatch.setattr(_core3, "_load_users_strict", _orig3)
     monkeypatch.setattr(RV, "_loop_accounts", lambda: [])
     ids = [a["id"] for a in rv["attacks"]]
     lst = RV.attack_list()
