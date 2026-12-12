@@ -671,6 +671,10 @@ def test_w2326_the_routes_answer_the_increments_for_the_caller_once_cleared(clie
     for s in r.json()["steps"]:
         assert runs.get(None, evidence.ANY, s["run_id"])["outcome"] == "completed"
     assert instruments.routes_naming("CUS") == []
+    #  M-CORR-07 (fix of int-base, 2026-12-12): over each whole answer, no unified-theory, match-percentage or quantum-
+    #  hardware claim (the words the Hub's rendered test refuses on the page)
+    for whole in (json.dumps(nav.json()), json.dumps(cs.json()), json.dumps(r.json())):
+        assert not re.search(r"unified|match\s*%|quantum hardware|\d+\s*%\s*match", whole, re.I), whole[:300]
 
 
 
