@@ -1,0 +1,17 @@
+{
+ "kind": "registered",
+ "name": "PAGE_GUARD_CENSUS",
+ "what": "the page guard and read censuses",
+ "intended_use": "to list which pages and reads are exercised by a guard, and which are not, so nothing unexercised is counted",
+ "limits": "a page counted by citation is E1, not an executed observation",
+ "invalidation": "a page, a route or a guard is added or removed: the census is regenerated and its check fails on drift",
+ "sources": [
+  "docs/PAGE_GUARD_CENSUS.json",
+  "docs/READ_CENSUS.json"
+ ],
+ "guards": [
+  "test_w1738_",
+  "test_w1737_"
+ ],
+ "built_by": "W1737, W1738"
+}

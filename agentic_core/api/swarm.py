@@ -332,7 +332,9 @@ def _run_is_theirs(scope, user) -> bool:
         if isinstance(vsb, dict):          # W2703 - an entity's owner is its account id
             from agentic_core.auth import owner_ids as _oi2703
             return _oi2703.may(user, vsb)
-    return user_can_access(user, owner)
+    #  review 2 of G08 (FU-2644) - a scope whose record cannot be read: a customer business's only under a grant
+    from agentic_core.auth import owner_ids as _oi2644
+    return user_can_access(user, owner) and _oi2644.listed(user, s)
 
 
 def _run_scopes() -> tuple:

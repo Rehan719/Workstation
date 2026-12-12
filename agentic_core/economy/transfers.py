@@ -16,7 +16,7 @@ import logging
 import math
 import time
 import uuid
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from agentic_core.config import atomic_write_json, data_path, store_lock
 from agentic_core.economy.ledger import LedgerUnavailable
@@ -537,7 +537,8 @@ def _live_settle_claims() -> Optional[set]:
 _RECONCILE_FAILURES_LOGGED: set = set()
 
 
-def audit_unmarked_debits(from_vsb: Optional[str] = None, limit: int = 200) -> Dict[str, Any]:
+def audit_unmarked_debits(from_vsb: Optional[str] = None, limit: int = 200,
+                          keep: Optional[Callable[[str], bool]] = None) -> Dict[str, Any]:
     """§15 (W502, FU-047) — LIST the transfer_out debits that carry no W466 marker, so a stranded one no
     longer has to be found by hand. READ-ONLY: it completes nothing and recommends nothing.
 
@@ -552,6 +553,10 @@ def audit_unmarked_debits(from_vsb: Optional[str] = None, limit: int = 200) -> D
     paths = [_ledger_path(from_vsb)] if from_vsb is not None else sorted(_LEDGERS.glob("*_ledger.json"))
     for path in paths:
         if not path.exists():
+            continue
+        #  review 2 of G08 (FU-2644) - `keep`: the entities whose ledgers this caller's listing holds (owner_ids.listed);
+        #  a ledger it does not hold is neither read nor counted nor named
+        if keep is not None and not keep(path.name[: -len("_ledger.json")]):
             continue
         try:
             data = _read_ledger_strict(path)

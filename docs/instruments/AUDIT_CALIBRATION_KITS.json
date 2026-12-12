@@ -1,0 +1,18 @@
+{
+ "kind": "registered",
+ "name": "AUDIT_CALIBRATION_KITS",
+ "what": "the final audit's calibration: one kit per harm slice and support's, scored before any counted run",
+ "intended_use": "to show the assessor and refuter catch planted defects of the eight kinds in a slice before their counted findings are read",
+ "limits": "a kit tests mechanical, planted defects of eight kinds only; it says nothing of judgement about vision fidelity; a kit known to the assessor would measure nothing (W2800 isolation)",
+ "invalidation": "a kit's digest, the workflow's or the prompt templates' digest changes, or the fingerprint differs from the counted run's in anything but its kit (check-run, gate D)",
+ "sources": [
+  "scripts/audit_calibration.py",
+  "docs/audit_kits/support.json"
+ ],
+ "guards": [
+  "test_w1790_",
+  "test_w2800_",
+  "test_w2803_"
+ ],
+ "built_by": "W1790, W2800, W2803 (G02)"
+}

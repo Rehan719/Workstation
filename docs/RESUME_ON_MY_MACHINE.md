@@ -592,6 +592,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     then commit `docs/AUDIT_HOLDOUT_COMMITMENTS.json` before the commit the final audit measures. The command refuses
     a pipe, so only you can run it. A lost seed only voids its commitment: make a new one. Optionally write the
     review-cell case file and seal it with `holdout seal-cases`. The holdout run and score open the audit (W2819).
+  - Deciding whether CUS is cleared at Gate 4 (FU-2660, merged round G11, W2324): read docs/instruments/CUS.json and
+    docs/instruments/CUS_CLAIMS.json whole. To clear it, on the machine run `python scripts/instrument_record.py file
+    CUS` (the HIGH Change Control filing; its approval clears nothing), then at your own terminal `python -m
+    agentic_core.owner_records instrument-clearance release --instrument CUS --change <the change id>` with the two
+    attestations. Or say it stays not cleared. Default if you say nothing: not cleared; no AI or review clears it.
+  - After public release, five assurance proposals to say yes or no to (merged round G11, W2812): the status vector
+    (FU-2661), entity manifests and dossiers (FU-2662), a cost register file (FU-2663), formal methods (FU-2664), and
+    standards crosswalks beyond headings (FU-2665). Not asked before then; nothing is built until you say.
   - Renting a low-cost UK street (virtual office) address before public launch (FU-2475, W3401), as you ruled on 11
     December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
     your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in
@@ -609,6 +617,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
     Default if you say nothing: the switch off, the mirror unset, the drill unrun.
+  - Deciding FU-2641 (G08, W3104): whether a customer's emergency-access notice is on by default. When an
+    administrator opens emergency read access to a customer business's records the customer is alerted in their own
+    access view; the notice in their notification centre is off until they switch it on, as you ruled on 12 October
+    for every kind. Recommended: keep the ruling. Default if you say nothing: the ruling stands.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

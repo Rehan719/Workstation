@@ -348,11 +348,24 @@ const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<T
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>' }
 const ASSESSOR_TEMPLATE = sha256(common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE))
 const REFUTER_TEMPLATE = sha256(refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), []))
+//  W2813 (V10, merged round G11; P13.9) - per role also its CONTEXT (each role is its own agent call per slice, so its
+//  own context: no transcript is shared) and its PRIOR EXPOSURE (args.prior_exposure[role], the coordinator's word on
+//  whether that session built a round touching the slice; "not recorded" when not given). scripts/audit_reproduce.py
+//  roles refuses a record whose roles share a context.
+const EXPOSURE = (A.prior_exposure && typeof A.prior_exposure === 'object') ? A.prior_exposure : {}
+function exposure(role) {
+  const v = EXPOSURE[role]
+  return (typeof v === 'string' && v.trim()) ? v.trim() : 'not recorded by the coordinator'
+}
 const AGENTS = [
-  { role: 'assessor', slot: SLOT.assessor, model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE },
+  { role: 'assessor', slot: SLOT.assessor, model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE,
+    context: TWO !== null ? 'its own agent call per slice (assess:<slice>, or assess:<slice>:a for the two-assessor slice)'
+                          : 'its own agent call per slice (assess:<slice>)', prior_exposure: exposure('assessor') },
   ...(TWO !== null ? [{ role: 'assessor_b', slot: SLOT.assessor_b, model_reported: MODELS.assessor || null,
-                        prompt_sha256: ASSESSOR_TEMPLATE }] : []),
-  { role: 'refuter', slot: SLOT.refuter, model_reported: MODELS.refuter || null, prompt_sha256: REFUTER_TEMPLATE },
+                        prompt_sha256: ASSESSOR_TEMPLATE, context: 'its own agent call (assess:<slice>:b)',
+                        prior_exposure: exposure('assessor_b') }] : []),
+  { role: 'refuter', slot: SLOT.refuter, model_reported: MODELS.refuter || null, prompt_sha256: REFUTER_TEMPLATE,
+    context: 'its own agent call per slice (refute:<slice>), shown the findings only', prior_exposure: exposure('refuter') },
 ]
 
 const results = await pipeline(SLICES,

@@ -6984,6 +6984,40 @@ def _store_lock_is_free(store) -> bool:
         os.close(fd)
 
 
+def test_pr479_the_windows_lock_byte_lies_past_the_lock_files_own_bytes(tmp_path, monkeypatch):
+    """PR 479 (Windows CI) - Windows locked byte 0 of "<store>.lock", inside the bytes the holder writes, so while one
+    process held a store's lock a read of the whole lock file by any other (w1675's scan of the data folder) was refused
+    with EACCES. The Windows branch now locks one byte far past them. Run here through the Windows branch with a
+    stand-in msvcrt that records where each lock and unlock lands (the lock itself is Windows'; this checks only the
+    offset the code hands it)."""
+    import pathlib
+    import sys
+    import types
+    from agentic_core import config as C
+    seen = []
+    fake = types.SimpleNamespace(LK_NBLCK=2, LK_UNLCK=0,
+                                 locking=lambda fd, mode, n: seen.append((mode, os.lseek(fd, 0, os.SEEK_CUR), n)))
+    store = tmp_path / "w479.json"
+    with C.store_lock(store):                            # the lock file as a real holder leaves it
+        pass
+    lockfile = pathlib.Path(str(store) + ".lock")
+    held = lockfile.read_bytes()
+    assert len(held) >= C._WAITER_AT, held
+    fd = os.open(str(lockfile), os.O_RDWR)
+    try:
+        monkeypatch.setitem(sys.modules, "msvcrt", fake)
+        monkeypatch.setattr(C.os, "name", "nt")
+        assert C._os_try_lock(fd) is True
+        C._os_unlock(fd)
+    finally:
+        monkeypatch.undo()
+        os.close(fd)
+    assert [(m, n) for m, _, n in seen] == [(2, 1), (0, 1)], seen
+    assert all(at == C._OS_LOCK_AT for _, at, _ in seen), seen
+    assert C._OS_LOCK_AT > C._WAITER_AT + C._TOKEN_LEN and C._OS_LOCK_AT < 2 ** 31
+    assert lockfile.read_bytes() == held, "locking moved or wrote the lock file's own bytes"
+
+
 def test_store_lock_serialises_across_processes(tmp_path):
     """W365 — `store_lock` is a CROSS-PROCESS lock; prove it across real processes.
 
@@ -24091,7 +24125,7 @@ def test_w502_the_contract_lifecycle_and_the_books_say_what_happened(client, mon
     assert 'data-testid="contract-withdrawn"' in _page and "c.withdrawn.from_status" in _page
 
 
-def test_w502b_the_economy_says_whether_a_cycle_is_coming_and_whose_the_priorities_are(client, monkeypatch):
+def test_w502b_the_economy_says_whether_a_cycle_is_coming_and_whose_the_priorities_are(client, monkeypatch, request):
     """W502b — the four rows the first pass left open.
 
     FU-163 six live files promised "the next metabolic cycle consumes this" while autonomous cycles are
@@ -24287,6 +24321,9 @@ def test_w502b_the_economy_says_whether_a_cycle_is_coming_and_whose_the_prioriti
     # an UNREADABLE ledger is counted and EXCLUDED, never quietly treated as clean: the audit's whole
     # value is that it says what it could not see
     _bad = LG.VirtualLedger("vsb-w502b-torn")
+    #  W2114: the store below is left torn on purpose, and DATA_DIR is shared by the whole serial run, so it is put
+    #  back when this test ends (pass or fail): a later snapshot must never meet a store this test tore.
+    request.addfinalizer(lambda: pathlib.Path(_bad.path).unlink(missing_ok=True))
     pathlib.Path(_bad.path).write_text('{"vsb_id": "vsb-w502b-torn", "postings": [', encoding="utf-8")
     _tornaudit = client.get("/api/v1/economy/transfers/unmarked-audit")
     assert _tornaudit.status_code == 200, _tornaudit.text
@@ -31495,7 +31532,7 @@ def test_w533_the_loop_runs_and_a_withheld_emission_is_not_a_success():
     assert receivers, "the scan found no .process calls at all, so it is not looking at the package"
 
 
-def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_its_store():
+def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_its_store(request):
     """P2.4 — FU-319, FU-262 and the first of FU-298's thirteen readers.
 
     The first two subjects are the pre-flight itself, which every round depends on, so each screen is driven
@@ -31560,6 +31597,11 @@ def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_
     from agentic_core.vbs.qms import QualityManagementSystem as _QMS
 
     whole = _QMS("w534_whole")
+    cut = _QMS("w534_cut")
+    #  W2114: the store below is left torn on purpose, and DATA_DIR is shared by the whole serial run, so it is put
+    #  back when this test ends (pass or fail): a later snapshot must never meet a store this test tore.
+    for _q534 in (whole, cut):
+        request.addfinalizer(lambda _n=_q534._store_name: _dp(_n).unlink(missing_ok=True))
     _dp(whole._store_name).write_text('{"gates_run": 4, "defects_total": 2, "defects": []}',
                                       encoding="utf-8")
     sw = whole.defect_summary()
@@ -31568,7 +31610,6 @@ def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_
     assert sw["gates_run"] == 4, sw
     assert "INCOMPLETE" not in sw["rate_basis"], sw["rate_basis"]
 
-    cut = _QMS("w534_cut")
     _dp(cut._store_name).write_text('{"gates_run": 4, "defects_total": 2, "defe', encoding="utf-8")
     sc2 = cut.defect_summary()
     assert sc2.get("counts_are_incomplete") is True, ("a truncated store reports complete counts", sc2)
@@ -39979,7 +40020,7 @@ def test_w578_p218_the_third_surface_the_plan_pin_screen_and_a_rendered_meaning(
             f"rather than this guard being relaxed", _gone578)
 
 
-def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(client, tmp_path):
+def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(client, tmp_path, request):
     """P2.18 clause (a), completed — and the class found while completing it.
 
     TWO PROPERTIES, one set of call sites. `read_json_reported` recovers a store's first complete JSON
@@ -40024,6 +40065,9 @@ def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(c
 
     _p577 = _pl577.Path(_uw577._path_for("w577-owner"))
     _p577.parent.mkdir(parents=True, exist_ok=True)
+    #  W2114: the store below is left torn on purpose, and DATA_DIR is shared by the whole serial run, so it is put
+    #  back when this test ends (pass or fail): a later snapshot must never meet a store this test tore.
+    request.addfinalizer(lambda: _p577.unlink(missing_ok=True))
     _older = {"owner_id": "w577-owner", "history": [], "prefs": {}, "profile": {}, "updated_at": None}
     _newer = {"owner_id": "w577-owner", "history": [{"q": "W577 THE USER'S OWN QUESTION"}],
               "prefs": {"theme": "dark"}, "profile": {"about_you": "W577"},
@@ -40070,6 +40114,7 @@ def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(c
     from agentic_core.ai.native import model_resource as _mr577
     _lp577 = _pl577.Path(_mr577._lifecycle_path())
     _lp577.parent.mkdir(parents=True, exist_ok=True)
+    request.addfinalizer(lambda: _lp577.unlink(missing_ok=True))          # W2114: torn on purpose, as _p577
     _lp577.write_text(
         _json577.dumps({"default_local": None, "retired": [], "evaluations": []})
         + _json577.dumps({"default_local": "m-b", "retired": ["m-a", "m-b"],
@@ -85094,7 +85139,7 @@ def test_w999_round_and_row_ids_are_read_past_three_digits_and_rounds_are_ordere
     assert not hits, ("an id pattern reads exactly three digits, so it stops reading at W1000 or FU-1000", hits)
 
 
-def test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_empty_fund_is_said_as_one(client, monkeypatch):
+def test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_empty_fund_is_said_as_one(client, monkeypatch, request):
     """FU-399 part 31 (W1000). The Economy Operations panels hold an entity's venture portfolio and its transfers to the
     owner's other entities. EconomyOperations.test.tsx mounts both against the answers their routes gave on a fresh
     store, and has the server refuse each read. Capturing those answers found two server defects, fixed:
@@ -85143,7 +85188,12 @@ def test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_e
     from agentic_core.economy import transfers as tr
     good = json.dumps({"vsb_id": a, "currency": "WST", "entries": [], "balances": {}, "closes": [],
                        "accounts": {"reserve_fund": 500.0}, "postings": []}).encode()
-    (data_path("economy") / f"{a}_ledger.json").write_bytes(b"\xef\xbb\xbf" + good)
+    _ledger = data_path("economy") / f"{a}_ledger.json"
+    _was = _ledger.read_bytes() if _ledger.exists() else None
+    #  W2114: the BOM is put in front on purpose (the strict reader refuses it), and DATA_DIR is shared by the whole
+    #  serial run, so the ledger's earlier bytes are put back when this test ends (pass or fail)
+    request.addfinalizer(lambda: _ledger.write_bytes(_was) if _was is not None else _ledger.unlink(missing_ok=True))
+    _ledger.write_bytes(b"\xef\xbb\xbf" + good)
     monkeypatch.setattr(tr, "validate_transfer", lambda *x, **k: 5.0)
     late = client.post("/api/v1/economy/transfer", json={"from_vsb": a, "to_vsb": b, "amount": 5, "memo": "W1000"})
     monkeypatch.undo()
@@ -116691,8 +116741,10 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
     #  1. THE REGISTER OF BARRED CLASSES
     #  CHANGED ON PURPOSE (2026-12-11, G06 W2109): incident data is barred too (the Owner's ruling MQ12 of 4 Dec 2026:
     #  ATS's diagnosis is native only); test_w2109_ holds it
-    assert sorted(_dc.BARRED) == ["care_health", "children_education", "incident_data", "legal_matter",
-                                  "religious_content"], sorted(_dc.BARRED)
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G08 W3129; P16.2): a customer's imported records are barred too (the
+    #  Owner's tenth mandate, P16 (d) and (h2)); test_w3129_ holds it
+    assert sorted(_dc.BARRED) == ["care_health", "children_education", "customer_import", "incident_data",
+                                  "legal_matter", "religious_content"], sorted(_dc.BARRED)
     assert set(_dc.BARRED) <= set(_dc.CLASSES) and "person_entered" in _dc.CLASSES and "person_entered" not in _dc.BARRED
     assert _dc.BARRED["legal_matter"].startswith("the Owner's ruling of 2026-10-03c: the legal-matter folder is never sent")
     for cls, said in (("religious_content", REL), ("care_health", CARE), ("children_education", EDU)):
@@ -136928,6 +136980,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  (child.synthetic, as review_accounts writes it), and made_up_child reads it; no tester's field is read
         "agentic_core/preview/__init__.py": "W3400 - the Owner's local preview shows a children's screen only for its "
                                             "own made-up child, whose child record carries the made-up mark",
+        #  CHANGED ON PURPOSE (review 2 of G08, 2026-12-12): the migration package reads a SOURCE's synthetic marker
+        #  (a made-up fixture's), never an account's tester fields: a mandate may name only marked sources (P16.2)
+        "agentic_core/migration/synthetic.py": "G08 (W3129, P16.2) - the synthetic marker of a migration SOURCE, made by "
+                                               "the fixture maker; no account's tester field is read",
+        "agentic_core/migration/mandate.py": "G08 (W3129, P16.2) - a synthetic-only mandate names only sources whose "
+                                             "marker is_synthetic finds; no account's tester field is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -137665,7 +137723,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  P9.5), built and held as a gate (found by its `what` in test_w2205_)
     #  CHANGED ON PURPOSE (2026-12-06, W2304): H46, scholarly retrieval and the Science Discover and
     #  Verify tabs (merged round SC03, P10.5), built and held as a gate (found by its `what` in test_w2304_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 47)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-12, W2324, merged round G11): H47, CUS (P10.21's HS-6), designed and not built,
+    #  held as a gate (found by its `what` in test_w2324_the_design_record_, with its release-list item)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 48)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -145986,6 +146046,34 @@ def _r04_w1719_notice(account_id, can, monkeypatch):
     return (made or {}).get("notice_id")
 
 
+def _g08_w1719_mandate(client, headers, name):
+    """G08 (W3129) - A's migration mandate for A's own entity, through the route; returns (mandate_id, vsb_id)."""
+    import datetime as _d
+    import uuid as _u
+    from agentic_core.api import vsb as _V
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.migration import synthetic as _syn
+    vid = f"vsb-{_u.uuid4().hex[:10]}"
+    _V._save_vsb({"vsb_id": vid, "name": f"w1719 made-up business {vid[-4:]}", "owner_id": name,
+                  _oi.ENTITY_ACCOUNT: name + "-id", "stage": "launch", "status": "operating",
+                  "created_at": "2026-12-01T00:00:00Z"})
+    exp = (_d.datetime.now(_d.timezone.utc) + _d.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    r = client.post("/api/v1/migrations", headers=headers, json={
+        "entity_target": {"kind": "existing", "vsb_id": vid}, "sources": [{"source_id": _syn.make_source()["source_id"]}],
+        "datasets": ["customers"], "operations": ["read"], "purposes": ["w1719 made up"], "expires_at": exp,
+        "basis_of_authority": "w1719 made up (as stated)"})
+    assert r.status_code == 200, r.text[:300]
+    return r.json()["mandate_id"], vid
+
+
+def _g08_w1719_grant(client, headers, full):
+    """G08 (W3104) - an administrator's access request to A's customer business; returns its id."""
+    from agentic_core.auth import access_grants as _AG
+    _mid, vid = _g08_w1719_mandate(client, headers, full["a"])
+    adm = {"username": full["adm"], "user_id": full["adm"] + "-id", "role": "admin"}
+    return _AG.request(adm, vid, ["entity"], "read", _AG.PURPOSES[0], "w1719 a made-up support request", 1)["id"]
+
+
 def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record(client, tmp_path,
                                                                                          monkeypatch):
     """W1719 (merged round M12; FU-1972; P4.1). No isolation census covered routes keyed on a record id, or the stores
@@ -146582,6 +146670,13 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             full["a"] + "-id", None, {"text": f"w1719 a made-up finding {can}", "kind": "finding",
                                       "origin": {"kind": "person"}})["id"],
             lambda i: f"/api/v1/science/claims/{i}", lambda i: _ev2302w1719_file()),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G08: W3129, W3104): A's migration mandate (a synthetic source the
+        #  fixture maker marked), read, amended, revoked and ticketed as B; and an administrator's access request to A's
+        #  customer business, consented, reviewed and revoked as B; A's records' bytes held unchanged
+        "mandate_id": (lambda: _g08_w1719_mandate(client, H["a"], full["a"])[0], lambda i: f"/api/v1/migrations/{i}",
+                       lambda i: digest(__import__("agentic_core.migration.mandate", fromlist=["x"])._file(i))),
+        "grant_id": (lambda: _g08_w1719_grant(client, H["a"], full), None,
+                     lambda i: row(__import__("agentic_core.mcp.grants", fromlist=["x"]).ledger_path(), "id", i)),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -190444,8 +190539,10 @@ def test_w2903_the_server_starts_only_on_the_owners_dated_row_and_a_grant_of_thi
     assert M._grant(["--scope", "person:x", "--days", "3"], ask=lambda q: "person:x") == 2
     n = len(grants.read())
     assert M._grant(["--scope", "platform", "--days", "3"], ask=lambda q: "platform") == 0 and len(grants.read()) == n + 1
+    #  the one grant ledger (I6) also holds G08's customer_access grants (auth/access_grants.py, their own fields): this
+    #  test's terminal-made rows are every row but those
     assert all(r["made_at_terminal"] is True and r["kind"] == "mcp_grant" and r["data_root"].startswith("sha256:")
-               and str(other) not in json.dumps(r) for r in grants.read())
+               and str(other) not in json.dumps(r) for r in grants.read() if r.get("kind") != grants.KIND_CUSTOMER_ACCESS)
 
 
 def test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_byte_identically(
@@ -191416,8 +191513,16 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert om and "credential" in om[0]["why"], om
     assert not [p for p in paths if S.CREDENTIAL.search(pathlib.Path(p).name)], "L1: a credential was copied"
     snapdir = S.folder() / t["snapshot"]
-    assert (os.stat(S.folder()).st_mode & 0o077) == 0 and (os.stat(snapdir / "files" / "ops_incidents.json").st_mode
-                                                           & 0o077) == 0
+    #  PR 479 (Windows CI): the folder 0700 and the copy 0600 where the mode bits say who may read (POSIX); on Windows
+    #  os.chmod sets only the read-only bit, so there the folder is a folder and the copy a plain file the keeper can
+    #  remove (it is removed below); a Windows ACL check is FU-2474's
+    if os.name == "posix":
+        assert (os.stat(S.folder()).st_mode & 0o077) == 0 and (os.stat(snapdir / "files" / "ops_incidents.json").st_mode
+                                                               & 0o077) == 0
+    else:
+        assert S.folder().is_dir() and not os.path.islink(S.folder())
+        assert (snapdir / "files" / "ops_incidents.json").is_file() and \
+            os.access(snapdir / "files" / "ops_incidents.json", os.W_OK)
     monkeypatch.setenv(S.KEEP_SETTING, "2")
     t2, t3 = S.take(by="w2114"), S.take(by="w2114")
     assert t3["removed_older"] == [t["snapshot"]] and not snapdir.exists(), t3
@@ -192607,7 +192712,8 @@ def test_w2805_an_audit_found_serious_row_closes_only_with_an_independent_retest
         return sorted({f for c in commits for f in fixed[c]})
     monkeypatch.setattr(ag, "fix_files", fix_files)
     from agentic_core import owner_records as orc
-    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    from agentic_core import owners_terminal as ot   # W2808: audit_gates asks it, never the writer
+    monkeypatch.setattr(ot, "typed_at_a_terminal", lambda: True)
     import sys as _sys
 
     class _Tty:
@@ -192629,9 +192735,9 @@ def test_w2805_an_audit_found_serious_row_closes_only_with_an_independent_retest
     monkeypatch.setenv("CLAUDECODE", "1")
     assert "AI agent's session" in " ".join(ag.retest_refusals(row, good, "W9000"))
     monkeypatch.delenv("CLAUDECODE")
-    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    monkeypatch.setattr(ot, "typed_at_a_terminal", lambda: False)
     assert "not a terminal" in " ".join(ag.retest_refusals(row, good, "W9000"))
-    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: True)
+    monkeypatch.setattr(ot, "typed_at_a_terminal", lambda: True)
     assert "Owner's act" in " ".join(ag.retest_refusals(row, good, "W9000", owners_act=False))
     assert ag.retest_refusals(row, {**good, "retested_by": "W9000"}, "W9000") == []
     #  review 1 (G02): the fix's files are read from git by its commits, not only typed into files_changed; a row
@@ -193413,19 +193519,61 @@ def test_w2307_review1_the_screen_refuses_links_shared_writes_and_hidden_nesting
     os.chmod(plain, 0o644)
     monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
     assert hazard.state()["configured"] is True
+    #  PR 479 (Windows CI): the link and not-a-plain-file legs run on every platform (a link leg is skipped only where
+    #  Windows cannot make a link), the any-account-may-write leg where the mode bits say who may write (POSIX); and
+    #  the by-name branch Windows takes (no O_NOFOLLOW, no dir_fd, no mode bits) is run here too, by taking it on purpose
+    posix = os.name == "posix"
     link = tmp_path / "plain" / "link.json"
-    link.symlink_to(plain)
-    monkeypatch.setattr(hazard, "pattern_path", lambda: link)
-    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
-    (tmp_path / "linked").symlink_to(tmp_path / "plain")
-    monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "linked" / "patterns.json")
-    assert hazard.state()["why"] == hazard.WHY_UNSAFE
-    os.chmod(plain, 0o646)
-    monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
-    got = hazard.screen(["made-up sediment"], "question")
-    assert (got["outcome"], got["why"]) == ("held", hazard.WHY_UNSAFE), got
-    os.chmod(plain, 0o644)
-    assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
+    linked = tmp_path / "linked"
+    try:
+        link.symlink_to(plain)
+        linked.symlink_to(tmp_path / "plain", target_is_directory=True)
+    except OSError:
+        assert not posix, "a link could not be made"                     # Windows without the symlink privilege
+        link = linked = None
+    a_folder = tmp_path / "plain" / "folder.json"
+    a_folder.mkdir()
+
+    def r1_links_and_folders():
+        if link is not None:
+            monkeypatch.setattr(hazard, "pattern_path", lambda: link)
+            assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+            monkeypatch.setattr(hazard, "pattern_path", lambda: linked / "patterns.json")
+            assert hazard.state()["why"] == hazard.WHY_UNSAFE
+        monkeypatch.setattr(hazard, "pattern_path", lambda: a_folder)
+        assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "plain" / "missing.json")
+        assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_NO_FILE)
+        monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
+        assert hazard.state()["configured"] is True
+    r1_links_and_folders()
+    if posix:
+        os.chmod(plain, 0o646)
+        got = hazard.screen(["made-up sediment"], "question")
+        assert (got["outcome"], got["why"]) == ("held", hazard.WHY_UNSAFE), got
+        os.chmod(plain, 0o644)
+        assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
+        #  the by-name branch, as Windows takes it: links, junction-free folders and a folder in place of the file are
+        #  refused the same; the mode bits are not read (on Windows they say nothing of who may write)
+        with monkeypatch.context() as mp:
+            mp.setattr(hazard, "_by_descriptors", lambda: False)
+            mp.setattr(hazard, "_posix", lambda: False)
+            r1_links_and_folders()
+            os.chmod(plain, 0o646)
+            assert hazard.state()["configured"] is True
+            os.chmod(plain, 0o644)
+            #  a file swapped for another between the check by name and the open is refused
+            real_open = hazard.os.open
+            other = tmp_path / "plain" / "other.json"
+            other.write_bytes(raw)
+
+            def swapped(path, flags, *a, **k):
+                return real_open(other if str(path) == str(plain) else path, flags, *a, **k)
+            mp.setattr(hazard.os, "open", swapped)
+            assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        assert hazard.state()["configured"] is True
+    else:
+        assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
     good = json.loads(raw)
     for hidden in ("((placeholder+))+z", "(?:(?:placeholder)*)+", "(?=(placeholder+))+"):
         doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": hidden}])])
@@ -193564,11 +193712,18 @@ def test_w2307_review2_the_pattern_file_cannot_harm_the_server_the_screen_reads_
     real.mkdir(parents=True)
     (real / "patterns.json").write_bytes(raw)
     (data / "science").mkdir(parents=True)
-    (data / "science" / "hazard_screen").symlink_to(real)
     monkeypatch.setattr(hazard, "data_path", lambda *parts: data.joinpath(*parts))
     monkeypatch.setattr(hazard, "pattern_path", lambda: data / hazard.PATTERN_REL)
-    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
-    (data / "science" / "hazard_screen").unlink()
+    try:                                                # PR 479: skipped only where Windows cannot make a link
+        (data / "science" / "hazard_screen").symlink_to(real, target_is_directory=True)
+    except OSError:
+        assert os.name != "posix", "a link could not be made"
+    else:
+        assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        with monkeypatch.context() as mp:               # the by-name branch Windows takes refuses it the same
+            mp.setattr(hazard, "_by_descriptors", lambda: False)
+            assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+        (data / "science" / "hazard_screen").unlink()
     (data / "science" / "hazard_screen").mkdir()
     plain = data / hazard.PATTERN_REL
     plain.write_bytes(raw)

@@ -48,7 +48,7 @@ INDEPENDENCE (review 2, G02): THE RETEST IS RECORDED BY THE OWNER'S ACT AT THEIR
 (retested_by, fix_by, a round id) are typed, so one agent could name itself twice and certify its own fix; no agent
 session is authenticated here, and every round of one coordinator shares its session. The rule therefore reads no name:
 `followups.py close --retest` on an audit-found serious row refuses unless its stdin and stdout are terminals and the
-process carries no AI agent session's markers (owner_records.AI_SESSION_MARKERS), and the tool itself (never the
+process carries no AI agent session's markers (owners_terminal.AI_SESSION_MARKERS), and the tool itself (never the
 record) writes the row's retest.recorded_by = RETEST_BY, the date and the record file's sha256. The fixes are AI
 rounds', so the Owner is another principal by construction; the record's retested_by is kept as evidence, not checked.
 Under the Owner's standing rule no AI approves anything: an agent may PRODUCE the retest record (the probe re-run on a
@@ -361,17 +361,14 @@ def fix_files(commits: List[str], repo: Path = REPO) -> List[str]:
 
 def owners_terminal_refusal() -> Optional[str]:
     """Review 2 (G02): why this process is not the Owner's act at their own terminal (stdin and stdout terminals, no
-    AI agent session's markers), or None. Not an authentication: see agentic_core/owner_records.py."""
-    from agentic_core import owner_records as orc
-    try:
-        out_tty = bool(sys.stdout is not None and sys.stdout.isatty())
-    except (AttributeError, ValueError, OSError):
-        out_tty = False
-    if not (orc._typed_at_a_terminal() and out_tty):
+    AI agent session's markers), or None. Not an authentication: see agentic_core/owners_terminal.py, which only
+    reads the process; this tool never imports the writer of the Owner's records (W2808)."""
+    from agentic_core import owners_terminal as ot
+    if not (ot.typed_at_a_terminal() and ot.prints_to_a_terminal()):
         return ("the retest of an audit-found serious row is recorded by the Owner's act at their own terminal: stdin "
                 "or stdout is not a terminal (a pipe, a script or an AI session)")
-    if orc.in_an_ai_session():
-        return orc.IN_AN_AI_SESSION
+    if ot.in_an_ai_session():
+        return ot.IN_AN_AI_SESSION
     return None
 
 

@@ -446,7 +446,13 @@ def gaas_ueg_events(limit: int = 50, user: dict | None = Depends(get_current_use
     everyone = user_can_access(user, None)
     signed = auth_enabled()
     own = None                     # W1705 - a person's own events, every one: the set events_total counts
-    if everyone:
+    if everyone and signed:
+        #  review 2 of G08 (FU-2644) - an administrator's "every event" holds a customer business's event only under a
+        #  current grant (owner_ids.listed); the count is of the events listed
+        from agentic_core.auth import owner_ids as _oi2644
+        _kept2644 = [(n, _recorded_as(n)) for n in _oi2644.listed_rows(user, _UEG._read().get("nodes") or [])]
+        based = _kept2644[-limit:] if limit > 0 else _kept2644
+    elif everyone:
         based = [(n, _recorded_as(n) if signed else None) for n in _UEG.recent(limit)]
     else:
         judge = _caller_judge(user)
@@ -460,7 +466,8 @@ def gaas_ueg_events(limit: int = 50, user: dict | None = Depends(get_current_use
     out = {"events": recent, "summary": summary}
     if signed:
         out["events_total"] = (None if summary.get("unreadable") else
-                               len(own) if own is not None else summary.get("total_events"))
+                               len(own) if own is not None else
+                               len(_kept2644) if everyone else summary.get("total_events"))   # review 2 of G08
         out["events_basis"] = ("every event: an administrator reads the whole ledger, and the count is of every event"
                                if everyone else
                                "the events that name an entity of yours, and those the server stamped as asked for by "

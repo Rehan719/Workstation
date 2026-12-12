@@ -1,0 +1,126 @@
+{
+ "about": "W2804 (V10, merged round G11; P13.4): the platform kind of the one evidence index (I10). Append-only pointers and sha256 digests to named existing outputs, never copies; classes E0-E7 are labels, never scores, never summed. Written only by scripts/evidence_index.py; each entry names the one before (prev). The entity and science kinds are read at runtime from their own stores and are never written here.",
+ "classes": {
+  "E0": "assertion: a document or page says so",
+  "E1": "inspection: the code was read and cited (file and line at a commit)",
+  "E2": "automated check, guarded: a test driven red by a blind and green",
+  "E3": "executed observation: a run on a sandbox with the app's own request log and stored effects",
+  "E4": "reproduced: a second agent with only the raw evidence reproduced it in a fresh sandbox",
+  "E5": "calibrated: produced or checked by an instrument with a passing calibration AND holdout on the same fingerprint",
+  "E6": "independent human professional review: an outside document the Owner recorded",
+  "E7": "recognised certification or regulatory evidence: the Owner's outside document of a certifying kind"
+ },
+ "record_kinds": {
+  "assertion": {
+   "classes": [
+    "E0"
+   ],
+   "points_to": "a tracked document"
+  },
+  "inspection": {
+   "classes": [
+    "E1"
+   ],
+   "points_to": "a tracked source file (path#line) cited at a commit"
+  },
+  "guard": {
+   "classes": [
+    "E2"
+   ],
+   "points_to": "a test file (path#test name) whose blind went red"
+  },
+  "fidelity_run_record": {
+   "classes": [
+    "E1",
+    "E3"
+   ],
+   "points_to": "docs/fidelity_runs/"
+  },
+  "tester_pass_record": {
+   "classes": [
+    "E3"
+   ],
+   "points_to": "docs/TESTER_PASSES.json (once it holds a recorded run)"
+  },
+  "ops_drill": {
+   "classes": [
+    "E3"
+   ],
+   "points_to": "a drill record file (scripts/ops_drill.py run: records, ran true); the catalogue docs/OPS_DRILLS.json is not one"
+  },
+  "attack_census": {
+   "classes": [
+    "E2"
+   ],
+   "points_to": "docs/ATTACK_CENSUS.json (G07 makes it)"
+  },
+  "dependency_record": {
+   "classes": [
+    "E1",
+    "E2"
+   ],
+   "points_to": "docs/DEPENDENCY_AUDIT.json"
+  },
+  "sbom": {
+   "classes": [
+    "E1",
+    "E2"
+   ],
+   "points_to": "docs/CAPABILITY_CENSUS.json (the SBOM rows, G04)"
+  },
+  "calibration_result": {
+   "classes": [
+    "E3",
+    "E5"
+   ],
+   "points_to": "docs/AUDIT_CALIBRATION_RESULTS.json#<fingerprint>"
+  },
+  "reproduction": {
+   "classes": [
+    "E3",
+    "E4"
+   ],
+   "points_to": "docs/assurance/reproductions/<run>.json#<finding>"
+  },
+  "external_document": {
+   "classes": [
+    "E6",
+    "E7"
+   ],
+   "points_to": "owner_records:external-document#<digest>"
+  }
+ },
+ "kinds": {
+  "platform": "docs/assurance/EVIDENCE_INDEX.json (tracked, append-only; this script writes it)",
+  "entity": "agentic_core/assurance/entity.py: data_path('vsb_assurance')/<vsb_id>.json (runtime; one entity at a time, E0-E3; V07)",
+  "science": "agentic_core/science/evidence.py: data_path('science/evidence/<owner key>.json') (runtime; one owner at a time; SC02)"
+ },
+ "entries": [
+  {
+   "seq": 1,
+   "id": "ev-02d379c736e5",
+   "kind": "platform",
+   "record_kind": "fidelity_run_record",
+   "pointer": "docs/fidelity_runs/ledger_v15_W654_ab829862.json",
+   "sha256": "4cb2f0d5be4162e23620179666ad2031deb443b55ac5bb0666e361a277b1b96a",
+   "class": "E1",
+   "says": "the vision fidelity ledger v15: findings cited by file and line at its commit",
+   "added": "2026-12-12",
+   "by": "W2804",
+   "prev": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "seq": 2,
+   "id": "ev-84f7cd01ead2",
+   "kind": "platform",
+   "record_kind": "dependency_record",
+   "pointer": "docs/DEPENDENCY_AUDIT.json",
+   "sha256": "9314dfcc86f2cf89f7e3d3c863792fddbcb5b1cfad48b5d3335ee5cf9fa87656",
+   "class": "E1",
+   "says": "the dependency record of the lock files, the Owner's online query checked offline",
+   "added": "2026-12-12",
+   "by": "W2804",
+   "prev": "57625629e7d05d5457903cdbb10412ed223ea25c67acfb706ad4ff9a5eadd0c9"
+  }
+ ]
+}

@@ -804,6 +804,15 @@ app.include_router(quran_quotes_api.router, dependencies=[_Depends(_get_current_
 from agentic_core.api import appearance as appearance_api
 app.include_router(appearance_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  W3129 and W3104 (merged round G08; P16.1, P16.2, P16.33) - the migration mandate (the customer's representative's own,
+#  another person's answered as an unknown id; synthetic sources only until the Owner's dated customer-import release)
+#  and the administrator's access grants to a customer business's records (a person's acts only; every access logged
+#  and shown to the customer)
+from agentic_core.api import migrations as migrations_api
+app.include_router(migrations_api.router, dependencies=[_Depends(_get_current_user)])
+from agentic_core.api import access_grants as access_grants_api
+app.include_router(access_grants_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime
@@ -821,14 +830,19 @@ def _circadian_cycle() -> str:
 
 
 @app.get("/api/v1/biometrics/status", dependencies=[_Depends(_get_current_user)])
-async def biometrics_status():
+async def biometrics_status(user: dict | None = _Depends(_get_current_user)):
     """Organism vitals: psutil + project store + immune system + ATPSimulator + NervousSystem."""
     from agentic_core.projects.api import _all_projects
     from agentic_core.organism.immune import immune
     from agentic_core.organism.nervous import nervous
 
     try:
-        projects = _all_projects()
+        #  W3104 (merged round G08; FU-2185's third reading) - with sign-in on, the caller's own projects only (their
+        #  own; an administrator every project but a customer business's, the one helper's rule), as the vitals
+        #  broadcast counts each listener's own (W2200); with sign-in off, the one person's, as before
+        from agentic_core.auth import owner_ids as _oi3104
+        _u3104 = user if isinstance(user, dict) else None
+        projects = [p for p in _all_projects() if _oi3104.may_reach(_u3104, p)]
         active = sum(1 for p in projects if p.status == "running")
     except Exception:
         projects = []

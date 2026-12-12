@@ -745,6 +745,19 @@
    "opens_for_review_accounts": true,
    "review_note": "nothing is sent while the Owner's setting is off (the default) or a provider has no dated decision and current terms row; a request carries no query to the log; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H47",
+   "what": "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)",
+   "built_by": "P10.21 (HS-6); W2324 (merged round G11) records its design only; P10.22's increments 1-2 (SC14) build it",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's Gate-4 clearance record of its design (docs/instruments/CUS.json), its increments built and guarded, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "nothing is built: the Explore tab reads 'design recorded; not cleared; nothing built'",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

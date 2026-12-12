@@ -86,7 +86,7 @@ from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, 
 STORE_NAME = "ops_approvals.json"
 TIERS = ("observation", "low", "medium", "high", "owner_reserved")
 BOUND_KINDS = ("bounds", "exact")
-FILED_AS = ("config_major", "capability_add", "capability_remove")
+FILED_AS = ("config_major", "capability_add", "capability_remove", "migration_step", "migration_consequential")
 STANDING_TYPE = "config_minor"
 ENVIRONMENTS = ("local", "release")
 IRREVERSIBLE = "none: irreversible"
@@ -255,6 +255,36 @@ register_action("capability.promote", bound="exact", filed_as="capability_add",
 register_action("capability.retire", bound="exact", filed_as="capability_remove",
                 rollback="the retired capability is restored (retirement never deletes, W3006)",
                 what="retire a capability")
+#  W2111 ITEM 9 (merged round G08, with BM-02 W3103; P16.3) - THE MIGRATION KINDS, each exact (one step, bound to its
+#  blueprint or batch digest; agentic_core/migration/execute.py reads the approval and the approver's standing again
+#  when the step runs). HIGH: a person's approval, then the Board's ratification by another person (W3000). MEDIUM: a
+#  person's approval. No standing approval covers any of them (exact: single use, at most 24 hours).
+register_action("migration.activate", bound="exact", filed_as="migration_consequential",
+                rollback="the activation is reverted by the authority register's reversion (BM-07); nothing is deleted",
+                what="activate a customer's migrated function")
+register_action("migration.cutover", bound="exact", filed_as="migration_consequential",
+                rollback="authority returns to the source by reversion (BM-07); records made after cutover are kept",
+                what="cut a customer's function over to the platform")
+register_action("migration.remediate_sensitive", bound="exact", filed_as="migration_consequential",
+                rollback="the remediated record's earlier version is kept and restored (records are never deleted)",
+                what="remediate an identity, finance, legal, HR or regulated record in a migration")
+register_action("migration.exclude", bound="exact", filed_as="migration_step",
+                rollback="the exclusion is withdrawn; the record's disposition returns to unresolved",
+                what="exclude a source record from a migration, with its reason")
+register_action("migration.release", bound="exact", filed_as="migration_step",
+                rollback="the released item is returned to quarantine",
+                what="release a quarantined item to the next zone")
+#  W3104 (P16.33) - customer.access_grant is NAMED here and DECIDED ELSEWHERE: Change Control is decided by
+#  administrators, the grantees' own role, so a customer's consent to an administrator's access is the entity owner's own
+#  act on the grant ledger (agentic_core/auth/access_grants.py). Filing or executing it here is refused.
+register_action("customer.access_grant", tier="medium",
+                rollback="the grant is revoked (the customer, or the grantee, ends it at once)",
+                what="an administrator's access to a customer business's records, consented by the customer")
+DECIDED_ELSEWHERE = {
+    "customer.access_grant": ("refused: a customer's consent to an administrator's access is decided only by the "
+                              "entity's owner on the grant ledger (agentic_core/auth/access_grants.py), never in Change "
+                              "Control, whose deciders are administrators; nothing was filed"),
+}
 
 
 def action(action_id: Any) -> Dict[str, Any]:
@@ -457,6 +487,8 @@ def payload_for(action_id: str, targets: Any, *, environment: str, expires_at: s
     """The payload of a standing approval, checked (Refused when it may not be one). An exact kind takes the args it
     will run with; a bounds kind takes their bounds."""
     a = action(action_id)
+    if action_id in DECIDED_ELSEWHERE:
+        raise Refused("decided_elsewhere", DECIDED_ELSEWHERE[action_id], 403)
     t = _clock() if now is None else now
     exact = a["bound"] == "exact"
     tl = targets if isinstance(targets, list) else []
@@ -672,6 +704,8 @@ def authorise(ex: Dict[str, Any]) -> Dict[str, Any]:
     from agentic_core.api import change_control as CC
     t = _clock()
     a = action(ex.get("action_id"))
+    if a["action_id"] in DECIDED_ELSEWHERE:
+        _refuse("decided_elsewhere", DECIDED_ELSEWHERE[a["action_id"]], ex, 403)
     cid = ex.get("approval_id")
     c = CC._load_change(cid) if isinstance(cid, str) and CC._valid_cca_id(cid) else None
     if not isinstance(c, dict):

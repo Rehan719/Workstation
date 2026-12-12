@@ -56,6 +56,15 @@ and writable by no group or other user (the writer leaves it 0600). A record's `
 running as the platform's own user could still write the store; an Owner's signature by a key kept off the machine is
 FU-2453.
 
+W2324 (SC13, merged round G11; P10.21) adds the kind "instrument-clearance": the Owner's Gate-4 clearance of a Science
+instrument, bound to the digest of its design record and ledger (docs/instruments/NAME.json, NAME_CLAIMS.json) and to
+the HIGH Change Control change that files it (scripts/instrument_record.py file NAME). It is written only here, read by
+agentic_core/science/instruments.py cleared(), and withdrawn by its fingerprint like the two kinds above:
+
+    python scripts/instrument_record.py file CUS                     # the HIGH filing; prints its change id
+    python -m agentic_core.owner_records instrument-clearance release --instrument CUS --change cca-0123456789 \
+        --attest design_record_read_whole=yes:2027-01-04 --attest nothing_claimed_beyond_the_ledger=yes:2027-01-04
+
 W2802 (V03, merged round G02; P13.2) adds the kind `holdout`: the Owner's withheld holdouts with clean controls (the
 operators, the selection, the commitment and the scoring are scripts/audit_mutations.py's). It is the Owner's command
 ONLY, typed at their own terminal; THE AI COORDINATOR NEVER INVOKES IT, and every action refuses unless stdin is a
@@ -107,6 +116,7 @@ import sys
 import time
 from typing import Any, Callable, Dict, List, Optional
 
+from agentic_core import owners_terminal as _ot
 from agentic_core.holds import OWNER_BY as BY    # W2808 - the one writer's name, which the release's reader checks
 ACTIONS = ("release", "withdraw")
 
@@ -154,11 +164,8 @@ def _signoff_kind() -> Dict[str, Any]:
 
 def _typed_at_a_terminal() -> bool:
     """W2808 review 2 - whether the fingerprint is answered at a terminal (a person typing), not piped in by another
-    program: the rule rendering_fetch.typed_at_a_terminal applies to the Owner's word."""
-    try:
-        return bool(sys.stdin is not None and sys.stdin.isatty())
-    except (AttributeError, ValueError, OSError):
-        return False
+    program: the rule rendering_fetch.typed_at_a_terminal applies to the Owner's word (agentic_core/owners_terminal)."""
+    return _ot.typed_at_a_terminal()
 
 
 def _kept_by_this_user(p: Any) -> None:
@@ -244,12 +251,54 @@ def _document_kind() -> Dict[str, Any]:
             "fingerprint": "digest", "fields": _document_subject}
 
 
+def _clearance_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
+    """W2324 (SC13, merged round G11; P10.21) - the Owner's Gate-4 clearance of a Science instrument: bound to the
+    digest of its design record and ledger as they are now, and to the Change Control change that is its HIGH filing.
+    A record that does not read whole, or a change that is not its filing, is refused and nothing is written; so is a
+    filing the Board rejected, one withdrawn, or one superseded by a later filing (G11 follow-up): the Owner files
+    again (scripts/instrument_record.py file NAME) and clears that filing if they still want to."""
+    from agentic_core import holds as H
+    from agentic_core.science import instruments as I
+    if action == "withdraw":
+        return _withdrawn_subject(H, I.clearance_records, "design_digest", given, "instrument clearance")
+    try:
+        fields = I.clearance_fields(given)
+        digest = I.design_digest(fields["instrument"])
+        I.clearance_records()                                # a store not read whole: nothing is added to it
+    except ValueError as why:
+        raise Refused(str(why)) from None
+    why = I.change_problem(fields["change"], fields["instrument"], digest)
+    if why:
+        raise Refused(f"this change cannot carry the clearance: {why}. Nothing was written")
+    return {"design_digest": digest, **fields}
+
+
+def _clearance_kind() -> Dict[str, Any]:
+    """W2324 (SC13) - the Owner's Gate-4 clearance of a Science instrument (agentic_core/science/instruments.py)."""
+    from agentic_core.science import instruments as I
+    return {"path": I.clearance_path, "record_kind": I.CLEARANCE_KIND,
+            "attestations": dict(I.CLEARANCE_ATTESTATIONS), "fingerprint": "design_digest",
+            "fields": _clearance_subject}
+
+
+def _customer_import_kind() -> Dict[str, Any]:
+    """W3129 (merged round G08; P16.26, OD-B12 as the Owner ruled it on 11 Dec 2026, decision C28) - the Owner's dated
+    customer-import release: every condition before a real customer's records are imported, the signed
+    controller-processor contract that UK GDPR Art 28 requires among them. agentic_core/migration/mandate.py reads the
+    store (real_import_refusal); this command alone writes it, and no round or AI does."""
+    from agentic_core.migration import mandate as m
+    return {"path": m.release_path, "record_kind": m.RELEASE_KIND, "attestations": dict(m.RELEASE_ATTESTATIONS),
+            "fingerprint": "subject", "subject": lambda action: {"subject": "P16.26 real customer records imported"}}
+
+
 KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "children-release": _children_kind,
+    "customer-import-release": _customer_import_kind,  # W3129 (P16.26; C28)
     "qep-optin-wording": _wording_kind,               # W1729
     "qep-privacy-terms-signoff": _signoff_kind,       # W1729
     "release-manifest": _manifest_kind,               # W2808
     "external-document": _document_kind,              # W2808
+    "instrument-clearance": _clearance_kind,          # W2324 (SC13, G11)
 }
 
 
@@ -337,7 +386,7 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
 def _what(k: Dict[str, Any]) -> str:
     """W1729 - what a kind's fingerprint is the fingerprint of, in the command's words."""
     return {"wording_hash": "wording", "subject": "subject", "manifest_hash": "manifest",
-            "digest": "document"}.get(k.get("fingerprint", "pack_hash"), "pack")
+            "digest": "document", "design_digest": "design record"}.get(k.get("fingerprint", "pack_hash"), "pack")
 
 
 def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
@@ -353,8 +402,9 @@ def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
 
 def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """W2808 - the subject the Owner states on the command line for a kind that takes one; refused for any other."""
-    named = {n: getattr(args, n) for n in ("manifest", "file", "doc_kind", "issuer", "issued", "expiry", "fingerprint")
-             if getattr(args, n) is not None}
+    named = {n: getattr(args, n, None) for n in ("manifest", "file", "doc_kind", "issuer", "issued", "expiry",
+                                                 "fingerprint", "instrument", "change")
+             if getattr(args, n, None) is not None}
     if "fields" not in k:
         if named:
             raise Refused(f"{args.kind} states no subject of its own (--{', --'.join(sorted(named))})")
@@ -364,6 +414,10 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if set(named) != {"fingerprint"}:
             raise Refused("a withdrawal names --fingerprint and nothing else")
         return {fp: args.fingerprint.strip()}
+    if fp == "design_digest":                                    # W2324 (SC13) - the instrument and its filing
+        if set(named) != {"instrument", "change"}:
+            raise Refused("an instrument clearance is given as --instrument NAME and --change CCA-ID and nothing else")
+        return {"instrument": args.instrument.strip(), "change": args.change.strip()}
     if fp == "manifest_hash":
         if set(named) != {"manifest"}:
             raise Refused("a release manifest is given as --manifest FILE and nothing else")
@@ -392,20 +446,11 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 HOLDOUT_ACTIONS = ("new", "run", "score", "burn", "seal-cases", "review-cell")
 NOT_A_TERMINAL = ("the holdout command is the Owner's, typed at their own terminal: stdin is not a terminal (a pipe, a "
                   "script or an AI session), so nothing was read or written")
-#  Review 2 (G02) - the environment variables an AI coding agent's shell carries (Claude Code sets CLAUDECODE and
-#  CLAUDE_CODE_ENTRYPOINT in every command it runs; AI_AGENT is the cross-vendor marker). A pseudo-terminal passes the
-#  terminal check, so a command run from an agent's shell through one is refused by these instead. A tripwire, not
-#  an authentication: a process that removes them passes (see the module's words).
-AI_SESSION_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "AI_AGENT")
-IN_AN_AI_SESSION = ("this is the Owner's act at their own terminal, and this process runs in an AI agent's session "
-                    "(its environment names one), so nothing was read or written")
-
-
-def in_an_ai_session(environ: Optional[Dict[str, str]] = None) -> bool:
-    """Review 2 (G02): whether this process carries an AI agent session's markers (AI_SESSION_MARKERS)."""
-    import os
-    env = os.environ if environ is None else environ
-    return any(str(env.get(k) or "").strip() for k in AI_SESSION_MARKERS)
+#  Review 2 (G02) - the AI agent session's markers and the refusal they give live in agentic_core/owners_terminal.py,
+#  which only reads the process (so a tool asking the question need not import this writer); named here as before.
+AI_SESSION_MARKERS = _ot.AI_SESSION_MARKERS
+IN_AN_AI_SESSION = _ot.IN_AN_AI_SESSION
+in_an_ai_session = _ot.in_an_ai_session
 
 
 def _repo() -> Any:
@@ -424,10 +469,7 @@ def _mods():
 
 def _prints_to_a_terminal() -> bool:
     """Review 1 (G02): `holdout new` prints the seed, so its stdout too is a terminal, never a pipe, a log or a file."""
-    try:
-        return bool(sys.stdout is not None and sys.stdout.isatty())
-    except (AttributeError, ValueError, OSError):
-        return False
+    return _ot.prints_to_a_terminal()
 
 
 def _no_core_dumps() -> None:
@@ -706,6 +748,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap_.add_argument("--issued", metavar="YYYY-MM-DD")
     ap_.add_argument("--expiry", metavar="YYYY-MM-DD")
     ap_.add_argument("--fingerprint", help="release-manifest or external-document withdraw: the record's fingerprint")
+    #  W2324 (SC13) - what the Owner states for an instrument-clearance release (no other kind takes these)
+    ap_.add_argument("--instrument", help="instrument-clearance release: the design record's name (docs/instruments/)")
+    ap_.add_argument("--change", help="instrument-clearance release: its Change Control filing (cca-...)")
     args = ap_.parse_args(argv)
     from agentic_core.config import StoreUnavailable
     try:

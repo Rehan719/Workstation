@@ -1,0 +1,92 @@
+{
+ "instrument": "CUS",
+ "about": "W2324 (SC13, merged round G11; P10.21 clause 3): the claim-correction ledger. Each claim proposed for CUS with its corrected status, the source of the correction and the wording a surface must use. A figure on a row read 'fabricated - rejected' or 'refused' is never shown by any surface (agentic_core/science/instruments.py surface_census).",
+ "claims": [
+  {
+   "claim": "CUS finds a 95% match between patterns at different physical scales",
+   "corrected_status": "fabricated - rejected",
+   "source_of_correction": "no measurement, data set or method behind the figure exists; the Science mandate's corrections (P10.21 clause 3 and P10.22, docs/FABLE_DELIVERY_PROMPT.md), ruled MQ9 on 4 Dec 2026",
+   "wording": "No match figure between scales is computed or shown.",
+   "figures": [
+    "95% match"
+   ]
+  },
+  {
+   "claim": "CUS is a unified theory of the physical world",
+   "corrected_status": "refused",
+   "source_of_correction": "P10.21 NOT and P10.22 ACCEPT ('no surface says unified'); the Science mandate's corrections (P10.21 clause 3 and P10.22, docs/FABLE_DELIVERY_PROMPT.md), ruled MQ9 on 4 Dec 2026",
+   "wording": "CUS shows sourced values and benchmarked classical cases; it proposes no theory.",
+   "figures": []
+  },
+  {
+   "claim": "CUS runs on quantum hardware or a supercomputer",
+   "corrected_status": "out of scope",
+   "source_of_correction": "P10.21 NOT (no QPU, HPC, cloud or laboratory dependency); the Science mandate's corrections (P10.21 clause 3 and P10.22, docs/FABLE_DELIVERY_PROMPT.md), ruled MQ9 on 4 Dec 2026",
+   "wording": "Runs on this machine's CPU through the modelling engine.",
+   "figures": []
+  },
+  {
+   "claim": "Physical scales form one continuous ladder from the smallest to the largest",
+   "corrected_status": "unsupported",
+   "source_of_correction": "P10.22 clause 1 (no implied continuity between scales); the Science mandate's corrections (P10.21 clause 3 and P10.22, docs/FABLE_DELIVERY_PROMPT.md), ruled MQ9 on 4 Dec 2026",
+   "wording": "Each scale is shown as its own sourced value; nothing joins them.",
+   "figures": []
+  },
+  {
+   "claim": "The table of physical constants and scales is correct",
+   "corrected_status": "known relationship",
+   "source_of_correction": "each value read from its row of docs/SOURCES.json with its licence (P10.22 clause 1)",
+   "wording": "Values as published by the named source, with that source shown.",
+   "figures": []
+  },
+  {
+   "claim": "The classical oscillator, orbit, diffusion and wave cases reproduce their textbook results",
+   "corrected_status": "bounded comparison",
+   "source_of_correction": "P10.22 clause 3 (each case against its analytic or published benchmark, within a stated tolerance)",
+   "wording": "Matches its benchmark within the stated tolerance at two step sizes; a classical case only.",
+   "figures": []
+  },
+  {
+   "claim": "Similar patterns at different scales show a shared cause",
+   "corrected_status": "hypothesis",
+   "source_of_correction": "no comparison with a null model exists (P10.22 clause 4 lists it as a later increment, not built)",
+   "wording": "A pattern seen at two scales is a question, not a finding.",
+   "figures": []
+  },
+  {
+   "claim": "The universe behaves like an oscillator",
+   "corrected_status": "metaphor",
+   "source_of_correction": "a figure of speech, not a model (P10.19 requires a declared model with a domain of validity)",
+   "wording": "Said only as a comparison, never as a result.",
+   "figures": []
+  },
+  {
+   "claim": "An unusual value flagged by CUS is a discovery",
+   "corrected_status": "refused",
+   "source_of_correction": "P10.22 clause 4 (anomaly flags only against a stated null, never 'discovery'); the Science mandate's corrections (P10.21 clause 3 and P10.22, docs/FABLE_DELIVERY_PROMPT.md), ruled MQ9 on 4 Dec 2026",
+   "wording": "An unusual value is flagged against a stated null and called unusual, nothing more.",
+   "figures": []
+  },
+  {
+   "claim": "Each benchmarked case stays within its tolerance on any machine",
+   "corrected_status": "context-specific",
+   "source_of_correction": "solver tolerances and floating point differ by machine and library version (P10.20's run records)",
+   "wording": "Within tolerance on the run recorded, with its library versions.",
+   "figures": []
+  },
+  {
+   "claim": "CUS will cover small quantum models solved classically",
+   "corrected_status": "target",
+   "source_of_correction": "P10.22 clause 4 lists it as a later increment, not built",
+   "wording": "A later increment, listed and not built.",
+   "figures": []
+  },
+  {
+   "claim": "Sonification makes the patterns easier to understand",
+   "corrected_status": "unresolved",
+   "source_of_correction": "no study of it exists here; P10.22 clause 4 lists sonification as a later increment",
+   "wording": "Not built; whether it helps is not known.",
+   "figures": []
+  }
+ ]
+}

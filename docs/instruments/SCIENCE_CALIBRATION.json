@@ -1,0 +1,19 @@
+{
+ "kind": "registered",
+ "name": "SCIENCE_CALIBRATION",
+ "what": "the Science instruments' calibration, statistics validation and model benchmarks",
+ "intended_use": "to show each statistics method and model reproduces its recorded worked example or benchmark within tolerance",
+ "limits": "worked examples are closed-form or recorded cases; the published examples were not read (FU-2521)",
+ "invalidation": "a method, the solver's library version or a benchmark changes: the cases are run again",
+ "sources": [
+  "docs/SCIENCE_CALIBRATION.json",
+  "docs/SCIENCE_STATS_VALIDATION.json",
+  "docs/SCIENCE_MODEL_BENCHMARKS.json"
+ ],
+ "guards": [
+  "test_w2309_",
+  "test_w2316_",
+  "test_w2317_"
+ ],
+ "built_by": "W2309, W2316, W2317 (G05)"
+}

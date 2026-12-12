@@ -14,7 +14,7 @@ its set_aside_reconciliation, W876): it is one pool, not a population keyed by e
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 POPULATIONS = ("roster", "entity_records", "ledgers", "owner_accounts")
 _NOUN = {"roster": "a place on the roster", "entity_records": "an entity record", "ledgers": "a ledger",
@@ -274,10 +274,22 @@ def _reads_as(held: Dict[str, Optional[bool]], platform: Optional[str]) -> Dict[
             "needs_a_person": False}
 
 
-def reconcile() -> Dict[str, Any]:
-    """The four populations, read together. Read-only: nothing is written, moved or deleted."""
+def reconcile(keep: Optional[Callable[[Any], bool]] = None) -> Dict[str, Any]:
+    """The four populations, read together. Read-only: nothing is written, moved or deleted.
+    Review 2 of G08 (FU-2644) - `keep`: the ids this caller's reading holds (owner_ids.listed: a customer business's id
+    only for a caller who reaches it). An id it does not hold is in no store's set, count, shape or share below."""
     read = {"roster": _read_roster(), "entity_records": _read_records(), "ledgers": _read_ledgers(),
             "owner_accounts": _read_accounts()}
+    if keep is not None:
+        for r in read.values():
+            if r.get("ids") is not None:
+                r["ids"] = {v for v in r["ids"] if keep(v)}
+            for k in ("unreadable", "id_mismatch"):
+                if isinstance(r.get(k), list):
+                    r[k] = [v for v in r[k] if keep(v)]
+            for k in ("owner", "accounts"):
+                if isinstance(r.get(k), dict):
+                    r[k] = {v: x for v, x in r[k].items() if keep(str(v))}
     known = [p for p in POPULATIONS if read[p]["ids"] is not None]
     unknown = [p for p in POPULATIONS if p not in known]
     every = set().union(*(read[p]["ids"] for p in known)) if known else set()

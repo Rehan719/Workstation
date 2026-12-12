@@ -33986,8 +33986,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2324",
       "note": "",
       "slot_source": "P5.9 (an entity's money on paper): the economy holds' titles",
       "tier": 2,
@@ -33996,7 +33996,12 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "closed_on": "2026-12-12",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in merged round G11 (W2324): agentic_core/economy/governance.py holds every economy hold's title prefix in one list (HOLD_TITLE_PREFIXES, the capital fund reversal's among them) and reserved_titles(); agentic_core/api/change_control.py reserves that list whole, so a submitted change titled as any economy hold, the capital fund reversal's included, is refused (422) and the sentence names each title. test_w760_'s sentence still holds (it names the payout's and the fund allocation's). Held by test_w2324_fu2125_. Learned: nothing new was learned",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2126",
@@ -35438,8 +35443,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3104",
       "note": "",
       "slot_source": "P4.1: isolation between accounts, found by review 2 of F03",
       "tier": 3,
@@ -35448,7 +35453,12 @@
         "file": "agentic_core/api/v191/evolution.py",
         "by": "W1974",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G08 (BM-03, critique S17): realm discovery and the portfolio insights read through may_reach (a customer business's projects refused to a non-owner administrator); the biometrics' project counts are the caller's own; an evolution proposal made with a person's context is that person's, and the platform's reading counts without a customer's projects; guard test_w3104_an_administrator_reaches_no_customer_entitys_records_through_one_helper_and_the_census_holds L4 drives a second person Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2186",
@@ -39213,10 +39223,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3129",
       "note": "",
-      "slot_source": "W3024 charters P16.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.1 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G08 (BM-01): agentic_core/migration/mandate.py, api/migrations.py, migration/tickets.py and body_cap's ticketed row; guard test_w3129_the_mandate_is_the_representatives_append_only_and_another_persons_is_an_unknown_id (integration_tests/test_g08_migration.py); blinds S/plan/g08.blinds.md Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2357",
@@ -39230,10 +39245,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3129",
       "note": "",
-      "slot_source": "W3024 charters P16.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.2 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G08 (BM-01): synthetic markers signed by this install's key, the real-import gate on the Owner's dated customer-import release (C28: the signed controller-processor contract among its conditions) and FU-2185 and FU-2088 closed, the customer_import class refused by preflight and by the gateway for every model; guard test_w3129_synthetic_only_until_the_owners_dated_word_and_customer_import_never_reaches_a_model Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2358",
@@ -39247,10 +39267,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3103",
       "note": "",
-      "slot_source": "W3024 charters P16.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.3 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G08 (BM-02, with W2111 item 9's kinds): agentic_core/migration/execute.py and the job kind migration.step; authority, the person's approval and the approver's standing read at execution; upserts keyed by the crosswalk; guard test_w3103_a_step_runs_only_under_a_current_mandate_and_a_persons_digest_bound_approval_read_at_execution Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2359",
@@ -39264,10 +39289,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3104",
       "note": "",
-      "slot_source": "W3024 charters P16.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G08 (BM-03): owner_ids.admin_reach, the one helper; scripts/admin_census.py and docs/ADMIN_CENSUS.json; guard test_w3104_an_administrator_reaches_no_customer_entitys_records_through_one_helper_and_the_census_holds Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2360",
@@ -39763,10 +39793,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.33",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3104",
       "note": "",
-      "slot_source": "W3024 charters P16.33 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.33 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G08 (BM-03's grant path, the Owner's ruling of 6 Dec 2026 about 23:00): agentic_core/auth/access_grants.py and api/access_grants.py on the one grant ledger (I6); guard test_w3104_an_administrators_grant_is_a_persons_act_consented_or_emergency_read_logged_and_shown_to_the_customer Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2389",
@@ -41790,6 +41825,276 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Built in G05 (W2317). agentic_core/simulation/expr.py is the one restricted grammar (numbers, declared names, + - * / ** and unary signs, and exp, log, sqrt, sin, cos, tan, tanh, abs of one argument; every other node refused by name; parsed by ast and folded, never eval, sympify or lambdify), for W1925 to adopt. agentic_core/science/model.py declares a model as data, checks units and dimensions with its own closed SI table before anything runs (Pint is not installed and SymPy is an Owner-removed dependency, FU-604; FU-2522), integrates with scipy.integrate.solve_ivp reporting the method, tolerances, status, message and evaluation count, does differentiation, folding and a linear solve on the grammar's trees, least-squares fitting with t intervals and one-at-a-time sensitivity, screens the declared names through the hazard screen, and classes every run deterministic-numerical, illustrative, or validated only against a benchmark in docs/SCIENCE_MODEL_BENCHMARKS.json (closed forms: a harmonic oscillator, first-order decay, logistic growth); never AI, never a forecast. W1927 has not landed, so clause 6 waits for it. Held by test_w2317_the_modelling_engine_runs_declared_models_with_units_checked_first_and_never_runs_code. Learned: nothing new was learned",
       "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2660",
+      "title": "Whether CUS is cleared at Gate 4 is the Owner's act, by a dated record at their own terminal",
+      "why": "W2324 (merged round G11) recorded CUS's Instrument Design Record (docs/instruments/CUS.json, its eighteen fields) and its claim-correction ledger (docs/instruments/CUS_CLAIMS.json), and built Gate 4 for any Science instrument: the design is filed as a HIGH Change Control change (python scripts/instrument_record.py file CUS) whose approval clears nothing, and only the Owner's dated clearance record bound to the record's digest and that filing clears it. No round, review, Board or AI clears an instrument, and none is cleared. The Owner's ruling of 6 Dec (about 18:05, no holds for build rounds including SC14) places SC14's increments before the audit with their own acceptance record (merged round G33); the page keeps reading 'design recorded; not cleared; nothing built' until the Owner's record. ACCEPT: the Owner reads both files whole; if they clear CUS, on the machine they run python scripts/instrument_record.py file CUS, then python -m agentic_core.owner_records instrument-clearance release --instrument CUS --change <the change id> with the two attestations, at their own terminal; or they say it stays not cleared, and this row closes on that word, dated. Default if they say nothing: not cleared.",
+      "source": "G11 (W2324, SC13; P10.21)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/instruments/CUS.json",
+        "agentic_core/science/instruments.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2661",
+      "title": "Whether to build the status vector (P13.7) after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. P13.7's status vector was cut to the post-release proposals register (the IVVA 2.0 design, section 7). The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2662",
+      "title": "Whether to build entity manifests and dossiers (W2816) after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. W2816's entity manifest and dossier were cut to the post-release proposals register (the IVVA 2.0 design). The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2663",
+      "title": "Whether to build the assurance cost register file after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. P13.15 keeps assurance costs as a section of the Owner briefing; a separate cost register file is a post-release proposal. The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2664",
+      "title": "Whether to build formal methods for the assurance work after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. formal methods were listed by the mandate and placed in the post-release proposals register (the IVVA 2.0 design, section 1). The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2665",
+      "title": "Whether to build standards crosswalks beyond headings (ISO, OWASP, WCAG) after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. the crosswalks are mapping by headings only (V09); fuller crosswalks are a post-release proposal. The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2666",
+      "title": "An outside reviewer's access expires and is scoped, as the Owner ruled on 11 December (decision C18), and is not built yet",
+      "why": "W2812 (merged round G11) lists reviewer access expiry and scope in the proposals register of docs/IVVA_ACCEPTANCE.json as ruled: the Owner's decision C18 (OD-N1, 11 Dec) is to build the expiring reviewer access and skip the dormant assurance job. P13.17 had placed it after public release, with the Owner's revoke (W1672) ending a reviewer's access until then. No round of the merged plan names it. ACCEPT: a reviewer account made by the Owner carries an expiry and a scope; past the expiry, or outside the scope, every route answers as for no account; the Owner's revoke still ends it at once; built before the first outside reviewer is invited (decision F4).",
+      "source": "G11 (W2812, V09; the proposals register; decision C18)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json",
+        "agentic_core/auth/core.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "reviewer access expiry and scope are P13.17's post-release proposal, which the Owner's decision C18 (11 Dec) turned into a build before the first outside reviewer",
+      "tier": 2
+    },
+    {
+      "id": "FU-2667",
+      "title": "The CUS page in the Science Hub's Explore tab, stating 'design recorded; not cleared; nothing built' with the ledger's rejected and refused rows, is not built",
+      "why": "W2324 (merged round G11) built Gate 4, CUS's design record and ledger, and the view the page reads (agentic_core/science/instruments.py explore_view: the status sentence and the rejected and refused rows by the wording a surface must use). The merged plan opens the Science Hub page once, in G15 (W2311, the Hub tabs), so the page and its read route are not built here and P10.21 is not marked done. ACCEPT: the Explore tab's CUS page reads explore_view through a read-only Science route (no route path names CUS while it is not cleared: the census in test_w2324_), shows the not-cleared sentence and the rejected and refused rows, never the refused figure; then P10.21 is marked done.",
+      "source": "G11 (W2324, SC13; P10.21 clause 5)",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "agentic_core/science/instruments.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "clause 5 of P10.21, the CUS page in the Explore tab; the page file is G15's (merged plan: ScienceHub.tsx, opened once)",
+      "tier": 2,
+      "batched_into": {
+        "round": "W2311",
+        "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "by": "W2324",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2668",
+      "title": "The reproducer is built and has never run: no finding is E4 until it reproduces one",
+      "why": "W2813 (merged round G11) built the roles' separation check, the reproducer's packet (the raw evidence only), its workflow (scripts/workflows/audit_reproduce.js, slot reproducer-slot-D) and its record (E4 only for what it reproduced), and ran nothing, as the build rules say: no agent was run and no audit has a sealed run record yet. ACCEPT: at the final audit, on every harm-slice finding and the printed sample elsewhere, the coordinator makes a fresh sandbox, launch-checks it, runs the reproducer workflow with the packet, and records it with python scripts/audit_reproduce.py record; the evidence index takes E4 entries only from that record.",
+      "source": "G11 (W2813, V10; P13.9)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_reproduce.py",
+        "scripts/workflows/audit_reproduce.js"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reproducer first runs on the audit's own findings, which P13.19 (W2819) opens",
+      "tier": 2
+    },
+    {
+      "id": "FU-2642",
+      "title": "The records a migration writes into projects and people carry no entity field yet, so the one helper cannot name their customer entity",
+      "why": "G08 (W3104, BM-03) names in owner_ids.CUSTOMER_STORES, for each store a migration writes into and each W2707 store, the field that names its entity; agentic_core/projects/api.py's Project and the people store carry no vsb_id today, so a project or a person's record that BM-11 imports would not resolve to its customer entity and an administrator's answer on it would stay the role test's. ACCEPT: BM-11 (merged round G38) writes the entity field on every record it imports into projects and people, and owner_ids.customer_entity_of resolves each; the guard drives an administrator's read of an imported project as another person's.",
+      "source": "G08 (W3104, BM-03)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/auth/owner_ids.py",
+        "agentic_core/projects/api.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-11 (P16.14) is the round that imports into projects and people",
+      "tier": 2
+    },
+    {
+      "id": "FU-2640",
+      "title": "A customer's representative who is not an administrator cannot yet decide their own migration step's approval",
+      "why": "G08 (W3103, BM-02) binds every A2 migration step to a person's approval filed in Change Control (W2111 item 9's exact kinds) and re-reads at execution that the approver is still the mandate's representative; Change Control's decisions are recorded only by an administrator's explicit override (ops/approvals.persons_decision), so today only a representative holding an administrator account (the Owner, on synthetic records) can approve their own step. A customer's representative, a person with an ordinary account, has no route to decide a MEDIUM step of their own entity, and a HIGH step's Board ratification stays the Board's. ACCEPT: the representative decides their own entity's MEDIUM migration step at their signed-in session on the Command Centre page, recorded in Change Control as a person's decision bound to the step's digest (no second approval store), never by a model, loop principal, biobus or key; the guard drives a non-administrator representative.",
+      "source": "G08 (W3103, BM-02)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/execute.py",
+        "agentic_core/ops/approvals.py",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (BM-20, merged round G41) is where the customer's representative approves their entity's steps",
+      "tier": 2
+    },
+    {
+      "id": "FU-2643",
+      "title": "An erasure leaves a grant's consenter, reviewer and revoker account ids and the access log's grantee ids in place",
+      "why": "G08 (W3104) keeps each access grant in the one grant ledger (I6) with the grantee as its account_id, which the ledger's erasure step (mcp/grants.erase_person) replaces; the consenting owner's (consented_by), the Board reviewer's (reviewed_by) and the revoker's (revoked_by) account ids, and the grantee's id on each line of data/access_grant_log.jsonl, are not replaced by an account's erasure. P16 (h) makes the grant log the mandate's record, erased one data subject at a time by retention.erase_subject. ACCEPT: an account's erasure (and BM-17's erase_subject for a data subject) replaces those ids with the erased marker, keeping each row and line; the guard drives both.",
+      "source": "G08 (W3104, P16.33)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/auth/access_grants.py",
+        "agentic_core/mcp/grants.py",
+        "agentic_core/retention.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-17 (P16.32, merged round G37) builds a data subject's erasure in the migration's records, the grant log among them",
+      "tier": 3
+    },
+    {
+      "id": "FU-2641",
+      "title": "Whether a customer's emergency-access notice is on by default is the Owner's decision",
+      "why": "G08 (W3104, P16.33) alerts the customer when an administrator opens emergency read access to their business's records: the alert is kept on the grant and shown in the customer's own access view (GET /api/v1/access-grants/entity/{vsb_id}), and a notice of the kind customer_access_alert is stored in their notification centre. The Owner ruled on 2026-10-12 that every kind of notice is off until the person switches it on (agentic_core/notifications.py), so the notice reaches the inbox only of a customer who switched that kind on. Recommended: keep the ruling, and show the customer the alert in their own access view on the Command Centre page (BM-20) as built. Alternative: make this one kind on by default, an exception to the ruling. Default if the Owner says nothing: the ruling stands; the alert is in the customer's own view. Review 1 of G08 adds a second question for the same word: the Board ratifies an emergency access within 72 hours of its opening (access_grants.BOARD_DUE_HOURS, as built), after which it is shown OVERDUE to the customer and to the Owner; the Owner may set another window. ACCEPT: the Owner's dated word is recorded where the notification centre reads it; no round or AI decides it.",
+      "source": "G08 (W3104, P16.33)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/auth/access_grants.py",
+        "agentic_core/notifications.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2644",
+      "title": "An administrator's 'every record' listings still name a customer entity's records (user_can_access(user, None), may_record(user, None))",
+      "why": "Review 1 of G08 (W3104, P16.4): owner_ids.admin_reach refuses a non-owner administrator a customer entity's record only where the caller names the record or its entity. About twenty listings ask user_can_access(user, None) or may_record(user, None) ('may this caller read a record naming no one') and, for an administrator, then list every row whoever's: the UEG events and graph (api/ueg.py, api/integration_surface.py, api/constitutional_gaas.py), the capital fund's entity ledgers (api/capital_fund.py), the satisfaction ratings with comments (api/support.py), horizon runs (api/horizon.py), products, digital twins, native AI, scholar review, the economy's entity fallbacks and the realms and VBS backbone (may_record). No customer record exists until the Owner's customer-import release (P16.26), so nothing leaks today; the real-import gate (migration/mandate.py RELEASE_ROWS) now waits on this row. ACCEPT: in each such listing a row that resolves to a customer entity (owner_ids.customer_entity_of) is shown to an administrator only through admin_reach (its owner, a seat, or a current grant, logged); the admin census classes the 'everyone' calls; a guard plants a customer entity's row in each listing and drives the administrator's answer.",
+      "source": "G08 review 1 (W3104, P16.4)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/auth/owner_ids.py",
+        "agentic_core/api/ueg.py",
+        "agentic_core/api/integration_surface.py",
+        "agentic_core/api/capital_fund.py",
+        "agentic_core/api/support.py",
+        "agentic_core/api/horizon.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.14",
+      "status": "done",
+      "closed_by": "W3104",
+      "note": "",
+      "slot_source": "BM-11 (P16.14) is the round that writes customer records into these stores, so it narrows their listings first",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "review 2 of G08: every 'everyone' listing, count, aggregate and export passes owner_ids.listed/listed_rows; the admin census classes every everyone call and administrator-only route (listing_filtered checked); guard test_w3104_every_listing_count_and_aggregate_holds_a_customer_business_only_under_a_grant Learned: nothing new was learned",
+      "closed_on": "2026-12-12",
       "learned": "nothing new was learned"
     }
   ],

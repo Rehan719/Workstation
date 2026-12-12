@@ -198,6 +198,13 @@
    "status": "open"
   },
   {
+   "what": "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)",
+   "where": "agentic_core/science/instruments.py (Gate 4: cleared()); docs/instruments/CUS.json and CUS_CLAIMS.json; nothing of CUS is built (hold H47)",
+   "condition": "the Owner's Gate-4 clearance record of its design (docs/instruments/CUS.json), its increments built and guarded, and the Owner's dated release",
+   "built": false,
+   "status": "open"
+  },
+  {
    "what": "a critical advisory open on the npm package tinypool",
    "kind": "supply_chain",
    "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",

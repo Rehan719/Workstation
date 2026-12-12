@@ -332,11 +332,17 @@ _HANDOFF_FOR = 0.25                # how long a releasing process lets a marked 
 #  client or proxy gives up long before 40 s, so inside a request the wait while the lock changes hands is capped at
 #  the timeout plus this grace - 15 s at the default - and the request is answered with its retryable refusal.
 _REQUEST_GRACE = 5.0
-#  The lock file's bytes, ASCII text. Byte 0 is the one the OS locks (on Windows a byte-range lock; flock on POSIX locks
-#  the whole file). The 16 hex digits after it are a random token the holder writes when it takes the lock, and the 16
-#  after those a random stamp each waiter writes while it waits. Neither says who anyone is: they only tell a releaser
-#  that someone waited, and tell it when another process has taken the lock after it.
+#  The lock file's bytes, ASCII text. Byte 0 is a marker the holder writes. The 16 hex digits after it are a random
+#  token the holder writes when it takes the lock, and the 16 after those a random stamp each waiter writes while it
+#  waits. Neither says who anyone is: they only tell a releaser that someone waited, and tell it when another process
+#  has taken the lock after it.
 _HOLDER_AT, _WAITER_AT, _TOKEN_LEN = 1, 17, 16
+#  PR 479 (Windows CI) - the byte Windows locks (a byte-range lock; flock on POSIX locks the whole file, and a read of a
+#  flocked file is never refused). It was byte 0, inside the file, so while one process held a store's lock every other
+#  reader of the whole lock file - a test's scan of the data folder, a backup, a scanner - was refused (EACCES, a lock
+#  violation). It lies far past the bytes above: Windows lets a range past the end of a file be locked, and no read of
+#  the file's own bytes meets it. Under 2**31, as the C runtime's _locking reads its offset as a 32-bit long.
+_OS_LOCK_AT = 1 << 30
 
 
 def _in_request() -> bool:
@@ -404,7 +410,7 @@ def _os_try_lock(fd: int) -> bool:
     import errno as _errno
     if os.name == "nt":
         import msvcrt
-        os.lseek(fd, 0, os.SEEK_SET)
+        os.lseek(fd, _OS_LOCK_AT, os.SEEK_SET)
         try:
             msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
             return True
@@ -423,7 +429,7 @@ def _os_try_lock(fd: int) -> bool:
 def _os_unlock(fd: int) -> None:
     if os.name == "nt":
         import msvcrt
-        os.lseek(fd, 0, os.SEEK_SET)
+        os.lseek(fd, _OS_LOCK_AT, os.SEEK_SET)
         msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
     else:
         import fcntl
@@ -455,9 +461,9 @@ class store_lock:
     marketplace oversell under concurrent writers). This lock serialises that section.
 
     In-process: a per-path threading.RLock. Cross-process (production uvicorn workers + the heartbeat process): an
-    OS lock held by the kernel on "<store>.lock" (flock on POSIX, a byte-range lock on byte 0 on Windows), polled
-    with a bounded timeout and released in __exit__. The kernel lets go of it when its holder dies, however it dies,
-    so no lock is ever stale and nothing is ever broken: the lock file is created once and never removed, so no
+    OS lock held by the kernel on "<store>.lock" (flock on POSIX, a byte-range lock past the file's end on Windows),
+    polled with a bounded timeout and released in __exit__. The kernel lets go of it when its holder dies, however
+    it dies, so no lock is ever stale and nothing is ever broken: the lock file is created once and never removed, so no
     process can delete a lock another holds. Honest failure: a lock still held at the timeout raises TimeoutError —
     logged, never a silent deadlock and never a write without the lock. Use via `with store_lock(path): ...`.
 

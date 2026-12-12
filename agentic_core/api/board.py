@@ -868,7 +868,15 @@ async def ratification_queue():
     for _r in rows:
         _r["ratifying_board"] = _ratifying_board(_r.get("vsb_id"))
     _vsb_scoped = sum(1 for _r in rows if _r.get("vsb_id"))
-    return {"pending": rows, "total": len(rows),
+    #  review 1 of G08 (P16.33; the Owner's ruling of 6 Dec: an emergency access to a customer's records has "a Board
+    #  review") - each emergency access not yet ratified waits here too, with its due instant and whether it is overdue
+    from agentic_core.auth import access_grants as _ag
+    try:
+        _emergency = _ag.board_queue()
+    except Exception as _e:                              # noqa: BLE001 - said, never taken for none waiting
+        _emergency = [{"unread": f"the grant ledger could not be read ({type(_e).__name__})"}]
+    return {"pending": rows, "total": len(rows), "emergency_access": _emergency,
+            "emergency_access_overdue": sum(1 for _x in _emergency if _x.get("overdue")),
             "apex_scoped": len(rows) - _vsb_scoped, "vsb_scoped": _vsb_scoped,
             "rule": ("A HIGH change approved by a review waits here; the board named on the row ratifies or refuses "
                      "it on that owner's direction. Nothing implements it until then."),
@@ -897,6 +905,25 @@ async def decide_ratification(cca_id: str, req: RatificationDecision,
         _rec = _out.get("change") if isinstance(_out.get("change"), dict) else _out
         _out["ratifying_board"] = _ratifying_board((_rec or {}).get("vsb_id"))
     return _out
+
+
+@router.post("/ratifications/access/{grant_id}")
+async def decide_emergency_access(grant_id: str, req: RatificationDecision,
+                                  user: dict | None = Depends(get_current_user)):
+    """Review 1 of G08 (P16.33; the Owner's ruling of 6 Dec ~23:00) - THE BOARD RATIFIES OR REFUSES AN ADMINISTRATOR'S
+    EMERGENCY ACCESS to a customer business's records, by the Board's own rules as W3000 and W2111 left them: the router
+    refuses a loop principal and anyone not an administrator; the act is a person's (never a model, the biobus, an MCP
+    client or an issued key: auth/access_grants.ratify), on the Owner's direction, and never by the grantee. A refusal
+    ends the access now. No AI call decides it, and with sign-in off no grant exists to decide."""
+    from agentic_core.api import change_control as cca
+    from agentic_core.auth import access_grants as _ag
+    cca.refuse_loop_principal(cca._principal(user))
+    try:
+        rec = _ag.ratify(user, grant_id, req.decision, req.on_owner_direction)
+    except _ag.Refused as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+    return {**_ag.shown(rec), "decision": rec.get("review_outcome"), "by_verified": cca._verified(user),
+            "on_owner_direction": True}
 
 
 class ChiefInstruction(BaseModel):

@@ -104,8 +104,20 @@ NEVER_RESTORED = {
                              "journalled since, so no restore puts it back",
     "names_history.json": "the names' history decides which removed name is refused to anyone else: an older copy would "
                           "free a removed name, so no restore puts it back",
+    #  review 1 of G08 (P16.33, P16.26)
+    "access_grant_log.jsonl": "the log of administrators' accesses to customer businesses' records is appended to only "
+                              "and shown to each customer: an older copy would forget the accesses logged since, so no "
+                              "restore puts it back",
+    "migration_customer_import_release.json": "the Owner's customer-import release (P16.26): an older copy would undo a "
+                                              "later withdrawal, so no restore puts it back",
     **CREDENTIAL_STORES,
 }
+#  review 1 of G08 (P16.1, P16.4) - every store under migrations/ (the mandates, appended only; the list of customer
+#  entities, appended only; the upload tickets, used once): an older copy would undo a revocation, forget that an entity
+#  is a customer's (and so hand its records back to every administrator) or make a used ticket usable again
+NEVER_RESTORED_MIGRATIONS = ("the migration stores (migrations/: mandates and the customer entities' list, appended "
+                             "only, and the upload tickets, used once): an older copy would undo a revocation or hand a "
+                             "customer business's records back to every administrator, so no restore puts one back")
 _SNAP_ID = re.compile(r"^snp-[0-9a-f]{12}$")
 
 
@@ -246,6 +258,14 @@ def _preview_refusal() -> str:
     return ""
 
 
+def _owner_only(p, mode: int) -> None:
+    """PR 479 (Windows CI) - a snapshot's folder 0700 and its files 0600, where the mode bits say who may read them
+    (POSIX). On Windows os.chmod sets only the read-only bit and says nothing of who may read, so nothing is asked of it
+    there (a Windows ACL check is FU-2474's)."""
+    if os.name == "posix":
+        os.chmod(p, mode)
+
+
 def _copy(src: pathlib.Path, dst: pathlib.Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     if src.suffix in (".db", ".sqlite"):
@@ -257,7 +277,7 @@ def _copy(src: pathlib.Path, dst: pathlib.Path) -> None:
             b.close()
     else:
         shutil.copyfile(src, dst)
-    os.chmod(dst, 0o600)
+    _owner_only(dst, 0o600)
 
 
 def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, Any]:
@@ -280,7 +300,7 @@ def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, A
     sid = C.new_id("StoreSnapshot")
     base = folder()
     base.mkdir(parents=True, exist_ok=True)
-    os.chmod(base, 0o700)
+    _owner_only(base, 0o700)
     tmp = base / f".{sid}.making"
     tmp.mkdir()
     try:
@@ -308,7 +328,7 @@ def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, A
             raise Refused(500, "the manifest is not in its shape: " + "; ".join(probs))
         from agentic_core.config import atomic_write_json
         atomic_write_json(tmp / MANIFEST, man)
-        os.chmod(tmp / MANIFEST, 0o600)
+        _owner_only(tmp / MANIFEST, 0o600)
         os.replace(tmp, base / sid)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -366,7 +386,7 @@ def _save_manifest(sid: str, m: Dict[str, Any]) -> None:
     p = folder() / sid / MANIFEST
     with store_lock(p):
         atomic_write_json(p, m)
-    os.chmod(p, 0o600)
+    _owner_only(p, 0o600)
 
 
 # ── verify ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -461,6 +481,8 @@ def _restorable(rel: str) -> None:
     """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored."""
     if rel in NEVER_RESTORED:
         raise Refused(409, f"refused: {NEVER_RESTORED[rel]}; nothing was changed")
+    if rel.split("/", 1)[0] == "migrations":
+        raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
 
 
 def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:

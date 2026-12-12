@@ -520,6 +520,8 @@ def _load_all_messages(channel: Optional[str] = None, limit: int = 100, user: di
     is). list_messages runs this off the event loop."""
     results: list[dict] = []
     if _may_read(user, None):
+        from agentic_core.auth import owner_ids as _oi2644
+        _m2644: dict = {}
         for _mtime, name, _size, _ino in _MESSAGES_INDEX.files(_MSG_DIR):
             if len(results) >= limit:
                 break
@@ -529,6 +531,8 @@ def _load_all_messages(channel: Optional[str] = None, limit: int = 100, user: di
                 continue  # corrupt or partially written file — skip
             if not isinstance(data, dict) or (channel and data.get("channel") != channel):
                 continue
+            if not _oi2644.listed(user, data, _m2644):
+                continue      # review 2 of G08 (FU-2644) - a customer business's message, without a current grant
             results.append(data)
         return results
     for name, _mtime, readable, stamp, ch in _MESSAGES_INDEX.entries(_MSG_DIR):
@@ -1152,6 +1156,13 @@ async def list_handoffs(limit: int = Query(default=50, ge=1, le=200),
     return await asyncio.to_thread(_handoffs_listing, limit, user)
 
 
+def _oi2644_customers() -> bool:
+    """Review 2 of G08 (FU-2644) - whether any customer business is recorded (owner_ids.customers_exist): until one is,
+    an administrator's work-order listing reads as it did (the newest `limit` files), since no row can be left out."""
+    from agentic_core.auth import owner_ids as _oi2644
+    return _oi2644.customers_exist()
+
+
 def _handoffs_listing(limit: int, user) -> dict:
     """W1703 (FU-2021) - GET /hub/handoffs's answer, run off the event loop: every work-order newest first for a caller
     who reads every record, and a person's own found in _HANDOFFS_INDEX, only theirs read."""
@@ -1159,7 +1170,7 @@ def _handoffs_listing(limit: int, user) -> dict:
     #  total_on_disk counts their own: another person's is neither listed nor counted
     everyone = _may_read(user, None)
     rows: list[dict] = []
-    if everyone:
+    if everyone and not _oi2644_customers():
         files = _HANDOFFS_INDEX.files(_HANDOFF_DIR)
         for _mtime, name, _size, _ino in files[:limit]:
             try:
@@ -1168,6 +1179,23 @@ def _handoffs_listing(limit: int, user) -> dict:
                 continue
             rows.append(rec)
         held = len(files)
+    elif everyone:
+        #  review 2 of G08 (FU-2644) - once a customer business exists, its work-order only under a current grant
+        #  (owner_ids.listed): neither listed nor counted in total_on_disk otherwise, so every file is judged
+        from agentic_core.auth import owner_ids as _oi2644
+        _m2644: dict = {}
+        files = _HANDOFFS_INDEX.files(_HANDOFF_DIR)
+        held = 0
+        for _mtime, name, _size, _ino in files:
+            try:
+                rec = json.loads((_HANDOFF_DIR / name).read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                rec = None                   # counted as before (whose it is cannot be read), never listed
+            if rec is not None and not _oi2644.listed(user, rec, _m2644):
+                continue
+            held += 1
+            if rec is not None and len(rows) < limit and held <= limit:
+                rows.append(rec)
     else:
         _t2707 = {}                                  # review 2 of W2707 - each file's last write, by name
         own = [name for name, _mtime, readable, stamp, _ch in _HANDOFFS_INDEX.entries(_HANDOFF_DIR)
