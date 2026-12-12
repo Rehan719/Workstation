@@ -208,7 +208,7 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
     a = (worker or _sbx.availability)()
     if not a.get("available"):
         raise Refused("the lab runs only on a development worker, never the release machine: " + str(a.get("why")))
-    if os.environ.get("AI_ALLOW_" + "EXTERNAL", "").strip().lower() in ("1", "true", "yes", "on"):
+    if os.environ.get("AI_ALLOW_EXTERNAL", "").strip().lower() in ("1", "true", "yes", "on"):
         raise Refused("an environment runs with external off: this process has the outside switch on")
     envs = fixtures.environments() if envs is None else envs
     chosen = [e for e in envs if set_name in ("all", e.get("set"))]
