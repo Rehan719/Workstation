@@ -16,6 +16,10 @@ BM-03 W3104 with the administrator's grant path; P16.1-P16.4 and P16.33).
                  verified capability of the ONE capability register and run evidence; in function order (G24, P16.12)
   sources/sql.py the SQLite source: read only, untrusted, no stored code, bounded; polling cursors that pause on a
                  regression (G24, P16.17 in part)
+  bundle.py      the bundle (A08's snapshot format: the ONE bundle format), an entity's or a person's, signed by this
+                 installation, never a secret, streamed and resumable; exit with an appended state (G37, P16.21, P16.22)
+  restore.py     an untrusted bundle read with bounds; this installation's own signed bundle restored into a fresh
+                 root by a person with authority, the erasure journal replayed, the round trip checked (G37, P16.22)
 
 Rules every module here keeps (the phase block in docs/FABLE_DELIVERY_PROMPT.md, P16 (a)-(m)):
   * AI proposes, a person approves; no module here decides, approves or widens anything for a person;

@@ -607,6 +607,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
     (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
     you say nothing: none is admitted, and a held abstract is never stored.
+  - FU-2643 (G08, G37): on an account's erasure, does its id stay on the hash-chained access log
+    (data/access_grant_log.jsonl) as a pseudonymous id, or is it replaced and the chain re-sealed? Recommended: keep
+    it as a pseudonymous id and do not re-seal the chain (the grant ledger's own ids are already erased). Default if
+    you say nothing: the id stays and the chain is left whole.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

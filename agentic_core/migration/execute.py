@@ -122,6 +122,10 @@ def plan(mandate_id: str, steps: Any, *, by: Any) -> Dict[str, Any]:
     rec = M.current(mandate_id)
     if rec is None or not M.is_representative(by, rec):
         raise Refused("no such mandate", 404)
+    try:
+        M.refuse_if_exited(M.entity_of(rec))                # review 1 of G37: no new work for an exited business
+    except M.Exited as e:
+        raise Refused(str(e), 409) from None
     if not isinstance(steps, list) or not steps:
         raise Refused("a plan lists its steps")
     out: Dict[str, Dict[str, Any]] = {}

@@ -39676,10 +39676,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3119",
       "note": "",
-      "slot_source": "W3024 charters P16.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.21 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G37: guards test_w3119_ (entity and person bundles) in integration_tests/test_g37_migration4.py, red on int-base, each clause with blinds (S/plan/g37.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2377",
@@ -39693,10 +39697,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3120",
       "note": "",
-      "slot_source": "W3024 charters P16.22 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.22 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G37: guards test_w3120_ (restore, bounds, exit) and the static no-delete guard in integration_tests/test_g37_migration4.py, red on int-base, each clause with blinds (S/plan/g37.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2378",
@@ -39869,10 +39877,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3118",
       "note": "",
-      "slot_source": "W3024 charters P16.32 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.32 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G37: guard test_w3118_ (and the erase, bundle, restore, replay leg) in integration_tests/test_g37_migration4.py, red on int-base, each clause with blinds (S/plan/g37.blinds.md)",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2388",
@@ -42157,22 +42169,21 @@
     },
     {
       "id": "FU-2643",
-      "title": "An erasure leaves a grant's consenter, reviewer and revoker account ids and the access log's grantee ids in place",
-      "why": "G08 (W3104) keeps each access grant in the one grant ledger (I6) with the grantee as its account_id, which the ledger's erasure step (mcp/grants.erase_person) replaces; the consenting owner's (consented_by), the Board reviewer's (reviewed_by) and the revoker's (revoked_by) account ids, and the grantee's id on each line of data/access_grant_log.jsonl, are not replaced by an account's erasure. P16 (h) makes the grant log the mandate's record, erased one data subject at a time by retention.erase_subject. ACCEPT: an account's erasure (and BM-17's erase_subject for a data subject) replaces those ids with the erased marker, keeping each row and line; the guard drives both.",
+      "title": "OWNER QUESTION: may an erased account's id stay on the hash-chained access log as a pseudonymous id, or must the chain be re-sealed?",
+      "why": "G08 (W3104) writes each access-grant act to data/access_grant_log.jsonl, a hash-chained log whose lines carry the grantee's account id; log_check() sees any line changed, removed or reordered. An account's erasure cannot replace that id without either breaking the chain or re-sealing it (rewriting every later line's hash, so the log no longer proves it was never edited). The grant ledger's own fields are done: G37 replaces the grantee's id and the consenter's (consented_by), the Board reviewer's (reviewed_by) and the revoker's (revoked_by) ids with the erased marker on an account's erasure (mcp/grants.erase_person), and the account id is a random id that names no one once the account itself is erased. QUESTION FOR THE OWNER: on an account's erasure, (a) keep the account id on the access log's lines as a pseudonymous id and leave the chain as it is, or (b) replace it and re-seal the chain? RECOMMENDATION: (a) keep the account id as a pseudonymous id and do not re-seal the chain: the id is linkable to a person only through the account record, which the erasure removes, and a re-sealed chain could no longer show the log was never rewritten. ACCEPT: the Owner's dated word recorded; under (a) the retention register says so for the log and a guard drives an erasure that leaves the chain whole; under (b) a guarded re-seal with its reason journalled.",
       "source": "G08 (W3104, P16.33)",
       "found": "2026-12-12",
       "files": [
         "agentic_core/auth/access_grants.py",
-        "agentic_core/mcp/grants.py",
         "agentic_core/retention.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P16.32",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "BM-17 (P16.32, merged round G37) builds a data subject's erasure in the migration's records, the grant log among them",
+      "slot_source": "G37 did the grant ledger's fields (mcp/grants.erase_person); what is left is the Owner's decision on the hash-chained access log, so the row waits on the Owner",
       "tier": 3
     },
     {
@@ -43360,6 +43371,79 @@
       "status": "open",
       "closed_by": null,
       "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2743",
+      "title": "Export, exit and restore have no page: the bundle routes answer a file and restore is a command on the machine",
+      "why": "G37 (W3119, W3120) builds POST /api/v1/migrations/bundles/entity/{vsb_id}, /bundles/me and /bundles/entity/{vsb_id}/exit, and migration/restore.py with scripts/backup_stores.py restore-bundle; no page offers them. ACCEPT: the Command Centre (BM-20) offers the owner export and exit with the fixed sentences and the omissions shown, and a person their own bundle; restore stays a machine command; a page test drives it.",
+      "source": "W3119",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/api/migrations.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G37 (W3119, W3120) registers it on the Command Centre's item (BM-20, P16.23), which builds the migration's page"
+    },
+    {
+      "id": "FU-2744",
+      "title": "A crosswalk entry made before G37 carries no seal: one subject's erasure supersedes it but cannot tombstone its source id in place",
+      "why": "G37 (W3118) seals each crosswalk entry's personal fields under the mandate's key so an erasure can replace them in place and keep the chain whole; an entry made before G37 is digested whole, so a subject's erasure only supersedes it (G16's behaviour) and its source id stays under the chain, and a bundle omits such a crosswalk whole. Only made-up records exist before P16.26. ACCEPT: a person's one-off re-seal of a pre-G37 crosswalk (each entry re-chained with a recorded reason under a person's approval), or a recorded decision that none exists; a guard drives it.",
+      "source": "W3118",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/crosswalk.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G37 (W3118) registers it on the migration's completion item (P16.25), before any real record (P16.26)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2745",
+      "title": "An account's erasure cannot be replayed on a bundle's rows: a bundle made before one is refused for restore",
+      "why": "G37 (W3120) replays every data subject's erasure on a bundle's rows before a restore writes them, but an account's erasure runs its hooks on the live stores only, so restore refuses any bundle made before an account's erasure journalled since (accounts_erased_before in the manifest). ACCEPT: either the account hooks gain a form that runs on rows in hand, so such a bundle is restored with the person erased, or the refusal is recorded as the rule; a guard drives it.",
+      "source": "W3120",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/restore.py",
+        "agentic_core/retention.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G37 (W3120) registers it on the migration's completion item (P16.25), before any real record (P16.26)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2746",
+      "title": "A keyed digest or seal of a short customer id can be brute-forced by whoever holds the server's key: accepted",
+      "why": "G37 (W3118) journals a data subject's source references other than platform references as keyed digests (HMAC-SHA256 under the mandate's secret key, migration/fidelity.keyed), and seals each crosswalk entry's personal fields under the same key. A short customer id (a ledger number, a short account code) has few possible values, so anyone holding the mandate's key, which lives on the server (data/migrations/keys/<mandate_id>.key), can try them all and recover which id a digest or seal names. ACCEPTED, not a defect to fix: whoever holds the server's key already holds the server's data, the very records the digest stands in for, so the digest hides nothing from them that they do not already have; against anyone without the key the digests and seals hold. A whole mandate's erasure removes the key, after which no digest can be matched. Recorded so that no later round treats these digests as anonymisation against the server's operator. ACCEPT: the limit is said where the key is described (the retention register's migrations/fidelity row and the migration's completion notes), and no surface calls the digests anonymous.",
+      "source": "G37 review 1",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/fidelity.py",
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the migration's completion item (P16.25) carries G37's recorded limits of its keyed digests, before any real record (P16.26)",
       "tier": 3
     }
   ],

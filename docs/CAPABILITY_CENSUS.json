@@ -13876,6 +13876,83 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/bundles/entity/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/bundles/entity/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/bundles/entity/{vsb_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/bundles/entity/{vsb_id}/exit",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/bundles/entity/{vsb_id}/exit",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/bundles/entity/{vsb_id}/exit",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/bundles/entity/{vsb_id}/reopen",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/bundles/entity/{vsb_id}/reopen",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/bundles/entity/{vsb_id}/reopen",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/bundles/me",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/bundles/me",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/bundles/me",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/amend",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -58066,6 +58143,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:migration_bundles",
+   "kind": "store",
+   "owner": "agentic_core/migration/bundle.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#migration_bundles"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/migration/bundle.py:folder"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:migration_customer_import_release.json",
    "kind": "store",
    "owner": "agentic_core/migration/mandate.py",
@@ -63263,7 +63371,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "7 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "11 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -63277,12 +63385,14 @@
     "depends_on": [
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/migration/__init__.py",
+     "module:agentic_core/migration/bundle.py",
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/staging.py",
      "module:agentic_core/migration/tickets.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
+     "test_w1075_",
      "test_w1719_"
     ]
    },
@@ -69753,6 +69863,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/migration/__init__.py",
+     "agentic_core/migration/bundle.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py"
@@ -71091,6 +71202,8 @@
      "agentic_core/auth/names.py",
      "agentic_core/auth/remove_account.py",
      "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/fidelity.py",
      "agentic_core/ops/contracts.py",
      "agentic_core/retention.py"
     ],
@@ -73441,6 +73554,30 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/bundle.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/snapshots.py",
+     "agentic_core/privacy_exposure.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:migration_bundles"
+    ]
+   },
+   {
     "file": "agentic_core/migration/contract.py",
     "is": null,
     "imports": [],
@@ -73457,6 +73594,7 @@
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py"
     ],
     "stores": []
@@ -73509,6 +73647,7 @@
     "file": "agentic_core/migration/mandate.py",
     "is": null,
     "imports": [
+     "agentic_core/api/vsb.py",
      "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
@@ -73523,6 +73662,25 @@
      "store:migration_customer_import_release.json",
      "store:migrations"
     ]
+   },
+   {
+    "file": "agentic_core/migration/restore.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/bundle.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/screens.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/ops/snapshots.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/migration/screens.py",
@@ -75566,6 +75724,10 @@
      "agentic_core/ingestion/api.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/notifications.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/org/comms.py",

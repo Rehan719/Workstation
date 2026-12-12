@@ -4548,14 +4548,14 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: no flow of the drive makes a migration mandate (W3129, merged round G08; synthetic sources only until the Owner's dated customer-import release, P16.26)",
-   "holds": "Phase 16's migration records (W3129, W3103, W3104; merged round G08): each mandate's versions and events (mandates/<id>.json: the representative's account id, the business's legal identity as stated, controller and processor as stated, sources by id, datasets, operations, purposes, expiry), the list of customer entities by id, the synthetic markers and this install's marker key, the upload tickets by their sha256 (an account id and three instants), the step job index, and per mandate its execution record, its staging zones (quarantine, raw, normalised, validated and the imported records; W3106, merged round G16) and its identity crosswalk (W3107), each zone with its own row under zones (made-up records only before P16.26); merged round G24 adds per mandate its authority register (W3108), its fidelity ledger (W3109) with the mandate's secret key in keys/<mandate_id>.key, its capability equivalence matrix (W3110) and its SQLite cursors (W3115 in part), each a zone row below",
+   "holds": "Phase 16's migration records (W3129, W3103, W3104; merged round G08): each mandate's versions and events (mandates/<id>.json: the representative's account id, the business's legal identity as stated, controller and processor as stated, sources by id, datasets, operations, purposes, expiry), the list of customer entities by id, the synthetic markers and this install's marker key, the upload tickets by their sha256 (an account id and three instants), the step job index, and per mandate its execution record, its staging zones (quarantine, raw, normalised, validated and the imported records; W3106, merged round G16) and its identity crosswalk (W3107), each zone with its own row under zones (made-up records only before P16.26); merged round G24 adds per mandate its authority register (W3108), its fidelity ledger (W3109) with the mandate's secret key in keys/<mandate_id>.key, its capability equivalence matrix (W3110) and its SQLite cursors (W3115 in part), each a zone row below; merged round G37 adds this installation's bundle signing key (keys/bundle_signing.key, never tracked, exported or snapshotted: W3119)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept by rule: the mandate's own records (P16 (h): migration zones, crosswalk and grant log are the mandate's records, not entity records under decision 19), appended and never deleted, except that the staging zones are erased with the mandate or per data subject (W3106, merged round G16: staging.erase_mandate and staging.erase_subject); each erasure (a subject's or the whole mandate's) runs through the one erasure journal's data-subject rows (agentic_core/auth/erase_person.py SUBJECT_HOOKS: the staging zones and the crosswalk; FU-2712) and is journalled by the mandate's id and the subject's source references, never a value, so the replay erases again whatever a restore brings back before anything is served; BM-17 (merged round G37) adds the imported records' own row; until then only made-up records can be in them (P16.2); merged round G24: a whole mandate's erasure also removes the mandate's secret key and blanks the equivalence matrix's notes and the SQLite checkpoints, each a row of the same table (SUBJECT_HOOKS migrations/fidelity, migrations/equivalence, migrations/sql_cursors), journalled and replayed",
+   "kept": "kept by rule: the mandate's own records (P16 (h): migration zones, crosswalk and grant log are the mandate's records, not entity records under decision 19), appended and never deleted, except that the staging zones are erased with the mandate or per data subject (W3106, merged round G16: staging.erase_mandate and staging.erase_subject); each erasure (a subject's or the whole mandate's) runs through the one erasure journal's data-subject rows (agentic_core/auth/erase_person.py SUBJECT_HOOKS: the staging zones and the crosswalk; FU-2712) and is journalled by the mandate's id and the subject's source references, never a value, so the replay erases again whatever a restore brings back before anything is served; merged round G37 (BM-17, W3118): one data subject's erasure is retention.erase_subject, found through the crosswalk; in every zone (the imported records among them) and every crosswalk entry naming them the personal fields become a tombstone {erased_at, journal_id, reason} and the row is kept; their member digests join the mandate's erased set (fidelity.json), the key kept and the ledgers' counts unchanged; the journal line holds a reference the platform made as it is and any other only as its keyed digest; only made-up records can be in them (P16.2); merged round G24: a whole mandate's erasure also removes the mandate's secret key and blanks the equivalence matrix's notes and the SQLite checkpoints, each a row of the same table (SUBJECT_HOOKS migrations/fidelity, migrations/equivalence, migrations/sql_cursors), journalled and replayed",
    "zones": [
     {
      "zone": "quarantine",
@@ -4702,6 +4702,26 @@
      }
     }
    ]
+  },
+  {
+   "store": "migration_bundles",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/migration/bundle.py:folder"
+   ],
+   "lives": [
+    "migration_bundles/**"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: no flow of the drive asks for a bundle (W3119, merged round G37); a bundle is held only until it is fetched",
+   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "never kept: a bundle is removed once it is sent to the person who asked (api/migrations.py), and every bundle held, made or part made, is removed with any account's erasure and any data subject's or mandate's erasure (the one erasure journal's rows migration_bundles and migrations/bundles), so none outlives an erasure on the server"
   },
   {
    "store": "computed:agentic_core/mcp/lifecycle.py:store_path",
