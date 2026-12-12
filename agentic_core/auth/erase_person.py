@@ -322,8 +322,12 @@ def replay(via: str = "restore", full: bool = False) -> dict:
     users store or names' history that cannot be read, an erasure that stopped, an error) leaves the HOLD (hold()):
     the server serves nothing until a later replay finishes whole, which alone takes the hold away. Nothing is deleted
     to get there: the restored store, the kept file and the journal stay as they are for the Owner's repair."""
+    from agentic_core.auth import core
     try:
-        out = _replay(via, full)
+        #  the users store is read here (W1710's census: a tolerant reader, "replay"), only when the journal holds
+        #  something to replay, and taken only once it is known to be read whole (_users_whole): never {} for a store
+        #  that cannot be read, which would take every journalled account for gone
+        out = _replay(via, full, lambda: _users_whole(core._load_users(), core))
     except Exception as exc:                     # noqa: BLE001 - never raises; an error is a stop, and holds
         out = {"replayed": 0, "erased_again": [], "full": bool(full),
                "stopped": f"the replay raised {type(exc).__name__}"}
@@ -340,9 +344,20 @@ def replay(via: str = "restore", full: bool = False) -> dict:
     return out
 
 
-def _replay(via: str, full: bool) -> dict:
+def _users_whole(users, core) -> dict:
+    """The tolerant read's answer, taken only when the store reads whole: it answers {} for a store that is missing
+    AND for one that cannot be read, so an empty or non-dict answer is checked against users_store_state(), and a store
+    that cannot be read whole raises (the replay stops and holds; an unreadable store replays nothing)."""
+    if isinstance(users, dict) and users:
+        return users
+    ok, why = core.users_store_state()
+    if not ok or not isinstance(users, dict):
+        raise RuntimeError(why)
+    return users
+
+
+def _replay(via: str, full: bool, read_users) -> dict:
     from agentic_core import retention
-    from agentic_core.auth import core
     try:
         lines = read_journal(strict=True)
     except JournalUnreadable as exc:
@@ -359,7 +374,7 @@ def _replay(via: str, full: bool) -> dict:
     if not latest and not pending:
         return out                               # nothing journalled to replay
     try:
-        users = core._load_users()
+        users = read_users()
     except Exception as exc:                     # noqa: BLE001 - a users store that cannot be read: stopped, held
         out["stopped"] = f"the users store could not be read ({type(exc).__name__})"
         return out
