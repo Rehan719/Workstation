@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-12-12 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740, W1732, W3401, W3402). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-12-12 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740, W1732, W3401, W3402, W3403, W3404). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -28,7 +28,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
 2. Read, in this order: docs/REMAINING_WORK_MEASURED.md (every open item, measured 2026-11-22),
    docs/HANDOVER_W626.md section 3 (the round discipline - follow it exactly), then docs/FABLE_DELIVERY_PROMPT.md.
 3. Set up once if needed: a Python 3.12 venv with
-   pip install -r requirements.txt pytest pytest-xdist==3.8.0, then npm install at the repo root.
+   pip install -r requirements.txt pytest pytest-xdist==3.8.0, then npm ci at the repo root (never npm install
+   inside apps/workstation-superapp: it writes a second lock file).
    Then, once: add the line LEGAL_MATTER_FOLDER=${USERPROFILE}\data\legal-matter to .env if it is not there
    (W1129: the legal matter's folder is named on this machine only, never in a committed file), and check it with
    python -c "from dotenv import load_dotenv; load_dotenv(); from agentic_core.legal import bundle; print(bundle.resolve_bundle_dir()['state'])"
@@ -601,7 +602,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     opens; read each tool's terms and enter its docs/SOURCES.json row (page, date, reader, permits), or allow its
     publisher's host for one session of a round. Default if you say nothing: the forms stay shut and say why.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
-    December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, once G09 lands; the MCP protocol
+    December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
     Friday 15 January (FU-2601, FU-2669, FU-2621, FU-2660 and FU-2541). The checklist gives each act's commands, what
     it records and about how long it takes.
@@ -662,7 +663,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   and the emergency-access notice's question (FU-2641) on your word, FU-2208 as fixed (a failed action reads as failed,
   never as repaired), and FU-2620 as not applicable (your laptop runs Windows; the namespace snoop runs in CI and the
   cloud). Two rows were registered, each a round's: checking the signing key's signatures (FU-2710, P2.40) and the
-  always-on emergency-access notice (FU-2711, P9.5).
+  always-on emergency-access notice (FU-2711, P9.5). Later that day, on your word "go with your recommendations"
+  (about 17:00 and 17:20 UTC), W3403 closed FU-2720 and FU-2716 as already satisfied, and W3404 removed chromadb from the
+  dependencies (FU-2502, closed), declaring websockets and jsonschema at the versions already locked.
 
 ---
 
@@ -670,7 +673,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
 
 From the repository folder on your laptop, with the backend's virtual environment active:
 
-    (cd apps/workstation-superapp && npm run build)   # once, and after each update: preview shows the built pages
+    npm ci && npm run build --workspace=apps/workstation-superapp   # once, and after each update: preview shows
+                                                                    # the built pages
     python -m agentic_core.preview check     # says READY, or each reason it would refuse
     python -m agentic_core.preview on        # type PREVIEW when asked; then open http://localhost:8050
 
@@ -680,6 +684,20 @@ Nothing is released or approved, nothing leaves the laptop, and it writes only t
 Close the window or press Ctrl+C to turn it off; your normal backend is unchanged. It refuses to start while sign-in,
 sign-up, real money or outside AI is on, or over SSH or Remote Desktop, in a container or on a cloud machine,
 and says which. Type the address yourself: preview refuses a link from another site, and keeps no offline copy.
+
+## The adviser demo on your laptop (W2700, W2705)
+
+From the repository folder, with the pages built as above:
+
+    python scripts/demo_backend.py seed      # once: the made-up example, in the demo's own store
+    python scripts/demo_backend.py prepare   # online, once: the Qur'an text the search and studio show
+    python scripts/demo_backend.py check     # READY, or which item failed
+    python scripts/demo_backend.py           # serves the demo on http://127.0.0.1:8040
+    python scripts/demo_autopilot.py         # the seven stops, about 7 minutes
+
+`--minutes N` sets the whole walk, `--search WORD` (or DEMO_SEARCH) changes the search word (default "guidance"),
+and `--live` adds one short live step with the local model: not on the day unless the check timed the model fast.
+The demo never reads your real data, keeps sign-in off and sets none of the held switches.
 
 ## Deciding an approval while sign-in is off: the console (W2111 item 10, merged round G10)
 
