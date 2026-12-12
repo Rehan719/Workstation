@@ -134,7 +134,8 @@ for the local dev preview and for a single-container deploy. **Fully optional**:
 `/api/*`, `/health`, and `/docs` always take precedence over the SPA fallback.
 
 ```
-npm --prefix apps/workstation-superapp run build   # produce dist/
+npm ci                                                 # at the repository root, from its one lock file
+npm run build --workspace=apps/workstation-superapp    # produce dist/
 uvicorn agentic_core.app_mvp:app --port 8000       # GET / now serves the app
 ```
 
@@ -1208,7 +1209,7 @@ The check, its address and its e-mail are yours to set up: this platform sends n
 ```bash
 python -c "import agentic_core.app_mvp"                       # backend imports/boots
 python -m pytest integration_tests -q                         # integration suite (its conftest isolates the stores; AI_DISABLE_LOCAL=1 → fast)
-npm --prefix apps/workstation-superapp run build              # frontend tsc + vite build
+npm ci && npm run build --workspace=apps/workstation-superapp   # frontend tsc + vite build, as CI
 ```
 
 CI (`spine.yml`) runs on every push to `main` and every pull request to `main`: the backend boot and suite on
