@@ -189539,6 +189539,63 @@ def test_w3400_review2_the_platforms_env_reading_no_way_round_the_block_no_remot
     assert snap() == before
 
 
+def test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview(monkeypatch, tmp_path):
+    """PR 479's browser smoke: the banner asked GET /api/v1/preview/status on every page, and a page served without
+    preview answered 404 (a console error on every route). The preview's door now marks each page (HTML) it serves
+    (web.MARK, whole, with its length), and the banner asks only on a marked page; without preview a page is passed
+    through unmarked and the platform still serves no preview route."""
+    import asyncio as _aio
+    from agentic_core.preview import web
+    guard = _w3400_laptop(monkeypatch, tmp_path)
+
+    def page_app(kind, chunks):
+        async def app(scope, receive, send):
+            body = b"".join(chunks)
+            await send({"type": "http.response.start", "status": 200,
+                        "headers": [(b"content-type", kind), (b"content-length", str(len(body)).encode())]})
+            for i, ch in enumerate(chunks):
+                await send({"type": "http.response.body", "body": ch, "more_body": i < len(chunks) - 1})
+        return app
+
+    async def ask(app, path="/economy"):
+        sent = []
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(m):
+            sent.append(m)
+        await app({"type": "http", "method": "GET", "path": path, "query_string": b"",
+                   "headers": [(b"host", b"127.0.0.1:8050")]}, receive, send)
+        heads = dict(sent[0]["headers"])
+        return heads, b"".join(m.get("body", b"") for m in sent[1:])
+
+    html = [b'<!DOCTYPE html><html lang="en"><he', b'ad><title>W</title></head><body></body></html>']
+    heads, body = _aio.run(ask(web.wrap(page_app(b"text/html; charset=utf-8", html))))
+    assert web.MARK not in body and body == b"".join(html)                  # preview off: the page as it was
+    assert web.HEADER not in heads
+    try:
+        guard.activate("owner", env={}, dotenv={})
+        heads, body = _aio.run(ask(web.wrap(page_app(b"text/html; charset=utf-8", html))))
+        assert body.startswith(b'<!DOCTYPE html><html lang="en"><head>' + web.MARK + b"<title>"), body
+        assert int(heads[b"content-length"]) == len(body) and heads[web.HEADER] == b"owner"
+        js = [b'{"a":', b'"<head>"}']
+        heads, body = _aio.run(ask(web.wrap(page_app(b"application/json", js)), "/api/v1/x"))
+        assert body == b"".join(js)                                           # an answer that is not a page: as it was
+    finally:
+        guard.deactivate()
+    assert web.marked_page(b"<p>no head</p>") == b"<p>no head</p>"
+    #  the banner's side: it reads the mark before asking; the platform's app mounts no preview route
+    import pathlib as _pl
+    banner = (_pl.Path(__file__).resolve().parent.parent / "apps" / "workstation-superapp" / "src" / "components"
+              / "PreviewBanner.tsx").read_text(encoding="utf-8")
+    assert 'meta[name="workstation-preview"][content="on"]' in banner and web.MARK.decode().startswith(
+        '<meta name="workstation-preview" content="on"')
+    assert banner.index("if (!servedByPreview()) return") < banner.index("fetch(PREVIEW_STATUS)")
+    from agentic_core.app_mvp import app as _app
+    assert not any(str(getattr(r, "path", "")).startswith("/api/v1/preview") for r in _app.routes)
+
+
 def test_w3400_mq22_the_recirculation_preflight_no_longer_constructs_the_simulated_reconfigulator():
     import ast as _ast
     import json as _json
