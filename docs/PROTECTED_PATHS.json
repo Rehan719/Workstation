@@ -284,6 +284,54 @@
   {
    "glob": "docs/AUDIT_HOLDOUT_COMMITMENTS.json",
    "why": "the Owner's holdout commitments (W2802, merged round G02; P13.2): written only by the Owner's command"
+  },
+  {
+   "glob": "scripts/assurance_graph.py",
+   "why": "the requirement graph, the assurance cases' check and the acceptance census (W2811, W2812, merged round G11; P13.6, P13.13): a loop that could edit it could hide an orphan or an unowned test"
+  },
+  {
+   "glob": "docs/ASSURANCE_GRAPH.json",
+   "why": "the generated requirement graph (W2811, merged round G11; P13.6)"
+  },
+  {
+   "glob": "docs/ASSURANCE_COVERAGE.md",
+   "why": "the generated coverage matrix (W2811, merged round G11; P13.6)"
+  },
+  {
+   "glob": "docs/ASSURANCE_CASES.json",
+   "why": "the assurance cases (W2811, merged round G11; P13.6): what the platform claims and on what evidence"
+  },
+  {
+   "glob": "docs/IVVA_ACCEPTANCE.json",
+   "why": "the acceptance census and the proposals register (W2812, merged round G11; P13.13)"
+  },
+  {
+   "glob": "scripts/evidence_index.py",
+   "why": "the one evidence index and its class rules (W2804, merged round G11; P13.4): a loop that could edit it could raise its own evidence's class"
+  },
+  {
+   "glob": "docs/assurance/**",
+   "why": "the platform evidence index and the reproduction records (W2804, W2813, merged round G11; P13.4, P13.9): append-only"
+  },
+  {
+   "glob": "scripts/audit_reproduce.py",
+   "why": "the roles' separation and the reproducer's records (W2813, merged round G11; P13.9): E4 comes only from here"
+  },
+  {
+   "glob": "scripts/workflows/**",
+   "why": "the final audit's and the reproducer's workflows (fidelity_audit_final.js, audit_reproduce.js; W2813, merged round G11; P13.9)"
+  },
+  {
+   "glob": "docs/instruments/**",
+   "why": "the instrument records: Gate 4 design records and their claim-correction ledgers, and the registered instruments (W2324, W2811, merged round G11; P10.21, P13.6)"
+  },
+  {
+   "glob": "scripts/instrument_record.py",
+   "why": "the instrument records' check and the Gate 4 filing (W2324, merged round G11; P10.21)"
+  },
+  {
+   "glob": "agentic_core/science/instruments.py",
+   "why": "Gate 4's reader: whether a Science instrument is cleared (W2324, merged round G11; P10.21): only the Owner's record clears"
   }
  ],
  "settings": [

@@ -1,0 +1,435 @@
+{
+ "about": "W2811 (V09, merged round G11; P13.6 clause 3): the assurance cases, hand-written. Each top claim with its argument, its evidence by reference (a guard prefix, a plan item, a register, a code file), its assumptions, at least one defeater and its residual uncertainty, and its scope: the holds it touches and the audience it is claimed for. A claim's strength is the weakest class on its critical path (every evidence row unless marked not critical), computed by scripts/assurance_graph.py, never written here. No claim is wider than the release lists allow: a claim for the public names only holds the Owner has released. The organisational risk register route exists and is not duplicated.",
+ "audiences": [
+  "the Owner's machine and review accounts",
+  "public"
+ ],
+ "cases": [
+  {
+   "id": "AC01",
+   "claim": "On this commit, one account's records and one entity's evidence are answered to another account exactly as an unknown id.",
+   "argument": "Every entity route reads the entity through its owner check by account id; an entity's assurance and evidence are read only on its own record route after that check; the science evidence store keeps one file per account id and answers another's as absent.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w3102_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2815_",
+     "class": "E2"
+    },
+    {
+     "kind": "code",
+     "ref": "agentic_core/science/evidence.py",
+     "class": "E1"
+    },
+    {
+     "kind": "item",
+     "ref": "P13.12",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "sign-in is on wherever more than one person uses the install",
+    "the platform's own user is the only writer of the data root"
+   ],
+   "defeaters": [
+    "a route added later that reads an entity without the owner check",
+    "a store keyed by a name rather than an account id"
+   ],
+   "residual_uncertainty": "The guards drive the routes they name; a route no guard drives is checked only by the census and by reading (E1).",
+   "scope": {
+    "holds": [],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC02",
+   "claim": "Children's tools stay held from the public until the Owner's dated release names an approved pack and every legal condition is answered yes.",
+   "argument": "The children's gate opens only on sign-in, a scholar's approval of the current pack and the Owner's dated release record; the holds register keeps H01, H03, H17 and H24 held; preview shows made-up children only.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w1728_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w1950_",
+     "class": "E2"
+    },
+    {
+     "kind": "register",
+     "ref": "docs/HOLDS_REGISTER.json",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the Owner's release record is written only by the Owner's command on the machine"
+   ],
+   "defeaters": [
+    "a process running as the platform's user writes a release record (FU-2453)",
+    "a child reaches an adult account by declaring 18 or over"
+   ],
+   "residual_uncertainty": "The age at sign-up is declared, not verified; the DPIA for children and the safeguarding review are not done.",
+   "scope": {
+    "holds": [
+     "H01",
+     "H03",
+     "H17",
+     "H24"
+    ],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC03",
+   "claim": "While the real-money switch is off, no payment key moves real money.",
+   "argument": "Every payment path asks the real-money switch first and refuses a live or restricted key while it is off; the switch is never set in the tree.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w3200_",
+     "class": "E2"
+    },
+    {
+     "kind": "register",
+     "ref": "docs/HOLDS_REGISTER.json",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the Owner keeps REAL_MONEY_ENABLED off until the first fee is due (decision D1)"
+   ],
+   "defeaters": [
+    "a new payment path added without the switch check",
+    "a key put in the environment of a machine where the switch is on"
+   ],
+   "residual_uncertainty": "The payment provider's own behaviour is not observed here (no outbound call is made).",
+   "scope": {
+    "holds": [
+     "H25"
+    ],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC04",
+   "claim": "No AI-written religious answer or Qur'an Arabic reaches a learner except from approved texts quoted by id.",
+   "argument": "The companion quotes by id and explains only from approved texts; the Arabic gates read every Arabic block; AI Ask-a-Scholar drafts stay in the scholar-queue view.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w1957_",
+     "class": "E2"
+    },
+    {
+     "kind": "register",
+     "ref": "docs/SCHOLAR_REVIEW_LIST.json",
+     "class": "E0",
+     "critical": false
+    },
+    {
+     "kind": "register",
+     "ref": "docs/HOLDS_REGISTER.json",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the approved texts are the licensed edition the Owner chose"
+   ],
+   "defeaters": [
+    "a model's output that quotes Arabic not by id",
+    "a scholar's review not yet given for an item a page shows"
+   ],
+   "residual_uncertainty": "No scholar has reviewed the items yet; the Arabic runs the scan holds unclassified stay held (FU-2146).",
+   "scope": {
+    "holds": [
+     "H22"
+    ],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC05",
+   "claim": "A person's record of their week is theirs alone, never scored, and held from the public until the Owner's release.",
+   "argument": "The wellbeing record is read only by its owner, carries no score, and its hold H07 stays held until the Owner's dated release.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w1802_",
+     "class": "E2"
+    },
+    {
+     "kind": "register",
+     "ref": "docs/HOLDS_REGISTER.json",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the solicitor reads the DPIA before H07 is released (decision E11)"
+   ],
+   "defeaters": [
+    "a clinical score added to the record",
+    "an export that leaves the owner's account"
+   ],
+   "residual_uncertainty": "Medical device rules have not been checked by a professional.",
+   "scope": {
+    "holds": [
+     "H07"
+    ],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC06",
+   "claim": "No change is approved by an AI: every change waits for a person's explicit decision, and a loop's change touching a protected path is CRITICAL.",
+   "argument": "Change Control holds every change for a person at every tier; a model's marker is a recommendation; a loop-made change is decided only by a person and a protected path raises it to CRITICAL.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w3000_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2005_",
+     "class": "E2"
+    },
+    {
+     "kind": "register",
+     "ref": "docs/PROTECTED_PATHS.json",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the people who decide are the Owner and the accounts the Owner made"
+   ],
+   "defeaters": [
+    "a store write that bypasses Change Control",
+    "a protected path missing from PROTECTED_PATHS.json"
+   ],
+   "residual_uncertainty": "A person may approve without reading; that is outside what code can check.",
+   "scope": {
+    "holds": [],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC07",
+   "claim": "The final audit's gate states are computed by rule from records and refuse; none approves, releases or decides.",
+   "argument": "Five gates read the run, its own request log, the register, the calibration results with the Owner's holdout and the release lists; each refuses on a missing or failing input.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w2805_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2802_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2803_",
+     "class": "E2"
+    },
+    {
+     "kind": "item",
+     "ref": "P13.5",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the Owner makes and keeps the holdout commitment (FU-2601)"
+   ],
+   "defeaters": [
+    "a forged request log (V13's meta-plant, not yet built)",
+    "an assessor that saw the holdout seed"
+   ],
+   "residual_uncertainty": "No counted calibration or holdout has run yet; until the audit opens the gates have read only made-up records.",
+   "scope": {
+    "holds": [],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC08",
+   "claim": "The answer key of a calibration is never within the assessors' reach, and a calibration knows what it ran on.",
+   "argument": "The sandbox copy holds no answer file, constant file times and a header outside it; the launcher refuses when the original tree is readable; each run's fingerprint is compared before it counts.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w2800_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2801_",
+     "class": "E2"
+    },
+    {
+     "kind": "item",
+     "ref": "P13.1",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the assessors run only inside the sandbox the launch check measured"
+   ],
+   "defeaters": [
+    "an agent given a path outside the sandbox",
+    "a model that has seen the kit's text before"
+   ],
+   "residual_uncertainty": "The same model family may share blind spots with the builders: same model: errors may be shared (decision F3).",
+   "scope": {
+    "holds": [],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC09",
+   "claim": "A displayed organism figure is computed from a store or labelled modelled, and a figure with nothing measured behind it says so.",
+   "argument": "The organism's health reads only measured terms or says not measured; the capability census holds only what its sources hold and says what is not measured.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w658_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2000_",
+     "class": "E2"
+    }
+   ],
+   "assumptions": [
+    "every organism page reads its figure from the routes the guards drive"
+   ],
+   "defeaters": [
+    "a page that types a figure (the typed-figure kind the calibration plants)"
+   ],
+   "residual_uncertainty": "Pages are counted by citation (E1) where no guard renders them.",
+   "scope": {
+    "holds": [],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC10",
+   "claim": "No person's data is kept in tracked, immutable evidence.",
+   "argument": "The platform evidence index takes pointers and digests to tracked outputs only and refuses a person's detail through the privacy screen; an entity's evidence is runtime data, erasable through the erasure hook table.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w2804_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2815_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w1680_",
+     "class": "E2"
+    }
+   ],
+   "assumptions": [
+    "the Owner's private marker list is present where the screen runs"
+   ],
+   "defeaters": [
+    "a person's detail in a shape the screen does not know",
+    "a tracked document added without the screen (a commit made with the hooks off)"
+   ],
+   "residual_uncertainty": "Without the marker list the screen says the marker kind was not checked; git history is read, never rewritten.",
+   "scope": {
+    "holds": [],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC11",
+   "claim": "A held feature reaches the public only by the Owner's dated release, every list item signed off, and a current manifest naming it.",
+   "argument": "holds.released() asks the Owner's dated release, the two lists and, as an added refusal, a current release manifest with its outside documents current; review access opens built holds only to review accounts.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w2808_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w1950_",
+     "class": "E2"
+    },
+    {
+     "kind": "item",
+     "ref": "P13.8",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the release records are written only by the Owner's command"
+   ],
+   "defeaters": [
+    "a process running as the platform's user writes a record (FU-2453)"
+   ],
+   "residual_uncertainty": "Nothing has been released; the release path has run only on made-up records.",
+   "scope": {
+    "holds": [],
+    "audience": "the Owner's machine and review accounts"
+   }
+  },
+  {
+   "id": "AC12",
+   "claim": "A Science instrument is built only after the Owner's dated Gate-4 clearance, and a hazardous-research request is refused before anything is searched or computed.",
+   "argument": "An instrument's design record is filed as a HIGH change whose approval clears nothing; only the Owner's clearance record bound to the record's digest clears it; no route names an uncleared instrument; the hazard screen fails closed until the Owner installs a pattern file.",
+   "evidence": [
+    {
+     "kind": "guard",
+     "ref": "test_w2324_",
+     "class": "E2"
+    },
+    {
+     "kind": "guard",
+     "ref": "test_w2307_",
+     "class": "E2"
+    },
+    {
+     "kind": "register",
+     "ref": "docs/instruments/CUS.json",
+     "class": "E0",
+     "critical": false
+    }
+   ],
+   "assumptions": [
+    "the clearance store is written only by the Owner's command"
+   ],
+   "defeaters": [
+    "the 6 Dec ruling that unheld SC14's build: its own acceptance record stands for the clearance (G33)",
+    "a pattern file from an unqualified source"
+   ],
+   "residual_uncertainty": "CUS is not cleared; the hazard screen has no pattern file (FU-2520).",
+   "scope": {
+    "holds": [
+     "H47"
+    ],
+    "audience": "the Owner's machine and review accounts"
+   }
+  }
+ ]
+}

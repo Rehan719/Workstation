@@ -1,0 +1,62 @@
+{
+ "kind": "science-instrument-design",
+ "name": "CUS",
+ "about": "W2324 (SC13, merged round G11; P10.21): the Instrument Design Record of CUS, the Science-domain instrument the Science mandate of 4 Dec 2026 names CUS, filed for Gate 4 (MQ9, ruled 4 Dec). A design only: nothing of it is built, and it is cleared only by the Owner's dated clearance record (agentic_core/science/instruments.py says how). Its increments 1-2 (P10.22) are SC14's.",
+ "is": "a Science-domain Instrument composed through the Instrument Cell and the fabric",
+ "is_not": [
+  "an entity",
+  "an organism",
+  "a platform",
+  "a sovereign AI",
+  "a fabric",
+  "a governance body",
+  "a Chief, Board or CEO",
+  "a physical research system"
+ ],
+ "question": "Can a person look at physical quantities across scales, and at a few classical relationships, with every value traced to a source row and every computed case checked against its benchmark, without any claim that the scales or the relationships are unified?",
+ "existing_capabilities_considered": [
+  "the modelling engine (agentic_core/science/model.py, P10.19): declared models, units, ODEs, fitting and sensitivity, never eval",
+  "the restricted expression grammar (agentic_core/simulation/expr.py)",
+  "the model benchmarks register (docs/SCIENCE_MODEL_BENCHMARKS.json)",
+  "the register of sources (docs/SOURCES.json)",
+  "the Instrument Cell over the fabric's registry (agentic_core/api/instrument_cell.py, P3.31)",
+  "the statistics workspace (agentic_core/science/stats.py, P10.18) for any later comparison with a null model"
+ ],
+ "new_function": "Two increments only, after the clearance (P10.22, SC14): a Scale Navigator showing a sourced table of physical scales on a log axis with units and no implied continuity between scales; and a Pattern Explorer that runs a few classical cases (undamped and damped oscillator, Kepler two-body orbit, 1D heat diffusion, 1D wave) as declared models through the modelling engine, each against its analytic or published benchmark. Later increments are listed and not built (see limits).",
+ "inputs_and_outputs": "Inputs: rows of a sourced reference table (each value with its SOURCES.json row and licence); a declared model in P10.19's form (variables, units, assumptions, domain of validity, boundary conditions, references). Outputs: a table or a plot read from those rows; a run record with its classification (deterministic-numerical, illustrative, or validated only against a recorded benchmark), the convergence check at two step sizes, the error and the stability statement. Nothing is written into a person's records by the instrument itself.",
+ "method": "Values are read, never typed: a scale value without its source row is not shown. A relationship is a P10.19 declared model; each classical case is run at two step sizes and compared with its benchmark within the tolerance recorded beside the benchmark. Any later comparison across scales uses a stated null model and multiple-comparison control (P10.18).",
+ "architecture": "A Science-domain instrument registered with the Instrument Cell (agentic_core/api/instrument_cell.py) and composed through the fabric: it calls the modelling engine and reads the registers; it adds no engine, store, job or model of its own. Its routes, if cleared, sit under the Science router and pass the hazard screen like every modelling request.",
+ "dependencies_with_licences": [
+  {
+   "name": "the platform's own modelling engine and grammar (agentic_core/science/model.py, agentic_core/simulation/expr.py)",
+   "licence": "the platform's own code (all rights reserved)",
+   "what": "declared models, units and solvers"
+  },
+  {
+   "name": "SciPy, already locked for the modelling engine",
+   "licence": "BSD-3-Clause",
+   "what": "the ODE solver the engine already uses"
+  },
+  {
+   "name": "NumPy, already locked",
+   "licence": "BSD-3-Clause",
+   "what": "arrays the engine already uses"
+  }
+ ],
+ "resource_envelope": "The modelling engine's own limits (agentic_core/sandbox/contain.py science profiles): CPU only, one run at a time per request, the engine's step and time caps; a scale table of at most a few hundred rows. No GPU, cluster or outside compute.",
+ "permissions": "Adults only, as every Science route; no child account reaches it. Read-only over the registers; a run record is the person's own. No outbound call: no provider is asked anything by this instrument.",
+ "risks": [
+  "A figure or claim read as more than it is (the claim-correction ledger fixes each surface's wording, and a refused figure is never shown).",
+  "A sourced value whose licence does not allow display (shown only when its SOURCES.json row permits it).",
+  "A classical case presented as a discovery about the world (it is a benchmarked textbook case, said so)."
+ ],
+ "limits": "No unified theory and no claim of one; no 'match' percentages between scales; no QPU, HPC, cloud compute, laboratory or instrument control; no autonomous experiment. Listed and NOT built: comparative analytics with a null model and multiple-comparison control; anomaly flags against a stated null (never 'discovery'); sonification with a recorded mapping and a text alternative; bounded small quantum models solved classically; tensor networks (rejected for this programme on the machine's size).",
+ "verification": "Each classical case matches its benchmark within its stated tolerance at two step sizes; every scale value resolves to a source row; a census of the surfaces finds no refused figure and none of the words 'unified', 'match %' or 'quantum hardware' (P10.22's ACCEPT, SC14's guard).",
+ "acceptance": "P10.22's ACCEPT, read by the increment's guard; and before any of it, this record cleared by the Owner's dated clearance record bound to its digest and its Change Control filing.",
+ "failure": "A case outside its tolerance is shown as failed with both numbers, never hidden; a value without a source row is not shown and the gap is said; a run past the engine's limits stops and says which limit.",
+ "recovery": "A failed case's benchmark or tolerance is corrected only through a reviewed change to the benchmarks register; nothing is retried silently.",
+ "rollback": "The instrument is withdrawn by the Owner's withdrawal of the clearance record (a later record of their command); its hold (H47) stays built false until an increment lands, and every surface then reads 'not cleared'. No data of a person's depends on it.",
+ "approver": "the Owner alone, by a dated clearance record written by their command on the machine (Gate 4)",
+ "status": "design recorded; not cleared; nothing built",
+ "claims_ledger": "docs/instruments/CUS_CLAIMS.json"
+}

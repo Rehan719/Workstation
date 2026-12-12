@@ -218,8 +218,24 @@ def _hold_title(vsb_id: str, source: str) -> str:
     if source == PAYOUT_SOURCE:
         # Owner ruling 2026-10-12 - one hold per account, and the title names the account
         return PAYOUT_HOLD_TITLE_PREFIX + vsb_id
-    return (("[economy] material transfer — " + vsb_id) if source == "transfer"
+    return ((TRANSFER_HOLD_TITLE_PREFIX + vsb_id) if source == "transfer"
             else _HOLD_TITLE_PREFIX + vsb_id)
+
+
+#  FU-2125 (W2324, merged round G11) - EVERY ECONOMY HOLD'S TITLE, IN ONE LIST, which Change Control reserves whole
+#  (agentic_core/api/change_control.py submit_change: a submitted change titled so is refused 422 and the sentence names
+#  each). The capital fund reversal's title (W861) was the one a hold carried and Change Control did not reserve; a new
+#  hold class is reserved by adding its prefix here. Each is reserved by its words before the separator, in lower case.
+TRANSFER_HOLD_TITLE_PREFIX = "[economy] material transfer — "
+HOLD_TITLE_PREFIXES = (_HOLD_TITLE_PREFIX, TRANSFER_HOLD_TITLE_PREFIX, CONTRACT_HOLD_TITLE_PREFIX,
+                       PAYOUT_HOLD_TITLE_PREFIX, FUND_HOLD_TITLE_PREFIX, PAY_RUN_HOLD_TITLE_PREFIX,
+                       POSTING_REVERSAL_HOLD_TITLE_PREFIX, INVOICE_HOLD_TITLE_PREFIX, FUND_REVERSAL_HOLD_TITLE_PREFIX)
+
+
+def reserved_titles() -> Tuple[str, ...]:
+    """FU-2125 - each economy hold's title as Change Control reserves it: its words before the separator, lower case,
+    in HOLD_TITLE_PREFIXES order."""
+    return tuple(re.sub(r"\s*[—-]\s*$", "", p).strip().lower() for p in HOLD_TITLE_PREFIXES)
 
 
 def _restore_consumed_approval(consumed: Optional[Dict[str, Any]], *, vsb_id: str, reason: str) -> Optional[str]:

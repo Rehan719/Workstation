@@ -1,0 +1,17 @@
+{
+ "kind": "registered",
+ "name": "CENSUS_PARTITION",
+ "what": "the audit's census partitioned into slices",
+ "intended_use": "to show every route and page is in exactly one slice, so a slice-by-slice audit covers the census",
+ "limits": "covers routes and pages only (jobs, stores and switches are read from the capability census); a page App.tsx writes inline is one surface",
+ "invalidation": "a route or page is added or moved, or AUDIT_SLICES.json changes: the partition is run again and a surface in no slice refuses",
+ "sources": [
+  "scripts/audit_census_partition.py",
+  "docs/AUDIT_SLICES.json"
+ ],
+ "guards": [
+  "test_w970_",
+  "test_w977_"
+ ],
+ "built_by": "W970, W977"
+}

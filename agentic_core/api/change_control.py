@@ -554,6 +554,10 @@ _TIER_MAP: dict[str, ImpactTier] = {
     # P5.3 (W941) - a claim that an output is wrong is decided only by a person: a review or a rule closing it would
     # answer nobody (the tier is put to the Owner, with this recommendation)
     "support_claim":        "CRITICAL",
+    #  W2324 (SC13, merged round G11; P10.21, MQ9) - a Science instrument's Gate 4 design record is filed as a HIGH
+    #  change (a review's approval waits for Board ratification). Approving it clears nothing: only the Owner's dated
+    #  clearance record does (agentic_core/science/instruments.py, owner_records instrument-clearance)
+    "instrument_design":    "HIGH",
 }
 
 
@@ -1395,24 +1399,18 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
     # W502 (FU-035) — the contract-settlement hold title is reserved with the other two. A new hold
     # title that is NOT reserved here is one a submitted change can impersonate, which is the W463
     # hole this check exists to close.
-    if req.change_type == "economy_material" or _title.startswith(("[economy] material distribution",
-                                                                    "[economy] material transfer",
-                                                                    "[economy] material contract settlement",
-                                                                    # Owner ruling 2026-10-12 - and the payout's
-                                                                    "[economy] owner payout",
-                                                                    # FU-794 - the fund's hold title, reserved too
-                                                                    "[economy] capital fund allocation",
-                                                                    # W1801 - and the pay run's
-                                                                    "[economy] pay run",
-                                                                    # W1803 - and a posting's reversal
-                                                                    "[economy] posting reversal",
-                                                                    # W1804 - and an invoice's settlement
-                                                                    "[economy] invoice settlement")):
+    #  FU-2125 (W2324, merged round G11) - the reserved titles are the economy's own list (governance.HOLD_TITLE_PREFIXES:
+    #  the distribution's, the transfer's, the contract settlement's, the payout's (Owner ruling 2026-10-12), the fund
+    #  allocation's (FU-794), the pay run's (W1801), the posting reversal's (W1803), the invoice settlement's (W1804) and
+    #  the capital fund reversal's (W861), which was the one a hold carried and this check did not reserve), so a hold
+    #  class added there is reserved here by the same line
+    from agentic_core.economy.governance import reserved_titles as _reserved2125
+    _titles2125 = _reserved2125()
+    if req.change_type == "economy_material" or _title.startswith(_titles2125):
         #  W760 (FU-883) - the sentence names EVERY reserved title, the payout's and the fund's included
         raise HTTPException(status_code=422, detail=(
-            "change_type 'economy_material' and the titles '[economy] material distribution', '[economy] material "
-            "transfer', '[economy] material contract settlement', '[economy] owner payout', '[economy] capital "
-            "fund allocation', '[economy] pay run', '[economy] posting reversal' and '[economy] invoice settlement' "
+            "change_type 'economy_material' and the titles "
+            + ", ".join(f"'{t}'" for t in _titles2125[:-1]) + f" and '{_titles2125[-1]}' "
             "are reserved for the economy's own holds, which it files and keeps current itself; run the action (a "
             "cycle, transfer, settlement, payout, allocation, pay run, reversal or invoice settlement) and "
             "decide the hold it files in "

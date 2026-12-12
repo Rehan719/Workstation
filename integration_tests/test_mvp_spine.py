@@ -137681,7 +137681,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  P9.5), built and held as a gate (found by its `what` in test_w2205_)
     #  CHANGED ON PURPOSE (2026-12-06, W2304): H46, scholarly retrieval and the Science Discover and
     #  Verify tabs (merged round SC03, P10.5), built and held as a gate (found by its `what` in test_w2304_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 47)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-12, W2324, merged round G11): H47, CUS (P10.21's HS-6), designed and not built,
+    #  held as a gate (found by its `what` in test_w2324_the_design_record_, with its release-list item)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 48)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}

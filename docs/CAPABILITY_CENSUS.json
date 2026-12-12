@@ -23776,6 +23776,22 @@
    "nature": "not classified"
   },
   {
+   "id": "hold:H47",
+   "kind": "hold",
+   "owner": "docs/HOLDS_REGISTER.json",
+   "what": "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H47"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "realm:developing",
    "kind": "realm",
    "owner": "agentic_core.taxonomy",
@@ -55299,6 +55315,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:owner_instrument_clearances.json",
+   "kind": "store",
+   "owner": "agentic_core/science/instruments.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#owner_instrument_clearances.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/science/instruments.py:clearance_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:owner_release_manifests.json",
    "kind": "store",
    "owner": "agentic_core/holds.py",
@@ -70240,7 +70287,8 @@
      "agentic_core/holds.py",
      "agentic_core/owners_terminal.py",
      "agentic_core/religious_domain/approval_pack.py",
-     "agentic_core/religious_domain/consent.py"
+     "agentic_core/religious_domain/consent.py",
+     "agentic_core/science/instruments.py"
     ],
     "stores": []
    },
@@ -71323,6 +71371,18 @@
     "stores": [
      "store:science/hazard_screen/patterns.json",
      "store:science/hazard_screen/record.jsonl"
+    ]
+   },
+   {
+    "file": "agentic_core/science/instruments.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/config.py",
+     "agentic_core/holds.py"
+    ],
+    "stores": [
+     "store:owner_instrument_clearances.json"
     ]
    },
    {

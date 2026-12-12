@@ -33986,8 +33986,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2324",
       "note": "",
       "slot_source": "P5.9 (an entity's money on paper): the economy holds' titles",
       "tier": 2,
@@ -33996,7 +33996,12 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "closed_on": "2026-12-12",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in merged round G11 (W2324): agentic_core/economy/governance.py holds every economy hold's title prefix in one list (HOLD_TITLE_PREFIXES, the capital fund reversal's among them) and reserved_titles(); agentic_core/api/change_control.py reserves that list whole, so a submitted change titled as any economy hold, the capital fund reversal's included, is refused (422) and the sentence names each title. test_w760_'s sentence still holds (it names the payout's and the fund allocation's). Held by test_w2324_fu2125_. Learned: nothing new was learned",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2126",
@@ -41791,6 +41796,172 @@
       "close_note": "Built in G05 (W2317). agentic_core/simulation/expr.py is the one restricted grammar (numbers, declared names, + - * / ** and unary signs, and exp, log, sqrt, sin, cos, tan, tanh, abs of one argument; every other node refused by name; parsed by ast and folded, never eval, sympify or lambdify), for W1925 to adopt. agentic_core/science/model.py declares a model as data, checks units and dimensions with its own closed SI table before anything runs (Pint is not installed and SymPy is an Owner-removed dependency, FU-604; FU-2522), integrates with scipy.integrate.solve_ivp reporting the method, tolerances, status, message and evaluation count, does differentiation, folding and a linear solve on the grammar's trees, least-squares fitting with t intervals and one-at-a-time sensitivity, screens the declared names through the hazard screen, and classes every run deterministic-numerical, illustrative, or validated only against a benchmark in docs/SCIENCE_MODEL_BENCHMARKS.json (closed forms: a harmonic oscillator, first-order decay, logistic growth); never AI, never a forecast. W1927 has not landed, so clause 6 waits for it. Held by test_w2317_the_modelling_engine_runs_declared_models_with_units_checked_first_and_never_runs_code. Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2660",
+      "title": "Whether CUS is cleared at Gate 4 is the Owner's act, by a dated record at their own terminal",
+      "why": "W2324 (merged round G11) recorded CUS's Instrument Design Record (docs/instruments/CUS.json, its eighteen fields) and its claim-correction ledger (docs/instruments/CUS_CLAIMS.json), and built Gate 4 for any Science instrument: the design is filed as a HIGH Change Control change (python scripts/instrument_record.py file CUS) whose approval clears nothing, and only the Owner's dated clearance record bound to the record's digest and that filing clears it. No round, review, Board or AI clears an instrument, and none is cleared. The Owner's ruling of 6 Dec (about 18:05, no holds for build rounds including SC14) places SC14's increments before the audit with their own acceptance record (merged round G33); the page keeps reading 'design recorded; not cleared; nothing built' until the Owner's record. ACCEPT: the Owner reads both files whole; if they clear CUS, on the machine they run python scripts/instrument_record.py file CUS, then python -m agentic_core.owner_records instrument-clearance release --instrument CUS --change <the change id> with the two attestations, at their own terminal; or they say it stays not cleared, and this row closes on that word, dated. Default if they say nothing: not cleared.",
+      "source": "G11 (W2324, SC13; P10.21)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/instruments/CUS.json",
+        "agentic_core/science/instruments.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2661",
+      "title": "Whether to build the status vector (P13.7) after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. P13.7's status vector was cut to the post-release proposals register (the IVVA 2.0 design, section 7). The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2662",
+      "title": "Whether to build entity manifests and dossiers (W2816) after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. W2816's entity manifest and dossier were cut to the post-release proposals register (the IVVA 2.0 design). The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2663",
+      "title": "Whether to build the assurance cost register file after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. P13.15 keeps assurance costs as a section of the Owner briefing; a separate cost register file is a post-release proposal. The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2664",
+      "title": "Whether to build formal methods for the assurance work after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. formal methods were listed by the mandate and placed in the post-release proposals register (the IVVA 2.0 design, section 1). The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2665",
+      "title": "Whether to build standards crosswalks beyond headings (ISO, OWASP, WCAG) after public release is the Owner's decision, unasked until then",
+      "why": "W2812 (merged round G11) made docs/IVVA_ACCEPTANCE.json, whose proposals register lists each post-release proposal with its state; P13.13 asks an owner-gated row by title for each the Owner has not ruled. the crosswalks are mapping by headings only (V09); fuller crosswalks are a post-release proposal. The Owner's decision G1 of 11 Dec confirmed OD-N1's default: not built until the Owner says. ACCEPT: after public release (or after the first outside reviewer), the Owner says yes or no; on a yes a round is planned for it; on a no the row closes, dated. Nothing is built before then.",
+      "source": "G11 (W2812, V09; P13.13: the post-release proposals register)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2666",
+      "title": "An outside reviewer's access expires and is scoped, as the Owner ruled on 11 December (decision C18), and is not built yet",
+      "why": "W2812 (merged round G11) lists reviewer access expiry and scope in the proposals register of docs/IVVA_ACCEPTANCE.json as ruled: the Owner's decision C18 (OD-N1, 11 Dec) is to build the expiring reviewer access and skip the dormant assurance job. P13.17 had placed it after public release, with the Owner's revoke (W1672) ending a reviewer's access until then. No round of the merged plan names it. ACCEPT: a reviewer account made by the Owner carries an expiry and a scope; past the expiry, or outside the scope, every route answers as for no account; the Owner's revoke still ends it at once; built before the first outside reviewer is invited (decision F4).",
+      "source": "G11 (W2812, V09; the proposals register; decision C18)",
+      "found": "2026-12-12",
+      "files": [
+        "docs/IVVA_ACCEPTANCE.json",
+        "agentic_core/auth/core.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "reviewer access expiry and scope are P13.17's post-release proposal, which the Owner's decision C18 (11 Dec) turned into a build before the first outside reviewer",
+      "tier": 2
+    },
+    {
+      "id": "FU-2667",
+      "title": "The CUS page in the Science Hub's Explore tab, stating 'design recorded; not cleared; nothing built' with the ledger's rejected and refused rows, is not built",
+      "why": "W2324 (merged round G11) built Gate 4, CUS's design record and ledger, and the view the page reads (agentic_core/science/instruments.py explore_view: the status sentence and the rejected and refused rows by the wording a surface must use). The merged plan opens the Science Hub page once, in G15 (W2311, the Hub tabs), so the page and its read route are not built here and P10.21 is not marked done. ACCEPT: the Explore tab's CUS page reads explore_view through a read-only Science route (no route path names CUS while it is not cleared: the census in test_w2324_), shows the not-cleared sentence and the rejected and refused rows, never the refused figure; then P10.21 is marked done.",
+      "source": "G11 (W2324, SC13; P10.21 clause 5)",
+      "found": "2026-12-12",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "agentic_core/science/instruments.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "clause 5 of P10.21, the CUS page in the Explore tab; the page file is G15's (merged plan: ScienceHub.tsx, opened once)",
+      "tier": 2,
+      "batched_into": {
+        "round": "W2311",
+        "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "by": "W2324",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "FU-2668",
+      "title": "The reproducer is built and has never run: no finding is E4 until it reproduces one",
+      "why": "W2813 (merged round G11) built the roles' separation check, the reproducer's packet (the raw evidence only), its workflow (scripts/workflows/audit_reproduce.js, slot reproducer-slot-D) and its record (E4 only for what it reproduced), and ran nothing, as the build rules say: no agent was run and no audit has a sealed run record yet. ACCEPT: at the final audit, on every harm-slice finding and the printed sample elsewhere, the coordinator makes a fresh sandbox, launch-checks it, runs the reproducer workflow with the packet, and records it with python scripts/audit_reproduce.py record; the evidence index takes E4 entries only from that record.",
+      "source": "G11 (W2813, V10; P13.9)",
+      "found": "2026-12-12",
+      "files": [
+        "scripts/audit_reproduce.py",
+        "scripts/workflows/audit_reproduce.js"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reproducer first runs on the audit's own findings, which P13.19 (W2819) opens",
+      "tier": 2
     }
   ],
   "routes": [

@@ -1,0 +1,16 @@
+{
+ "kind": "registered",
+ "name": "OPS_DRILLS",
+ "what": "the operations drills: restore, recovery and erasure in a sandbox",
+ "intended_use": "to measure that a snapshot restores, recovery meets its stated objectives and an erased person stays erased",
+ "limits": "drills run in a sandbox on made-up records; the release machine's own drill is the Owner's act at the deploy sitting",
+ "invalidation": "the snapshot format, the restore path or the erasure journal changes: the drills are run again",
+ "sources": [
+  "docs/OPS_DRILLS.json"
+ ],
+ "guards": [
+  "test_w2114_",
+  "test_w2115_"
+ ],
+ "built_by": "W2114, W2115 (G06)"
+}

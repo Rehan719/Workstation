@@ -56,6 +56,15 @@ and writable by no group or other user (the writer leaves it 0600). A record's `
 running as the platform's own user could still write the store; an Owner's signature by a key kept off the machine is
 FU-2453.
 
+W2324 (SC13, merged round G11; P10.21) adds the kind "instrument-clearance": the Owner's Gate-4 clearance of a Science
+instrument, bound to the digest of its design record and ledger (docs/instruments/NAME.json, NAME_CLAIMS.json) and to
+the HIGH Change Control change that files it (scripts/instrument_record.py file NAME). It is written only here, read by
+agentic_core/science/instruments.py cleared(), and withdrawn by its fingerprint like the two kinds above:
+
+    python scripts/instrument_record.py file CUS                     # the HIGH filing; prints its change id
+    python -m agentic_core.owner_records instrument-clearance release --instrument CUS --change cca-0123456789 \
+        --attest design_record_read_whole=yes:2027-01-04 --attest nothing_claimed_beyond_the_ledger=yes:2027-01-04
+
 W2802 (V03, merged round G02; P13.2) adds the kind `holdout`: the Owner's withheld holdouts with clean controls (the
 operators, the selection, the commitment and the scoring are scripts/audit_mutations.py's). It is the Owner's command
 ONLY, typed at their own terminal; THE AI COORDINATOR NEVER INVOKES IT, and every action refuses unless stdin is a
@@ -242,12 +251,41 @@ def _document_kind() -> Dict[str, Any]:
             "fingerprint": "digest", "fields": _document_subject}
 
 
+def _clearance_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
+    """W2324 (SC13, merged round G11; P10.21) - the Owner's Gate-4 clearance of a Science instrument: bound to the
+    digest of its design record and ledger as they are now, and to the Change Control change that is its HIGH filing.
+    A record that does not read whole, or a change that is not its filing, is refused and nothing is written."""
+    from agentic_core import holds as H
+    from agentic_core.science import instruments as I
+    if action == "withdraw":
+        return _withdrawn_subject(H, I.clearance_records, "design_digest", given, "instrument clearance")
+    try:
+        fields = I.clearance_fields(given)
+        digest = I.design_digest(fields["instrument"])
+        I.clearance_records()                                # a store not read whole: nothing is added to it
+    except ValueError as why:
+        raise Refused(str(why)) from None
+    why = I.change_problem(fields["change"], fields["instrument"], digest)
+    if why:
+        raise Refused(f"the change is not this record's Gate 4 filing: {why}")
+    return {"design_digest": digest, **fields}
+
+
+def _clearance_kind() -> Dict[str, Any]:
+    """W2324 (SC13) - the Owner's Gate-4 clearance of a Science instrument (agentic_core/science/instruments.py)."""
+    from agentic_core.science import instruments as I
+    return {"path": I.clearance_path, "record_kind": I.CLEARANCE_KIND,
+            "attestations": dict(I.CLEARANCE_ATTESTATIONS), "fingerprint": "design_digest",
+            "fields": _clearance_subject}
+
+
 KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "children-release": _children_kind,
     "qep-optin-wording": _wording_kind,               # W1729
     "qep-privacy-terms-signoff": _signoff_kind,       # W1729
     "release-manifest": _manifest_kind,               # W2808
     "external-document": _document_kind,              # W2808
+    "instrument-clearance": _clearance_kind,          # W2324 (SC13, G11)
 }
 
 
@@ -335,7 +373,7 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
 def _what(k: Dict[str, Any]) -> str:
     """W1729 - what a kind's fingerprint is the fingerprint of, in the command's words."""
     return {"wording_hash": "wording", "subject": "subject", "manifest_hash": "manifest",
-            "digest": "document"}.get(k.get("fingerprint", "pack_hash"), "pack")
+            "digest": "document", "design_digest": "design record"}.get(k.get("fingerprint", "pack_hash"), "pack")
 
 
 def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
@@ -351,8 +389,9 @@ def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
 
 def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """W2808 - the subject the Owner states on the command line for a kind that takes one; refused for any other."""
-    named = {n: getattr(args, n) for n in ("manifest", "file", "doc_kind", "issuer", "issued", "expiry", "fingerprint")
-             if getattr(args, n) is not None}
+    named = {n: getattr(args, n, None) for n in ("manifest", "file", "doc_kind", "issuer", "issued", "expiry",
+                                                 "fingerprint", "instrument", "change")
+             if getattr(args, n, None) is not None}
     if "fields" not in k:
         if named:
             raise Refused(f"{args.kind} states no subject of its own (--{', --'.join(sorted(named))})")
@@ -362,6 +401,10 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if set(named) != {"fingerprint"}:
             raise Refused("a withdrawal names --fingerprint and nothing else")
         return {fp: args.fingerprint.strip()}
+    if fp == "design_digest":                                    # W2324 (SC13) - the instrument and its filing
+        if set(named) != {"instrument", "change"}:
+            raise Refused("an instrument clearance is given as --instrument NAME and --change CCA-ID and nothing else")
+        return {"instrument": args.instrument.strip(), "change": args.change.strip()}
     if fp == "manifest_hash":
         if set(named) != {"manifest"}:
             raise Refused("a release manifest is given as --manifest FILE and nothing else")
@@ -692,6 +735,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap_.add_argument("--issued", metavar="YYYY-MM-DD")
     ap_.add_argument("--expiry", metavar="YYYY-MM-DD")
     ap_.add_argument("--fingerprint", help="release-manifest or external-document withdraw: the record's fingerprint")
+    #  W2324 (SC13) - what the Owner states for an instrument-clearance release (no other kind takes these)
+    ap_.add_argument("--instrument", help="instrument-clearance release: the design record's name (docs/instruments/)")
+    ap_.add_argument("--change", help="instrument-clearance release: its Change Control filing (cca-...)")
     args = ap_.parse_args(argv)
     from agentic_core.config import StoreUnavailable
     try:

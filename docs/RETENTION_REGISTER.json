@@ -3916,6 +3916,26 @@
    "holds": "per record: the document's kind, its issuer as stated, the sha256 digest of the file kept on the Owner's machine (never the file), issued and expiry days, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account"
   },
   {
+   "store": "owner_instrument_clearances.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/science/instruments.py:clearance_path"
+   ],
+   "lives": [
+    "owner_instrument_clearances.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's Gate-4 clearance records of Science instruments, written only by the Owner's command on the machine (agentic_core/owner_records.py instrument-clearance), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/science/instruments.py cleared() (W2324, P10.21); no route, page, tester, reviewer or AI account writes it; it holds no account and no platform user's data, so no erasure of an account reaches it",
+   "holds": "per record: the instrument's name, the sha256 digest of its design record and ledger, its Change Control filing's id, the Owner's attestations, release or withdrawal, when, and \"the Owner's command\"; no account"
+  },
+  {
    "store": "owner_release_manifests.json",
    "kind": "data_path",
    "writer": [
