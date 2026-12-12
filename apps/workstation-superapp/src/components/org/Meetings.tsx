@@ -147,11 +147,11 @@ export const Meetings: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                 )}
                 {actionFor === it.item_id && (
                   <div className="flex flex-wrap gap-2 items-end" aria-label="An action on this item">
-                    <label className="text-xs text-slate-300">Objective <input className={field} value={action.objective} onChange={e => setAction({ ...action, objective: e.target.value })} /></label>
-                    <label className="text-xs text-slate-300">Expected output <input className={field} value={action.expected_output} onChange={e => setAction({ ...action, expected_output: e.target.value })} /></label>
-                    <label className="text-xs text-slate-300">Acceptance criterion <input className={field} value={action.acceptance_criterion} onChange={e => setAction({ ...action, acceptance_criterion: e.target.value })} /></label>
-                    <label className="text-xs text-slate-300">Checked by (seat) <input className={field} value={action.review_seat} onChange={e => setAction({ ...action, review_seat: e.target.value })} /></label>
-                    <label className="text-xs text-slate-300">The owner&apos;s word <input className={field} value={action.owner_word} onChange={e => setAction({ ...action, owner_word: e.target.value })} /></label>
+                    <label className="text-xs text-ink-secondary">Objective <input className={field} value={action.objective} onChange={e => setAction({ ...action, objective: e.target.value })} /></label>
+                    <label className="text-xs text-ink-secondary">Expected output <input className={field} value={action.expected_output} onChange={e => setAction({ ...action, expected_output: e.target.value })} /></label>
+                    <label className="text-xs text-ink-secondary">Acceptance criterion <input className={field} value={action.acceptance_criterion} onChange={e => setAction({ ...action, acceptance_criterion: e.target.value })} /></label>
+                    <label className="text-xs text-ink-secondary">Checked by (seat) <input className={field} value={action.review_seat} onChange={e => setAction({ ...action, review_seat: e.target.value })} /></label>
+                    <label className="text-xs text-ink-secondary">The owner&apos;s word <input className={field} value={action.owner_word} onChange={e => setAction({ ...action, owner_word: e.target.value })} /></label>
                     <button type="button" className={act} disabled={!action.objective || !action.acceptance_criterion || !action.review_seat}
                       onClick={() => call(`${mu}/agenda/${it.item_id}/actions`, 'POST', { ...action, owner_word: action.owner_word.trim() || null }, () => { setActionFor(''); call(mu, 'GET'); })}>
                       Make it an assignment
