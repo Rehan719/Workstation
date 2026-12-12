@@ -205,6 +205,13 @@
    "status": "open"
   },
   {
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and, when built, dossiers",
+   "where": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, and a deliverable read; through _g15_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx)",
+   "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
    "what": "a critical advisory open on the npm package tinypool",
    "kind": "supply_chain",
    "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",
