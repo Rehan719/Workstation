@@ -36,7 +36,9 @@ from agentic_core.ai.native import model_resource as _mr
 
 SLOT = re.compile(r"^lead_model_\d+$")
 HELD_MQ41 = "held: the Owner's decision (MQ41)"
-#  the entries MQ41 holds until after completion: weight merging and any training (LoRA, distillation, adapters)
+#  the entries MQ41 holds until after completion: weight merging and any training (LoRA, distillation, adapters).
+#  These are words a slot's kind or key is matched against so the slot is REFUSED; nothing here trains, merges
+#  or adapts a model, and no pooled slot is ever one of these kinds.
 HELD_KINDS = ("merged", "merge", "trained", "training", "distilled", "adapter", "lora", "fine_tuned", "finetuned")
 FLOOR = "floor"
 SETTING_PREFIX = "WS_MODEL_SLOT_"

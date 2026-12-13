@@ -39,6 +39,22 @@ def _own_snapshots(monkeypatch, tmp_path):
     monkeypatch.setattr(SN, "folder", lambda: tmp_path / "g24_snapshots")
 
 
+@pytest.fixture
+def _own_data_root(monkeypatch, tmp_path):
+    """review 2 of merged round G30 - A08's snapshot copies the WHOLE data root, so a snapshot test run on the root the
+    rest of the run shares meets whatever an earlier test left there (a store another guard made unreadable, another
+    test's upload) and its verification can fail for a reason that is not its own. A test that takes a snapshot reads
+    and writes a data root of its own under tmp_path, so it is the same test whatever ran before it in the process."""
+    import dataclasses
+    from agentic_core import config as _config
+    root = tmp_path / "own_data_root"
+    root.mkdir()
+    monkeypatch.setattr(_config, "settings", dataclasses.replace(_config.settings, data_dir=str(root)))
+    monkeypatch.setenv("DATA_DIR", str(root))
+    monkeypatch.setenv("WORKSTATION_DATA_DIR", str(root))
+    return root
+
+
 @pytest.fixture(autouse=True)
 def _leave_no_migration_records():
     """What a test here made under data/migrations/ (mandates, zones, keys, ledgers) is taken out when it ends, so no
@@ -213,7 +229,7 @@ MACHINES = ({"username": "biobus", "role": "admin", "user_id": "biobus-id"},
 # ══ W3108 (BM-07; P16.10) ══════════════════════════════════════════════════════════════════════════════════════════
 
 def test_w3108_no_machine_cuts_over_a_stale_fence_is_refused_and_reversion_keeps_every_record(
-        g24_client, monkeypatch, tmp_path):
+        g24_client, monkeypatch, tmp_path, _own_data_root):
     """W3108 (BM-07, P16.10). ACCEPT:
     L1 a stale fencing token is refused (no last-write-wins), and so is a write from the side not holding authority;
     L2 "authorised" needs a person's migration.cutover (HIGH) ratified by the Board, bound to the function and its
@@ -352,7 +368,7 @@ def test_w3108_no_machine_cuts_over_a_stale_fence_is_refused_and_reversion_keeps
 # ══ W3109 (BM-08; P16.11) ══════════════════════════════════════════════════════════════════════════════════════════
 
 def test_w3109_every_record_has_exactly_one_disposition_counted_by_identity_under_a_per_mandate_key(
-        g24_client, monkeypatch, tmp_path):
+        g24_client, monkeypatch, tmp_path, _own_data_root):
     """W3109 (BM-08, P16.11). ACCEPT:
     L1 a record with two dispositions or none fails; a disposition naming a record outside the source set fails;
     L2 counts reconcile exactly, by identity (a reference read twice is one record); a ledger whose parts do not add up

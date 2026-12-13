@@ -1265,7 +1265,9 @@
     "test_w676_",
     "test_w1501_",
     "test_w1683_",
-    "test_w1696_"
+    "test_w1696_",
+    "test_w1805_",
+    "test_w1806_"
    ],
    "open_rows": 1
   },
@@ -3570,20 +3572,22 @@
   {
    "id": "P16.15",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3113",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3113_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.16",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3114",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3114_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.17",
@@ -3611,7 +3615,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.20",
@@ -3649,7 +3653,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 6
   },
   {
    "id": "P16.24",
@@ -4134,7 +4138,7 @@
   },
   {
    "id": "economy",
-   "routes": 149,
+   "routes": 157,
    "pages": 0
   },
   {
@@ -4239,7 +4243,7 @@
   }
  ],
  "census": {
-  "routes": 1036,
+  "routes": 1044,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4257,10 +4261,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 77,
-   "route": 1036,
+   "route": 1044,
    "route_group": 125,
    "step": 29,
-   "store": 230,
+   "store": 234,
    "volume": 1
   }
  },
@@ -4283,9 +4287,11 @@
   "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
  },
  "retention": {
-  "rows": 230,
+  "rows": 234,
   "erasure_hooks": [
    "commissions.json",
+   "economy_funding",
+   "economy_obligations",
    "mcp",
    "migration_bundles",
    "ops_diagnoses.json",

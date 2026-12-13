@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 import uuid
 from contextlib import contextmanager
@@ -38,6 +39,41 @@ class LedgerWriteRefused(RuntimeError):
     """W468 (refutation) — a write would save books in a shape the strict read refuses (e.g. a posting that overflows a
     balance to Infinity): nothing is saved. The writer keeps the reader's shape, so the ledger's own writes can never
     freeze it."""
+
+
+class PostingRefused(RuntimeError):
+    """Merged round G30 (BM-12 W3113, P16.15; the Owner's decision D1 of 11 Dec: no real money) - a posting this
+    ledger never takes, refused at the one posting function before anything is moved or saved: a posting whose
+    source is the migration (an imported finance record is a record of the business's past, never WST), or a posting
+    that names real money (a bank, a card, a payment rail, open banking, or a currency other than WST).
+    REAL_MONEY_ENABLED is never read here as permission: the refusal holds whatever any setting says."""
+
+    def __init__(self, why: str):
+        super().__init__(why)
+        self.status = 403
+
+
+#  the roots of a posting's `source` this ledger refuses (the part before the first ':' or '/', any case)
+REFUSED_SOURCE_ROOTS = ("migration", "migrations", "finance_import", "real_money", "bank", "open_banking",
+                        "payment_rail", "card", "payout_rail")
+LEDGER_CURRENCY = "WST"
+
+
+def posting_refusal(source: Optional[str], terms: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """Why a posting is refused here, or None (G30): its source's root is a migration's or real money's, or its terms
+    name a currency other than WST."""
+    if source is not None:
+        root = str(source).strip().lower().replace("\\", "/").split(":", 1)[0].split("/", 1)[0].strip()
+        #  review 1 of G30 - a root written with a hyphen or a space, or with an invisible character inside it
+        #  ("open-banking", "payment rail", "mig\u200bration"), is the same root: it was taken as another source
+        root = re.sub(r"[\s\-]+", "_", re.sub(r"[\u200b-\u200f\u2060\ufeff\u00ad]", "", root))
+        if root in REFUSED_SOURCE_ROOTS:
+            return (f"a posting whose source is {root!r} is refused: imported finance records stay records under the "
+                    f"migration, and no real money is ever posted to this virtual WST ledger; nothing was posted")
+    if isinstance(terms, dict) and "currency" in terms and str(terms.get("currency")).strip().upper() != LEDGER_CURRENCY:
+        return ("a posting in a currency other than WST is refused: this ledger is virtual WST only and posts no real "
+                "money; nothing was posted")
+    return None
 
 
 def _read_ledger_file(path: Path) -> bytes:
@@ -435,6 +471,11 @@ class VirtualLedger:
         field and are genuinely not stated, and a default of "cycle" would have had each of them claim to be
         one. `postings_by_source` names that group rather than attributing it.
         """
+        #  merged round G30 (BM-12 W3113; P16.15) - THE RUNTIME REFUSAL: a migration's posting or real money's, before
+        #  anything else is read or moved (the static guard over migration/ is its pair; test_w3113_)
+        _why = posting_refusal(source, terms)
+        if _why:
+            raise PostingRefused(_why)
         #  §3 (W575, FU-354) — AN ACCOUNT THAT IS NOT IN THE CHART IS REFUSED. `CHART.get(name, "asset")`
         #  below silently invents any name it is handed and files it as an asset, so a caller passing a
         #  WATERFALL POT name — `reserves`, `owner`, `charity`, which are `balances()` keys and NOT

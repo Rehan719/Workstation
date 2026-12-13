@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 249,
-  "rendered_test_files": 362,
-  "testids_declared": 2359,
-  "testids_exercised": 1735,
-  "testids_not_exercised": 624,
-  "testid_templates": 127,
-  "testid_templates_exercised": 75
+  "pages": 253,
+  "rendered_test_files": 366,
+  "testids_declared": 2385,
+  "testids_exercised": 1755,
+  "testids_not_exercised": 630,
+  "testid_templates": 133,
+  "testid_templates_exercised": 80
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6552,6 +6552,26 @@
    "testids": 13,
    "testids_exercised": 7
   },
+  "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 6
+  },
+  "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx": {
    "tests": 0,
    "seen": 0,
@@ -6562,6 +6582,16 @@
    "testids": 9,
    "testids_exercised": 7
   },
+  "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 11,
+   "testids_exercised": 9
+  },
   "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.tsx": {
    "tests": 0,
    "seen": 0,
@@ -6571,6 +6601,16 @@
    "rendered_tests": 1,
    "testids": 11,
    "testids_exercised": 9
+  },
+  "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 8,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx": {
    "tests": 0,
@@ -23637,6 +23677,61 @@
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
    ]
   },
+  "books-figures": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx"
+   ]
+  },
+  "books-not-read": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx"
+   ]
+  },
+  "books-reconciliation": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx"
+   ]
+  },
+  "books-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx"
+   ]
+  },
+  "books-totals": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx"
+   ]
+  },
+  "books-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx"
+   ]
+  },
   "boundary-place": {
    "pages": [
     "apps/workstation-superapp/src/components/RegulatedBoundary.tsx"
@@ -27974,6 +28069,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "entity-books": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "entity-chip": {
    "pages": [
     "apps/workstation-superapp/src/components/EntityChip.tsx"
@@ -29188,6 +29290,101 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.test.tsx"
+   ]
+  },
+  "funding": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "funding-create": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-done-on": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "funding-need": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-permissibility": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-received-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-record": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-state": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx"
+   ]
+  },
+  "funding-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx"
    ]
   },
   "gaas-breaker-badge": {
@@ -34150,6 +34347,73 @@
   "objectives-not-added": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "obligation-bill": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx"
+   ]
+  },
+  "obligation-enter": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx"
+   ]
+  },
+  "obligation-entry": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx"
+   ]
+  },
+  "obligation-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx"
+   ]
+  },
+  "obligations": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "obligations-bills-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "obligations-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx"
+   ]
+  },
+  "obligations-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -42257,6 +42521,18 @@
    ],
    "exercised": false
   },
+  "books-figure-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "books-label-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true
+  },
   "bto-prov-": {
    "pages": [
     "apps/workstation-superapp/src/pages/BTOCatalog.tsx"
@@ -42455,6 +42731,18 @@
    ],
    "exercised": false
   },
+  "funding-move-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "funding-source-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx"
+   ],
+   "exercised": true
+  },
   "hifz-pair-": {
    "pages": [
     "apps/workstation-superapp/src/components/HifzPractice.tsx"
@@ -42562,6 +42850,18 @@
     "apps/workstation-superapp/src/pages/Messages.tsx"
    ],
    "exercised": true
+  },
+  "obligation-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "obligation-withdraw-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx"
+   ],
+   "exercised": false
   },
   "ops-incident-fact-": {
    "pages": [

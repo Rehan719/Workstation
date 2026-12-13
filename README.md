@@ -193,7 +193,7 @@ proxy sends /api to :8000), and `npm run build` produces the static `dist/`.
 
 ```
 agentic_core/          — FastAPI backend (the real code)
-  app_mvp.py           — entrypoint; 1035 API operations (method+path; 950 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
+  app_mvp.py           — entrypoint; 1043 API operations (method+path; 956 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
   ai/                  — the NATIVE fabric: owned models, orchestration, swarm, memory, homeostasis
   ai/gateway.py        — in-house-first routing (native fabric → optional external providers)
   gaas/v5/             — constitutional interceptor engine + hash-chained UEG audit log
@@ -311,6 +311,10 @@ In plain words, what the merged rounds added. Held features stay held, and nothi
 - **G08, G16 and G24, migration:** a customer's mandate and the administrator's grant path; file sources with hard
   limits, staging and quarantine; the authority register, the fidelity ledger and a SQLite source. Sources are
   synthetic only for now.
+- **G30, the books:** an entity's calendar of what is owed and its funding records, entered by a person, and one
+  read-only books view with every figure labelled virtual, declared or forecast. Workstation computes no tax and
+  files nothing. A migration's finance import, bank statements and reconciliation keep amounts to the penny; only a
+  person decides a match.
 - **G09, the lab:** run accounting, a CPU lab with two isolated arms per run, agent environments and worker locks.
   Its calibration run is the Owner's.
 - **G10, the outbound MCP perimeter:** one admission path for outside MCP servers. No server is admitted and the

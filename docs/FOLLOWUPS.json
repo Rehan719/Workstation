@@ -39584,10 +39584,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3113",
       "note": "",
-      "slot_source": "W3024 charters P16.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G30 (BM-12): migration/finance.py, the ledger's runtime refusal; guards test_w3113_ in integration_tests/test_g30_books.py, blinds red",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2371",
@@ -39601,10 +39605,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3114",
       "note": "",
-      "slot_source": "W3024 charters P16.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.16 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G30 (BM-13): migration/reconcile.py, migration/bank.py, statement_text.py extracted from the sole-trader pack (byte-identical); guards test_w3114_, blinds red",
+      "closed_on": "2026-12-12"
     },
     {
       "id": "FU-2372",
@@ -43500,6 +43508,42 @@
       "note": "",
       "slot_source": "the pool by slot is P12.7's (W2507); the lifecycle read lists its slots",
       "tier": 2
+    },
+    {
+      "id": "FU-2749",
+      "title": "The migration's finance records have no route for the representative yet",
+      "why": "G30 (W3113, W3114) builds the finance import, the bank statement reader, reconciliation, match proposals, a person's decisions and professional review records as library functions bound to the mandate's representative (migration/finance.py, bank.py, reconcile.py); as in G16 and G24 no route serves them. ACCEPT: the Command Centre (BM-20) gives the representative routes for import, read, reconcile, propose, decide and record a review, each reached as crosswalk.reach allows (an administrator only under a grant), a machine refused 403; a guard per route.",
+      "source": "G30 (W3113, W3114)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/finance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (BM-20, P16.23) gives the migration's library functions their routes, as FU-2730 for G24's",
+      "tier": 2
+    },
+    {
+      "id": "FU-2750",
+      "title": "The Xero, QuickBooks Online and Sage finance profiles are read from recall on synthetic fixtures, not checked against the products' current exports",
+      "why": "G30 (W3114) reads each product's trial balance, journal and aged report CSV by header names (migration/finance.py PROFILES) and exercises them on synthetic fixtures only (integration_tests/fixtures/migration/finance/). No current export of any product was read. The bank statement reader reads two-decimal currencies only. ACCEPT: before a real customer's file (P16.26), each profile is checked against a current export of the product (the Owner's sitting, by kind only), corrected where it differs, with its fixture remade; a currency with another minor unit is read or refused by name.",
+      "source": "G30 (W3114)",
+      "found": "2026-12-12",
+      "files": [
+        "agentic_core/migration/finance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-16 (P16.19) owns the named products' export profiles and fixtures, the finance ones among them",
+      "tier": 3
     }
   ],
   "routes": [

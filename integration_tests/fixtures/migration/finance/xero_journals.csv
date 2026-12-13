@@ -1,0 +1,9 @@
+Date,Journal Number,Account Code,Account,Description,Debit,Credit
+01 Apr 2026,J1,090,Business Bank Account,made-up owner capital,1000.00,
+01 Apr 2026,J1,970,Owner Funds Introduced,made-up owner capital,,1000.00
+05 Apr 2026,J2,610,Accounts Receivable,made-up invoice INV-1,250.00,
+05 Apr 2026,J2,200,Sales,made-up invoice INV-1,,250.00
+10 Apr 2026,J3,090,Business Bank Account,made-up receipt INV-1,250.00,
+10 Apr 2026,J3,610,Accounts Receivable,made-up receipt INV-1,,250.00
+12 Apr 2026,J4,400,Advertising,"=HYPERLINK(""http://example.invalid"",""made-up"")",45.50,
+12 Apr 2026,J4,090,Business Bank Account,made-up advert,,45.50

@@ -21424,8 +21424,13 @@ def test_w492_the_page_says_what_the_engine_said(client):
     assert "is installed and serves" in _sb492("real", None, "real", ["real"])
     # an ATTEMPT may still use the configured name; only the REPORT must say the floor
     from agentic_core.ai.gateway import gateway as _gw
+    #  CHANGED ON PURPOSE (G20, W2507): with no default name in code, the attempt uses the configured name even when it
+    #  is not installed; with none configured and none installed there is no name to attempt (never an invented one)
     with _mock492.patch.object(_mr, "active_local_models", lambda: []):
-        assert _gw._effective_ollama_model, "the attempt path lost its model name"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": "w492-configured"}):
+            assert _gw._effective_ollama_model == "w492-configured", "the attempt path lost its model name"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": ""}):
+            assert not _gw._effective_ollama_model, "an attempt invented a model name"
     nai = (app / "pages/developers/NativeAI.tsx").read_text(encoding="utf-8")
     assert nai.count('data-testid="serving-default"') == 2   # BOTH branches: installed, and the floor
     assert '<span data-testid="serving-default" title={lifecycle.serving_basis}>' in nai
@@ -59830,8 +59835,11 @@ def test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_nev
         r = _fab._R(rid, "Dec probe", "digital_resource", "probe", "a probe", [tag], {}, f"/api/v1/{rid}",
                     ["synthesis"], **kw)
         #  W2500 (G09): every registration is given its five lab fields at import (resource_fabric.lab_fields), so a
-        #  probe gets them too; the only declaration a probe leaves out is the one under test here, its needs
-        return {**r, **_fab.lab_fields(r)}
+        #  probe gets them too; the only declaration a probe leaves out is the one under test here, its needs.
+        #  G20 (FU-2689, P12.1 clause 1) - every registration now declares one of data_class.py's classes in the
+        #  fabric's contract table, which a probe has no row in, so it declares its class here as a row would: it
+        #  carries what a person typed for the request (person_entered)
+        return {**r, **_fab.lab_fields(r), "data_class": "person_entered"}
 
     # == 1. EVERY REGISTRATION DECLARES; AN ABSENT DECLARATION IS REFUSED AT IMPORT, BY NAME =============
     assert [r["id"] for r in _fab._REGISTRY if not isinstance(r.get("needs"), list)] == [], (
@@ -104527,18 +104535,26 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", OG + "/challenges/{challenge_id}/acts"): ("test_w2216", "test_w1207"),
                 ("POST", OG + "/pathways/{pathway_id}/acts"): ("test_w2216", "test_w1207"),
                 ("GET", OG + "/pathways/{pathway_id}/progress"): ("test_w2210", "test_w2216", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G30, M42 W1805): a calendar entry's withdrawal and a funding record's
+    #  move and certificate, each behind the entity's owner check (test_w1805_ drives another person to the unknown
+    #  entity's 404), and each driven here as the second person too (B2c)
+    EC = "/api/v1/economy/{vsb_id}"
+    HELD_G30 = {("POST", EC + "/obligations/{entry_id}/withdraw"): ("test_w1805", "test_w1207"),
+                ("POST", EC + "/funding/{funding_id}/move"): ("test_w1805", "test_w1207"),
+                ("POST", EC + "/funding/{funding_id}/certificate"): ("test_w1805", "test_w1207")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28))
+                | set(HELD_G28) | set(HELD_G30))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
     here = pathlib.Path(__file__)
     suite = "".join(f.read_text(encoding="utf-8") for f in (here, here.with_name("test_g17_org.py"),
                                                            here.with_name("test_g18_ops.py"),
-                                                           here.with_name("test_g28_org2.py")))
+                                                           here.with_name("test_g28_org2.py"),
+                                                           here.with_name("test_g30_books.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
-                                                  *HELD_G28.values())
+                                                  *HELD_G28.values(), *HELD_G30.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -104667,7 +104683,7 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                "approval_id": "ap-000000000000", "consent_id": "cs-000000000000", "offer_id": "of-000000000000",
                "move": "accept", "channel_id": "ch-000000000000", "draft_id": "ad-000000000000",
                "role_id": "ar-000000000000", "pair_id": "mp-000000000000", "challenge_id": "cg-000000000000",
-               "pathway_id": "pw-000000000000"}
+               "pathway_id": "pw-000000000000", "entry_id": "obl-000000000000", "funding_id": "fund-000000000000"}
     G_BODY = {("POST", C + "/ai"): {"role_key": "drafter"},
               ("POST", C + "/ai/ask"): {"message_ids": ["ms-000000000000"], "task": "w1207 made up"},
               ("POST", AS + "/check"): {"met": True, "note": "w1207"},
@@ -104682,8 +104698,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
               ("POST", MTL + "/connectivity"): {"outcome": "connected"},
               ("POST", OG + "/mentoring/pairs/{pair_id}/acts"): {"act": "end"},
               ("POST", OG + "/challenges/{challenge_id}/acts"): {"act": "milestone", "team": "t", "milestone": "m"},
-              ("POST", OG + "/pathways/{pathway_id}/acts"): {"act": "done", "step": 0}}
-    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28)):
+              ("POST", OG + "/pathways/{pathway_id}/acts"): {"act": "done", "step": 0},
+              ("POST", EC + "/obligations/{entry_id}/withdraw"): {"reason": "w1207 made up"},
+              ("POST", EC + "/funding/{funding_id}/move"): {"to": "eligibility_screened"},
+              ("POST", EC + "/funding/{funding_id}/certificate"): {"issued_by": "x", "reference": "y",
+                                                                    "dated": "2026-12-01"}}
+    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28) | set(HELD_G30)):
         got = {}
         for eid in (vid, missing):
             path = tmpl.replace("{vsb_id}", eid)
@@ -111414,6 +111434,10 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
         for t in ("w1242 ", "local ", "answer."):
             yield t
     monkeypatch.setattr(_g.ModelGateway, "_stream_owned_model", _owned)
+    #  CHANGED ON PURPOSE (G20, W2507): no default model name is in code, so a runtime that answers is in-house reachable
+    #  only with a model to ask; the Owner's configured name stands in for one here (the switch and floor legs are
+    #  unchanged)
+    monkeypatch.setenv("OLLAMA_MODEL", "w1242-configured")
     assert _g.in_house_reachable() is True
     q5, s5 = query("person_entered"), stream(data_class="person_entered")
     assert q5["served_by"] == "ollama" and q5["resources_tried"][0] == "ollama", q5
@@ -118880,6 +118904,12 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw"): (
             "the entity's owner withdraws their own standing approval for one person to run one entity action (W2116); "
             "it moves no money, setting or account, and anyone but the owner is answered as for an unknown entity"),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G30, W1805): an entity's owner withdraws an entry of its own
+        #  calendar of what is owed by a second record; nothing is paid, posted or ended
+        ("POST", "/api/v1/economy/{vsb_id}/obligations/{entry_id}/withdraw"): (
+            "the entity's owner withdraws an entry of its own calendar of what is owed by a second record naming it "
+            "(W1805); it moves no money, setting or account, and anyone but the owner is answered as for an unknown "
+            "entity"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -121392,7 +121422,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  4. A LIMIT ON EVERY JOB
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the browser job's limit by this rule with the
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
-    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
+    limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 30}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
@@ -121456,7 +121487,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                             ("Install dependencies (the same list the Linux job installs)", "3e6316f615c4"),
                             #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
-                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "d82cce12b44a"),
+                            #  CHANGED ON PURPOSE (2026-12-13): only the suite step's limit moved, 65 -> 90
+                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "22c60093a397"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -130284,7 +130316,16 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
                 if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
         assert mods <= {"datetime", "hashlib", "io", "csv", "os", "re", "time", "fastapi", "fastapi.routing",
                         "agentic_core.api", "agentic_core.auth", "agentic_core.config",
-                        "json", "agentic_core.body_cap"}, (rel, sorted(mods))   # W3100 - the body read bounded
+                        "json", "agentic_core.body_cap",
+                        #  CHANGED ON PURPOSE (2026-12-12, merged round G30, BM-13 W3114): the reader's header-finding,
+                        #  pence and masking helpers extracted unchanged to agentic_core/statement_text.py, which
+                        #  imports nothing of the platform (no model, no store, no network)
+                        "agentic_core.statement_text"}, (rel, sorted(mods))   # W3100 - the body read bounded
+    #  review 2 of merged round G30 - and the claim above held: statement_text imports nothing of the platform, so the
+    #  allow-list's line for it lets in nothing the pack could not import itself (a model, a store, the network)
+    _st = ast.parse(read("agentic_core/statement_text.py"))
+    assert {a.name if isinstance(n, ast.Import) else (n.module or "") for n in ast.walk(_st)
+            if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names} <= {"__future__", "re", "sys"}
     mine = ["agentic_core/api/sole_trader.py", "agentic_core/api/sole_trader_pages.py", "docs/SOLE_TRADER_PACK.md",
             "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
             "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
@@ -149730,7 +149771,8 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     assert var == "WORKSTATION_STALL_DUMP" and thr_var == "WORKSTATION_STALL_DUMP_S"
     #  (a)
     suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 60),
-              "backend-windows": ("Integration suite", 75)}
+              #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
+              "backend-windows": ("Integration suite", 100)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
@@ -191430,7 +191472,15 @@ def test_w2903_no_kept_form_title_or_persons_words_is_projected_and_propose_scre
             assert type(e.value).__name__ == "Unknown", (rid, part)
     c = json.loads(s.read("workstation://platform/resources/bdp/contract")[0]["text"])["contract"]
     assert "description" not in json.dumps(c) and c["id"] == "bdp", c
-    assert s.read("workstation://platform/resources/compliance/contract")[0]["text"] == projections.WITHHELD
+    #  CHANGED ON PURPOSE (fix481d, after G20's FU-2689): compliance declares religious_content (its federated check
+    #  runs the Sharia and Halal frameworks over the person's subject), a class barred from leaving the platform, so it
+    #  is excluded from MCP altogether: its contract is not projected and then withheld, it is not listed or read at
+    #  all (stronger than before). The screen withholding a projected answer that carries a kept word is held by L4.
+    assert exclusions.excluded("compliance") and "compliance" not in ids
+    for part in ("contract", "availability"):
+        with _g03_pytest.raises(Exception) as e:
+            s.read(f"workstation://platform/resources/compliance/{part}")
+        assert type(e.value).__name__ == "Unknown", ("compliance", part)
     assert json.loads(s.read("workstation://platform/resources/bdp/availability")[0]["text"])["availability"] == \
         "endpoint not checked (no server process)"
 

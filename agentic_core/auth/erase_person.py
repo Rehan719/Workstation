@@ -141,6 +141,14 @@ HOOKS = {
                           "every one removed, so no bundle outlives an erasure; never an entity (G37)",
                           "every bundle held (none is kept past an erasure)",
                           "agentic_core.migration.bundle:erase_account_hook"),
+    #  merged round G30 (M42: W1805; P5.9 clauses 4 and 5): an entity's calendar of what is owed and its funding records
+    "economy_obligations": ("an entity's calendar of what is owed: the account id of who entered or withdrew an entry "
+                            "taken out (\"an erased account\"); every entry is kept with its entity, and no entity is "
+                            "touched (W1805, merged round G30)", "the account's id",
+                            "agentic_core.economy.obligations:erase_hook"),
+    "economy_funding": ("an entity's funding records: the account id of who recorded a state or a certificate taken out "
+                        "(\"an erased account\"); every record is kept with its entity (W1805, merged round G30)",
+                        "the account's id", "agentic_core.economy.funding:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids
@@ -181,6 +189,14 @@ SUBJECT_HOOKS = {
                            "with any data subject's or mandate's erasure, so none outlives it; the person who asked "
                            "makes it again (W3119, merged round G37)", "every bundle held",
                            "agentic_core.migration.bundle:erase_hook"),
+    #  merged round G30 (BM-12 W3113, BM-13 W3114) - the finance records, a row of the one table
+    "migrations/finance": ("a mandate's finance records (finance/finance.json and finance/reconcile.json): removed whole "
+                           "with the mandate's erasure; for one subject, each journal line's memo, kept statement "
+                           "line's description and match proposal's reference of theirs given the erased marker, and "
+                           "their party name in every kept ageing run given it with a tombstone, the amounts kept so "
+                           "the books still balance (W3113, W3114, merged round G30)",
+                           "the mandate's id and the subject's source references",
+                           "agentic_core.migration.finance:erase_hook"),
 }
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")
