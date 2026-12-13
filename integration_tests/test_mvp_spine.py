@@ -58638,7 +58638,14 @@ def test_p3d_r10_a_declared_need_is_checked_and_an_undeclared_one_reads_not_decl
     #    (no row), and with ONLY that parameter set it runs. A declaration naming the wrong parameter fails here.
     import asyncio
     _values = {"series": [{"label": "a", "value": 1.0}, {"label": "b", "value": 2.0}],
-               "claims": [{"claim": "the sky is blue", "confidence": 0.9, "reputation": 0.9}]}
+               "claims": [{"claim": "the sky is blue", "confidence": 0.9, "reputation": 0.9}],
+               #  G40 (W2327) - science_verify declares the reference it verifies; a made-up DOI (retrieval is off
+               #  here, so level A reads 'not checked' and nothing is looked up)
+               "reference": {"doi": "10.1234/made-up.g40", "title": "A made-up reference"},
+               #  G40 (W2327) - the statistics and modelling stages' declared parameters: one declared method, a
+               #  declared model; each alone reaches the module (which refuses what else is missing, and says so)
+               "method": "t_one_sample", "model": {"equations": {"x": "-x"}, "initial": {"x": 1.0}},
+               "t_span": [0.0, 1.0]}
     _driven = 0
     for _rid in _declared:
         for _n in _fab._BY_ID[_rid]["needs"]:
@@ -60014,6 +60021,59 @@ def test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_nev
         assert _cell.availability(_nn, client.app)["checked"] == "unavailable"
     monkeypatch.undo()
     _drove.add("none")
+
+    #    science_retrieval (G40, W2327) - OPTIONAL: the setting read at each check through egress.retrieval_on; on, met;
+    #    off, the resource is still available and SAYS retrieval is off; unreadable, the row is not checked
+    from agentic_core.science import egress as _eg40, engines as _en40
+    _sr = _by_kind["science_retrieval"]
+    monkeypatch.setattr(_eg40, "retrieval_on", lambda: True)
+    assert _row(_sr, "science_retrieval")["met"] is True and _cell.needs_check(_sr)["narrowed"] == []
+    monkeypatch.setattr(_eg40, "retrieval_on", lambda: False)
+    _so = _cell.needs_check(_sr)
+    assert _row(_sr, "science_retrieval")["met"] is False and _row(_sr, "science_retrieval")["basis"] == _eg40.OFF
+    assert _so["state"] != "unmet" and [n["kind"] for n in _so["narrowed"]] == ["science_retrieval"], _so
+    assert _so["narrowed"][0]["why"], "what retrieval off costs does not travel with the resource"
+
+    def _no_setting():
+        raise RuntimeError("dec: driven")
+    monkeypatch.setattr(_eg40, "retrieval_on", _no_setting)
+    _sx = _row(_sr, "science_retrieval")
+    assert _sx["met"] is None and "could not be read (RuntimeError)" in _sx["basis"], _sx
+    monkeypatch.undo()
+    _drove.add("science_retrieval")
+
+    #    worker_lock (G40, W3014) - read through engines.lock_state: pinned, met; pending, "not installed" and never
+    #    counted as pinned; on a REQUIRED lock (a registration built here) pending makes the resource unavailable and
+    #    it is never proposed; an unreadable lock is not checked
+    _wl = _by_kind["worker_lock"]
+    _pinned = lambda lib: {"state": "pinned", "said": f"{lib} pinned (dec: driven)"}            # noqa: E731
+    _pending = lambda lib: {"state": "pending", "said": _en40.NOT_INSTALLED.format(lib=lib)}    # noqa: E731
+    monkeypatch.setattr(_en40, "lock_state", _pinned)
+    assert _row(_wl, "worker_lock")["met"] is True and _cell.needs_check(_wl)["state"] == "met"
+    monkeypatch.setattr(_en40, "lock_state", _pending)
+    assert _row(_wl, "worker_lock")["met"] is False, "a pending worker lock was counted as pinned"
+    _lk = _built("dec-lock", "dec lock zeta", needs=[_fab._need_worker_lock("declib", "dec: its only engine")])
+    assert _cell.registry_defects([_lk]) == []
+    monkeypatch.setitem(_fab._BY_ID, "dec-lock", _lk)
+    monkeypatch.setattr(_fab, "_REGISTRY", list(_fab._REGISTRY) + [_lk])
+    monkeypatch.setattr(_cell, "_handler_ids", lambda: set(_real) | {"dec-lock"})
+    _ul = _cell.availability("dec-lock", client.app)
+    assert _ul["needs_state"] == "unmet" and _ul["checked"] == "unavailable", _ul
+    _pl = _cell.select(["dec lock zeta"], client.app)
+    assert _pl["selected"] == [] and _pl["uncovered"] == ["dec lock zeta"], ("an unpinned engine was proposed", _pl)
+    assert next(e for e in _pl["excluded"] if e["id"] == "dec-lock")["because"].startswith(
+        "unavailable: a declared need is not met")
+    monkeypatch.setattr(_en40, "lock_state", _pinned)
+    assert [s["id"] for s in _cell.select(["dec lock zeta"], client.app)["selected"]] == ["dec-lock"], (
+        "with its lock pinned the resource is still not proposed")
+
+    def _no_lock(lib):
+        raise RuntimeError("dec: driven")
+    monkeypatch.setattr(_en40, "lock_state", _no_lock)
+    assert _cell.availability("dec-lock", client.app)["checked"] == "not_checked", (
+        "a worker lock that could not be read was answered as pinned or as pending")
+    monkeypatch.undo()
+    _drove.add("worker_lock")
     assert _drove == set(_cell._NEED_KINDS), ("a kind of need was not driven", sorted(set(_cell._NEED_KINDS) - _drove))
 
     # == 3. AN UNAVAILABLE RESOURCE IS NEVER PROPOSED, AND SAYS WHY - on every registration it can be shown on
@@ -60070,6 +60130,13 @@ def test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_nev
     monkeypatch.setattr(_cell, "_completion_order", _floor)
 
     # == 4. THE ROUTE: none without a declaration; what is narrowed on the floor is counted and said =======
+    #  CHANGED ON PURPOSE (fix of PR 483; G40 W2327, W3014): G40 added two optional kinds of need that this machine's
+    #  settings leave absent (scholarly retrieval off by default, the OR-Tools worker lock pending), so on the floor
+    #  they narrow resources too. Both are driven both ways in leg 2; here they are held met through their own seams,
+    #  so this leg still isolates what it is about: the floor narrows exactly the optional MODEL needs
+    from agentic_core.science import egress as _eg40b, engines as _en40b
+    monkeypatch.setattr(_eg40b, "retrieval_on", lambda: True)
+    monkeypatch.setattr(_en40b, "lock_state", lambda lib: {"state": "pinned", "said": f"{lib} pinned (dec: held met)"})
     _av = client.get("/api/v1/resources/cell/availability").json()
     assert _av["needs_declared"] == _av["total"] == len(_fab._REGISTRY) and "not_declared" not in _av["needs_counts"], _av["needs_counts"]
     assert "None is without a declaration" in _av["needs_basis"], _av["needs_basis"]
@@ -130920,6 +130987,14 @@ def test_w1704_a_persons_rigor_figures_and_venture_candidates_are_their_own_what
     # ══ A CYCLE'S VENTURE CANDIDATES ═══════════════════════════════════════════════════════════════════════
     canary = f"w1704b{uuid.uuid4().hex[:10]}"           # in B's records' titles and names
     b_projects, synthetic, torn = [], [], []
+    #  CHANGED ON PURPOSE (fix of PR 483): the projects store and the living roster are this test's own. Read shared,
+    #  the federation view's figures (9) counted every record other tests in the same worker had left there, and since
+    #  FU-2644 (review 2 of G08) that view leaves a customer business's project out before the cut, so a worker that had
+    #  run G38's assimilation read 15 projects past the cut where the unfiltered store said 17 (CI, PR 483), while
+    #  another worker order passed. Every property below is asserted as before, over only the records this test makes.
+    monkeypatch.setattr(_pa, "_STORE", tmp_path / "w1704_projects")
+    (tmp_path / "w1704_projects").mkdir()
+    monkeypatch.setattr(_lv, "_STORE", tmp_path / "w1704_living_vsbs.json")
 
     def teardown():
         for pid in b_projects:
@@ -150759,16 +150834,28 @@ def _m18_capture(monkeypatch):
 
 
 def _m18_snapshot(root):
-    """Every file under the data root, by bytes (a refused request must leave each as it was). The Horizon seam's two
-    files are left out: it records a mutating domain request's method and path, never its body (horizon/membrane.py),
-    for every request the application serves, before any route runs."""
+    """Every file under the data root, by its bytes (a refused request must leave each as it was). The Horizon seam's
+    two files are left out: it records a mutating domain request's method and path, never its body
+    (horizon/membrane.py), for every request the application serves, before any route runs.
+    Fix of PR 483 (the w1975 worker killed again): each file is held as its size and the SHA-256 of its bytes, read in
+    chunks, not as the bytes themselves. Holding the bytes kept two whole copies of the worker's data root per ask
+    (before and after, about 150 asks in test_w1975_a_reserved_...), so the test's memory grew with whatever the tests
+    before it in the same worker had written: measured with a 220 MB data root, 143 -> 788 MB peak, 696 MB kept.
+    Two files compare equal here exactly when their bytes do (a SHA-256 collision aside): every file is still read
+    whole, every byte still compared."""
+    import hashlib
     import pathlib
     out = {}
     for p in sorted(pathlib.Path(root).rglob("*")):
         rel = p.relative_to(root).as_posix() if p.is_file() else ""
         if rel and not rel.startswith("horizon/") and not p.name.endswith((".lock", "-journal")):
             try:
-                out[p.relative_to(root).as_posix()] = p.read_bytes()
+                h, n = hashlib.sha256(), 0
+                with open(p, "rb") as f:
+                    for chunk in iter(lambda: f.read(1 << 20), b""):
+                        h.update(chunk)
+                        n += len(chunk)
+                out[rel] = (n, h.hexdigest())
             except OSError:
                 pass
     return out
@@ -160211,13 +160298,29 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     monkeypatch.setattr(_holds, "REGISTER", reg_file)
     #  CHANGED ON PURPOSE (2026-12-05, W2702): a release also needs every item of the lists before public
     #  release signed off: so here
-    monkeypatch.setattr(_holds, "release_gate", lambda: {"refused": False})
+    #  CHANGED ON PURPOSE (fix of PR 483; B1, OD-V11, FU-2310): released() now asks the lists for THIS hold
+    #  (hold_release_refusals) and no longer reads release_gate(), so the stand-in for release_gate refused nothing it
+    #  was asked and the release was (rightly) held. The lists are now signed off as the Owner and the scholar would sign
+    #  them, on copies in tmp_path, and the real per-hold rule is asked: the hold is first refused on the real lists
+    #  (its own scholar items open), then released only with every item, its scholar review included, signed off
+    assert _holds.hold_release_refusals([HOLD]), "the religious hold is releasable with its scholar review open"
+    r = client.get("/api/v1/qep/authored-lessons", headers=H["pub"])
+    assert r.status_code == 423, ("released with its scholar review open", r.status_code, r.text[:200])
+    for _lp, _ln in ((_holds.SCHOLAR_LIST, "w1905_scholar.json"), (_holds.RELEASE_LIST, "w1905_release.json")):
+        _ld = json.loads(_lp.read_text(encoding="utf-8"))
+        _ld["items"] = [{**i, "status": _holds.SIGNED_OFF} for i in _ld["items"]]
+        (tmp_path / _ln).write_text(json.dumps(_ld), encoding="utf-8")
+    monkeypatch.setattr(_holds, "SCHOLAR_LIST", tmp_path / "w1905_scholar.json")
+    monkeypatch.setattr(_holds, "RELEASE_LIST", tmp_path / "w1905_release.json")
+    assert _holds.hold_release_refusals([HOLD]) == []
     #  CHANGED ON PURPOSE (2026-12-11, W2808): and the Owner's current release manifest naming the hold: so here
     monkeypatch.setattr(_holds, "manifest_allows", lambda hid: hid == HOLD)
     r = client.get("/api/v1/qep/authored-lessons", headers=H["pub"])
     assert r.status_code == 200 and [x["version"] for x in r.json()["lessons"]] == [2], r.text[:300]
     assert "drafts" not in r.json() and "body, v3" not in r.text and st.DRAFT_MARK not in r.text
     monkeypatch.setattr(_holds, "REGISTER", root / "docs/HOLDS_REGISTER.json")
+    monkeypatch.setattr(_holds, "SCHOLAR_LIST", root / "docs/SCHOLAR_REVIEW_LIST.json")
+    monkeypatch.setattr(_holds, "RELEASE_LIST", root / "docs/BEFORE_PUBLIC_RELEASE.json")
 
     #  review 2 - a version a scholar returned: a review account is told it was returned, never the scholar's note
     r3 = client.post(A, json=_w1905_lesson(body="w1905 a made-up text a scholar returned"), headers=H["au"]).json()[
@@ -191413,7 +191516,12 @@ def test_w2810_a_journey_established_entity_carries_its_profile_inheriting_contr
     for _c, f in ae.CONTROLS_INHERITED:
         assert (root / f).is_file(), f
     #  CHANGED ON PURPOSE (G29, W3007; P15.10): OS-02b fills its reserved key under P15.10's own name, capability_profile
-    assert set(ae.RESERVED_KEYS) == {"mcp_profile", "interop_genome", "capability_profile", "design_tokens"}
+    #  CHANGED ON PURPOSE (G38, BM-10 W3111; P16.13): Established Business Genesis fills its own reserved key,
+    #  migration_profile, carried only by a customer business (assurance/entity.migration_profile_of); this journey's
+    #  entity is no customer business, so it carries no such key
+    assert set(ae.RESERVED_KEYS) == {"mcp_profile", "interop_genome", "capability_profile", "design_tokens",
+                                     "migration_profile"}
+    assert all("migration_profile" not in h for h in ae.history(vid)), "a new-business entity carries a migration profile"
 
     #  L3. THE PLATFORM'S SIGN-OFFS ARE NOT THE ENTITY'S
     can = f"g03signoff{uuid.uuid4().hex[:8]}"

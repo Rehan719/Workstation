@@ -633,7 +633,9 @@ def test_w2217_every_matrix_row_and_journey_step_resolves_to_a_test_and_p9s_comp
     fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     for item, guard in (("P9.10", "test_w2210_"), ("P9.11", "test_w2211_"), ("P9.12", "test_w2212_"),
                         ("P9.14", "test_w2216_"), ("P9.15", "test_w2217_")):
-        block = fable[re.search(rf"^ {re.escape(item)} [A-Z]", fable, re.M).start():]
+        #  an item the plan marks done reads "✅ DONE W####" before its title (the P6 and P9 records audit marked
+        #  P9.10 and P9.11 done on 2026-12-13)
+        block = fable[re.search(rf"^ {re.escape(item)} (?:✅ DONE W\d+ )?[A-Z]", fable, re.M).start():]
         block = block[:block.index("ROUNDS:")]
         assert "BUILT (G28" in block and guard in block, item
         assert "compliant" not in block.lower(), item

@@ -18,9 +18,9 @@ EACH WRITE. For each source reference, in order:
      validated values, never others;
   2. REFUSED BY FIELD, the record written nowhere and listed with the reason (never its value): a password, hash, token
      or credential (crosswalk.secret_refusal), for a person also a PAY field (salary, pay, rate, wage and their
-     spellings) or a PERFORMANCE field (api/people.migration_field_refusal); RELIGIOUS CONTENT (the religious-content
-     screen flags it: QEP content is never crossed into a business entity), and nothing is imported into a
-     religious-domain entity at all;
+     spellings) or a PERFORMANCE field (org/imported_people.migration_field_refusal); RELIGIOUS CONTENT (the
+     religious-content screen flags it: QEP content is never crossed into a business entity), and nothing is imported into
+     a religious-domain entity at all;
   3. the record's Workstation id is the crosswalk's derived id (execute.ws_id: the mandate and the source reference),
      so a rerun writes the SAME id: an upsert. A kill mid-batch and a rerun leave zero duplicates;
   4. FU-2731: the authority register is asked first (authority.admit_write with the object type and the fence the
@@ -159,7 +159,7 @@ def _target(mandate_id: Any, by: Any, vsb_id: Any) -> Dict[str, Any]:
 
 
 def _refusal(object_type: str, values: Dict[str, Any]) -> Optional[str]:
-    from agentic_core.api import people
+    from agentic_core.org import imported_people as people
     from agentic_core.migration import crosswalk as XW
     why = XW.secret_refusal(values)
     if why:
@@ -221,7 +221,7 @@ def _person_ws(mandate_id: str, source_id: Any, vid: str) -> Optional[str]:
 
 
 def _label_of(vid: str, wid: Optional[str]) -> str:
-    from agentic_core.api import people
+    from agentic_core.org import imported_people as people
     for p in people.imported_people(vid):
         if p.get("ws_id") == wid:
             return p.get("label") or "an imported person"
@@ -233,7 +233,7 @@ def _write_one(t: Dict[str, Any], mandate_id: str, object_type: str, ref: str, w
     """One record (not a message) through its store's own writer; returns the index additions."""
     vid = t["vsb_id"]
     if object_type == "person":
-        from agentic_core.api import people
+        from agentic_core.org import imported_people as people
         people.import_person(vid, wid, {k: v[k] for k in ("label", "role_as_stated") if k in v}, caller="migration",
                              mandate_id=mandate_id, source_ref=ref)
         sid = v.get("source_id")
@@ -428,7 +428,8 @@ def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str,
         return 0
     tomb = ST.tombstone(who, reason)
     n = 0
-    from agentic_core.api import agreements, people
+    from agentic_core.api import agreements
+    from agentic_core.org import imported_people as people
     from agentic_core.org import comms, knowledge, meetings
     for vid in sorted({r.get("vsb_id") for r in idx["records"].values() if r.get("vsb_id")}):
         n += people.tombstone_imported(vid, subj, tomb)
