@@ -815,6 +815,11 @@ app.include_router(migrations_api.router, dependencies=[_Depends(_get_current_us
 from agentic_core.api import access_grants as access_grants_api
 app.include_router(access_grants_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  W3306 (merged round G26; P17.7) - the A2A Agent Card, internally (an administrator's read); publishing it is P17.43.
+#  Only the card's read is here: the protocol listener is its own app, never mounted in this one (W3302)
+from agentic_core.api import agent_card as agent_card_api
+app.include_router(agent_card_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime

@@ -25,8 +25,10 @@ Nothing here writes or passes it.
 authorize_peer() is separate (authentication is not authorisation): each dispatcher calls it after the body is
 parsed, with the method, the entity and the task's owner. A caller's listed methods and entities are a ceiling;
 anything outside them is 403, another caller's task is unknown (404), and ANY ACT is refused until a person approves
-that one act (decision C6: no standing permissions; each act approved once, by a person, for at most 24 hours). In
-this round only the read-only method that names the caller to itself is served.
+that one act (decision C6: no standing permissions; each act approved once, by a person, for at most 24 hours). G13
+served only the read-only method that names the caller to itself; G26 (W3307) adds a protocol's proposals
+(admit.PROPOSALS: A2A's message/send and message/stream propose a task that waits for a person; tasks/get, tasks/list
+and tasks/cancel read or end the caller's own).
 
 The server holds public keys only: it holds no secret that can sign as a caller. sign() is the caller's side (tests
 and the reference peers use it with a key the Owner's terminal printed); nothing in the product calls it."""
@@ -224,6 +226,9 @@ def authorize_peer(identity: Mapping[str, Any], method: Any, entity: Any = None,
         acct = grants._account_by_id(rec.get("account_id")) if grants.signin_mode() == "on" else None
         if grants.scope_allowed("entity", entity, acct):
             return (403, FORBIDDEN)
-    if method not in READ_ONLY_METHODS:
+    #  G26 (W3307, P17.8): a listed method that only PROPOSES a task for a person, or reads or ends the caller's own
+    #  (admit.PROPOSALS), is served: the act itself still waits for a person's delegation bound to its digest
+    from agentic_core.interop.admit import PROPOSALS
+    if method not in READ_ONLY_METHODS and not any(method in ops for ops in PROPOSALS.values()):
         return (403, NEEDS_A_PERSON)
     return None

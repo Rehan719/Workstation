@@ -3249,6 +3249,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/interop/a2a/card",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_card",
+   "sources": [
+    "agentic_core/api/agent_card.py#GET /api/v1/interop/a2a/card",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/a2a/card",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/kept/{page}",
    "kind": "route",
    "owner": "agentic_core.api.kept",
@@ -50469,7 +50488,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/interop/peer_auth.py and 1 more",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/interop/a2a/card.py and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50495,6 +50514,7 @@
    "imported_by": [
     "agentic_core/auth/second_factor.py",
     "agentic_core/commercial/token_ledger.py",
+    "agentic_core/interop/a2a/card.py",
     "agentic_core/interop/peer_auth.py",
     "agentic_core/interop/peers.py"
    ],
@@ -51068,7 +51088,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 141 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 142 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51097,6 +51117,7 @@
     "agentic_core/api/_irreversible.py",
     "agentic_core/api/_review_misses.py",
     "agentic_core/api/access_grants.py",
+    "agentic_core/api/agent_card.py",
     "agentic_core/api/agent_hub.py",
     "agentic_core/api/agreements.py",
     "agentic_core/api/ai_orchestration.py",
@@ -51933,7 +51954,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "scripts/mcp_conformance.py (loads it)",
+   "reached": "agentic_core/interop/a2a/types.py, scripts/mcp_conformance.py (loads it)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51957,6 +51978,7 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
+    "agentic_core/interop/a2a/types.py",
     "scripts/mcp_conformance.py (loads it)"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -54768,7 +54790,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 5 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 7 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54796,6 +54818,8 @@
     "agentic_core/api/economy.py",
     "agentic_core/api/ops.py",
     "agentic_core/app_mvp.py",
+    "agentic_core/interop/a2a/jsonrpc.py",
+    "agentic_core/interop/a2a/server.py",
     "agentic_core/interop/admit.py",
     "agentic_core/interop/listener_app.py",
     "agentic_core/sandbox_request_log.py",
@@ -55603,14 +55627,14 @@
    "sources": [
     "docs/PROTOCOL_REGISTER.json#A2A"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:A2UI",
@@ -56905,6 +56929,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/economy/profiles.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/a2a/tasks.py:store_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/a2a/tasks.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/a2a/tasks.py:store_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/a2a/tasks.py:store_path"
     ]
    },
    "exists": true,
@@ -63439,6 +63494,35 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/agent_card.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.agent_card",
+   "what": "1 route path(s) whose handlers are written in agentic_core/api/agent_card.py",
+   "sources": [
+    "agentic_core/api/agent_card.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/interop/a2a/card.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/agent_card.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/agent_hub.py",
    "kind": "route_group",
    "owner": "agentic_core.api.agent_hub",
@@ -67337,6 +67421,7 @@
      "route_group:agentic_core/ai/spend_ledger.py",
      "route_group:agentic_core/ai/use_register.py",
      "route_group:agentic_core/api/access_grants.py",
+     "route_group:agentic_core/api/agent_card.py",
      "route_group:agentic_core/api/agent_hub.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/api/ai_orchestration.py",
@@ -70889,6 +70974,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/agent_card.py",
+    "is": "route_group:agentic_core/api/agent_card.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/a2a/card.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/agent_hub.py",
     "is": "route_group:agentic_core/api/agent_hub.py",
     "imports": [
@@ -72810,6 +72904,7 @@
      "agentic_core/ai/use_register.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/access_grants.py",
+     "agentic_core/api/agent_card.py",
      "agentic_core/api/agent_hub.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/ai_orchestration.py",
@@ -74984,6 +75079,87 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/a2a/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2a/card.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/model_tag.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2a/http_json.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2a/jsonrpc.py",
+     "agentic_core/interop/a2a/types.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2a/jsonrpc.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/interop/versions.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2a/server.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2a/http_json.py",
+     "agentic_core/interop/a2a/jsonrpc.py",
+     "agentic_core/interop/a2a/tasks.py",
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/listener_app.py",
+     "agentic_core/interop/peer_auth.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2a/tasks.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/gateway.py",
+     "agentic_core/api/change_control.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/a2a/tasks.py:store_path"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/a2a/types.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/versions.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/admit.py",
     "is": null,
     "imports": [
@@ -75025,6 +75201,7 @@
     "is": null,
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/interop/a2a/server.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/peer_auth.py",
      "agentic_core/interop/peers.py",
@@ -75038,6 +75215,7 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py"
     ],

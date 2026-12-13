@@ -603,7 +603,11 @@
   },
   {
    "glob": "agentic_core/interop/**",
-   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13)"
+   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13); the A2A core types, bindings, card, server and tasks, the server off (W3306, W3307; merged round G26)"
+  },
+  {
+   "glob": "agentic_core/api/agent_card.py",
+   "why": "the A2A Agent Card's internal read, an administrator's route (W3306, merged round G26); publishing a card is the Owner's (P17.43)"
   },
   {
    "glob": "docs/PROTOCOL_REGISTER.json",

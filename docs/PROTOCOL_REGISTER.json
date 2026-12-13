@@ -12,7 +12,7 @@
     {
       "namespace": "A2A",
       "name": "Agent2Agent",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "1.0.1",
       "accepted": [
         "1.0",
@@ -40,9 +40,16 @@
       },
       "refused_packages": [],
       "downgrade_policy": "A2A below 1.0 (0.3 and earlier) is refused; 1.0 and 1.0.1 are read by the 1.0 rules",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/a2a/types.py",
+        "agentic_core/interop/a2a/jsonrpc.py",
+        "agentic_core/interop/a2a/http_json.py",
+        "agentic_core/interop/a2a/card.py",
+        "agentic_core/interop/a2a/server.py",
+        "agentic_core/interop/a2a/tasks.py"
+      ],
       "activation_item": "P17.37 (A2A_LISTEN), P17.38 (A2A_OUTBOUND, A2A_PUSH)",
-      "note": "built by AP-07 to AP-13 (merged rounds G26 and G32); nothing is served or sent before then, and off after"
+      "note": "AP-07 and AP-08 built by merged round G26 (W3306, W3307): the core types and the JSON-RPC and HTTP+JSON bindings (written here from the published 1.0 shapes; gRPC binding not implemented), the internal Agent Card, and the server on the listener, OFF (A2A_LISTEN), where a peer only proposes. Every message also checked against the vendored schema, pending until the Owner's sitting (1): until then the server answers that it is pending. The client, streaming, push and conformance are AP-09, AP-10 and AP-13 (merged round G32)"
     },
     {
       "namespace": "AG_UI",

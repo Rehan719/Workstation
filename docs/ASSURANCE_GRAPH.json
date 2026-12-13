@@ -3918,19 +3918,21 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3306_"
    ],
    "open_rows": 1
   },
   {
    "id": "P17.8",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3307",
    "guards": [
     "test_w2909_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3307_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.9",
@@ -3948,7 +3950,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P17.11",
@@ -3957,7 +3959,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.12",
@@ -3975,7 +3977,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.14",
@@ -3984,7 +3986,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.15",
@@ -4155,7 +4157,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P17.34",
@@ -4645,7 +4647,7 @@
   },
   {
    "id": "fabric-and-operations",
-   "routes": 43,
+   "routes": 44,
    "pages": 0
   },
   {
@@ -4730,7 +4732,7 @@
   }
  ],
  "census": {
-  "routes": 1072,
+  "routes": 1073,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4750,10 +4752,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1072,
-   "route_group": 125,
+   "route": 1073,
+   "route_group": 126,
    "step": 29,
-   "store": 240,
+   "store": 241,
    "volume": 1
   }
  },
@@ -4780,7 +4782,7 @@
   }
  },
  "retention": {
-  "rows": 240,
+  "rows": 241,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",

@@ -132992,10 +132992,12 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: G13's entry (Phase 17) is above W3402's, later too
     #  W3303-W3305 (merged round G19, 2026-12-13), ON PURPOSE: G19's entry (Phase 17's peers) is above G13's, later too
     #  W3117 (merged round G39, 2026-12-13), ON PURPOSE: G39's entry (outside products offline) is above G13's, later too
+    #  W3306-W3307 (merged round G26, 2026-12-13), ON PURPOSE: G26's entry (Phase 17's A2A) is above G19's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
                or "(W3016, W3018, W3019, W3117; merged round G39)" in h
+               or "(W3306, W3307; merged round G26)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -193312,7 +193314,10 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/interop/listener_app.py",
                                                           "agentic_core/preview/__main__.py"]
     assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
-    assert lib["library:pypi:jsonschema"]["imported_by"] == ["scripts/mcp_conformance.py (loads it)"]
+    #  CHANGED ON PURPOSE (merged round G26, W3306, 2026-12-13): A2A's types check a message against the vendored A2A
+    #  schema with jsonschema (already the lock's, kept as a direct dependency by FU-2502's ruling; nothing added)
+    assert lib["library:pypi:jsonschema"]["imported_by"] == ["agentic_core/interop/a2a/types.py",
+                                                             "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
     #  imported_by is read, not written down: a file that imports autogen makes it imported, and its finding goes
     #  (chromadb until W3404 removed it)

@@ -67,6 +67,27 @@ OUTBOUND_SWITCH = "PEER_OUTBOUND"
 READ_ONLY = ("interop.peer",)
 #  the namespace the read-only operation is admitted under (it is no protocol's act)
 INTEROP = "INTEROP"
+#  G26 (W3307, P17.8): what an approved peer may ask of a protocol's server on the listener WITHOUT a delegation. Each
+#  only PROPOSES (message/send, message/stream: a task that waits for a person's root delegation bound to its digest)
+#  or reads or ends the peer's OWN proposals (tasks/get, tasks/list, tasks/cancel). The order is the same one: the
+#  HEAD, the listener's switch, the peer, its scoped trust, the entity, the data class (peer_material), and for a new
+#  proposal the queues and the idempotency key; the delegation, clearance and budget steps are the ACT's, admitted
+#  again through this whole order with the person's delegation when the person decides (interop/a2a/tasks.take_up)
+PROPOSALS: Dict[str, Tuple[str, ...]] = {"A2A": ("message/send", "message/stream", "tasks/get", "tasks/list",
+                                                 "tasks/cancel")}
+PROPOSE_NEW = ("message/send", "message/stream")
+#  review 1 of G26: the proposal lane's own backpressure, read BEFORE its row is written. A proposal holds no job, so the
+#  act's queues (PER_PEER, PER_PROTOCOL: live jobs) never count it, and the task store's caps are read only after this
+#  row is written: without these, a peer's signed proposals (60 a minute at the signature's rate) each added a row to
+#  the one admissions store for 24 hours, whatever the task store then refused. A person decides every proposal, so
+#  more than these in 24 hours is no person's work
+PROPOSALS_PER_PEER = 1024
+PROPOSALS_IN_ALL = 8192
+
+
+def proposal(op: Dict[str, Any]) -> bool:
+    """Whether an op is a peer's proposal on the listener (PROPOSALS): admitted without a delegation, running nothing."""
+    return op.get("ingress") == "listener" and op.get("operation") in PROPOSALS.get(str(op.get("protocol")), ())
 #  W2111 kinds an operation needs besides its delegation (later rounds add rows: a2a.input, agui.interrupt, ...)
 CLEARANCE: Tuple[Tuple[str, str], ...] = ()          # (operation, W2111 action id) pairs
 PER_PEER = 64
@@ -244,6 +265,8 @@ def admit(op: Dict[str, Any]) -> Any:
     done.append("capability")
     if read_only:
         return Admitted(op=op, key=idempotency_key(op, _who(op)), digest=op.get("payload_digest"), steps=done)
+    if proposal(op):
+        return _admit_proposal(op, done)
     #  idempotency's CONFLICT is answered at its first reading (S-8): a key admitted before with another request
     #  digest is 409 whatever else holds, so a replayed key never reaches another act's delegation check
     try:
@@ -357,6 +380,51 @@ def admit(op: Dict[str, Any]) -> Any:
     return Admitted(op=op, key=key, digest=digest, job=job, epoch=delegation.epoch(), steps=done)
 
 
+def _admit_proposal(op: Dict[str, Any], done: List[str]) -> Any:
+    """G26 (W3307): the rest of the one order for a peer's proposal (see PROPOSALS): the data class it carries is
+    peer_material; a NEW proposal names its digest and key and is held to the idempotency key (the same key with another
+    digest -> 409; the same key and digest is the same proposal: a replay), and its row is written. Its queue is the
+    task store's (interop/a2a/tasks.py: at most 64 unended tasks a peer, 30 new a minute, over -> 429). No delegation
+    is taken and no job is enqueued: nothing runs until a person decides."""
+    if op.get("data_class") != "peer_material":
+        return Refused("data_class", "what a peer sends in is peer_material, and is declared so")
+    done = done + ["data_class", "proposal"]
+    if op.get("operation") not in PROPOSE_NEW:
+        return Admitted(op=op, key=idempotency_key(op, _who(op)), digest=op.get("payload_digest"), steps=done)
+    from agentic_core.interop import delegation
+    digest = op.get("payload_digest")
+    if not isinstance(digest, str) or not delegation.DIGEST.match(digest) or not op.get("client_key"):
+        return Refused("idempotency", "a proposal names its message's id and digest", 400)
+    from agentic_core.config import atomic_write_json, store_lock
+    key = idempotency_key(op, _who(op))
+    p = store_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with store_lock(p):
+            rows = _read_store()
+            now = _now()
+            rows = [r for r in rows if isinstance(r, dict) and (_parse(r.get("at")) or now) > now - KEEP]
+            same = [r for r in rows if r.get("key") == key]
+            if same:
+                if same[-1].get("digest") != digest:
+                    return Refused("idempotency", "this key was admitted with another request digest", 409)
+                return Admitted(op=op, key=key, digest=digest, epoch=delegation.epoch(), replay=True,
+                                steps=done + ["idempotency", "durable"])
+            props = [r for r in rows if r.get("proposal") is True]
+            if sum(1 for r in props if r.get("peer") == op.get("peer_id")) >= PROPOSALS_PER_PEER:
+                return Refused("backpressure", f"this peer has made {PROPOSALS_PER_PEER} proposals in 24 hours", 429,
+                               RETRY_AFTER)
+            if len(props) >= PROPOSALS_IN_ALL:
+                return Refused("backpressure", f"{PROPOSALS_IN_ALL} proposals were made in 24 hours", 429, RETRY_AFTER)
+            rows.append({"key": key, "digest": digest, "at": _stamp(now), "peer": op.get("peer_id"),
+                         "protocol": op.get("protocol"), "entity": op.get("entity"), "delegation": None, "job": None,
+                         "proposal": True})
+            atomic_write_json(p, rows)
+    except Exception:                                    # noqa: BLE001 - a store not read whole admits nothing
+        return Refused("idempotency", "the admissions could not be read whole, so nothing is admitted", 503)
+    return Admitted(op=op, key=key, digest=digest, epoch=delegation.epoch(), steps=done + ["idempotency", "durable"])
+
+
 def outbound_refusal() -> Optional[str]:
     """For every outbound path that is not a protocol peer's (the scholarly gate, science/egress.py request): the
     Owner's stop of everything (scope "all") refuses it too. None when nothing stops it. Read through the perimeter's
@@ -396,7 +464,7 @@ def revalidate(adm: Any, *, presented_peer: Any = None, payload_digest: Any = No
                                   outbound=op.get("ingress") == "outbound", read_only=op.get("operation") in READ_ONLY)
         if why:
             return Refused("revalidation", why)
-    if op.get("operation") not in READ_ONLY:
+    if op.get("operation") not in READ_ONLY and not proposal(op):
         why = delegation.check(op.get("delegation_id"), payload_digest=adm.digest, protocol=op.get("protocol"),
                                operation=op.get("operation"), entity=op.get("entity"),
                                data_class=op.get("data_class"),
@@ -430,23 +498,63 @@ def evidence(adm: Any, outcome: str) -> None:
         pass
 
 
-def admitted(protocol: str, operation: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def admitted(protocol: str, operation: Any) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """I5 - `@admitted` for a protocol handler under agentic_core/interop/: a listener route (request, identity, body)
     is admitted by admit() BEFORE its body runs (refused: the step's status and words, nothing run); the handler is
-    given the Admitted as `admission`. Marked __admitted__ (the AST guard reads the decorator itself)."""
+    given the Admitted as `admission`. Marked __admitted__ (the AST guard reads the decorator itself).
+
+    G26 (W3307, P17.8) - two more forms, the same order:
+      * `operation` a binding's PARSER (callable: (request, body) -> a Call, interop/a2a/jsonrpc.py): a JSON-RPC
+        request names its method in the body, so the route's operation is known only after parsing. The parser reads
+        the body (bounded; it runs nothing), then admit() is asked with the Call's operation, entity, key and digest
+        (authorisation after parsing, B-3), and the route is given `admission` and `call`. A request the parser could
+        not read is answered its error, and nothing is admitted or run;
+      * `operation` a name and the wrapped function a METHOD HANDLER (call, identity, admission): it runs only with an
+        Admitted of exactly this protocol and operation, for the very peer presenting, revalidated (the HEAD and the
+        peer's trust read again) at the moment it runs. Called with anything else it answers refused and runs nothing."""
     def wrap(fn: Callable[..., Any]) -> Callable[..., Any]:
+        import inspect
+        first = next(iter(inspect.signature(fn).parameters), None)
+        if first == "call":
+            @functools.wraps(fn)
+            async def method(call, identity, admission=None):
+                adm = admission
+                if not (isinstance(adm, Admitted) and adm.op.get("protocol") == protocol
+                        and adm.op.get("operation") == operation
+                        and adm.op.get("peer_id") == (identity or {}).get("peer_id")):
+                    return call.refusal(403, "refused", "refused: not admitted for this method")
+                again = revalidate(adm, presented_peer=(identity or {}).get("peer_id"))
+                if again is not None:
+                    return call.refusal(again.status, "refused", f"refused at {again.step}")
+                return await fn(call, identity, admission=adm)
+            method.__admitted__ = True
+            return method
+
         @functools.wraps(fn)
         async def route(request, identity, body):
             from starlette.responses import JSONResponse
-            op = {"protocol": protocol, "operation": operation, "ingress": "listener",
+            call = None
+            if callable(operation):
+                call = operation(request, body or b"")             # a binding's parser: reads, runs nothing
+                if getattr(call, "error", None) is not None:
+                    return call.error_answer(call.error)
+                op_name, ent, key, dig = call.operation, call.entity, call.client_key, call.digest
+            else:
+                op_name, ent, key, dig = (operation, None, request.headers.get("idempotency-key"),
+                                          body_digest(body or b""))
+            op = {"protocol": protocol, "operation": op_name, "ingress": "listener",
                   "peer_id": (identity or {}).get("peer_id"), "data_class": "peer_material",
-                  "payload_digest": body_digest(body or b""),
+                  "payload_digest": dig, "entity": ent,
                   "delegation_id": request.headers.get("x-ws-delegation"),
-                  "client_key": request.headers.get("idempotency-key")}
+                  "client_key": key}
             adm = admit(op)
             if isinstance(adm, Refused):
+                if call is not None:
+                    return call.refusal(adm.status, "refused", f"refused at {adm.step}", adm.retry_after)
                 headers = {"Retry-After": str(adm.retry_after)} if adm.retry_after else None
                 return JSONResponse({"detail": f"refused at {adm.step}"}, status_code=adm.status, headers=headers)
+            if call is not None:
+                return await fn(request, identity, body, admission=adm, call=call)
             return await fn(request, identity, body, admission=adm)
         route.__admitted__ = True
         return route

@@ -25,6 +25,10 @@ What merged round G19 adds (W3303-W3305; AP-04, AP-05, AP-06):
   translation.py   the translation matrix, rendered as docs/PROTOCOL_TRANSLATION.json: no row carries authority.
   peers.py         (G19) the counterparty trust lifecycle: discovered .. revoked, approval only by a person.
 Every outbound request to a peer leaves through agentic_core/science/egress.py's PeerSender, admitted first.
+What merged round G26 adds (W3306, W3307; AP-07, AP-08):
+  a2a/             A2A 1.0: the core types and both bindings (JSON-RPC, HTTP+JSON), the internal Agent Card, and the
+                   A2A server on the listener (A2A_LISTEN off), where a peer only proposes: each task waits for a
+                   person's root delegation bound to its digest (a2a/__init__.py lists the files).
 
 Standing rules (FABLE, Phase 17): nothing here connects outward; nothing approves anything (a peer's scope is a
 ceiling, never a standing permission: each act is a person's exact approval, once, for at most 24 hours, decision

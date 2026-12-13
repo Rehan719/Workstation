@@ -287,7 +287,10 @@ def test_w3301_the_register_is_rows_of_the_one_capability_register_and_the_backb
     proto = {e["id"]: e for e in cen["capabilities"] if e["kind"] == "protocol"}
     assert set(proto) == {f"protocol:{ns}" for ns in V.rows()}
     assert all(e["sources"] == [f"docs/PROTOCOL_REGISTER.json#{e['id'].split(':', 1)[1]}"] for e in proto.values())
-    assert proto["protocol:MCP"]["exists"] is True and proto["protocol:A2A"]["exists"] is False
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G26 W3306-W3307): A2A is built and off (built_off), so its row
+    #  exists; a namespace still not built (AG-UI) does not, and nothing is implemented (switched on) below
+    assert proto["protocol:MCP"]["exists"] is True and proto["protocol:A2A"]["exists"] is True
+    assert proto["protocol:AG_UI"]["exists"] is False
     assert not (ROOT / "docs" / "PROTOCOL_COMPATIBILITY.json").exists()                # no second register
     # /backbone/register and /backbone/health compute `implemented` from the register: none built here
     assert V.implemented() == []

@@ -614,7 +614,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -777,6 +777,62 @@
      "attack": "an instruction in a peer's Agent Card or answer reaching a model or read as the platform's words",
      "held": "peer_material: fenced, escaped, barred from leaving, and refused by the gateway before any model",
      "driven_by": "test_w3305_"
+    },
+    {
+     "id": "PROTO-24",
+     "boundary": "protocol-peer-listener",
+     "attack": "an A2A request while A2A_LISTEN is off, or an unsigned one with sign-in off",
+     "held": "no A2A route is mounted unless the switch is exactly \"true\" (every A2A path 404); unsigned or badly signed: 401, nothing taken in",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-25",
+     "boundary": "protocol-peer-listener",
+     "attack": "a credential listing only tasks/get calling message/send on the one JSON-RPC path; an entity in the body outside the caller's scope",
+     "held": "authorised in the dispatcher after parsing, and by the one order's trust and entity steps: 403, nothing taken in",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-26",
+     "boundary": "protocol-peer-listener",
+     "attack": "a peer reading or cancelling another peer's task, or telling another's task id from an id that names none",
+     "held": "a task is read by (peer, id): another's is answered byte for byte as an unknown id, on both bindings; tasks/list lists the caller's own only",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-27",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a peer, a model or a machine approving a peer's task, or a peer answering a task's requested input",
+     "held": "every task waits for a person's protocol.delegate bound to its digest, claimed into a root delegation and admitted through the one order; input-required is a person's a2a.input; a peer's answer refused",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-28",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a task loop through peers, a flood from one origin, a replayed or altered message",
+     "held": "this instance's origin id or 3 or more hops refused; at most 30 new tasks a minute an origin (429); a duplicate (peer, messageId) within 24 h answers the first task; the same id with another message is 409",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-29",
+     "boundary": "protocol-peer-listener",
+     "attack": "a malformed, oversized or deeply nested request, an unknown method, an unknown part kind, a batch, or a version below 1.0",
+     "held": "bounded reading (size, depth, members, items, values, duplicate keys, NaN, long numbers); an unknown method never runs; an unknown part kind refused; every message also checked against the vendored schema (pending: refused); no version below 1.0",
+     "driven_by": "test_w3306_"
+    },
+    {
+     "id": "PROTO-30",
+     "boundary": "protocol-peer-listener",
+     "attack": "an Agent Card listing a religion, care, children's education or legal registration, naming a model id or a host; a peer's card signed under another key or alg",
+     "held": "skills only from registrations the coverage matrix allows outward (none until AP-34), barred domains and classes never; a model id or a host refuses the build; a peer card's signature counts only as EdDSA under that peer's own key; served internally only",
+     "driven_by": "test_w3306_"
+    },
+    {
+     "id": "PROTO-31",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a peer's task material reaching a model, echoed back to a peer or sent onward",
+     "held": "kept as peer_material; no answer holds the peer's message; a model step only through the gateway, which refuses peer material before any model; an artifact of a barred class never put on a task",
+     "driven_by": "test_w3307_"
     }
    ]
   },

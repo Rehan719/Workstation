@@ -292,13 +292,14 @@
   },
   {
    "id": "fabric-and-operations",
-   "holds": "the resource fabric, operations, management systems and digital twins",
+   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26)",
    "modules": [
     "agentic_core.api.resource_fabric",
     "agentic_core.api.operational_excellence",
     "agentic_core.api.management_systems",
     "agentic_core.api.digital_twin",
-    "agentic_core.api.mesh"
+    "agentic_core.api.mesh",
+    "agentic_core.api.agent_card"
    ],
    "pages": []
   },

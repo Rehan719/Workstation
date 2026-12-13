@@ -114,11 +114,14 @@ def routes_refusal(routes: Iterable[Any]) -> Optional[str]:
 
 
 def build_app(extra_routes: Iterable[Any] = ()):
-    """The listener's own app: the built-in read-only route and a later round's protocol routes, each checked.
+    """The listener's own app: the built-in read-only route, the A2A server's routes while A2A_LISTEN is exactly
+    "true" (G26), and a later round's protocol routes, each checked.
     Refused (nothing built) when any route lacks the peer check or @admitted."""
     from starlette.applications import Starlette
     from starlette.routing import Route
-    routes = [Route(PREFIX + "/peer", peer_checked(_peer), methods=["POST"])] + list(extra_routes)
+    from agentic_core.interop.a2a import server as a2a_server
+    #  G26 (W3307): the A2A server's routes, only while A2A_LISTEN is exactly "true" (a2a/server.py routes())
+    routes = [Route(PREFIX + "/peer", peer_checked(_peer), methods=["POST"])] + a2a_server.routes() + list(extra_routes)
     why = routes_refusal(routes)
     if why:
         raise Refused(why)

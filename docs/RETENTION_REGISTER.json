@@ -5018,9 +5018,32 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "each protocol admission of the last 24 hours (W3304, merged round G19): the sha256 of its idempotency key (never the key: no account id, no client's words), the request's digest, its instant, the peer id, the protocol, the entity id, the delegation id and the job id; dropped once older than 24 hours, the longest replay window; no person's data",
+   "holds": "each protocol admission of the last 24 hours (W3304, merged round G19): the sha256 of its idempotency key (never the key: no account id, no client's words), the request's digest, its instant, the peer id, the protocol, the entity id, the delegation id and the job id (G26: a peer's A2A proposal's row carries no delegation and no job); dropped once older than 24 hours, the longest replay window; no person's data",
    "erasure": {
     "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
+    "key": "none"
+   }
+  },
+  {
+   "store": "computed:agentic_core/interop/a2a/tasks.py:store_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/a2a/tasks.py:store_path"
+   ],
+   "lives": [
+    "interop/a2a_tasks.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "this instance's origin id, and each A2A task a listed peer proposed (W3307, merged round G26): its ids (task, context, the peer's message id), the peer id, the entity id, the digest a person's approval is bound to, the peer's message as read (class peer_material: never sent onward, never echoed, never to a model), the trace's origin and hops, its state, the approval, delegation and job ids, the artifacts made for the peer with their data class, and a person's input to it; no account id (the deciding person is read from the entity's binding when the approval is claimed)",
+   "erasure": {
+    "method": "none needed by account: it holds no account id; a person's typed input to a task is kept with the task's record (the approval that carried it names the person in Change Control's own store, which erasure reaches)",
     "key": "none"
    }
   },
