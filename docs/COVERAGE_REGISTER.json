@@ -833,6 +833,51 @@
    "state": "journey",
    "today": "a signed-in learner, after the opt-in, makes their own palace of twelve fixed places in three rooms, places a passage at a place by its numbers only (a surah and an ayah range), and walks the places in order, each verse shown only as the verified dataset's bytes at its id (none is pinned yet, so the Arabic is not shown and the answer says so); the flat plan and its text equivalent list the places and their passages; private to the learner, in their export, removed by their delete and the account erasure; a memory aid, not a hifz certification. Built, held from the public, ON for review-access accounts, never a child's account (W1918)",
    "driven_by": "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+  },
+  {
+   "id": "qep-outside-sign-in",
+   "domain": "Quran platform",
+   "nation": "any - sign-in is the same everywhere",
+   "subject": "Signing in with an outside identity provider",
+   "state": "journey",
+   "today": "an adult links their own account to an outside provider while signed in, then signs in through it; the provider receives sign-in alone; states and nonces are single-use, the return address stays on this site, and no account is ever found by an email address. Built and held (hold H10) from the public and from every review account, its switch OUTSIDE_SIGNIN_ENABLED off; shown only in the tests' own process with a stand-in provider (G46)",
+   "driven_by": "test_w1900_g46_outside_sign_in_is_held_twice_and_shown_only_in_this_process_with_a_stand_in_provider"
+  },
+  {
+   "id": "qep-teacher-role",
+   "domain": "Quran platform",
+   "nation": "any",
+   "subject": "A teacher's own view of their circles, with the record of who named them and why",
+   "state": "journey",
+   "today": "the circle's educator, onboarded by the Owner's command with who named them and on what basis, sees their own circles only (learners whose opt-in stands, the facts assigned them); another circle's id is answered as none; a second educator answers held (hold H11). Built, held from the public, ON for review-access accounts inside the circle's hold (H28) (G46, W1901)",
+   "driven_by": "test_w1901_a_teacher_is_onboarded_by_the_owners_command_and_sees_only_their_own_circles"
+  },
+  {
+   "id": "qep-institutions",
+   "domain": "Quran platform",
+   "nation": "any",
+   "subject": "An institution's own adults-only space: its administrator, members and circles",
+   "state": "journey",
+   "today": "an institution made by the Owner's command; its administrator adds adult members and attaches a member's circle; another institution's people read nothing of it (the same answer as for none); free, never a child's account, nothing deleted. Built, held from the public, ON for review-access accounts (hold H55) (G46, W1901)",
+   "driven_by": "test_w1901_an_institution_is_its_own_adults_only_space_and_another_institution_reads_none_of_it"
+  },
+  {
+   "id": "qep-institution-launch",
+   "domain": "Quran platform",
+   "nation": "any",
+   "subject": "Launching from an institution's learning platform",
+   "state": "journey",
+   "today": "a signed launch message from a made-up institution's registered learning platform is verified and lands the person on the institution's space; launch only: nothing is sent back and nothing about the person in the message is kept; a replay is refused. Off (QEP_LAUNCH_ENABLED) and held (hold H19), ON for review-access accounts with a made-up institution (G46, W1922)",
+   "driven_by": "test_w1922_a_launch_is_verified_launch_only_held_off_and_never_replayed"
+  },
+  {
+   "id": "qep-second-factor",
+   "domain": "Quran platform",
+   "nation": "any - sign-in is the same everywhere",
+   "subject": "A second factor from an authenticator app at sign-in",
+   "state": "journey",
+   "today": "a person enrols an authenticator app (opt-in for a learner, required for administrator and scholar accounts), is shown their recovery codes once, and signs in with the password and then a six-digit code or a recovery code; repeated wrong codes lock the step out; the administrator's console acts only under the administrator's name. Built by W1900 (P6.1 clause 1); account recovery stays P4.1's. Row added by G46 review 2: P6.1's ACCEPT asks a row per clause",
+   "driven_by": "test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing"
   }
  ]
 }

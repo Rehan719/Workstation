@@ -616,6 +616,13 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     other store's self-service delete) is not journalled, so a restore of the data disk brings the records back;
     only a whole erasure is replayed (MQ10). Rule whether self-service deletes must survive a restore; no round owns
     it until then. Default if you say nothing: a restore can bring back what a person deleted themselves.
+    FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in (launch only; the person
+    signs in with their own account). Rule whether a launch may sign a person in; if yes, a link is made only by the
+    account's holder signed in, never by a claim in the launch message. Default if you say nothing: a launch signs
+    no one in.
+    FU-2863 (G46, W1901): a teacher's onboarding (who named them and on what basis) is a second command of yours after
+    naming the circle's educator. Rule whether naming and onboarding become one command. Default if you say nothing:
+    two commands, and an educator named but not onboarded is no teacher.
     FU-2621 (G07, W2012): start the loop's first whole exercise on the development worker. The rule chooses one open
     row after a replay run (python scripts/organism_exercise.py choose); you decide its Change Control record (a HIGH
     code change) and the chain lands its package; the second exercise (the reviewer's attack list) is a CRITICAL change
@@ -1843,40 +1850,40 @@ every register change (add · close · drop · reslot · route · done · render
     [integration_tests/, docs/, config/] retired with P2.18 by W588
   Then, in order (the follow-ups riding each): P2.41 1/61 held until P5.22 · P3.30 0/210 held until P5.22 ·
     P3.32 1/30 · P4.1 6/90 · P4.2 2/28 · P4.5 4/24 · P5.1 9/145 · P5.9 1/15 · P5.10 7/46 · P5.12 2/15 ·
-    P5.13 1/17 · P5.14 1/8 · P5.15 2/25 · P5.17 6/41 · P5.18 0/21 · P5.19 1/4 · P5.20 2/16 · P6.1 1/3 ·
+    P5.13 1/17 · P5.14 1/8 · P5.15 2/25 · P5.17 6/41 · P5.18 0/21 · P5.19 1/4 · P5.20 2/16 · P6.1 2/5 ·
     P6.2 1/2 · P6.3 1/7 · P6.4 2/5 · P6.5 1/1 · P6.6 2/6 · P6.7 1/1 · P6.8 1/1 · P6.9 1/3 · P6.10 1/1 ·
-    P6.11 1/1 · P6.12 1/1 · P6.13 1/1 · P6.14 1/1 · P6.15 1/1 · P6.16 2/5 · P6.17 1/1 · P6.18 1/6 · P6.19 1/2 ·
-    P6.20 0/2 · P6.21 1/2 · P7.1 0/1 · P7.2 1/2 · P7.3 0/1 · P7.4 0/1 · P7.5 0/1 · P7.6 1/6 · P7.7 0/2 ·
-    P7.8 1/2 · P7.9 0/1 · P8.1 0/1 · P8.2 0/2 · P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 · P8.9 2/2 ·
-    P8.10 1/2 · P9.1 1/5 · P9.4 2/4 · P9.5 3/4 · P9.7 2/4 · P9.8 1/1 · P9.12 1/1 · P9.13 1/1 · P9.14 3/3 ·
-    P9.15 1/1 · P10.1 0/5 · P10.2 0/2 · P10.3 2/3 · P10.4 0/1 · P10.5 2/3 · P10.6 1/3 · P10.8 0/1 ·
-    P10.18 0/1 · P10.25 1/3 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 · P11.10 0/0 ·
-    P11.11 2/2 · P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.17 1/1 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 ·
-    P11.21 0/0 · P12.3 0/0 · P12.4 0/0 · P12.5 0/1 · P12.6 1/1 · P12.7 2/3 · P12.8 0/0 · P12.9 0/0 ·
-    P12.10 1/1 · P14.8 2/2 · P14.9 3/3 · P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 5/5 · P14.14 2/2 ·
-    P14.16 1/1 · P15.14 2/2 · P15.18 1/1 · P15.19 1/3 · P16.17 1/1 · P16.18 1/1 · P16.23 8/8 · P16.24 1/1 ·
-    P16.25 9/9 · P16.34 1/1 · P16.35 1/2 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P17.2 1/1 · P17.7 1/1 ·
-    P17.9 2/2 · P17.10 3/3 · P17.11 2/2 · P17.13 2/2 · P17.14 2/2 · P17.15 1/1 · P17.16 1/1 · P17.17 1/1 ·
-    P17.18 1/1 · P17.19 1/1 · P17.20 1/1 · P17.22 1/1 · P17.23 1/1 · P17.25 1/1 · P17.26 1/1 · P17.28 1/1 ·
-    P17.29 1/1 · P17.30 1/1 · P17.31 1/1 · P17.32 1/1 · P17.33 3/3 · P17.35 1/1 · P17.36 1/1 · P5.22 2/5 ·
-    P13.14 1/1 · P13.15 0/0 · P13.16 1/2 · P13.17 1/1 · P13.18 0/0 · P13.19 5/5 · P13.20 0/0 · P13.21 0/0 ·
-    P14.15 1/1 · P14.17 1/1 · P15.15 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 · P15.23 1/1 · P16.26 1/1 ·
-    P16.27 1/1 · P16.28 1/1 · P16.29 1/1 · P16.30 1/1 · P16.31 1/1 · P17.12 1/1 · P17.21 1/1 · P17.27 1/1 ·
-    P17.34 1/1 · P17.37 1/1 · P17.38 2/2 · P17.39 1/1 · P17.40 1/1 · P17.41 1/1 · P17.42 1/1 · P17.43 1/1 ·
-    P17.44 1/1 · P17.45 1/1 · P17.46 1/1
+    P6.11 1/1 · P6.13 1/1 · P6.14 1/1 · P6.15 1/1 · P6.16 2/5 · P6.17 1/1 · P6.18 1/6 · P6.19 1/2 · P6.20 0/2 ·
+    P6.21 1/2 · P7.1 0/1 · P7.2 1/2 · P7.3 0/1 · P7.4 0/1 · P7.5 0/1 · P7.6 1/6 · P7.7 0/2 · P7.8 1/2 ·
+    P7.9 0/1 · P8.1 0/1 · P8.2 0/2 · P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 · P8.9 2/2 · P8.10 1/2 ·
+    P9.1 1/5 · P9.4 2/4 · P9.5 3/4 · P9.7 2/4 · P9.8 1/1 · P9.12 1/1 · P9.13 1/1 · P9.14 3/3 · P9.15 1/1 ·
+    P10.1 0/5 · P10.2 0/2 · P10.3 2/3 · P10.4 0/1 · P10.5 2/3 · P10.6 1/3 · P10.8 0/1 · P10.18 0/1 ·
+    P10.25 1/3 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 · P11.10 0/0 · P11.11 2/2 ·
+    P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.17 1/1 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 ·
+    P12.3 0/0 · P12.4 0/0 · P12.5 0/1 · P12.6 1/1 · P12.7 2/3 · P12.8 0/0 · P12.9 0/0 · P12.10 1/1 ·
+    P14.8 2/2 · P14.9 3/3 · P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 5/5 · P14.14 2/2 · P14.16 1/1 ·
+    P15.14 2/2 · P15.18 1/1 · P15.19 1/3 · P16.17 1/1 · P16.18 1/1 · P16.23 8/8 · P16.24 1/1 · P16.25 9/9 ·
+    P16.34 1/1 · P16.35 1/2 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P17.2 1/1 · P17.7 1/1 · P17.9 2/2 ·
+    P17.10 3/3 · P17.11 2/2 · P17.13 2/2 · P17.14 2/2 · P17.15 1/1 · P17.16 1/1 · P17.17 1/1 · P17.18 1/1 ·
+    P17.19 1/1 · P17.20 1/1 · P17.22 1/1 · P17.23 1/1 · P17.25 1/1 · P17.26 1/1 · P17.28 1/1 · P17.29 1/1 ·
+    P17.30 1/1 · P17.31 1/1 · P17.32 1/1 · P17.33 3/3 · P17.35 1/1 · P17.36 1/1 · P5.22 2/5 · P13.14 1/1 ·
+    P13.15 0/0 · P13.16 1/2 · P13.17 1/1 · P13.18 0/0 · P13.19 5/5 · P13.20 0/0 · P13.21 0/0 · P14.15 1/1 ·
+    P14.17 1/1 · P15.15 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 · P15.23 1/1 · P16.26 1/1 · P16.27 1/1 ·
+    P16.28 1/1 · P16.29 1/1 · P16.30 1/1 · P16.31 1/1 · P17.12 1/1 · P17.21 1/1 · P17.27 1/1 · P17.34 1/1 ·
+    P17.37 1/1 · P17.38 2/2 · P17.39 1/1 · P17.40 1/1 · P17.41 1/1 · P17.42 1/1 · P17.43 1/1 · P17.44 1/1 ·
+    P17.45 1/1 · P17.46 1/1
   Highest priority in P2.40 (score · area): FU-2429 21.0 domains_ux · FU-2710 15.0 unmapped ·
     FU-2474 13.6 unmapped · FU-2256 12.5 unmapped · FU-2406 9.0 tooling
-  Done: 209 of 388 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 6/15 · P8 9/17 · P9 6/15 · P10 16/25 · P11 6/21 · P12 2/10 · P13 14/22 · P14 7/17 · P15 15/23 · P16 22/38 · P17 6/45.
-  Follow-up completion weighted by priority — P2: 99.2% of its rows' priority closed (625 of 642 rows); every phase's rows: 94.5% (the retired pre-plan queue left out).
-  Follow-ups: 292 open — 241 ride a plan item (1 high), 0 unscheduled, 51 awaiting the Owner; 1857 done, 20 dropped.
+  Done: 210 of 388 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 1/21 · P7 6/15 · P8 9/17 · P9 6/15 · P10 16/25 · P11 6/21 · P12 2/10 · P13 14/22 · P14 7/17 · P15 15/23 · P16 22/38 · P17 6/45.
+  Follow-up completion weighted by priority — P2: 99.2% of its rows' priority closed (625 of 642 rows); every phase's rows: 94.4% (the retired pre-plan queue left out).
+  Follow-ups: 294 open — 241 ride a plan item (1 high), 0 unscheduled, 53 awaiting the Owner; 1859 done, 20 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 209 of 388 plan entries done, 292 open rows)
+WHERE THIS IS GOING (generated — 210 of 388 plan entries done, 294 open rows)
   PACE, over the last 6 round(s) that closed anything (W3401, W3402, W3403, W3404, W3405, W3406): 7.67 rows closed per round, 0.67 found, net 7.0.
   RATE USED: 7.67 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: 16 open rows — not projected: only 1 of the last 6 build round(s) closed a row on P2.40 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's.
-  ALL OPEN ROWS: 292 — of which 241 ride a plan item ≈ 32 round(s) at the overall rate, and 51 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687, FU-2727, FU-2737, FU-2738, FU-2747, FU-2751, FU-2752, FU-2756, FU-2763, FU-2764, FU-2768, FU-2845, FU-2855, FU-2856, FU-2859) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 179 open item(s) - 176 build ≈ 2445 round(s) at 0.072 item(s)/round, 3 owner-switch (not projected). 209 of 388 plan item(s) carry a DONE marker, across a span of 2859 round(s) (W449 to W3307) - a rate of 0.073 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 179 item(s) remain open, of which 38 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P17, P2, P3, P4, P5, P7, P8, P9, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 138 of 176 build item(s) carry a registered row; the other 38 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  ALL OPEN ROWS: 294 — of which 241 ride a plan item ≈ 32 round(s) at the overall rate, and 53 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687, FU-2727, FU-2737, FU-2738, FU-2747, FU-2751, FU-2752, FU-2756, FU-2763, FU-2764, FU-2768, FU-2845, FU-2855, FU-2856, FU-2859, FU-2861, FU-2863) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 178 open item(s) - 175 build ≈ 2431 round(s) at 0.072 item(s)/round, 3 owner-switch (not projected). 210 of 388 plan item(s) carry a DONE marker, across a span of 2859 round(s) (W449 to W3307) - a rate of 0.073 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 178 item(s) remain open, of which 38 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P17, P2, P3, P4, P5, P6, P7, P8, P9, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 137 of 175 build item(s) carry a registered row; the other 38 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
   BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 16r— · P2.41 1r— · P3.32 1r— · P4.1 6r— · P4.2 2r— · P4.5 4r— · P5.1 9r— · P5.9 1r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
   BIGGEST BUNDLE: P2.40 — one subsystem, 9 row(s) across 1 file(s). It advances those items; only their own ACCEPT criteria close them.
@@ -1892,7 +1899,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 292 (241 scheduled, 1 high · 0 unscheduled · 51 awaiting the Owner) · done 1857 · dropped 20.
+Open 294 (241 scheduled, 1 high · 0 unscheduled · 53 awaiting the Owner) · done 1859 · dropped 20.
   P2.40 — THE FIFTEENTH TRUTH PASS
     FU-2429 [low] [p 21.0] The economy page still renders the retired ungated_bypass_logged transfer status and has no words for the new gate refusals — After W3201 a transfer whose gate is unavailable is refused with a 503 (and a cycle answers blocked_gate_unavailable or blocked_gate_unclear); EconomyOperations.tsx still has a branch for 'ungated_bypass_logged', which no transfer now returns, and shows the refusal only as a generic error. Render the refusal's own sentence and drop the dead branch. W3201's first review also retired 'allowed_action_retried' (the retry now runs inside the gate and answers the gate's own status with retried_inside_gate), so the page's branch for it is dead too. (found W3201 (the board and economy-transfer fail-opens, 2026-12-11))
     FU-2710 [medium] [p 15.0] The Owner's release manifests, outside documents and the lab's requests are not verified against the Owner's signing key: the reader accepts a record on the machine's checks alone — The Owner's ruling of 2026-12-12 ("go with your recommendations"; FU-2453 and FU-2685): one signing key, held only on the Owner's laptop and set up at Sitting 1, signs the Owner's release manifests, outside documents and the lab's requests. The readers (agentic_core/holds.py for release-manifest and external-document; agentic_core/owner_records.py writes them) verify no signature today. ACCEPT: each record carries the Owner's signature over its canonical fields; the public key is pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. No round or AI makes, holds or sees the private key. (found W3402 (the Owner's ruling of 2026-12-12, on FU-2453))
@@ -1972,7 +1979,8 @@ Open 292 (241 scheduled, 1 high · 0 unscheduled · 51 awaiting the Owner) · do
     FU-1081 [medium] [p 2.2] The terms on which a published commentary may be shown have not been read for any work — The Quran Foundation test service lists six commentaries, one in English, and states no licence for the work; the foundation's developer terms as recorded do not name commentary. No commentary is shown until the terms page has been re-read for it and, if silent, the foundation has answered. Clause 2 waits on this. (found W723 (the options for a scholar's review and a qualified legal review, researched; five recommendations accepted by the Owner on 2026-10-13))
     FU-2106 [low] [p 0.8] The regulator's page on consumer expectations of AI in legal services and its two reports are not re-read whole at the publisher: the register's row records the page as read through a summarising fetch (P5.20 clause 7) — W1808's third row closed in part: the expectation rows name their tests, but the lsb-ai-consumer-expectations-2026 row of docs/SOURCES.json still records the page as read through a summarising fetch, and no row is added for the code not yet published. ACCEPT: the page and both reports read whole at the publisher with a browser, the row's read_on and not_read rewritten from that read. (found W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data))
   P6.1 — IDENTITY AND ROLES: A SECOND FACTOR, AN OUTSIDE SIGN-IN, THE TEACHER ROLE, INSTITUTIONS
-    FU-2821 [medium] [p 2.0] P6.1's outside sign-in (clause 2, H10) and the teacher role and institutions (clauses 3-4, W1901) are not built, and no merged round owns them — W1900 built clause 1 only (the second factor; test_w1900_). H10 has no site in docs/HOLDS_REGISTER.json and W1901 never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.1's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+    FU-2862 [low] [p 7.5] Outside sign-in's callback answers in JSON: no page completes the sign-in or the link in the browser — G46 built outside sign-in held (H10, OUTSIDE_SIGNIN_ENABLED off) and shown only in the tests' process; its callback answers the token pair or the link in JSON, and no sign-in or settings page starts it or reads the answer. ACCEPT: before H10's release, the sign-in page and settings start the flow and a callback page stores the pair as the password sign-in does, with a rendered test and a blind; the switch stays off until the Owner's release. (found G46 (merged round, 2026-12-13: P6.1 cl 2))
+    FU-2860 [low] [p 3.0] The admin console has no panel for the teachers' onboarding records and the institutions: G46 built its read (GET /api/v1/qep/admin/identity) and no page draws it — G46's file list named one panel in pages/qep/AdminConsole.tsx; the round built and guarded the server's read (test_w1901_ T4) and changed no page, so the console shows neither record. ACCEPT: one panel in AdminConsole.tsx draws GET /api/v1/qep/admin/identity in the server's own words (no member's name), read in light and dark, with a rendered test (w1014's rule) and a blind. (found G46 (merged round, 2026-12-13: W1901, P6.1 cl 2-4, W1922))
   P6.2 — ADMINISTRATION, MODERATION, NOTIFICATIONS, SETTINGS AND LANGUAGES
     FU-2822 [medium] [p 7.5] P6.2's human moderation with the flag-only assist, settings by a stated band, the translator workflow and the offline shell are not built (W1902-W1904), and no merged round owns them — W1900 built clause 1 (the admin console; test_w1900_) and W2205 built clause 3 at P9.5 (H45). Clauses 2 (W1902), 4 and 6 (W1903) and 5 (W1904) never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.2's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
   P6.3 — CURRICULUM: HUMAN LESSONS THROUGH THE VERSIONED GATE, FOUR TRACKS, QUIZZES, PATHS, COMPLETION
@@ -1995,8 +2003,6 @@ Open 292 (241 scheduled, 1 high · 0 unscheduled · 51 awaiting the Owner) · do
     FU-2830 [medium] [p 9.5] P6.10's guardian view of a child's facts, session limits, theme control and digest (W1920, H17) are not built, and no merged round owns them — W1958 (P6.19) gave each made-up child a guardian, a consent record and the guardian's page; W1920 never landed and H17 has no site. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.10's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
   P6.11 — DONATIONS AND STEWARDSHIP, IN VIRTUAL WST
     FU-2831 [medium] [p 9.5] P6.11 is not built: QEP's own books as a trust, the published books, the governance records and the giving page (W1921, H18, H20), and no merged round owns them — W1921 never landed; H18 and H20 have no site. P3.23's donor view (components/QepDonorStatement.tsx) predates this item and is not its clauses. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.11's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
-  P6.12 — LAUNCH FROM AN INSTITUTION'S LEARNING PLATFORM, HELD
-    FU-2832 [medium] [p 2.2] P6.12 is not built: launch from an institution's learning platform (W1922, H19), and no merged round owns it — W1922 never landed; H19 has no site. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.12's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
   P6.13 — DESCRIBE AND OUTPUT IN EVERY MEDIUM THE VISION NAMES
     FU-2833 [medium] [p 2.2] P6.13 is not built: Describe in every medium, the Chief by voice and the avatar, rendered video and the new output kinds (W1923, W1924), and no merged round owns them — Neither W1923 nor W1924 landed; ledger v16 R2.13, R2.15 and R3.14 stand as measured. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.13's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
   P6.14 — SIMULATION, THE FORGE FACILITIES, REGULATION THAT REGULATES, AND THE PHASE'S RECORDS
@@ -2327,6 +2333,8 @@ Open 292 (241 scheduled, 1 high · 0 unscheduled · 51 awaiting the Owner) · do
     FU-2764 [low] The thirteen dossier types stand as built; the Owner may rename them later: the item cites the input's thirteen without listing them — W2320 (merged round G25, P10.14 clause 1): POST /api/v1/science/dossier takes a type from a declared list, 'the input's 13 as variants of one structure'; the plan's text does not list the thirteen, so docs/SCIENCE_DOSSIER_TYPES.json names thirteen focuses of one eight-part structure (none changes what a part may say, none is advice). The names stand as built (docs/SCIENCE_DOSSIER_TYPES.json is what the product serves) and the Owner may rename them later. ACCEPT: the Owner reads the list against the input's thirteen and renames or replaces any row (the structure stays one); or keeps it, and this row closes on that word, dated. (found G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17)
     FU-2768 [low] The protocol schemas and the SDK environments are not installed: vendoring the schemas and installing the four SDK environments at Sitting 1 is the Owner's — G13 (W3301, P17.2): docs/PROTOCOL_REGISTER.json pins each protocol's schema files and SDK, and every schema is PENDING (no sha256): agentic_core/interop/versions.schema() refuses each until it is vendored, and locks/worker/a2a.txt, agui.txt, acp.txt, a2ui.txt and mcp_types.txt are pending, so nothing runs them. Copying a schema from the project's own repository at a pinned commit, and installing an SDK into its own worker environment, are downloads: the Owner's act at Sitting 1 (docs/OWNER_SITTINGS.md), never a round's or an AI's. mcp_types waits for the 2026-12-15 MCP revision (MCP-F01). ACCEPT: for each pending schema, python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH at the Owner's own terminal (it refuses a file whose sha256 is not the one read at the commit, a file that is not JSON, a model-name shape), then python scripts/protocol_register.py check; each of the four SDKs (locks/worker/a2a.txt, agui.txt, acp.txt, a2ui.txt) installed into its own site folder under WS_WORKER_ENVS and its lock rewritten by scripts/worker_lock.py (locks/worker/mcp_types.txt is not this row's: it waits for the 2026-12-15 MCP revision and rides FU-2769, as Sitting 1's act 6 says); poetry.lock and requirements.txt byte-identical; the pypi ap2 and agentic-commerce-protocol packages never installed. (found G13 (merged round, 2026-12-13: W3301, W3302), from P17.2)
     FU-2845 [low] The two separate services (the CRM and the ERP) have never been run live: starting each on the Owner's machine and reading it through its adapter is the Owner's act at Sitting 1 — G39 (OS-07a, OS-07c, OS-07d; P15.18) builds the separate-service kit and the Twenty and ERPNext adapters, run only on recorded fixtures the fixture maker invented; each adapter's endpoints, its Enterprise paths (the CRM) and its export shape are from memory, not verified against the live service. SERVICE_TWENTY and SERVICE_ERPNEXT are off and protected; a cloud session may not run the services (they need Postgres or MariaDB, Redis and Docker). ACCEPT: at Sitting 1 (docs/OWNER_SITTINGS.md act 8) the Owner, if the Owner chooses, runs each service from its own project's release on the Owner's own machine at the loopback address with made-up records only, sets its switch for one terminal and runs test_g39_products.py -k live_owner; the date and the result by kind are written into this row; where an endpoint or shape differed, a round corrects the adapter and its recording; the switches stay off in every committed file. Production use of either waits on the Owner's licence choice at release (OD-O4). (found G39 (W3016, W3018, W3019))
+    FU-2861 [low] A launch from an institution's learning platform signs no one in: the person lands on the institution's space and signs in with their own account — G46 built P6.12 launch only and kept nothing of the launch message's person, so a launch mints no session and links no platform user to an account (a departure the round's notes record: linking would be a second outside sign-in, held as H10 is). ACCEPT: the Owner rules whether a launch may sign a person in; if yes, a link is made only by the account's holder signed in (as outside sign-in's link), never by a claim in the message, guarded with a blind; until then a launch signs no one in. (found G46 (merged round, 2026-12-13: W1922, P6.12))
+    FU-2863 [low] A teacher's onboarding is a second Owner command after naming the circle's educator, not one step — G46 records who named the teacher and on what basis with python -m agentic_core.religious_domain.teachers onboard, for the educator circle.py's own command named; circle.py was left unchanged because test_w1777_ pins name_educator's callers and record. An educator named but not onboarded is no teacher (GET /api/v1/qep/teacher answers 404). ACCEPT: the Owner rules whether naming and onboarding become one command; if so, name-educator asks for --named-by and --basis, test_w1777_ is changed on purpose, and a blind drives an educator named without them red. (found G46 (merged round, 2026-12-13: W1901, P6.1 cl 3))
 <!-- followups:end -->
 
 PHASE P1 — TRUTH FIRST (Tier 1; delivered_by: build; ESTIMATED ~14 rounds, ACTUAL 48 (W449—W496, 18 items); plus P1.15 and P1.16 added W469; no P2–P4 item ships until these do)
@@ -9786,6 +9794,13 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       lock-out path, by W1900 (landed 2026-12-05), held by test_w1900_. NOT BUILT: clause (2), the outside sign-in (H10
       has no site); clauses (3) and (4), the teacher role and institutions (W1901, never landed). No merged round owns
       them: FU-2821.
+      PROGRESS (merged round G46, 2026-12-13): clause (2) built and held (H10 sited; OUTSIDE_SIGNIN_ENABLED off; shown
+      only in the tests' process with a stand-in provider), test_w1900_g46_; clauses (3) and (4) built and held (the
+      teacher's onboarding record and own circles inside H28, the second educator's held answer H11 sited; an
+      institution's own space, hold H55), test_w1901_; registers and blinds by test_g46_. FU-2821 closed by W1901; the
+      departures ride FU-2860 and FU-2862, and the Owner's question FU-2863 (slotted OWNER). G46 review 2 added clause
+      (1)'s coverage row (qep-second-factor; the ACCEPT asks one per clause). Not marked done: FU-2860 and FU-2862
+      ride it.
  P6.2 ADMINISTRATION, MODERATION, NOTIFICATIONS, SETTINGS AND LANGUAGES.
       [chartered W1949 · V06-V08, V10-V12]
       CLAUSES: (1) the Quran platform's admin console: accounts and roles, a suspension recorded under the admin's name
@@ -10000,7 +10015,7 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       ledger as a trust, each gift booked and spent by purpose, the published books, the governance records labelled
       proposed, the giving page and dashboard) never landed; H18 and H20 have no site. P3.23's donor view
       (components/QepDonorStatement.tsx) predates this item and is not its clauses. No merged round owns it: FU-2831.
- P6.12 LAUNCH FROM AN INSTITUTION'S LEARNING PLATFORM, HELD.
+ P6.12 ✅ DONE W1922 LAUNCH FROM AN INSTITUTION'S LEARNING PLATFORM, HELD.
       [chartered W1949 · V39]
       CLAUSES: (1) a launch-only standard integration per institution, behind a new switch off by default: no grade
       passback, no learner data returned, adults only; on for review with a made-up institution (H19).
@@ -10009,6 +10024,13 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       ROUNDS: W1922; two reviews (isolation, privacy).
       PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1922 (the launch-only
       integration; H19 has no site) never landed. No merged round owns it: FU-2832.
+      DONE 2026-12-13 (merged round G46, W1922; review 2 marked it): agentic_core/integrations/lti_launch.py, POST
+      /api/v1/qep/launch, built and held (H19 sited; QEP_LAUNCH_ENABLED off): launch only, a signed launch message
+      verified with the institution's registered key (the Owner's command launch-key; none fetched), a replay refused,
+      no outbound call (test_g46_'s census), no grade passback and nothing of the message's person kept; a launch with
+      no institution registration (404) or with the switch off (403) refused; before the Owner's release only a made-up
+      institution's launch opens for a review account; test_w1922_, coverage row qep-institution-launch. FU-2832 closed
+      by W1922; the Owner's question (may a launch sign a person in) is FU-2861, slotted OWNER.
  P6.13 DESCRIBE AND OUTPUT IN EVERY MEDIUM THE VISION NAMES.
       [chartered W1949 · V40-V42]
       CLAUSES: (1) Describe takes audio and video files, data files, a web page by address and an app or model

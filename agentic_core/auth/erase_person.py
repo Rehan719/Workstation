@@ -159,6 +159,18 @@ HOOKS = {
                            "(data/reflection_private/, one file per account): the file removed whole, being theirs "
                            "alone; no entity is touched (G50)", "the account's id",
                            "agentic_core.religious_domain.reflection.writing:erase_hook"),
+    #  merged round G46 (W1901, P6.1 clauses 2-4): a teacher's onboarding record, institutions' members and
+    #  administrators, and a person's links to an outside sign-in (held: H28, H55, H10); nothing is deleted but the
+    #  person's own records, and no institution
+    "qep_teachers.json": ("a teacher's onboarding record: who named them and on what basis, in the Owner's words, taken "
+                          "out (G46, W1901)", "the account's name", "agentic_core.religious_domain.teachers:erase_hook"),
+    "qep_institutions.json": ("the person taken out of every institution's members; an institution they administer is "
+                              "kept (never deleted), its administrator shown as \"an erased account\" (G46, W1901)",
+                              "the account's name (members; administrator)",
+                              "agentic_core.religious_domain.institutions:erase_hook"),
+    "outside_signin.json": ("the person's links to an outside sign-in (the provider's issuer and a hash of its "
+                            "subject) and any link they started, taken out (G46, P6.1 clause 2)", "the account's name",
+                            "agentic_core.auth.outside_signin:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

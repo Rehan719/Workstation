@@ -664,6 +664,18 @@
   {
    "glob": "agentic_core/religious_domain/reflection/fitrah.py",
    "why": "the Fitrah reflection aid (G50; P6.6 clause 4; H13): a named scholar's approved aspects only, the learner's own words, never a score (X7); a loop that could edit it could add a measure of a person"
+  },
+  {
+   "glob": "agentic_core/integrations/**",
+   "why": "an institution's learning platform launch (G46, P6.12, hold H19): launch only, nothing sent back"
+  },
+  {
+   "glob": "agentic_core/religious_domain/institutions.py",
+   "why": "an institution's own adults-only space and its launch registration (G46, P6.1 clause 4, hold H55)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/teachers.py",
+   "why": "the teacher role, scoped to the teacher's own circles, and the second educator held (G46, P6.1 clause 3, hold H11)"
   }
  ],
  "settings": [
@@ -710,6 +722,14 @@
   {
    "name": "SERVICE_ERPNEXT",
    "why": "whether the ERP (ERPNext), a separate AGPL or GPL service, is reached live at a loopback address (off; starting it is the Owner's act at Sitting 1, and its production use waits on the Owner's licence choice at release, OD-O4)"
+  },
+  {
+   "name": "OUTSIDE_SIGNIN_ENABLED",
+   "why": "whether an outside identity provider signs anyone in (off; G46, P6.1 clause 2, hold H10, never opened for a review account)"
+  },
+  {
+   "name": "QEP_LAUNCH_ENABLED",
+   "why": "whether an institution's learning platform may launch into the platform (off; G46, P6.12, hold H19; launch only)"
   }
  ]
 }

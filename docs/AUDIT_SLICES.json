@@ -156,7 +156,9 @@
     "agentic_core.religious_domain.immersive.articulation",
     "agentic_core.religious_domain.immersive.palace",
     "agentic_core.religious_domain.sourced_search",
-    "agentic_core.religious_domain.reflection.routes"
+    "agentic_core.religious_domain.reflection.routes",
+    "agentic_core.api.qep_identity",
+    "agentic_core.integrations.lti_launch"
    ],
    "pages": []
   },
@@ -354,7 +356,8 @@
     "agentic_core.auth.invite",
     "agentic_core.auth.second_factor",
     "agentic_core.api.qep_admin",
-    "agentic_core.api.appearance"
+    "agentic_core.api.appearance",
+    "agentic_core.auth.outside_signin"
    ],
    "pages": [
     "./pages",

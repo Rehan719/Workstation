@@ -44937,10 +44937,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1901",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.1)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.1)",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
     },
     {
       "id": "FU-2822",
@@ -45134,10 +45137,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1922",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.12)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.12)",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
     },
     {
       "id": "FU-2833",
@@ -45629,6 +45635,79 @@
       "closed_by": null,
       "note": "",
       "slot_source": "no round owns it: A08 (G06, P8.13) journals only a person's erasure and is done, and no round in the merged plan journals a self-service delete; it waits on the Owner widening MQ10 before a round is chartered"
+    },
+    {
+      "id": "FU-2860",
+      "title": "The admin console has no panel for the teachers' onboarding records and the institutions: G46 built its read (GET /api/v1/qep/admin/identity) and no page draws it",
+      "why": "G46's file list named one panel in pages/qep/AdminConsole.tsx; the round built and guarded the server's read (test_w1901_ T4) and changed no page, so the console shows neither record. ACCEPT: one panel in AdminConsole.tsx draws GET /api/v1/qep/admin/identity in the server's own words (no member's name), read in light and dark, with a rendered test (w1014's rule) and a blind.",
+      "source": "G46 (merged round, 2026-12-13: W1901, P6.1 cl 2-4, W1922)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/api/qep_admin.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "G46 places it on P6.1, whose clauses 3-4 the console's read serves"
+    },
+    {
+      "id": "FU-2861",
+      "title": "A launch from an institution's learning platform signs no one in: the person lands on the institution's space and signs in with their own account",
+      "why": "G46 built P6.12 launch only and kept nothing of the launch message's person, so a launch mints no session and links no platform user to an account (a departure the round's notes record: linking would be a second outside sign-in, held as H10 is). ACCEPT: the Owner rules whether a launch may sign a person in; if yes, a link is made only by the account's holder signed in (as outside sign-in's link), never by a claim in the message, guarded with a blind; until then a launch signs no one in.",
+      "source": "G46 (merged round, 2026-12-13: W1922, P6.12)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/integrations/lti_launch.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G46 review 2: its ACCEPT is the Owner's ruling (whether a launch may sign a person in), so it waits on the Owner (slot OWNER), not on P6.12"
+    },
+    {
+      "id": "FU-2862",
+      "title": "Outside sign-in's callback answers in JSON: no page completes the sign-in or the link in the browser",
+      "why": "G46 built outside sign-in held (H10, OUTSIDE_SIGNIN_ENABLED off) and shown only in the tests' process; its callback answers the token pair or the link in JSON, and no sign-in or settings page starts it or reads the answer. ACCEPT: before H10's release, the sign-in page and settings start the flow and a callback page stores the pair as the password sign-in does, with a rendered test and a blind; the switch stays off until the Owner's release.",
+      "source": "G46 (merged round, 2026-12-13: P6.1 cl 2)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/auth/outside_signin.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G46 places it on P6.1, whose clause 2 the callback serves"
+    },
+    {
+      "id": "FU-2863",
+      "title": "A teacher's onboarding is a second Owner command after naming the circle's educator, not one step",
+      "why": "G46 records who named the teacher and on what basis with python -m agentic_core.religious_domain.teachers onboard, for the educator circle.py's own command named; circle.py was left unchanged because test_w1777_ pins name_educator's callers and record. An educator named but not onboarded is no teacher (GET /api/v1/qep/teacher answers 404). ACCEPT: the Owner rules whether naming and onboarding become one command; if so, name-educator asks for --named-by and --basis, test_w1777_ is changed on purpose, and a blind drives an educator named without them red.",
+      "source": "G46 (merged round, 2026-12-13: W1901, P6.1 cl 3)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/religious_domain/teachers.py",
+        "agentic_core/religious_domain/circle.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "G46 review 2: its ACCEPT is the Owner's ruling (whether naming and onboarding become one command), so it waits on the Owner (slot OWNER), not on P6.1"
     }
   ],
   "routes": [

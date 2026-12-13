@@ -9,7 +9,9 @@
   "LAB_ATTACKS": "G29 (O05)",
   "SCIENCE_ATTACKS": "G40 (SC16)",
   "PROTOCOL_ATTACKS": "G13 (AP-02, AP-03) first; G44 (AP-37)",
-  "MIGRATION_ATTACKS": "G39 (OS-07, BM-16) first; G44 (BM-22)"
+  "MIGRATION_ATTACKS": "G39 (OS-07, BM-16) first; G44 (BM-22)",
+  "MIGRATION_ATTACKS": "G44 (BM-22)",
+  "IDENTITY_ATTACKS": "G46 (W1901, W1922)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -913,6 +915,107 @@
    "crosswalk": [
     "OWASP ASVS 4.0: V14 Configuration (dependency and component isolation)",
     "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs"
+   ]
+  },
+  {
+   "id": "outside-identity-provider",
+   "from": "a person's browser, returning from an outside identity provider",
+   "to": "the platform's sign-in (agentic_core/auth/outside_signin.py)",
+   "crosses": "the authorisation request's redirect (state, nonce, PKCE challenge), the callback's code and state, the one token request to the provider and its signed id token",
+   "threats": [
+    "state or nonce replay",
+    "a forged sign-in or link carried to another browser",
+    "an open redirect",
+    "an account linked or signed in to by an email address alone",
+    "a forged id token",
+    "more than sign-in sent to the provider"
+   ],
+   "controls": [
+    "agentic_core/auth/outside_signin.py (held: OUTSIDE_SIGNIN_ENABLED off and hold H10, never opened for a review account; single-use states bound to the browser; RS256 with the provider's key file; the one sender)"
+   ],
+   "guards": [
+    "test_w1900_g46_"
+   ],
+   "attack_census": {
+    "partition": "IDENTITY_ATTACKS",
+    "built_in": "G46",
+    "legs": [
+     "ID-01",
+     "ID-02",
+     "ID-03",
+     "ID-04",
+     "ID-05",
+     "ID-06",
+     "ID-07",
+     "ID-08",
+     "ID-09"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API2 Broken Authentication",
+    "OWASP ASVS 4.0 V3 Session Management (state and nonce)"
+   ]
+  },
+  {
+   "id": "institution-institution",
+   "from": "a person in one institution's space (its administrator or member), or a teacher",
+   "to": "another institution's space, or another teacher's circle",
+   "crosses": "an institution's or a circle's id in a route's path or body",
+   "threats": [
+    "another institution's record read or changed by its id",
+    "another circle's learners read by a teacher",
+    "a child's account added to an adults-only space"
+   ],
+   "controls": [
+    "agentic_core/religious_domain/institutions.py (hold H55; the caller's own institution first; the same 404 as for none)",
+    "agentic_core/religious_domain/teachers.py (the teacher's own circles only)"
+   ],
+   "guards": [
+    "test_w1901_"
+   ],
+   "attack_census": {
+    "partition": "IDENTITY_ATTACKS",
+    "built_in": "G46",
+    "legs": [
+     "ID-10",
+     "ID-11",
+     "ID-12",
+     "ID-13"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "institution-launch",
+   "from": "an institution's learning platform, through a person's browser",
+   "to": "the platform's launch route (agentic_core/integrations/lti_launch.py)",
+   "crosses": "a signed launch message (an id token) posted as a form; nothing goes back",
+   "threats": [
+    "a launch with the switch off or with no institution's registration",
+    "a replayed launch",
+    "a forged launch message",
+    "learner data returned or a grade passed back"
+   ],
+   "controls": [
+    "agentic_core/integrations/lti_launch.py (QEP_LAUNCH_ENABLED off and hold H19; RS256 with the registration's key; nonce kept used; no outbound call)"
+   ],
+   "guards": [
+    "test_w1922_"
+   ],
+   "attack_census": {
+    "partition": "IDENTITY_ATTACKS",
+    "built_in": "G46",
+    "legs": [
+     "ID-14",
+     "ID-15",
+     "ID-16",
+     "ID-17"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API2 Broken Authentication"
    ]
   }
  ]

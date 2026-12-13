@@ -521,6 +521,16 @@ app.include_router(second_factor_api.build_router())
 #  settings and the audit history of every administrator's act (agentic_core/api/qep_admin.py)
 from agentic_core.api import qep_admin as qep_admin_api
 app.include_router(qep_admin_api.router)
+#  G46 (P6.1 clause 2, W1900's unbuilt half) - sign-in with an outside identity provider, held (H10) and off
+#  (OUTSIDE_SIGNIN_ENABLED): agentic_core/auth/outside_signin.py
+from agentic_core.auth import outside_signin as outside_signin_api
+app.include_router(outside_signin_api.router)
+#  G46 (W1901, P6.1 clauses 3-4) - the teacher's own view and an institution's own space (held: H28, H55)
+from agentic_core.api import qep_identity as qep_identity_api
+app.include_router(qep_identity_api.router)
+#  G46 (W1922, P6.12) - launch from an institution's learning platform, launch only, held (H19) and off
+from agentic_core.integrations import lti_launch as lti_launch_api
+app.include_router(lti_launch_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api

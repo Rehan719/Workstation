@@ -5300,6 +5300,95 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "qep_teachers.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/teachers.py:_path"
+   ],
+   "lives": [
+    "qep_teachers.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: written by the Owner's command only (G46, W1901), for the circle's named educator, and read behind hold H28; none of the drive's people is named or onboarded",
+   "holds": "each teacher's onboarding record: the account's name and id, who named them and on what basis (the Owner's own words), the day recorded and the command that recorded it",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's teacher onboarding record (G46, W1901, held: hold H28)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_institutions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/institutions.py:_path"
+   ],
+   "lives": [
+    "qep_institutions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: an institution is made by the Owner's command only (G46, W1901) and every route is held (hold H55) until the Owner's dated release or a review account opens it",
+   "holds": "each institution: its id, name, administrator's account name and id, each member's account name and id with the day added, each attached circle's id with the day attached, the day made, whether made up; and each launch registration (the learning platform's issuer, client id, deployment id and public key, the day recorded). Adults only: no child's account",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person taken out of every institution's members; an institution they administer is kept (never deleted), its administrator shown as an erased account (G46, W1901, held: hold H55)",
+    "key": "the account's name (members; administrator)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "outside_signin.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/outside_signin.py:_path"
+   ],
+   "lives": [
+    "outside_signin.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: outside sign-in is held (hold H10, never opened for a review account) and off (OUTSIDE_SIGNIN_ENABLED); G46's guard drives it in its own process with a stand-in provider",
+   "holds": "each pending sign-in or link: a hash of its state and of its browser binding, its nonce and PKCE verifier, the return path, when it expires, and for a link the account's name and id; each used nonce, hashed, until it may be forgotten; each link: the provider's issuer, a hash of the provider's subject, the account's name and id and the day linked. No email address, name or other claim of the provider's",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's links and any link they started (G46, P6.1 clause 2, held: hold H10)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_launch_nonces.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/integrations/lti_launch.py:_path"
+   ],
+   "lives": [
+    "qep_launch_nonces.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: a launch is off (QEP_LAUNCH_ENABLED) and held (hold H19); G46's guard drives it in its own process with a made-up institution",
+   "holds": "each used launch nonce, hashed, with when it may be forgotten (the launch message's expiry). Nothing about a person: no name, address, role or account id from a launch message is kept",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "no person's record is in it: each used launch nonce, hashed, kept only until the launch message's expiry so a replay is refused, then forgotten at the next launch (G46, W1922); nothing to erase of a person"
   }
  ],
  "pending": [

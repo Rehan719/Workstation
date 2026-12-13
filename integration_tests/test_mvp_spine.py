@@ -63517,8 +63517,10 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     public_writes = sorted(r["path"] for r in rows if r["state"] == "public" and r["writes"])
     #  moved on purpose 2026-12-05: W1900 - the second step of signing in (a code after the password) is public as the
     #  sign-in is: it takes the password step's short-lived step token and a code, and is how a token is then handed out
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46): an institution's launch (W1922) is posted before an account is
+    #  known; off (QEP_LAUNCH_ENABLED) and held (hold H19), it keeps only a used nonce's hash and signs no one in
     assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify", "/api/v1/auth/set-password",
-                             "/api/v1/auth/signup", "/api/v1/auth/token"], public_writes
+                             "/api/v1/auth/signup", "/api/v1/auth/token", "/api/v1/qep/launch"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -64645,7 +64647,8 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     assert p["ask_who_is_calling"] > 400 and p["undecided"] == 0 and p["passes"] is True
     #  four since W1671: its set-password route is public on purpose (an invited person has no sign-in yet) and
     #  writes the account's password hash, under a single-use link
-    assert p["public_that_write"] == 5          # moved on purpose 2026-12-05: W1900 - the second step of signing in
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46): POST /api/v1/qep/launch (W1922), off and held
+    assert p["public_that_write"] == 6          # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -82344,7 +82347,10 @@ def test_w953_the_one_page_of_where_help_is_says_how_to_find_a_scholar_and_is_of
     assert rows["law-tribunal-time-limit"]["state"] == "arithmetic"
     #  W1157 - the dated rules' guard drives the time-limit row now
     assert rows["law-tribunal-time-limit"]["driven_by"].startswith("test_w1157_")
-    tests = set(re.findall(r"^def (test_\w+)", Path(__file__).read_text(encoding="utf-8"), re.M))
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46): the suite is the spine and the merged rounds' own test files
+    #  (scripts/coverage_register.py tests_in_suite), so a round's journey row names the guard it landed with
+    tests = cov.tests_in_suite()
+    assert set(re.findall(r"^def (test_\w+)", Path(__file__).read_text(encoding="utf-8"), re.M)) <= tests
     assert cov.check(reg, tests)["problems"] == [], cov.check(reg, tests)["problems"]
 
     #  8. the gap the complaint sentence states is a row on P5.20
@@ -137646,6 +137652,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G29, W3020): the training-data gate reads a manifest item's provenance word "synthetic"
         "agentic_core/training_gate.py": "G29 (W3020) - a data item's provenance \"synthetic\" (made by the platform or a "
                                          "test) is the one that passes the training-data gate; no account is read",
+        #  CHANGED ON PURPOSE (G46, P6.1 clause 2): outside sign-in refuses a tester's account (adults' own accounts only)
+        "agentic_core/auth/outside_signin.py": "G46 (P6.1 clause 2) - an AI tester's or a tester-role account is never "
+                                               "linked or signed in to by an outside provider; it reads to refuse",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -138397,7 +138406,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  adult's private writing), H52 (prayer times on the device and the deeds log), H53 (duas and ayat by topic) and H54
     #  (rights and relationships guidance), built and held as gates (found by their `what` in test_g50_registers_); H13
     #  (the Fitrah aid) is sited by the same round
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 55)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46, W1901): H55, an institution's own space (P6.1 clause 4), built
+    #  and held as a gate (found by its id in test_g46_); H10 and H19 built and sited, H11's held answer sited
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 56)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -142771,9 +142782,14 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17")
                for i in items[_at + 21:]), (
         "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 is marked done by its own round, W1922 (its
+    #  one clause built and held, its ACCEPT met, its rows closed or slotted OWNER); every other P6 item stays not done
+    _W1949_DONE = {"P6.12": "W1922"}
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
-        assert it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"], it
+        assert it["delivered_by"] == "build" and not it["malformed_done"], it
+        assert (it["done"] and it["done_by"] == _W1949_DONE[it["slot"]]) if it["slot"] in _W1949_DONE \
+            else not it["done"], it
         assert it["held_until"] is None and it["hold_problem"] is None, it
     heads = re.findall(r"(?m)^PHASE P6\b(.*)$", fable)
     assert len(heads) == 1 and "delivered_by: build" in heads[0], heads
@@ -142851,7 +142867,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     assert not [p for p in probs if p in _fu.LOCKSTEP or "P6." in p], probs
     now = _fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END)
     #  W3400 (2026-12-11), ON PURPOSE: P6.21 (the Owner's local preview) makes the phase twenty-one items
-    assert "P6 0/21" in now and "P6 0/21" in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 done by W1922, so one of the twenty-one
+    assert "P6 1/21" in now and "P6 1/21" in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -143905,7 +143922,9 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
             #  names no one
             "ws_sign_in_ended_said"} == keys, keys
     assert not any("not resolved" in k for k in keys)
-    assert keep["cookies"] == {"set_by_the_server": [], "written_by_a_page": []}
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46): outside sign-in (held, H10; off) binds its state to the
+    #  starting browser by an httponly cookie of its own, a random value kept hashed, living ten minutes; it names no one
+    assert keep["cookies"] == {"set_by_the_server": ["agentic_core/auth/outside_signin.py"], "written_by_a_page": []}
 
     #  L6. WHAT THE PUBLISHERS RECEIVE, AND THE ROWS
     fetch = facts["facts"]["fetched_by_the_server"]
@@ -147246,6 +147265,19 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
     BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
 
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46, W1901): a teacher's own circle and an institution's own space
+    #  are driven: the circle's made-up educator is onboarded as its teacher by the Owner's command (B, a learner of
+    #  that circle, is no teacher); A administers a made-up institution made by the Owner's command, and hold H55 opens
+    #  for A and B only (as the lessons' hold above); B reads, adds to and attaches to none of A's institution
+    from agentic_core.religious_domain import institutions as _in46
+    from agentic_core.religious_domain import teachers as _te46
+    assert _te46.main(["onboard", edu, "--named-by", "the Owner", "--basis", "w1719 made up", "--confirm", edu]) == 0
+    _was46 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid == _in46.HOLD_ID else _was46(hid, user))
+    BODIES["/api/v1/qep/institutions/{institution_id}/members"] = {"account": full["b"]}
+    BODIES["/api/v1/qep/institutions/{institution_id}/circles"] = {"circle_id": "c-w1719-none"}
+
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
         "project_id": (lambda: j(client.post("/api/v1/projects/", headers=H["a"], json={
@@ -147471,6 +147503,12 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  CHANGED ON PURPOSE (2026-12-13, merged round G40, W2327): A's enquiry given to Genesis's journey as B (its
         #  evidence_id): the unknown id's 404 before anything is composed; A's file's bytes held unchanged
         "evidence_id": (_g15_w1719_enquiry, lambda i: f"/api/v1/science/enquiry/{i}", lambda i: _ev2302w1719_file()),
+        #  CHANGED ON PURPOSE (2026-12-13, merged round G46, W1901): the made-up teacher's own circle, read as B (a
+        #  learner, no teacher); A's made-up institution, read, added to and attached to as B; their stores' bytes held
+        "circle_id": (lambda: json.loads(ci._path().read_text(encoding="utf-8"))["circles"][0]["id"], None,
+                      lambda i: digest(ci._path())),
+        "institution_id": (lambda: _in46.make(f"w1719 a made-up institution {can}", full["a"], True)["id"],
+                           lambda i: f"/api/v1/qep/institutions/{i}", lambda i: digest(_in46._path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -164316,6 +164354,9 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46): a coverage row may name the guard of a round's own test file
+    #  (test_g46_identity.py's), so every integration test file is read for the guard's definition, not only this one
+    spine += "".join(p.read_text(encoding="utf-8") for p in sorted(pathlib.Path(__file__).parent.glob("test_g*.py")))
     for e in caps:
         assert e["kind"] in kinds and e["sources"] and isinstance(e["exists"], bool), e
         for s in e["sources"]:
@@ -184014,6 +184055,19 @@ _W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the 
 _W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
 _W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
 W3101R2_NAME_COMPARES_JUDGED = {
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46): the teacher's, institutions' and outside sign-in's compares,
+    #  each with the account id beside the name, or the erasure by the account's name
+    ("agentic_core/auth/outside_signin.py", "callback", "user.get('username') == s.get('account')"): (1, _W3101R2_IDTOO),
+    ("agentic_core/auth/outside_signin.py", "run", "x.get('account') == user.get('username')"): (1, _W3101R2_IDTOO),
+    ("agentic_core/auth/outside_signin.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/institutions.py", "_same", "entry.get(name_key) == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/institutions.py", "run", "m.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/teachers.py", "_same", "entry.get('account') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/teachers.py", "_own_circles", "c.get('educator') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/teachers.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/api/agent_hub.py", "_is_own", "owner == user.get('username')"):
         (1, "W3101 review 1: then owner_ids.is_mine over the name, the registration's time and its carried keys"),
     ("agentic_core/api/agent_hub.py", "_told", "r.get('username') == user.get('username')"): (1, _W3101R2_IDTOO),
@@ -189231,6 +189285,10 @@ def test_w2808_h10_and_h25_never_open_and_the_callers_are_the_censused_sites(mon
 #  registered row, not a silent surface.
 W2808_RELEASED_CALLERS = {
     "agentic_core/api/wellbeing.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G46): outside sign-in (H10), the launch (H19) and institutions (H55)
+    "agentic_core/auth/outside_signin.py": 1,
+    "agentic_core/integrations/lti_launch.py": 1,
+    "agentic_core/religious_domain/institutions.py": 1,
     "agentic_core/auth/review_accounts.py": 1,
     #  G10 (W2904): the one outbound perimeter's last admission step, the hold "MCP connectors" for an outside row
     "agentic_core/mcp/perimeter.py": 1,

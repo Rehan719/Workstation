@@ -1067,6 +1067,131 @@
      "driven_by": "test_w3117_"
     }
    ]
+  },
+  "IDENTITY_ATTACKS": {
+   "built_in": "G46 (W1901, P6.1 clauses 2-4; W1922, P6.12)",
+   "about": "the identity round's attacks: outside sign-in (state and nonce replay, a forged sign-in, an open redirect, linking by email alone, a forged token, the provider sent more than sign-in), the teacher's scope, isolation between institutions and the launch (switch, registration, replay, forgery, nothing returned); each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "ID-01",
+     "boundary": "outside-identity-provider",
+     "attack": "a replayed state: the callback sent again with a state already used",
+     "held": "the state is taken from the store before anything is sent (single use, hashed); 400, and the stand-in provider is sent nothing",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-02",
+     "boundary": "outside-identity-provider",
+     "attack": "a forged sign-in or link: a state carried to another browser, or a link finished by another signed-in account",
+     "held": "the state is bound to the starting browser's own cookie (kept hashed) and a link to the signed-in account that started it; refused before the provider is sent anything",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-03",
+     "boundary": "outside-identity-provider",
+     "attack": "a replayed or substituted nonce: an id token whose nonce is not the state's own, or a nonce used before",
+     "held": "the nonce must equal the state's own and is kept used until the token expires; 401 or 409",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-04",
+     "boundary": "outside-identity-provider",
+     "attack": "an open redirect: a return address off this site (a scheme, //, a backslash, ..)",
+     "held": "only a path on this site is taken at the start; 422 and nothing kept",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-05",
+     "boundary": "outside-identity-provider",
+     "attack": "account linking by email alone: an unlinked subject whose email claim matches an account's",
+     "held": "the module never reads an email claim; an account is found by the provider's issuer and subject through a link its holder made; 404, no one signed in",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-06",
+     "boundary": "outside-identity-provider",
+     "attack": "a forged id token: another key, HS256 with a guessed secret, another audience or issuer, an expired token",
+     "held": "RS256 only, verified with the provider's own key file (nothing fetched), issuer, audience, expiry and issue time checked; 401",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-07",
+     "boundary": "outside-identity-provider",
+     "attack": "the provider sent more than sign-in: an account's name, id or a learner record",
+     "held": "the authorisation and token requests carry fixed fields only (AUTHORIZE_FIELDS, TOKEN_FIELDS); the sender refuses any other field",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-08",
+     "boundary": "outside-identity-provider",
+     "attack": "the outbound call bent: a loopback address, plain http, a redirect followed",
+     "held": "the one sender: https only, no redirect followed, capped; the loopback only through the tests' constructor parameter",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-09",
+     "boundary": "outside-identity-provider",
+     "attack": "a child's, an administrator's or a reviewer's account linked or signed in to by an outside provider",
+     "held": "adults' own accounts only: refused 403 before anything is kept",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-10",
+     "boundary": "person-person",
+     "attack": "a teacher reads another circle's learners by the circle's id",
+     "held": "the teacher's own circles only, by name and account id; another id is the same 404 as an id that names no circle",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-11",
+     "boundary": "person-person",
+     "attack": "a second educator named, or a teacher onboarded, through a route or by a review account",
+     "held": "the Owner's commands alone write either; the cap of one educator stands (hold H11 answers held)",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-12",
+     "boundary": "institution-institution",
+     "attack": "one institution's administrator or member reads or adds to another institution by its id",
+     "held": "answered exactly as an id that names no institution (404, the same words); the store's bytes unchanged",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-13",
+     "boundary": "institution-institution",
+     "attack": "a child's account added to an institution's space",
+     "held": "adults only: a child's account is never found as an account to add (404) and is refused at the gate (403)",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-14",
+     "boundary": "institution-launch",
+     "attack": "a launch with the switch off, with no institution registration, or held for the public",
+     "held": "refused in that order before anything is read or kept (403, 404, 423)",
+     "driven_by": "test_w1922_"
+    },
+    {
+     "id": "ID-15",
+     "boundary": "institution-launch",
+     "attack": "a replayed launch message",
+     "held": "its nonce is kept used (hashed) until the message expires; 409",
+     "driven_by": "test_w1922_"
+    },
+    {
+     "id": "ID-16",
+     "boundary": "institution-launch",
+     "attack": "a forged launch: another key, HS256, an expired message, another deployment or message type",
+     "held": "RS256 with the registration's key; issue time, deployment and message type checked; 401",
+     "driven_by": "test_w1922_"
+    },
+    {
+     "id": "ID-17",
+     "boundary": "institution-launch",
+     "attack": "learner data returned or a grade passed back to the learning platform",
+     "held": "the module makes no outbound call at all (no network import; a launch with every outbound door broken still answers); nothing of the message's person is kept or answered",
+     "driven_by": "test_w1922_"
+    }
+   ]
   }
  }
 }

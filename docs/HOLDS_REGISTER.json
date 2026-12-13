@@ -152,27 +152,35 @@
   {
    "id": "H10",
    "what": "sign-in with an outside identity provider",
-   "built_by": "P6.1 clause 2",
-   "built": false,
-   "site": null,
+   "built_by": "P6.1 clause 2; merged round G46 (W1900's unbuilt half)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/auth/outside_signin.py",
+    "check": "holds.is_open(\"H10\", user)",
+    "asked_by": "agentic_core/auth/outside_signin.py (every route under /api/v1/auth/outside but its status: the start, the link, the unlink and the callback, through opens and _gate)"
+   },
    "how": "gate",
-   "opens_to_the_public_when": "its switch, a provider and the solicitor",
+   "opens_to_the_public_when": "its switch (OUTSIDE_SIGNIN_ENABLED, off), a configured provider, the solicitor's reading and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": false,
-   "review_note": "never opened here: sign-in happens before an account is known; shown in a test process with a stand-in provider",
-   "held_text": "built or to be built, held from the public and from review accounts"
+   "review_note": "never opened here: sign-in happens before an account is known; shown in the tests' own process with a stand-in provider (test_g46_); adults only, the provider receives sign-in alone, an account is found by a link its holder made and never by an email address",
+   "held_text": "built, held from the public and from review accounts"
   },
   {
    "id": "H11",
    "what": "a second educator, more circles",
-   "built_by": "P6.1 clause 3, P6.5 clause 2",
+   "built_by": "P6.1 clause 3 (G46: the held answer sited), P6.5 clause 2 (G49: more circles)",
    "built": false,
-   "site": null,
+   "site": {
+    "file": "agentic_core/religious_domain/teachers.py",
+    "check": "holds.is_open(\"H11\", user)",
+    "asked_by": "agentic_core/religious_domain/teachers.py second_educator, answered by GET /api/v1/qep/teacher and GET /api/v1/qep/admin/identity"
+   },
    "how": "gate",
    "opens_to_the_public_when": "the first stage's review",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "as built",
+   "review_note": "the held answer is sited (G46): a second educator is named by no one, the cap of one educator and one circle being the Owner's ruling of 2026-11-22 (decision 18); a review account is shown the held state only; more circles are G49's (P6.5 clause 2)",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -284,14 +292,18 @@
   {
    "id": "H19",
    "what": "launch from an institution's learning platform",
-   "built_by": "P6.12",
-   "built": false,
-   "site": null,
+   "built_by": "P6.12; W1922 (merged round G46)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/integrations/lti_launch.py",
+    "check": "holds.is_open(\"H19\", user)",
+    "asked_by": "agentic_core/integrations/lti_launch.py (POST /api/v1/qep/launch, after its switch QEP_LAUNCH_ENABLED, off)"
+   },
    "how": "gate",
-   "opens_to_the_public_when": "per institution",
+   "opens_to_the_public_when": "per institution: its switch (QEP_LAUNCH_ENABLED, off), the institution's launch registration by the Owner's command, and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "a made-up institution",
+   "review_note": "a made-up institution only; launch only: no grade passback, no learner data returned, nothing in the launch message about a person kept; adults only; a signed launch message verified with the registration's key and a replay refused",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -893,6 +905,23 @@
    "review_note": "a review account chooses a topic among the approved texts' topics (none is entered: said as empty; drafts banded in a reviewer view); no ruling is given and no text is composed or summarised; never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious"
+  },
+  {
+   "id": "H55",
+   "what": "an institution's own space: its administrator, members and circles, adults only and free",
+   "built_by": "P6.1 clause 4; W1901 (merged round G46)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/institutions.py",
+    "check": "holds.is_open(\"H55\", u)",
+    "asked_by": "agentic_core/api/qep_identity.py (every route under /api/v1/qep/institutions, through institutions.caller)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "institutions are made only by the Owner's command; a made-up institution for review; one institution's people read nothing of another's (the same 404 as for no institution); never a child's or a reviewer's account; nothing is deleted",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

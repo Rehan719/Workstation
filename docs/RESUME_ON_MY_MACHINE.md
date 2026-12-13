@@ -639,6 +639,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2859 (G50 review 1; platform-wide): a person's own delete of everything is not journalled, so a disk restore
     brings it back (only a whole erasure is replayed); rule whether self-service deletes survive a restore. Default
     if you say nothing: a restore can bring back what a person deleted themselves.
+  - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
+    link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
+  - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
+    they become one. Default if you say nothing: two commands.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

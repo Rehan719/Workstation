@@ -235,6 +235,19 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/admin/accounts/{{username}}/suspend": "platform",
     f"POST {_Q}/admin/accounts/{{username}}/unsuspend": "platform",
     f"POST {_Q}/admin/accounts/{{username}}/second-factor/reset": "platform",
+    #  G46 (W1901, P6.1 clauses 3-4) - api/qep_identity.py: the teacher's own view (the onboarding record is the
+    #  Owner's words about the teacher, the platform's record; a circle's facts are its learners' records and an
+    #  instruction the educator's own words) and an institution's own space (the platform's record of who is in it)
+    f"GET {_Q}/teacher": "platform",
+    f"GET {_Q}/teacher/circles/{{circle_id}}": ("learner_record", {"facts": "learner_record",
+                                                                  "instruction": "educator_words"}),
+    f"GET {_Q}/institutions": "platform",
+    f"GET {_Q}/institutions/{{institution_id}}": "platform",
+    f"POST {_Q}/institutions/{{institution_id}}/members": "platform",
+    f"POST {_Q}/institutions/{{institution_id}}/circles": "platform",
+    f"GET {_Q}/admin/identity": "platform",
+    #  G46 (W1922, P6.12) - integrations/lti_launch.py: a launch's answer is where the person lands, the platform's own
+    f"POST {_Q}/launch": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
 }
