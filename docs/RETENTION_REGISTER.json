@@ -5197,10 +5197,10 @@
    "holds": "per entity: each pathway (title, its ordered steps as knowledge record ids or Research Library item ids, who made it); each person's own progress, keyed by their account id (the steps they say they completed, and whether they share it with the entity's owner, with when); no certificate, score or ranking"
   },
   {
-   "store": "computed:agentic_core/api/people.py:_imported_path",
+   "store": "computed:agentic_core/org/imported_people.py:_imported_path",
    "kind": "computed",
    "writer": [
-    "agentic_core/api/people.py:_imported_path"
+    "agentic_core/org/imported_people.py:_imported_path"
    ],
    "lives": [
     "people/imported.json"

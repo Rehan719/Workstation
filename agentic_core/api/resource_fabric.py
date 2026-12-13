@@ -2344,8 +2344,14 @@ SCIENCE_PACKS = {"science_engine_discrete_event": "discrete_event", "science_eng
                  "science_engine_symbolic": "symbolic"}
 
 
-async def _science_stage(rid: str, cfg: Dict[str, Any], objective: str) -> Dict[str, Any]:
+async def _science_stage(rid: str, cfg: Dict[str, Any], objective: str) -> Optional[Dict[str, Any]]:
     import asyncio as _aio40
+    #  W673's contract for a declared config need (as the series and claims handlers keep it): a stage given NONE of
+    #  the parameters its registration declares it requires runs nothing (None: no row), never a refusal dressed as a
+    #  run; one given some of them reaches its module, which refuses what is missing and says which
+    params = [n["param"] for n in (_BY_ID.get(rid) or {}).get("needs") or [] if n.get("kind") == "config"]
+    if params and all(cfg.get(p) in (None, "", [], {}) for p in params):
+        return None
     from agentic_core.auth.core import auth_enabled as _ae40
     who = _composer1752()
     if _ae40() and not who:

@@ -56702,37 +56702,6 @@
    "nature": "not classified"
   },
   {
-   "id": "store:computed:agentic_core/api/people.py:_imported_path",
-   "kind": "store",
-   "owner": "agentic_core/api/people.py",
-   "what": "a store under the data root (computed)",
-   "sources": [
-    "docs/RETENTION_REGISTER.json#computed:agentic_core/api/people.py:_imported_path"
-   ],
-   "operations": {
-    "kind": "store",
-    "criticality": "not declared",
-    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
-    "health_contract": "none yet",
-    "recovery_actions": "none: escalate",
-    "depends_on": [
-     "volume:data"
-    ],
-    "guards": "none",
-    "register": "in the register",
-    "writers": [
-     "agentic_core/api/people.py:_imported_path"
-    ]
-   },
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified"
-  },
-  {
    "id": "store:computed:agentic_core/api/qep_children.py:_record_path",
    "kind": "store",
    "owner": "agentic_core/api/qep_children.py",
@@ -57218,6 +57187,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/org/comms.py:_messages_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/org/imported_people.py:_imported_path",
+   "kind": "store",
+   "owner": "agentic_core/org/imported_people.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/org/imported_people.py:_imported_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/imported_people.py:_imported_path"
     ]
    },
    "exists": true,
@@ -65478,14 +65478,13 @@
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
-     "module:agentic_core/migration/crosswalk.py",
+     "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
-     "store:computed:agentic_core/api/people.py:_imported_path",
      "store:people/pay_runs.json",
      "store:people/seats.json"
     ],
@@ -71803,11 +71802,10 @@
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
-     "agentic_core/migration/crosswalk.py",
+     "agentic_core/org/imported_people.py",
      "agentic_core/org/membership.py"
     ],
     "stores": [
-     "store:computed:agentic_core/api/people.py:_imported_path",
      "store:people/pay_runs.json",
      "store:people/seats.json"
     ]
@@ -75456,7 +75454,6 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/assets.py",
-     "agentic_core/api/people.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
@@ -75469,6 +75466,7 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/staging.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/imported_people.py",
      "agentic_core/org/knowledge.py",
      "agentic_core/org/meetings.py",
      "agentic_core/projects/api.py",
@@ -76457,6 +76455,17 @@
      "agentic_core/science/evidence.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/org/imported_people.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/org/imported_people.py:_imported_path"
+    ]
    },
    {
     "file": "agentic_core/org/knowledge.py",

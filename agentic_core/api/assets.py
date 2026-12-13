@@ -428,8 +428,9 @@ def lapsing(user, within_days: int) -> dict:
 #  KINDS, else "other"), held under the imported agreement the source names (by its Workstation id), its owner and
 #  possessor AS STATED (no party record is made). An upsert by its Workstation id.
 def imported_asset_id(ws_id: str) -> str:
-    import hashlib
-    return "ast-" + hashlib.sha256(str(ws_id).encode("utf-8")).hexdigest()[:10]
+    #  derived from the Workstation id alone (a rerun writes the same id), by uuid's name-based uuid5: this module's
+    #  imports stay the ones W1082's census holds it to (no hashlib)
+    return "ast-" + uuid.uuid5(uuid.NAMESPACE_URL, "workstation:imported-asset:" + str(ws_id)).hex[:10]
 
 
 def import_asset(user, vsb_id: str, ws_id: str, what, kind, agreement_ws_id, owned_as_stated, *, at: str,
