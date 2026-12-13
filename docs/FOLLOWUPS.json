@@ -37223,11 +37223,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P9.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
       "slot_source": "P9.4 clause 3, found in W2204's review 1 (merged round R03) by measurement",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38 (BM-11): org/comms.append_batch writes a channel's imported messages in ONE read and ONE write of its document per batch; the per-post rewrite stays for a single post (the brief's scope). Measured on a fresh data root (S/plan/g38.notes.md): a single post at about 2,000 messages 47 ms and a 1.8 MB rewrite; 10,000 imported messages in five batches of 2,000: 0.68 s in all, five writes. Held by test_w3112_ (one write per channel's batch) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2260",
@@ -39578,10 +39583,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3111",
       "note": "",
-      "slot_source": "W3024 charters P16.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: guards test_w3111_ in integration_tests/test_g38_migration5.py (the stage map, the blueprint's digest binding its approvals, the restricted entity born through the one birth writer, every outward and cascade act refused, the new-business journey pinned), blinds red (S/plan/g38.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2369",
@@ -39595,10 +39605,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
-      "slot_source": "W3024 charters P16.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: guards test_w3112_ in integration_tests/test_g38_migration5.py (no credential imported, no pay or performance field reaches the people or seat writers and no pay-run function is reached from migration/, an imported message keeps its author and original time, a kill mid-batch and a rerun leave zero duplicates, the one journal's erasure reaching the knowledge index), blinds red (S/plan/g38.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2370",
@@ -42192,11 +42207,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
       "slot_source": "BM-11 (P16.14) is the round that imports into projects and people",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: every record BM-11 imports into projects (Project.vsb_id) and people (people/imported.json vsb_id) names its customer business, and owner_ids.customer_entity_of resolves each; held by test_w3112_ L8 Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2640",
@@ -43221,11 +43241,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
       "slot_source": "BM-11 (P16.14) builds the writers that assimilate a migrated business's records",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: assimilate._admit reads the fence (authority.holder) and calls authority.admit_write with it, side source, before every write of every object type (a stale fence refuses the record and nothing is written); held by test_w3112_ L5 and blind B18 Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2732",
@@ -44715,6 +44740,62 @@
       "closed_by": null,
       "note": "",
       "slot_source": "W3301 charters P17.46 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2814",
+      "title": "A restricted customer business stays restricted: no activation lifts it yet",
+      "why": "G38 (BM-10, W3111; P16.13): Established Business Genesis bears the customer business restricted (no outward act, no cascade action) and maps activation onto the launch stage, but no act lifts the restriction: an existing business made restricted keeps status_before_restriction on its record, and nothing restores it. ACCEPT: activation is a person's migration.activate (HIGH, ratified by the Board) under a current mandate and an approval of the blueprint's current digest, after the Owner's customer-import release (P16.26); it appends the activation to the entity's record and its profile, lifts restricted, restores an existing business's status, and a guard drives a machine, a stale approval and a revoked mandate red.",
+      "source": "G38 (W3111, BM-10)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the migration's completion (P16.25) closes the established pathway end to end; activation is its last stage before launch",
+      "tier": 2
+    },
+    {
+      "id": "FU-2815",
+      "title": "Imported channels, meetings and access-listed knowledge are read by no member until a person maps them, and no act maps them",
+      "why": "G38 (BM-11, W3112; P16.14): an imported private channel, an imported meeting and an imported knowledge item with a source access list name imported people (Workstation ids, no accounts), so no member reads them (a private conversation is never opened wider than it was); there is no act by which a person maps an imported person to a member's account or names an imported record's readers. ACCEPT: the Command Centre (BM-20) offers the representative a person's act mapping an imported person to an appointed member, and an imported record's readers to members, each recorded with who and when; no machine maps anyone; a guard drives a non-member, a model and an administrator without a grant red.",
+      "source": "G38 (W3112, BM-11)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/migration/assimilate.py",
+        "agentic_core/org/knowledge.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (P16.23, BM-20) is where a person acts on the migration's exceptions and mappings",
+      "tier": 2
+    },
+    {
+      "id": "FU-2816",
+      "title": "A single post still rewrites its channel's whole document, so each post costs more as the channel grows; to be fixed before the hold on an organisation's channels and messages opens",
+      "why": "G38 (BM-11, W3112) closed FU-2259 for imports with a batched append (one write per channel per batch); a person's single post, edit, acknowledgement and marker still read and write the channel's whole document, measured at about 47 ms and a 1.8 MB rewrite at 2,000 messages on a fresh data root (S/plan/g38.notes.md). ACCEPT: before hold H44 opens, a single post's cost does not grow with the channel (an append-only log per channel with compaction, or fixed-size segments, the readers' markers kept apart), the erasure and the export reaching every segment; a test posts 10,000 messages and holds the per-post time flat.",
+      "source": "G38 (W3112, BM-11), from FU-2259",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "FU-2259's own item (P9.4 clause 3): the part of it the batched append did not close",
       "tier": 2
     }
   ],

@@ -363,10 +363,15 @@ async def entity_seats(vsb_id: str, user: dict | None = Depends(get_current_user
     return _seats_answer(vsb_id, seats_now(vsb_id, vsb, _viewer(vsb, u)))
 
 
-def _fill_body(body: Any) -> Dict[str, Any]:
-    """The allow-list: kind, label, account_id, and nothing else, each of its shape; refused 422 by the field."""
+def _fill_body(body: Any, caller: str = "route") -> Dict[str, Any]:
+    """The allow-list: kind, label, account_id, and nothing else, each of its shape; refused 422 by the field.
+    BM-11 (W3112, G38): with the caller migration/, a pay, performance or credential field is refused by its own rule
+    first (migration_field_refusal), whatever the allow-list would say."""
     if not isinstance(body, dict):
         raise HTTPException(status_code=422, detail="The body must be an object of kind, label and account_id.")
+    why = migration_field_refusal(body, caller)
+    if why:
+        raise HTTPException(status_code=422, detail=why)
     for k in body:
         if k not in FILL_FIELDS:
             raise HTTPException(status_code=422, detail=(
@@ -609,6 +614,8 @@ async def compose_pay_run(vsb_id: str, body: Any = Body(None), user: dict | None
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u)
     _owner_only(vsb, u)              # W2703 - a pay run is composed by the entity's owner only, as a seat is changed
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(vsb, "pay run")          # BM-10 (W3111, G38) - a restricted customer business pays nobody
     seats = {s["seat_id"]: s for s in seats_now(vsb_id, vsb)}
     lines = _lines(body, seats)
     if not _registered(vsb_id):
@@ -707,6 +714,8 @@ async def release_pay_run(vsb_id: str, run_id: str, user: dict | None = Depends(
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u)
     _owner_only(vsb, u)              # W2703 - a pay run is released by the entity's owner only, as a seat is changed
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(vsb, "pay run")          # BM-10 (W3111, G38) - a restricted customer business pays nobody
     rid = str(run_id)
     if not _RUN_ID.fullmatch(rid):
         raise HTTPException(status_code=404, detail=f"No pay run '{rid[:40]}' is recorded for this entity.")
@@ -819,3 +828,133 @@ async def release_pay_run(vsb_id: str, run_id: str, user: dict | None = Depends(
             f"The run's {len(ids)} postings were made ({', '.join(ids)}), and its record could not be marked "
             f"released ({e.detail}); it stays claimed, so no release posts it again, and a release asked again once "
             f"two minutes have passed marks it released with those postings."))
+
+
+# ══ BM-11 (W3112, merged round G38; P16.14) - PEOPLE IMPORTED BY A MIGRATION, AND NO PAY INTO WST ═══════════════════
+#  An established business's people arrive through this writer only (migration/assimilate.py calls it, caller
+#  "migration"): a display label and the role AS STATED by the source, under the entity's customer business, keyed by
+#  the crosswalk's Workstation id (an upsert: a rerun writes the same record). An imported person holds no account, so
+#  they are no member (agentic_core/org/membership.py reads appointed fills of accounts only) until a person appoints an
+#  account to a seat. REFUSED BY FIELD (migration_field_refusal), naming the field and never its value:
+#    * a PAY field (salary, pay, rate, wage and their spellings): pay history arrives only as GBP finance records
+#      (BM-12, migration/finance.py), never as a virtual WST pay run - and nothing under agentic_core/migration/ calls a
+#      pay-run function of this module (PAY_RUN_FUNCTIONS; a static guard in test_g38_migration5.py);
+#    * a PERFORMANCE field (a score, rating, appraisal, ranking): no performance is imported or inferred;
+#    * a PASSWORD or CREDENTIAL field or value (migration/crosswalk.secret_refusal): never imported.
+#  The store: data_path("people", "imported.json") = {vsb_id: {ws_id: record}}; written whole by replace under its lock.
+IMPORTED_FIELDS = ("label", "role_as_stated")
+IMPORTED_STORE = ("people", "imported.json")
+PAY_WORDS = ("salary", "salaries", "salaried", "pay", "paid", "payroll", "payrate", "payslip", "wage", "wages", "rate",
+             "rates", "hourly", "remuneration", "compensation", "bonus", "bonuses", "stipend", "earnings", "overtime",
+             "commission", "gross", "net")
+PERFORMANCE_WORDS = ("performance", "rating", "ratings", "rated", "appraisal", "appraisals", "score", "scores",
+                     "ranking", "rank", "kpi", "grade", "review", "reviews", "productivity")
+PAY_RUN_FUNCTIONS = ("compose_pay_run", "release_pay_run", "pay_runs", "_post_lines", "_new_run", "_set_run", "_lines",
+                     "_posted_already", "_run_answer")
+ROLE_MOST = 80
+PAY_REFUSED = ("a pay field is never imported into the people or seat writers ({name}): pay history arrives only as GBP "
+               "finance records (BM-12), never as a virtual WST pay run; nothing was written")
+PERFORMANCE_REFUSED = "no performance score or inference is imported ({name}); nothing was written"
+
+
+def _field_words(name: str) -> List[str]:
+    w = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(name))
+    parts = [x for x in re.split(r"[^a-z0-9]+", w.lower()) if x]
+    return parts + [a + b for a, b in zip(parts, parts[1:])]
+
+
+def migration_field_refusal(values: Any, caller: str = "migration") -> Optional[str]:
+    """Why a record the caller migration/ hands the people or seat writers is refused (a pay, performance or credential
+    field, at any depth), or None. Another caller is answered None here (its own allow-list holds)."""
+    if caller != "migration":
+        return None
+    from agentic_core.migration.crosswalk import secret_refusal
+
+    def walk(v: Any) -> Optional[str]:
+        if isinstance(v, dict):
+            for k, x in v.items():
+                words = _field_words(str(k))
+                if any(w in PAY_WORDS for w in words):
+                    return PAY_REFUSED.format(name=str(k)[:40])
+                if any(w in PERFORMANCE_WORDS for w in words):
+                    return PERFORMANCE_REFUSED.format(name=str(k)[:40])
+                why = walk(x)
+                if why:
+                    return why
+        elif isinstance(v, list):
+            for x in v:
+                why = walk(x)
+                if why:
+                    return why
+        return None
+    why = walk(values)
+    if why:
+        return why
+    sec = secret_refusal(values)
+    return f"{sec}; nothing was written" if sec else None
+
+
+def _imported_path():
+    from agentic_core.config import data_path
+    return data_path(*IMPORTED_STORE)
+
+
+def import_person(vsb_id: str, ws_id: str, values: Dict[str, Any], *, caller: str, mandate_id: str,
+                  source_ref: str) -> Dict[str, Any]:
+    """Write one imported person (an upsert by ws_id). Raises ValueError naming the refused field."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if caller != "migration":
+        raise ValueError("this writer is the migration's: a person is added to an entity through its seats")
+    why = migration_field_refusal(values, caller)
+    if why:
+        raise ValueError(why)
+    extra = sorted(set(values) - set(IMPORTED_FIELDS))
+    if extra:
+        raise ValueError(f"Field '{str(extra[0])[:40]}' is not kept: an imported person is a display label and a role "
+                         f"as stated; nothing was written")
+    label = unicodedata.normalize("NFC", str(values.get("label") or "")).strip()
+    if not _label_ok(label):
+        raise ValueError("an imported person's label is a display label of letters (no contact detail, date or "
+                         "reference number); nothing was written")
+    role = " ".join(str(values.get("role_as_stated") or "").split())[:ROLE_MOST]
+    path = _imported_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(path):
+        data = read_json_strict(path, dict, expect=dict)
+        held = (data.get(vsb_id) or {}).get(ws_id)
+        rec = {"ws_id": ws_id, "vsb_id": vsb_id, "label": " ".join(label.split()), "role_as_stated": role or None,
+               "imported": True, "source_ref": source_ref, "mandate_id": mandate_id,
+               "imported_at": (held or {}).get("imported_at") or _now(),
+               "member": False, "member_basis": ("an imported person holds no account, so is no member until a person "
+                                                 "appoints an account to a seat"),
+               "verified": False, "role_basis": "as stated by the source; never verified by the platform"}
+        data.setdefault(vsb_id, {})[ws_id] = rec
+        atomic_write_json(path, data)
+    return rec
+
+
+def imported_people(vsb_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.config import read_json_strict
+    held = read_json_strict(_imported_path(), dict, expect=dict).get(vsb_id) or {}
+    return [dict(v) for v in held.values() if isinstance(v, dict)]
+
+
+def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> int:
+    """One data subject's erasure (migration/assimilate.py's row of the one journal): the label and the role replaced by
+    the tombstone; the record kept in its place."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    path = _imported_path()
+    if not path.exists():
+        return 0
+    n = 0
+    with store_lock(path):
+        data = read_json_strict(path, dict, expect=dict)
+        for w in ws_ids:
+            r = (data.get(vsb_id) or {}).get(w)
+            if isinstance(r, dict) and not r.get("erased"):
+                r.update({"label": None, "role_as_stated": None, "erased": True, "tombstone": dict(tomb)})
+                n += 1
+        if n:
+            atomic_write_json(path, data)
+    return n
+

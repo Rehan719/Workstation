@@ -3066,3 +3066,160 @@ async def genesis_journey_summary(journey_id: str, user: dict | None = Depends(g
     if not isinstance(rec, dict) or not _journey_visible1736(rec, u):
         raise HTTPException(status_code=404, detail=f"No journey {str(journey_id)[:40]} was found.")
     return journey_summary1825(rec, u)
+
+
+# ══ BM-10 (W3111, merged round G38; P16.13) - ESTABLISHED BUSINESS GENESIS: THE SECOND PATHWAY ══════════════════════
+#  POST /api/v1/genesis/established {mandate_id}. The new-business journey above is untouched (its code paths and its
+#  answers are byte-identical: test_g38_migration5.py pins them). This pathway asks no model and composes nothing: it
+#  maps the BMAF stages of an established business onto the eight real lifecycle stages (api/vsb.py
+#  ESTABLISHED_STAGES), records commercialise and genome NOT APPLICABLE, and - once a person approved the blueprint's
+#  CURRENT digest (migration/blueprint.py) - bears the restricted customer entity through the ONE birth writer
+#  (org/genesis_hook.born around the entity store's one writer, vsb._save_vsb), its one profile carrying
+#  migration_profile (assurance/entity.py). A parent with subsidiaries (or a group) bears each subsidiary as its own
+#  child entity: its own profile, born_of naming its parent, nothing of the parent's copied. An existing target (the
+#  representative's own entity) is not born again: it is made a restricted customer business, the key appended to its
+#  profile on that write. Only the mandate's current representative, a person, acts; anyone else meets the unknown id.
+ESTABLISHED_THROUGH = "established_business_genesis"
+ESTABLISHED_BASIS = ("Established Business Genesis (BM-10): an existing business represented on the platform under its "
+                     "representative's mandate; a digital representation only, not a company, a transfer of title, a "
+                     "novation or a change of directors")
+ESTABLISHED_NOT_FOUND = "No such mandate."
+ESTABLISHED_DONE_UPTO = "restricted entity"
+_STAGE_IO = {
+    "identity": (["the mandate's legal identity as stated"], ["the mandate's current version"], "observed"),
+    "authority": (["the mandate's basis of authority as stated"], ["the representative bound by account id"],
+                  "observed"),
+    "discovery": (["the mandate's own sources"], ["per area: inspected, found, blind spots"], "observed"),
+    "digital shadow": (["the mandate's staging zones"], ["the shadow (as is)"], "derived"),
+    "appraisal": (["the equivalence matrix"], ["a person's disposition per function"], "derived"),
+    "blueprint": (["the blueprint's fields"], ["the blueprint's digest, approved by a person"], "human-confirmed"),
+    "restricted entity": (["the approved blueprint"], ["the restricted customer entity"], "observed"),
+}
+
+
+class EstablishedRequest(BaseModel):
+    mandate_id: str
+
+
+def established_stages(mode: str, upto: str = ESTABLISHED_DONE_UPTO) -> Dict[str, Any]:
+    """Every BMAF stage of an established business as a record {stage, maps_to, state, inputs, outputs, evidence_state,
+    capability_digest}, and the real stages that have no counterpart, recorded not applicable (never done)."""
+    from agentic_core import capability_scope as _cs
+    from agentic_core.api import vsb as _V
+    dig = _cs.capability_digest()
+    rows, reached = [], True
+    for name, maps in _V.ESTABLISHED_STAGES:
+        ins, outs, ev = _STAGE_IO.get(name, ([], [], "unknown"))
+        rows.append({"stage": name, "maps_to": maps, "state": "done" if reached else "planned",
+                     "inputs": ins, "outputs": outs, "evidence_state": ev if reached else "unknown",
+                     "capability_digest": dig})
+        if name == upto:
+            reached = False
+    return {"pathway": "established", "mode": mode, "stages": rows,
+            "not_applicable": {s: _V.NOT_APPLICABLE_ESTABLISHED for s in _V.ESTABLISHED_NOT_APPLICABLE}}
+
+
+def _established_entity(vid: str, name: str, user: Any, mandate_id: str, bp: Dict[str, Any], role: str,
+                        parent: Any = None) -> Dict[str, Any]:
+    from agentic_core.api import vsb as _V
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.migration import SENTENCE
+    import time as _t
+    at = _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime())
+    stamp = entity_owner_stamp(user if isinstance(user, dict) else None)
+    ent = {"vsb_id": vid, "name": name[:120], **stamp,
+           **({"owner_account_id": _oi.account_id_of(user)} if auth_enabled() and isinstance(user, dict) else {}),
+           "customer_business": True, "restricted": True,
+           "status": "restricted: a customer business before its activation", "stage": "build",
+           "established_through": ESTABLISHED_THROUGH, "established_through_basis": ESTABLISHED_BASIS,
+           "generation": 0 if parent is None else 1,
+           "established": {"pathway": "established", "mandate_id": mandate_id, "mode": bp["doc"]["mode"],
+                           "target_kind": bp["doc"]["target"]["kind"], "restricted": True, "born_at": at,
+                           "role": role, "blueprint_digest": bp["digest"],
+                           "stage_map": established_stages(bp["doc"]["mode"])},
+           "restricted_said": _V.RESTRICTED_SAID, "sentence": SENTENCE, "created_at": at}
+    if parent is not None:
+        ent["born_of"] = {"parent": parent, "via": "Established Business Genesis: a subsidiary, its own entity"}
+    return ent
+
+
+def established_genesis(mandate_id: Any, user: Any) -> Dict[str, Any]:
+    """The pathway's act. Raises HTTPException: 404 for anyone but the mandate's current representative (and an unknown
+    id), 403 for a machine, 409 with no approval of the blueprint's CURRENT digest, an exited business, or an entity
+    already born under this mandate."""
+    from agentic_core.api import vsb as _V
+    from agentic_core.migration import blueprint as BP, mandate as M
+    from agentic_core.migration.spec import person_refusal
+    from agentic_core.org.genesis_hook import born
+    u = user if isinstance(user, dict) else None
+    if not M.valid_id(mandate_id):
+        raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND)
+    try:
+        rec = M.current(mandate_id)
+    except M.VersionRewritten:
+        rec = None
+    if rec is None or not M.is_representative(u, rec):
+        raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND)
+    why = person_refusal(u)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    chk = M.check(mandate_id, "import")
+    if not chk["allowed"]:
+        raise HTTPException(status_code=409, detail=f"the mandate does not allow this now: {chk['why']}")
+    ok = BP.approved(mandate_id)
+    bp = BP.current(mandate_id)
+    if ok is None or bp is None or ok.get("digest") != bp["digest"]:
+        raise HTTPException(status_code=409, detail=(
+            "no person's approval of the blueprint's current digest is in force (a change voids every approval): the "
+            "restricted entity is not made"))
+    if M.born_entities(mandate_id):
+        raise HTTPException(status_code=409, detail={"message": "the entity was born under this mandate already",
+                                                     "vsb_ids": [b["vsb_id"] for b in M.born_entities(mandate_id)]})
+    target = (rec["versions"][-1]["doc"].get("entity_target") or {})
+    made: List[Dict[str, Any]] = []
+    if target.get("kind") == "existing":
+        vid = target["vsb_id"]
+        ent = _V._load_vsb(vid)
+        if not isinstance(ent, dict):
+            raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND)
+        #  review 2 of G38: an existing business is made restricted ONCE. A second act (this mandate's again, or
+        #  another mandate's) would overwrite status_before_restriction with the restricted status and rewrite the
+        #  established block, losing what activation (FU-2814) is to restore
+        if ent.get("restricted") is True or isinstance(ent.get("established"), dict):
+            raise HTTPException(status_code=409, detail={
+                "message": "the business is a restricted customer business already: it is made restricted once",
+                "vsb_ids": [vid]})
+        new = _established_entity(vid, str(ent.get("name") or vid), u, mandate_id, bp, "existing")
+        for k in ("customer_business", "restricted", "established", "restricted_said"):
+            ent[k] = new[k]
+        ent["status_before_restriction"] = ent.get("status")
+        ent["status"] = new["status"]
+        _V._save_vsb(ent)                         # not a birth: the profile gains migration_profile on this write
+        made.append({"vsb_id": vid, "role": "existing", "born": False})
+    else:
+        vid = f"vsb-{_uuid.uuid4().hex[:10]}"
+        ent = _established_entity(vid, str(target.get("name") or "an established business"), u, mandate_id, bp,
+                                  "parent")
+        with born(vid):
+            _V._save_vsb(ent)
+        M.note_born(mandate_id, vid, "parent")
+        made.append({"vsb_id": vid, "role": "parent", "born": True})
+        for sub in bp["doc"]["target"].get("subsidiaries") or []:
+            cid = f"vsb-{_uuid.uuid4().hex[:10]}"
+            child = _established_entity(cid, sub, u, mandate_id, bp, "subsidiary", parent=vid)
+            with born(cid):
+                _V._save_vsb(child)
+            M.note_born(mandate_id, cid, "subsidiary")
+            made.append({"vsb_id": cid, "role": "subsidiary", "born": True, "parent": vid})
+    from agentic_core.migration import SENTENCE
+    return {"api": "genesis/established/1", "mandate_id": mandate_id, "entities": made,
+            "stages": established_stages(bp["doc"]["mode"]), "blueprint_digest": bp["digest"],
+            "restricted": _V.RESTRICTED_SAID, "sentence": SENTENCE}
+
+
+@router.post("/established")
+async def genesis_established(req: EstablishedRequest, user: dict | None = Depends(get_current_user)):
+    """BM-10 (W3111, P16.13): Established Business Genesis under a mandate, by its representative (a person), once a
+    person approved the blueprint's current digest. Another person's mandate and an unknown id answer the same 404."""
+    return established_genesis(req.mandate_id, user)

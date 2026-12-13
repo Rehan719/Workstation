@@ -88,9 +88,11 @@ RESERVED_KEYS: Dict[str, str] = {
     "interop_genome": "AP-33 (W3332, P17.32; merged round G42)",
     "capability_profile": "OS-02b (W3007, P15.10; merged round G29)",
     "design_tokens": "D09 (merged round G14)",
+    "migration_profile": "BM-10 (W3111, P16.13; merged round G38)",
 }
 FILLED_HERE = ("mcp_profile", "design_tokens",     # design_tokens: D09 (W2411, merged round G14)
-               "capability_profile")              # OS-02b (W3007, P15.10; merged round G29)
+               "capability_profile",              # OS-02b (W3007, P15.10; merged round G29)
+               "migration_profile")               # BM-10 (W3111, P16.13; merged round G38): customer businesses only
 V07_KEYS = ("profile_version", "vsb_id", "written", "at", "controls_inherited", "platform_commit",
             "inherited_evidence_class_cap", "not_inherited", "entity_review_gates", "entity_release", "parent_vsb")
 
@@ -198,7 +200,25 @@ def build_entry(entity: Dict[str, Any], written: str) -> Dict[str, Any]:
             "parent_vsb": parent_of(entity),
             "mcp_profile": mcp_default(),
             "design_tokens": design_profile(entity),
-            "capability_profile": capability_default(entity)}
+            "capability_profile": capability_default(entity),
+            **({"migration_profile": migration_profile_of(entity)} if migration_profile_of(entity) else {})}
+
+
+#  BM-10 (W3111, P16.13; merged round G38) - THE ONE KEY migration_profile: only an entity born (or made restricted) by
+#  Established Business Genesis carries it, built from its own record's `established` block {mandate_id, mode,
+#  target_kind, restricted, born_at}; an entity of the new-business journey never carries the key, so its profile is
+#  what it was. A child of a parent with subsidiaries gets its own (naming its own mandate), never the parent's.
+MIGRATION_PROFILE_KEYS = ("mandate_id", "mode", "target_kind", "restricted", "born_at")
+
+
+def migration_profile_of(entity: Any) -> Optional[Dict[str, Any]]:
+    est = entity.get("established") if isinstance(entity, dict) else None
+    if not isinstance(est, dict) or entity.get("customer_business") is not True:
+        return None
+    return {"profile_version": 1, **{k: est.get(k) for k in MIGRATION_PROFILE_KEYS},
+            "outward_acts": "refused while restricted (agentic_core/api/vsb.py RESTRICTED_SAID)",
+            "mcp_outbound": "none: the entity's MCP profile holds no outbound row, and a restricted entity's call is "
+                            "refused at the perimeter"}
 
 
 def capability_default(entity: Any) -> Dict[str, Any]:
@@ -297,7 +317,8 @@ def on_write(entity: Any) -> Dict[str, Any]:
 
     def change(doc: Dict[str, Any]) -> Dict[str, Any]:
         if not doc["profiles"]:
-            e = build_entry(entity, "at birth: /establish" if born else
+            e = build_entry(entity, ("at birth: Established Business Genesis (/established)"
+                                     if born and migration_profile_of(entity) else "at birth: /establish") if born else
                             "on its first write after V07 (born earlier, or by a door other than /establish)")
             check_entry(e)
             doc["profiles"].append(e)
@@ -322,6 +343,15 @@ def on_write(entity: Any) -> Dict[str, Any]:
         if isinstance(last, dict) and "capability_profile" not in last:
             e = {**copy.deepcopy(last), "written": "on its next write: the capability_profile key added (OS-02b)",
                  "at": _now(), "capability_profile": capability_default(entity)}
+            check_entry(e)
+            doc["profiles"].append(e)
+            return {"appended": True, "written": e["written"]}
+        #  BM-10 (W3111, G38): an existing business made a restricted customer business by Established Business
+        #  Genesis has the key appended on its next write, once (never rewritten: a change is a new entry)
+        mig = migration_profile_of(entity)
+        if isinstance(last, dict) and mig and last.get("migration_profile") != mig:
+            e = {**copy.deepcopy(last), "written": "on its next write: the migration_profile key added (BM-10)",
+                 "at": _now(), "migration_profile": mig}
             check_entry(e)
             doc["profiles"].append(e)
             return {"appended": True, "written": e["written"]}

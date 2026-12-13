@@ -1288,6 +1288,8 @@ async def inter_vsb_transfer(req: TransferRequest, user: dict | None = Depends(g
     # could drain any tenant's reserve by naming it as from_vsb. (Receiving is a payment — the
     # recipient needs no consent to be paid.)
     _require_economy_access(req.from_vsb, user)
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(str(req.from_vsb or ""), "payment")   # BM-10 (W3111, G38) - a restricted customer business pays nobody
     _tid = None
     if req.idempotency_key:
         import hashlib as _hl
@@ -2164,6 +2166,8 @@ async def settle_contract(cid: str, user: dict | None = Depends(get_current_user
     import uuid as _uuid
     c0 = _find_contract(_read_contracts(), cid, user)
     _require_economy_access(c0["client_vsb"], user)     # only the client pays
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(str(c0.get("client_vsb") or ""), "payment")   # review 2 of G38 (W3111): a restricted business pays nobody
     token = _uuid.uuid4().hex
 
     def _claim(rows: list) -> dict:
@@ -3077,6 +3081,8 @@ async def approve_invoice(invoice_id: str, user: dict | None = Depends(get_curre
     try:
         inv = _inv.get(invoice_id)
         _invoice_reached(inv, user, "issuer_vsb")
+        from agentic_core.api.vsb import refuse_restricted as _rr3111
+        _rr3111(str(inv.get("issuer_vsb") or ""), "invoice")   # review 2 of G38: a bill put before another, refused
         who = _invoice_who(user)
         basis = ("a person's decision, entered by the signed-in account named" if auth_enabled() else
                  _inv.APPROVER_UNNAMED)
@@ -3106,6 +3112,8 @@ async def settle_invoice(invoice_id: str, user: dict | None = Depends(get_curren
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}. Nothing was paid.") from None
     _invoice_reached(inv0, user, "payer_vsb")              # only the payer pays
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(str(inv0.get("payer_vsb") or ""), "payment")   # review 2 of G38 (W3111): a restricted business pays nobody
     token = _uuid.uuid4().hex
     try:
         cl = _inv.claim(invoice_id, token)

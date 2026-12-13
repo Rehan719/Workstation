@@ -175221,8 +175221,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         when = _holds.row(hid[0])["opens_to_the_public_when"]
         assert all(w in capi.HELD for w in ("solicitor", "cost", "dated release")) and all(
             w in when for w in ("solicitor", "costs more as its channel grows", "dated release")), (capi.HELD, when)
+        #  CHANGED ON PURPOSE (merged round G38): FU-2259 closed for imports by the batched append (BM-11); its single
+        #  post's cost is the open row FU-2816, which the hold's condition now rests on
         cost = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
-                if r.get("title", "").startswith("A channel's messages are one JSON document read and written whole")]
+                if r.get("title", "").startswith("A single post still rewrites its channel's whole document")]
         assert len(cost) == 1 and cost[0]["status"] == "open" and "before the hold" in cost[0]["title"], [
             (r["id"], r["status"]) for r in cost]
     finally:

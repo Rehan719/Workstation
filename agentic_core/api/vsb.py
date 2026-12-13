@@ -74,6 +74,54 @@ _CONCEPT_TO_COMMERCIALISE_STAGES = [
 ]
 
 
+#  BM-10 (W3111, merged round G38; P16.13) - ESTABLISHED BUSINESS GENESIS ON THE REAL EIGHT STAGES. The BMAF pathway's
+#  stages of an established business, each mapped onto one of the eight stages above or onto "after launch" (the
+#  entity's existing operating state). No stage is invented: commercialise and genome have no counterpart for a business
+#  that already trades and already has its own constitution, so they are recorded NOT APPLICABLE, never marked done.
+#  api/genesis.py's established pathway writes one record per stage from this table (and the new-business journey is
+#  untouched by it).
+ESTABLISHED_STAGES = (
+    ("identity", "intake"), ("authority", "intake"), ("discovery", "intake"),
+    ("digital shadow", "research"), ("appraisal", "research"),
+    ("blueprint", "design"),
+    ("restricted entity", "build"), ("extraction", "build"), ("staging", "build"), ("transformation", "build"),
+    ("assimilation", "validate"), ("verification", "validate"), ("rehearsal", "validate"),
+    ("activation", "launch"),
+    ("stabilisation", "after launch"), ("continual transformation", "after launch"),
+)
+AFTER_LAUNCH = "after launch"
+NOT_APPLICABLE_ESTABLISHED = "not applicable: an established business"
+ESTABLISHED_NOT_APPLICABLE = ("commercialise", "genome")
+
+#  BM-10 (W3111, P16.13 clause 2) - THE RESTRICTED FLAG. A customer business born by Established Business Genesis is
+#  restricted (its record's restricted: true) until its activation: every OUTWARD act (a delivery or ship, a listing put
+#  before others, a payment or pay run, an outbound MCP call) and every CASCADE action (a cascade, an orchestration, an
+#  evolution, the chief's instruction, tending) is refused with this sentence, after the caller's own owner check (so
+#  another person meets the unknown id first). A proposal is still recorded: only acting on it is refused.
+RESTRICTED_SAID = ("refused: this business is a restricted customer business (born by Established Business Genesis): "
+                   "no outward act and no cascade action until a person's activation; proposals are still recorded")
+RESTRICTED_ACTS = ("repo", "website", "web app", "phone app", "board pack", "ship", "repo cascade", "evolve",
+                   "evolution apply", "swarm run", "cascade", "contract delivery", "orchestrate", "chief instruction",
+                   "tending", "marketplace listing", "pay run", "payment", "invoice", "mcp outbound")
+
+
+def is_restricted(vsb: "object") -> bool:
+    """Whether an entity (its record, or its id read now) is restricted. An id that names no readable record is not."""
+    import re as _re3111
+    if isinstance(vsb, str):
+        try:
+            vsb = _load_vsb(vsb) if _re3111.fullmatch(r"vsb-[0-9a-f]{10}", vsb) else None
+        except (OSError, ValueError):
+            vsb = None
+    return isinstance(vsb, dict) and vsb.get("restricted") is True
+
+
+def refuse_restricted(vsb: "object", act: str) -> None:
+    """409 when the entity is restricted (RESTRICTED_SAID), naming the act; called after the caller's owner check."""
+    if is_restricted(vsb):
+        raise HTTPException(status_code=409, detail={"error": RESTRICTED_SAID, "act": act, "restricted": True})
+
+
 def _vsb_path(vsb_id: str) -> Path:
     return _VSB_STORE / f"{vsb_id}.json"
 
@@ -3426,7 +3474,8 @@ def _gate_scope() -> dict:
 def _refuse_gated(vsb: dict, mover: str) -> None:
     """The shared Mode 3 guard: a lifecycle mover refuses while any gated stage awaits or failed its
     human review. 409 with the gate, its status and the way out — never a silent pass, never a bare
-    string."""
+    string. BM-10 (W3111, G38): a restricted customer business refuses every mover first (RESTRICTED_SAID)."""
+    refuse_restricted(vsb, mover)
     blk = _gates_blocking(vsb)
     if blk:
         first = blk[0]
@@ -3866,6 +3915,7 @@ async def instruct_entity_chief(vsb_id: str, req: EntityChiefInstruction,
     if vsb_id == "workstation":                              # the platform's scope is the apex route's, not an entity
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
     vsb = _require_vsb_access(vsb_id, user)
+    refuse_restricted(vsb, "chief instruction")             # BM-10 (W3111, G38) - a cascade action
     from agentic_core.api import board as _board1714
     from agentic_core.config import single_user_owner
     owner = str(vsb.get("owner_id") or single_user_owner()["owner_id"])
@@ -3935,7 +3985,7 @@ class TendingRequest(BaseModel):
 @router.post("/{vsb_id}/tending")
 async def set_entity_tending(vsb_id: str, req: TendingRequest, user: dict | None = Depends(get_current_user)):
     user = user if isinstance(user, dict) else None
-    _require_vsb_access(vsb_id, user)
+    refuse_restricted(_require_vsb_access(vsb_id, user), "tending")   # BM-10 (W3111, G38) - a cascade action
     from agentic_core.config import StoreUnavailable
     from agentic_core.economy import living_vsbs as _lv1715
     if req.auto_compliance is False:

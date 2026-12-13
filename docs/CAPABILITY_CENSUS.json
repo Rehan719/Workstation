@@ -3792,6 +3792,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/views",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/views",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/views",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/minimisation/status",
    "kind": "route",
    "owner": "agentic_core.api.minimisation",
@@ -13245,6 +13267,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/genesis/established",
+   "kind": "route",
+   "owner": "agentic_core.api.genesis",
+   "sources": [
+    "agentic_core/api/genesis.py#POST /api/v1/genesis/established",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/genesis/established",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/genesis/journey",
    "kind": "route",
    "owner": "agentic_core.api.genesis",
@@ -14408,6 +14450,66 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/amend",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/assimilate",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/assimilate",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/assimilate",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/blueprint",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/blueprint",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/blueprint",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/blueprint/approve",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/blueprint/approve",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/blueprint/approve",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -56296,6 +56398,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/api/people.py:_imported_path",
+   "kind": "store",
+   "owner": "agentic_core/api/people.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/api/people.py:_imported_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/people.py:_imported_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/api/qep_children.py:_record_path",
    "kind": "store",
    "owner": "agentic_core/api/qep_children.py",
@@ -64008,7 +64141,7 @@
    "id": "route_group:agentic_core/api/genesis.py",
    "kind": "route_group",
    "owner": "agentic_core.api.genesis",
-   "what": "6 route path(s) whose handlers are written in agentic_core/api/genesis.py",
+   "what": "7 route path(s) whose handlers are written in agentic_core/api/genesis.py",
    "sources": [
     "agentic_core/api/genesis.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -64030,6 +64163,7 @@
      "module:agentic_core/api/_client_left.py",
      "module:agentic_core/api/develop_artefact.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/capability_scope.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
      "module:agentic_core/economy/generation_price.py",
@@ -64042,6 +64176,10 @@
      "module:agentic_core/facts.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/migration/__init__.py",
+     "module:agentic_core/migration/blueprint.py",
+     "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/organism/biobus.py",
@@ -64584,7 +64722,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "11 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "15 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -64598,7 +64736,10 @@
     "depends_on": [
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/migration/__init__.py",
+     "module:agentic_core/migration/assimilate.py",
+     "module:agentic_core/migration/blueprint.py",
      "module:agentic_core/migration/bundle.py",
+     "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/staging.py",
      "module:agentic_core/migration/tickets.py",
@@ -65027,12 +65168,14 @@
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
+     "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
+     "store:computed:agentic_core/api/people.py:_imported_path",
      "store:people/pay_runs.json",
      "store:people/seats.json"
     ],
@@ -70840,6 +70983,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_scope.py",
      "agentic_core/config.py",
      "agentic_core/economy/entities.py",
      "agentic_core/economy/generation_price.py",
@@ -70852,6 +70996,10 @@
      "agentic_core/facts.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/migration/__init__.py",
+     "agentic_core/migration/blueprint.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/organism/biobus.py",
@@ -71116,7 +71264,10 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/migration/__init__.py",
+     "agentic_core/migration/assimilate.py",
+     "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
+     "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py"
@@ -71331,9 +71482,11 @@
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
+     "agentic_core/migration/crosswalk.py",
      "agentic_core/org/membership.py"
     ],
     "stores": [
+     "store:computed:agentic_core/api/people.py:_imported_path",
      "store:people/pay_runs.json",
      "store:people/seats.json"
     ]
@@ -74824,6 +74977,7 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/use_register.py",
      "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/vsb.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/holds.py",
@@ -74958,6 +75112,33 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/assimilate.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/agreements.py",
+     "agentic_core/api/assets.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/__init__.py",
+     "agentic_core/migration/authority.py",
+     "agentic_core/migration/blueprint.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/projects/api.py",
+     "agentic_core/religious_domain/subject_screen.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/authority.py",
     "is": null,
     "imports": [
@@ -74980,6 +75161,20 @@
      "agentic_core/migration/finance.py",
      "agentic_core/migration/screens.py",
      "agentic_core/statement_text.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/blueprint.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/ops/approvals.py"
     ],
     "stores": []
    },
@@ -75843,6 +76038,7 @@
     "file": "agentic_core/org/ai_participant.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/config.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/envelope.py"
@@ -75928,6 +76124,7 @@
     "file": "agentic_core/org/knowledge.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/config.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/envelope.py"

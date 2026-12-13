@@ -164,6 +164,11 @@ class Project(BaseModel):
     #  it - the one place this application records a decision a person owes - and never written to its file (_save
     #  leaves it out), so it cannot outlive the proposal it was read from.
     waiting_on_person: Optional[dict] = None
+    #  BM-11 (W3112, merged round G38; FU-2642) - THE CUSTOMER BUSINESS a project imported by a migration belongs to
+    #  (owner_ids.CUSTOMER_STORES["projects"] names this field, so an administrator reaches it only under a grant), and
+    #  where it came from {mandate_id, ws_id, source_ref}. A project made here carries neither.
+    vsb_id: Optional[str] = None
+    imported: Optional[dict] = None
 
 
 class CreateProjectRequest(BaseModel):
@@ -578,6 +583,11 @@ async def run_project(project_id: str,
     project = _load_scoped(project_id, user)
     if project.status == "running":
         raise HTTPException(status_code=409, detail="Project is already running")
+    #  review 1 of G38 - a project assimilated from a customer business (BM-11) holds the customer's own words (the
+    #  customer_import class): they never reach a model, so nothing of it is composed (before it is marked running)
+    if project.imported:
+        from agentic_core.ai.data_class import CUSTOMER_IMPORT_REFUSED
+        raise HTTPException(status_code=409, detail=CUSTOMER_IMPORT_REFUSED)
     #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored (before the project is marked running)
     from agentic_core.legal import specialist as _sp1744
     _sp1744.refuse_at_door("this project", "project", ("the project's title", project.title),
@@ -766,4 +776,32 @@ async def propose_advance(project_id: str,
     _save_proposal(proposal)
     return proposal
 
+
+# ══ BM-11 (W3112, merged round G38; P16.14; FU-2642) - PROJECTS IMPORTED BY A MIGRATION ═════════════════════════════
+#  An established business's projects arrive through this writer only (migration/assimilate.py): its title and
+#  description as stated, the mandate's representative as its owner (bound to their account id), the customer business
+#  it belongs to (vsb_id) and where it came from (imported). Its first description is the imported text, with its
+#  original time. Nothing is generated for it and no model is asked. An upsert by its Workstation id.
+def imported_project_id(ws_id: str) -> str:
+    import hashlib
+    return "imp" + hashlib.sha256(str(ws_id).encode("utf-8")).hexdigest()[:29]
+
+
+def import_project(user: dict | None, vsb_id: str, ws_id: str, title: str, description: str, *, mandate_id: str,
+                   source_ref: str) -> Project:
+    from agentic_core.auth.core import request_owner_id
+    pid = imported_project_id(ws_id)
+    if _path(pid).exists():
+        return _load(pid)
+    t = " ".join(str(title or "").split())[:200]
+    d = str(description or "")[:20000]
+    if not t:
+        raise ValueError("an imported project has a title; nothing was written")
+    now = time.time()
+    project = Project(id=pid, owner_id=request_owner_id(user), title=t, description=d, first_description=d,
+                      first_description_at=now, vsb_id=vsb_id,
+                      imported={"mandate_id": mandate_id, "ws_id": ws_id, "source_ref": source_ref})
+    _oi2707.bind_model(project, "owner_id", user)
+    _save(project)
+    return project
 

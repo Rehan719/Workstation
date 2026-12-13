@@ -210,7 +210,7 @@ agentic_core/          — FastAPI backend (the real code)
   preview/             — the Owner's local preview (a command, never a setting)
   science/ · lab/      — Science search, verification and reviews; the CPU lab
   ops/ · support/      — incidents, diagnosis, snapshots, verification and support
-  migration/           — mandates, file and SQLite sources, staging, the authority register
+  migration/           — mandates, file and SQLite sources, staging, the authority register, the blueprint and assimilation
   org/ · live/         — the organisation: assignments, knowledge, meetings, mentoring
   mcp/ · assurance/    — the read-only MCP server and outbound perimeter; each entity's assurance profile
 

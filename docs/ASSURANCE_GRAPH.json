@@ -3581,20 +3581,22 @@
   {
    "id": "P16.13",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3111",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3111_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.14",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3112",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3112_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P16.15",
@@ -3680,7 +3682,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 6
+   "open_rows": 7
   },
   {
    "id": "P16.24",
@@ -3698,7 +3700,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P16.26",
@@ -4607,7 +4609,7 @@
   },
   {
    "id": "entities",
-   "routes": 73,
+   "routes": 77,
    "pages": 7
   },
   {
@@ -4617,7 +4619,7 @@
   },
   {
    "id": "genesis",
-   "routes": 11,
+   "routes": 12,
    "pages": 6
   },
   {
@@ -4697,7 +4699,7 @@
   }
  ],
  "census": {
-  "routes": 1067,
+  "routes": 1072,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4716,10 +4718,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 77,
-   "route": 1067,
+   "route": 1072,
    "route_group": 125,
    "step": 29,
-   "store": 238,
+   "store": 239,
    "volume": 1
   }
  },
@@ -4746,7 +4748,7 @@
   }
  },
  "retention": {
-  "rows": 238,
+  "rows": 239,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",
