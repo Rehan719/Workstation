@@ -137391,6 +137391,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                          "tester's made-up account (the fields read: is_synthetic only)",
         "agentic_core/org/meetings.py": "W2207 (CHANGED ON PURPOSE 2026-12-06, after R04) - an AI tester's made-up account "
                                         "is marked AI among a meeting's participants (the fields read: is_synthetic only)",
+        #  CHANGED ON PURPOSE (G20, 2026-12-13): these two read the word "synthetic" as a lab RUN's data value, never
+        #  an account's field: a promotion's evidence must be runs on synthetic, held-out data
+        "agentic_core/ai/native/pool.py": "G20 (W3005) - a promotion's two runs must be on synthetic data that left the "
+                                          "data root unchanged (a run's data value; no account is read)",
+        "agentic_core/capability_lifecycle.py": "G20 (W2508) - an evaluation run must be on synthetic, held-out data "
+                                                "(a run's data value; no account is read)",
         "agentic_core/holds.py": "W2702 - a hold delivered for review never opens for an AI tester's made-up account "
                                  "(_signed_in_account): it sees nothing held",
         #  CHANGED ON PURPOSE (W3400, G01, 2026-12-11): the preview's made-up child carries the made-up child's mark
