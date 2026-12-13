@@ -104527,18 +104527,26 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", OG + "/challenges/{challenge_id}/acts"): ("test_w2216", "test_w1207"),
                 ("POST", OG + "/pathways/{pathway_id}/acts"): ("test_w2216", "test_w1207"),
                 ("GET", OG + "/pathways/{pathway_id}/progress"): ("test_w2210", "test_w2216", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G30, M42 W1805): a calendar entry's withdrawal and a funding record's
+    #  move and certificate, each behind the entity's owner check (test_w1805_ drives another person to the unknown
+    #  entity's 404), and each driven here as the second person too (B2c)
+    EC = "/api/v1/economy/{vsb_id}"
+    HELD_G30 = {("POST", EC + "/obligations/{entry_id}/withdraw"): ("test_w1805", "test_w1207"),
+                ("POST", EC + "/funding/{funding_id}/move"): ("test_w1805", "test_w1207"),
+                ("POST", EC + "/funding/{funding_id}/certificate"): ("test_w1805", "test_w1207")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28))
+                | set(HELD_G28) | set(HELD_G30))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
     here = pathlib.Path(__file__)
     suite = "".join(f.read_text(encoding="utf-8") for f in (here, here.with_name("test_g17_org.py"),
                                                            here.with_name("test_g18_ops.py"),
-                                                           here.with_name("test_g28_org2.py")))
+                                                           here.with_name("test_g28_org2.py"),
+                                                           here.with_name("test_g30_books.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
-                                                  *HELD_G28.values())
+                                                  *HELD_G28.values(), *HELD_G30.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -104667,7 +104675,7 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                "approval_id": "ap-000000000000", "consent_id": "cs-000000000000", "offer_id": "of-000000000000",
                "move": "accept", "channel_id": "ch-000000000000", "draft_id": "ad-000000000000",
                "role_id": "ar-000000000000", "pair_id": "mp-000000000000", "challenge_id": "cg-000000000000",
-               "pathway_id": "pw-000000000000"}
+               "pathway_id": "pw-000000000000", "entry_id": "obl-000000000000", "funding_id": "fund-000000000000"}
     G_BODY = {("POST", C + "/ai"): {"role_key": "drafter"},
               ("POST", C + "/ai/ask"): {"message_ids": ["ms-000000000000"], "task": "w1207 made up"},
               ("POST", AS + "/check"): {"met": True, "note": "w1207"},
@@ -104682,8 +104690,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
               ("POST", MTL + "/connectivity"): {"outcome": "connected"},
               ("POST", OG + "/mentoring/pairs/{pair_id}/acts"): {"act": "end"},
               ("POST", OG + "/challenges/{challenge_id}/acts"): {"act": "milestone", "team": "t", "milestone": "m"},
-              ("POST", OG + "/pathways/{pathway_id}/acts"): {"act": "done", "step": 0}}
-    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28)):
+              ("POST", OG + "/pathways/{pathway_id}/acts"): {"act": "done", "step": 0},
+              ("POST", EC + "/obligations/{entry_id}/withdraw"): {"reason": "w1207 made up"},
+              ("POST", EC + "/funding/{funding_id}/move"): {"to": "eligibility_screened"},
+              ("POST", EC + "/funding/{funding_id}/certificate"): {"issued_by": "x", "reference": "y",
+                                                                    "dated": "2026-12-01"}}
+    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28) | set(HELD_G30)):
         got = {}
         for eid in (vid, missing):
             path = tmpl.replace("{vsb_id}", eid)
@@ -118880,6 +118892,12 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw"): (
             "the entity's owner withdraws their own standing approval for one person to run one entity action (W2116); "
             "it moves no money, setting or account, and anyone but the owner is answered as for an unknown entity"),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G30, W1805): an entity's owner withdraws an entry of its own
+        #  calendar of what is owed by a second record; nothing is paid, posted or ended
+        ("POST", "/api/v1/economy/{vsb_id}/obligations/{entry_id}/withdraw"): (
+            "the entity's owner withdraws an entry of its own calendar of what is owed by a second record naming it "
+            "(W1805); it moves no money, setting or account, and anyone but the owner is answered as for an unknown "
+            "entity"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -130284,7 +130302,16 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
                 if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
         assert mods <= {"datetime", "hashlib", "io", "csv", "os", "re", "time", "fastapi", "fastapi.routing",
                         "agentic_core.api", "agentic_core.auth", "agentic_core.config",
-                        "json", "agentic_core.body_cap"}, (rel, sorted(mods))   # W3100 - the body read bounded
+                        "json", "agentic_core.body_cap",
+                        #  CHANGED ON PURPOSE (2026-12-12, merged round G30, BM-13 W3114): the reader's header-finding,
+                        #  pence and masking helpers extracted unchanged to agentic_core/statement_text.py, which
+                        #  imports nothing of the platform (no model, no store, no network)
+                        "agentic_core.statement_text"}, (rel, sorted(mods))   # W3100 - the body read bounded
+    #  review 2 of merged round G30 - and the claim above held: statement_text imports nothing of the platform, so the
+    #  allow-list's line for it lets in nothing the pack could not import itself (a model, a store, the network)
+    _st = ast.parse(read("agentic_core/statement_text.py"))
+    assert {a.name if isinstance(n, ast.Import) else (n.module or "") for n in ast.walk(_st)
+            if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names} <= {"__future__", "re", "sys"}
     mine = ["agentic_core/api/sole_trader.py", "agentic_core/api/sole_trader_pages.py", "docs/SOLE_TRADER_PACK.md",
             "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
             "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",

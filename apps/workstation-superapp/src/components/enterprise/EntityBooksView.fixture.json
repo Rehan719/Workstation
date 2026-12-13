@@ -1,0 +1,1038 @@
+{
+ "vsb_id": "vsb-g30-made-up-payer",
+ "enter_request": {
+  "what": "made-up rent",
+  "to_whom": "a made-up landlord",
+  "due_on": "2027-01-31",
+  "source": "the made-up lease",
+  "source_read_on": "2026-12-01",
+  "amount": {
+   "minor": 125050,
+   "currency": "GBP"
+  }
+ },
+ "entered": {
+  "entry": {
+   "entry_id": "obl-b01bf7db5d97",
+   "what": "made-up rent",
+   "to_whom": "a made-up landlord",
+   "due_on": "2027-01-31",
+   "source": "the made-up lease",
+   "source_read_on": "2026-12-01",
+   "amount": {
+    "minor": 125050,
+    "currency": "GBP"
+   },
+   "note": null,
+   "entered_by": "whoever sent this request (sign-in is off, so no person is named)",
+   "entered_at": "2026-12-12T23:05:33Z",
+   "computed": false,
+   "basis": "entered by the Owner as typed, not verified; nothing here was computed by a model or a table"
+  },
+  "said": "Workstation computes no tax and files nothing: this calendar holds only what the Owner entered, with its source and the date that source was read, and the approved bills not yet settled; it is not advice.",
+  "recorded_by": "whoever sent this request (sign-in is off, so no person is named)"
+ },
+ "refused_field": {
+  "detail": {
+   "field": "tax_due",
+   "message": "'tax_due' is not a field of an entry: the calendar holds only what the Owner enters (what, to_whom, due_on, source, source_read_on, amount, note), never a computed figure."
+  }
+ },
+ "refused_float": {
+  "detail": {
+   "field": "amount",
+   "message": "The amount's minor units must be a whole number written exactly; a float is refused, since it cannot hold money exactly."
+  }
+ },
+ "create_request": {
+  "need": "made-up working capital",
+  "bears_interest": "not declared",
+  "source": {
+   "name": "a made-up grant scheme",
+   "address": "the scheme's made-up page",
+   "read_on": "2026-12-01"
+  }
+ },
+ "moved": {
+  "record": {
+   "funding_id": "fund-6e48d8ffec42",
+   "vsb_id": "vsb-g30-made-up-payer",
+   "need": "made-up working capital",
+   "source": {
+    "name": "a made-up grant scheme",
+    "address": "the scheme's made-up page",
+    "read_on": "2026-12-01"
+   },
+   "bears_interest": "not declared",
+   "bears_interest_said": "as the Owner declares it, not verified",
+   "amount": {
+    "minor": 500000,
+    "currency": "GBP"
+   },
+   "amount_label": "forecast",
+   "amount_shown": "GBP 5,000.00",
+   "note": null,
+   "state": "eligibility_screened",
+   "permissibility": "NOT ASSESSED until the Owner records a certificate",
+   "certificate": null,
+   "history": [
+    {
+     "state": "need_identified",
+     "at": "2026-12-12T23:05:33Z",
+     "by": "whoever sent this request (sign-in is off, so no person is named)",
+     "said": "recorded by the Owner"
+    },
+    {
+     "state": "eligibility_screened",
+     "at": "2026-12-12T23:05:33Z",
+     "by": "whoever sent this request (sign-in is off, so no person is named)",
+     "note": null,
+     "said": "recorded by the Owner"
+    }
+   ],
+   "created_at": "2026-12-12T23:05:33Z"
+  },
+  "said": "Funding records are the Owner's own notes of what was asked for and what they did; nothing here applies, submits, sends, receives or pays anything, and nothing here is advice."
+ },
+ "refused_received": {
+  "detail": {
+   "field": "state",
+   "message": "\"received\" cannot be entered while money is virtual: nothing counts as received until a ledger entry exists, and no ledger here holds real currency."
+  }
+ },
+ "obligations": {
+  "vsb_id": "vsb-g30-made-up-payer",
+  "entries": [
+   {
+    "entry_id": "obl-c6365ee57191",
+    "what": "made-up annual fee",
+    "to_whom": "a made-up registrar",
+    "due_on": "2026-11-30",
+    "source": "the made-up registrar's page",
+    "source_read_on": "2026-11-20",
+    "amount": {
+     "minor": 4000,
+     "currency": "GBP"
+    },
+    "note": null,
+    "entered_by": "whoever sent this request (sign-in is off, so no person is named)",
+    "entered_at": "2026-12-12T23:05:33Z",
+    "computed": false,
+    "basis": "entered by the Owner as typed, not verified; nothing here was computed by a model or a table",
+    "kind": "entry",
+    "label": "declared",
+    "label_said": "declared: entered by the Owner, not verified",
+    "amount_shown": "GBP 40.00"
+   },
+   {
+    "entry_id": "obl-b01bf7db5d97",
+    "what": "made-up rent",
+    "to_whom": "a made-up landlord",
+    "due_on": "2027-01-31",
+    "source": "the made-up lease",
+    "source_read_on": "2026-12-01",
+    "amount": {
+     "minor": 125050,
+     "currency": "GBP"
+    },
+    "note": null,
+    "entered_by": "whoever sent this request (sign-in is off, so no person is named)",
+    "entered_at": "2026-12-12T23:05:33Z",
+    "computed": false,
+    "basis": "entered by the Owner as typed, not verified; nothing here was computed by a model or a table",
+    "kind": "entry",
+    "label": "forecast",
+    "label_said": "forecast: declared by the Owner, about the future, not verified",
+    "amount_shown": "GBP 1,250.50"
+   }
+  ],
+  "bills": [
+   {
+    "kind": "bill",
+    "invoice_id": "inv-aaf2b2f0b5",
+    "number": "G30-1",
+    "what": "invoice G30-1",
+    "to_whom": "vsb-g30-made-up-issuer",
+    "due_on": null,
+    "due_said": "no due date is recorded on the invoice",
+    "reads": "approved",
+    "amount_wst": 120.0,
+    "label": "virtual",
+    "currency": "WST (virtual)",
+    "source": "the invoices store, read now (W1804)"
+   }
+  ],
+  "bills_read": true,
+  "today": "2026-12-12",
+  "labels": {
+   "declared": "declared: entered by the Owner, not verified",
+   "forecast": "forecast: declared by the Owner, about the future, not verified",
+   "virtual": "virtual: simulated WST read from the ledgers and invoices now, not money"
+  },
+  "said": "Workstation computes no tax and files nothing: this calendar holds only what the Owner entered, with its source and the date that source was read, and the approved bills not yet settled; it is not advice.",
+  "summed": false,
+  "summed_said": "no figure here is added to another, converted or posted; each is shown as entered or read"
+ },
+ "funding": {
+  "vsb_id": "vsb-g30-made-up-payer",
+  "records": [
+   {
+    "funding_id": "fund-6e48d8ffec42",
+    "vsb_id": "vsb-g30-made-up-payer",
+    "need": "made-up working capital",
+    "source": {
+     "name": "a made-up grant scheme",
+     "address": "the scheme's made-up page",
+     "read_on": "2026-12-01"
+    },
+    "bears_interest": "not declared",
+    "bears_interest_said": "as the Owner declares it, not verified",
+    "amount": {
+     "minor": 500000,
+     "currency": "GBP"
+    },
+    "amount_label": "forecast",
+    "amount_shown": "GBP 5,000.00",
+    "note": null,
+    "state": "eligibility_screened",
+    "permissibility": "NOT ASSESSED until the Owner records a certificate",
+    "certificate": null,
+    "history": [
+     {
+      "state": "need_identified",
+      "at": "2026-12-12T23:05:33Z",
+      "by": "whoever sent this request (sign-in is off, so no person is named)",
+      "said": "recorded by the Owner"
+     },
+     {
+      "state": "eligibility_screened",
+      "at": "2026-12-12T23:05:33Z",
+      "by": "whoever sent this request (sign-in is off, so no person is named)",
+      "note": null,
+      "said": "recorded by the Owner"
+     }
+    ],
+    "created_at": "2026-12-12T23:05:33Z"
+   }
+  ],
+  "states": [
+   "need_identified",
+   "eligibility_screened",
+   "source_verified",
+   "application_prepared",
+   "owner_review",
+   "submitted",
+   "acknowledged",
+   "due_diligence",
+   "decision",
+   "accepted",
+   "declined",
+   "received",
+   "accounted_for",
+   "reporting"
+  ],
+  "next": {
+   "need_identified": [
+    "eligibility_screened"
+   ],
+   "eligibility_screened": [
+    "source_verified"
+   ],
+   "source_verified": [
+    "application_prepared"
+   ],
+   "application_prepared": [
+    "owner_review"
+   ],
+   "owner_review": [
+    "submitted"
+   ],
+   "submitted": [
+    "acknowledged"
+   ],
+   "acknowledged": [
+    "due_diligence"
+   ],
+   "due_diligence": [
+    "decision"
+   ],
+   "decision": [
+    "accepted",
+    "declined"
+   ],
+   "accepted": [
+    "received"
+   ],
+   "declined": [],
+   "received": [
+    "accounted_for"
+   ],
+   "accounted_for": [
+    "reporting"
+   ],
+   "reporting": []
+  },
+  "owner_acts": [
+   "submitted",
+   "acknowledged",
+   "due_diligence",
+   "decision",
+   "accepted",
+   "declined",
+   "received",
+   "accounted_for",
+   "reporting"
+  ],
+  "received_said": "\"received\" cannot be entered while money is virtual: nothing counts as received until a ledger entry exists, and no ledger here holds real currency.",
+  "said": "Funding records are the Owner's own notes of what was asked for and what they did; nothing here applies, submits, sends, receives or pays anything, and nothing here is advice.",
+  "summed": false
+ },
+ "books": {
+  "vsb_id": "vsb-g30-made-up-payer",
+  "labels": {
+   "virtual": "read from the ledger or the invoices now: simulated WST, not money",
+   "declared": "entered by the Owner, not verified",
+   "forecast": "declared by the Owner, about the future, not verified"
+  },
+  "said": "Every figure is labelled virtual, declared or forecast, and no figure of one label is added to one of another. Virtual figures are simulated WST, not money. Workstation computes no tax and files nothing, and this is not advice.",
+  "read_only": true,
+  "figures": [
+   {
+    "figure": "ledger account cash",
+    "label": "virtual",
+    "value": 500.0,
+    "unit": "WST",
+    "shown": "500.0 WST (virtual)",
+    "from": "the entity's virtual ledger, read now"
+   },
+   {
+    "figure": "ledger account revenue",
+    "label": "virtual",
+    "value": 500.0,
+    "unit": "WST",
+    "shown": "500.0 WST (virtual)",
+    "from": "the entity's virtual ledger, read now"
+   },
+   {
+    "figure": "invoice G30-1 (bill; reads approved)",
+    "label": "virtual",
+    "value": 120.0,
+    "unit": "WST",
+    "shown": "120.0 WST (virtual)",
+    "from": "the invoices store, read now"
+   },
+   {
+    "figure": "owed: made-up annual fee to a made-up registrar on 2026-11-30",
+    "label": "declared",
+    "value": 4000,
+    "unit": "GBP",
+    "minor_units": true,
+    "shown": "GBP 40.00",
+    "from": "entered by the Owner; source the made-up registrar's page read on 2026-11-20"
+   },
+   {
+    "figure": "owed: made-up rent to a made-up landlord on 2027-01-31",
+    "label": "forecast",
+    "value": 125050,
+    "unit": "GBP",
+    "minor_units": true,
+    "shown": "GBP 1,250.50",
+    "from": "entered by the Owner; source the made-up lease read on 2026-12-01"
+   },
+   {
+    "figure": "asked for: made-up working capital from a made-up grant scheme (eligibility_screened)",
+    "label": "forecast",
+    "value": 500000,
+    "unit": "GBP",
+    "minor_units": true,
+    "shown": "GBP 5,000.00",
+    "from": "declared by the Owner on the funding record"
+   }
+  ],
+  "not_read": [],
+  "totals_across_labels": null,
+  "totals_said": "no total is made across labels, and none of declared or forecast figures",
+  "profile": {
+   "vsb_id": "vsb-g30-made-up-payer",
+   "fields": {
+    "legal_form": {
+     "value": null,
+     "said": "not declared"
+    },
+    "jurisdiction": {
+     "value": null,
+     "said": "not declared"
+    },
+    "accounting_period": {
+     "value": null,
+     "said": "not declared"
+    },
+    "registrations": {
+     "value": null,
+     "said": "not declared"
+    },
+    "declared_note": {
+     "value": null,
+     "said": "not declared"
+    }
+   },
+   "status": {
+    "status": "registered",
+    "basis": "on the roster of living entities, read now"
+   },
+   "economic_form": {
+    "entity_type": "waqf_ltd_hybrid",
+    "said": "the economic form that binds the waterfall (a template, not a legal registration)",
+    "read_from": "the roster of living entities",
+    "no_company_formed": "An entity here is a record on this platform. Choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder."
+   },
+   "not_held": "No bank detail, password or tax reference is held here, and none is accepted.",
+   "basis": "Each field is what the Owner declared, kept as declared and checked by nobody; a field never declared reads 'not declared'. The status is read from the roster when this is read. Virtual WST only: nothing here is summed or converted, and no field is said to be checked by anyone.",
+   "virtual_only": true
+  },
+  "ledger": {
+   "trial_balance": {
+    "debit_side_total": 500.0,
+    "credit_side_total": 500.0,
+    "balanced": true,
+    "postings": 1,
+    "scope": "the double-entry CHART OF ACCOUNTS, summed by normal balance. These totals are not comparable with balances(), which is the seven waterfall pots: an asset-to-asset movement nets to zero here and still shows in a pot, and that is agreement, not divergence"
+   },
+   "chart": {
+    "cash": 500.0,
+    "revenue": 500.0
+   },
+   "currency": "WST (virtual)",
+   "label": "virtual",
+   "book_of_record": "double-entry is the book of record; the pots are a derived view"
+  },
+  "invoices": [
+   {
+    "invoice_id": "inv-aaf2b2f0b5",
+    "issuer_vsb": "vsb-g30-made-up-issuer",
+    "payer_vsb": "vsb-g30-made-up-payer",
+    "number": "G30-1",
+    "contract_id": null,
+    "lines": [
+     {
+      "description": "g30 made-up bookkeeping",
+      "amount_wst": 120.0
+     }
+    ],
+    "total_wst": 120.0,
+    "currency": "WST (virtual)",
+    "vat": "not_determined",
+    "state": "approved",
+    "raised_by": "the Owner",
+    "raised_at": "2026-12-12T23:05:33Z",
+    "approved_by": "the Owner",
+    "approved_at": "2026-12-12T23:05:33Z",
+    "approved_basis": "a person's decision",
+    "reads": "approved",
+    "reads_basis": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so"
+   }
+  ],
+  "reconciliation": {
+   "marked_settled_with_no_posting": [],
+   "posting_names_no_invoice": [],
+   "amount_differs": [],
+   "unreadable": [],
+   "invoices_read": 1,
+   "basis": "read only: each invoice against its transfer's debit in the payer's ledger, and every settlement debit in every ledger against the invoices; nothing was written",
+   "virtual_only": true
+  },
+  "obligations": {
+   "vsb_id": "vsb-g30-made-up-payer",
+   "entries": [
+    {
+     "entry_id": "obl-c6365ee57191",
+     "what": "made-up annual fee",
+     "to_whom": "a made-up registrar",
+     "due_on": "2026-11-30",
+     "source": "the made-up registrar's page",
+     "source_read_on": "2026-11-20",
+     "amount": {
+      "minor": 4000,
+      "currency": "GBP"
+     },
+     "note": null,
+     "entered_by": "whoever sent this request (sign-in is off, so no person is named)",
+     "entered_at": "2026-12-12T23:05:33Z",
+     "computed": false,
+     "basis": "entered by the Owner as typed, not verified; nothing here was computed by a model or a table",
+     "kind": "entry",
+     "label": "declared",
+     "label_said": "declared: entered by the Owner, not verified",
+     "amount_shown": "GBP 40.00"
+    },
+    {
+     "entry_id": "obl-b01bf7db5d97",
+     "what": "made-up rent",
+     "to_whom": "a made-up landlord",
+     "due_on": "2027-01-31",
+     "source": "the made-up lease",
+     "source_read_on": "2026-12-01",
+     "amount": {
+      "minor": 125050,
+      "currency": "GBP"
+     },
+     "note": null,
+     "entered_by": "whoever sent this request (sign-in is off, so no person is named)",
+     "entered_at": "2026-12-12T23:05:33Z",
+     "computed": false,
+     "basis": "entered by the Owner as typed, not verified; nothing here was computed by a model or a table",
+     "kind": "entry",
+     "label": "forecast",
+     "label_said": "forecast: declared by the Owner, about the future, not verified",
+     "amount_shown": "GBP 1,250.50"
+    }
+   ],
+   "bills": [
+    {
+     "kind": "bill",
+     "invoice_id": "inv-aaf2b2f0b5",
+     "number": "G30-1",
+     "what": "invoice G30-1",
+     "to_whom": "vsb-g30-made-up-issuer",
+     "due_on": null,
+     "due_said": "no due date is recorded on the invoice",
+     "reads": "approved",
+     "amount_wst": 120.0,
+     "label": "virtual",
+     "currency": "WST (virtual)",
+     "source": "the invoices store, read now (W1804)"
+    }
+   ],
+   "bills_read": true,
+   "today": "2026-12-12",
+   "labels": {
+    "declared": "declared: entered by the Owner, not verified",
+    "forecast": "forecast: declared by the Owner, about the future, not verified",
+    "virtual": "virtual: simulated WST read from the ledgers and invoices now, not money"
+   },
+   "said": "Workstation computes no tax and files nothing: this calendar holds only what the Owner entered, with its source and the date that source was read, and the approved bills not yet settled; it is not advice.",
+   "summed": false,
+   "summed_said": "no figure here is added to another, converted or posted; each is shown as entered or read"
+  },
+  "funding": {
+   "vsb_id": "vsb-g30-made-up-payer",
+   "records": [
+    {
+     "funding_id": "fund-6e48d8ffec42",
+     "vsb_id": "vsb-g30-made-up-payer",
+     "need": "made-up working capital",
+     "source": {
+      "name": "a made-up grant scheme",
+      "address": "the scheme's made-up page",
+      "read_on": "2026-12-01"
+     },
+     "bears_interest": "not declared",
+     "bears_interest_said": "as the Owner declares it, not verified",
+     "amount": {
+      "minor": 500000,
+      "currency": "GBP"
+     },
+     "amount_label": "forecast",
+     "amount_shown": "GBP 5,000.00",
+     "note": null,
+     "state": "eligibility_screened",
+     "permissibility": "NOT ASSESSED until the Owner records a certificate",
+     "certificate": null,
+     "history": [
+      {
+       "state": "need_identified",
+       "at": "2026-12-12T23:05:33Z",
+       "by": "whoever sent this request (sign-in is off, so no person is named)",
+       "said": "recorded by the Owner"
+      },
+      {
+       "state": "eligibility_screened",
+       "at": "2026-12-12T23:05:33Z",
+       "by": "whoever sent this request (sign-in is off, so no person is named)",
+       "note": null,
+       "said": "recorded by the Owner"
+      }
+     ],
+     "created_at": "2026-12-12T23:05:33Z"
+    }
+   ],
+   "states": [
+    "need_identified",
+    "eligibility_screened",
+    "source_verified",
+    "application_prepared",
+    "owner_review",
+    "submitted",
+    "acknowledged",
+    "due_diligence",
+    "decision",
+    "accepted",
+    "declined",
+    "received",
+    "accounted_for",
+    "reporting"
+   ],
+   "next": {
+    "need_identified": [
+     "eligibility_screened"
+    ],
+    "eligibility_screened": [
+     "source_verified"
+    ],
+    "source_verified": [
+     "application_prepared"
+    ],
+    "application_prepared": [
+     "owner_review"
+    ],
+    "owner_review": [
+     "submitted"
+    ],
+    "submitted": [
+     "acknowledged"
+    ],
+    "acknowledged": [
+     "due_diligence"
+    ],
+    "due_diligence": [
+     "decision"
+    ],
+    "decision": [
+     "accepted",
+     "declined"
+    ],
+    "accepted": [
+     "received"
+    ],
+    "declined": [],
+    "received": [
+     "accounted_for"
+    ],
+    "accounted_for": [
+     "reporting"
+    ],
+    "reporting": []
+   },
+   "owner_acts": [
+    "submitted",
+    "acknowledged",
+    "due_diligence",
+    "decision",
+    "accepted",
+    "declined",
+    "received",
+    "accounted_for",
+    "reporting"
+   ],
+   "received_said": "\"received\" cannot be entered while money is virtual: nothing counts as received until a ledger entry exists, and no ledger here holds real currency.",
+   "said": "Funding records are the Owner's own notes of what was asked for and what they did; nothing here applies, submits, sends, receives or pays anything, and nothing here is advice.",
+   "summed": false
+  },
+  "by_label": {
+   "virtual": [
+    {
+     "figure": "ledger account cash",
+     "label": "virtual",
+     "value": 500.0,
+     "unit": "WST",
+     "shown": "500.0 WST (virtual)",
+     "from": "the entity's virtual ledger, read now"
+    },
+    {
+     "figure": "ledger account revenue",
+     "label": "virtual",
+     "value": 500.0,
+     "unit": "WST",
+     "shown": "500.0 WST (virtual)",
+     "from": "the entity's virtual ledger, read now"
+    },
+    {
+     "figure": "invoice G30-1 (bill; reads approved)",
+     "label": "virtual",
+     "value": 120.0,
+     "unit": "WST",
+     "shown": "120.0 WST (virtual)",
+     "from": "the invoices store, read now"
+    }
+   ],
+   "declared": [
+    {
+     "figure": "owed: made-up annual fee to a made-up registrar on 2026-11-30",
+     "label": "declared",
+     "value": 4000,
+     "unit": "GBP",
+     "minor_units": true,
+     "shown": "GBP 40.00",
+     "from": "entered by the Owner; source the made-up registrar's page read on 2026-11-20"
+    }
+   ],
+   "forecast": [
+    {
+     "figure": "owed: made-up rent to a made-up landlord on 2027-01-31",
+     "label": "forecast",
+     "value": 125050,
+     "unit": "GBP",
+     "minor_units": true,
+     "shown": "GBP 1,250.50",
+     "from": "entered by the Owner; source the made-up lease read on 2026-12-01"
+    },
+    {
+     "figure": "asked for: made-up working capital from a made-up grant scheme (eligibility_screened)",
+     "label": "forecast",
+     "value": 500000,
+     "unit": "GBP",
+     "minor_units": true,
+     "shown": "GBP 5,000.00",
+     "from": "declared by the Owner on the funding record"
+    }
+   ]
+  }
+ },
+ "books_unread": {
+  "vsb_id": "vsb-g30-made-up-payer",
+  "labels": {
+   "virtual": "read from the ledger or the invoices now: simulated WST, not money",
+   "declared": "entered by the Owner, not verified",
+   "forecast": "declared by the Owner, about the future, not verified"
+  },
+  "said": "Every figure is labelled virtual, declared or forecast, and no figure of one label is added to one of another. Virtual figures are simulated WST, not money. Workstation computes no tax and files nothing, and this is not advice.",
+  "read_only": true,
+  "figures": [
+   {
+    "figure": "ledger account cash",
+    "label": "virtual",
+    "value": 500.0,
+    "unit": "WST",
+    "shown": "500.0 WST (virtual)",
+    "from": "the entity's virtual ledger, read now"
+   },
+   {
+    "figure": "ledger account revenue",
+    "label": "virtual",
+    "value": 500.0,
+    "unit": "WST",
+    "shown": "500.0 WST (virtual)",
+    "from": "the entity's virtual ledger, read now"
+   },
+   {
+    "figure": "owed: made-up annual fee to a made-up registrar on 2026-11-30",
+    "label": "declared",
+    "value": 4000,
+    "unit": "GBP",
+    "minor_units": true,
+    "shown": "GBP 40.00",
+    "from": "entered by the Owner; source the made-up registrar's page read on 2026-11-20"
+   },
+   {
+    "figure": "owed: made-up rent to a made-up landlord on 2027-01-31",
+    "label": "forecast",
+    "value": 125050,
+    "unit": "GBP",
+    "minor_units": true,
+    "shown": "GBP 1,250.50",
+    "from": "entered by the Owner; source the made-up lease read on 2026-12-01"
+   },
+   {
+    "figure": "asked for: made-up working capital from a made-up grant scheme (eligibility_screened)",
+    "label": "forecast",
+    "value": 500000,
+    "unit": "GBP",
+    "minor_units": true,
+    "shown": "GBP 5,000.00",
+    "from": "declared by the Owner on the funding record"
+   }
+  ],
+  "not_read": [
+   {
+    "section": "invoices",
+    "read": false,
+    "why": "StoreUnavailable: economy_invoices.json could not be read whole (not valid JSON: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)) — nothing was written; it is not read, and nothing is shown as none or as nought"
+   },
+   {
+    "section": "bills",
+    "read": false,
+    "why": "economy_invoices.json could not be read whole (not valid JSON: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)) — nothing was written; the bills are not read, and none is shown as none"
+   }
+  ],
+  "totals_across_labels": null,
+  "totals_said": "no total is made across labels, and none of declared or forecast figures",
+  "profile": {
+   "vsb_id": "vsb-g30-made-up-payer",
+   "fields": {
+    "legal_form": {
+     "value": null,
+     "said": "not declared"
+    },
+    "jurisdiction": {
+     "value": null,
+     "said": "not declared"
+    },
+    "accounting_period": {
+     "value": null,
+     "said": "not declared"
+    },
+    "registrations": {
+     "value": null,
+     "said": "not declared"
+    },
+    "declared_note": {
+     "value": null,
+     "said": "not declared"
+    }
+   },
+   "status": {
+    "status": "registered",
+    "basis": "on the roster of living entities, read now"
+   },
+   "economic_form": {
+    "entity_type": "waqf_ltd_hybrid",
+    "said": "the economic form that binds the waterfall (a template, not a legal registration)",
+    "read_from": "the roster of living entities",
+    "no_company_formed": "An entity here is a record on this platform. Choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder."
+   },
+   "not_held": "No bank detail, password or tax reference is held here, and none is accepted.",
+   "basis": "Each field is what the Owner declared, kept as declared and checked by nobody; a field never declared reads 'not declared'. The status is read from the roster when this is read. Virtual WST only: nothing here is summed or converted, and no field is said to be checked by anyone.",
+   "virtual_only": true
+  },
+  "ledger": {
+   "trial_balance": {
+    "debit_side_total": 500.0,
+    "credit_side_total": 500.0,
+    "balanced": true,
+    "postings": 1,
+    "scope": "the double-entry CHART OF ACCOUNTS, summed by normal balance. These totals are not comparable with balances(), which is the seven waterfall pots: an asset-to-asset movement nets to zero here and still shows in a pot, and that is agreement, not divergence"
+   },
+   "chart": {
+    "cash": 500.0,
+    "revenue": 500.0
+   },
+   "currency": "WST (virtual)",
+   "label": "virtual",
+   "book_of_record": "double-entry is the book of record; the pots are a derived view"
+  },
+  "obligations": {
+   "vsb_id": "vsb-g30-made-up-payer",
+   "entries": [
+    {
+     "entry_id": "obl-c6365ee57191",
+     "what": "made-up annual fee",
+     "to_whom": "a made-up registrar",
+     "due_on": "2026-11-30",
+     "source": "the made-up registrar's page",
+     "source_read_on": "2026-11-20",
+     "amount": {
+      "minor": 4000,
+      "currency": "GBP"
+     },
+     "note": null,
+     "entered_by": "whoever sent this request (sign-in is off, so no person is named)",
+     "entered_at": "2026-12-12T23:05:33Z",
+     "computed": false,
+     "basis": "entered by the Owner as typed, not verified; nothing here was computed by a model or a table",
+     "kind": "entry",
+     "label": "declared",
+     "label_said": "declared: entered by the Owner, not verified",
+     "amount_shown": "GBP 40.00"
+    },
+    {
+     "entry_id": "obl-b01bf7db5d97",
+     "what": "made-up rent",
+     "to_whom": "a made-up landlord",
+     "due_on": "2027-01-31",
+     "source": "the made-up lease",
+     "source_read_on": "2026-12-01",
+     "amount": {
+      "minor": 125050,
+      "currency": "GBP"
+     },
+     "note": null,
+     "entered_by": "whoever sent this request (sign-in is off, so no person is named)",
+     "entered_at": "2026-12-12T23:05:33Z",
+     "computed": false,
+     "basis": "entered by the Owner as typed, not verified; nothing here was computed by a model or a table",
+     "kind": "entry",
+     "label": "forecast",
+     "label_said": "forecast: declared by the Owner, about the future, not verified",
+     "amount_shown": "GBP 1,250.50"
+    }
+   ],
+   "bills": [],
+   "bills_read": false,
+   "bills_not_read": "economy_invoices.json could not be read whole (not valid JSON: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)) — nothing was written; the bills are not read, and none is shown as none",
+   "today": "2026-12-12",
+   "labels": {
+    "declared": "declared: entered by the Owner, not verified",
+    "forecast": "forecast: declared by the Owner, about the future, not verified",
+    "virtual": "virtual: simulated WST read from the ledgers and invoices now, not money"
+   },
+   "said": "Workstation computes no tax and files nothing: this calendar holds only what the Owner entered, with its source and the date that source was read, and the approved bills not yet settled; it is not advice.",
+   "summed": false,
+   "summed_said": "no figure here is added to another, converted or posted; each is shown as entered or read"
+  },
+  "funding": {
+   "vsb_id": "vsb-g30-made-up-payer",
+   "records": [
+    {
+     "funding_id": "fund-6e48d8ffec42",
+     "vsb_id": "vsb-g30-made-up-payer",
+     "need": "made-up working capital",
+     "source": {
+      "name": "a made-up grant scheme",
+      "address": "the scheme's made-up page",
+      "read_on": "2026-12-01"
+     },
+     "bears_interest": "not declared",
+     "bears_interest_said": "as the Owner declares it, not verified",
+     "amount": {
+      "minor": 500000,
+      "currency": "GBP"
+     },
+     "amount_label": "forecast",
+     "amount_shown": "GBP 5,000.00",
+     "note": null,
+     "state": "eligibility_screened",
+     "permissibility": "NOT ASSESSED until the Owner records a certificate",
+     "certificate": null,
+     "history": [
+      {
+       "state": "need_identified",
+       "at": "2026-12-12T23:05:33Z",
+       "by": "whoever sent this request (sign-in is off, so no person is named)",
+       "said": "recorded by the Owner"
+      },
+      {
+       "state": "eligibility_screened",
+       "at": "2026-12-12T23:05:33Z",
+       "by": "whoever sent this request (sign-in is off, so no person is named)",
+       "note": null,
+       "said": "recorded by the Owner"
+      }
+     ],
+     "created_at": "2026-12-12T23:05:33Z"
+    }
+   ],
+   "states": [
+    "need_identified",
+    "eligibility_screened",
+    "source_verified",
+    "application_prepared",
+    "owner_review",
+    "submitted",
+    "acknowledged",
+    "due_diligence",
+    "decision",
+    "accepted",
+    "declined",
+    "received",
+    "accounted_for",
+    "reporting"
+   ],
+   "next": {
+    "need_identified": [
+     "eligibility_screened"
+    ],
+    "eligibility_screened": [
+     "source_verified"
+    ],
+    "source_verified": [
+     "application_prepared"
+    ],
+    "application_prepared": [
+     "owner_review"
+    ],
+    "owner_review": [
+     "submitted"
+    ],
+    "submitted": [
+     "acknowledged"
+    ],
+    "acknowledged": [
+     "due_diligence"
+    ],
+    "due_diligence": [
+     "decision"
+    ],
+    "decision": [
+     "accepted",
+     "declined"
+    ],
+    "accepted": [
+     "received"
+    ],
+    "declined": [],
+    "received": [
+     "accounted_for"
+    ],
+    "accounted_for": [
+     "reporting"
+    ],
+    "reporting": []
+   },
+   "owner_acts": [
+    "submitted",
+    "acknowledged",
+    "due_diligence",
+    "decision",
+    "accepted",
+    "declined",
+    "received",
+    "accounted_for",
+    "reporting"
+   ],
+   "received_said": "\"received\" cannot be entered while money is virtual: nothing counts as received until a ledger entry exists, and no ledger here holds real currency.",
+   "said": "Funding records are the Owner's own notes of what was asked for and what they did; nothing here applies, submits, sends, receives or pays anything, and nothing here is advice.",
+   "summed": false
+  },
+  "by_label": {
+   "virtual": [
+    {
+     "figure": "ledger account cash",
+     "label": "virtual",
+     "value": 500.0,
+     "unit": "WST",
+     "shown": "500.0 WST (virtual)",
+     "from": "the entity's virtual ledger, read now"
+    },
+    {
+     "figure": "ledger account revenue",
+     "label": "virtual",
+     "value": 500.0,
+     "unit": "WST",
+     "shown": "500.0 WST (virtual)",
+     "from": "the entity's virtual ledger, read now"
+    }
+   ],
+   "declared": [
+    {
+     "figure": "owed: made-up annual fee to a made-up registrar on 2026-11-30",
+     "label": "declared",
+     "value": 4000,
+     "unit": "GBP",
+     "minor_units": true,
+     "shown": "GBP 40.00",
+     "from": "entered by the Owner; source the made-up registrar's page read on 2026-11-20"
+    }
+   ],
+   "forecast": [
+    {
+     "figure": "owed: made-up rent to a made-up landlord on 2027-01-31",
+     "label": "forecast",
+     "value": 125050,
+     "unit": "GBP",
+     "minor_units": true,
+     "shown": "GBP 1,250.50",
+     "from": "entered by the Owner; source the made-up lease read on 2026-12-01"
+    },
+    {
+     "figure": "asked for: made-up working capital from a made-up grant scheme (eligibility_screened)",
+     "label": "forecast",
+     "value": 500000,
+     "unit": "GBP",
+     "minor_units": true,
+     "shown": "GBP 5,000.00",
+     "from": "declared by the Owner on the funding record"
+    }
+   ]
+  }
+ }
+}

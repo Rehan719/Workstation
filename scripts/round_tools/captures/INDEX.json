@@ -367,6 +367,14 @@
     "scripts/round_tools/captures/w1026_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/enterprise/EntityBooksView.fixture.json": {
+   "written_by": [
+    "G30"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g30_books_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.fixture.json": {
    "written_by": [
     "W1803"

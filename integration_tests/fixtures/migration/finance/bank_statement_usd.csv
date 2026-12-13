@@ -1,0 +1,5 @@
+Date,Description,Amount,Currency,Fee,Balance,Status
+01/05/2026,made-up opening deposit,$500.00,USD,,500.00,
+03/05/2026,made-up wire in,120.00,USD,1.50,618.50,
+04/05/2026,made-up transfer out,-$18.50,USD,,600.00,
+05/05/2026,made-up transfer not yet settled,-20.00,USD,,,pending

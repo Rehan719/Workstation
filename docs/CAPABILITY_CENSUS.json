@@ -2372,6 +2372,72 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/economy/{vsb_id}/books",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#GET /api/v1/economy/{vsb_id}/books",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/economy/{vsb_id}/books",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/economy/{vsb_id}/funding",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#GET /api/v1/economy/{vsb_id}/funding",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/economy/{vsb_id}/funding",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/economy/{vsb_id}/obligations",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#GET /api/v1/economy/{vsb_id}/obligations",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/economy/{vsb_id}/obligations",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/economy/{vsb_id}/profile",
    "kind": "route",
    "owner": "agentic_core.api.economy",
@@ -12373,6 +12439,106 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/waterfall",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/economy/{vsb_id}/funding",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#POST /api/v1/economy/{vsb_id}/funding",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/economy/{vsb_id}/funding",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/economy/{vsb_id}/funding/{funding_id}/certificate",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#POST /api/v1/economy/{vsb_id}/funding/{funding_id}/certificate",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/economy/{vsb_id}/funding/{funding_id}/certificate",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/economy/{vsb_id}/funding/{funding_id}/move",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#POST /api/v1/economy/{vsb_id}/funding/{funding_id}/move",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/economy/{vsb_id}/funding/{funding_id}/move",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/economy/{vsb_id}/obligations",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#POST /api/v1/economy/{vsb_id}/obligations",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/economy/{vsb_id}/obligations",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/economy/{vsb_id}/obligations/{entry_id}/withdraw",
+   "kind": "route",
+   "owner": "agentic_core.api.economy",
+   "sources": [
+    "agentic_core/api/economy.py#POST /api/v1/economy/{vsb_id}/obligations/{entry_id}/withdraw",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/economy/{vsb_id}/obligations/{entry_id}/withdraw",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -35378,7 +35544,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 361 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 365 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -35470,8 +35636,12 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
@@ -44311,7 +44481,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 619 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 627 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44482,10 +44652,18 @@
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx",
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx",
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.tsx",
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.tsx",
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.test.tsx",
@@ -47972,7 +48150,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 375 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 379 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -48071,8 +48249,12 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/ObligationsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/OpsEntitySupport.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
@@ -55478,6 +55660,68 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/economy/funding.py:_path",
+   "kind": "store",
+   "owner": "agentic_core/economy/funding.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/economy/funding.py:_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/economy/funding.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/economy/obligations.py:_path",
+   "kind": "store",
+   "owner": "agentic_core/economy/obligations.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/economy/obligations.py:_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/economy/obligations.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/economy/profiles.py:_path",
    "kind": "store",
    "owner": "agentic_core/economy/profiles.py",
@@ -56626,6 +56870,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:economy_funding",
+   "kind": "store",
+   "owner": "agentic_core/economy/funding.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#economy_funding"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/economy/funding.py:erase_hook"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:economy_gate_locks",
    "kind": "store",
    "owner": "agentic_core/economy/governance.py",
@@ -56677,6 +56952,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/economy/invoices.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:economy_obligations",
+   "kind": "store",
+   "owner": "agentic_core/economy/obligations.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#economy_obligations"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/economy/obligations.py:erase_hook"
     ]
    },
    "exists": true,
@@ -62704,7 +63010,7 @@
    "id": "route_group:agentic_core/api/economy.py",
    "kind": "route_group",
    "owner": "agentic_core.api.economy",
-   "what": "44 route path(s) whose handlers are written in agentic_core/api/economy.py",
+   "what": "50 route path(s) whose handlers are written in agentic_core/api/economy.py",
    "sources": [
     "agentic_core/api/economy.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -62720,13 +63026,16 @@
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/economy/books.py",
      "module:agentic_core/economy/charity.py",
      "module:agentic_core/economy/entities.py",
+     "module:agentic_core/economy/funding.py",
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/invoices.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/economy/metabolism.py",
+     "module:agentic_core/economy/obligations.py",
      "module:agentic_core/economy/owner_payments.py",
      "module:agentic_core/economy/populations.py",
      "module:agentic_core/economy/price_catalogue.py",
@@ -64592,6 +64901,7 @@
      "module:agentic_core/api/sole_trader_pages.py",
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/statement_text.py",
      "route_group:agentic_core/auth/core.py",
      "store:computed:agentic_core/api/sole_trader.py:store_path"
     ],
@@ -69600,13 +69910,16 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/economy/books.py",
      "agentic_core/economy/charity.py",
      "agentic_core/economy/entities.py",
+     "agentic_core/economy/funding.py",
      "agentic_core/economy/governance.py",
      "agentic_core/economy/invoices.py",
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/economy/metabolism.py",
+     "agentic_core/economy/obligations.py",
      "agentic_core/economy/owner_payments.py",
      "agentic_core/economy/populations.py",
      "agentic_core/economy/price_catalogue.py",
@@ -70526,7 +70839,8 @@
      "agentic_core/api/sole_trader_pages.py",
      "agentic_core/auth/core.py",
      "agentic_core/body_cap.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/statement_text.py"
     ],
     "stores": [
      "store:computed:agentic_core/api/sole_trader.py:store_path"
@@ -72309,6 +72623,19 @@
     "stores": []
    },
    {
+    "file": "agentic_core/economy/books.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/economy/funding.py",
+     "agentic_core/economy/invoices.py",
+     "agentic_core/economy/ledger.py",
+     "agentic_core/economy/obligations.py",
+     "agentic_core/economy/profiles.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/economy/charity.py",
     "is": null,
     "imports": [
@@ -72325,6 +72652,18 @@
     "is": null,
     "imports": [],
     "stores": []
+   },
+   {
+    "file": "agentic_core/economy/funding.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/economy/obligations.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/economy/funding.py:_path",
+     "store:economy_funding"
+    ]
    },
    {
     "file": "agentic_core/economy/generation_price.py",
@@ -72432,6 +72771,18 @@
     "is": null,
     "imports": [],
     "stores": []
+   },
+   {
+    "file": "agentic_core/economy/obligations.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/economy/invoices.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/economy/obligations.py:_path",
+     "store:economy_obligations"
+    ]
    },
    {
     "file": "agentic_core/economy/owner_payments.py",
@@ -73694,6 +74045,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/bank.py",
+    "is": null,
+    "imports": [
+     "agentic_core/migration/finance.py",
+     "agentic_core/migration/screens.py",
+     "agentic_core/statement_text.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/bundle.py",
     "is": null,
     "imports": [
@@ -73784,6 +74145,23 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/finance.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/reconcile.py",
+     "agentic_core/migration/screens.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/statement_text.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/mandate.py",
     "is": null,
     "imports": [
@@ -73802,6 +74180,17 @@
      "store:migration_customer_import_release.json",
      "store:migrations"
     ]
+   },
+   {
+    "file": "agentic_core/migration/reconcile.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/finance.py",
+     "agentic_core/migration/mandate.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/migration/restore.py",
@@ -76390,6 +76779,12 @@
     "imports": [
      "agentic_core/request_guard.py"
     ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/statement_text.py",
+    "is": null,
+    "imports": [],
     "stores": []
    },
    {

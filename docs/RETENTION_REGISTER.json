@@ -538,6 +538,44 @@
    }
   },
   {
+   "store": "computed:agentic_core/economy/funding.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/economy/funding.py:_path"
+   ],
+   "lives": [
+    "economy_funding/*.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "an entity's funding records (W1805, P5.9 clause 5; merged round G30): the need, the source's name, address and the date it was read, whether it bears interest as declared, an amount asked for as declared, each state with the date the Owner did it and the account id of who recorded it, and a certificate as stated; the account id is taken out by the one erasure journal's row economy_funding (\"an erased account\"); every record is kept with its entity",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/economy/obligations.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/economy/obligations.py:_path"
+   ],
+   "lives": [
+    "economy_obligations/*.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "an entity's calendar of what is owed (W1805, P5.9 clause 4; merged round G30): what, to whom, the date due, the source and the date it was read, an amount as declared, and the account id of who entered or withdrew an entry; the account id is taken out by the one erasure journal's row economy_obligations (\"an erased account\"); every entry is kept with its entity",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "computed:agentic_core/religious_domain/consent.py:_path",
    "kind": "computed",
    "writer": [
@@ -944,6 +982,25 @@
    }
   },
   {
+   "store": "economy_funding",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/funding.py:erase_hook"
+   ],
+   "lives": [
+    "economy_funding/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "the folder of the entity funding records above (computed:agentic_core/economy/funding.py:_path), walked by the erasure row economy_funding (merged round G30)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "economy_gate_locks",
    "kind": "data_path",
    "writer": [
@@ -972,6 +1029,25 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_obligations",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/obligations.py:erase_hook"
+   ],
+   "lives": [
+    "economy_obligations/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "the folder of the entity calendars above (computed:agentic_core/economy/obligations.py:_path), walked by the erasure row economy_obligations (merged round G30)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -4584,14 +4660,14 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: no flow of the drive makes a migration mandate (W3129, merged round G08; synthetic sources only until the Owner's dated customer-import release, P16.26)",
-   "holds": "Phase 16's migration records (W3129, W3103, W3104; merged round G08): each mandate's versions and events (mandates/<id>.json: the representative's account id, the business's legal identity as stated, controller and processor as stated, sources by id, datasets, operations, purposes, expiry), the list of customer entities by id, the synthetic markers and this install's marker key, the upload tickets by their sha256 (an account id and three instants), the step job index, and per mandate its execution record, its staging zones (quarantine, raw, normalised, validated and the imported records; W3106, merged round G16) and its identity crosswalk (W3107), each zone with its own row under zones (made-up records only before P16.26); merged round G24 adds per mandate its authority register (W3108), its fidelity ledger (W3109) with the mandate's secret key in keys/<mandate_id>.key, its capability equivalence matrix (W3110) and its SQLite cursors (W3115 in part), each a zone row below; merged round G37 adds this installation's bundle signing key (keys/bundle_signing.key, never tracked, exported or snapshotted: W3119)",
+   "holds": "Phase 16's migration records (W3129, W3103, W3104; merged round G08): each mandate's versions and events (mandates/<id>.json: the representative's account id, the business's legal identity as stated, controller and processor as stated, sources by id, datasets, operations, purposes, expiry), the list of customer entities by id, the synthetic markers and this install's marker key, the upload tickets by their sha256 (an account id and three instants), the step job index, and per mandate its execution record, its staging zones (quarantine, raw, normalised, validated and the imported records; W3106, merged round G16) and its identity crosswalk (W3107), each zone with its own row under zones (made-up records only before P16.26); merged round G24 adds per mandate its authority register (W3108), its fidelity ledger (W3109) with the mandate's secret key in keys/<mandate_id>.key, its capability equivalence matrix (W3110) and its SQLite cursors (W3115 in part), each a zone row below; merged round G30 adds per mandate its finance records (W3113, W3114): the finance imports (journals in integer minor units with their currencies, the chart of accounts map, FX rates as records, the trial balance) and the reconciliation runs, the match proposals with a person's decisions and the professional review records, a zone row below; merged round G37 adds this installation's bundle signing key (keys/bundle_signing.key, never tracked, exported or snapshotted: W3119)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept by rule: the mandate's own records (P16 (h): migration zones, crosswalk and grant log are the mandate's records, not entity records under decision 19), appended and never deleted, except that the staging zones are erased with the mandate or per data subject (W3106, merged round G16: staging.erase_mandate and staging.erase_subject); each erasure (a subject's or the whole mandate's) runs through the one erasure journal's data-subject rows (agentic_core/auth/erase_person.py SUBJECT_HOOKS: the staging zones and the crosswalk; FU-2712) and is journalled by the mandate's id and the subject's source references, never a value, so the replay erases again whatever a restore brings back before anything is served; merged round G37 (BM-17, W3118): one data subject's erasure is retention.erase_subject, found through the crosswalk; in every zone (the imported records among them) and every crosswalk entry naming them the personal fields become a tombstone {erased_at, journal_id, reason} and the row is kept; their member digests join the mandate's erased set (fidelity.json), the key kept and the ledgers' counts unchanged; the journal line holds a reference the platform made as it is and any other only as its keyed digest; only made-up records can be in them (P16.2); merged round G24: a whole mandate's erasure also removes the mandate's secret key and blanks the equivalence matrix's notes and the SQLite checkpoints, each a row of the same table (SUBJECT_HOOKS migrations/fidelity, migrations/equivalence, migrations/sql_cursors), journalled and replayed",
+   "kept": "kept by rule: the mandate's own records (P16 (h): migration zones, crosswalk and grant log are the mandate's records, not entity records under decision 19), appended and never deleted, except that the staging zones are erased with the mandate or per data subject (W3106, merged round G16: staging.erase_mandate and staging.erase_subject); each erasure (a subject's or the whole mandate's) runs through the one erasure journal's data-subject rows (agentic_core/auth/erase_person.py SUBJECT_HOOKS: the staging zones and the crosswalk; FU-2712) and is journalled by the mandate's id and the subject's source references, never a value, so the replay erases again whatever a restore brings back before anything is served; merged round G37 (BM-17, W3118): one data subject's erasure is retention.erase_subject, found through the crosswalk; in every zone (the imported records among them) and every crosswalk entry naming them the personal fields become a tombstone {erased_at, journal_id, reason} and the row is kept; their member digests join the mandate's erased set (fidelity.json), the key kept and the ledgers' counts unchanged; the journal line holds a reference the platform made as it is and any other only as its keyed digest; only made-up records can be in them (P16.2); merged round G24: a whole mandate's erasure also removes the mandate's secret key and blanks the equivalence matrix's notes and the SQLite checkpoints, each a row of the same table (SUBJECT_HOOKS migrations/fidelity, migrations/equivalence, migrations/sql_cursors), journalled and replayed; merged round G30: the finance zone is erased with the whole mandate, and one subject's memos, statement descriptions, match references and party names in kept ageing runs are given the erased marker (SUBJECT_HOOKS migrations/finance), journalled and replayed",
    "zones": [
     {
      "zone": "quarantine",
@@ -4730,6 +4806,18 @@
      "lives": "migrations/<mandate_id>/sql_cursors.json",
      "holds": "per (source, table) the SQLite source's checkpoint (the cursor column's newest value read), the row count and any pause with its reason (W3115 in part)",
      "erased": "each checkpoint given the erased marker with the whole mandate's erasure (SUBJECT_HOOKS migrations/sql_cursors)",
+     "period": {
+      "decided": false,
+      "says": "not decided: the Owner's",
+      "question": "How long is what this zone holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers; meanwhile it is held for the mandate's period (until the mandate's whole erasure).",
+      "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+     }
+    },
+    {
+     "zone": "finance",
+     "lives": "migrations/<mandate_id>/finance/*.json",
+     "holds": "finance imports as records, never money (W3113): journals {date, lines [{account, debit_minor, credit_minor, currency, source_ref, memo}]}, the chart of accounts map, FX rates as records and the trial balance; and reconciliation (W3114): each run's exceptions (an ageing run's names the party and the source references its figures came from), the match proposals and a person's decisions on them, and the professional review records (a name and role as stated, an account id)",
+     "erased": "removed whole with the mandate's erasure; one subject's memos, statement descriptions and match references given the erased marker, and their party name in every kept ageing run given it with a tombstone {erased_at, journal_id, reason}, its references dropped (SUBJECT_HOOKS migrations/finance)",
      "period": {
       "decided": false,
       "says": "not decided: the Owner's",

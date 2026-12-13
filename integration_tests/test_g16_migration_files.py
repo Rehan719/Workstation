@@ -33,6 +33,22 @@ def _own_customer_list(monkeypatch, tmp_path):
     monkeypatch.setattr(_m, "customer_entities_path", lambda: tmp_path / "g16_customer_entities.json")
 
 
+@pytest.fixture
+def _own_data_root(monkeypatch, tmp_path):
+    """review 2 of merged round G30 - A08's snapshot copies the WHOLE data root, so a snapshot test run on the root the
+    rest of the run shares meets whatever an earlier test left there (a store another guard made unreadable, another
+    test's upload) and its verification can fail for a reason that is not its own. A test that takes a snapshot reads
+    and writes a data root of its own under tmp_path, so it is the same test whatever ran before it in the process."""
+    import dataclasses
+    from agentic_core import config as _config
+    root = tmp_path / "own_data_root"
+    root.mkdir()
+    monkeypatch.setattr(_config, "settings", dataclasses.replace(_config.settings, data_dir=str(root)))
+    monkeypatch.setenv("DATA_DIR", str(root))
+    monkeypatch.setenv("WORKSTATION_DATA_DIR", str(root))
+    return root
+
+
 @pytest.fixture(autouse=True)
 def _leave_no_migration_records():
     """The migration stores (data/migrations/: mandates, synthetic sources, staging zones and the uploads held in
@@ -1064,7 +1080,8 @@ def test_g16_review1_no_pdf_stream_passes_uncounted_no_formula_slips_and_a_subje
     assert ST.item_view(mid, held["item_id"])["zone"] == "quarantine"
 
 
-def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(tmp_path, monkeypatch):
+def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(tmp_path, monkeypatch,
+                                                                                _own_data_root):
     """FU-2712 (G16's own; P16.32: "the journal replays after a restore"). ACCEPT:
     L1 the staging zones and the identity crosswalk are the one erasure journal's data-subject rows
        (erase_person.SUBJECT_HOOKS), not erasers beside it, and not account rows (HOOKS);
@@ -1084,8 +1101,10 @@ def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(t
     #  L1
     #  CHANGED ON PURPOSE (G24): the fidelity key, the equivalence notes and the SQLite cursors are rows of the table
     #  CHANGED ON PURPOSE (G37): the bundles held on the server are a row of the table too
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G30): the finance records (W3113, W3114) are a row of the table
     assert set(EP.SUBJECT_HOOKS) == {"migrations/staging", "migrations/crosswalk", "migrations/fidelity",
-                                     "migrations/equivalence", "migrations/sql_cursors", "migrations/bundles"}
+                                     "migrations/equivalence", "migrations/sql_cursors", "migrations/bundles",
+                                     "migrations/finance"}
     assert not set(EP.SUBJECT_HOOKS) & set(EP.HOOKS)
     assert EP.SUBJECT_HOOKS["migrations/staging"][2] == "agentic_core.migration.staging:erase_hook"
     assert EP.SUBJECT_HOOKS["migrations/crosswalk"][2] == "agentic_core.migration.crosswalk:erase_hook"
@@ -1162,7 +1181,7 @@ def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(t
 
 
 def test_w2114_r12b_a_snapshot_never_copies_a_customers_upload_and_an_erased_subjects_upload_stays_gone(
-        tmp_path, monkeypatch):
+        tmp_path, monkeypatch, _own_data_root):
     """r12b review of W2114's verify fix (72fc4524). A customer's upload as received (the quarantine and raw zones'
     files) is never copied into a snapshot: no restore puts migrations/ back (NEVER_RESTORED_MIGRATIONS), so a copy
     could never be restored, and it would outlive the subject's erasure until the snapshot aged out. ACCEPT:

@@ -23,6 +23,7 @@ import { PayRunsPanel } from '../../components/enterprise/PayRunsPanel';   // W1
 import { PostingReversal } from '../../components/enterprise/PostingReversal';         // W1803 (P5.9 clause 3)
 import { EntityProfilePanel } from '../../components/enterprise/EntityProfilePanel';   // W1803 (P5.9 clause 1)
 import { InvoicesPanel } from '../../components/enterprise/InvoicesPanel';             // W1804 (P5.9 clause 2)
+import { EntityBooksView } from '../../components/enterprise/EntityBooksView';         // G30 (W1805, W1806; P5.9 clauses 4-6)
 import { converseDraft, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - Converse keeps what is written
 import { RichText } from '../../components/RichText';   // W1255 - a composed answer is rendered, never raw markdown
 import { voiceable } from '../../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
@@ -1545,6 +1546,7 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><PayRunsPanel vsbId={selected} /></Card>}{/* W1801 (P5.8 clause 2) */}
               {selected && <Card className="p-6"><EntityProfilePanel vsbId={selected} /></Card>}{/* W1803 (P5.9 clause 1) */}
               {selected && <Card className="p-6"><InvoicesPanel vsbId={selected} /></Card>}{/* W1804 (P5.9 clause 2) */}
+              {selected && <Card className="p-6"><EntityBooksView vsbId={selected} /></Card>}{/* G30 (W1805, W1806; P5.9 clauses 4-6) */}
               {selected && <Card className="p-6"><CommissionTrace entity={selected} /></Card>}{/* W2013, W2014 (P7.14, P7.12): the founder's own commissions */}
               {selected && <Card className="p-6"><OpsEntitySupport vsbId={selected} /></Card>}{/* G18 (W2116, W2117; P8.15): the entity's own support */}
               <Card className="p-6 space-y-3">

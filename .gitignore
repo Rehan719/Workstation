@@ -34,6 +34,8 @@ build/
 # Logs
 *.log
 *.jsonl
+#  merged round G30 review 2: the sole-trader reader's before/after answers are a guarded fixture (test_w3114_)
+!integration_tests/fixtures/migration/finance/sole_trader_reader_answers.jsonl
 
 # Data & Secrets
 data/organism/
