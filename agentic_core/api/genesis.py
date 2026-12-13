@@ -122,9 +122,13 @@ def _declares_journey_class(fn):
             #  W1242c - and nothing is declared over an establishment whose request carries, beside its problem, what
             #  the religious-content screen flags (_CARRIED_TEXTS1242C); the mark is undone as the route returns
             _tok1242c = _dc1242._DECLARED.set(None) if _carried_flagged1242c(req) else None
+            #  G40 review 1 - the route may keep its calls in once it has read the founder's evidence
+            #  (_evidence_kept2327); that mark, like the class above, ends as the route returns
+            _tok2327 = _dc1242._KEPT_HERE.set(_dc1242._KEPT_HERE.get())
             try:
                 return await fn(*args, **kwargs)
             finally:
+                _dc1242._KEPT_HERE.reset(_tok2327)
                 if _tok1242c is not None:
                     _dc1242._DECLARED.reset(_tok1242c)
     return _inner
@@ -478,6 +482,11 @@ def _screen_candidate(text: str) -> Dict[str, Any]:
     }
 
 
+def _ev2327_block(got: Dict[str, Any]) -> str:
+    from agentic_core.science import genesis_reads as _gr2327
+    return _gr2327.prompt_block(got)
+
+
 def research_basis(served_by: Any) -> str:
     """W2300 (SC01, P10.1 cl 5) - what Genesis's stage 3 (Innovate & Research) is, by who served it. The stage asks for
     the "best and latest" approaches; nothing is retrieved for it and no date bounds what it may draw on, so its
@@ -550,6 +559,76 @@ class JourneyRequest(BaseModel):
     #  W1504 - the person's second confirmation that an entity is to be established from THIS journey although no model
     #  wrote any of it; read only when every call was served by the floor, and never stored
     floor_served_confirmed: StrictBool = False
+    #  W2327 (SC15, P10.24 cl 1; G40) - ONE enquiry (enq-) or dossier (dos-) id of the founder's own, read for stage 3
+    #  in ONE scope: evidence_vsb_id names one of the founder's entities, or none for their own records. Never a run.
+    evidence_id: str = ""
+    evidence_vsb_id: str | None = None
+
+
+NO_EVIDENCE_RECORD = "no enquiry or dossier of that id"
+
+
+def _evidence2327(req, user) -> Dict[str, Any] | None:
+    """W2327 (SC15, P10.24 cl 1) - the founder's own enquiry or dossier, read before anything is composed: its verified
+    list, cited sentences and evidence cutoff (agentic_core/science/genesis_reads.py: one scope, never the library,
+    never another person's or entity's, screened first). None without an id; 404 (one answer) for an id this caller
+    cannot reach; 422 for a run or another record; 503 while the hazard screen is not configured."""
+    eid = str(getattr(req, "evidence_id", "") or "").strip()
+    scope = getattr(req, "evidence_vsb_id", None) or None
+    if not eid and scope is None:
+        return None
+    from agentic_core.auth import core as _c2327, owner_ids as _o2327
+    from agentic_core.science import evidence as _ev2327, genesis_reads as _gr2327, hazard as _hz2327
+    owner = None
+    if _c2327.auth_enabled():
+        owner = _o2327.account_id_of(user if isinstance(user, dict) else None)
+        if not owner:
+            raise HTTPException(status_code=401, detail="sign in to give Genesis your own evidence")
+    try:
+        if not eid:                   # a scope alone: another's entity is the unknown id's 404 first, then refused
+            _ev2327.check_scope(owner, scope)
+            raise _gr2327.Refused("a scope names where an evidence_id is read: give the enquiry or dossier id too")
+        return _gr2327.read(owner, scope, eid)
+    except _ev2327.Unknown:
+        raise HTTPException(status_code=404, detail=NO_EVIDENCE_RECORD) from None
+    except (_gr2327.Refused, _ev2327.Refused, ValueError) as exc:
+        said = str(exc)
+        if said == _hz2327.NOT_CONFIGURED:
+            raise HTTPException(status_code=503, detail=said) from None
+        raise HTTPException(status_code=422, detail=said) from None
+
+
+def _evidence_kept2327(got: Dict[str, Any]) -> str | None:
+    """G40 review 1 - WHAT THE FOUNDER'S EVIDENCE CARRIES, READ BY THE ONE RULE. Stage 3's prompt carries the evidence's
+    words (its question or title, the references' titles and levels, the cited sentences), so the rule reads them as it
+    reads the problem (data_class.why_kept), with the domain of the entity whose scope they were read in: care or
+    health material, a child, religious content, or a kept entity domain keeps the journey's calls on the platform.
+    An entity that cannot be read, or a rule that cannot run, keeps them too. None when the rule lets them go."""
+    head = "nothing is declared, so no call of this journey leaves the platform: the evidence it carries "
+    try:
+        from agentic_core.science import genesis_reads as _gr
+        texts = _gr._texts(got)
+        dom = ""
+        if got.get("scope"):
+            from agentic_core.api.vsb import _load_vsb as _lv2327
+            ent = _lv2327(str(got["scope"]))
+            if not isinstance(ent, dict):
+                return head + "was read in an entity that could not be read now, and what is not read is not sent"
+            dom = str(ent.get("domain") or "")
+        k = _dc1242.why_kept(dom, *texts)
+    except Exception as exc:                                       # noqa: BLE001 - the rule not read keeps it in
+        return head + f"could not be read by the one rule ({type(exc).__name__}), and what is not read is not sent"
+    if not k:
+        return None
+    return head + ("was read in an entity whose " + k["names"].removeprefix("its ") if k["by"] == "domain"
+                   else k["names"]) + ", and " + k["why"]
+
+
+def _evidence_class2327(cls: Dict[str, Any], kept: str | None) -> Dict[str, Any]:
+    """G40 review 1 - the journey's class as its calls were sent, once its evidence kept them on the platform."""
+    if not kept or not isinstance(cls, dict) or cls.get("data_class") is None:
+        return cls
+    return {**cls, "data_class": None, "may_leave": False, "basis": kept}
 
 
 async def _q_meta(prompt: str, agent: str, user_text: str | None = None) -> tuple:
@@ -744,6 +823,14 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
     _t0_2708 = _time2708.monotonic()
     #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
     _screen1744(req)
+    #  W2327 (SC15, P10.24 cl 1) - the founder's own evidence for stage 3, read (and refused) before anything is composed
+    _ev2327 = _evidence2327(req, user)
+    #  G40 review 1 - and read by the one rule: evidence it keeps keeps every call of this journey on the platform (the
+    #  decorator undoes both marks as the route returns)
+    _kept2327 = _evidence_kept2327(_ev2327) if _ev2327 else None
+    if _kept2327:
+        _dc1242._DECLARED.set(None)
+        _dc1242._KEPT_HERE.set(_kept2327)
 
     # In-house-first AI with provenance: the synthesis stages record which OWNED resource
     # served them (this local _q shadows the module helper for the journey's stages).
@@ -876,7 +963,9 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "most effective approaches and innovative options — drawing across science, technology, business, "
         "operations, law/compliance, and the domain.\n\n"
         f"Concept: {concept[:700]}\nDomain: {req.domain}\n\n"
-        "## Best & Latest Approaches (science · technology · business · operations · law)\n"
+        #  W2327 (SC15, P10.24 cl 1) - the founder's own cited sentences and references, with their cutoff
+        + (f"{_ev2327_block(_ev2327)}\n\n" if _ev2327 else "")
+        + "## Best & Latest Approaches (science · technology · business · operations · law)\n"
         "## Innovative Options\n## Recommended Direction",
         "genesis_research",
     )
@@ -1366,7 +1455,11 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "stage_3_innovate_research": research,     # §4.3 — best/latest approaches across science·tech·business·ops·law
         #  W2300 (SC01, P10.1 cl 5) - what stage 3 is: composed with no retrieval and no evidence cutoff, its "latest"
         #  the model's own word (the journey page shows it beside the stage). SC15 adds a dossier input.
-        "research_basis": research_basis((provenance.get("served_by_agent") or {}).get("genesis_research")),
+        "research_basis": (_ev2327["said"] if _ev2327 else
+                           research_basis((provenance.get("served_by_agent") or {}).get("genesis_research"))),
+        #  W2327 (SC15, P10.24 cl 1) - with an enquiry or dossier id: the verified list and the cited sentences with the
+        #  evidence cutoff, shown beside the stage; without one, None and P10.1's label above stands
+        "research_evidence": _ev2327,
         "stage_5_model_simulate_rank": stage_5,   # §4.5 — candidate solutions modelled + evidence-ranked → best selected
         "phase_2_design_development": design,
         #  P3.1 — §4.6 DEVELOP, as its own field. `phase_2_design_development` is NAMED for development but
@@ -1457,10 +1550,12 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         #  W1242 (OWNER RULING 2026-11-22) - what the journey's calls declared, and why; and, when no model answered
         #  any of them, the plain notice the page shows first
         #  W1682 - (FU-1941) the class as the calls were sent: a saved profile the one rule flagged kept them all here
-        "external_ai": _profile_class1682(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed),
-                                          provenance),
-        "no_model": _no_model_notice(provenance, established_vsb, _profile_class1682(
-            journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), provenance)),
+        #  G40 review 1 - and the founder's evidence the one rule keeps kept them all here too
+        "external_ai": _evidence_class2327(_profile_class1682(journey_data_class(req.domain, req.problem,
+                                                                                req.adult_learners_confirmed),
+                                                              provenance), _kept2327),
+        "no_model": _no_model_notice(provenance, established_vsb, _evidence_class2327(_profile_class1682(
+            journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), provenance), _kept2327)),
         # W485 — a journey whose every candidate was vetoed did not complete.
         "status": ("blocked_by_screen" if _blocked else "complete"),
         **({"blocked_by_screen": {

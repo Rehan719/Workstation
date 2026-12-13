@@ -13293,12 +13293,15 @@
    "sources": [
     "agentic_core/api/genesis.py#POST /api/v1/genesis/journey",
     "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census evidence_id: DRIVEN",
     "agentic_core/api/resource_fabric.py#_REGISTRY genesis"
    ],
    "exists": true,
    "reached": "POST /api/v1/genesis/journey",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -18166,7 +18169,8 @@
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/enquiry",
     "agentic_core/route_inventory.py#mounted_paths",
-    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_enquiry"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/enquiry",
@@ -18177,7 +18181,8 @@
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
-   "nature": "not classified"
+   "nature": "real",
+   "nature_basis": "the endpoint of resource:science_enquiry: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
    "id": "route:POST /api/v1/science/experiment-design",
@@ -18557,7 +18562,8 @@
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/reviews",
     "agentic_core/route_inventory.py#mounted_paths",
-    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_review"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/reviews",
@@ -18568,7 +18574,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "narrative",
+   "nature_basis": "the endpoint of resource:science_review: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
    "id": "route:POST /api/v1/science/reviews/{review_id}/actions",
@@ -18617,7 +18624,8 @@
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/runs",
     "agentic_core/route_inventory.py#mounted_paths",
-    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_symbolic"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/runs",
@@ -18628,7 +18636,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "real",
+   "nature_basis": "the endpoint of resource:science_engine_symbolic: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
    "id": "route:POST /api/v1/science/runs/{run_id}/cancel",
@@ -18695,7 +18704,8 @@
    "owner": "agentic_core.api.science",
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/verify",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_verify"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/verify",
@@ -18704,7 +18714,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "real",
+   "nature_basis": "the endpoint of resource:science_verify: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
    "id": "route:POST /api/v1/sole-trader/ledger/confirm",
@@ -23171,6 +23182,294 @@
     "determinism": "deterministic",
     "licence_ref": "not checked",
     "data_class": "repository_text",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_engine_discrete_event",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Engine pack: discrete-event (SimPy)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_discrete_event",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_engine_discrete_event (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_engine_optimisation",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Engine pack: optimisation (OR-Tools; scipy.optimize the incumbent)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_optimisation",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_engine_optimisation (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_engine_symbolic",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Engine pack: symbolic (the grammar's own algebra)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_symbolic",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_engine_symbolic (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_enquiry",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: enquiry (a verified literature list)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_enquiry",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_enquiry (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/enquiry",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_modelling",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: a model run",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_modelling",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_modelling (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_review",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: a recorded review",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_review",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_review (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/reviews",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_statistics",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: a statistics run",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_statistics",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_statistics (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_verify",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: verify a reference",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_verify",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_verify (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/verify",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -36124,7 +36423,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 366 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 367 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -36495,6 +36794,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -45062,7 +45362,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 631 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 632 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45684,6 +45984,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -46081,7 +46382,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 217 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 218 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46305,6 +46606,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.cadence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -48736,7 +49038,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 380 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 381 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49123,6 +49425,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -54310,7 +54613,7 @@
     "poetry.lock#scipy"
    ],
    "exists": true,
-   "reached": "agentic_core/science/model.py, agentic_core/science/runs.py, agentic_core/science/stats.py and 1 more",
+   "reached": "agentic_core/science/engines.py, agentic_core/science/model.py, agentic_core/science/runs.py and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54334,6 +54637,7 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
+    "agentic_core/science/engines.py",
     "agentic_core/science/model.py",
     "agentic_core/science/runs.py",
     "agentic_core/science/stats.py",
@@ -63873,6 +64177,7 @@
      "module:agentic_core/science/evidence.py",
      "module:agentic_core/science/exports.py",
      "module:agentic_core/science/hazard.py",
+     "module:agentic_core/science/qms_checks.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/quality.py",
      "route_group:agentic_core/api/care.py",
@@ -64184,6 +64489,9 @@
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
+     "module:agentic_core/science/evidence.py",
+     "module:agentic_core/science/genesis_reads.py",
+     "module:agentic_core/science/hazard.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/quality.py",
      "route_group:agentic_core/api/board.py",
@@ -64312,6 +64620,8 @@
      "module:agentic_core/lab/record.py",
      "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/sandbox/runner.py",
+     "module:agentic_core/science/egress.py",
+     "module:agentic_core/science/engines.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/auth/core.py",
      "store:composition_runs.json"
@@ -65610,6 +65920,10 @@
      "module:agentic_core/molecular/run_cost.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
+     "module:agentic_core/science/engines.py",
+     "module:agentic_core/science/enquiry.py",
+     "module:agentic_core/science/runs.py",
+     "module:agentic_core/science/verify.py",
      "module:agentic_core/vbs/quality.py",
      "route_group:agentic_core/api/business_plan.py",
      "route_group:agentic_core/api/capital_fund.py",
@@ -65800,6 +66114,7 @@
      "module:agentic_core/science/cus/scales.py",
      "module:agentic_core/science/dossier.py",
      "module:agentic_core/science/egress.py",
+     "module:agentic_core/science/engines.py",
      "module:agentic_core/science/enquiry.py",
      "module:agentic_core/science/evidence.py",
      "module:agentic_core/science/gmp_signoff.py",
@@ -70820,6 +71135,7 @@
      "agentic_core/science/evidence.py",
      "agentic_core/science/exports.py",
      "agentic_core/science/hazard.py",
+     "agentic_core/science/qms_checks.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/quality.py"
     ],
@@ -71005,6 +71321,9 @@
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/religious_domain/subject_screen.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/genesis_reads.py",
+     "agentic_core/science/hazard.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/quality.py"
     ],
@@ -71062,7 +71381,9 @@
      "agentic_core/config.py",
      "agentic_core/lab/record.py",
      "agentic_core/mcp/perimeter.py",
-     "agentic_core/sandbox/runner.py"
+     "agentic_core/sandbox/runner.py",
+     "agentic_core/science/egress.py",
+     "agentic_core/science/engines.py"
     ],
     "stores": [
      "store:composition_runs.json"
@@ -71707,6 +72028,10 @@
      "agentic_core/organism/nervous.py",
      "agentic_core/organism/self_healing.py",
      "agentic_core/religious_domain/subject_screen.py",
+     "agentic_core/science/engines.py",
+     "agentic_core/science/enquiry.py",
+     "agentic_core/science/runs.py",
+     "agentic_core/science/verify.py",
      "agentic_core/vbs/quality.py"
     ],
     "stores": [
@@ -71791,6 +72116,7 @@
      "agentic_core/science/cus/scales.py",
      "agentic_core/science/dossier.py",
      "agentic_core/science/egress.py",
+     "agentic_core/science/engines.py",
      "agentic_core/science/enquiry.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/gmp_signoff.py",
@@ -74676,6 +75002,18 @@
    },
    {
     "file": "agentic_core/lab/workers/docling_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/workers/ortools_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/workers/simpy_worker.py",
     "is": null,
     "imports": [],
     "stores": []
@@ -77616,6 +77954,15 @@
     ]
    },
    {
+    "file": "agentic_core/science/engines.py",
+    "is": null,
+    "imports": [
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/simulation/expr.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/science/enquiry.py",
     "is": null,
     "imports": [
@@ -77653,6 +78000,17 @@
      "agentic_core/science/library.py",
      "agentic_core/science/review.py",
      "agentic_core/science/runs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/science/genesis_reads.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/dossier.py",
+     "agentic_core/science/enquiry.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/hazard.py"
     ],
     "stores": []
    },
@@ -77812,6 +78170,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/science/qms_checks.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/exports.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/science/review.py",
     "is": null,
     "imports": [
@@ -77837,6 +78204,7 @@
      "agentic_core/runs_manifest.py",
      "agentic_core/sandbox/contain.py",
      "agentic_core/sandbox/runner.py",
+     "agentic_core/science/engines.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/hazard.py",
      "agentic_core/science/model.py",
@@ -78332,6 +78700,7 @@
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
+     "agentic_core/science/qms_checks.py",
      "agentic_core/vbs/registry.py"
     ],
     "stores": []

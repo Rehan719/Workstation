@@ -2,6 +2,7 @@
 # scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
 # status: pending
 # modules: ortools
-# for: OS-05 (W3014; P15.16), G40
+# for: OS-05 (W3014; P15.16), G40: the optimisation pack's primary engine (the Owner installs it on the development worker, FU-2687)
+# adapter: agentic_core/lab/workers/ortools_worker.py
 # why: ortools not present on the machine that wrote this; a pin is written only for what is present, and nothing is fetched
 # pending: ortools

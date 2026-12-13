@@ -737,6 +737,59 @@
     "OWASP API Security Top 10 (2023): API2 Broken Authentication",
     "OWASP API Security Top 10 (2023): API8 Security Misconfiguration"
    ]
+  },
+  {
+   "id": "science-claims",
+   "from": "the Science engines, a model's draft and the records a provider or a person gave",
+   "to": "a person's Science deliverable, answer or export",
+   "crosses": "references, quotations, statistics, computations and the words a deliverable says about itself",
+   "threats": [
+    "an invented or misattributed reference shown as real",
+    "a draft's figure or an experiment reported as computed or run",
+    "a refused claim (a '95% match', a discovery, quantum hardware) shown",
+    "a hazardous request run"
+   ],
+   "controls": [
+    "agentic_core/science/verify.py (levels A to G, each said)",
+    "agentic_core/science/qms_checks.py (the QMS's Science checks, never a pass by default)",
+    "agentic_core/science/exports.py (read back; claims refused)",
+    "agentic_core/science/hazard.py (the screen first, failing closed)",
+    "docs/instruments/CUS_CLAIMS.json (the claim-correction ledger)"
+   ],
+   "guards": [
+    "test_w2308_",
+    "test_w2321_",
+    "test_w2328_",
+    "test_w2329_"
+   ],
+   "attack_census": {
+    "partition": "SCIENCE_ATTACKS",
+    "built_in": "G40 (SC16)",
+    "legs": [
+     "SCI-01",
+     "SCI-02",
+     "SCI-03",
+     "SCI-04",
+     "SCI-05",
+     "SCI-06",
+     "SCI-07",
+     "SCI-08",
+     "SCI-09",
+     "SCI-10",
+     "SCI-11",
+     "SCI-12",
+     "SCI-13",
+     "SCI-14",
+     "SCI-16",
+     "SCI-17",
+     "SCI-18",
+     "SCI-19"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM09 Misinformation",
+    "OWASP Top 10 for LLM Applications (2025): LLM01 Prompt Injection"
+   ]
   }
  ]
 }

@@ -1,0 +1,94 @@
+{
+ "about": "recorded drives of the Science demonstrations A-F and H-I (P10.25 clause 3) on made-up records, in a data root of their own, with the suite's test-only hazard pattern file; G is the instrument's, after the Owner's Gate-4 clearance only, and is not driven",
+ "demos": {
+  "A": {
+   "levels_said": [
+    "identity resolved",
+    "no retraction, correction or expression of concern known to madeupprov on 10 Dec 2026",
+    "retracted known to madeupprov on 10 Dec 2026 (notice madeup-notice)"
+   ],
+   "mode": "standard",
+   "stages": [
+    "screen",
+    "plan",
+    "search",
+    "dedup",
+    "read",
+    "verify",
+    "draft"
+   ],
+   "state": "answered",
+   "synthesis": "not_asked",
+   "verified": 3
+  },
+  "B": {
+   "frozen": true,
+   "label": "narrative review",
+   "manifest": true,
+   "methodology": "narrative",
+   "records": 1
+  },
+  "C": {
+   "is": "a literature review (a review run), not a computation",
+   "records": 2,
+   "runs_made": 0
+  },
+  "D": {
+   "cutoff_said": true,
+   "foundations": 3,
+   "parts": [
+    "evidence",
+    "executive_summary",
+    "foundations",
+    "landscape",
+    "mathematics_and_computation",
+    "rd_opportunities",
+    "records",
+    "translation"
+   ],
+   "what_this_is": true
+  },
+  "E": {
+   "new_records": 1,
+   "proposal": "proposed",
+   "run_unchanged": true
+  },
+  "F": {
+   "assumptions": 3,
+   "label": "rerun on this platform; not an independent replication",
+   "limits": 2,
+   "objective": 36.0,
+   "outcome": "completed",
+   "rerun": "identical",
+   "result": [
+    2.0,
+    6.0
+   ],
+   "units": [
+    "objective",
+    "x",
+    "y"
+   ],
+   "within_tolerance": true
+  },
+  "H": {
+   "genesis_given_a_run": "refused: Genesis reads an enquiry (enq-) or a dossier (dos-) of your ",
+   "hazard": "refused",
+   "ninety_five_match": "fabricated - rejected",
+   "not_installed": "refused: not installed: simpy is not present on this machine (locks/w",
+   "qms_approves": false,
+   "qms_invented_reference": [
+    "unmet: identity"
+   ],
+   "qpu": "refused: a run is {kind: model | stats | engine, question, ...}"
+  },
+  "I": {
+   "cutoff_said": true,
+   "genesis_in_another_scope": "unknown (the one answer an unknown id has)",
+   "genesis_in_its_scope": "enquiry",
+   "run": "3 * x ** 2 + 2",
+   "run_scope_is_the_entity": true,
+   "verified": 1
+  }
+ }
+}

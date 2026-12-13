@@ -1143,6 +1143,14 @@
    ],
    "how": "W2310 + W2311 (merged round G15, P10.11): ScienceHub.g15.fixture.json holds the science routes' answers on a fresh made-up data root with sign-in off, the hazard screen reading the suite's test-only placeholder file and every search answered by a stand-in adapter (three made-up records; nothing left the machine): GET /api/v1/science/enquiry/modes, POST /api/v1/science/enquiry (quick, on the floor), agentic_core/science/enquiry.py run's own answer with a stand-in native drafter (one sentence shown, one withheld), POST /api/v1/science/verify, GET /api/v1/science/reviews (empty, then with one scoping review), GET /api/v1/science/reviews/{id} after it started and searched, GET /api/v1/science/instruments/explore and GET /api/v1/science/runs/envelopes, each answer dumped as the route gave it; \"held\" is the hold's own sentence (agentic_core/holds.py HELD_TEXT). Its capture script is not kept in the tree."
   },
+  "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.fixture.json": {
+   "written_by": [
+    "W2314",
+    "W2315",
+    "W2320"
+   ],
+   "how": "W2314 + W2315 + W2320 (merged round G25, P10.14-P10.16): ScienceHub.g25.fixture.json holds the science routes' answers on a fresh made-up data root with sign-in off and the hazard screen reading the suite's test-only placeholder file (nothing was fetched): POST /api/v1/science/library/collections, POST /api/v1/science/library/import (two made-up BibTeX entries), POST /api/v1/science/library/documents (a made-up two-page PDF made by fpdf2, then the same PDF with a planted script: 422), POST /api/v1/science/library/notes, one made-up claim linked to three spans through the claims module's own writer, GET /api/v1/science/library, GET /api/v1/science/atlas with co-citation, GET /api/v1/science/dossier/types, POST /api/v1/science/dossier and GET /api/v1/science/dossiers, each answer dumped as the route gave it. Its capture script is not kept in the tree."
+  },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.fixture.json": {
    "written_by": [
     "W2322",
@@ -1151,14 +1159,6 @@
     "W2326"
    ],
    "how": "W2322 + W2323 + W2325 + W2326 (merged round G33, P10.17 and P10.22): ScienceHub.g33.fixture.json holds the science routes' answers on a fresh made-up data root with sign-in off, the hazard screen reading the suite's test-only placeholder file, two made-up held copies recorded by the Owner's command's own writer (owner_records.record, kind science-held-source) in the test's folders (nothing was fetched): GET /api/v1/science/instruments/navigator before the clearance (423), POST /api/v1/science/observatory/topics, two runs of it (a later held copy with one new record and one retraction), GET /api/v1/science/observatory/topics, GET /api/v1/science/providers/held, and, with the Owner's clearance and the source rows' reading stood in for by monkeypatch, GET /api/v1/science/instruments/navigator, GET /api/v1/science/instruments/patterns and POST /api/v1/science/instruments/patterns/heat-diffusion/run, each answer dumped as the route gave it (temporary paths replaced). Its capture script is not kept in the tree."
-  },
-  "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.fixture.json": {
-   "written_by": [
-    "W2314",
-    "W2315",
-    "W2320"
-   ],
-   "how": "W2314 + W2315 + W2320 (merged round G25, P10.14-P10.16): ScienceHub.g25.fixture.json holds the science routes' answers on a fresh made-up data root with sign-in off and the hazard screen reading the suite's test-only placeholder file (nothing was fetched): POST /api/v1/science/library/collections, POST /api/v1/science/library/import (two made-up BibTeX entries), POST /api/v1/science/library/documents (a made-up two-page PDF made by fpdf2, then the same PDF with a planted script: 422), POST /api/v1/science/library/notes, one made-up claim linked to three spans through the claims module's own writer, GET /api/v1/science/library, GET /api/v1/science/atlas with co-citation, GET /api/v1/science/dossier/types, POST /api/v1/science/dossier and GET /api/v1/science/dossiers, each answer dumped as the route gave it. Its capture script is not kept in the tree."
   },
   "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.fixture.json": {
    "written_by": [
@@ -1722,6 +1722,12 @@
     "scripts/round_tools/captures/w1976g_cadence_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.fixture.json": {
+   "written_by": [
+    "W2327"
+   ],
+   "how": "W2327 (merged round G40, P10.24 clause 1): GenesisJourney.evidence.fixture.json holds POST /api/v1/genesis/journey's answer on a fresh made-up data root with sign-in off and no model installed (the floor served every stage), the hazard screen reading the suite's test-only placeholder file, given one made-up enquiry kept in the one person's Science store through the store's own writer (evidence.mutate: a verified reference, a cited sentence and its retrieval's evidence cutoff), and the same request given a run id (422). Nothing was fetched; the request is in the file."
+  },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json": {
    "written_by": [
     "W1824",
@@ -1963,6 +1969,12 @@
     "W2322"
    ],
    "how": "Not captured: made up by hand in W2322 (merged round G33, 2026-12-12), in the shape of OpenAlex's works list (three works: one with an inverted-index abstract and two referenced works, one retracted) as known when the round was built (the provider's documentation was not read: no outbound access). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, made-up PMIDs, arXiv ids and NCT numbers, made-up author names, no e-mail and no affiliation. It stands for a held copy the Owner would record (owner_records science-held-source); no real record and no capture script is in the tree; nothing to capture again. Read by test_w2322_ and test_w2323_ from the test's own held folder, never the network."
+  },
+  "integration_tests/fixtures/science_demos.json": {
+   "written_by": [
+    "W2329"
+   ],
+   "how": "W2329 (merged round G40, P10.25 clause 3): written by scripts/round_tools/science_demos.py write, which drives the demonstrations A-F and H-I through the product's own modules in a data root of its own (made and removed by the script), with sign-in off, a made-up stand-in provider and identity lookup from the script's own table and the suite's test-only hazard pattern file; only each demonstration's stable outcome is kept (no id or time). Nothing was fetched. test_w2329_ drives it again and compares."
   },
   "integration_tests/fixtures/statute_order_article_unapplied.xml": {
    "written_by": [

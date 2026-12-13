@@ -1741,6 +1741,10 @@ async def export_science_record(record_id: str, format: str = "md", style: str =
     try:
         got = await _aio2321.to_thread(_ex2321.export, owner, vsb_id or None, record_id, format, style=style,
                                        table=table)
+        #  W2328 (SC16, P10.25 cl 1; G40) - the QMS's Science checks on the record the file was made from, said with it:
+        #  counts and the unmet checks only, never a pass and never an approval (science/qms_checks.py)
+        from agentic_core.science import qms_checks as _qc2328
+        _chk2328 = await _aio2321.to_thread(lambda: _qc2328.run(_qc2328.of_record(owner, vsb_id or None, record_id)))
     except _ev2321.Unknown:
         raise HTTPException(status_code=404, detail="no record of that id") from None
     except _SU2321:
@@ -1753,6 +1757,7 @@ async def export_science_record(record_id: str, format: str = "md", style: str =
                     headers={"Content-Disposition": f'attachment; filename="{got["filename"]}"',
                              "X-Evidence-Cutoff": _ex2321._latin1(str(got["cutoff"]))[:200],
                              "X-Record-Version": _ex2321._latin1(str(got["version"]))[:200],
+                             "X-Science-Checks": _qc2328.said_short(_chk2328)[:300],
                              "Cache-Control": "no-store"})
 
 

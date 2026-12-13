@@ -24,11 +24,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 G38_MODULES = ("migration/blueprint.py", "migration/assimilate.py")
 #  the new-business journey, pinned: the digest of each function's own source text as it stood before G38 (the
-#  journey's code paths and answers are byte-identical: BM-10 adds a pathway beside it and changes nothing of it)
+#  journey's code paths and answers are byte-identical: BM-10 adds a pathway beside it and changes nothing of it).
+#  CHANGED ON PURPOSE by G40 (SC15, W2327; P10.24): JourneyRequest gains evidence_id and evidence_vsb_id, and
+#  genesis_journey reads the founder's own evidence for stage 3; the pins are G40's, and BM-10 still changes neither
 NEW_BUSINESS_PINS = {
     "agentic_core/api/genesis.py": {
-        "JourneyRequest": "5d62a4e2337d2d59", "genesis_status": "96bd142ebb7f2012",
-        "genesis_journey": "d07683ae11e9f07b", "EstablishRequest": "727e9a1b12246a20",
+        "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
+        "genesis_journey": "a93f11c4d4668ea9", "EstablishRequest": "727e9a1b12246a20",
         "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "84f4011548487551",
         "genesis_establish_stream": "955799683ae5ed41", "journey_summary1825": "11aa0d368000c6e3"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},

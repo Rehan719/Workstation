@@ -395,7 +395,7 @@ async def assure_delivery(content: str, required_sections: Optional[List[str]] =
                           withheld: Optional[Dict[str, str]] = None,
                           sections_by_construction: Optional[str] = None,
                           echoed_text: Optional[str] = None,
-                          *, record: bool = True) -> Dict[str, Any]:
+                          *, record: bool = True, science: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Subject an operational delivery to the living QMS + §10 bar + §8 organism.
 
     ``served_by`` (W449) is who produced the content — the orchestrator's served_by string, a
@@ -415,6 +415,11 @@ async def assure_delivery(content: str, required_sections: Optional[List[str]] =
     template-served or its sections are by construction, it is refused with ValueError before
     anything is recorded, because only those exempt it from a gate run that records what it found
     (W489); content that declares no sections is refused too, though its gate would not run.
+
+    ``science`` (W2328, SC16, P10.25 clause 1; G40) is a Science deliverable's own record: its twelve Science checks
+    (agentic_core/science/qms_checks.py), each met / unmet / not assessed and never a pass by default, are put on the
+    quality record as ``science_checks`` and sealed with it. They record evidence only: no gate, approval or status
+    reads them, and they approve nothing.
 
     Returns ``{"quality": {...}, "biomimetic": {...}}`` — honest and real (no fabricated numbers).
     Never raises but for that refusal: a QMS / organism hiccup is captured as an ``*_error`` field so
@@ -468,6 +473,9 @@ async def assure_delivery(content: str, required_sections: Optional[List[str]] =
         "served_by": _served_label,
         "not_assessable": _floor,
     }
+    if science is not None:          # W2328 (SC16, P10.25 cl 1) - recorded beside the gate; never a pass, never a gate
+        from agentic_core.science import qms_checks as _qc2328
+        quality["science_checks"] = _qc2328.run(science)
 
     # §11 (W287) — the compliance screen runs BEFORE the QMS seal (it used to run after, so the
     # tamper-evident quality record — and every board pack's DCS registration — omitted §11
@@ -599,7 +607,11 @@ async def assure_delivery(content: str, required_sections: Optional[List[str]] =
                      "compliance": {"overall": _comp.get("overall"),
                                     "verdicts": _comp.get("verdicts"),
                                     "coverage_gaps": _comp.get("coverage_gaps") or [],
-                                    "assessed_by": _comp.get("assessed_by") or []}},
+                                    "assessed_by": _comp.get("assessed_by") or []},
+                     #  W2328 (SC16) - the Science checks are sealed with the record they describe
+                     **({"science_checks": [{k: c[k] for k in ("check", "outcome")}
+                                            for c in quality["science_checks"]["checks"]]}
+                        if "science_checks" in quality else {})},
                     actor="QMS")
                 quality["document_controlled"] = True
             except Exception as _dc_exc:   # noqa: BLE001 - said on the record, never counted as controlled

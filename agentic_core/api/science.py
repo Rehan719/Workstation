@@ -1023,6 +1023,10 @@ class RunRequest(BaseModel):
     data: _Opt15[_Dict15[str, _Any15]] = None
     seed: _Opt15[int] = None
     vsb_id: _Opt15[str] = None
+    #  G40 (W3014, P15.16) - kind "engine": a named case of an engine pack, by its primary engine or its incumbent
+    pack: _Opt15[str] = None
+    case: _Opt15[str] = None
+    engine: _Opt15[str] = None
 
 
 @router.get("/runs/envelopes")
@@ -1030,7 +1034,9 @@ async def science_run_envelopes():
     """W2318 (P10.20 cl 3) - the declared envelope of each science job kind, and what a rerun is."""
     from agentic_core.science import runs as _rn15
     env = _g15_call(_rn15.envelopes)
-    return {"envelopes": env, "rerun_said": _rn15.RERUN_SAID}
+    from agentic_core.science import engines as _en40
+    #  G40 (W3014, P15.16) - the engine packs, each engine's state read now (a pending worker lock: "not installed")
+    return {"envelopes": env, "rerun_said": _rn15.RERUN_SAID, "engine_packs": _en40.catalogue()}
 
 
 @router.post("/runs")

@@ -70873,6 +70873,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/relocate_data_store.py": "moves the data store",
         "scripts/purge_memory_contamination.py": "a one-time Owner-run remediation",
         "scripts/round_tools/patch.py": "an editing helper", "scripts/followups.py": "the register CLI",
+        #  CHANGED ON PURPOSE (2026-12-13, merged round G40, W2329): the Science demonstrations' driver: it drives the
+        #  product's modules on made-up records and writes or compares their kept record (test_w2329_ drives it)
+        "scripts/round_tools/science_demos.py": "drives the Science demonstrations and keeps or compares their record",
         "scripts/night_sim.py": "a forecast", "scripts/plan_night.py": "a plan generator",
         "scripts/session_forecast.py": "a forecast", "scripts/soak_organism.py": "a long-running soak driver",
         #  W1722 (M09, 2026-11-28): the Quran content scan reports tracked files by path only
@@ -147361,6 +147364,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "dossier_id": (_g25_w1719_dossier, lambda i: f"/api/v1/science/dossier/{i}", lambda i: _ev2302w1719_file()),
         "science_record_id": (_g25_w1719_collection, lambda i: f"/api/v1/deliverables/science/{i}/export",
                               lambda i: _ev2302w1719_file()),
+        #  CHANGED ON PURPOSE (2026-12-13, merged round G40, W2327): A's enquiry given to Genesis's journey as B (its
+        #  evidence_id): the unknown id's 404 before anything is composed; A's file's bytes held unchanged
+        "evidence_id": (_g15_w1719_enquiry, lambda i: f"/api/v1/science/enquiry/{i}", lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -185243,7 +185249,7 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
     ids = [r["id"] for r in _fab._REGISTRY]
     #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76; CHANGED ON PURPOSE (G24,
     #  W3115): the SQLite source's reader, 77
-    assert len(ids) == 77 == len(set(ids)), len(ids)
+    assert len(ids) == 85 == len(set(ids)), len(ids)          # CHANGED ON PURPOSE (G40): the eight Science registrations
     assert set(_fab._CONTRACT) == set(ids), sorted(set(_fab._CONTRACT) ^ set(ids))
     kept_classes = _dc.KEPT_IN_DOMAINS
     #  G16 (BM-04 W3105): the nine readers of the migration file source, each customer_import (barred: never sent to
@@ -185273,7 +185279,9 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
         want_class = (kept_classes.get(form["domain"].lower(), "person_entered") if form
                       else "customer_import" if rid in readers else _fab._CONTRACT[rid]["data_class"])
         assert c["data_class"] == want_class, (rid, c["data_class"], want_class)
-        assert form or rid in readers or rid in _fab._CLASS_BASIS2689, rid
+        #  CHANGED ON PURPOSE (G40, W2327 and W3014): the eight Science registrations' class with its sentence
+        #  (resource_fabric._CLASS_BASIS_SCIENCE)
+        assert form or rid in readers or rid in _fab._CLASS_BASIS2689 or rid in _fab._CLASS_BASIS_SCIENCE, rid
         assert c["data_class"] in _dc.CLASSES, rid
     assert {"platform_metadata", "entity_metadata"} <= set(_dc.CLASSES)
     #  the canonical form is RFC 8785's: keys by UTF-16 code units, ECMAScript escapes, JSON types only

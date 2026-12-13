@@ -2254,7 +2254,7 @@
     "test_w2302_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 2
   },
   {
    "id": "P10.4",
@@ -2276,7 +2276,7 @@
     "test_w2304_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P10.6",
@@ -2470,20 +2470,24 @@
   {
    "id": "P10.24",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2327",
    "guards": [
+    "test_w1719_",
+    "test_w2327_",
     "test_w2600_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P10.25",
    "phase": "P10",
    "done_by": null,
    "guards": [
+    "test_w2328_",
+    "test_w2329_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P11.1",
@@ -3380,11 +3384,12 @@
   {
    "id": "P15.16",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3014",
    "guards": [
+    "test_w3014_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P15.17",
@@ -4717,7 +4722,7 @@
    "protocol": 10,
    "provider": 3,
    "realm": 4,
-   "resource": 77,
+   "resource": 85,
    "route": 1072,
    "route_group": 125,
    "step": 29,
@@ -4736,7 +4741,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 21,
+   "boundaries": 22,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 8

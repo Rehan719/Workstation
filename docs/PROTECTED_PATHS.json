@@ -612,6 +612,30 @@
   {
    "glob": "scripts/protocol_register.py",
    "why": "the register's check and the Owner's schema vendoring at sitting (1) (W3301; merged round G13)"
+  },
+  {
+   "glob": "agentic_core/science/engines.py",
+   "why": "the engine packs (W3014, merged round G40; P15.16): each engine only behind its adapter (a pack's primary through ext_runner, its incumbent in the run's contained child), each answer with its case's assumptions, units and limits, a pending worker lock refused as not installed; a loop that could edit it could run a library in the product's process or count a pending pin as pinned"
+  },
+  {
+   "glob": "agentic_core/lab/workers/simpy_worker.py",
+   "why": "SimPy's adapter (W3014, merged round G40): loaded only by the worker environment's own process under the block with the network none; a loop that could edit it could change what the discrete-event pack computes"
+  },
+  {
+   "glob": "agentic_core/lab/workers/ortools_worker.py",
+   "why": "OR-Tools' adapter (W3014, merged round G40): loaded only by the worker environment's own process under the block with the network none; a loop that could edit it could change what the optimisation pack computes"
+  },
+  {
+   "glob": "docs/SCIENCE_ENGINE_CASES.json",
+   "why": "the engine packs' named cases with their references, assumptions, units and limits (W3014, merged round G40): a run names a case of this table and never carries a problem of its own"
+  },
+  {
+   "glob": "agentic_core/science/genesis_reads.py",
+   "why": "what Genesis reads as evidence (W2327, merged round G40; P10.24 cl 1): one enquiry or dossier of the founder's own, in one scope, never the library, never a run, screened first; a loop that could edit it could read another entity's or person's evidence into a journey"
+  },
+  {
+   "glob": "agentic_core/science/qms_checks.py",
+   "why": "the QMS's Science checks (W2328, merged round G40; P10.25 cl 1): met, unmet or not assessed, never a pass by default, never an approval; a loop that could edit it could pass a deliverable with an invented reference"
   }
  ],
  "settings": [

@@ -100,6 +100,18 @@ def _need_none(read: str) -> Dict[str, Any]:
     return {"kind": "none", "read": read, "why": "nothing is needed to start it: " + read}
 
 
+def _need_science_retrieval(why: str) -> Dict[str, Any]:
+    """G40 (W2327, P10.24 cl 3) - the scholarly retrieval setting, read at each check (optional: off, the resource
+    still answers, and says retrieval is off)."""
+    return {"kind": "science_retrieval", "optional": True, "why": why}
+
+
+def _need_worker_lock(lib: str, why: str, optional: bool = False) -> Dict[str, Any]:
+    """G40 (W3014, P15.16) - a worker environment's lock (locks/worker/<lib>.txt) pinned: a pending one is "not
+    installed", never counted as pinned."""
+    return {"kind": "worker_lock", "lib": lib, "optional": bool(optional), "why": why}
+
+
 def _R(rid, name, cls, rtype, desc, caps, params, endpoint, usable_in,
        reusable=True, rerunnable=True, biomimetic=False, methods=("POST",), needs=None) -> Dict[str, Any]:
     return {
@@ -497,6 +509,60 @@ _REGISTRY: List[Dict[str, Any]] = [
        ["delivery"],
        needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
                          "engine: a migration reader runs only under a mandate, through the file source")]),
+
+    #  G40 (SC15 W2327, P10.24 cl 3; OS-05 W3014, P15.16) - THE SCIENCE ENGINES AND THE ENGINE PACKS as fabric resources
+    #  the Instrument Cell composes (its contracts derived from these rows). Each runs, when composed, for the person
+    #  composing, in their own records with no entity (never anyone else's, never the library), through its own module:
+    #  screened first (G05, failing closed), its computations in a contained child under the sandbox's block with the
+    #  network none, a pack's primary engine only through ext_runner. A review is a person's recorded workflow: the fabric
+    #  has no branch for it. With retrieval off, the enquiry's and verify's availability says so (a declared need).
+    _R("science_enquiry", "Science: enquiry (a verified literature list)", "digital_resource", "engine",
+       "An enquiry in its quick mode: the question screened, the scholarly providers searched through the one egress gate (retrieval is off by default, and then nothing is searched and it says so), the records deduplicated and kept in the person's own Science store, each reference shown only at the level it was verified to.",
+       ["verified literature list", "literature search", "enquiry"], {}, "/api/v1/science/enquiry", ["synthesis", "design", "development"],
+       needs=[_need_science_retrieval("an enquiry searches the scholarly providers; with retrieval off it searches "
+                                      "nothing and keeps an answer that says so")]),
+    _R("science_verify", "Science: verify a reference", "digital_resource", "engine",
+       "A reference verified level by level (identity, bibliographic, availability, fidelity, support, statistics, current validity), each said as words with its date and basis, never a grade; nothing kept.",
+       ["reference verification", "verify reference", "citation check"], {"reference": "json"}, "/api/v1/science/verify",
+       ["synthesis", "design", "development", "governance"],
+       needs=[_need_config("reference", "the reference to verify (doi, pmid, title, venue, year)"),
+              _need_science_retrieval("level A (identity) looks the reference up at a provider; with retrieval off "
+                                      "it reads 'not checked'")]),
+    _R("science_review", "Science: a recorded review", "digital_resource", "engine",
+       "A narrative, scoping or rapid review run as a recorded, versioned workflow with a frozen protocol and named screeners; called systematic only when its workflow was. A person screens: the fabric has no branch for it.",
+       ["literature review", "narrative review", "scoping review"], {}, "/api/v1/science/reviews", ["synthesis", "design"],
+       needs=[_need_none("the fabric's real-resource handler has no branch for this id, so composing it starts no "
+                         "engine: a review runs only through its own routes, where a person screens")]),
+    _R("science_statistics", "Science: a statistics run", "digital_resource", "engine",
+       "One declared statistics method (SciPy) on the person's entered data, its assumptions checked and said, computed in a contained child with its manifest kept.",
+       ["statistics", "statistical test", "meta-analysis"], {"method": "str", "args": "json", "data": "json"},
+       "/api/v1/science/runs", ["synthesis", "design", "development"],
+       needs=[_need_config("method", "one of the declared statistics methods (runs.STATS_CALLS)")]),
+    _R("science_modelling", "Science: a model run", "digital_resource", "engine",
+       "One declared model (equations in the restricted grammar, units checked first) solved in a contained child with its manifest kept; never eval or exec.",
+       ["modelling", "ode model", "simulation of a declared model"], {"model": "json", "t_span": "json"},
+       "/api/v1/science/runs", ["synthesis", "design", "development"],
+       needs=[_need_config("model", "a declared model (science/model.py's shape)"),
+              _need_config("t_span", "the span: two numbers")]),
+    _R("science_engine_discrete_event", "Engine pack: discrete-event (SimPy)", "digital_resource", "engine",
+       "A named discrete-event case run by SimPy in its own worker environment, only through its adapter (ext_runner, the network none); no incumbent, so nothing runs while SimPy is not installed. The answer carries the case's assumptions, units and limits.",
+       ["discrete-event simulation", "queue simulation"], {"case": "str (a discrete_event case)", "engine": "str (primary)"},
+       "/api/v1/science/runs", ["synthesis", "design", "development"],
+       needs=[_need_worker_lock("simpy", "SimPy is the pack's only engine; it runs only in its own pinned worker "
+                                         "environment")]),
+    _R("science_engine_optimisation", "Engine pack: optimisation (OR-Tools; scipy.optimize the incumbent)",
+       "digital_resource", "engine",
+       "A named linear programme solved by scipy.optimize (the incumbent) in the run's contained child, or by OR-Tools in its own worker environment through its adapter once installed. The answer carries the case's assumptions, units and limits.",
+       ["optimisation", "linear programme"], {"case": "str (an optimisation case)", "engine": "str (primary|incumbent)"},
+       "/api/v1/science/runs", ["synthesis", "design", "development"],
+       needs=[_need_worker_lock("ortools", "OR-Tools, the pack's primary engine; without it the incumbent "
+                                           "scipy.optimize answers", optional=True)]),
+    _R("science_engine_symbolic", "Engine pack: symbolic (the grammar's own algebra)", "digital_resource", "engine",
+       "A named symbolic case on SC09's restricted grammar (differentiation and folding on its own trees; nothing evaluated from text) in the run's contained child. SymPy is not wired (FU-604, FU-2688). The answer carries the case's assumptions, units and limits.",
+       ["symbolic algebra", "differentiation"], {"case": "str (a symbolic case)", "engine": "str (incumbent)"},
+       "/api/v1/science/runs", ["synthesis", "design", "development"],
+       needs=[_need_none("the grammar's own algebra runs in the science run's contained child; SymPy is not wired "
+                         "(FU-604 keeps live code from importing it; FU-2688)")]),
 
     # Workstation's OWN omnimedia output factory — surfaced into the fabric so the swarm/delivery
     # pipeline can render deliverables across formats (agentic_core.omnimedia).
@@ -1356,6 +1422,15 @@ _CONTRACT: Dict[str, Dict[str, Any]] = {
     "migration_reader_zip": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
     #  G24 (BM-14, W3115 in part) - the SQLite source: a customer's imported records too
     "migration_reader_sqlite": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
+    #  G40 (W2327, W3014) - the Science engines and the engine packs: the composer's own question, data and cases
+    "science_enquiry": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    "science_verify": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    "science_review": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    "science_statistics": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    "science_modelling": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    "science_engine_discrete_event": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    "science_engine_optimisation": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    "science_engine_symbolic": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
 }
 
 _CLASS_BASIS2689: Dict[str, str] = {
@@ -1405,6 +1480,19 @@ _CLASS_BASIS2689: Dict[str, str] = {
     "truth_consensus": 'the consensus is over the claims the person supplied',
 }
 
+#  G40 (W2327, W3014) - the Science registrations' data class, each read from what its branch sends or keeps
+_CLASS_BASIS_SCIENCE: Dict[str, str] = {
+    "science_enquiry": "the enquiry searches for the person's question (the run's objective) and keeps it in their store",
+    "science_verify": "it verifies the reference the person supplied",
+    "science_review": "a review's protocol and decisions are the person's",
+    "science_statistics": "the method runs on the data the person entered",
+    "science_modelling": "the model and its parameters are the ones the person declared",
+    "science_engine_discrete_event": "a named case of the platform's table, run for the person composing, kept in their store",
+    "science_engine_optimisation": "a named case of the platform's table, run for the person composing, kept in their store",
+    "science_engine_symbolic": "a named case of the platform's table, run for the person composing, kept in their store",
+}
+
+
 def _form_data_class(domain: str) -> str:
     """A form's data class, from its domain alone: the kept class KEPT_IN_DOMAINS names, else person_entered."""
     from agentic_core.ai import data_class as _dc2901
@@ -1419,6 +1507,13 @@ _SIDE_EFFECT_RAISED: Dict[str, tuple] = {
     "genesis": ("S3", "the journey saves its own record of the person's venture on every run (_FACILITY_PERSISTS)"),
     "vsb_org_swarm": ("S3", "the org cascade files the tiers' identity and development records of an entity on every "
                             "run (_FACILITY_PERSISTS)"),
+    #  G40 (W2327, W3014) - each keeps its record in the composer's own Science store
+    "science_enquiry": ("S3", "the enquiry is kept in the composer's own Science store (_FACILITY_PERSISTS)"),
+    "science_statistics": ("S3", "the run is kept with its manifest in the composer's own Science store"),
+    "science_modelling": ("S3", "the run is kept with its manifest in the composer's own Science store"),
+    "science_engine_discrete_event": ("S3", "the run is kept with its manifest in the composer's own Science store"),
+    "science_engine_optimisation": ("S3", "the run is kept with its manifest in the composer's own Science store"),
+    "science_engine_symbolic": ("S3", "the run is kept with its manifest in the composer's own Science store"),
 }
 
 
@@ -2241,6 +2336,58 @@ async def _ext_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     return {"resource": rid, "ran": RUNS_INSTEAD_EXT["runs"], **got}
 
 
+#  G40 (SC15 W2327, P10.24 cl 3; OS-05 W3014, P15.16) - THE SCIENCE BRANCH: each engine run for the person composing
+#  (the account the request layer resolved; with sign-in on and no composer, nothing of anyone's is run), in their own
+#  records with no entity, through its own module (screened first; contained; a pack's primary only via ext_runner).
+SCIENCE_RAN = "agentic_core/science (enquiry.run, verify.reference or runs.start) for the person composing"
+SCIENCE_PACKS = {"science_engine_discrete_event": "discrete_event", "science_engine_optimisation": "optimisation",
+                 "science_engine_symbolic": "symbolic"}
+
+
+async def _science_stage(rid: str, cfg: Dict[str, Any], objective: str) -> Dict[str, Any]:
+    import asyncio as _aio40
+    from agentic_core.auth.core import auth_enabled as _ae40
+    who = _composer1752()
+    if _ae40() and not who:
+        return {"resource": rid, "ran": SCIENCE_RAN, "refused": True,
+                "error": "no person is composing: a Science engine runs only for the person composing, in their own "
+                         "records"}
+
+    def go() -> Dict[str, Any]:
+        from agentic_core.auth.owner_ids import account_id_of as _aid40
+        from agentic_core.science import engines, enquiry, runs, verify
+        owner = _aid40(who) if who else None
+        q = str(objective or "").strip()[:2000] or "a composed Science stage"
+        if rid == "science_enquiry":
+            got = enquiry.run(who, None, q, "quick")
+            return {"state": got.get("state"), "said": got.get("said") or got.get("manifest_said"),
+                    "enquiry_id": got.get("id"), "kept": got.get("kept")}
+        if rid == "science_verify":
+            ref = cfg.get("reference")
+            if not isinstance(ref, dict):
+                raise ValueError("verify takes the reference to verify")
+            got = verify.reference(ref)
+            return {"levels": [{k: x.get(k) for k in ("level", "outcome", "said")} for x in got.get("levels") or []]}
+        if rid == "science_statistics":
+            req = {"kind": "stats", "question": q, "method": cfg.get("method"), "args": cfg.get("args") or {},
+                   **({"data": cfg["data"]} if isinstance(cfg.get("data"), dict) else {})}
+        elif rid == "science_modelling":
+            req = {"kind": "model", "question": q, "model": cfg.get("model"), "t_span": cfg.get("t_span")}
+        else:
+            pack = SCIENCE_PACKS[rid]
+            first = next(c["id"] for c in engines.table()["cases"] if c["pack"] == pack)
+            req = {"kind": "engine", "question": q, "pack": pack, "case": cfg.get("case") or first,
+                   "engine": cfg.get("engine") or ("primary" if pack == "discrete_event" else "incumbent")}
+        rec = runs.start(owner, None, req)
+        return {"run_id": rec["id"], "outcome": rec["outcome"], "why": rec["why"],
+                "assumptions": rec.get("assumptions")}
+    try:
+        got = await _aio40.to_thread(go)
+    except (ValueError, LookupError) as e:          # the modules' Refused are ValueErrors: said, nothing kept
+        return {"resource": rid, "ran": SCIENCE_RAN, "refused": True, "error": str(e)[:300]}
+    return {"resource": rid, "ran": SCIENCE_RAN, **got}
+
+
 async def _mcp_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     """One mcp_tool stage, through the perimeter only (W2904)."""
     import asyncio as _aio2904
@@ -2297,6 +2444,9 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             return await _mcp_stage(rid, cfg)
         if rid.startswith(EXT_WORKER_PREFIX):  # W3012 - the one worker branch: ext_runner, one contained process a call
             return await _ext_stage(rid, cfg)
+        if rid in ("science_enquiry", "science_verify", "science_statistics", "science_modelling",
+                   "science_engine_discrete_event", "science_engine_optimisation", "science_engine_symbolic"):
+            return await _science_stage(rid, cfg, objective)   # G40 (W2327, W3014) - the one Science branch
         if rid == "sandbox":              # W2008 - never composed: only a loop_sandbox_build job runs it
             return {"error": "the loop's sandbox is run only by a job of kind loop_sandbox_build, never by a composition"}
         if rid in _FORM_BY_ID:            # a domain form: its own handler, its own request model, its own refusals
@@ -2951,6 +3101,8 @@ _READ_SIDE_EFFECTS = {
 _ENGINE_WRITES_NO_STORE = ("its engine function writes no store of its own; what the completion layer keeps "
                            "about each call is not declared here")
 _NOTHING_STARTS = "the fabric has no handler for it, so composing it starts no engine and nothing is written"
+_SCIENCE_RUN_KEPT = ("it keeps the run with its manifest in the composer's own Science store (science/runs.py); a "
+                     "refused, held or not-admitted run keeps nothing")
 _FACILITY_PERSISTS = {
     "genome": ("records", "it saves a genome record on every run, including a run that encoded nothing"),
     "gaas_v5": ("records", "the gate writes each interception to the UEG audit log, as its own route states"),
@@ -2973,6 +3125,17 @@ _FACILITY_PERSISTS = {
     "migration_reader_docx": ("nothing", _NOTHING_STARTS),
     "migration_reader_zip": ("nothing", _NOTHING_STARTS),
     "migration_reader_sqlite": ("nothing", _NOTHING_STARTS),         # G24 (BM-14, W3115 in part)
+    #  G40 (W2327, W3014) - what each Science branch keeps (science/enquiry.py, runs.py, verify.py read)
+    "science_enquiry": ("records", ("it keeps the enquiry and the retrieval's records in the composer's own Science "
+                                    "store (one hold of that file's lock); a held or refused screen keeps nothing")),
+    "science_verify": ("nothing", ("it computes the levels and keeps nothing; a level A lookup goes only through the "
+                                   "scholarly egress gate, which counts the request")),
+    "science_review": ("nothing", _NOTHING_STARTS),
+    "science_statistics": ("records", _SCIENCE_RUN_KEPT),
+    "science_modelling": ("records", _SCIENCE_RUN_KEPT),
+    "science_engine_discrete_event": ("records", _SCIENCE_RUN_KEPT),
+    "science_engine_optimisation": ("records", _SCIENCE_RUN_KEPT),
+    "science_engine_symbolic": ("records", _SCIENCE_RUN_KEPT),
 }
 #  W835 (FU-910) - THE OTHER FORTY-SIX, each declared from its engine function as read, from this module's dispatch
 #  down to the writes its domain helpers make. What the completion layer keeps (the gateway, the orchestrator, the

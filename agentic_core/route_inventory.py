@@ -437,6 +437,15 @@ KINDS["library_note_id"] = (DRIVEN, "a person's note on a span of their library,
 KINDS["science_record_id"] = (DRIVEN, "a person's Science record taken as a file (a dossier, a review's deliverable, an "
                                       "enquiry, a computation or a collection), read in their evidence store (W2321)")
 PARAM_OF.update({"library_note_id": "note_id", "science_record_id": "record_id"})
+#  G40 (W2327, SC15; P10.24 cl 1): Genesis's journey takes ONE enquiry or dossier id of the founder's own for stage 3
+#  (evidence_id, with evidence_vsb_id its one scope), read in the caller's own file and scope only before anything is
+#  composed; another person's id, or another scope's, is the unknown id's 404 (test_w1719_'s recipe drives it as B)
+KINDS["evidence_id"] = (DRIVEN, "a person's own enquiry or dossier given to Genesis's stage 3, read in their evidence "
+                                "store and one scope only (W2327)")
+ROUTE_CLASS[("POST", "/api/v1/genesis/journey")] = (
+    DRIVEN, "Genesis's journey reads the founder's own enquiry or dossier (evidence_id) in their own file and one scope "
+            "(evidence_vsb_id, one of their entities, or none) only; another's is the unknown id's 404 (W2327)",
+    "evidence_id")
 ROUTE_CLASS[("DELETE", "/api/v1/science/library/sources/{source_id}")] = (
     DRIVEN, "a person's library source deleted in the caller's own file only (W2314)", "source_id")
 ROUTE_CLASS[("POST", "/api/v1/science/library/notes/{note_id}")] = (

@@ -39184,10 +39184,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3014",
       "note": "",
-      "slot_source": "W3024 charters P15.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.16 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G40 (OS-05): engines.py's three packs, each engine only behind its adapter (SimPy and OR-Tools through ext_runner, pending: refused 'not installed'; the incumbents in the run's contained child), each answer with its case's assumptions, units and limits; test_w3014_, blinds red Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2349",
@@ -42663,11 +42668,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3014",
       "note": "",
       "slot_source": "P15.16 (OS-05) owns SymPy's environment",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Decided by G40 (W3014): SymPy stays a product package (in the lock only because a kept package requires it), and live code does not import it (the Owner's FU-604, test_w907); no worker lock is written for it (test_w3014_ holds none); the symbolic pack runs on SC09's grammar (simulation/expr.py) and says SymPy is not wired. Whether it becomes a declared dependency stays the Owner's (FU-2522) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2689",
@@ -43892,12 +43902,12 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P10.24",
+      "slot": "P10.3",
       "status": "open",
       "closed_by": null,
       "note": "",
       "tier": 2,
-      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a dossier watched by the Observatory is the person's evidence store's work: the open Science item on that store (P10.3)"
     },
     {
       "id": "FU-2766",
@@ -43910,12 +43920,12 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P10.24",
+      "slot": "P10.5",
       "status": "open",
       "closed_by": null,
       "note": "",
       "tier": 2,
-      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; an import's lookup goes through the one scholarly egress gate: the open item that owns it (P10.5)"
     },
     {
       "id": "FU-2767",
@@ -43929,12 +43939,12 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P10.24",
+      "slot": "P10.3",
       "status": "open",
       "closed_by": null,
       "note": "",
       "tier": 2,
-      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a provider's citation relation kept is a record of the person's evidence store: the open Science item on that store (P10.3)"
     },
     {
       "id": "FU-2768",
@@ -44796,6 +44806,95 @@
       "closed_by": null,
       "note": "",
       "slot_source": "FU-2259's own item (P9.4 clause 3): the part of it the batched append did not close",
+      "tier": 2
+    },
+    {
+      "id": "FU-2817",
+      "title": "W2327 (SC15, P10.24): Genesis reads the founder's own evidence; an entity's science is its own; the Science engines are fabric resources",
+      "why": "P10.24's brief (merged round G40): Genesis's stage 3 takes one enquiry or dossier id of the founder's own and shows the verified list and cited sentences with the evidence cutoff; science records in an entity's scope are its principals' only (404 to anyone else); the enquiry, verify, review, statistics and modelling engines are registered fabric resources whose contracts the Instrument Cell derives. ACCEPT: as P10.24's, each clause driven red by test_w2327_ and a blind.",
+      "source": "G40 (merged round, 2026-12-13: W2327, W3014, W2328, W2329)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/genesis_reads.py",
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "done",
+      "closed_by": "W2327",
+      "note": "",
+      "slot_source": "the brief's own row (G40)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2818",
+      "title": "W2328 (SC16, P10.25 clause 1): the QMS checks Science, each check met, unmet or not assessed, never a pass and never an approval",
+      "why": "P10.25 clause 1's brief (merged round G40): the QMS gate (vbs/quality.py assure_delivery) gains twelve Science checks run on a Science deliverable's record, none passing by default and none approving anything. ACCEPT: as P10.25's, driven red by test_w2328_ and a blind.",
+      "source": "G40 (merged round, 2026-12-13: W2327, W3014, W2328, W2329)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/qms_checks.py",
+        "agentic_core/vbs/quality.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.25",
+      "status": "done",
+      "closed_by": "W2328",
+      "note": "",
+      "slot_source": "the brief's own row (G40)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2819",
+      "title": "W2329 (SC16, P10.25 clauses 2-4): the Science attacks a census partition, the demonstrations driven, the completion record citing its guards",
+      "why": "P10.25 clauses 2-4's brief (merged round G40): the SCIENCE_ATTACKS partition of the one attack census (integration I1), each attack planted and refused or labelled; the demonstrations A-F and H-I driven on fixtures with their records kept; the completion record in P10's block citing every guard and the open Owner rows. ACCEPT: as P10.25's, driven red by test_w2329_ and a blind.",
+      "source": "G40 (merged round, 2026-12-13: W2327, W3014, W2328, W2329)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/ATTACK_CENSUS.json",
+        "scripts/round_tools/science_demos.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.25",
+      "status": "done",
+      "closed_by": "W2329",
+      "note": "",
+      "slot_source": "the brief's own row (G40)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2820",
+      "title": "The GMP panel (HS-7) is not built: no screen shows the roster, the records or the signing to the administrator and the bound signatories (P10.25 clause 1)",
+      "why": "G40 review 2: P10.25 clause 1 names the GMP panel (HS-7), shown held to the administrator and the bound signatories with the roster, the records and P10.2's signing, and P10.2 clause 5 says the panel itself is P10.25's. G40 built the twelve Science checks and wrote that the panel is the Science hub's (P10.2), so neither item builds it; ScienceHub.tsx still says no screen calls /api/v1/science/gmp/..., and HOLDS_REGISTER.json has no row for it. P10.25 is reopened until it holds. ACCEPT: the panel on the Science hub, held behind its own row of docs/HOLDS_REGISTER.json with its site, shown only to the administrator and the signatories bound by P10.2 (driven with made-up accounts: another account sees nothing), drawing the roster, the records and the signing through the existing GMP routes; no surface says GMP-compliant, certified or QA-approved; its guard and a blind red.",
+      "source": "G40 review 2 (W2328, P10.25)",
+      "found": "2026-12-13",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "agentic_core/api/science.py",
+        "docs/HOLDS_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P10.25 clause 1 names the GMP panel, and P10.2 clause 5 says the panel is P10.25's",
       "tier": 2
     }
   ],
