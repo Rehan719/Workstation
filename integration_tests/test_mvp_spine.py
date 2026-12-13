@@ -31693,6 +31693,32 @@ def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_
     assert "no defects recorded" in panel,         "the honest zero-defects message was deleted along with the over-claim"
 
 
+def _spine_statements():
+    """fix482m - THIS FILE'S TOP-LEVEL STATEMENTS, EACH PARSED ON ITS OWN, with this file's own line numbers. One
+    ast.parse of the whole spine (14 MB, 195,000 lines) peaks near 1.1 GB, and the worker keeps most of that after the
+    tree is freed (fragmented), so the guards that walk this file (w535, w546 and w872 took a worker from 143 MB to
+    1.3 to 1.5 GB each; w1686 and w2300 added about 0.5 GB). Walked lazily, one statement's tree is held at a time. The file is cut where a line at column 0 opens a def, a class or a decorator; a piece that does not
+    parse (the cut fell inside a string, or a decorator waits for its def) is joined to the next one and tried again,
+    so every statement is read whole, exactly once, and every node of the file is still walked."""
+    import ast as _a
+    import pathlib as _pl
+    lines = _pl.Path(__file__).read_text(encoding="utf-8").splitlines(keepends=True)
+    start, i = 0, 1
+    while start < len(lines):
+        while i < len(lines) and not lines[i].startswith(("def ", "async def ", "class ", "@")):
+            i += 1
+        try:
+            tree = _a.parse("".join(lines[start:i]))
+        except SyntaxError:
+            if i >= len(lines):
+                raise
+            i += 1
+            continue
+        _a.increment_lineno(tree, start)
+        yield from tree.body
+        start, i = i, i + 1
+
+
 def test_w535_the_owners_four_rulings_of_2026_10_02():
     """The four rulings: sequencing stands, three bars corrected, HIGH routes by area, FU-332 is live work.
 
@@ -31844,8 +31870,8 @@ def test_w535_the_owners_four_rulings_of_2026_10_02():
     #  matched itself and could never fail. An assert cannot search its own file for its own text. The
     #  exclusion list is now read as a VALUE off the AST, and the case-insensitivity is asserted where it
     #  matters — on the repository, not on the screen's wording.
-    me_tree = _ast.parse(_P(__file__).read_text(encoding="utf-8"))
-    excl_nodes = [n for n in _ast.walk(me_tree)
+    #  fix482m - read statement by statement (_spine_statements): the same nodes, without one 1 GB tree
+    excl_nodes = [n for st in _spine_statements() for n in _ast.walk(st)
                   if isinstance(n, _ast.Assign)
                   and any(isinstance(t, _ast.Name) and t.id == "EXCLUDED" for t in n.targets)]
     assert len(excl_nodes) == 1, ("expected exactly one exclusion list in this file", len(excl_nodes))
@@ -33568,9 +33594,8 @@ def test_w546_the_thermodynamic_ledger_meters_what_a_stage_handled_and_reports_a
     import inspect as _insp
     from agentic_core.transcendent_subsystems.tfel import ThermodynamicFreeEnergyLedger as _RealTFEL   # W877
     _real_params = set(_insp.signature(_RealTFEL.meter_operation).parameters) - {"self"}
-    _suite_src = _pl.Path(__file__).read_text(encoding="utf-8")
-    _suite_tree = ast.parse(_suite_src)
-    for _cls in [n for n in ast.walk(_suite_tree) if isinstance(n, ast.ClassDef)]:
+    #  fix482m - this file read statement by statement (_spine_statements, the same nodes), not as one 1 GB tree
+    for _cls in [n for _st in _spine_statements() for n in ast.walk(_st) if isinstance(n, ast.ClassDef)]:
         for _meth in [m for m in _cls.body
                       if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))
                       and m.name == "meter_operation"]:
@@ -76551,10 +76576,12 @@ def test_w872_every_block_comment_strip_in_the_suite_goes_through_the_masking_pa
     import pathlib
     import re as _re872
     here = pathlib.Path(__file__)
-    tree = ast.parse(here.read_text(encoding="utf-8"))
-    parents = {ch: node for node in ast.walk(tree) for ch in ast.iter_child_nodes(node)}
     seen, bare = 0, []
-    for node in ast.walk(tree):
+    #  fix482m - each top-level statement parsed and walked on its own (_spine_statements): every node of the file is
+    #  still walked, and a call's parent is always inside its own statement, without one 1 GB tree held at once
+    for node, parents in ((n, p) for st in _spine_statements()
+                          for p in [{ch: nd for nd in ast.walk(st) for ch in ast.iter_child_nodes(nd)}]
+                          for n in ast.walk(st)):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "sub"
                 and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
                 and "/\\*" in node.args[0].value):
@@ -122725,13 +122752,17 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
         if SWITCH not in text:
             continue
         if rel.endswith(".py"):
+            #  fix482m - this file is read statement by statement (_spine_statements, the same nodes): one ast.parse of
+            #  its 14 MB took the worker up by about 0.5 GB, kept after the tree was freed; walked lazily,
+            #  one statement's tree at a time
             try:
-                tree = ast.parse(text)
+                tree = (_spine_statements() if (root / rel).resolve() == pathlib.Path(__file__).resolve()
+                        else [ast.parse(text)])
             except SyntaxError:
                 unparsed.append(rel)
                 continue
             parsed += 1
-            for n in ast.walk(tree):
+            for n in (x for st in tree for x in ast.walk(st)):
                 targets = (n.targets if isinstance(n, ast.Assign) else
                            [n.target] if isinstance(n, (ast.AnnAssign, ast.AugAssign)) else [])
                 for t in targets:
@@ -164491,11 +164522,16 @@ def _sc01_imports(rel, text):
     """The dotted names a module imports (a relative import resolved against its own package), each with the names it
     takes from it: [(module, [names])]."""
     import ast
-    tree = ast.parse(text)
+    import pathlib as _pl
+    #  fix482m - this file itself (w2300's L5 reads integration_tests/) is walked statement by statement
+    #  (_spine_statements, the same nodes): one ast.parse of its 14 MB took the worker up by about 0.5 GB, kept after
+    me = _pl.Path(__file__)
+    stmts = (_spine_statements() if rel == f"integration_tests/{me.name}"
+             and text == me.read_text(encoding="utf-8", errors="replace") else [ast.parse(text)])
     mod = rel[:-3].replace("/", ".")
     pkg = mod.split(".")[:-1] if not mod.endswith("__init__") else mod.split(".")[:-1]
     out = []
-    for node in ast.walk(tree):
+    for node in (n for st in stmts for n in ast.walk(st)):
         if isinstance(node, ast.Import):
             out += [(a.name, []) for a in node.names]
         elif isinstance(node, ast.ImportFrom):
