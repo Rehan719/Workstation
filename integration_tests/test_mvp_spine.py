@@ -176396,7 +176396,14 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     (tmp_path / "reg.json").write_text(json.dumps(extra), encoding="utf-8")
     g = H.release_gate()
     assert (g["refused"], g["not_listed"], g["open"]) == (True, ["w2702 a made-up hold"], 0), json.dumps(g)[:200]
-    assert H.released(hid) is False
+    #  CHANGED ON PURPOSE (2026-12-11, the Owner's ruling B1, OD-V11, FU-2310: "I want to go with all your
+    #  recommendations"): release goes hold by hold - the hold on neither list is refused itself, and no longer
+    #  refuses another hold (it was False here); the list-wide answer above still says refused
+    assert H.released(hid) is True
+    monkeypatch.setattr(H, "manifest_allows", lambda h: True)
+    assert H.released("w2702-extra") is False
+    assert H.hold_release_refusals(["w2702-extra"]) == ["w2702-extra is not on either list"]
+    monkeypatch.setattr(H, "manifest_allows", lambda h: h == hid)
     (tmp_path / "reg.json").write_text(json.dumps(regd), encoding="utf-8")
     (tmp_path / "o.json").write_text('{"items": [', encoding="utf-8")
     assert H.released(hid) is False and H.release_gate()["refused"] is True
@@ -182676,8 +182683,11 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
         #  W3401 (2026-12-11), ON PURPOSE: the Owner decided OD-V0 to OD-V11 on 2026-12-11 (about 21:40, "I want to go
         #  with all your recommendations, ..."): a decided row is closed by W3401 with the Owner's words, or (OD-V11,
         #  which needs building) moved to the item that builds it with them; either way it leaves the Owner's lists
-        if r.get("closed_by") == "W3401" or (r["status"] == "open" and r["slot"] != "OWNER"):
-            said = r.get("close_note") or r.get("note") or ""
+        #  CHANGED ON PURPOSE (W3406, round B1, 2026-12-13; the Owner's ruling B1 of 2026-12-11): OD-V11's row, moved
+        #  with the Owner's words to the item that builds it, is closed by the round that built it (its note keeps them)
+        built_b1 = r["id"] == "FU-2310" and r.get("closed_by") == "W3406" and r["status"] == "done"
+        if r.get("closed_by") == "W3401" or built_b1 or (r["status"] == "open" and r["slot"] != "OWNER"):
+            said = (r.get("note") if built_b1 else r.get("close_note") or r.get("note")) or ""
             assert _W3401_WORDS in said and (r["status"] == "done" or r["owner_gated"] is False), r["id"]
             assert r["id"] not in _still2822 and f"Deciding OD-V{n} (" not in notes, (r["id"], "still asked")
             continue
@@ -188673,9 +188683,11 @@ def test_w2808_the_truth_table_is_enumerated_whole_and_a_manifest_only_refuses(m
     a newer one naming another, the newer withdrawn (review 1: the older one naming this hold is NOT revived), a manifest
     recorded again after that withdrawal, one edited after its fingerprint, one not the Owner's command's) x the document this hold relies on (none, current, expired, not yet issued, unknown,
     withdrawn) - is True exactly when the hold is released on a past day AND every list item is signed off AND the
-    newest manifest names it, not withdrawn, AND its document is current. It is never True where W2702's answer was False
-    (nothing is loosened), and an unsigned item on ANOTHER hold still refuses (the global gate stands, OD-V11). The
-    target is a religious delivery: the manifest never bypasses the scholar list."""
+    newest manifest names it, not withdrawn, AND its document is current. CHANGED ON PURPOSE (2026-12-11, the Owner's
+    ruling B1, OD-V11, FU-2310: "I want to go with all your recommendations"): "every list item" is now every item of
+    THIS hold and every item naming no hold, so an unsigned item on ANOTHER hold no longer refuses (it did under the
+    global gate); that is the only place the answer may differ from W2702's, and a manifest still never releases what
+    the lists hold. The target is a religious delivery: the manifest never bypasses the scholar list."""
     import itertools
     import json
     H, root, t = _w2808_setup(monkeypatch, tmp_path)
@@ -188724,20 +188736,28 @@ def test_w2808_the_truth_table_is_enumerated_whole_and_a_manifest_only_refuses(m
         docs_in, doc_store = docs[doc_k]
         t["write"]("man", manifests(m_k, docs_in))
         t["write"]("doc", doc_store)
-        before = d_k == "past" and l_k == "signed"                     # W2702's answer, unchanged
-        want = before and m_k in ("this", "recorded_again") and doc_k in ("none", "current")
+        before = d_k == "past" and l_k == "signed"                     # W2702's answer (the global gate)
+        #  CHANGED ON PURPOSE (B1, 2026-12-11): an item open on ANOTHER hold no longer refuses this one
+        per_hold = d_k == "past" and l_k in ("signed", "open_other")
+        want = per_hold and m_k in ("this", "recorded_again") and doc_k in ("none", "current")
         got = H.released(target)
         assert got is want, (d_k, l_k, m_k, doc_k, got)
-        assert not (got and not before), "a manifest released what W2702 held"
+        assert not (got and not per_hold), "a manifest released what the lists hold"
+        assert not (got and not before) or l_k == "open_other", "B1 loosened more than another hold's item"
         seen += 1
     assert seen == 3 * 4 * 10 * 6
-    #  the blind of ACCEPT (2), said alone: everything else allows, an item open on another hold refuses
+    #  the blind of ACCEPT (2), said alone. CHANGED ON PURPOSE (B1, the Owner's ruling of 2026-12-11, OD-V11,
+    #  FU-2310): an item open on another hold no longer refuses (it did: released was False here); the list-wide
+    #  answer still refuses, and an open item that names no hold refuses every hold
     t["write"]("reg", reg)
     t["write"]("sch", lists["open_other"][0])
     t["write"]("oth", lists["open_other"][1])
     t["write"]("man", [_w2808_manifest(H, [target])])
     t["write"]("doc", [])
-    assert H.manifest_allows(target) is True and H.release_gate()["refused"] is True and H.released(target) is False
+    assert H.manifest_allows(target) is True and H.release_gate()["refused"] is True and H.released(target) is True
+    t["write"]("oth", {**signed(oth), "items": signed(oth)["items"] + [
+        {"what": "w2808 an item naming no hold", "status": H.AWAITING, "hold_ids": []}]})
+    assert H.released(target) is False
     t["write"]("oth", signed(oth))
     assert H.released(target) is True
     #  a manifest whose audience is not the public, or that is not whole, is not one the reader reads
@@ -189212,6 +189232,160 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
     if posix:
         assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600
     assert json.loads(t["files"]["doc"].read_text(encoding="utf-8"))[-1]["by"] == H.OWNER_BY
+
+
+#  B1 (the Owner's ruling of 11 Dec 2026 ~21:40, OD-V11, FU-2310) - RELEASE PER HOLD. holds.released(hold) asks the
+#  lists for THIS hold only (holds.hold_release_refusals, the rule gate E reads): its own items, every item that names no
+#  hold or a hold the register does not hold, and its own listing. Nothing else changed: the dated release, the scholar
+#  list for a religious delivery, the manifest (named on its own, withdrawal, no revival, an expired document).
+_B1_CHILDREN = ("H01", "H02", "H03", "H17", "H24")
+
+
+def _b1_status(H, items, pred, status):
+    return [{**i, "status": status} if pred(i) else i for i in items]
+
+
+def test_w2808_b1_release_per_hold_truth_table(monkeypatch, tmp_path):
+    """B1 ACCEPT: released(target) over every combination of its dated release (past, none) x its own item (signed,
+    open) x an item of ANOTHER hold (signed, open) x an item naming no hold (absent, signed, open) x an item naming a
+    hold the register does not hold (absent, open) x a list read whole or not - for a religious delivery (H42), a
+    child's hold (H24), a money hold (H38) and a plain hold (H45), the manifest naming every hold - is True exactly when
+    released on a past day AND its own item is signed off AND no item naming no hold (or an unknown one) is open AND the
+    lists are read whole. The item of another hold never decides it (the per-hold rule); every other leg refuses."""
+    import itertools
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    reg, sch, oth, signed = t["reg"], t["sch"], t["oth"], t["signed"]
+    table = {r["id"]: r for r in reg["holds"]}
+    t["write"]("man", [_w2808_manifest(H, list(table))])
+    t["write"]("doc", [])
+    nohold = {"what": "b1 an item that names no hold", "where": "b1", "condition": "b1", "built": True,
+              "hold_ids": []}
+    unknown = {"what": "b1 an item naming a hold the register does not hold", "where": "b1", "condition": "b1",
+               "built": True, "hold_ids": ["H99"]}
+    seen = 0
+    for target, other in (("H42", "H45"), ("H24", "H45"), ("H38", "H45"), ("H45", "H42")):
+        own_what, other_what = table[target]["what"], table[other]["what"]
+        gates_target = lambda i, tg=target: tg in (H.item_gates(i, table) or set(table))  # noqa: E731
+        #  the other hold's own item does not gate the target (else it would be the target's item)
+        assert not [i for i in sch["items"] + oth["items"] if i["what"] == other_what and gates_target(i)]
+        for d_k, own_k, oth_k, nh_k, un_k, unread in itertools.product(
+                ("past", "none"), ("signed", "open"), ("signed", "open"), ("absent", "signed", "open"),
+                ("absent", "open"), (False, True)):
+            rows_ = [{**r, "released_on": "2026-12-01" if d_k == "past" else None} if r["id"] == target else r
+                     for r in reg["holds"]]
+            t["write"]("reg", {**reg, "holds": rows_})
+            s_items, o_items = signed(sch)["items"], signed(oth)["items"]
+            if own_k == "open":
+                s_items = _b1_status(H, s_items, lambda i: i["what"] == own_what, H.AWAITING_SCHOLAR)
+                o_items = _b1_status(H, o_items, lambda i: i["what"] == own_what, H.AWAITING)
+            if oth_k == "open":
+                s_items = _b1_status(H, s_items, lambda i: i["what"] == other_what, H.AWAITING_SCHOLAR)
+                o_items = _b1_status(H, o_items, lambda i: i["what"] == other_what, H.AWAITING)
+            if nh_k != "absent":
+                o_items = o_items + [{**nohold, "status": H.SIGNED_OFF if nh_k == "signed" else H.AWAITING}]
+            if un_k == "open":
+                o_items = o_items + [{**unknown, "status": H.AWAITING}]
+            t["write"]("sch", {**sch, "items": s_items})
+            t["write"]("oth", '{"items": [' if unread else {**oth, "items": o_items})
+            want = d_k == "past" and own_k == "signed" and nh_k != "open" and un_k == "absent" and not unread
+            got = H.released(target)
+            assert got is want, (target, d_k, own_k, oth_k, nh_k, un_k, unread, got)
+            if want and oth_k == "open":
+                assert H.release_gate()["refused"] is True      # the list-wide answer still says refused
+            seen += 1
+    assert seen == 4 * 2 * 2 * 2 * 3 * 2 * 2
+    #  an item with no hold_ids at all, its `what` no hold's, gates every hold too; and an item cannot narrow itself
+    #  away from the hold whose `what` it carries
+    t["write"]("reg", reg)
+    t["write"]("sch", signed(sch))
+    t["write"]("oth", {**oth, "items": signed(oth)["items"] + [{"what": "b1 bare", "status": H.AWAITING}]})
+    assert [H.released(h) for h in ("H42", "H24", "H45")] == [False, False, False]
+    assert H.hold_release_refusals(["H45"]) == ["an item that names no hold is not signed off: b1 bare"]
+    t["write"]("sch", {**sch, "items": [{**i, "hold_ids": ["H45"]} if i["what"] == table["H42"]["what"] else
+                                        {**i, "status": H.SIGNED_OFF} for i in sch["items"]]})
+    t["write"]("oth", signed(oth))
+    assert H.released("H42") is False and H.released("H45") is False and H.released("H38") is True
+    #  a religious delivery's item moved to the other list, signed off: refused (the scholar's review is not skipped)
+    moved = next(i for i in sch["items"] if i["what"] == table["H42"]["what"])
+    t["write"]("sch", {**sch, "items": [{**i, "status": H.SIGNED_OFF} for i in sch["items"] if i is not moved]})
+    t["write"]("oth", {**oth, "items": signed(oth)["items"] + [{**moved, "status": H.SIGNED_OFF}]})
+    assert H.released("H42") is False and H.released("H45") is True
+    assert H.hold_release_refusals(["H42"]) == ["H42 is not on the scholar review list"]
+    #  hold ids that are not a list of ids: the list is not read whole, every hold refused, the gate unread
+    for bad in ("H42", [1], [""], None):
+        t["write"]("sch", signed(sch))
+        t["write"]("oth", {**oth, "items": [{**i, "hold_ids": bad} if n == 0 else i
+                                            for n, i in enumerate(signed(oth)["items"])]})
+        assert [H.released(h) for h in ("H42", "H38", "H45")] == [False, False, False], bad
+        assert H.release_gate()["said"] == H.GATE_UNREAD and H.hold_release_refusals(["H45"]) == [
+            "the holds register or a release list could not be read whole"], bad
+    #  gate E and released() read one rule
+    from scripts import audit_gates as ag
+    t["write"]("oth", {**oth, "items": _b1_status(H, oth["items"], lambda i: True, H.AWAITING)})
+    assert ag.hold_release_refusals(list(table)) == H.hold_release_refusals(list(table)) != []
+
+
+def test_w2808_b1_each_item_names_its_holds_and_children_money_religion_stay_locked(monkeypatch, tmp_path):
+    """B1: every item of the two lists carries its hold ids (each a register id, its own hold among them); the
+    supply-chain, regulatory and activation items name none, so each still gates every hold; every item gating a
+    child's hold gates all five children's holds; the virtual-money items gate real money (H25) as well; the listed
+    cross-links hold; each religious delivery is still on the scholar list; and in the tree no hold is released. In a
+    copy with everything signed off but one item: H02's tajwid item holds every child's hold and no other; H28's holds
+    H32; H38's holds H25; H09's holds the lessons, tracks, scenes, tips and the children's tools."""
+    import json
+    import pathlib
+    from agentic_core import holds as H
+    from agentic_core.religious_domain import approval_pack as ap
+    from scripts import audit_gates as ag
+    root = pathlib.Path(__file__).resolve().parents[1]
+    table = H.rows()
+    assert tuple(sorted(ap.CHILDREN_HOLDS)) == _B1_CHILDREN
+    items = H._items(H.SCHOLAR_LIST) + H._items(H.RELEASE_LIST)
+    by_what = {r["what"]: k for k, r in table.items()}
+    for i in items:
+        assert isinstance(i.get(H.ITEM_HOLDS), list) and set(i[H.ITEM_HOLDS]) <= set(table), i["what"]
+        own = by_what.get(i["what"])
+        if own is None:
+            assert i.get("kind") in ("supply_chain", "regulatory", "activation") and i[H.ITEM_HOLDS] == [], i["what"]
+            assert H.item_gates(i, table) is None, i["what"]
+        else:
+            assert i.get("kind") is None and own in i[H.ITEM_HOLDS], i["what"]
+        g = H.item_gates(i, table) or set(table)
+        if g & set(_B1_CHILDREN):
+            assert set(_B1_CHILDREN) <= g, i["what"]
+    gated = lambda h: {i["what"] for i in items if h in (H.item_gates(i, table) or set(table))}  # noqa: E731
+    for h in ("H18", "H26", "H31", "H36", "H38"):
+        assert gated(h) <= gated("H25"), h
+    for src, dst in (("H28", "H32"), ("H04", "H28"), ("H05", "H32"), ("H06", "H32"), ("H09", "H01"),
+                     ("H09", "H16"), ("H09", "H29"), ("H09", "H35"), ("H09", "H37")):
+        assert table[src]["what"] in gated(dst), (src, dst)
+    on_scholar = {i["what"] for i in H._items(H.SCHOLAR_LIST)}
+    assert all(r["what"] in on_scholar for r in table.values() if H.religious_delivery(r))
+    assert not [h for h in table if H.released(h)]
+    refusals = H.hold_release_refusals(list(table))
+    assert all(any(x.startswith(h + "'s") or x.startswith(h + " ") for x in refusals) for h in table)
+    assert ag.hold_release_refusals(list(table)) == refusals
+    #  a copy: everything signed off and dated, but one item open
+    reg = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    for r in reg["holds"]:
+        r["released_on"] = "2026-12-01"
+    sch = json.loads((root / "docs/SCHOLAR_REVIEW_LIST.json").read_text(encoding="utf-8"))
+    oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
+    (tmp_path / "reg.json").write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.setattr(H, "REGISTER", tmp_path / "reg.json")
+    monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
+    monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
+    monkeypatch.setattr(H, "manifest_allows", lambda h: True)
+    for opened, held in (("H02", set(_B1_CHILDREN)), ("H28", {"H28", "H32"}), ("H38", {"H38", "H25"}),
+                         ("H09", {"H09", "H01", "H02", "H03", "H17", "H24", "H16", "H29", "H35", "H37"}),
+                         ("H42", {"H42"}), ("H45", {"H45"})):
+        w = table[opened]["what"]
+        for name, d in (("s.json", sch), ("o.json", oth)):
+            (tmp_path / name).write_text(json.dumps({**d, "items": [
+                {**i, "status": H.AWAITING if i["what"] == w else H.SIGNED_OFF} for i in d["items"]]}),
+                encoding="utf-8")
+        assert {h for h in table if not H.released(h)} == held, opened
+        assert ag.hold_release_refusals(list(table)) == H.hold_release_refusals(list(table)), opened
 #  ===================================================================================================================
 #  W2902 (MCP-A02, P14.2) - the protocol core over stdio: agentic_core/mcp/wire.py and dispatch.py, bounded reads and
 #  limits, errors that echo only the id, a clean stdout, the official types as a dev-only oracle

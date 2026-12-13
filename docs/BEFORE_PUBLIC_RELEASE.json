@@ -1,229 +1,352 @@
 {
- "about": "W2702 (the Owner's ruling of 5 Dec 2026: a finished product, reviewed and demonstrated before it is released to the public). Every hold of docs/HOLDS_REGISTER.json that is not a religious delivery, found by its `what`: where it shows, the condition its row says the public waits for (opens_to_the_public_when), whether it is built, and its status. A status changes to \"signed off\" only when the Owner records that condition met. agentic_core/holds.py release_gate refuses public release while any item here is not signed off. ONE ACTIVATION AND RELEASE LIST (integration I20, merged round G43): beside the holds' items it holds the supply-chain items (kind supply_chain, W2807), the regulatory items (kind regulatory: one per row of docs/REGULATORY_APPLICABILITY.json not resolved by a professional, W2809) and the activation items (kind activation: the Owner's activation runbook of docs/DEPLOYMENT.md, W2015); the Owner's release manifest (W2808, the Owner's records release-manifest and external-document) is an additional refusal read after this list, never a second list. Every item is open until the Owner's dated record; no round or runbook signs one off.",
+ "about": "W2702 (the Owner's ruling of 5 Dec 2026: a finished product, reviewed and demonstrated before it is released to the public). Every hold of docs/HOLDS_REGISTER.json that is not a religious delivery, found by its `what`: where it shows, the condition its row says the public waits for (opens_to_the_public_when), whether it is built, and its status. A status changes to \"signed off\" only when the Owner records that condition met. agentic_core/holds.py release_gate refuses public release while any item here is not signed off. ONE ACTIVATION AND RELEASE LIST (integration I20, merged round G43): beside the holds' items it holds the supply-chain items (kind supply_chain, W2807), the regulatory items (kind regulatory: one per row of docs/REGULATORY_APPLICABILITY.json not resolved by a professional, W2809) and the activation items (kind activation: the Owner's activation runbook of docs/DEPLOYMENT.md, W2015); the Owner's release manifest (W2808, the Owner's records release-manifest and external-document) is an additional refusal read after this list, never a second list. Every item is open until the Owner's dated record; no round or runbook signs one off. B1 (the Owner's ruling of 11 Dec 2026, OD-V11, FU-2310): each item's hold_ids name the holds it gates; a hold is released only when its own items (and every item naming no hold) are signed off, with its dated release and the Owner's release manifest. An item whose hold_ids are empty and whose `what` is no hold's gates every hold.",
  "items": [
   {
    "what": "the children's tools, their screens and the approval pack",
    "where": "agentic_core/api/qep_children.py",
    "condition": "the current pack approved by a roster scholar, a safeguarding review, a named lead, the regulator's children's-data code row and the Owner's dated release record",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H17",
+    "H24"
+   ]
   },
   {
    "what": "the tajwid companion",
    "where": "agentic_core/api/qep_children.py (_companion_held, on every route of /api/v1/qep/children/companion), read by pages/children/TajwidCompanion.tsx",
    "condition": "a roster scholar's approval of each rule text and the Owner's release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H17",
+    "H24"
+   ]
   },
   {
    "what": "the circle total for numbered children",
    "where": "agentic_core/api/qep_children.py (_circle_held, on every route of /api/v1/qep/children/circle), read by pages/children/CircleTotal.tsx",
    "condition": "as H01",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H17",
+    "H24"
+   ]
   },
   {
    "what": "the shared recording and its 30-day rule",
    "where": "not built yet: nothing shows",
    "condition": "the listening policy and the Owner's dated release",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H04",
+    "H28"
+   ]
   },
   {
    "what": "my week, the wellbeing record",
    "where": "agentic_core/api/wellbeing.py",
    "condition": "the solicitor has read the DPIA and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H07"
+   ]
   },
   {
    "what": "production listening",
    "where": "agentic_core/religious_domain/quran_foundation.py and agentic_core/religious_domain/api.py",
    "condition": "the Owner's sign-off",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H08"
+   ]
   },
   {
    "what": "sign-in with an outside identity provider",
    "where": "not built yet: nothing shows",
    "condition": "its switch, a provider and the solicitor",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H10"
+   ]
   },
   {
    "what": "a second educator, more circles",
    "where": "not built yet: nothing shows",
    "condition": "the first stage's review",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H11"
+   ]
   },
   {
    "what": "the adult circle effort board",
    "where": "not built yet: nothing shows",
    "condition": "the first stage's review",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H12"
+   ]
   },
   {
    "what": "live sessions; their recording and transcription store",
    "where": "not built yet: nothing shows",
    "condition": "P5.17 clause 4's review, a policy and the Owner's media relay",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H15"
+   ]
   },
   {
    "what": "the guardian link and parental insights",
    "where": "not built yet: nothing shows",
    "condition": "as H01",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H17",
+    "H24"
+   ]
   },
   {
    "what": "donations and the donor dashboard in virtual WST",
    "where": "not built yet: nothing shows",
    "condition": "no real rail exists",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H18",
+    "H25"
+   ]
   },
   {
    "what": "launch from an institution's learning platform",
    "where": "not built yet: nothing shows",
    "condition": "per institution",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H19"
+   ]
   },
   {
    "what": "governance records labelled proposed",
    "where": "not built yet: nothing shows",
    "condition": "stays labelled",
    "built": false,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H20"
+   ]
   },
   {
    "what": "child accounts (under 13)",
    "where": "agentic_core/auth/review_accounts.py",
    "condition": "the solicitor, the DPIA, a safeguarding lead, vetted teachers, the consent method and the Owner's release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H17",
+    "H24"
+   ]
   },
   {
    "what": "real-money operation",
    "where": "agentic_core/economy/owner_payments.py",
    "condition": "its own authorisation (never this phase)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H25"
+   ]
   },
   {
    "what": "an entity's seats with a person in them, and its virtual pay runs",
    "where": "agentic_core/api/people.py",
    "condition": "sign-in on for the public, the readiness work for keeping a real person's record, and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H25",
+    "H26"
+   ]
   },
   {
    "what": "the Quran platform's teaching circle: one educator the Owner names, one circle, assignments kept as dated facts, the share record, the private pinned note and the shared recording with its 30 days",
    "where": "agentic_core/religious_domain/api.py (every route of /api/v1/qep/circle and /api/v1/qep/notes, through circle.caller), read by components/qep/CirclePanel.tsx",
    "condition": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H28",
+    "H32"
+   ]
   },
   {
    "what": "an entity owner's recorded choice of price terms, and its export",
    "where": "POST /api/v1/pricing/choice and GET /api/v1/pricing/choice (the entity's owner only); no page reaches them yet (the pricing surfaces are a later round's)",
    "condition": "sign-in on for the public, model C put in force (a later round records its effective date) and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H25",
+    "H31"
+   ]
   },
   {
    "what": "the entity cockpit's pending sections composed at the founder's click, and its Domains tab with the Instrument Cell on an objective",
    "where": "agentic_core/api/vsb.py (GET /api/v1/vsb/{vsb_id}/body/compose, POST /api/v1/vsb/{vsb_id}/body/{section}/compose, GET /api/v1/vsb/{vsb_id}/domains, through _cockpit_entity1767), read by components/PendingSections.tsx and components/CockpitDomains.tsx",
    "condition": "the Owner's dated release, once both reviews of M31 have passed and the Owner has read a composed section of each domain",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H33"
+   ]
   },
   {
    "what": "the commercial terms stated from the backend: the pricing page and estimator, the entity's terms and its month's AI usage against its allowance",
    "where": "GET /api/v1/pricing/usage/{vsb_id} (the entity's owner only), GET /api/v1/pricing/terms and GET /api/v1/pricing/estimate, read by pages/Pricing.tsx at /pricing; GET /api/v1/pricing/would-bill is administrators only (require_admin)",
    "condition": "sign-in on for the public, both reviews of M34 passed and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H25",
+    "H36"
+   ]
   },
   {
    "what": "a sale of a listing made from an entity's deliverable, at the price read from its declared cost, in virtual WST: the seller's revenue event and the cost posted once (P5.2's sale piece)",
    "where": "POST /api/v1/marketplace/listings/{listing_id}/purchase for a listing made from an entity's deliverable, before anything is read or debited; a hand listing is not held",
    "condition": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H25",
+    "H38"
+   ]
   },
   {
    "what": "ATS's mode and its sentences: the safe mode by default (OBSERVE), read by every ATS action, and how it is stopped and raised",
    "where": "GET /api/v1/ops/ats/mode (administrators only: the router's mount, require_admin); POST /api/v1/ops/ats/stop is not held, and python -m agentic_core.ops stop and status are the Owner's commands on the machine",
    "condition": "never to the public: the router is administrators only; the read opens for the Owner's review accounts once both reviews of A01 have passed and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H39"
+   ]
   },
   {
    "what": "What ATS can see: the services it watches with their blast radius, and their readiness with the last observations",
    "where": "GET /api/v1/ops/services and GET /api/v1/ops/ready (administrators only: the router's mount, require_admin); GET /health/beat is not held: it is off unless the Owner turns OPS_BEAT_PATH on, and then says one of two words; and, from W2104 (merged round A03), GET /api/v1/ops/alerts, POST /api/v1/ops/alerts/{alert_id}/ack and /suppress, GET /api/v1/ops/brief/latest and /api/v1/ops/brief/{day} (what ATS tells: the same router, administrators only), read by pages/ops/OpsToday.tsx on the Operations page",
    "condition": "never to the public: the router is administrators only; the reads open for the Owner's review accounts once A02's review has passed and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H40"
+   ]
   },
   {
    "what": "the light theme, the appearance switch, focus mode and saved layouts (Phase 11)",
    "where": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens",
    "condition": "the Owner's dated release, with everything else held in Phase 11, after completion (MQ29, ruled 4 Dec)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H41"
+   ]
   },
   {
    "what": "organisation channels and messages",
    "where": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx",
    "condition": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H44"
+   ]
   },
   {
    "what": "the notification centre",
    "where": "agentic_core/api/notifications.py (every route under /api/v1/notifications, after sign-in and child mode are checked), read by pages/Notifications.tsx, the header's bell and the Settings section",
    "condition": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H45"
+   ]
   },
   {
    "what": "scholarly retrieval and the Science Discover and Verify tabs",
    "where": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; the Science Discover and Verify tabs (SC06) ask the same",
    "condition": "each provider's terms row read whole and current, the Owner's dated decision for each provider, the setting turned on at the machine by the Owner, and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H46"
+   ]
   },
   {
    "what": "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)",
    "where": "agentic_core/science/instruments.py (Gate 4: cleared()); docs/instruments/CUS.json and CUS_CLAIMS.json; its increments 1-2 (agentic_core/science/cus/, docs/instruments/cus/; merged round G33) built and held behind hold H47 and the Owner's clearance: nothing of them runs or is shown before it",
    "condition": "the Owner's Gate-4 clearance record of its design (docs/instruments/CUS.json), its increments built and guarded, and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H47"
+   ]
   },
   {
    "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and dossiers",
    "where": "agentic_core/api/science.py (every route under /api/v1/science/reviews and /api/v1/science/dossier: the list, a review made, read and acted on, a deliverable read, a dossier made, read and made again; through _g15_hold and _g25_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx, components/science/ScienceDossier.tsx)",
    "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H48"
+   ]
   },
   {
    "what": "the Science Observatory: a person's saved topics, run by hand or on the Owner's schedule switch",
    "where": "agentic_core/science/observatory.py and agentic_core/api/science.py /api/v1/science/observatory (hold H49); the second provider set answers only from the Owner's held copies (agentic_core/science/providers/held.py)",
    "condition": "the providers' terms rows read whole and current (or the Owner's held copies recorded with the licence they read), the notification kind's wording read by the Owner, and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H49"
+   ]
   },
   {
    "what": "the Science research library and the evidence atlas",
    "where": "agentic_core/science/library.py, agentic_core/science/atlas.py and agentic_core/api/science.py /api/v1/science/library and /api/v1/science/atlas (hold H50); a PDF is read only through the one ingestion path (agentic_core/ingestion/api.py read_document)",
    "condition": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, and the Owner's dated release",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": [
+    "H50"
+   ]
   },
   {
    "what": "a critical advisory open on the npm package tinypool",
@@ -238,7 +361,8 @@
    "scope": "not in the shipped product (the lock marks it a development package; the image that runs carries no Node): development only: vitest's worker pool, run by `vitest run` on the developer's machine and in CI; the advisories need a prototype pollution already inside the test process, and the pool's options come from vitest's own config",
    "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: tinypool's fixes are 2.1.2 (a major line from 1.1.1, the last 1.x), and vitest 2.x (2.1.9 is the last 2.x) and 3.x require tinypool ^1; checked against the npm registry on 2026-12-12 (G04 review 1)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "a critical advisory open on the npm package vitest",
@@ -252,7 +376,8 @@
    "scope": "not in the shipped product (the lock marks it a development package; the image that runs carries no Node): development only: the critical one needs the Vitest UI server (`vitest --ui`), which nothing here starts (the scripts run `vitest run`); the mocker ones need a test file written to attack the runner",
    "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: GHSA-5xrq-8626-4rwp is fixed from 3.2.6 (a major line from 2.1.9, the last 2.x); 3.2.6 still installs tinypool ^1.1.1, so tinypool's two stay open until vitest 5; checked against the npm registry on 2026-12-12 (G04 review 1)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the licence of every package in the shipped product read and classed",
@@ -262,7 +387,8 @@
    "holds": "every hold: a dependency ships with the whole platform, so a feature released on its own (OD-V11) waits on this item too",
    "scope": "in the shipped product: today every Python package's licence reads unknown (poetry.lock carries none and the pip record has not run); measured from the installed metadata in G04 review 1, none is strong copyleft, three are weak copyleft (certifi and tqdm MPL-2.0, fpdf2 LGPL-3.0-only) and camel-kenlm declares none",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-osa-user-to-user resolved by a professional's answer",
@@ -271,7 +397,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H11, H12, H14, H28, H32, H44: held at launch (decision B2)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-childrens-code resolved by a professional's answer",
@@ -280,7 +407,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H01, H02, H03, H17, H24: held at launch (decision E1); the adults-only launch applies the code's defaults to everyone (decision E2)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-dp-fee resolved by a professional's answer",
@@ -289,7 +417,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "every hold: any outside account",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-dp-dpia resolved by a professional's answer",
@@ -298,7 +427,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H07 and every hold that keeps religious, health or children's data",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-dp-complaints resolved by a professional's answer",
@@ -307,7 +437,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "every hold: any outside account",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-care-intended-purpose resolved by a professional's answer",
@@ -316,7 +447,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H07 and every clinical score: held at launch (decision E11)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-law-reserved resolved by a professional's answer",
@@ -325,7 +457,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "the Law pages",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-money-simulated-wst resolved by a professional's answer",
@@ -334,7 +467,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H18, H26, H31, H36, H38 (virtual WST only at launch, decision D1)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-money-subscription resolved by a professional's answer",
@@ -343,7 +477,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H25: real-money operation, off at launch (decision D1)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-money-marketplace resolved by a professional's answer",
@@ -352,7 +487,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H38 and H25",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-money-custody resolved by a professional's answer",
@@ -361,7 +497,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H25: never at launch",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-money-investment resolved by a professional's answer",
@@ -370,7 +507,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H20, H25, and the economy's capital fund (virtual)",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-money-tokenisation resolved by a professional's answer",
@@ -379,7 +517,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H25: never at launch",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-money-swf resolved by a professional's answer",
@@ -388,7 +527,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H25: never at launch",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer",
@@ -397,7 +537,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "H25 and every paid feature",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row eu-ai-act resolved by a professional's answer",
@@ -406,7 +547,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "every hold, for an EU audience only",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "the applicability row eu-cyber-resilience resolved by a professional's answer",
@@ -415,7 +557,8 @@
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
    "holds": "every hold, for an EU audience only",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "activation: the outside model's first live run on the development worker, reconciled",
@@ -424,7 +567,8 @@
    "condition": "the runbook's eight steps done by the Owner, the pre-flight met on the development worker, the first live run (replay cases only, within the maximum exposure the Owner set) run and reconciled against the Console with its difference recorded, and the Owner's dated record; or the Owner's dated record that the outside model stays off for this release; and then the Owner's sign-off of this item",
    "holds": "every hold: the outside model serves the whole platform when its switch is on",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   },
   {
    "what": "activation: the outside model's runtime role on the release machine",
@@ -433,7 +577,8 @@
    "condition": "the pre-flight met on the release machine for the runtime role after the redeploy that turns the external switch on (the Owner's act at the redeploy, decision of 11 Dec), and the Owner's dated record; or the Owner's dated record that the outside model stays off for this release; and then the Owner's sign-off of this item",
    "holds": "every hold: the outside model serves the whole platform when its switch is on",
    "built": true,
-   "status": "open"
+   "status": "open",
+   "hold_ids": []
   }
  ]
 }

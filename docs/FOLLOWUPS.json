@@ -38392,11 +38392,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3406",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B1: yes: public release goes feature by feature, each hold going public when its own conditions are met and the Owner records the release; this amends the 5 December rule that every list item must be signed off first, and the per-hold gate is built before the audit. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P13.5, the item that builds it (W3401).",
       "slot_source": "the Owner ruled on 2026-12-11 (B1, OD-V11): release hold by hold. W2805 (merged round G02) built gate E hold by hold (scripts/audit_gates.py hold_release_refusals, read only); holds.released() itself still asks every item of both lists, and its per-hold form changes the public release path, so it rides the one activation and release list (P13.16's release rows, merged round G43; two reviews)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W3406 (round B1): the Owner's ruling B1 of 2026-12-11 (~21:40, OD-V11) built: holds.released(hold) asks the lists per hold (holds.hold_release_refusals, the rule gate E reads): its own items (hold_ids on each item of docs/BEFORE_PUBLIC_RELEASE.json and docs/SCHOLAR_REVIEW_LIST.json, and the row its what carries), every open item naming no hold or an unknown hold (each refuses every hold), its own listing (a religious delivery on the scholar list); a list not read whole refuses every hold; the dated release and the Owner's release manifest unchanged. Held by test_w2808_b1_ (two tests); test_w2702_ and test_w2808_ changed on purpose. Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2311",
