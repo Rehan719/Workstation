@@ -70785,7 +70785,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  instrument records' check a folder with no record, and the evidence index's check an index with no
                     #  entry ("examined nothing", exit 2)
                     "scripts/admin_census.py", "scripts/assurance_graph.py", "scripts/instrument_record.py",
-                    "scripts/evidence_index.py"]
+                    "scripts/evidence_index.py",
+                    #  CHANGED ON PURPOSE (merged round G43, W2809, W2814 and W2821a): the regulatory register's check and
+                    #  the Owner briefing refuse a register with no row, and the staleness map a call naming no file
+                    #  ("examined nothing", exit 2)
+                    "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -70817,6 +70821,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  which reads the register and records one exercise's transitions
         "scripts/replay_run.py": "runs the loop's replay through agentic_core/sandbox/replay.py (refuses an empty set)",
         "scripts/organism_exercise.py": "chooses the exercise's row by its stated rule and records the exercise's path",
+        #  CHANGED ON PURPOSE (merged round G43, W2015): the Owner's pre-flight checks one machine's settings and records,
+        #  each met or unmet, and refuses (exit 1) with any unmet; it reports on no set
+        "scripts/organism_preflight.py": "checks one machine before the outside model is used (refuses with any check "
+                                         "unmet; sets nothing)",
         #  CHANGED ON PURPOSE (the fix of PR 479's CI, after G11 W2813): one run's reproduction tool, not a census
         "scripts/audit_reproduce.py": "checks one audit run's roles, writes its reproducer's packet and its reproduction "
                                       "record (refuses a run whose roles share a context)",
@@ -116008,7 +116016,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  sends from) and the read-only test tool (a guard file under the root, refused when it is not a tracked
         #  test). The image runs no loop (the sandbox refuses on the release machine first), so nothing they read need
         #  be held
-        "agentic_core/sandbox/replay.py::guard_source": [], "agentic_core/sandbox/replay.py::loop_version": [],
+        #  CHANGED ON PURPOSE (G43, FU-2624 riding W2015): the landed guard's git show moved into _spine_at, which also
+        #  reads the spine at the commit before the fix (to place only the helpers it does not hold); the same reach
+        "agentic_core/sandbox/replay.py::_spine_at": [], "agentic_core/sandbox/replay.py::loop_version": [],
         "agentic_core/ai/loop_tools.py::_read_test": [], "agentic_core/ai/context_manifest.py::_store_roots": [],
         "agentic_core/ai/context_manifest.py::_git": [],
         #  CHANGED ON PURPOSE (G10, W2904/W2905, 2026-12-12): the composition handler's one MCP branch reaches the
@@ -152591,6 +152601,9 @@ def test_w1755_each_machine_reads_the_settings_its_documents_say_and_the_own_ins
     #  base fix 2026-12-04 (test_w1133o, FU-1802): no port is read from a socket's name; port 9 (discard), below
     #  the range a connect's own port is chosen from, is the address nobody listens at, as elsewhere in this file
     monkeypatch.setattr(rcm, "_docker_stats", lambda _c: (lambda: None))
+    #  CHANGED ON PURPOSE (W2015, merged round G43; FU-2132): main also reads the gateway's wait record over HTTP from its
+    #  administrator's read route, before and after the run; here it stands in, so no run in this test reads a network
+    monkeypatch.setattr(rcm, "_http_pacing", lambda _b, _t=None: (lambda: None))
     gone = out_dir / "release_caps_nothing.json"
     assert rcm.main(["--base-url", "http://127.0.0.1:9", "--out", str(gone), "--rounds", "1"]) == 2
     assert not gone.exists() and sorted(p.name for p in out_dir.iterdir()) == ["release_caps_2026-11-29.json"], (
@@ -176259,8 +176272,12 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (G04, V11 W2807, P13.22 ACCEPT 2): the list also holds one supply-chain item per open critical
     #  advisory the Owner has not accepted (kind supply_chain, test_w2807_); it names no hold, and the gate counts it
-    supply = [i for i in oth["items"] if i.get("kind") == "supply_chain"]
-    oth = {**oth, "items": [i for i in oth["items"] if i.get("kind") != "supply_chain"]}
+    #  CHANGED ON PURPOSE (G43, W2809 and W2015; integration I20, one activation and release list): the list also holds
+    #  one regulatory item per unresolved row of docs/REGULATORY_APPLICABILITY.json (kind regulatory, test_w2809_) and
+    #  the Owner's activation items (kind activation, test_w2015_); like the supply-chain items they name no hold, and
+    #  the gate counts them
+    supply = [i for i in oth["items"] if i.get("kind") in ("supply_chain", "regulatory", "activation")]
+    oth = {**oth, "items": [i for i in oth["items"] if i.get("kind") not in ("supply_chain", "regulatory", "activation")]}
     #  review 2: a row that stays held but whose own public condition names a scholar is on the scholar list too
     held_sch = [r for r in reg if r not in rel and "scholar" in r["opens_to_the_public_when"].lower()]
     assert [i["what"] for i in sch["items"]] == [r["what"] for r in rel + held_sch]

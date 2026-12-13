@@ -327,7 +327,8 @@ def test_w2812_every_acceptance_test_is_owned_and_each_guard_exists_or_its_round
     register = _j("docs/FOLLOWUPS.json")
     assert ag.acceptance_problems(doc, names, register) == []
     by = {t["n"]: t for t in doc["tests"]}
-    assert by[19]["owner"].get("after_launch") and by[18]["owner"]["round"] == "G43"
+    #  CHANGED ON PURPOSE (merged round G43, W2814): test 18's round has landed, so it names its guard (test_w2814_)
+    assert by[19]["owner"].get("after_launch") and by[18]["owner"]["guards"][0] == "test_w2814_"
 
     def planted(change):
         d = copy.deepcopy(doc)
@@ -336,7 +337,7 @@ def test_w2812_every_acceptance_test_is_owned_and_each_guard_exists_or_its_round
     assert planted(lambda d: d["tests"][0].update(owner={})) == ["test 1: no owner"]
     assert planted(lambda d: d["tests"][1]["owner"]["guards"].append("test_w0_none_")) == [
         "test 2: its guard test_w0_none_ does not exist"]
-    assert planted(lambda d: d["tests"][17]["owner"].update(briefs=["W2801"])) == [
+    assert planted(lambda d: d["tests"][17]["owner"].update(round="G43", briefs=["W2801"])) == [
         "test 18: W2801 has landed (test_w2801_ exists): name its guard instead"]
     assert planted(lambda d: d["tests"].pop(6)) == ["the census holds each of the twenty-five tests exactly once"]
     assert planted(lambda d: d["tests"][18]["owner"].update(trigger="")) == [

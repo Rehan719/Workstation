@@ -1450,3 +1450,18 @@ def limiter_stats() -> dict:
     """W889 (FU-1141) - what the gateway's rate limiter has cost this process. It gives the limit it holds now, the
     calls it let through, how many waited, the seconds it slept and the seconds callers spent inside it."""
     return gateway._rate_limiter.stats()
+
+
+#  W2015 (N08, P7.15; FU-2132, merged round G43) - THE WAIT RECORD, SERVED READ ONLY. The record above is kept in the
+#  server's own process, so a run over HTTP (scripts/release_caps_measure.py) could not read it and said the pacing was
+#  not read. GET /api/v1/organism/gateway-pacing (agentic_core/ai/spend_ledger.py's router, mounted behind
+#  require_admin: an administrator's read) answers it: the same five figures, read now, with what they are. It changes
+#  nothing about when a call goes, names no caller, prompt, model or key, and no route writes or resets it.
+PACING_SAID = ("the AI gateway's own wait record in this server process since it started: the limit it holds now "
+               "(calls a minute), the calls it let through, how many waited, the seconds it slept and the seconds "
+               "callers spent inside it; read only, cumulative, and never a route's time")
+
+
+def pacing_record() -> dict:
+    """W2015 (FU-2132) - the wait record as the administrator's read route answers it."""
+    return {"pacing": limiter_stats(), "said": PACING_SAID, "basis": "agentic_core/ai/gateway.py limiter_stats"}

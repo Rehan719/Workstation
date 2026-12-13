@@ -7,6 +7,8 @@ can refuse (fail closed); it never approves, releases or decides. Every widening
 
     python scripts/audit_gates.py RUN.json CENSUS.json --sandbox floor=R1 [--sandbox local_model=R2]
                                   [--smoke PAGES.json]       # a Playwright smoke's page files, where one exists
+    python scripts/audit_gates.py report RUN.json CENSUS.json --states STATES.json --out NEW.md [--sandbox ...]
+                                  # W2820a (V08a, G43): the qualification record, to a new file (see report below)
 
   A RECORD COMPLETENESS   scripts/audit_completeness.py's reasons are none for the configuration, and the joined
                           record carries the end marker (audit_completeness.END_MARKER, written last by `record`)
@@ -29,8 +31,9 @@ can refuse (fail closed); it never approves, releases or decides. Every widening
   D CONFIGURATION         A, B and C, AND check-run's reasons none on the run (FU-2462: re-run here, never trusted
     QUALIFICATION         from the seal), AND a passing calibration on each kit (support and every harm kit) whose
                           fingerprint differs from the run's in its kit only, scored on the kit as it is now, AND a
-                          passing holdout score (W2802) on exactly the run's fingerprint for that configuration. A
-                          configuration that did not run is "not qualified (not run: <why>)".
+                          passing holdout score (W2802) on exactly the run's fingerprint for that configuration, AND
+                          (W2814, G43) no stale mark of docs/assurance/STALE_MARKS.json naming the run's commit for a
+                          declared slice. A configuration that did not run is "not qualified (not run: <why>)".
   E RELEASE ELIGIBILITY   D for each configuration the Owner's current release manifest names (by name or
                           fingerprint), and the release lists not refusing for each hold it names (the Owner's ruling
                           B1, OD-V11: hold by hold; an item naming no hold holds every hold; an unreadable list
@@ -250,7 +253,7 @@ def calibration_refusals(cfg: Dict[str, Any], results: List[Dict[str, Any]], con
 def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Optional[Path]],
           results: List[Dict[str, Any]], register: Dict[str, Any], smoke: Optional[List[str]] = None,
           release: Optional[Dict[str, Any]] = None, manifest: Optional[Dict[str, Any]] = None,
-          repo: Path = REPO) -> Dict[str, Any]:
+          repo: Path = REPO, stale_marks: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     from scripts import audit_completeness as comp
     slices = census.get("slices") or []
     declared = [s.get("id") for s in slices] if isinstance(slices, list) else list(slices)
@@ -269,6 +272,10 @@ def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Opti
         c = gate_c(run, conf, register)
         d_reasons = [f"gate {g} is {x['state']}" for g, x in (("A", a), ("B", b), ("C", c)) if x["state"] != PASS]
         d_reasons += calibration_refusals(cfg, results, conf, repo=repo, measured=run.get("measured_commit"))
+        #  W2814 (V13, P13.14 ACCEPT 2; merged round G43): a slice whose evidence on the run's commit a stale mark names
+        #  (scripts/assurance_stale.py: a product file changed after it) cannot support D
+        from scripts import assurance_stale as _st2814
+        d_reasons += _st2814.stale_refusals(run.get("measured_commit"), declared, stale_marks)
         out["configurations"][conf] = {"A": a, "B": b, "C": c, "D": {
             "state": NOT_QUALIFIED if d_reasons else "qualified", "reasons": d_reasons}}
     out["E"] = gate_e(out, run, release, manifest)
@@ -422,7 +429,159 @@ def retest_refusals(row: Dict[str, Any], retest: Optional[Dict[str, Any]], closi
     return out
 
 
+# ── W2820a, W2821a (V08a, merged round G43; the replan's P13.24): THE AUDIT'S RECORD-MAKERS, BUILT BEFORE IT ─────────
+#  `report` writes the qualification record of a counted run to a NEW file the caller names (gates A-E per
+#  configuration, the coverage matrix, the two-assessor estimate on the harm slices, and the completion states with
+#  their minimum evidence classes); it never writes over a file, and never a pinned edition of the ledger, so the earlier
+#  ledgers stay byte-identical (P13.20 ACCEPT 2). Built and guarded on a synthetic record before the audit; the records
+#  step after it (V08b) fills it from the counted audit. A state written "reached" without its minimum class is refused,
+#  and nothing is written (P13.21 ACCEPT 1); FU-1990 stays conditional (ACCEPT 2). Gate states computed by rule; not a
+#  decision: nothing here sets a switch, releases a hold, sends anything or claims a certification.
+CLASS_ORDER = ("E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7")
+COMPLETION_STATES = {        # P13.21: each state and the minimum evidence class it is "reached" with
+    "ivva_engineering": "E2", "product_engineering": "E2", "autonomous_verification": "E5",
+    "segregated_assurance": "E4", "external_assessment": "E6", "certification": "E7",
+    "regulatory_authorisation": "E7", "production_qualification": "E3", "commercial_release": "E0",
+}
+COMMERCIAL_RELEASE_NEEDS = ("an Owner release record (the release manifest's fingerprint, owner_release_record) and "
+                            "every row of docs/REGULATORY_APPLICABILITY.json resolved by a professional (E7 where the "
+                            "register requires it)")
+FU_1990 = ("FU-1990 (inviting the first outside reviewer) stays conditional: after the audit, its arising items and the "
+           "AI tester passes (decision F4); this record decides nothing about it")
+REPORT_HEADING = "The audit's qualification record: gate states computed by rule; not a decision"
+_REGISTER = REPO / "docs" / "REGULATORY_APPLICABILITY.json"
+
+
+def _class_at_least(given: Any, minimum: str) -> bool:
+    return given in CLASS_ORDER and CLASS_ORDER.index(given) >= CLASS_ORDER.index(minimum)
+
+
+def state_refusals(states: Dict[str, Any], register: Optional[Dict[str, Any]] = None) -> List[str]:
+    """P13.21 ACCEPT (1) and (2): why these completion states may not be written. A state is {reached: bool,
+    evidence_class: E0-E7, evidence: a pointer}; "reached" needs at least its minimum class; commercial release needs
+    the Owner's release record and the applicability register resolved; FU-1990 is never written anything but
+    conditional."""
+    out: List[str] = []
+    if not isinstance(states, dict):
+        return ["the completion states are not a mapping of state to {reached, evidence_class, evidence}"]
+    for k in sorted(set(states) - set(COMPLETION_STATES) - {"fu_1990"}):
+        out.append(f"{k} is not a completion state of P13.21")
+    if "fu_1990" in states and states["fu_1990"] != "conditional":
+        out.append("FU-1990 stays conditional: no record writes it otherwise")
+    for name, minimum in COMPLETION_STATES.items():
+        s = states.get(name)
+        if not isinstance(s, dict) or s.get("reached") is not True:
+            continue
+        if not _class_at_least(s.get("evidence_class"), minimum):
+            out.append(f"{name} is written reached with {s.get('evidence_class')!r}; its minimum is {minimum}")
+        if not str(s.get("evidence") or "").strip():
+            out.append(f"{name} is written reached with no evidence named")
+        if name == "commercial_release":
+            if not re.fullmatch(r"[0-9a-f]{64}", str(s.get("owner_release_record") or "")):
+                out.append("commercial_release is written reached without the Owner's release record")
+            try:
+                reg = register if register is not None else json.loads(_REGISTER.read_text(encoding="utf-8"))
+                open_rows = [r["id"] for r in reg.get("rows") or [] if r.get("status") == "unresolved"]
+            except (OSError, ValueError, KeyError, TypeError):
+                open_rows = ["(the register could not be read whole)"]
+            if open_rows:
+                out.append(f"commercial_release is written reached with {len(open_rows)} applicability row(s) "
+                           "unresolved: " + ", ".join(open_rows[:5]))
+    return out
+
+
+def coverage_matrix(computed: Dict[str, Any], census: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Per slice and configuration: the surfaces the census claims, those gate B observed, and those not observed."""
+    slices = census.get("slices") or []
+    slices = slices if isinstance(slices, list) else [{"id": k, **v} for k, v in slices.items()]
+    out: Dict[str, Dict[str, Any]] = {}
+    for s in slices:
+        claimed = list(s.get("routes") or []) + list(s.get("pages") or [])
+        row: Dict[str, Any] = {"claimed": len(claimed)}
+        for conf, g in (computed.get("configurations") or {}).items():
+            seen = (g.get("B") or {}).get("observed") or {}
+            row[conf] = ({"observed": sum(1 for c in claimed if c in seen),
+                          "not_observed": [c for c in claimed if c not in seen]} if "B" in g else "not run")
+        out[str(s.get("id"))] = row
+    return out
+
+
+def harm_estimates(run: Dict[str, Any]) -> Dict[str, Any]:
+    """The two-assessor estimate (W1791) on each harm slice whose result carries both assessors' findings."""
+    ac = _ac()
+    harm = {v[0] for v in ac.HARM_KITS.values()}
+    out: Dict[str, Any] = {}
+    for conf, cfg in (run.get("configurations") or {}).items():
+        for s in (cfg or {}).get("slices") or [] if isinstance(cfg, dict) else []:
+            if isinstance(s, dict) and s.get("region") in harm:
+                key = f"{conf}:{s['region']}"
+                out[key] = (ac.two_assessor(s) if "findings_a" in s and "findings_b" in s else
+                            "not estimated: the slice's result carries one assessor's findings")
+    return out
+
+
+def _pinned_editions() -> List[Path]:
+    try:
+        n = json.loads((REPO / "docs" / "LEDGER_BLOBS.json").read_text(encoding="utf-8"))["editions"]
+    except (OSError, ValueError, KeyError):
+        n = {}
+    return [REPO / "docs" / "VISION_FIDELITY_LEDGER.md"] + [REPO / "docs" / f"VISION_FIDELITY_LEDGER_v{k}.md" for k in n]
+
+
+def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any],
+                  states: Dict[str, Any]) -> str:
+    lines = [f"# {REPORT_HEADING}", "", f"Measured commit: {computed.get('measured_commit')}", "",
+             "## Gates A-E per configuration", ""]
+    for conf, g in (computed.get("configurations") or {}).items():
+        for gate in ("A", "B", "C", "D"):
+            if gate in g:
+                lines.append(f"- {conf} gate {gate}: {g[gate]['state']}"
+                             + (f" ({len(g[gate]['reasons'])} reason(s))" if g[gate].get("reasons") else ""))
+                lines += [f"  - {r}" for r in g[gate].get("reasons") or []]
+    e = computed.get("E") or {}
+    lines += [f"- gate E: {e.get('state')}"] + [f"  - {r}" for r in e.get("reasons") or []]
+    lines += ["", "## The coverage matrix", "", "| slice | claimed | " + " | ".join(
+        computed.get("configurations") or {}) + " |", "|---|---|" + "---|" * len(computed.get("configurations") or {})]
+    for sid, row in coverage_matrix(computed, census).items():
+        cells = [(f"{v['observed']} observed" if isinstance(v, dict) else v)
+                 for k, v in row.items() if k != "claimed"]
+        lines.append(f"| {sid} | {row['claimed']} | " + " | ".join(cells) + " |")
+    lines += ["", "## The two-assessor estimate on the harm slices (an estimate, never a count of defects)", ""]
+    est = harm_estimates(run)
+    lines += [f"- {k}: " + (v if isinstance(v, str) else json.dumps(v["estimate"], sort_keys=True))
+              for k, v in sorted(est.items())] or ["- no harm slice's result is in the record"]
+    lines += ["", "## The completion states (P13.21), each with its minimum evidence class", ""]
+    for name, minimum in COMPLETION_STATES.items():
+        s = states.get(name) if isinstance(states.get(name), dict) else {}
+        said = (f"reached ({s.get('evidence_class')}: {s.get('evidence')})" if s.get("reached") is True else
+                "not reached")
+        need = COMMERCIAL_RELEASE_NEEDS if name == "commercial_release" else minimum
+        lines.append(f"- {name.replace('_', ' ')}: {said}; minimum: {need}")
+    lines += ["", FU_1990, ""]
+    return "\n".join(lines)
+
+
+def report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any], states: Dict[str, Any],
+           out: Path, register: Optional[Dict[str, Any]] = None) -> Path:
+    """Write the qualification record to `out`, a NEW file: refused (ValueError, nothing written) over an existing
+    file, a pinned ledger edition, or a completion state written beyond its evidence."""
+    out = Path(out)
+    if out.exists():
+        raise ValueError(f"{out} exists: the record is written to a new file, never over one")
+    if out.resolve() in {p.resolve() for p in _pinned_editions()} or re.match(r"VISION_FIDELITY_LEDGER", out.name):
+        raise ValueError("an edition of the vision fidelity ledger is never written by the report: earlier ledgers "
+                         "stay byte-identical")
+    bad = state_refusals(states, register)
+    if bad:
+        raise ValueError("; ".join(bad))
+    out.write_text(render_report(computed, census, run, states), encoding="utf-8", newline="\n")
+    return out
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["report"]:
+        return _report_main(argv[1:])
     ap = argparse.ArgumentParser(description=HEADING)
     ap.add_argument("run")
     ap.add_argument("census")
@@ -440,6 +599,35 @@ def main(argv: Optional[List[str]] = None) -> int:
                 json.loads(ac.RESULTS.read_text(encoding="utf-8")), pf.load(),
                 json.loads(Path(a.smoke).read_text(encoding="utf-8")) if a.smoke else None)
     print(json.dumps(got, indent=1, ensure_ascii=False))
+    return 0
+
+
+def _report_main(argv: List[str]) -> int:
+    """python scripts/audit_gates.py report RUN.json CENSUS.json --states STATES.json --out NEW.md [--sandbox ...]"""
+    ap = argparse.ArgumentParser(description=REPORT_HEADING)
+    ap.add_argument("run")
+    ap.add_argument("census")
+    ap.add_argument("--sandbox", action="append", default=[], metavar="CONF=R")
+    ap.add_argument("--smoke")
+    ap.add_argument("--states", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    ac = _ac()
+    boxes: Dict[str, Optional[Path]] = {}
+    for x in a.sandbox:
+        k, _, v = x.partition("=")
+        boxes[k] = Path(v) if v else None
+    from agentic_core import plan_followups as pf
+    run = json.loads(Path(a.run).read_text(encoding="utf-8"))
+    census = json.loads(Path(a.census).read_text(encoding="utf-8"))
+    try:
+        got = gates(run, census, boxes, json.loads(ac.RESULTS.read_text(encoding="utf-8")), pf.load(),
+                    json.loads(Path(a.smoke).read_text(encoding="utf-8")) if a.smoke else None)
+        out = report(got, census, run, json.loads(Path(a.states).read_text(encoding="utf-8")), Path(a.out))
+    except ValueError as exc:
+        print(f"REFUSED: {exc}")
+        return 2
+    print(f"wrote {out}")
     return 0
 
 

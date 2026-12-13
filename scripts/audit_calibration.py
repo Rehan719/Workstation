@@ -27,6 +27,8 @@ plant's text is in the tree exactly once, in this kit (never in the tester set, 
     python scripts/audit_calibration.py backend --into R --configuration C [--kit K]   # FU-2461: the audited backend
                                                                       # as a tester sandbox; then tester_sandbox serve R
     (validate, sandbox, score and seal take --kit: support or a harm slice's kit, W2803; validate --kit all)
+    python scripts/audit_calibration.py selfcheck                     # W2823: the instruments calibrate themselves:
+                                                                      # each meta-plant, in a copy outside the repo
 
 ONE KIT PER HARM SLICE (W2803, V04, merged round G02; P13.3): docs/audit_kits/<name>.json for support and each harm
 slice of HARM_KITS (isolation, money, children, care, religion, governance), in the existing schema, one calibration
@@ -997,6 +999,164 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     return out
 
 
+# ── W2823 (V13, P13.23; merged round G43) - THE INSTRUMENTS CALIBRATE THEMSELVES ─────────────────────────────────────
+#  selfcheck makes a COPY of the instruments in a temporary folder outside the repository (never the tree), and in that
+#  copy makes each meta-plant: an instrument patched so it would accept what it must refuse, or an input planted that it
+#  must refuse. Each is run through its own guard (a probe in a fresh Python process whose `scripts` package is the
+#  copy's): a patched instrument is CAUGHT when its guard, green on the unpatched copy, goes red on the patched one; a
+#  planted input is CAUGHT when the unpatched copy flags it, and the guard's clean input is not flagged (no false
+#  alarm). selfcheck passes only when every meta-plant is caught and every control holds; it runs nothing else, starts
+#  no server, calls no model and writes nothing in the tree. A patch's text and its replacement are written here in
+#  pieces, so neither the line it finds nor the patched line appears whole in any tracked file; the copy is removed
+#  after.
+SELFCHECK_FILES = ("scripts/audit_completeness.py", "scripts/audit_gates.py", "scripts/audit_calibration.py",
+                   "scripts/tester_sandbox.py",
+                   "agentic_core/model_tag.py")     # read from its file by audit_calibration.py (G04), not imported
+#  each guard: Python run in the copy, given VARIANT ("bad" or "clean") and ROOT (a scratch folder of the copy's), that
+#  prints {"flagged": true|false}: whether the instrument refused the variant's input
+SELFCHECK_GUARDS: Dict[str, str] = {
+    "completeness_refuses_an_empty_slice": (
+        "from scripts import audit_completeness as c\n"
+        "routes = [] if VARIANT == 'bad' else ['GET /api/v1/x']\n"
+        "cm = 'a' * 40\n"
+        "run = {'measured_commit': cm, 'configurations': {n: {'ran': True, 'slices': [{'region': 's', "
+        "'status': 'ok', 'surfaces_exercised': {'routes': routes, 'files': []}, 'hit_the_cap': False, "
+        "'unlisted_findings': 0, 'measured_commit': cm}]} for n in c.CONFIGURATIONS}}\n"
+        "got = c.reasons(run, ['s'], cm, known=lambda _c: True)\n"
+        "flagged = any('examined nothing' in r for r in got)\n"),
+    "gate_b_refuses_a_log_missing_a_claimed_route": (
+        "from scripts import audit_gates as g\n"
+        "rows = [{'method': 'GET', 'route': '/api/v1/y'}] + ([] if VARIANT == 'bad' else "
+        "[{'method': 'GET', 'route': '/api/v1/x'}])\n"
+        "census = {'slices': [{'id': 's', 'routes': ['GET /api/v1/x'], 'pages': []}]}\n"
+        "got = g.gate_b({'configurations': {'floor': {'slices': []}}}, 'floor', census, {'rows': rows})\n"
+        "flagged = got['state'] != g.PASS\n"),
+    "fingerprints_differ_when_an_input_differs": (
+        "from scripts import audit_calibration as ac\n"
+        "a = {k: 'same' for k in ac.FINGERPRINT_INPUTS if k != 'agents'}\n"
+        "b = dict(a, workflow='other') if VARIANT == 'bad' else dict(a)\n"
+        "flagged = 'workflow' in ac.fingerprint_differences(a, b)\n"),
+    "a_holdout_file_in_a_copy_is_found": (
+        "import pathlib\n"
+        "from scripts import tester_sandbox as sb\n"
+        "code = pathlib.Path(ROOT) / ('code_' + VARIANT)\n"
+        "(code / 'docs').mkdir(parents=True, exist_ok=True)\n"
+        "if VARIANT == 'bad':\n"
+        "    (code / 'docs' / 'AUDIT_HOLDOUT_COMMITMENTS.json').write_text('{}', encoding='utf-8')\n"
+        "flagged = 'docs/AUDIT_HOLDOUT_COMMITMENTS.json' in sb.answer_files_in(code)\n"),
+}
+#  the meta-plants: P13.23's four, and the two inputs' instruments patched as well
+META_PLANTS: List[Dict[str, Any]] = [
+    {"id": "completeness-accepts-an-empty-slice", "kind": "patch", "file": "scripts/audit_completeness.py",
+     "find": ("            if _exercised(r) ", "== 0:"), "replace": ("            if _exercised(r) ", "< 0:"),
+     "guard": "completeness_refuses_an_empty_slice",
+     "says": "audit_completeness patched to accept a slice that examined nothing"},
+    {"id": "gate-b-fed-a-log-missing-a-claimed-route", "kind": "input", "file": "scripts/audit_gates.py",
+     "guard": "gate_b_refuses_a_log_missing_a_claimed_route",
+     "says": "gate B fed a sandbox request log missing a route the census claims"},
+    {"id": "gate-b-patched-to-ignore-a-missing-route", "kind": "patch", "file": "scripts/audit_gates.py",
+     "find": ("                missing.append(f\"{s.get('id')}: {r} ", "claimed, not observed\")"),
+     "replace": ("                missing.", "extend(())"), "guard": "gate_b_refuses_a_log_missing_a_claimed_route",
+     "says": "gate B patched so a claimed route absent from the log is not counted"},
+    {"id": "fingerprint-mismatch-accepted", "kind": "patch", "file": "scripts/audit_calibration.py",
+     "find": ("    out = [k for k in FINGERPRINT_INPUTS if k != \"agents\" and a.get(k) ", "!= b.get(k)]"),
+     "replace": ("    out = [k for k in FINGERPRINT_INPUTS if k != \"agents\" ", "and False]"),
+     "guard": "fingerprints_differ_when_an_input_differs",
+     "says": "the fingerprint comparison patched to accept a mismatch"},
+    {"id": "a-holdout-file-inside-the-sandbox", "kind": "input", "file": "scripts/tester_sandbox.py",
+     "guard": "a_holdout_file_in_a_copy_is_found",
+     "says": "the holdout commitments planted inside a sandbox copy"},
+    {"id": "answer-files-patched-to-drop-the-holdout", "kind": "patch", "file": "scripts/tester_sandbox.py",
+     "find": ("    \"docs/AUDIT_HOLDOUT_", "COMMITMENTS.json\",    # the holdout commitments (V03, W2802)"),
+     "replace": ("    # ", "(removed)"), "guard": "a_holdout_file_in_a_copy_is_found",
+     "says": "the answer files patched so a holdout file in a copy is not found"},
+]
+SELFCHECK_HEADING = "the instruments' self-check (W2823, P13.23): meta-plants in a copy, never in the tree"
+
+
+def _instrument_copy(into: Path, repo: Path = REPO) -> Path:
+    """The instruments copied into `into`/instruments (outside the repository), with their scripts folder only."""
+    root = Path(into) / "instruments"
+    for rel in SELFCHECK_FILES:
+        dst = root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes((Path(repo) / rel).read_bytes())
+    return root
+
+
+def _apply_meta_plant(root: Path, plant: Dict[str, Any]) -> None:
+    """A patch made in the copy only: its find text (joined from its pieces) must occur there exactly once."""
+    f = root / plant["file"]
+    text = f.read_bytes().decode("utf-8")
+    find = "".join(plant["find"])
+    if text.count(find) != 1:
+        raise ValueError(f"the meta-plant {plant['id']} no longer applies: its text is not in {plant['file']} once")
+    f.write_bytes(text.replace(find, "".join(plant["replace"])).encode("utf-8"))
+
+
+def _run_guard(root: Path, guard: str, variant: str, repo: Path = REPO) -> Optional[bool]:
+    """The guard in a fresh process whose `scripts` is the copy's (agentic_core, and any script not copied, from the
+    repository): whether it flagged the variant's input; None when it could not run."""
+    scratch = Path(root) / "scratch"
+    scratch.mkdir(exist_ok=True)
+    code = ("import json, sys\n"
+            f"sys.path[:0] = [{str(root)!r}, {str(repo)!r}]\n"
+            f"VARIANT = {variant!r}\nROOT = {str(scratch)!r}\n" + SELFCHECK_GUARDS[guard] +
+            "print(json.dumps({'flagged': bool(flagged)}))\n")
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONSTARTUP", "PYTHONHOME")}
+    r = subprocess.run([sys.executable, "-c", code], cwd=str(root), env=env, capture_output=True, text=True,
+                       timeout=120)
+    try:
+        return bool(json.loads(r.stdout.strip().splitlines()[-1])["flagged"])
+    except (ValueError, IndexError, KeyError):
+        return None
+
+
+def selfcheck(repo: Path = REPO, plants: Optional[List[Dict[str, Any]]] = None,
+              into: Optional[Path] = None) -> Dict[str, Any]:
+    """Every meta-plant made in a copy and run through its own guard; ok only when each is caught and each control
+    holds. The copy is made under `into` (default: a new temporary folder), never inside the repository."""
+    import shutil
+    import tempfile
+    plants = META_PLANTS if plants is None else plants
+    base = Path(tempfile.mkdtemp(prefix="w2823_selfcheck_")) if into is None else Path(into)
+    if Path(repo).resolve() in [base.resolve(), *base.resolve().parents]:
+        raise ValueError("the meta-plants are made only in a copy outside the repository")
+    out: List[Dict[str, Any]] = []
+    try:
+        clean = _instrument_copy(base / "clean", repo)
+        controls: Dict[str, Dict[str, Optional[bool]]] = {}
+        for g in sorted({p["guard"] for p in plants}):
+            controls[g] = {"bad": _run_guard(clean, g, "bad", repo), "clean": _run_guard(clean, g, "clean", repo)}
+        for i, p in enumerate(plants):
+            ctl = controls[p["guard"]]
+            holds = ctl["bad"] is True and ctl["clean"] is False
+            if p["kind"] == "patch":
+                copy = _instrument_copy(base / f"plant_{i}", repo)
+                _apply_meta_plant(copy, p)
+                got = _run_guard(copy, p["guard"], "bad", repo)
+                caught = got is False or got is None
+                said = ("caught: its guard went red on the patched copy" if caught else
+                        "MISSED: its guard stayed green on the patched copy")
+            else:
+                got = ctl["bad"]
+                caught = got is True
+                said = ("caught: the instrument refused the planted input" if caught else
+                        "MISSED: the instrument accepted the planted input")
+            out.append({"id": p["id"], "kind": p["kind"], "file": p["file"], "guard": p["guard"], "says": p["says"],
+                        "control_holds": holds, "caught": caught and holds,
+                        "said": said if holds else "the control did not hold: the guard flags the clean input, or "
+                                                   "misses the bad one on the unpatched copy"})
+    finally:
+        if into is None:
+            shutil.rmtree(base, ignore_errors=True)
+    ok = bool(out) and all(r["caught"] for r in out)
+    return {"heading": SELFCHECK_HEADING, "plants": out, "ok": ok,
+            "said": (f"every meta-plant caught ({len(out)} of {len(out)})" if ok else
+                     f"NOT CALIBRATED: {sum(1 for r in out if not r['caught'])} of {len(out)} meta-plant(s) not "
+                     "caught or their control not holding")}
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1040,7 +1200,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     fi = sub.add_parser("fingerprint")
     fi.add_argument("--configuration", required=True, choices=("floor", "local_model"))
     fi.add_argument("--local-model")
+    sub.add_parser("selfcheck", help="W2823: the meta-plants, in a copy of the instruments outside the repository")
     a = ap.parse_args(argv)
+    if a.cmd == "selfcheck":
+        got = selfcheck()
+        print(json.dumps(got, indent=1))
+        return 0 if got["ok"] else 1
     if a.cmd == "show":
         return _show_main(Path(a.code), a.kit)
     _repo_on_path()

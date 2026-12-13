@@ -1,0 +1,11 @@
+{
+ "about": "W2821a (V08a, P13.15; merged round G43): the cost section's entries for the Owner briefing. An entry carries a figure only with its source: the Owner's dated record (a ruling or a quotation the Owner recorded) or a dated primary source (a row of docs/SOURCES.json). Without one it says to_be_quoted or unsourced_estimate and carries no figure. AI cost is never typed here: it is read from the spend ledger.",
+ "entries": [
+  {"what": "the solicitor's one review before launch (privacy notice, terms, the Law pages, a short look at the DPIA)", "figure": "£500 + VAT, fixed fee", "source": {"kind": "owner record", "on": "2026-11-28", "said": "accepted by the Owner on 28 Nov (decision B3 of 11 Dec)"}},
+  {"what": "the outside model's monthly spend cap at the provider", "figure": "£20 a month", "source": {"kind": "owner record", "on": "2026-11-27", "said": "the Owner's ruling 3 of 27 Nov"}},
+  {"what": "the data protection fee", "state": "to_be_quoted", "said": "read the fee from the regulator's own page when it is paid (FU-1999)"},
+  {"what": "a penetration test", "state": "to_be_quoted", "said": "deferred until a listener or remote door is switched on (decision B4)"},
+  {"what": "basic safeguarding training", "state": "to_be_quoted", "said": "after build complete, before invitations (FU-2076)"},
+  {"what": "the assurance reserve and the professional fee ranges in the seventh mandate", "state": "unsourced_estimate", "said": "nothing is budgeted from them (decision D8)"}
+ ]
+}

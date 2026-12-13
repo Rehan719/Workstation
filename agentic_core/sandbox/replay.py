@@ -163,27 +163,64 @@ def blinds_text(case: Dict[str, Any]) -> str:
     return "BLINDS = " + json.dumps([list(b) for b in case["blinds"]], indent=1, ensure_ascii=False) + "\n"
 
 
+def _spine_at(commit: str, tree: Optional[pathlib.Path] = None) -> Optional[str]:
+    import subprocess
+    try:
+        r = subprocess.run(["git", "show", f"{commit}:integration_tests/test_mvp_spine.py"],
+                           cwd=str(tree or ROOT), capture_output=True, timeout=300, shell=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
+
+
 def guard_source(case: Dict[str, Any], tree: Optional[pathlib.Path] = None) -> Optional[str]:
     """The landed guard's source: given in the case, or every test function of the fix's spine whose name starts with
-    the case's prefix (read from git at the fix's commit, never run here). None when it cannot be read."""
+    the case's prefix (read from git at the fix's commit, never run here). None when it cannot be read.
+    FU-2624 (merged round G43, riding W2015): with them, each top-level helper function the guard calls (and the
+    helpers those call) that the spine at the commit before the fix does not hold, placed before the guard, so a guard
+    that calls a helper its own round added is not red on the candidate for a reason that is not the candidate's."""
     g = case["guard"]
     if g.get("source"):
         return g["source"]
     import ast
-    import subprocess
-    try:
-        r = subprocess.run(["git", "show", f"{g['fix_commit']}:integration_tests/test_mvp_spine.py"],
-                           cwd=str(tree or ROOT), capture_output=True, timeout=300, shell=False)
-    except (OSError, subprocess.SubprocessError):
+    text = _spine_at(g["fix_commit"], tree)
+    if text is None:
         return None
-    if r.returncode != 0:
-        return None
-    text = r.stdout.decode("utf-8", "replace")
     lines = text.split("\n")
-    out = [ "\n".join(lines[n.lineno - 1 - len(n.decorator_list):n.end_lineno])
-            for n in ast.parse(text).body
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith(g["prefix"])]
-    return "\n\n\n".join(out) or None
+    body = [n for n in ast.parse(text).body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    src = lambda n: "\n".join(lines[n.lineno - 1 - len(n.decorator_list):n.end_lineno])   # noqa: E731
+    guards = [n for n in body if n.name.startswith(g["prefix"])]
+    before_text = _spine_at(str(case.get("commit_before_fix") or ""), tree) if case.get("commit_before_fix") else None
+    held = set()
+    if before_text is not None:
+        try:
+            held = {n.name for n in ast.parse(before_text).body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        except SyntaxError:
+            held = set()
+    by_name = {n.name: n for n in body}
+    wanted, todo = [], list(guards)
+    while todo:
+        for c in ast.walk(todo.pop()):
+            name = c.func.id if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) else None
+            h = by_name.get(name) if name else None
+            if h is not None and not h.name.startswith(g["prefix"]) and h.name not in held and h not in wanted:
+                wanted.append(h)
+                todo.append(h)
+    helpers = sorted(wanted, key=lambda n: n.lineno)
+    out = [src(n) for n in helpers + guards]
+    return "\n\n\n".join(out) if guards else None
+
+
+def live_refusal(max_exposure: Optional[int] = None) -> str:
+    """W2015 (N08, P7.15 clause 3) - why a live replay may not start: LIVE_REFUSED, then the pre-flight's reason
+    (scripts/organism_preflight.py live_refusal: red, no maximum exposure set by the Owner, or, in this tree, the
+    first live run held as the Owner's act). It reads only; nothing is sent."""
+    try:
+        from scripts import organism_preflight as _pf2015
+        why = _pf2015.live_refusal(max_exposure)
+    except Exception as exc:                    # noqa: BLE001 - a pre-flight that cannot run is red
+        why = f"the pre-flight could not run ({exc.__class__.__name__})"
+    return f"{transcript_client.LIVE_REFUSED}: {why}"
 
 
 def _client(role: str, transcript: Optional[transcript_client.Transcript], case_id: str):
@@ -194,7 +231,7 @@ def _client(role: str, transcript: Optional[transcript_client.Transcript], case_
             raise Refused("a recorded-transcript run names no transcript")
         return transcript.for_case(case_id)
     if role == "live":
-        raise Refused(transcript_client.LIVE_REFUSED)
+        raise Refused(live_refusal())
     raise Refused(f"the model role {role!r} is not one of {transcript_client.ROLES}")
 
 
@@ -254,8 +291,9 @@ def run_case(case: Dict[str, Any], *, role: str, transcript: Optional[transcript
 def run(*, role: str, hypothesis: str, baseline: str, control: str, transcript: Any = None,
         cases: Optional[List[str]] = None, changes_loop: bool = False, set_path: Any = None,
         tree: Optional[pathlib.Path] = None, markers: Optional[List[str]] = None,
-        loop_root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
-    """One replay run (see the module). Returns the kept record."""
+        loop_root: Optional[pathlib.Path] = None, max_exposure: Optional[int] = None) -> Dict[str, Any]:
+    """One replay run (see the module). Returns the kept record. max_exposure (W2015): the Owner's most the first
+    live run may spend, in micro-units; read only by the live refusal."""
     for name, v in (("hypothesis", hypothesis), ("baseline", baseline), ("control", control)):
         if not isinstance(v, str) or len(v.strip()) < 10:
             raise Refused(f"the run states no {name}: a replay states its hypothesis, baseline and control before it "
@@ -271,7 +309,7 @@ def run(*, role: str, hypothesis: str, baseline: str, control: str, transcript: 
                       + ", ".join(c["id"] for c in chosen if c["held_out"]))
     t = transcript_client.Transcript(transcript) if transcript is not None else None
     if role == "live":
-        raise Refused(transcript_client.LIVE_REFUSED)
+        raise Refused(live_refusal(max_exposure))
     rid = "rp-" + uuid.uuid4().hex[:12]
     results = [run_case(c, role=role, transcript=t, job_id=f"{rid}-{i}", tree=tree, markers=markers)
                for i, c in enumerate(chosen)]
@@ -352,7 +390,7 @@ def run_held_out(case: Dict[str, Any], *, sealed_sha256: str, role: str, hypothe
     if not any(e["sealed_sha256"] == sealed_sha256 for e in s["held_out_sealed"]):
         raise Refused("this sealed file is not one the set records (sealed by the Owner's command)")
     if role == "live":
-        raise Refused(transcript_client.LIVE_REFUSED)
+        raise Refused(live_refusal())
     t = transcript_client.Transcript(transcript) if transcript is not None else None
     rid = "rh-" + uuid.uuid4().hex[:12]
     r = run_case(case, role=role, transcript=t, job_id=rid, tree=tree, markers=markers)

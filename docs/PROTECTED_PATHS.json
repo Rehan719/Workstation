@@ -512,6 +512,38 @@
   {
    "glob": "agentic_core/statement_text.py",
    "why": "the sole-trader pack's and the migration's bank-reading helpers (merged round G30, W3114): integer pence read from text, header-finding and the masking of a sort code and account number; a loop that could edit it could read money through a float or keep a bank detail unmasked"
+  },
+  {
+   "glob": "scripts/organism_preflight.py",
+   "why": "the Owner's pre-flight before the outside model is used (W2015, merged round G43; P7.15): it reads the key by presence and shape only and sets nothing, and the first live run is refused while it is red; a loop that could edit it could print a secret or pass a red check"
+  },
+  {
+   "glob": "scripts/regulatory_register.py",
+   "why": "the regulatory applicability register's check (W2809, merged round G43; P13.16): no row is not required from absence, and every unresolved row keeps its release item open; a loop that could edit it could drop a release row for children, money or religious content"
+  },
+  {
+   "glob": "docs/REGULATORY_APPLICABILITY.json",
+   "why": "the regulatory applicability register (W2809, merged round G43; P13.16): a status moves only on the Owner's dated record of a professional's answer; a loop that could edit it could resolve a row and lift its release item"
+  },
+  {
+   "glob": "scripts/assurance_stale.py",
+   "why": "the staleness marks after any product change (W2814, merged round G43; P13.14): gate D reads them; a loop that could edit it could map a fix to no slice"
+  },
+  {
+   "glob": "docs/AUDIT_STALENESS.json",
+   "why": "the staleness table (W2814, merged round G43; P13.14): which slices a changed file makes stale; a loop that could edit it could leave a fixed slice's old evidence standing"
+  },
+  {
+   "glob": "scripts/audit_calibration.py",
+   "why": "the audit's calibration and the instruments' self-check (W1790; W2823, merged round G43; P13.23): the meta-plants are made only in a copy; a loop that could edit it could weaken a guard of the instruments that judge it"
+  },
+  {
+   "glob": "scripts/owner_briefing.py",
+   "why": "the Owner briefing's maker (W2821a, merged round G43; P13.15): no figure without a dated source or the Owner's record, no organisation named, no claim; a loop that could edit it could put an unsourced figure before the Owner"
+  },
+  {
+   "glob": "docs/briefing/**",
+   "why": "the Owner briefing's template and cost entries (W2821a, merged round G43; P13.15): a figure only with its dated source or the Owner's record"
   }
  ],
  "settings": [

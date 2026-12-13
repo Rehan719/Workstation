@@ -1131,6 +1131,54 @@ the longest prompt the run's set sends and of its reply, counted from the set as
 `agentic_core/api/care_reviewer.py`), so it moves when the set or the register moves; E-M41's second part measures each
 reviewer's figure and writes it down when it lands. This guide types no figure.
 
+## The Owner's activation runbook (W2015, P7.15): the steps in order, the pre-flight, and the first live run
+
+This runbook describes the Owner's steps before the platform uses the outside model, and what checks them. It sets
+nothing: no switch, setting, record or hold is changed by reading it, by the pre-flight or by any round. Each step is
+the Owner's own act, in this order:
+
+1. Eligibility and role: at the provider's Console, the Owner's account is eligible for the role it is given, and the
+   Owner holds the Console role that may create keys and set limits.
+2. The linked organisation: the key is made in the organisation linked to this platform's records.
+3. A workspace of its own per purpose (the development worker's loop; the release machine's runtime role), each with
+   its own monthly spend limit set at the provider.
+4. Auto-reload off and the purchased balance zero, read in the Console and attested in the balance record (step 7).
+5. The key in the secret store only (never in chat, a file or the tree); the machine reads it at boot, and it is
+   rotated before it expires (FU-1946).
+6. The role's model setting: `WS_MODEL_DEVELOPMENT_PRINCIPAL` on the development worker, `WS_MODEL_RUNTIME_SMALL` on
+   the release machine (W2002; no file names a model and there is no default). The deprecated aliases are read for
+   one release only (FU-2231).
+7. The balance record entered: `python -m agentic_core.ai.balance_record set ...` with the amount and expiry read from
+   the Console, the two attestations, and the role bound to an entered price row (W2003).
+8. The ceiling set: the period's `--ceiling` in the same record (0, the default, admits nothing).
+
+THE PRE-FLIGHT: `python scripts/organism_preflight.py [--role development_principal|runtime_small]`, run on the
+machine that will make the calls. It checks the local side: the external switch read as on, the key present and of the
+provider's key shape (presence and shape only: no part of the key is ever printed, logged or stored), the provider
+order, the role's model named (said as named, never by its name), the effort, the balance record whole, fresh, attested,
+with a ceiling, an unexpired balance and the role bound to an entered row, the ledger readable (read only, nothing
+repaired), the permitted-use and provider-feature registers read whole with the role's use permitted and its quoted
+terms read within the sources' review window, and the stop proved on a copy of the suspension record. It then prints
+the steps only the Console shows, which it cannot check. Any check unmet: it says REFUSED, exits 1 and sets nothing.
+It connects to nothing.
+
+THE FIRST LIVE RUN (P7.15 clause 3, the Owner's act): replay cases only (`python scripts/replay_run.py --role live
+... --max-exposure AMOUNT`), with a maximum exposure the Owner sets. It cannot start while the pre-flight is red, nor
+without the maximum exposure; and in this tree it is refused even then, because the live run is the Owner's act and no
+round wires a live client (P7.15 HELD; carried into the audit's record with a dated note if not done by then). After
+it, the ledger is reconciled against the Console's figure for the run's window, which the Owner reads and types:
+`python -m agentic_core.ai.balance_record reconcile-window AMOUNT --from START --to END --from-console`; the difference
+is recorded (data/spend/reconciliations.jsonl) whatever it is, and changes no admission. Any expansion beyond replay
+cases is only on the Owner's word.
+
+THE ONE ACTIVATION AND RELEASE LIST: the activation items (kind "activation") are rows of
+docs/BEFORE_PUBLIC_RELEASE.json beside every other item before public release; there is no second list. Each stays
+open until the Owner's dated record; this runbook signs off nothing.
+
+THE GATEWAY'S PACING OVER HTTP (FU-2132): `GET /api/v1/organism/gateway-pacing`, an administrator's read, serves the AI
+gateway's wait record, so `scripts/release_caps_measure.py` reads it before and after a run and keeps the pacing apart
+from every route's time.
+
 ## The Owner's local preview (W3400, P6.21): a command on the laptop, never a setting
 
 `python -m agentic_core.preview on` shows the Owner, on their own laptop only, every built feature held from the public

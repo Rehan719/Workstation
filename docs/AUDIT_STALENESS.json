@@ -1,0 +1,66 @@
+{
+ "about": "W2814 (V13, P13.14; merged round G43): THE STALENESS TABLE. After the final audit, any edit to the product (a found-defect fix) makes the evidence of the slices it touches stale, to be re-assessed before any public release; a stale slice cannot support gate D (scripts/audit_gates.py). scripts/assurance_stale.py reads a diff (git, between the audited commit and a later one), maps each changed file to slices by this table, and appends stale marks to docs/assurance/STALE_MARKS.json (append-only, hash-chained). There is no scheduled job: a person runs it. The order: a file that is not product changes no slice; a rule below decides first; else a slice's own router modules and page folders (docs/AUDIT_SLICES.json) decide; a product file no rule or slice names marks EVERY slice (fail closed).",
+ "product": [
+  "agentic_core/",
+  "apps/",
+  "deploy/",
+  "Dockerfile",
+  "docker-compose.yml",
+  "docker-compose.prod.yml",
+  "requirements.txt",
+  "pyproject.toml",
+  "poetry.lock",
+  "render.yaml",
+  "docs/HOLDS_REGISTER.json",
+  "docs/BEFORE_PUBLIC_RELEASE.json",
+  "docs/SCHOLAR_REVIEW_LIST.json",
+  "docs/PERMITTED_USE.json",
+  "docs/PROVIDER_FEATURES.json",
+  "docs/PROVIDER_PRICES.json",
+  "docs/RETENTION_REGISTER.json",
+  "docs/SOURCES.json",
+  "docs/DESIGN_TOKENS.json"
+ ],
+ "pages_root": "apps/workstation-superapp/src/",
+ "rules": [
+  {
+   "glob": "agentic_core/holds.py",
+   "slices": "every",
+   "why": "every held site reads it"
+  },
+  {
+   "glob": "agentic_core/economy/*",
+   "slices": [
+    "economy",
+    "capital-pricing-payments",
+    "marketplace"
+   ],
+   "why": "the ledgers the money slices read"
+  },
+  {
+   "glob": "agentic_core/religious_domain/*",
+   "slices": [
+    "religion",
+    "quran-children-and-scholar"
+   ],
+   "why": "the Quran platform's own modules"
+  },
+  {
+   "glob": "agentic_core/science/*",
+   "slices": [
+    "science"
+   ],
+   "why": "Science's own modules"
+  },
+  {
+   "glob": "apps/workstation-superapp/src/App.tsx",
+   "slices": "every",
+   "why": "it routes every page"
+  },
+  {
+   "glob": "docs/*.json",
+   "slices": "every",
+   "why": "a register the running platform reads"
+  }
+ ]
+}

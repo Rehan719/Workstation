@@ -34175,8 +34175,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2015",
       "note": "",
       "slot_source": "P4.5 (the release machine's caps): the pacing read apart",
       "tier": 2,
@@ -34185,7 +34185,12 @@
         "file": "agentic_core/ai/gateway.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G43 (N08): GET /api/v1/organism/gateway-pacing, an administrator's read (spend_ledger's router behind require_admin), serves agentic_core/ai/gateway.py pacing_record(); scripts/release_caps_measure.py reads it over HTTP before and after a run and keeps what the run cost in pacing apart from every route's time. Held by test_fu2132_ (integration_tests/test_g43_launch.py). Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2133",
@@ -42365,8 +42370,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P7.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2015",
       "note": "",
       "slot_source": "P7.15's live run is replay cases only (N08, W2015 edits scripts/replay_run.py): the replay must read every case right before it",
       "tier": 3,
@@ -42375,7 +42380,12 @@
         "file": "scripts/replay_run.py",
         "by": "W2011",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G43 (riding W2015): agentic_core/sandbox/replay.py guard_source places, before the landed guard, each top-level helper it calls (and theirs) that the spine at the case's commit before the fix does not hold. Held by test_w2015_fu2624_ (integration_tests/test_g43_launch.py). Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2625",
@@ -43548,6 +43558,97 @@
       "closed_by": null,
       "note": "",
       "slot_source": "BM-16 (P16.19) owns the named products' export profiles and fixtures, the finance ones among them",
+      "tier": 3
+    },
+    {
+      "id": "FU-2751",
+      "title": "OWNER: say when the outside model's first live run is to happen; a round then wires the live replay client behind the pre-flight and your maximum exposure, and you run it and reconcile it",
+      "why": "W2015 (merged round G43, N08; P7.15 clause 3) built the runbook (docs/DEPLOYMENT.md, eight steps in order), the pre-flight (scripts/organism_preflight.py: it checks the local side, reports the key by presence and shape only, prints the Console-only steps and sets nothing) and the live run's refusals: a live replay is refused while the pre-flight is red, without your maximum exposure (--max-exposure), and in this tree always after that, because the first live run is your act and no round wires a live client before you say so. After it, python -m agentic_core.ai.balance_record reconcile-window records the difference against the Console whatever it is. Its activation items wait open on docs/BEFORE_PUBLIC_RELEASE.json. ACCEPT: your dated word to go (or that the outside model stays off for this release); then a round wires the client (two reviews), you run the replay cases within the exposure, and the reconciliation is recorded.",
+      "source": "W2015 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "scripts/organism_preflight.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2752",
+      "title": "OWNER: each of the seventeen regulatory applicability rows is answered by the professional it names, or you record that the release opens nothing it touches",
+      "why": "W2809 (merged round G43, V12; P13.16) made docs/REGULATORY_APPLICABILITY.json: every row unresolved by default (each money kind, Care's medical purpose, children's online safety and the children's code, the data protection fee, DPIAs and complaints, Law's reserved activities, incorporation at trigger 1, the EU rules before any EU audience). Information, not advice; it claims nothing. Each keeps an item of kind regulatory open on docs/BEFORE_PUBLIC_RELEASE.json, and no round resolves one. Most fall within the one solicitor's review (decision B3, FU-1817). ACCEPT: each row's status moved only by your dated record of the professional's answer (owner_record: the document's digest and the day) with a dated primary source, or its item signed off by your record that the release opens nothing it touches.",
+      "source": "W2809 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2753",
+      "title": "The instruments' self-check is run once before M48 and its result recorded before any counted run",
+      "why": "W2823 (merged round G43, V13; P13.23) built python scripts/audit_calibration.py selfcheck: six meta-plants made in a copy of the instruments outside the repository, each caught by its own guard (6 of 6 on this tree). The re-plan of 6 Dec says it runs once before M48 and its result is recorded before any counted run; no round has run it for the record, and no field of the audit's record holds its result yet. ACCEPT: the audit's opening (M48) runs selfcheck on the audit's commit and records its result (all caught) before the counted calibration and the holdout run; a result with any meta-plant missed refuses the counted run.",
+      "source": "W2823 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "scripts/audit_calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the re-plan of 6 Dec (V13): selfcheck runs once before M48, its result recorded before any counted run; P13.19 is the audit's opening",
+      "tier": 2
+    },
+    {
+      "id": "FU-2754",
+      "title": "Nine regulatory applicability rows name no primary source read in the tree: the data protection fee, medical device software, payment and e-money services, client money, investment, tokens, pooled funds and the EU cyber resilience rules",
+      "why": "W2809 (merged round G43) wrote each row's sources from docs/SOURCES.json as it stands; nine rows have none read (uk-dp-fee, uk-care-intended-purpose, uk-money-simulated-wst, uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-tokenisation, uk-money-swf, eu-cyber-resilience), and two cite pages read for something else (investment: one chapter read for credit broking; incorporation: the business names chapter). A row is never resolved without a dated primary source, so these cannot be resolved as they stand. ACCEPT: each source read from its publisher's own page, entered in docs/SOURCES.json with its date, and named on its row (the rows stay unresolved: only the Owner's record resolves one).",
+      "source": "W2809 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register: a row's primary source read and dated",
+      "tier": 3
+    },
+    {
+      "id": "FU-2755",
+      "title": "The audit's code gate does not wait for the Phase 13 items the re-plan of 6 Dec moved before it (P13.14, P13.16, P13.23 among them), and the record-makers' item P13.24 is not chartered",
+      "why": "The re-plan of 6 Dec (replan_build_before_audit, V08a and the brief changes) says AUDIT_GATE_ITEMS gains P13.4, P13.6, P13.9, P13.13, P13.14, P13.16, P13.17, P13.22, P13.23 and a new P13.24 (the audit's record-makers built before it). G43 built P13.14, P13.16 and P13.23's work and V08a's record-makers (PROGRESS lines on P13.15, P13.20 and P13.21) without widening the gate or chartering P13.24: test_w2822_ holds the code gate to the eight core items and Phase 13 to its 22 items, so either change is a charter's, with that guard changed on purpose. ACCEPT: the gate's items and P13.24 decided by the round that charters them, test_w2822_ changed on purpose with it, or this row dropped with the reason.",
+      "source": "W2820 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/plan_followups.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the final audit's code gate (P5.22) and Phase 13's charter",
       "tier": 3
     }
   ],

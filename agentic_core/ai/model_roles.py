@@ -127,6 +127,16 @@ def resolve(role: str, provider: Optional[str] = None, keyed: Optional[List[str]
             "why": NO_MODEL + f" ({' or '.join(tries) or setting_name(role)} is not set)"}
 
 
+def named(role: str, provider: Optional[str] = None, keyed: Optional[List[str]] = None) -> Dict[str, Any]:
+    """W2015 (N08, P7.15 clause 2) - whether a model is named for `role` and by which setting, for the pre-flight
+    (scripts/organism_preflight.py): PRESENCE ONLY. The model's name is never returned, so nothing that prints this
+    prints a model; a deprecated alias is said as such."""
+    r = resolve(role, provider, keyed)
+    return {"role": role, "named": bool(r["model"]), "setting": r["setting"],
+            "deprecated_alias": bool(r["model"]) and r["setting"] in {v for al in ALIASES.values() for v, _ in al},
+            "why": NO_MODEL if not r["model"] else f"named by {r['setting']}"}
+
+
 def effort_for(role: str, provider: str = "anthropic") -> Dict[str, Any]:
     var = "WS_EFFORT_" + role.upper()
     v = _setting(var).lower()

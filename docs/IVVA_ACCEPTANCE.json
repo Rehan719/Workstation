@@ -187,14 +187,11 @@
    "test": "a correction triggers requalification",
    "owner": {
     "guards": [
+     "test_w2814_",
      "test_w2805_"
-    ],
-    "round": "G43",
-    "briefs": [
-     "W2814"
     ]
    },
-   "negative": "a changed file marks its slices' evidence stale and a stale entry fails gate D (G43, V13 W2814, not yet landed); the independent retest is W2805's"
+   "negative": "a changed file marks its slices' evidence stale and a stale entry fails gate D (G43, V13 W2814); the independent retest is W2805's"
   },
   {
    "n": 19,

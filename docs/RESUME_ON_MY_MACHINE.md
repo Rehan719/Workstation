@@ -579,6 +579,17 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - After public release, five assurance proposals to say yes or no to (merged round G11, W2812): the status vector
     (FU-2661), entity manifests and dossiers (FU-2662), a cost register file (FU-2663), formal methods (FU-2664), and
     standards crosswalks beyond headings (FU-2665). Not asked before then; nothing is built until you say.
+  - Switching the outside model on, when you choose (FU-2751, merged round G43, W2015): follow the eight steps of
+    "The Owner's activation runbook" in docs/DEPLOYMENT.md in order, then run `python scripts/organism_preflight.py`
+    on the machine that will make the calls. It checks and sets nothing, never prints the key, and lists the steps
+    only the provider's Console shows. The first live run (replay cases only, within a maximum exposure you set) is
+    refused until you say go: a round then wires it, you run it, and `python -m agentic_core.ai.balance_record
+    reconcile-window` records the difference against the Console. Or say the outside model stays off for the release.
+  - The regulatory applicability register (FU-2752, merged round G43, W2809): seventeen questions in
+    docs/REGULATORY_APPLICABILITY.json, every one unresolved; most fall within the one solicitor's review. It is
+    information, not advice. A row moves only by your dated record of the professional's answer, and each open row
+    keeps an item open on the list before public release. `python scripts/owner_briefing.py render --out FILE` makes
+    a plain briefing of what is open, from the registers.
   - Renting a low-cost UK street (virtual office) address before public launch (FU-2475, W3401), as you ruled on 11
     December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
     your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in

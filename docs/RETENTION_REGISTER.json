@@ -3742,11 +3742,12 @@
     "spend/ledger.jsonl",
     "spend/balance_record.json",
     "spend/ledger.lock",
-    "spend/ledger.torn-*.jsonl"
+    "spend/ledger.torn-*.jsonl",
+    "spend/reconciliations.jsonl"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the ledger is written only for an outside call admitted in money (the switch off in the drive, and no record entered), and the record only by the Owner's command on the machine; no route writes either",
-   "kept": "kept by rule as the platform's money record (W2003): no person's data; it holds principals' role names and amounts only - each outside call's role, provider, use class, price row, token bounds, amounts in micro-units and instants and the reserving process's id, and the Owner's attested balance, expiry, ceiling, attestations and bindings (the role's model name as the Owner set it); a torn last line the Owner's repair moved aside; never a prompt, an answer, or a card or account detail",
+   "kept": "kept by rule as the platform's money record (W2003): no person's data; it holds principals' role names and amounts only - each outside call's role, provider, use class, price row, token bounds, amounts in micro-units and instants and the reserving process's id, and the Owner's attested balance, expiry, ceiling, attestations and bindings (the role's model name as the Owner set it); a torn last line the Owner's repair moved aside; the Owner's window reconciliations after a live run (W2015: the Console's figure, the ledger's and their difference); never a prompt, an answer, or a card or account detail",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
