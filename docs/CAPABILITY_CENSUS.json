@@ -3792,6 +3792,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/views",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/views",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/views",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/minimisation/status",
    "kind": "route",
    "owner": "agentic_core.api.minimisation",
@@ -13245,18 +13267,41 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/genesis/established",
+   "kind": "route",
+   "owner": "agentic_core.api.genesis",
+   "sources": [
+    "agentic_core/api/genesis.py#POST /api/v1/genesis/established",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/genesis/established",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/genesis/journey",
    "kind": "route",
    "owner": "agentic_core.api.genesis",
    "sources": [
     "agentic_core/api/genesis.py#POST /api/v1/genesis/journey",
     "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census evidence_id: DRIVEN",
     "agentic_core/api/resource_fabric.py#_REGISTRY genesis"
    ],
    "exists": true,
    "reached": "POST /api/v1/genesis/journey",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -14408,6 +14453,66 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/amend",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/assimilate",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/assimilate",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/assimilate",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/blueprint",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/blueprint",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/blueprint",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/blueprint/approve",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/blueprint/approve",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/blueprint/approve",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -18064,7 +18169,8 @@
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/enquiry",
     "agentic_core/route_inventory.py#mounted_paths",
-    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_enquiry"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/enquiry",
@@ -18075,7 +18181,8 @@
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
-   "nature": "not classified"
+   "nature": "real",
+   "nature_basis": "the endpoint of resource:science_enquiry: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
    "id": "route:POST /api/v1/science/experiment-design",
@@ -18455,7 +18562,8 @@
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/reviews",
     "agentic_core/route_inventory.py#mounted_paths",
-    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_review"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/reviews",
@@ -18466,7 +18574,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "narrative",
+   "nature_basis": "the endpoint of resource:science_review: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
    "id": "route:POST /api/v1/science/reviews/{review_id}/actions",
@@ -18515,7 +18624,8 @@
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/runs",
     "agentic_core/route_inventory.py#mounted_paths",
-    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_symbolic"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/runs",
@@ -18526,7 +18636,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "real",
+   "nature_basis": "the endpoint of resource:science_engine_symbolic: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
    "id": "route:POST /api/v1/science/runs/{run_id}/cancel",
@@ -18593,7 +18704,8 @@
    "owner": "agentic_core.api.science",
    "sources": [
     "agentic_core/api/science.py#POST /api/v1/science/verify",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_verify"
    ],
    "exists": true,
    "reached": "POST /api/v1/science/verify",
@@ -18602,7 +18714,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "real",
+   "nature_basis": "the endpoint of resource:science_verify: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
    "id": "route:POST /api/v1/sole-trader/ledger/confirm",
@@ -23069,6 +23182,294 @@
     "determinism": "deterministic",
     "licence_ref": "not checked",
     "data_class": "repository_text",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_engine_discrete_event",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Engine pack: discrete-event (SimPy)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_discrete_event",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_engine_discrete_event (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_engine_optimisation",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Engine pack: optimisation (OR-Tools; scipy.optimize the incumbent)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_optimisation",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_engine_optimisation (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_engine_symbolic",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Engine pack: symbolic (the grammar's own algebra)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_engine_symbolic",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_engine_symbolic (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_enquiry",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: enquiry (a verified literature list)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_enquiry",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_enquiry (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/enquiry",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_modelling",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: a model run",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_modelling",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_modelling (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_review",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: a recorded review",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_review",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_review (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/reviews",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_statistics",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: a statistics run",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_statistics",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_statistics (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/runs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:science_verify",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Science: verify a reference",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY science_verify",
+    "agentic_core/api/instrument_cell.py#availability's reading of science_verify (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/science/verify",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "person_entered",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -36022,7 +36423,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 366 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 367 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -36393,6 +36794,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -44960,7 +45362,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 631 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 632 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45582,6 +45984,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -45979,7 +46382,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 217 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 218 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46203,6 +46606,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.cadence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -48634,7 +49038,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 380 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 381 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49021,6 +49425,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
@@ -50064,7 +50469,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/interop/peer_auth.py and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50089,7 +50494,9 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/auth/second_factor.py",
-    "agentic_core/commercial/token_ledger.py"
+    "agentic_core/commercial/token_ledger.py",
+    "agentic_core/interop/peer_auth.py",
+    "agentic_core/interop/peers.py"
    ],
    "function": "supply chain",
    "lifecycle": "incumbent",
@@ -54206,7 +54613,7 @@
     "poetry.lock#scipy"
    ],
    "exists": true,
-   "reached": "agentic_core/science/model.py, agentic_core/science/runs.py, agentic_core/science/stats.py and 1 more",
+   "reached": "agentic_core/science/engines.py, agentic_core/science/model.py, agentic_core/science/runs.py and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54230,6 +54637,7 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
+    "agentic_core/science/engines.py",
     "agentic_core/science/model.py",
     "agentic_core/science/runs.py",
     "agentic_core/science/stats.py",
@@ -54359,7 +54767,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 3 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 4 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54387,6 +54795,7 @@
     "agentic_core/api/economy.py",
     "agentic_core/api/ops.py",
     "agentic_core/app_mvp.py",
+    "agentic_core/interop/listener_app.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
    ],
@@ -55039,7 +55448,7 @@
     "poetry.lock#uvicorn"
    ],
    "exists": true,
-   "reached": "Dockerfile (loads it), agentic_core/preview/__main__.py",
+   "reached": "Dockerfile (loads it), agentic_core/interop/listener_app.py, agentic_core/preview/__main__.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55064,6 +55473,7 @@
    "advisories": [],
    "imported_by": [
     "Dockerfile (loads it)",
+    "agentic_core/interop/listener_app.py",
     "agentic_core/preview/__main__.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -55182,6 +55592,176 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
+   "id": "protocol:A2A",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent2Agent, pinned 1.0.1",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#A2A"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:A2UI",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent-to-User Interface, pinned 1.0",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#A2UI"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:ACP_CLIENT",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent Client Protocol, pinned 1",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#ACP_CLIENT"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:ACP_COMMERCE",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agentic Commerce Protocol, pinned 2026-04-17",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#ACP_COMMERCE"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:ACP_COMMUNICATION_LEGACY",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent Communication Protocol (retired)",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#ACP_COMMUNICATION_LEGACY"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status retired_upstream: retired by its maintainers; not built; 0 schema file(s), 0 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:AG_UI",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent-User Interaction, pinned 1.0",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#AG_UI"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:AP2",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent Payments Protocol, pinned 0.2.0",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#AP2"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 0 schema file(s), 0 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:MCP",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Model Context Protocol, pinned 2026-07-28",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#MCP"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:WORKSTATION_LEGACY_A2A_V3",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "a 2026-03 internal sketch (not A2A)",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#WORKSTATION_LEGACY_A2A_V3"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status legacy_internal: an internal record named after a protocol; not spoken; 1 schema file(s), 0 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:WORKSTATION_LEGACY_ACP_V3",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "a 2026-03 internal sketch (not ACP)",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#WORKSTATION_LEGACY_ACP_V3"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status legacy_internal: an internal record named after a protocol; not spoken; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "volume:data",
@@ -56277,6 +56857,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/interop/peer_auth.py:nonce_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/peer_auth.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/peer_auth.py:nonce_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/peer_auth.py:nonce_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/mcp/ceilings.py:store_path",
    "kind": "store",
    "owner": "agentic_core/mcp/ceilings.py",
@@ -56576,6 +57187,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/org/comms.py:_messages_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/org/imported_people.py:_imported_path",
+   "kind": "store",
+   "owner": "agentic_core/org/imported_people.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/org/imported_people.py:_imported_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/imported_people.py:_imported_path"
     ]
    },
    "exists": true,
@@ -63535,6 +64177,7 @@
      "module:agentic_core/science/evidence.py",
      "module:agentic_core/science/exports.py",
      "module:agentic_core/science/hazard.py",
+     "module:agentic_core/science/qms_checks.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/quality.py",
      "route_group:agentic_core/api/care.py",
@@ -63803,7 +64446,7 @@
    "id": "route_group:agentic_core/api/genesis.py",
    "kind": "route_group",
    "owner": "agentic_core.api.genesis",
-   "what": "6 route path(s) whose handlers are written in agentic_core/api/genesis.py",
+   "what": "7 route path(s) whose handlers are written in agentic_core/api/genesis.py",
    "sources": [
     "agentic_core/api/genesis.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -63825,6 +64468,7 @@
      "module:agentic_core/api/_client_left.py",
      "module:agentic_core/api/develop_artefact.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/capability_scope.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
      "module:agentic_core/economy/generation_price.py",
@@ -63837,10 +64481,17 @@
      "module:agentic_core/facts.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/migration/__init__.py",
+     "module:agentic_core/migration/blueprint.py",
+     "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
+     "module:agentic_core/science/evidence.py",
+     "module:agentic_core/science/genesis_reads.py",
+     "module:agentic_core/science/hazard.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/quality.py",
      "route_group:agentic_core/api/board.py",
@@ -63969,6 +64620,8 @@
      "module:agentic_core/lab/record.py",
      "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/sandbox/runner.py",
+     "module:agentic_core/science/egress.py",
+     "module:agentic_core/science/engines.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/auth/core.py",
      "store:composition_runs.json"
@@ -64379,7 +65032,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "11 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "15 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -64393,7 +65046,10 @@
     "depends_on": [
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/migration/__init__.py",
+     "module:agentic_core/migration/assimilate.py",
+     "module:agentic_core/migration/blueprint.py",
      "module:agentic_core/migration/bundle.py",
+     "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/staging.py",
      "module:agentic_core/migration/tickets.py",
@@ -64822,6 +65478,7 @@
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
+     "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/change_control.py",
@@ -65262,6 +65919,10 @@
      "module:agentic_core/molecular/run_cost.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
+     "module:agentic_core/science/engines.py",
+     "module:agentic_core/science/enquiry.py",
+     "module:agentic_core/science/runs.py",
+     "module:agentic_core/science/verify.py",
      "module:agentic_core/vbs/quality.py",
      "route_group:agentic_core/api/business_plan.py",
      "route_group:agentic_core/api/capital_fund.py",
@@ -65452,6 +66113,7 @@
      "module:agentic_core/science/cus/scales.py",
      "module:agentic_core/science/dossier.py",
      "module:agentic_core/science/egress.py",
+     "module:agentic_core/science/engines.py",
      "module:agentic_core/science/enquiry.py",
      "module:agentic_core/science/evidence.py",
      "module:agentic_core/science/gmp_signoff.py",
@@ -66329,6 +66991,7 @@
     "depends_on": [
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/interop/versions.py",
      "module:agentic_core/vbs/backbone.py",
      "module:agentic_core/vbs/dcms.py",
      "module:agentic_core/vbs/qms.py",
@@ -70471,6 +71134,7 @@
      "agentic_core/science/evidence.py",
      "agentic_core/science/exports.py",
      "agentic_core/science/hazard.py",
+     "agentic_core/science/qms_checks.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/quality.py"
     ],
@@ -70634,6 +71298,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_scope.py",
      "agentic_core/config.py",
      "agentic_core/economy/entities.py",
      "agentic_core/economy/generation_price.py",
@@ -70646,11 +71311,18 @@
      "agentic_core/facts.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/migration/__init__.py",
+     "agentic_core/migration/blueprint.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/religious_domain/subject_screen.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/genesis_reads.py",
+     "agentic_core/science/hazard.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/quality.py"
     ],
@@ -70708,7 +71380,9 @@
      "agentic_core/config.py",
      "agentic_core/lab/record.py",
      "agentic_core/mcp/perimeter.py",
-     "agentic_core/sandbox/runner.py"
+     "agentic_core/sandbox/runner.py",
+     "agentic_core/science/egress.py",
+     "agentic_core/science/engines.py"
     ],
     "stores": [
      "store:composition_runs.json"
@@ -70910,7 +71584,10 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/migration/__init__.py",
+     "agentic_core/migration/assimilate.py",
+     "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
+     "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py"
@@ -71125,6 +71802,7 @@
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
+     "agentic_core/org/imported_people.py",
      "agentic_core/org/membership.py"
     ],
     "stores": [
@@ -71348,6 +72026,10 @@
      "agentic_core/organism/nervous.py",
      "agentic_core/organism/self_healing.py",
      "agentic_core/religious_domain/subject_screen.py",
+     "agentic_core/science/engines.py",
+     "agentic_core/science/enquiry.py",
+     "agentic_core/science/runs.py",
+     "agentic_core/science/verify.py",
      "agentic_core/vbs/quality.py"
     ],
     "stores": [
@@ -71432,6 +72114,7 @@
      "agentic_core/science/cus/scales.py",
      "agentic_core/science/dossier.py",
      "agentic_core/science/egress.py",
+     "agentic_core/science/engines.py",
      "agentic_core/science/enquiry.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/gmp_signoff.py",
@@ -71867,6 +72550,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/versions.py",
      "agentic_core/vbs/backbone.py",
      "agentic_core/vbs/dcms.py",
      "agentic_core/vbs/qms.py",
@@ -74153,6 +74837,66 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/__main__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/listener_app.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/owners_terminal.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/listener_app.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/peer_auth.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/peer_auth.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/peer_auth.py:nonce_path"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/peers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/versions.py",
+    "is": null,
+    "imports": [
+     "agentic_core/model_tag.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/lab/__init__.py",
     "is": null,
     "imports": [],
@@ -74256,6 +75000,18 @@
    },
    {
     "file": "agentic_core/lab/workers/docling_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/workers/ortools_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/workers/simpy_worker.py",
     "is": null,
     "imports": [],
     "stores": []
@@ -74557,6 +75313,7 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/use_register.py",
      "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/vsb.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/holds.py",
@@ -74691,6 +75448,33 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/assimilate.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/agreements.py",
+     "agentic_core/api/assets.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/__init__.py",
+     "agentic_core/migration/authority.py",
+     "agentic_core/migration/blueprint.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/imported_people.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/projects/api.py",
+     "agentic_core/religious_domain/subject_screen.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/authority.py",
     "is": null,
     "imports": [
@@ -74713,6 +75497,20 @@
      "agentic_core/migration/finance.py",
      "agentic_core/migration/screens.py",
      "agentic_core/statement_text.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/blueprint.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/ops/approvals.py"
     ],
     "stores": []
    },
@@ -75576,6 +76374,7 @@
     "file": "agentic_core/org/ai_participant.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/config.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/envelope.py"
@@ -75658,9 +76457,21 @@
     "stores": []
    },
    {
+    "file": "agentic_core/org/imported_people.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/migration/crosswalk.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/org/imported_people.py:_imported_path"
+    ]
+   },
+   {
     "file": "agentic_core/org/knowledge.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/config.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/envelope.py"
@@ -77152,6 +77963,15 @@
     ]
    },
    {
+    "file": "agentic_core/science/engines.py",
+    "is": null,
+    "imports": [
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/simulation/expr.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/science/enquiry.py",
     "is": null,
     "imports": [
@@ -77189,6 +78009,17 @@
      "agentic_core/science/library.py",
      "agentic_core/science/review.py",
      "agentic_core/science/runs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/science/genesis_reads.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/dossier.py",
+     "agentic_core/science/enquiry.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/hazard.py"
     ],
     "stores": []
    },
@@ -77348,6 +78179,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/science/qms_checks.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/exports.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/science/review.py",
     "is": null,
     "imports": [
@@ -77373,6 +78213,7 @@
      "agentic_core/runs_manifest.py",
      "agentic_core/sandbox/contain.py",
      "agentic_core/sandbox/runner.py",
+     "agentic_core/science/engines.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/hazard.py",
      "agentic_core/science/model.py",
@@ -77817,7 +78658,9 @@
    {
     "file": "agentic_core/vbs/backbone.py",
     "is": null,
-    "imports": [],
+    "imports": [
+     "agentic_core/interop/versions.py"
+    ],
     "stores": []
    },
    {
@@ -77866,6 +78709,7 @@
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
+     "agentic_core/science/qms_checks.py",
      "agentic_core/vbs/registry.py"
     ],
     "stores": []

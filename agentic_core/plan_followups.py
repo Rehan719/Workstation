@@ -363,7 +363,12 @@ ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P
                         + tuple(f"P14.{n}" for n in (*range(1, 15), 16))
                         #  G29's landing (FU-2758): P15.15 is after launch (rounds v2, section 4), so after the audit
                         + tuple(f"P15.{n}" for n in range(1, 20) if n != 15)
-                        + tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39)))}
+                        + tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39)))
+                        #  W3301 (merged round G13, 2026-12-13) - Phase 17 follows Phase 16, and by the Owner's ruling of
+                        #  2026-12-11 (about 21:40, W3401) its build items before launch are built before the audit
+                        #  (P5.22's dated line of W3301): P17.1-P17.36 less P17.24 (withdrawn) and the four the merged
+                        #  plan (rounds v2, section 4) places after launch. An order only, as W3024's.
+                        + tuple(f"P17.{n}" for n in range(1, 37) if n not in (12, 21, 24, 27, 34))}
 #  W3024 (2026-12-11) - the items after the audit, listed after P5.22: Phase 13's scripts and documents (W2822), and
 #  Phases 14 to 16's activation items, each the Owner's word or act. Moving P5.22 after Phase 16's build items would
 #  otherwise list these before the audit. An order only: no item here holds or releases anything. G29's landing (FU-2758):
@@ -371,7 +376,10 @@ ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P
 ORDERED_AFTER_AUDIT = {"P5.22": ("P13.4", "P13.6", "P13.9", "P13.13", "P13.14", "P13.15", "P13.16", "P13.17",
                                  "P13.18", "P13.19", "P13.20", "P13.21", "P13.22", "P13.23", "P14.15", "P14.17",
                                  "P15.15", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
-                                 "P16.29", "P16.30", "P16.31")}
+                                 "P16.29", "P16.30", "P16.31")
+                       #  W3301 (merged round G13): Phase 17's items after launch (P17.12, P17.21, P17.27, P17.34, by the
+                       #  merged plan's section 4) and its activation items, each the Owner's word or act (P17.37-P17.46)
+                       + ("P17.12", "P17.21", "P17.27", "P17.34") + tuple(f"P17.{n}" for n in range(37, 47))}
 
 
 def _phase_number(slot: str) -> int:

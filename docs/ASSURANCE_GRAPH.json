@@ -1509,7 +1509,8 @@
     "test_w2822_",
     "test_w3008_",
     "test_w3020_",
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3301_"
    ],
    "open_rows": 2
   },
@@ -1522,16 +1523,18 @@
     "test_w1900_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.2",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1900_",
+    "test_w1949_",
+    "test_w2205_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.3",
@@ -1542,26 +1545,29 @@
     "test_w1906_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.4",
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1905_",
     "test_w1908_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.5",
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1777_",
+    "test_w1778_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.6",
@@ -1572,7 +1578,7 @@
     "test_w1911_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.7",
@@ -1581,16 +1587,18 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.8",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w2213_",
+    "test_w2214_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.9",
@@ -1600,16 +1608,17 @@
     "test_w1918_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.10",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w1958_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.11",
@@ -1619,7 +1628,7 @@
     "test_w1786_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.12",
@@ -1628,7 +1637,7 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.13",
@@ -1637,16 +1646,17 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.14",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w3400_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.15",
@@ -1657,7 +1667,7 @@
     "test_w1717_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.16",
@@ -1669,7 +1679,7 @@
     "test_w1951_",
     "test_w1952_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.17",
@@ -1678,7 +1688,7 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.18",
@@ -1687,7 +1697,8 @@
    "guards": [
     "test_w1949_",
     "test_w1956_",
-    "test_w1957_"
+    "test_w1957_",
+    "test_w1957b_"
    ],
    "open_rows": 1
   },
@@ -1699,9 +1710,10 @@
     "test_w1717_",
     "test_w1949_",
     "test_w1950_",
-    "test_w1958_"
+    "test_w1958_",
+    "test_w2808_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.20",
@@ -1709,7 +1721,8 @@
    "done_by": null,
    "guards": [
     "test_w1949_",
-    "test_w1950_"
+    "test_w1950_",
+    "test_w2702_"
    ],
    "open_rows": 0
   },
@@ -2078,7 +2091,7 @@
   {
    "id": "P9.2",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2201",
    "guards": [
     "test_w2200_",
     "test_w2201_",
@@ -2089,7 +2102,7 @@
   {
    "id": "P9.3",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2202",
    "guards": [
     "test_w2202_",
     "test_w2203_",
@@ -2105,7 +2118,8 @@
    "guards": [
     "test_w2204_",
     "test_w2216_",
-    "test_w2600_"
+    "test_w2600_",
+    "test_w3112_"
    ],
    "open_rows": 2
   },
@@ -2123,7 +2137,7 @@
   {
    "id": "P9.6",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2206",
    "guards": [
     "test_w2206_",
     "test_w2600_"
@@ -2155,7 +2169,7 @@
   {
    "id": "P9.9",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2209",
    "guards": [
     "test_w2209_",
     "test_w2600_"
@@ -2165,7 +2179,7 @@
   {
    "id": "P9.10",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2210",
    "guards": [
     "test_w1777_",
     "test_w2210_",
@@ -2176,7 +2190,7 @@
   {
    "id": "P9.11",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2211",
    "guards": [
     "test_w2211_",
     "test_w2600_"
@@ -2253,7 +2267,7 @@
     "test_w2302_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 2
   },
   {
    "id": "P10.4",
@@ -2275,7 +2289,7 @@
     "test_w2304_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P10.6",
@@ -2469,20 +2483,24 @@
   {
    "id": "P10.24",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2327",
    "guards": [
+    "test_w1719_",
+    "test_w2327_",
     "test_w2600_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P10.25",
    "phase": "P10",
    "done_by": null,
    "guards": [
+    "test_w2328_",
+    "test_w2329_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P11.1",
@@ -2971,10 +2989,11 @@
    "done_by": null,
    "guards": [
     "test_w2702_",
+    "test_w2808_",
     "test_w2809_",
     "test_w2822_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P13.17",
@@ -3186,7 +3205,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P14.15",
@@ -3378,11 +3397,12 @@
   {
    "id": "P15.16",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3014",
    "guards": [
+    "test_w3014_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P15.17",
@@ -3579,20 +3599,22 @@
   {
    "id": "P16.13",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3111",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3111_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.14",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3112",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3112_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P16.15",
@@ -3678,7 +3700,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 6
+   "open_rows": 7
   },
   {
    "id": "P16.24",
@@ -3696,7 +3718,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P16.26",
@@ -3816,6 +3838,427 @@
    "done_by": null,
    "guards": [
     "test_w3024_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.1",
+   "phase": "P17",
+   "done_by": "W3300",
+   "guards": [
+    "test_w3300_",
+    "test_w3301_"
+   ],
+   "open_rows": 0
+  },
+  {
+   "id": "P17.2",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.3",
+   "phase": "P17",
+   "done_by": "W3302",
+   "guards": [
+    "test_w3301_",
+    "test_w3302_"
+   ],
+   "open_rows": 0
+  },
+  {
+   "id": "P17.4",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2111_",
+    "test_w3000_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.5",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2900_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.6",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.7",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.8",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2909_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.9",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.10",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.11",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.12",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.13",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.14",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.15",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.16",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.17",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2111_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.18",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.19",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.20",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2909_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.21",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.22",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3000_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.23",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2909_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.25",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2111_",
+    "test_w3200_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.26",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.27",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3200_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.28",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3200_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.29",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w2111_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.30",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.31",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.32",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.33",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.34",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.35",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.36",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.37",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.38",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.39",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.40",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.41",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.42",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.43",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.44",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.45",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3200_",
+    "test_w3301_"
+   ],
+   "open_rows": 1
+  },
+  {
+   "id": "P17.46",
+   "phase": "P17",
+   "done_by": null,
+   "guards": [
+    "test_w3301_"
    ],
    "open_rows": 1
   }
@@ -4184,7 +4627,7 @@
   },
   {
    "id": "entities",
-   "routes": 73,
+   "routes": 77,
    "pages": 7
   },
   {
@@ -4194,7 +4637,7 @@
   },
   {
    "id": "genesis",
-   "routes": 11,
+   "routes": 12,
    "pages": 6
   },
   {
@@ -4274,7 +4717,7 @@
   }
  ],
  "census": {
-  "routes": 1067,
+  "routes": 1072,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4289,13 +4732,14 @@
    "mcp_server_row": 9,
    "mcp_tool": 9,
    "page": 71,
+   "protocol": 10,
    "provider": 3,
    "realm": 4,
-   "resource": 77,
-   "route": 1067,
+   "resource": 85,
+   "route": 1072,
    "route_group": 125,
    "step": 29,
-   "store": 237,
+   "store": 239,
    "volume": 1
   }
  },
@@ -4310,7 +4754,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 20,
+   "boundaries": 22,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 8
@@ -4322,7 +4766,7 @@
   }
  },
  "retention": {
-  "rows": 237,
+  "rows": 239,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",
@@ -4796,7 +5240,10 @@
   },
   {
    "slice": "economy",
-   "requirements": [],
+   "requirements": [
+    "P9.4",
+    "P9.5"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"

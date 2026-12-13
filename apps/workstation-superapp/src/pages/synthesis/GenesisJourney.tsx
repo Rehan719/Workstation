@@ -41,6 +41,13 @@ interface JourneyResult {
   phase_1_conceptualisation: { cognitive_cascade: string; mjm_assessment: string; concept: string };
   stage_3_innovate_research?: string;   // §4.3 — best/latest approaches + innovative options
   research_basis?: string;              // W2300 (SC01, P10.1) - what stage 3 is: no retrieval, no evidence cutoff
+  //  W2327 (SC15, P10.24 cl 1) - the founder's own enquiry or dossier, read for stage 3: its verified list and cited
+  //  sentences with the evidence cutoff, in the records' own words (null when none was given)
+  research_evidence?: {
+    kind: string; id: string; evidence_cutoff: string; said: string;
+    verified: { source_id: string; title: string | null; levels: string[] }[];
+    cited_sentences: { sentence: string; cites: string[] }[];
+  } | null;
   // §4.5 — candidate solutions modelled + evidence-ranked → best selected.
   stage_5_model_simulate_rank?: {
     // W485 — `selected` is null when every candidate was vetoed; nothing is carried forward then.
@@ -268,6 +275,7 @@ export const GenesisJourney: React.FC = () => {
   });
   const [realm, setRealm] = useState(() => { const r = sp.get('realm') || 'enterprise'; return REALMS.includes(r) ? r : 'enterprise'; });
   // W619 (FU-502) — the Products axis is chosen here; null means none chosen, and then none is sent
+  const [evidenceId, setEvidenceId] = useState('');   // W2327 - an enquiry or dossier id of the founder's own, optional
   const [product, setProduct] = useState<string | null>(() => { const p = sp.get('product'); return p && (PRODUCTS as readonly string[]).includes(p) ? p : null; });
   const [running, setRunning] = useState(false);
   //  W1690 - a journey's answer set aside because who is signed in changed while it was out, said beside the button
@@ -484,8 +492,10 @@ export const GenesisJourney: React.FC = () => {
         // to a living VSB enterprise (W222 seam); else the journey stops at the blueprint (two-step establish).
         body: withAdultLearners(establishOnComplete
           ? { problem: idea, domain, realm, establish: true, entity_type: entityType, ...(product ? { product } : {}),
-              ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}) }   // W450 — the founder's name, when given
-          : { problem: idea, domain, realm, ...(product ? { product } : {}) }),
+              ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}),   // W450 — the founder's name, when given
+              ...(evidenceId.trim() ? { evidence_id: evidenceId.trim() } : {}) }   // W2327 - the founder's own evidence
+          : { problem: idea, domain, realm, ...(product ? { product } : {}),
+              ...(evidenceId.trim() ? { evidence_id: evidenceId.trim() } : {}) }),
       });
       if (!res.ok) {
         rememberGenesis({ running: null }, owner);   // W1254 - refused: nothing will be saved for it
@@ -1036,6 +1046,14 @@ export const GenesisJourney: React.FC = () => {
           {/* W628 (FU-537) — the choice is recorded with the journey and does not yet change how any stage runs */}
           <p data-testid="genesis-product-record-only" className="text-[9px] text-amber-400/80 mt-1">Recorded only: the product is saved with this journey and its entity, but no stage runs differently by product yet.</p>
         </div>
+        {/* W2327 (SC15, P10.24 cl 1) - stage 3 may read the founder's own evidence: one enquiry or dossier id, nothing else */}
+        <div>
+          <label htmlFor="genesis-evidence-id" className="text-[9px] font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Your evidence (optional)</label>
+          <input id="genesis-evidence-id" data-testid="genesis-evidence-id" value={evidenceId} maxLength={40}
+            onChange={e => setEvidenceId(e.target.value)} placeholder="enq-… or dos-…"
+            className="bg-surface border border-subtle rounded-lg text-[11px] text-ink px-3 py-2 w-56" />
+          <p className="text-[9px] text-ink-muted mt-1">An enquiry or a dossier of your own from the Science hub. Stage 3 reads its verified list and cited sentences with their evidence cutoff; never a run, never your library.</p>
+        </div>
         {/* §5 — one continuous workflow: optionally take the challenge all the way to a living VSB enterprise */}
         <div className="pt-2 flex flex-col @[560px]:flex-row @[560px]:items-end gap-3 flex-wrap">
           <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -1331,6 +1349,24 @@ export const GenesisJourney: React.FC = () => {
               </p>
               {/* W2300 (SC01, P10.1 cl 5) - beside the stage, in the server's words: no retrieval, no evidence cutoff */}
               {result.research_basis && <p data-testid="genesis-research-basis" className="text-[10px] text-amber-400 mb-2">{result.research_basis}</p>}
+              {/* W2327 (SC15, P10.24 cl 1) - the founder's own evidence beside the stage, in the records' own words */}
+              {result.research_evidence && (
+                <div data-testid="genesis-research-evidence" className="mb-3 border border-subtle rounded-lg p-2 bg-surface">
+                  <p data-testid="genesis-research-evidence-cutoff" className="text-[10px] text-ink">Evidence cutoff: {result.research_evidence.evidence_cutoff}</p>
+                  <ul className="mt-1 space-y-1">
+                    {result.research_evidence.cited_sentences.map((s, i) => (
+                      <li key={`s${i}`} data-testid="genesis-research-evidence-sentence" className="text-[10px] text-ink">{s.sentence}</li>
+                    ))}
+                  </ul>
+                  <ul className="mt-1 space-y-1">
+                    {result.research_evidence.verified.map(v => (
+                      <li key={v.source_id} data-testid="genesis-research-evidence-reference" className="text-[10px] text-ink-muted">
+                        {(v.title || v.source_id) + (v.levels.length ? ` (${v.levels.join('; ')})` : '')}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <PlainText text={result.stage_3_innovate_research} fold={fold} />
             </Card>
           )}

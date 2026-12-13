@@ -344,6 +344,9 @@ def message_shown(m: Dict[str, Any], vsb_id: str, user: Dict[str, Any], me: str,
            "acknowledged_by_you": any(a.get("account_id") == me for a in m.get("acks") or [] if isinstance(a, dict)),
            "links": [_link_shown(x, vsb_id, user, me, here) for x in m.get("links") or [] if isinstance(x, dict)]
            if not tomb else []}
+    if m.get("imported"):                               # BM-11 (W3112, G38) - a message imported from the source
+        out["imported"] = True
+        out["author_kind"] = "imported"
     if m.get("author_kind") == "ai":                    # W2206 (G17) - an AI's draft a person sent: AI, never a person
         out["author_kind"] = "ai"
         out["ai"] = {"label": m.get("ai_label"), "read": m.get("ai_read") or [],
@@ -732,6 +735,142 @@ def export_mine(vsb_id: str, me: str) -> List[Dict[str, Any]]:
                             "versions": [{"body": v.get("body"), "at": v.get("at")} for v in m.get("versions") or []
                                          if isinstance(v, dict)]})
     return out
+
+
+# ── BM-11 (W3112, merged round G38; P16.14; FU-2259): imported channels, and the BATCHED APPEND ─────────────────────
+#  An established business's channels and messages arrive through these two writers only (migration/assimilate.py).
+#  AN IMPORTED CHANNEL keeps the source's kind as far as it maps: an entity-wide channel is "announcements" (every member
+#  reads, as at the source); any other is a group or a direct channel naming NO account (its source members are imported
+#  people, no members: imported_members holds their Workstation ids), so nobody reads it until a person names its members
+#  - a private conversation is never opened wider than it was. AN IMPORTED MESSAGE keeps its author (author_ref: the
+#  imported person's Workstation id through the crosswalk, and their label as stated) and its ORIGINAL time, and is
+#  marked imported with its source reference; it names no account. Both are upserts keyed by the crosswalk's id: a rerun
+#  after a kill writes no second channel and no second message.
+#  FU-2259: append_batch reads the channel's document ONCE and writes it ONCE for a whole batch, so an import of n
+#  messages costs one whole-document write per channel per batch, not n; the per-post rewrite stays for a single post.
+IMPORTED_KINDS = {"public": "announcements", "announcement": "announcements", "announcements": "announcements",
+                  "everyone": "announcements", "direct": "direct", "dm": "direct", "private": "group",
+                  "group": "group", "team": "team", "project": "project"}
+IMPORTED_WHO = ("An imported channel is read as it was at its source: an entity-wide one by every member; any other by "
+                "the members a person names (its source members are imported people, who hold no account).")
+
+
+def imported_channel_id(ws_id: str) -> str:
+    import hashlib
+    return "ch-" + hashlib.sha256(str(ws_id).encode("utf-8")).hexdigest()[:12]
+
+
+def imported_message_id(ws_id: str) -> str:
+    import hashlib
+    return "msg-" + hashlib.sha256(str(ws_id).encode("utf-8")).hexdigest()[:12]
+
+
+def import_channel(vsb_id: str, ws_id: str, kind_as_stated: Any, title: Any, imported_members: List[str],
+                   *, mandate_id: str, source_ref: str, at: Optional[str] = None) -> Dict[str, Any]:
+    """One imported channel, an upsert by its Workstation id (the channel id is made from it)."""
+    kind = IMPORTED_KINDS.get(str(kind_as_stated or "").strip().lower(), "group")
+    t = " ".join(str(title or "").split())[:TITLE_CAP] or "an imported channel"
+    cid = imported_channel_id(ws_id)
+    path = _channels_path(vsb_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _lock(path):
+        doc = _read(path, _new_channels)
+        if not isinstance(doc.get("channels"), list):
+            raise Refused(503, "channels.json could not be read whole (no channel list). Nothing was written.")
+        row = next((c for c in doc["channels"] if isinstance(c, dict) and c.get("channel_id") == cid), None)
+        new = {"channel_id": cid, "kind": kind, "title": t, "created_by": None, "created_at": at or _now(),
+               "members": [], "posters": [], "archived_at": None, "imported": True, "ws_id": ws_id,
+               "source_ref": source_ref, "mandate_id": mandate_id, "kind_as_stated": str(kind_as_stated or "")[:40],
+               "imported_members": [str(x) for x in imported_members][:NAMED_CAP], "who_reads": IMPORTED_WHO}
+        if row is None:
+            doc["channels"].append(new)
+        elif not row.get("erased"):
+            keep = {k: row[k] for k in ("members", "posters", "archived_at") if k in row}
+            row.update({**new, **keep})
+            new = row
+        else:
+            new = row
+        _write(path, doc)
+    _log.info("org comms: channel imported %s/%s", vsb_id, cid)
+    return new
+
+
+def append_batch(vsb_id: str, channel_id: str, rows: List[Dict[str, Any]]) -> Dict[str, int]:
+    """FU-2259 - a batch of imported messages appended to one channel under ONE read and ONE write of its document.
+    Each row {ws_id, author_ref, author_label, body, at, source_ref, mandate_id}; a row whose message is there already
+    (its id is made from its ws_id) is kept as it is. A body out of bounds refuses the whole batch: nothing written."""
+    for r in rows:
+        b = str(r.get("body") or "")
+        if not b.strip() or len(b) > BODY_CAP:
+            raise Refused(422, f"an imported message's body is 1 to {BODY_CAP} characters; nothing was written")
+        if not re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", str(r.get("at") or "")):
+            raise Refused(422, "an imported message keeps its original time (UTC, e.g. 2026-01-02T03:04:05Z); nothing "
+                               "was written")
+    path = _messages_path(vsb_id, channel_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    added = kept = 0
+    with _lock(path):
+        doc = read_messages(vsb_id, channel_id)
+        have = {m.get("message_id") for m in doc["messages"] if isinstance(m, dict)}
+        for r in rows:
+            mid = imported_message_id(r["ws_id"])
+            if mid in have:
+                kept += 1
+                continue
+            doc["seq"] += 1
+            body = str(r["body"])
+            doc["messages"].append({
+                "message_id": mid, "channel_id": channel_id, "seq": doc["seq"], "author": None,
+                "author_kind": "imported", "author_ref": r.get("author_ref"),
+                "author_label": str(r.get("author_label") or "an imported person")[:120], "body": body,
+                "reply_to": None, "idempotency_key": None, "versions": [{"body": body, "at": r["at"]}],
+                "tombstone": None, "needs_ack": False, "acks": [], "links": [], "at": r["at"], "imported": True,
+                "ws_id": r["ws_id"], "source_ref": r.get("source_ref"), "mandate_id": r.get("mandate_id")})
+            have.add(mid)
+            added += 1
+        if added:
+            _write(path, doc)
+    _log.info("org comms: %s imported message(s) appended %s/%s in one write", added, vsb_id, channel_id)
+    return {"added": added, "kept": kept, "writes": 1 if added else 0}
+
+
+def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> int:
+    """One data subject's erasure (migration/assimilate.py's row of the one journal): each imported message they wrote,
+    or that names them as author, blanked with its versions and given the tombstone; each imported channel's member
+    reference taken out. Every record keeps its place."""
+    want = set(ws_ids)
+    n = 0
+    folder = _messages_path(vsb_id, "x").parent
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        with _lock(path):
+            doc = read_messages(vsb_id, path.stem)
+            k = 0
+            for m in doc["messages"]:
+                if isinstance(m, dict) and m.get("imported") and (m.get("ws_id") in want or m.get("author_ref") in want) \
+                        and not m.get("erased"):
+                    m.update({"author_ref": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
+                              "erased": True, "tombstone": {"by_role": "erased", **dict(tomb)}})
+                    k += 1
+            if k:
+                _write(path, doc)
+            n += k
+    path = _channels_path(vsb_id)
+    if path.exists():
+        with _lock(path):
+            doc = _read(path, _new_channels)
+            k = 0
+            for c in doc.get("channels") or []:
+                if isinstance(c, dict) and c.get("imported"):
+                    was = list(c.get("imported_members") or [])
+                    c["imported_members"] = [x for x in was if x not in want]
+                    k += len(was) - len(c["imported_members"])
+                    if c.get("ws_id") in want and not c.get("erased"):
+                        c.update({"title": "[erased]", "erased": True, "tombstone": dict(tomb)})
+                        k += 1
+            if k:
+                _write(path, doc)
+            n += k
+    return n
 
 
 # ── the erasure (agentic_core/retention.py calls these) ────────────────────────────────────────────────────────────

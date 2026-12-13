@@ -343,7 +343,7 @@
   },
   {
    "glob": "agentic_core/migration/**",
-   "why": "Phase 16's migration package (W3129, W3103; merged round G08; P16.1-P16.3; and merged round G16, W3105-W3107, P16.5-P16.9): the customer's mandate, the synthetic-only rule and the real-import gate, the upload ticket, execution under authority, the source contract, the screens and limits every untrusted file passes, the staging zones and quarantine, the mapping specification and the identity crosswalk; and merged round G24 (W3108-W3110, W3115 in part; P16.10-P16.12, P16.17 in part): the authority register and its cutovers, the fidelity ledger with the per-mandate key, the capability equivalence matrix and the read-only SQLite source; and merged round G30 (W3113, W3114; P16.15, P16.16): the finance import as records, the bank statement reader and reconciliation to the penny, where only a person decides a match; a loop that could edit it could import a real customer's records, run a step without a person's approval, release a quarantined file, open a file with no limit, cut authority over without a person, keep a digest that could be recomputed, decide a REPLACE without evidence, run a customer's stored SQL, absorb a difference, convert a currency or post an imported figure as money; and merged round G37 (W3118-W3120; P16.32, P16.21, P16.22): one data subject's erasure through the one journal with tombstones and the crosswalk's seals, the bundle (A08's snapshot format, this installation's signing key) and the restore that reads an untrusted bundle with bounds; a loop that could edit it could export a secret or another business's records, restore a foreign bundle or bring an erased person back"
+   "why": "Phase 16's migration package (W3129, W3103; merged round G08; P16.1-P16.3; and merged round G16, W3105-W3107, P16.5-P16.9): the customer's mandate, the synthetic-only rule and the real-import gate, the upload ticket, execution under authority, the source contract, the screens and limits every untrusted file passes, the staging zones and quarantine, the mapping specification and the identity crosswalk; and merged round G24 (W3108-W3110, W3115 in part; P16.10-P16.12, P16.17 in part): the authority register and its cutovers, the fidelity ledger with the per-mandate key, the capability equivalence matrix and the read-only SQLite source; and merged round G30 (W3113, W3114; P16.15, P16.16): the finance import as records, the bank statement reader and reconciliation to the penny, where only a person decides a match; a loop that could edit it could import a real customer's records, run a step without a person's approval, release a quarantined file, open a file with no limit, cut authority over without a person, keep a digest that could be recomputed, decide a REPLACE without evidence, run a customer's stored SQL, absorb a difference, convert a currency or post an imported figure as money; and merged round G37 (W3118-W3120; P16.32, P16.21, P16.22): one data subject's erasure through the one journal with tombstones and the crosswalk's seals, the bundle (A08's snapshot format, this installation's signing key) and the restore that reads an untrusted bundle with bounds; a loop that could edit it could export a secret or another business's records, restore a foreign bundle or bring an erased person back; and merged round G38 (W3111, W3112; P16.13, P16.14): the blueprint whose digest binds its approvals and assimilation through the organisation's stores; a loop that could edit it could keep an approval across a change, write a customer's records beside a store, import a password or a pay field, or skip the authority register"
   },
   {
    "glob": "agentic_core/api/migrations.py",
@@ -600,6 +600,42 @@
   {
    "glob": "docs/ACCELERATION_OPTIONS.md",
    "why": "the hardware decision on record: no accelerated option adopted (O05, W2510; MQ40)"
+  },
+  {
+   "glob": "agentic_core/interop/**",
+   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13)"
+  },
+  {
+   "glob": "docs/PROTOCOL_REGISTER.json",
+   "why": "the compatibility register: each protocol's pinned version, floor and vendored schemas by sha256 (W3301; merged round G13)"
+  },
+  {
+   "glob": "scripts/protocol_register.py",
+   "why": "the register's check and the Owner's schema vendoring at sitting (1) (W3301; merged round G13)"
+  },
+  {
+   "glob": "agentic_core/science/engines.py",
+   "why": "the engine packs (W3014, merged round G40; P15.16): each engine only behind its adapter (a pack's primary through ext_runner, its incumbent in the run's contained child), each answer with its case's assumptions, units and limits, a pending worker lock refused as not installed; a loop that could edit it could run a library in the product's process or count a pending pin as pinned"
+  },
+  {
+   "glob": "agentic_core/lab/workers/simpy_worker.py",
+   "why": "SimPy's adapter (W3014, merged round G40): loaded only by the worker environment's own process under the block with the network none; a loop that could edit it could change what the discrete-event pack computes"
+  },
+  {
+   "glob": "agentic_core/lab/workers/ortools_worker.py",
+   "why": "OR-Tools' adapter (W3014, merged round G40): loaded only by the worker environment's own process under the block with the network none; a loop that could edit it could change what the optimisation pack computes"
+  },
+  {
+   "glob": "docs/SCIENCE_ENGINE_CASES.json",
+   "why": "the engine packs' named cases with their references, assumptions, units and limits (W3014, merged round G40): a run names a case of this table and never carries a problem of its own"
+  },
+  {
+   "glob": "agentic_core/science/genesis_reads.py",
+   "why": "what Genesis reads as evidence (W2327, merged round G40; P10.24 cl 1): one enquiry or dossier of the founder's own, in one scope, never the library, never a run, screened first; a loop that could edit it could read another entity's or person's evidence into a journey"
+  },
+  {
+   "glob": "agentic_core/science/qms_checks.py",
+   "why": "the QMS's Science checks (W2328, merged round G40; P10.25 cl 1): met, unmet or not assessed, never a pass by default, never an approval; a loop that could edit it could pass a deliverable with an invented reference"
   }
  ],
  "settings": [
@@ -626,6 +662,14 @@
   {
    "name": "SOLE_TRADER_PACK_ENABLED",
    "why": "the sole trader pack"
+  },
+  {
+   "name": "A2A_LISTEN",
+   "why": "whether an A2A protocol listener may start (off at launch, OD-P3; never with sign-in off, OD-P2a)"
+  },
+  {
+   "name": "AGUI_LISTEN",
+   "why": "whether a remote AG-UI listener may start (off at launch, OD-P3; never with sign-in off, OD-P2a)"
   }
  ]
 }

@@ -321,11 +321,49 @@ def _arm_stall_dump():
         pass
 
 
+#  fix482m - THE SPINE IS REWRITTEN ONCE, BEFORE THE WORKERS START, NOT ONCE IN EACH. test_mvp_spine.py is about
+#  14 MB of source (195,000 lines). pytest's assertion rewrite parses and rewrites it into a cached pyc when no fresh
+#  one exists, as on every fresh CI checkout; measured on Linux (8bd14775) that rewrite peaks at 2.8 GB RSS, and the
+#  process keeps 1.9 GB of it for the rest of its life (freed, but fragmented: malloc_trim gives back only 0.45 GB).
+#  Under -n 4 every worker did it at once, so four workers each held about 1.9 GB before their first test, and on
+#  PR 482's Linux run one of them was killed mid-test (gw3, test_w1975_a_reserved_..., no assertion failed). That
+#  test's own body adds about 70 MB. A worker that loads the pyc instead starts at about 140 MB.
+#  So the xdist CONTROLLER, before any worker exists, has a short-lived child pytest collect the spine once (which
+#  writes the rewritten pyc and then exits, its memory with it); each worker then loads that pyc. It is skipped when
+#  the pyc for this Python and pytest is already newer than the source, and any failure only leaves the workers to
+#  rewrite as before: every assertion is still rewritten, exactly as it was.
+_PYC_WARM_CHILD = "WORKSTATION_SPINE_PYC_WARM_CHILD"
+
+
+def _warm_the_spine_pyc(config):
+    if hasattr(config, "workerinput") or os.environ.get(_PYC_WARM_CHILD):
+        return
+    opt = getattr(config, "option", None)
+    if not getattr(opt, "numprocesses", None) or getattr(opt, "assertmode", "rewrite") != "rewrite":
+        return
+    try:
+        import subprocess
+        spine = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_mvp_spine.py")
+        pyc = os.path.join(os.path.dirname(spine), "__pycache__",
+                           f"test_mvp_spine.{_sys.implementation.cache_tag}-pytest-{pytest.__version__}.pyc")
+        if os.path.exists(pyc) and os.path.getmtime(pyc) >= os.path.getmtime(spine):
+            return
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("WORKSTATION_STALL_DUMP", "WORKSTATION_RUN_PROGRESS", "PYTEST_ADDOPTS")}
+        env[_PYC_WARM_CHILD] = "1"
+        subprocess.run([_sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:xdist",
+                        "-p", "no:cacheprovider", spine], cwd=str(config.invocation_params.dir), env=env,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
+    except Exception:          # noqa: BLE001 - the workers then rewrite it themselves, as before
+        pass
+
+
 def pytest_configure(config):
     #  RUNS IN EVERY PROCESS, controller and workers alike — which is exactly what is needed, because each
     #  one must decide for itself whether it may write the shared progress file, and each must arm its own
     #  watchdog: a stalled WORKER is the thing FU-301 needs a stack from, and only that worker can take it.
     _IS_WORKER["v"] = hasattr(config, "workerinput")
+    _warm_the_spine_pyc(config)
     if _STALL_DIR:
         try:
             os.makedirs(_STALL_DIR, exist_ok=True)

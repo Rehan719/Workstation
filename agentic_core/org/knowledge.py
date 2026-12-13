@@ -130,6 +130,8 @@ def readable(r: Dict[str, Any], vsb_id: str, me: str, here) -> bool:
     if r.get("state") != "active" or me not in here.ids:
         return False
     scope = r.get("scope") or {}
+    if scope.get("kind") == "acl":                      # BM-11 (W3112, G38) - an imported item's own ACL, mapped
+        return me in (scope.get("accounts") or [])
     if scope.get("kind") == "channel":
         try:
             return me in _channel_readers(vsb_id, str(scope.get("channel_id")), here)
@@ -314,12 +316,16 @@ async def answer(vsb_id: str, me: str, here, question: str) -> Dict[str, Any]:
     if not question or len(question) > QUESTION_CAP:
         raise Refused(422, f"a question is 1 to {QUESTION_CAP} characters; nothing was asked")
     found = search(vsb_id, me, here, question)[:ANSWER_SOURCES]
-    sources = [{"record_id": r["record_id"], "version": latest(r).get("version"), "body": latest(r).get("body")}
-               for r in found]
+    sources = [{"record_id": r["record_id"], "version": latest(r).get("version"), "body": latest(r).get("body"),
+                "imported": bool(r.get("imported"))} for r in found]
     if not sources:
         sentences, refused, call = [{"text": MISSING, "label": "missing", "rests_on": []}], 0, None
     else:
-        items = [({"record_id": s["record_id"], "version": s["version"]}, f"{s['body']}") for s in sources]
+        #  review 1 of G38: an item assimilated from a customer business (BM-11) is the customer_import class, which
+        #  never reaches a model: it carries the class's marker, so the envelope refuses before any call
+        from agentic_core.ai.data_class import CUSTOMER_IMPORT_MARK
+        items = [({"record_id": s["record_id"], "version": s["version"]},
+                  (CUSTOMER_IMPORT_MARK if s["imported"] else "") + f"{s['body']}") for s in sources]
         env = envelope.make(scope={"vsb_id": vsb_id}, sender={"kind": "person", "label": here.label(me)},
                             audience=[here.label(me)], purpose="an answer over the entity's records", task=question,
                             provenance=[ids for ids, _ in items], classification=None, requested_action="answer")
@@ -422,3 +428,84 @@ def erase(account_id: str) -> int:
                 _write(vid, doc)
             n += k
     return n
+
+
+# ══ BM-11 (W3112, merged round G38; P16.14) - KNOWLEDGE IMPORTED BY A MIGRATION, PERMISSION-AWARE ═══════════════════
+#  R05 (above) scopes a record to the entity or to one channel; it kept no per-item ACL, so BM-11 adds one (the brief's
+#  check at build start): scope {"kind": "acl", "accounts": [...], "imported_acl": [...]}. An imported item keeps its
+#  SOURCE ACL mapped to members: an item the source opened to everyone is scoped to the entity (its members now read
+#  it); any other is scoped to its ACL, whose accounts are the members a person mapped it to - its source principals are
+#  imported people (no accounts: imported_acl holds their Workstation ids), so nobody reads it until a person maps it,
+#  and a non-member never does. The item is an upsert by its Workstation id; its author is the imported person (no
+#  account). ERASURE REACHES THE INDEX: the one journal's row (migration/assimilate.py) blanks the subject's items and
+#  every derived answer resting on them is revoked (the R05 index is the derived list).
+OPEN_ACL = ("everyone", "all", "public", "*")
+
+
+def imported_record_id(ws_id: str) -> str:
+    import hashlib
+    return "kr-" + hashlib.sha256(str(ws_id).encode("utf-8")).hexdigest()[:12]
+
+
+def import_record(vsb_id: str, ws_id: str, kind: Any, title: Any, body: Any, acl: List[str], *, author_ref: Any,
+                  author_label: Any, at: str, mandate_id: str, source_ref: str) -> Dict[str, Any]:
+    k = str(kind or "").strip().lower()
+    k = k if k in KINDS else "manual"
+    title, body = " ".join(str(title or "").split()), str(body or "")
+    if not title or len(title) > TITLE_CAP or not body.strip() or len(body) > BODY_CAP:
+        raise Refused(422, f"a record has a title (1 to {TITLE_CAP}) and a body (1 to {BODY_CAP}); nothing was written")
+    opened = any(str(a).strip().lower() in OPEN_ACL for a in acl)
+    scope = {"kind": "entity"} if opened else {"kind": "acl", "accounts": [],
+                                               "imported_acl": [str(a) for a in acl if str(a).startswith("ws-")][:50]}
+    rid = imported_record_id(ws_id)
+    r = {"record_id": rid, "kind": k, "title": title,
+         "versions": [{"version": 1, "body": body, "by": None, "at": at}], "author": None,
+         "author_ref": author_ref, "author_label": str(author_label or "an imported person")[:120], "scope": scope,
+         "review_by": "9999-12-31", "source": {"kind": "typed", "id": None}, "state": "active", "withdrawn_by": None,
+         "withdrawn_at": None, "created_at": at, "imported": True, "ws_id": ws_id, "source_ref": source_ref,
+         "mandate_id": mandate_id}
+    with _lock(vsb_id):
+        doc = _read(vsb_id)
+        old = next((x for x in doc["records"] if isinstance(x, dict) and x.get("record_id") == rid), None)
+        if old is None:
+            doc["records"].append(r)
+            _write(vsb_id, doc)
+        else:
+            r = old
+    return r
+
+
+def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> int:
+    """One data subject's erasure: each imported item that is theirs (or that they wrote) blanked, the tombstone
+    left, and every derived answer resting on it revoked (the index)."""
+    if not _path(vsb_id).exists():
+        return 0
+    want = set(ws_ids)
+    n = 0
+    with _lock(vsb_id):
+        doc = _read(vsb_id)
+        gone = set()
+        for r in doc["records"]:
+            if isinstance(r, dict) and r.get("imported") and (r.get("ws_id") in want or r.get("author_ref") in want) \
+                    and not r.get("erased"):
+                for v in r.get("versions") or []:
+                    if isinstance(v, dict):
+                        v.update({"body": None, "erased": True})
+                r.update({"title": "[erased]", "author_ref": None, "author_label": None, "erased": True,
+                          "tombstone": dict(tomb)})
+                gone.add(r["record_id"])
+                n += 1
+            sc = r.get("scope") if isinstance(r, dict) else None
+            if isinstance(sc, dict) and sc.get("kind") == "acl":
+                was = list(sc.get("imported_acl") or [])
+                sc["imported_acl"] = [x for x in was if x not in want]
+                n += len(was) - len(sc["imported_acl"])
+        for d in doc["derived"]:
+            if isinstance(d, dict) and not d.get("revoked") and any(s.get("record_id") in gone
+                                                                    for s in d.get("sources") or []):
+                d.update({"revoked": True, "revoked_at": _now(), "sentences": None})
+                n += 1
+        if n:
+            _write(vsb_id, doc)
+    return n
+

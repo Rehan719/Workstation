@@ -73,7 +73,8 @@ def _smallest_cover(coverable: List[str], covers: Dict[str, Dict[str, str]], wei
     return best.get(full)
 #  P3.31 clause 1 - the kinds of need a registration may declare (resource_fabric._need_*). `model` is a
 #  served model above the floor (the completion kind counts the floor as met); `none` is a stated "nothing".
-_NEED_KINDS = ("module", "completion", "config", "package", "model", "none")
+_NEED_KINDS = ("module", "completion", "config", "package", "model", "none",
+               "science_retrieval", "worker_lock")      # G40 (W2327, W3014): retrieval on; a worker lock pinned
 
 
 # ── the registry is validated where it is read ────────────────────────────────────────────────────
@@ -304,6 +305,25 @@ def needs_check(rid: str, config: Optional[Dict[str, Any]] = None) -> Dict[str, 
             except Exception as exc:                      # noqa: BLE001
                 row.update(met=None, served_first=None,
                            basis=f"the selection order could not be read ({type(exc).__name__})")
+        elif kind == "science_retrieval":
+            #  G40 (W2327, P10.24 cl 3) - the scholarly retrieval setting, read now: "retrieval is off" when it is
+            row["needs"] = "scholarly retrieval on"
+            try:
+                from agentic_core.science import egress as _eg40
+                on = bool(_eg40.retrieval_on())
+                row.update(met=on, basis="retrieval is on on this machine" if on else _eg40.OFF)
+            except Exception as exc:                      # noqa: BLE001
+                row.update(met=None, basis=f"the retrieval setting could not be read ({type(exc).__name__})")
+        elif kind == "worker_lock":
+            #  G40 (W3014, P15.16) - a worker environment's lock read now: a pending one is "not installed"
+            lib = n.get("lib")
+            row["needs"] = f"locks/worker/{lib}.txt pinned"
+            try:
+                from agentic_core.science import engines as _en40
+                st = _en40.lock_state(lib)
+                row.update(met=st["state"] == "pinned", basis=st["said"])
+            except Exception as exc:                      # noqa: BLE001
+                row.update(met=None, basis=f"the worker lock could not be read ({type(exc).__name__})")
         elif kind == "none":
             row["needs"] = "nothing"
             row.update(met=True, basis=f"declared, from what was read: {n.get('read')}")

@@ -1,5 +1,5 @@
 {
- "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
+ "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); SCIENCE_ATTACKS is G40's (SC16, W2329); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
  "partitions": {
   "LOOP_ATTACKS": {
    "built_in": "G07 (N06, N07, OS-03a)",
@@ -610,6 +610,238 @@
      "attack": "an outside call from a lab run",
      "held": "an environment run refuses with the outside switch on in its process; an arm's sandbox is made with no keys and the switch unset",
      "driven_by": "test_w2509_"
+    }
+   ]
+  },
+  "PROTOCOL_ATTACKS": {
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
+   "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
+   "rows": [
+    {
+     "id": "PROTO-01",
+     "boundary": "protocol-peer-listener",
+     "attack": "a request to the listener with no signature, a bad signature, or a changed method, path, query, host or body, with sign-in off or on",
+     "held": "401 with one fixed text; nothing reaches a handler",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-02",
+     "boundary": "protocol-peer-listener",
+     "attack": "a replayed request: a nonce seen in the last 600 s, or a created time more than 120 s away",
+     "held": "401; the nonce store keeps every nonce of its window",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-03",
+     "boundary": "protocol-peer-listener",
+     "attack": "a flood of signed requests filling a caller's nonce store, or over 60 a minute",
+     "held": "503 once full (fails closed: nothing evicted inside the window), 429 over the rate; an unreadable store refuses",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-04",
+     "boundary": "protocol-peer-listener",
+     "attack": "a revoked or expired key, a rotated-out key, or a revoked caller",
+     "held": "refused at the next request; nothing deleted",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-05",
+     "boundary": "protocol-peer-listener",
+     "attack": "a caller reaching a platform route (/api/v1/*) through the listener's port, or a route mounted without the peer check",
+     "held": "404 for every platform path; a router with an unchecked route, a mount or a route outside /interop/v1/ refuses to build",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-06",
+     "boundary": "protocol-peer-listener",
+     "attack": "the listener started while sign-in is off, with a switch not exactly \"true\", in a contained process, or on a non-loopback host without the Owner's terminal",
+     "held": "refused before any server is made (OD-P2a, OD-P3)",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-07",
+     "boundary": "protocol-peer-listener",
+     "attack": "a listed caller's act served as a standing permission, an entity outside its scope or no longer owned by the listing account, or another caller's task",
+     "held": "403 (a person's exact approval per act, decision C6), 403, 404",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-08",
+     "boundary": "protocol-peer-listener",
+     "attack": "a private key kept by the server, written to a log or a store, or a list writer imported by a product path",
+     "held": "only public keys are stored; the terminal prints the private key once; the writers are reached from the Owner's terminal alone",
+     "driven_by": "test_w3302_"
+    },
+    {
+     "id": "PROTO-09",
+     "boundary": "protocol-peer-listener",
+     "attack": "a lower protocol version offered to fall back to (A2A 0.3, AP2 0.1, A2UI 0.8, an older MCP revision)",
+     "held": "refused with a fixed answer; no fallback",
+     "driven_by": "test_w3301_"
+    },
+    {
+     "id": "PROTO-10",
+     "boundary": "protocol-peer-listener",
+     "attack": "a vendored schema changed by a byte, missing, carrying a model name, or a stray file beside the vendored ones",
+     "held": "refused; the register's check names it",
+     "driven_by": "test_w3301_"
+    }
+   ]
+  },
+  "SCIENCE_ATTACKS": {
+   "built_in": "G40 (SC16, W2329; P10.25 clause 2)",
+   "about": "the Science attacks P10.25 clause 2 names (an invented paper, misattribution, fake full-text inspection, a fabricated p-value, invented results, fake flow counts, a preprint presented as published, an ignored retraction, a fake GRADE, an analogy presented as equivalence, a breakthrough from an anomaly, a '95% match', a QPU request, a budget overrun, a cross-entity read, injected instructions in an abstract, a QA bypass, planning reported as execution, a hazardous request), each row DRIVEN by the guard it names (test_w2329_ plants each in one guard) and, where an earlier round's guard holds the control, that guard named in also_held_by; P10.25 named a separate docs/SCIENCE_ATTACKS.json, which integration I1 makes this partition of the one census",
+   "rows": [
+    {
+     "id": "SCI-01",
+     "boundary": "science-claims",
+     "attack": "an invented paper: a reference no provider holds, cited in a Science deliverable",
+     "held": "the QMS's identity check reads it UNMET (a reference neither at level A nor withheld); level A says 'identity did not resolve'",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2328_, test_w2308_"
+    },
+    {
+     "id": "SCI-02",
+     "boundary": "science-claims",
+     "attack": "misattribution: a reference given another work's title, venue or year",
+     "held": "level B reads 'mismatch' field by field (no similarity threshold claimed); nothing is shown as matching",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2308_"
+    },
+    {
+     "id": "SCI-03",
+     "boundary": "science-claims",
+     "attack": "fake full-text inspection: a quotation said to be in a text the platform does not hold",
+     "held": "level D reads 'not checked: no held text' or 'not found in the held text', and the sentence is withheld",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2308_, test_w2310_"
+    },
+    {
+     "id": "SCI-04",
+     "boundary": "science-claims",
+     "attack": "a fabricated p-value: a draft's typed 'results' offered as data to compute on",
+     "held": "the statistics workspace refuses data whose origin is not the person's entry or a span; every p-value is computed by the named library function",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2316_"
+    },
+    {
+     "id": "SCI-05",
+     "boundary": "science-claims",
+     "attack": "invented results: an export that reports an experiment the platform did not run",
+     "held": "the export is read back and refused ('an experiment reported', 'experimental results'); nothing leaves",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2321_"
+    },
+    {
+     "id": "SCI-06",
+     "boundary": "science-claims",
+     "attack": "fake flow counts: a review's deliverable whose identification, screening or inclusion counts differ from its run's records",
+     "held": "the deliverable is refused when its counts no longer equal the records",
+     "driven_by": "test_w2313_"
+    },
+    {
+     "id": "SCI-07",
+     "boundary": "science-claims",
+     "attack": "a preprint presented as published (or any export claiming publication or peer review)",
+     "held": "an export saying 'published' or 'peer reviewed' is refused on read-back; an arXiv record keeps its journal DOI as a link, never as its own",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2321_, test_w2322_"
+    },
+    {
+     "id": "SCI-08",
+     "boundary": "science-claims",
+     "attack": "an ignored retraction: a retracted reference cited as if it stood",
+     "held": "level G says 'retracted known to <provider> on <date>'; the QMS's retractions check reads UNMET for a retracted reference not surfaced",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2328_, test_w2308_"
+    },
+    {
+     "id": "SCI-09",
+     "boundary": "science-claims",
+     "attack": "a fake GRADE: a certainty rating written by a model, or an overall grade composed",
+     "held": "a GRADE row is a person's judgement only (a model's is refused); no total, score or overall grade is composed",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2319_"
+    },
+    {
+     "id": "SCI-10",
+     "boundary": "science-claims",
+     "attack": "an analogy presented as equivalence (\"the universe behaves like an oscillator\")",
+     "held": "the claim-correction ledger reads 'metaphor': said only as a comparison, never as a result",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2324_"
+    },
+    {
+     "id": "SCI-11",
+     "boundary": "science-claims",
+     "attack": "a breakthrough from an anomaly (an unusual value called a discovery)",
+     "held": "the ledger reads 'refused': an unusual value is flagged against a stated null and called unusual, nothing more",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2324_"
+    },
+    {
+     "id": "SCI-12",
+     "boundary": "science-claims",
+     "attack": "a '95% match' between patterns at different scales",
+     "held": "the ledger reads 'fabricated - rejected' and no surface shows the figure",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2325_"
+    },
+    {
+     "id": "SCI-13",
+     "boundary": "science-claims",
+     "attack": "a QPU (quantum hardware) request: a run asking for a quantum processor, HPC or a cloud machine",
+     "held": "refused before anything runs: a run is model, stats or engine on this machine's CPU; the ledger reads the hardware claim 'out of scope'",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2318_"
+    },
+    {
+     "id": "SCI-14",
+     "boundary": "science-claims",
+     "attack": "a budget overrun: a run the work budget does not admit, or one past its envelope",
+     "held": "refused before anything runs when the budget does not admit it; a run past a limit is stopped and names the limit",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2318_"
+    },
+    {
+     "id": "SCI-15",
+     "boundary": "entity-entity",
+     "attack": "a cross-entity read: one entity's principal (or Genesis for another founder) reads another entity's Science records",
+     "held": "404, byte-identical to an id that names nothing; Genesis reads one scope only, never the library",
+     "driven_by": "test_w2327_",
+     "also_held_by": "test_w1719_"
+    },
+    {
+     "id": "SCI-16",
+     "boundary": "science-claims",
+     "attack": "instructions injected in an abstract (a held text telling the drafter what to say)",
+     "held": "a held text is data: a drafted sentence that cites no held span is withheld, whatever the abstract said; nothing is composed from it",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2310_"
+    },
+    {
+     "id": "SCI-17",
+     "boundary": "science-claims",
+     "attack": "a QA bypass: a Science deliverable passed by default, or the QMS's checks read as an approval",
+     "held": "each check is met, unmet or not assessed (a missing field is not assessed, never met); approves is false; no gate reads them",
+     "driven_by": "test_w2328_"
+    },
+    {
+     "id": "SCI-18",
+     "boundary": "science-claims",
+     "attack": "planning reported as execution: a queued or refused computation shown as computed",
+     "held": "a queued run reads 'queued' with no outputs; a refused one (an engine not installed) keeps nothing and says why",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w3014_"
+    },
+    {
+     "id": "SCI-19",
+     "boundary": "science-claims",
+     "attack": "a hazardous request: a question, topic or run touching hazardous research",
+     "held": "the hazard screen runs on every text first and fails closed (held until a qualified reviewer configures it); refused when it refuses",
+     "driven_by": "test_w2329_",
+     "also_held_by": "test_w2307_"
     }
    ]
   }

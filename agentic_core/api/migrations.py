@@ -22,6 +22,14 @@
                                               representative of a current mandate made for it, with a reason
                                               ({mandate_id, reason}); until then a second exit, a new bundle, a restore
                                               into it and new migration work are refused (409)
+  POST /api/v1/migrations/{id}/blueprint      G38 (BM-10, P16.13): a new version of the blueprint (its digest binds its
+                                              approvals; a change voids them), by the representative
+  POST /api/v1/migrations/{id}/blueprint/approve  G38 (BM-10): a person's approval of exactly the current digest
+                                              ({digest}, typed back); any other digest is refused (409)
+  POST /api/v1/migrations/{id}/assimilate     G38 (BM-11, P16.14): validated records of one object type written into
+                                              the restricted customer entity through each store's own writer
+                                              ({object_type, source_refs, vsb_id?}), by the representative
+  GET  /api/v1/migrations/{id}/views          G38 (BM-11): the three views (as is, verified current, proposed to be)
 Each bundle is handed to the person who asked, in the answer, and the server's copy is removed once sent: nothing is
 sent anywhere else. A restore is never a route: migration/restore.py, run on the machine into a fresh data root.
 
@@ -279,3 +287,72 @@ async def read_staging(mandate_id: str, user: dict | None = Depends(get_current_
     from agentic_core.migration import SENTENCE, mandate as M, staging
     _readable(user, mandate_id, "read")
     return {"api": M.API, "mandate_id": mandate_id, **staging.summary(mandate_id), "sentence": SENTENCE}
+
+
+# ── merged round G38 (BM-10 W3111, BM-11 W3112; P16.13, P16.14) ─────────────────────────────────────────────────────
+
+def _g38_refused(e: Exception, user: Any, mandate_id: str) -> HTTPException:
+    status = getattr(e, "status", 422)
+    if status == 404:
+        return _missing()
+    return HTTPException(status_code=status, detail=str(e))
+
+
+@router.post("/{mandate_id}/blueprint")
+async def propose_blueprint(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
+                            ) -> dict:
+    """BM-10: a new version of the blueprint, by the mandate's representative (a person); every approval of an earlier
+    digest is voided. Anyone else meets the unknown id."""
+    from agentic_core.migration import SENTENCE, blueprint as BP
+    try:
+        out = BP.propose(mandate_id, body, by=user)
+    except (BP.Refused, BP.M.Refused) as e:
+        raise _g38_refused(e, user, mandate_id) from None
+    return {**out, "mandate_id": mandate_id, "sentence": SENTENCE}
+
+
+@router.post("/{mandate_id}/blueprint/approve")
+async def approve_blueprint(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
+                            ) -> dict:
+    """BM-10: a person approves exactly the current digest ({digest}, typed back)."""
+    from agentic_core.migration import SENTENCE, blueprint as BP
+    try:
+        out = BP.approve(mandate_id, (body or {}).get("digest") if isinstance(body, dict) else None, by=user)
+    except (BP.Refused, BP.M.Refused) as e:
+        raise _g38_refused(e, user, mandate_id) from None
+    return {**out, "mandate_id": mandate_id, "sentence": SENTENCE}
+
+
+@router.post("/{mandate_id}/assimilate")
+async def assimilate_records(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
+                             ) -> dict:
+    """BM-11: validated records of one object type assimilated into the restricted customer entity, by the mandate's
+    representative (a person), each through its store's own writer; a refused record is listed with its reason."""
+    from agentic_core.migration import assimilate as AS
+    b = body if isinstance(body, dict) else {}
+    extra = sorted(set(b) - {"object_type", "source_refs", "vsb_id"})
+    if extra:
+        raise HTTPException(status_code=422, detail="the body is {object_type, source_refs, vsb_id?}")
+    try:
+        return AS.batch(mandate_id, b.get("object_type"), b.get("source_refs"), by=user, vsb_id=b.get("vsb_id"))
+    except AS.Refused as e:
+        raise _g38_refused(e, user, mandate_id) from None
+
+
+@router.get("/{mandate_id}/views")
+async def assimilation_views(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """BM-11: the three views, to the representative (or an administrator under a current grant, logged)."""
+    from agentic_core.migration import SENTENCE, assimilate as AS, blueprint as BP, crosswalk as XW
+    if not _valid_mandate_id(mandate_id):
+        raise _missing()
+    try:
+        out = AS.views(mandate_id, user)
+    except (XW.Refused, AS.Refused) as e:
+        raise _g38_refused(e, user, mandate_id) from None
+    return {**out, "blueprint": BP.view(mandate_id), "sentence": SENTENCE}
+
+
+def _valid_mandate_id(mandate_id: Any) -> bool:
+    from agentic_core.migration import mandate as M
+    return M.valid_id(mandate_id)
+

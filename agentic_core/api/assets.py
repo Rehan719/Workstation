@@ -420,3 +420,39 @@ def lapsing(user, within_days: int) -> dict:
                                    f"place" if days is not None else
                                    "has lapsed, and nothing current is in its place")})
     return {"items": items}
+
+
+# ══ BM-11 (W3112, merged round G38; P16.14) - ASSETS IMPORTED BY A MIGRATION ════════════════════════════════════════
+#  An established business's assets arrive through this writer only (migration/assimilate.py): kept for a signed-in
+#  person (the mandate's representative as maker), concerning the customer business, what it is and its kind (one of
+#  KINDS, else "other"), held under the imported agreement the source names (by its Workstation id), its owner and
+#  possessor AS STATED (no party record is made). An upsert by its Workstation id.
+def imported_asset_id(ws_id: str) -> str:
+    #  derived from the Workstation id alone (a rerun writes the same id), by uuid's name-based uuid5: this module's
+    #  imports stay the ones W1082's census holds it to (no hashlib)
+    return "ast-" + uuid.uuid5(uuid.NAMESPACE_URL, "workstation:imported-asset:" + str(ws_id)).hex[:10]
+
+
+def import_asset(user, vsb_id: str, ws_id: str, what, kind, agreement_ws_id, owned_as_stated, *, at: str,
+                 mandate_id: str, source_ref: str) -> dict:
+    from agentic_core.api.agreements import imported_agreement_id
+    who = _person(user)
+    w = _short(what, "What the asset is", "what")
+    k = str(kind or "").strip().lower()
+    a = {"id": imported_asset_id(ws_id), "owner": who, "what": w, "kind": k if k in KINDS else "other",
+         "owned_by": None, "possessed_by": None,
+         "agreement_id": imported_agreement_id(agreement_ws_id) if agreement_ws_id else None,
+         "owned_as_stated": str(owned_as_stated or "")[:200] or None,
+         "entered_by": "imported from the business's own records", "entered_at": at, "evidence": [],
+         "concerns_entity": vsb_id, "imported": True, "ws_id": ws_id, "source_ref": source_ref,
+         "mandate_id": mandate_id}
+    __import__("agentic_core.auth.owner_ids", fromlist=["stamp"]).stamp(a, "owner", user)
+
+    def change(rows: list) -> dict:
+        old = next((r for r in rows if r.get("id") == a["id"]), None)
+        if old is None:
+            rows.append(a)
+            return a
+        return old
+    return _mutate(ASSETS, change)
+

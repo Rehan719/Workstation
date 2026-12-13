@@ -132,35 +132,14 @@ RUN_KEYS = ("run_id", "vsb_id", "lines", "total_wst", "currency", "status", "cca
             "postings", "released_at", "note", "real_money_moved")
 RUNS_ANSWER_KEYS = ("vsb_id", "runs", "payable_seats", "said", "approver")
 FILL_FIELDS = ("kind", "label", "account_id")
-#  review 1 - a full stop only ends a word ("J. Smith"), so no address or domain ("a.b.example.com") rides in a label
-#  review 2 - a letter is a letter of any script (unicodedata's L categories, with the marks that follow one): the
-#  ASCII-only pattern refused every name written in Arabic, Cyrillic, Greek, Devanagari or Chinese script, every accented
-#  name (José, Zoë, Nguyễn) and O'Neill typed with a curly apostrophe. Digits of every script (Nd), symbols (@, ＠) and
-#  invisible characters stay refused.
-_LABEL_MAX = 80
-_LABEL_JOINERS = (" ", "-", "'", "\u2019")
-_ZW_JOINERS = ("\u200c", "\u200d")             # Persian and Indic scripts join or part letters with these
-
-
-def _is_letter(ch: str) -> bool:
-    return unicodedata.category(ch)[0] in ("L", "M")
-
-
-def _label_ok(label: str) -> bool:
-    """A display label: a letter first, then letters (any script, with their marks), spaces, hyphens, apostrophes,
-    a zero-width joiner between two letters, and full stops that end a word; at most 80."""
-    if not label or len(label) > _LABEL_MAX or unicodedata.category(label[0])[0] != "L":
-        return False
-    for i, ch in enumerate(label):
-        nxt = label[i + 1] if i + 1 < len(label) else ""
-        if _is_letter(ch) or ch in _LABEL_JOINERS:
-            continue
-        if ch in _ZW_JOINERS and _is_letter(label[i - 1]) and nxt and _is_letter(nxt):
-            continue
-        if ch == "." and _is_letter(label[i - 1]) and not (nxt and _is_letter(nxt)):
-            continue
-        return False
-    return True
+#  merged round G38 fix (W3113): a label's shape and the migration's writer of imported people live in
+#  agentic_core/org/imported_people.py, a module with no pay run and no economy import, so migration/ reaches them
+#  without importing this module (W3113's static census forbids it); they are re-exported here unchanged.
+from agentic_core.org.imported_people import (  # noqa: E402,F401
+    _LABEL_JOINERS, _LABEL_MAX, _ZW_JOINERS, IMPORTED_FIELDS, IMPORTED_STORE, PAY_WORDS, PERFORMANCE_WORDS, ROLE_MOST,
+    PAY_REFUSED, PERFORMANCE_REFUSED, _field_words, _imported_path, _is_letter, _label_ok, import_person,
+    imported_people, migration_field_refusal, tombstone_imported,
+)
 #  review 1 - an account id is the shape every account is given (str(uuid.uuid4()), agentic_core/auth), and no other:
 #  a looser shape took a phone number, an NI number, a date or an address without its @ as an "account id"
 _ACCOUNT_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
@@ -363,10 +342,15 @@ async def entity_seats(vsb_id: str, user: dict | None = Depends(get_current_user
     return _seats_answer(vsb_id, seats_now(vsb_id, vsb, _viewer(vsb, u)))
 
 
-def _fill_body(body: Any) -> Dict[str, Any]:
-    """The allow-list: kind, label, account_id, and nothing else, each of its shape; refused 422 by the field."""
+def _fill_body(body: Any, caller: str = "route") -> Dict[str, Any]:
+    """The allow-list: kind, label, account_id, and nothing else, each of its shape; refused 422 by the field.
+    BM-11 (W3112, G38): with the caller migration/, a pay, performance or credential field is refused by its own rule
+    first (migration_field_refusal), whatever the allow-list would say."""
     if not isinstance(body, dict):
         raise HTTPException(status_code=422, detail="The body must be an object of kind, label and account_id.")
+    why = migration_field_refusal(body, caller)
+    if why:
+        raise HTTPException(status_code=422, detail=why)
     for k in body:
         if k not in FILL_FIELDS:
             raise HTTPException(status_code=422, detail=(
@@ -609,6 +593,8 @@ async def compose_pay_run(vsb_id: str, body: Any = Body(None), user: dict | None
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u)
     _owner_only(vsb, u)              # W2703 - a pay run is composed by the entity's owner only, as a seat is changed
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(vsb, "pay run")          # BM-10 (W3111, G38) - a restricted customer business pays nobody
     seats = {s["seat_id"]: s for s in seats_now(vsb_id, vsb)}
     lines = _lines(body, seats)
     if not _registered(vsb_id):
@@ -707,6 +693,8 @@ async def release_pay_run(vsb_id: str, run_id: str, user: dict | None = Depends(
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u)
     _owner_only(vsb, u)              # W2703 - a pay run is released by the entity's owner only, as a seat is changed
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(vsb, "pay run")          # BM-10 (W3111, G38) - a restricted customer business pays nobody
     rid = str(run_id)
     if not _RUN_ID.fullmatch(rid):
         raise HTTPException(status_code=404, detail=f"No pay run '{rid[:40]}' is recorded for this entity.")
@@ -819,3 +807,19 @@ async def release_pay_run(vsb_id: str, run_id: str, user: dict | None = Depends(
             f"The run's {len(ids)} postings were made ({', '.join(ids)}), and its record could not be marked "
             f"released ({e.detail}); it stays claimed, so no release posts it again, and a release asked again once "
             f"two minutes have passed marks it released with those postings."))
+
+
+# ══ BM-11 (W3112, merged round G38; P16.14) - PEOPLE IMPORTED BY A MIGRATION, AND NO PAY INTO WST ═══════════════════
+#  An established business's people arrive through this writer only (migration/assimilate.py calls it, caller
+#  "migration"): a display label and the role AS STATED by the source, under the entity's customer business, keyed by
+#  the crosswalk's Workstation id (an upsert: a rerun writes the same record). An imported person holds no account, so
+#  they are no member (agentic_core/org/membership.py reads appointed fills of accounts only) until a person appoints an
+#  account to a seat. REFUSED BY FIELD (migration_field_refusal), naming the field and never its value:
+#    * a PAY field (salary, pay, rate, wage and their spellings): pay history arrives only as GBP finance records
+#      (BM-12, migration/finance.py), never as a virtual WST pay run - and nothing under agentic_core/migration/ calls a
+#      pay-run function of this module (PAY_RUN_FUNCTIONS; a static guard in test_g38_migration5.py);
+#    * a PERFORMANCE field (a score, rating, appraisal, ranking): no performance is imported or inferred;
+#    * a PASSWORD or CREDENTIAL field or value (migration/crosswalk.secret_refusal): never imported.
+#  The store: data_path("people", "imported.json") = {vsb_id: {ws_id: record}}; written whole by replace under its lock.
+PAY_RUN_FUNCTIONS = ("compose_pay_run", "release_pay_run", "pay_runs", "_post_lines", "_new_run", "_set_run", "_lines",
+                     "_posted_already", "_run_answer")

@@ -677,6 +677,8 @@ async def list_entity_products(vsb_id: str,
         user = None
     #  ownership first: a caller may only list the products of an entity they own
     _require_vsb_attribution(vsb_id, user)
+    from agentic_core.api.vsb import refuse_restricted as _rr3111
+    _rr3111(vsb_id, "marketplace listing")    # BM-10 (W3111, G38) - nothing of a restricted business goes before others
 
     #  R5 (Owner ruling 2026-10-05b) — §17.5's KPI GATE. Nothing gated delivery on KPIs, so an entity
     #  could put products on the marketplace with no measurable objective behind them. Listing is

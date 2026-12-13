@@ -623,6 +623,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     nothing: Docling is refused as not installed and the plain reader stays the incumbent.
   - FU-2764 (G25, W2320): the thirteen dossier types stand as built; you may rename them later (only you hold the
     original thirteen). Default if you say nothing: they stay.
+  - FU-2768 (G13, W3301): at Sitting 1, vendor the protocol schemas (`python scripts/protocol_register.py vendor NS
+    FILE --sha256 HEX --commit COMMIT --source-path PATH`, then `check`) and install the four SDK environments into
+    their own worker sites, re-pinning each lock with `scripts/worker_lock.py`. Default if you say nothing: every
+    schema stays pending and everything that needs one refuses.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

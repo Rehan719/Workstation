@@ -20,6 +20,11 @@ BM-03 W3104 with the administrator's grant path; P16.1-P16.4 and P16.33).
                  installation, never a secret, streamed and resumable; exit with an appended state (G37, P16.21, P16.22)
   restore.py     an untrusted bundle read with bounds; this installation's own signed bundle restored into a fresh
                  root by a person with authority, the erasure journal replayed, the round trip checked (G37, P16.22)
+  blueprint.py   the blueprint of an established business's migration: its digest binds its approvals and a change
+                 voids them; modes and targets; discovery that reads the mandate's own sources only (G38, P16.13)
+  assimilate.py  assimilation through the organisation: validated records written into the restricted customer
+                 entity through each store's own writer, by a person under the mandate, after the authority register;
+                 no credential, pay or performance field; the three views (G38, P16.14)
 
 Rules every module here keeps (the phase block in docs/FABLE_DELIVERY_PROMPT.md, P16 (a)-(m)):
   * AI proposes, a person approves; no module here decides, approves or widens anything for a person;

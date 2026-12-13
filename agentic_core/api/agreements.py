@@ -1339,3 +1339,64 @@ def falling_due(user, within_days: int) -> dict:
                 items.append({**base, "kind": "unconfirmed", "said": UNCONFIRMED})
     items.sort(key=lambda x: (x["kind"] != "falls_due", x.get("days") if x.get("days") is not None else 10 ** 6))
     return {"items": items, "within_days": within_days}
+
+
+# ══ BM-11 (W3112, merged round G38; P16.14) - AGREEMENTS IMPORTED BY A MIGRATION ════════════════════════════════════
+#  An established business's agreements arrive through this writer only (migration/assimilate.py), kept as every
+#  agreement here is: for a signed-in person (NOT_KEPT with sign-in off), the mandate's representative as its maker, the
+#  customer business it concerns (concerns_entity, so an administrator reaches it only under a grant: owner_ids
+#  CUSTOMER_STORES), its text as version 1 with its hash and "drafted" as the import. Its parties are AS STATED by the
+#  source (parties_as_stated): no party record is made and none is checked against a register; no review, approval,
+#  execution or force is imported as a fact of this platform. An upsert by its Workstation id.
+def imported_agreement_id(ws_id: str) -> str:
+    return "agr-" + hashlib.sha256(str(ws_id).encode("utf-8")).hexdigest()[:10]
+
+
+def import_agreement(user: Any, vsb_id: str, ws_id: str, title: Any, text: Any, parties_as_stated: List[str], *,
+                     at: str, mandate_id: str, source_ref: str) -> dict:
+    who = _person(user)
+    t = _text(title, "The agreement's title", "title")
+    body = _text(text, "The agreement's text", "text")
+    aid = imported_agreement_id(ws_id)
+    h = _hash(body)
+    a = {"id": aid, "owner": who, "title": t, "parties": [],
+         "parties_as_stated": [str(p)[:LIMITS["name"]] for p in parties_as_stated][:20],
+         "versions": [{"version": 1, "hash": h, "text": body, "by": "imported", "at": at}],
+         "drafted": {"by": "imported from the business's own records", "at": at, "version": 1, "hash": h},
+         "reviews": [], "approval": None, "approvals_ended": [], "executed": None, "in_force": None, "ended": None,
+         "concerns_entity": vsb_id, "imported": True, "ws_id": ws_id, "source_ref": source_ref,
+         "mandate_id": mandate_id}
+    _oi2707.stamp(a, "owner", user)
+
+    def change(rows: list) -> dict:
+        old = next((r for r in rows if r.get("id") == aid), None)
+        if old is None:
+            rows.append(a)
+            return a
+        return old
+    return _mutate(AGREEMENTS, change)
+
+
+def tombstone_imported(ws_ids: List[str], tomb: dict) -> int:
+    """One data subject's erasure: an imported agreement naming them (as its record, or among its parties as stated
+    by Workstation id) keeps its place; the subject's references are given the tombstone."""
+    want = set(ws_ids)
+    out = {"n": 0}
+
+    def change(rows: list) -> None:
+        for r in rows:
+            if not r.get("imported"):
+                continue
+            was = list(r.get("parties_as_stated") or [])
+            r["parties_as_stated"] = ["[erased]" if p in want else p for p in was]
+            out["n"] += sum(1 for p in was if p in want)
+            if r.get("ws_id") in want and not r.get("erased"):
+                r.update({"erased": True, "tombstone": dict(tomb), "title": "[erased]"})
+                for v in r.get("versions") or []:
+                    v.update({"text": None, "erased": True})
+                out["n"] += 1
+    if not _path(AGREEMENTS).exists():
+        return 0
+    _mutate(AGREEMENTS, change)
+    return out["n"]
+

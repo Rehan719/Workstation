@@ -673,3 +673,67 @@ def erase(account_id: Optional[str]) -> int:
                 _write(vid, doc)
             n += k
     return n
+
+
+# ══ BM-11 (W3112, merged round G38; P16.14) - MEETINGS IMPORTED BY A MIGRATION ══════════════════════════════════════
+#  An established business's meetings arrive through this writer only (migration/assimilate.py): an ordinary meeting,
+#  held, at its ORIGINAL time, its organiser and attendees imported people (their Workstation ids: organiser_ref,
+#  imported_attendees), so it names no account and no member reads it until a person names its readers; its notes as
+#  stated are kept as the imported record (imported_notes), never as minutes (no person adopted them here). An upsert by
+#  its Workstation id.
+def imported_meeting_id(ws_id: str) -> str:
+    import hashlib
+    return "mt-" + hashlib.sha256(str(ws_id).encode("utf-8")).hexdigest()[:12]
+
+
+def import_meeting(vsb_id: str, ws_id: str, title: Any, starts_at: Any, organiser_ref: Any, attendees: List[str],
+                   notes: Any, *, mandate_id: str, source_ref: str) -> Dict[str, Any]:
+    t = " ".join(str(title or "").split())[:TITLE_CAP] or "an imported meeting"
+    if not _ISO.match(str(starts_at or "")):
+        raise Refused(422, "an imported meeting keeps its original time (UTC, e.g. 2026-01-02T10:00Z); nothing was "
+                           "written")
+    if len(str(notes or "")) > MINUTES_CAP:
+        raise Refused(422, f"imported notes are at most {MINUTES_CAP} characters; nothing was written")
+    mid = imported_meeting_id(ws_id)
+    m = {"meeting_id": mid, "title": t, "kind": "ordinary", "starts_at": str(starts_at), "minutes_length": 0,
+         "organiser": None, "invitees": [], "note_taker": None, "channel_id": None, "rsvp": {}, "joined": {},
+         "state": "held", "agenda": [], "drafts": [], "minutes": None, "created_at": str(starts_at),
+         "imported": True, "ws_id": ws_id, "source_ref": source_ref, "mandate_id": mandate_id,
+         "organiser_ref": organiser_ref, "imported_attendees": [str(a) for a in attendees][:INVITEES_CAP],
+         "imported_notes": str(notes or "") or None}
+    with _lock(vsb_id):
+        doc = _read(vsb_id)
+        old = next((x for x in doc["meetings"] if isinstance(x, dict) and x.get("meeting_id") == mid), None)
+        if old is None:
+            doc["meetings"].append(m)
+            _write(vsb_id, doc)
+        else:
+            m = old
+    return m
+
+
+def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> int:
+    """One data subject's erasure: an imported meeting of theirs blanked (title and notes), the subject taken out of
+    every imported meeting's organiser and attendees; every meeting keeps its place."""
+    if not _path(vsb_id).exists():
+        return 0
+    want = set(ws_ids)
+    n = 0
+    with _lock(vsb_id):
+        doc = _read(vsb_id)
+        for m in doc["meetings"]:
+            if not (isinstance(m, dict) and m.get("imported")):
+                continue
+            if m.get("ws_id") in want and not m.get("erased"):
+                m.update({"title": "[erased]", "imported_notes": None, "erased": True, "tombstone": dict(tomb)})
+                n += 1
+            if m.get("organiser_ref") in want:
+                m["organiser_ref"] = None
+                n += 1
+            was = list(m.get("imported_attendees") or [])
+            m["imported_attendees"] = [a for a in was if a not in want]
+            n += len(was) - len(m["imported_attendees"])
+        if n:
+            _write(vsb_id, doc)
+    return n
+
