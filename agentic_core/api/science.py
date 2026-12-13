@@ -1228,7 +1228,7 @@ async def science_instrument_pattern_run(case_id: str, vsb_id: _Opt15[str] = Non
 #  (HS-2, with the reviews); the exports leave through the deliverables route (api/deliverables.py). Every route refuses
 #  a child's account (the router's dependency); each record is the caller's own (their account id, in the scope they
 #  name), another's id answered as an id that names nothing. A PDF is read only through the one ingestion path
-#  (agentic_core/ingestion/api.py read_document: capped, refused with its reason, parsed in a contained process with
+#  (agentic_core/ingestion/documents.py read_document: capped, refused with its reason, parsed in a contained process with
 #  the network none). Every text a dossier draws passes the hazard screen, which FAILS CLOSED (503 with its sentence).
 #  Nothing here connects outward; a model is asked only on the platform (kept_here), only for a dossier's suggestions
 #  and a review's screening suggestion, and what it says is labelled as its own and never decides anything.
@@ -1255,7 +1255,7 @@ def export_hold(record_id: str, user) -> None:
 
 
 def _g25_doc_call(fn):
-    from agentic_core.ingestion import api as _ing25
+    from agentic_core.ingestion import documents as _ing25
     try:
         return fn()
     except _ing25.DocRefused as d:
@@ -1323,7 +1323,7 @@ async def science_library(vsb_id: _Opt15[str] = None, user: dict | None = Depend
     notes. Behind H50."""
     _g25_hold("H50", user)
     owner = _g15_owner(user)
-    from agentic_core.ingestion import api as _ing25
+    from agentic_core.ingestion import documents as _ing25
     from agentic_core.science import evidence as _ev25, library as _lb25
     got = _g15_call(lambda: _lb25.view(owner, vsb_id if vsb_id else _ev25.ANY), "entity")
     got["document_limits"] = {k: _ing25.DOC_LIMITS[k] for k in ("bytes", "pages", "parse_seconds")}
@@ -1352,12 +1352,17 @@ async def science_library_collection(collection_id: str, req: LibraryCollection,
 
 @router.delete("/library/collections/{collection_id}")
 async def science_library_collection_delete(collection_id: str, vsb_id: _Opt15[str] = None,
+                                            confirm: _Opt15[str] = None,
                                             user: dict | None = Depends(get_current_user)):
+    """A collection deleted (its sources stay). It cannot be undone, so it needs its name typed back (W1797's list):
+    asked only once the collection is known to be the caller's; a refusal (409) changes nothing."""
     _g25_hold("H50", user)
     owner = _g15_owner(user)
+    from agentic_core.api._irreversible import typed_back as _tb25
     from agentic_core.science import evidence as _ev25, library as _lb25
-    return _g15_call(lambda: _lb25.delete_collection(owner, vsb_id if vsb_id else _ev25.ANY, collection_id),
-                     "collection")
+    return _g15_call(lambda: _lb25.delete_collection(
+        owner, vsb_id if vsb_id else _ev25.ANY, collection_id,
+        ask=lambda name: _tb25(confirm, name, "the collection's name")), "collection")
 
 
 @router.post("/library/import")
@@ -1392,7 +1397,7 @@ async def science_library_upload(file: UploadFile = File(...), title: str = Form
     import asyncio as _aio25
     _g25_hold("H50", user)
     owner = _g15_owner(user)
-    from agentic_core.ingestion import api as _ing25
+    from agentic_core.ingestion import documents as _ing25
     from agentic_core.science import library as _lb25
     data = await file.read(_ing25.DOC_MAX_BYTES + 1)
     if len(data) > _ing25.DOC_MAX_BYTES:
@@ -1423,13 +1428,18 @@ async def science_library_note_edit(note_id: str, req: LibraryNote, user: dict |
 
 
 @router.delete("/library/sources/{source_id}")
-async def science_library_source_delete(source_id: str, vsb_id: _Opt15[str] = None,
+async def science_library_source_delete(source_id: str, vsb_id: _Opt15[str] = None, confirm: _Opt15[str] = None,
                                         user: dict | None = Depends(get_current_user)):
-    """A source deleted with its spans, documents and notes; the answer says what remains."""
+    """A source deleted with its spans, documents and notes; the answer says what remains. It cannot be undone, so it
+    needs the source's name as the library shows it typed back (W1797's list), asked only once the source is known to
+    be the caller's; a refusal (409) changes nothing."""
     _g25_hold("H50", user)
     owner = _g15_owner(user)
+    from agentic_core.api._irreversible import typed_back as _tb25
     from agentic_core.science import evidence as _ev25, library as _lb25
-    return _g15_call(lambda: _lb25.delete_source(owner, vsb_id if vsb_id else _ev25.ANY, source_id), "source")
+    return _g15_call(lambda: _lb25.delete_source(
+        owner, vsb_id if vsb_id else _ev25.ANY, source_id,
+        ask=lambda name: _tb25(confirm, name, "the source's name")), "source")
 
 
 @router.post("/library/delete-everything")
@@ -1575,7 +1585,11 @@ async def science_review_suggestion(review_id: str, source_id: str, user: dict |
                     f"RECORD TITLE: {(src.get('title') or {}).get('value')}\nRECORD TEXT: {' '.join(held)[:6000]}")
         got = _g25_native(loop, owner, prompt, material, "a screening suggestion", "science_review")
         if not got["served_by"] or got["floor"] is not False or got["is_external"]:
-            return {"state": "not_made", "said": G25_NO_SUGGESTION, "served_by": got["served_by"] or None}
+            #  W727: the answer names what served, so it states the level of that statement: a resource that replied
+            #  (from the floor or outside, its words not shown) is behaviour; a call that gave nothing has none
+            from agentic_core.api._ai_provenance import call_evidence as _call_evidence25
+            return {"state": "not_made", "said": G25_NO_SUGGESTION, "served_by": got["served_by"] or None,
+                    **_call_evidence25(got["served_by"] or None, failed=not got["served_by"])}
         s = _hz25.screen([got["text"]], "model_draft")
         if s["outcome"] != "not_refused":
             return {"state": s["outcome"], "said": s["said"]}

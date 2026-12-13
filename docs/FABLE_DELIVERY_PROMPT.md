@@ -12315,7 +12315,6 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       model or copies a person's record into an experiment (a census).
       CONSOLIDATED 2026-12-04 (W2600): MQ40: no GPU bought or rented, no NVIDIA library adopted, default extra spend
       zero; the 6 Nov ruling stands (no model downloaded).
-      ROUNDS: O05 (one review); briefs W2510.
       BUILT (G29, W2510, 2026-12-13): docs/ACCELERATION_OPTIONS.md. (1) Each option the tree records (NVIDIA NIM
       and the API catalog, read 2026-10-12 and held in docs/SOURCES.json; NeMo; the CUDA libraries torch's lock
       carries) is given with its hardware, its licence and "not adopted" with the reason; no price is stated and no
@@ -12325,6 +12324,7 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       readings of the input's NVIDIA pages, and the first CI runs' install-step time, are outside the tree and G29
       read neither. Both are build work, not the Owner's (G29 review 2): a round re-reads the public pages and the
       coordinating session reads CI's job times (FU-2757, riding P12.10), so P12.10 stays open.
+      ROUNDS: O05 (one review); briefs W2510.
  COMPLETE when P12.1-P12.10 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.
 PHASE P13 — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; delivered_by: build; chartered W2822,

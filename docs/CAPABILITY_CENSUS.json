@@ -58360,7 +58360,7 @@
   {
    "id": "store:ingestion/adapter.json",
    "kind": "store",
-   "owner": "agentic_core/ingestion/api.py",
+   "owner": "agentic_core/ingestion/documents.py",
    "what": "a store under the data root (data_path)",
    "sources": [
     "docs/RETENTION_REGISTER.json#ingestion/adapter.json"
@@ -58377,7 +58377,7 @@
     "guards": "none",
     "register": "in the register",
     "writers": [
-     "agentic_core/ingestion/api.py:_adapter_path"
+     "agentic_core/ingestion/documents.py:_adapter_path"
     ]
    },
    "exists": true,
@@ -65438,9 +65438,11 @@
      "check:holds",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/ingestion/documents.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/science/appraisal.py",
      "module:agentic_core/science/atlas.py",
@@ -65462,8 +65464,7 @@
      "module:agentic_core/science/runs.py",
      "module:agentic_core/science/verify.py",
      "route_group:agentic_core/api/agreements.py",
-     "route_group:agentic_core/auth/core.py",
-     "route_group:agentic_core/ingestion/api.py"
+     "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
      "test_w1075_",
@@ -66946,12 +66947,9 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
-     "module:agentic_core/lab/ext_runner.py",
-     "module:agentic_core/sandbox/contain.py",
-     "module:agentic_core/sandbox/runner.py",
+     "module:agentic_core/ingestion/documents.py",
      "module:agentic_core/store_paths.py",
      "route_group:agentic_core/auth/core.py",
-     "store:ingestion/adapter.json",
      "store:ingestion_registry.json",
      "store:uploads"
     ],
@@ -71417,13 +71415,14 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/_irreversible.py",
      "agentic_core/api/agreements.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
-     "agentic_core/ingestion/api.py",
+     "agentic_core/ingestion/documents.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/science/appraisal.py",
      "agentic_core/science/atlas.py",
@@ -74124,15 +74123,27 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/body_cap.py",
      "agentic_core/config.py",
-     "agentic_core/lab/ext_runner.py",
-     "agentic_core/sandbox/contain.py",
-     "agentic_core/sandbox/runner.py",
+     "agentic_core/ingestion/documents.py",
      "agentic_core/store_paths.py"
     ],
     "stores": [
-     "store:ingestion/adapter.json",
      "store:ingestion_registry.json",
      "store:uploads"
+    ]
+   },
+   {
+    "file": "agentic_core/ingestion/documents.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/config.py",
+     "agentic_core/ingestion/api.py",
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": [
+     "store:ingestion/adapter.json"
     ]
    },
    {
@@ -77223,6 +77234,7 @@
     "is": null,
     "imports": [
      "agentic_core/ingestion/api.py",
+     "agentic_core/ingestion/documents.py",
      "agentic_core/science/bib.py",
      "agentic_core/science/evidence.py"
     ],

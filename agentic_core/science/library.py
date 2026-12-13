@@ -13,7 +13,7 @@ shared, sent outside the platform, or given to any model outside the machine.
   items        {source_id: {entry, origin, level_a, added_at}}: what an import brought with a source: its BibTeX or
                RIS entry WHOLE (every field as given, unknown ones too: bib.py), so a round trip keeps every field.
   documents    {id doc-..., source_id, filename, sha256, bytes, page_count, adapter, read_at}: a PDF read through the
-               ONE ingestion path (agentic_core/ingestion/api.py read_document: capped, archives, encryption, scripts
+               ONE ingestion path (agentic_core/ingestion/documents.py read_document: capped, archives, encryption, scripts
                and embedded files refused, parsed in a contained process with the network none). Its text is kept as
                the source's spans, one per page with its page number; THE FILE'S BYTES ARE NOT KEPT (only their sha256).
   notes        {id nte-..., span_id, source_id, text, versions}: a person's note or annotation bound to one span.
@@ -26,7 +26,7 @@ from __future__ import annotations
 import copy
 import re
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from agentic_core.science import bib, evidence
 
@@ -205,14 +205,15 @@ def add_by_id(owner_id, vsb_id, *, doi: Optional[str] = None, pmid: Optional[str
 # ── a PDF through the one ingestion path (clause 2) ─────────────────────────────────────────────────────────────────
 def upload(owner_id, vsb_id, data: bytes, filename: str, *, title: Optional[str] = None,
            collection_id: Optional[str] = None, read=None) -> Dict[str, Any]:
-    """A PDF read through agentic_core/ingestion/api.py read_document (refused with its reason: too large, too many
+    """A PDF read through agentic_core/ingestion/documents.py read_document (refused with its reason: too large, too many
     pages, an archive, encrypted, a script or an embedded file); its pages kept as the source's spans with their page
     numbers; its bytes not kept. READ stands in for read_document only in a guard."""
-    from agentic_core.ingestion import api as ingest
+    from agentic_core.ingestion import documents as ingest
+    from agentic_core.ingestion.api import display_name
     scope = _scope(owner_id, vsb_id)
     if collection_id is not None:
         _find(_lib(copy.deepcopy(evidence.read(owner_id))), "collections", collection_id, scope)
-    shown = ingest.display_name(filename)
+    shown = display_name(filename)
     kind = ingest.sniff(data, shown)
     if kind != "pdf":
         raise ingest.DocRefused("kind", "the library takes a PDF")
@@ -357,22 +358,39 @@ def _drop_source(doc: Dict[str, Any], lib: Dict[str, Any], sid: str) -> Dict[str
     return {"sources": 1, "spans": len(spans), "links": len(links), "notes": len(notes), "documents": len(docs)}
 
 
-def delete_source(owner_id, vsb_id, source_id: str) -> Dict[str, Any]:
+def source_name(doc: Dict[str, Any], sid: str) -> str:
+    """The words the page shows for a library source (its title, else its first identifier, else its id): what a
+    person types back to delete it (W1797's list, api/_irreversible.py)."""
+    s = (doc.get("sources") or {}).get(sid) or {}
+    title = (s.get("title") or {}).get("value")
+    ids = [v for k, v in (s.get("ids") or {}).items() if v and k != "provider_ids"]
+    return str(title or (ids[0] if ids else sid))
+
+
+def delete_source(owner_id, vsb_id, source_id: str, ask: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+    """A source with its spans, documents and notes: this cannot be undone, so ASK (given the source's name, once the
+    source is known to be the caller's) refuses unless it was typed back; a refusal writes nothing."""
     scope = _scope(owner_id, vsb_id)
 
     def change(doc):
         lib = _lib(doc)
         evidence.find(doc, "source", source_id, scope)
+        if ask is not None:
+            ask(source_name(doc, source_id))
         return _drop_source(doc, lib, source_id)
     return {"removed": evidence.mutate(owner_id, change), "what_remains": REMAINS_SOURCE}
 
 
-def delete_collection(owner_id, vsb_id, col_id: str) -> Dict[str, Any]:
+def delete_collection(owner_id, vsb_id, col_id: str, ask: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+    """A collection and its kept versions (its sources stay): this cannot be undone, so ASK (given the collection's
+    name, once it is known to be the caller's) refuses unless it was typed back; a refusal writes nothing."""
     scope = _scope(owner_id, vsb_id)
 
     def change(doc):
         lib = _lib(doc)
-        _find(lib, "collections", col_id, scope)
+        rec = _find(lib, "collections", col_id, scope)
+        if ask is not None:
+            ask(str(rec.get("name") or ""))
         del lib["collections"][col_id]
         return {"collections": 1}
     return {"removed": evidence.mutate(owner_id, change), "what_remains": REMAINS_COLLECTION}

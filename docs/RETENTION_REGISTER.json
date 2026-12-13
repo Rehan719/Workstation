@@ -4141,7 +4141,7 @@
    "store": "ingestion/adapter.json",
    "kind": "data_path",
    "writer": [
-    "agentic_core/ingestion/api.py:_adapter_path"
+    "agentic_core/ingestion/documents.py:_adapter_path"
    ],
    "lives": [
     "ingestion/adapter.json"

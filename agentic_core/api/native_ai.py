@@ -1245,6 +1245,12 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "the native drafter's hand-off to agentic_core/science/enquiry.py, which shows a sentence only where it "
            "cites a held span, withholds the rest and shows nothing on the floor; the person is answered by the "
            "enquiry's synthesis, never by this block"),
+    #  G25 (W2320, FU-2729; declared 2026-12-13 in the fix of PR 482's CI) - the one native call behind a dossier's
+    #  suggestions and a review's screening suggestion
+    ("agentic_core/api/science.py", "_g25_native"): (
+        1, "the native call's hand-off to its two callers (a dossier's suggestions in agentic_core/science/dossier.py and "
+           "the review's suggestion route), which show its words only when the native model composed them and say "
+           "so; the person is answered by those, never by this block"),
 }
 
 

@@ -1,7 +1,7 @@
 """W2314 (merged round G25, SC08; P10.15 clause 2, P7.8) - THE DOCUMENT READER'S OWN PROCESS. Started only by
-agentic_core/ingestion/api.py (read_document, the plain adapter) as [python, -s, -B, agentic_core/ingestion/_doc_child.py,
-<request.json>] through agentic_core/sandbox/contain.py (an environment built from nothing, CPU and address-space limits,
-a wall-time timeout) with the sandbox block's settings and WS_SANDBOX_NET=none. No module imports this file; it imports
+agentic_core/ingestion/documents.py (read_document, the plain adapter) as [python, -s, -B,
+agentic_core/ingestion/_doc_child.py, <request.json>] through agentic_core/sandbox/contain.py (an environment built
+from nothing, CPU and address-space limits, a wall-time timeout) with the sandbox block's settings and WS_SANDBOX_NET=none. No module imports this file; it imports
 only the standard library and, after its checks, the reader (pypdf, or python-docx).
 
 Before anything else it asserts the block is loaded (its sitecustomize is the one in WS_SANDBOX_BLOCK, the network is
