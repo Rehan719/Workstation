@@ -627,6 +627,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     FILE --sha256 HEX --commit COMMIT --source-path PATH`, then `check`) and install the four SDK environments into
     their own worker sites, re-pinning each lock with `scripts/worker_lock.py`. Default if you say nothing: every
     schema stays pending and everything that needs one refuses.
+  - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
+    (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
+    switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
+    Default if you say nothing: both stay off and their adapters run on recordings only.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

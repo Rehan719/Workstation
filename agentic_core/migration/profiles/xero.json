@@ -1,0 +1,89 @@
+{
+ "profile": "xero",
+ "product": "Xero",
+ "kind": "accounting",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "contacts",
+   "file": "xero/contacts.csv",
+   "object_type": "contact",
+   "person_fields": [
+    "FirstName",
+    "LastName"
+   ],
+   "company_fields": [
+    "ContactName"
+   ],
+   "spec": {
+    "spec_id": "xero-contacts",
+    "version": 1,
+    "dataset": "contacts",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "ContactName",
+      "to": "company"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "EmailAddress",
+      "to": "email"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "FirstName",
+      "to": "given_name"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "LastName",
+      "to": "family_name"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "PhoneNumber",
+      "to": "phone"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "POCity",
+      "to": "town"
+     },
+     {
+      "line_id": "l7",
+      "op": "rename",
+      "from": "AccountNumber",
+      "to": "external_id"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:6e8a9cd8d18084bb0a4d5259f8e5cc600fed79cfdefd0d0c52baa0a775a0d916"
+   }
+  }
+ ],
+ "note": "the finance exports (trial balance, journals, aged receivables) are migration/finance.py's (BM-12, G30)"
+}

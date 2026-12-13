@@ -1,0 +1,36 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Hollan Samplewood
+N:Samplewood;Hollan;;;
+EMAIL;TYPE=INTERNET:hollan.samplewood@example.org
+TEL;TYPE=CELL:07700 900169
+ORG:Mockridge Cycles Ltd (made up)
+NOTE:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Isomir Exampleson
+N:Exampleson;Isomir;;;
+EMAIL;TYPE=INTERNET:isomir.exampleson@example.net
+TEL;TYPE=CELL:07700 900176
+ORG:Fixtureby Foods Ltd (made up)
+NOTE:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jorvelle Notrealton
+N:Notrealton;Jorvelle;;;
+EMAIL;TYPE=INTERNET:jorvelle.notrealton@example.com
+TEL;TYPE=CELL:07700 900183
+ORG:Placeholt Prints Ltd (made up)
+NOTE:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Kestra Testerton
+N:Testerton;Kestra;;;
+EMAIL;TYPE=INTERNET:kestra.testerton@example.org
+TEL;TYPE=CELL:07700 900190
+ORG:Exampleson Logistics Ltd (made up)
+NOTE:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+END:VCARD

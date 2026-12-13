@@ -1,0 +1,125 @@
+{
+ "profile": "shopify",
+ "product": "Shopify",
+ "kind": "commerce",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "customers",
+   "file": "shopify/customers_export.csv",
+   "object_type": "contact",
+   "person_fields": [
+    "First Name",
+    "Last Name"
+   ],
+   "company_fields": [
+    "Default Address Company"
+   ],
+   "spec": {
+    "spec_id": "shopify-customers",
+    "version": 1,
+    "dataset": "customers",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Customer ID",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "First Name",
+      "to": "given_name"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "Last Name",
+      "to": "family_name"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Email",
+      "to": "email"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Default Address Company",
+      "to": "company"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "Default Address City",
+      "to": "town"
+     },
+     {
+      "line_id": "l7",
+      "op": "rename",
+      "from": "Phone",
+      "to": "phone"
+     },
+     {
+      "line_id": "l8",
+      "op": "rename",
+      "from": "Total Spent",
+      "to": "total_spent"
+     },
+     {
+      "line_id": "l9",
+      "op": "rename",
+      "from": "Total Orders",
+      "to": "orders"
+     },
+     {
+      "line_id": "l10",
+      "op": "rename",
+      "from": "Tags",
+      "to": "tags"
+     },
+     {
+      "line_id": "l11",
+      "op": "drop",
+      "field": "Accepts Email Marketing",
+      "reason": "a marketing consent as the product held it; consent is asked again, never carried over"
+     },
+     {
+      "line_id": "l12",
+      "op": "money",
+      "field": "total_spent",
+      "currency": "GBP",
+      "to": "total_spent_minor"
+     },
+     {
+      "line_id": "l13",
+      "op": "cast",
+      "field": "orders",
+      "type": "integer"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:90ad78b9604fd2f3cdc859f47d5860cf27d373982dccb04772d2e017847de44c"
+   }
+  }
+ ]
+}

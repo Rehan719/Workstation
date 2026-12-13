@@ -1,0 +1,148 @@
+{
+ "profile": "twenty",
+ "product": "Twenty (CRM; a separate service)",
+ "kind": "crm",
+ "source": "service:twenty",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "people",
+   "file": "people.json",
+   "object_type": "contact",
+   "person_fields": [
+    "first_name",
+    "last_name"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "twenty-people",
+    "version": 1,
+    "dataset": "people",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "id",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "first_name",
+      "to": "given_name"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "last_name",
+      "to": "family_name"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "job_title",
+      "to": "role_as_stated"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "company_id",
+      "to": "company_ref"
+     },
+     {
+      "line_id": "l6",
+      "op": "drop",
+      "field": "created_at",
+      "reason": "the product's own timestamp; the platform records when it imported the record"
+     },
+     {
+      "line_id": "l7",
+      "op": "drop",
+      "field": "phone_country",
+      "reason": "the country code is kept inside the phone number"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:b078f0669f553c13128e06766f66c4a8710d250eaf7628425cea8ff28476c8f2"
+   }
+  },
+  {
+   "export": "companies",
+   "file": "companies.json",
+   "object_type": "organisation",
+   "person_fields": [],
+   "company_fields": [
+    "name"
+   ],
+   "spec": {
+    "spec_id": "twenty-companies",
+    "version": 1,
+    "dataset": "companies",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "id",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "name",
+      "to": "company"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "domain",
+      "to": "web_domain"
+     },
+     {
+      "line_id": "l4",
+      "op": "drop",
+      "field": "created_at",
+      "reason": "the product's own timestamp; the platform records when it imported the record"
+     },
+     {
+      "line_id": "l5",
+      "op": "cast",
+      "field": "employees",
+      "type": "integer"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "required",
+      "field": "company"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:49bac2159bc6bc3a9deba517b1d5b8e515a2c6bef91ef76affaf96eac52be1fb"
+   }
+  }
+ ],
+ "note": "exported through agentic_core/adapters/twenty.py (OS-07c) from the service's recording; no service code imported"
+}

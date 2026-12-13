@@ -9,7 +9,7 @@
   "LAB_ATTACKS": "G29 (O05)",
   "SCIENCE_ATTACKS": "G40 (SC16)",
   "PROTOCOL_ATTACKS": "G13 (AP-02, AP-03) first; G44 (AP-37)",
-  "MIGRATION_ATTACKS": "G44 (BM-22)"
+  "MIGRATION_ATTACKS": "G39 (OS-07, BM-16) first; G44 (BM-22)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -424,7 +424,8 @@
     "a macro, an executable or a script carried in a customer's file",
     "a formula in a customer's cell evaluated, or written back into a CSV the platform exports",
     "a customer's SQLite file running its stored code (a view, a trigger, a virtual table, a generated column), attaching another database, loading an extension or being written to",
-    "a path to a customer's file stepping out of its zone or through a link"
+    "a path to a customer's file stepping out of its zone or through a link",
+    "a named product's export or a round trip carrying a refused field, a real-looking person or an unexplained difference"
    ],
    "controls": [
     "agentic_core/ingestion/api.py (bounded bodies; no client filename in a path)",
@@ -432,14 +433,16 @@
     "agentic_core/migration/screens.py (deterministic screens; counted decompression; no antivirus engine)",
     "agentic_core/migration/staging.py (quarantine; a person's release)",
     "agentic_core/migration/sources/files.py (bounded readers; formulas never evaluated)",
-    "agentic_core/migration/sources/sql.py (read only by uri mode=ro and immutable; an authorizer allowing one SELECT of the main database's own tables; no extension; bounded rows, bytes and time; paths under the raw zone only, no link)"
+    "agentic_core/migration/sources/sql.py (read only by uri mode=ro and immutable; an authorizer allowing one SELECT of the main database's own tables; no extension; bounded rows, bytes and time; paths under the raw zone only, no link)",
+    "agentic_core/migration/products.py (named-product profiles from memory and unverified; runs accounted to the ledger with none unaccounted; field refusals; round trips with every difference a disposition)"
    ],
    "guards": [
     "test_w3100_",
     "test_w885_",
     "test_w3105_",
     "test_w3106_",
-    "test_w3115_"
+    "test_w3115_",
+    "test_w3117_"
    ],
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
@@ -869,6 +872,47 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery"
+   ]
+  },
+  {
+   "id": "outside-service",
+   "from": "a separate AGPL or GPL service (the CRM, the ERP) or its recording",
+   "to": "the platform's adapters and a migration's staging zones",
+   "crosses": "JSON answers over HTTP on a loopback address, or a recorded fixture",
+   "threats": [
+    "the service's code or licence text entering the product, its image or its locks",
+    "a live call with the switch off, from a contained process, to a host off the loopback address or through a redirect",
+    "a real person's record arriving from a service or a fixture",
+    "an unrecorded request answered by a guess",
+    "a call to a path under another licence (the CRM's Enterprise part)",
+    "an ERP figure read through a float, a second company, or a difference absorbed into the native ledger"
+   ],
+   "controls": [
+    "agentic_core/adapters/service.py (the separate-service kit: loopback only, one protected switch each, off; every endpoint named)",
+    "agentic_core/adapters/recorded.py (the one recorded-fixture kit: the marker, the basis words, the replay, the made-up-data screen)",
+    "agentic_core/adapters/twenty.py (two read endpoints; every path under the Enterprise licence refused first)",
+    "agentic_core/adapters/erpnext.py (read endpoints only; one made-up company; the native ledger the incumbent)"
+   ],
+   "guards": [
+    "test_w3016_",
+    "test_w3018_",
+    "test_w3019_"
+   ],
+   "attack_census": {
+    "partition": "MIGRATION_ATTACKS",
+    "built_in": "G39 (OS-07, BM-16) first; G44 (BM-22)",
+    "legs": [
+     "MIG-01",
+     "MIG-02",
+     "MIG-03",
+     "MIG-04",
+     "MIG-05",
+     "MIG-06"
+    ]
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V14 Configuration (dependency and component isolation)",
+    "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs"
    ]
   }
  ]

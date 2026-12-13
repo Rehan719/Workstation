@@ -1,0 +1,30 @@
+[
+ {
+  "id": "CFIX0001",
+  "name": "general",
+  "created": 1793000000,
+  "creator": "UFIX0000",
+  "members": [
+   "UFIX0000",
+   "UFIX0001",
+   "UFIX0002",
+   "UFIX0003"
+  ],
+  "purpose": {
+   "value": "made-up channel for a fixture"
+  }
+ },
+ {
+  "id": "CFIX0002",
+  "name": "deliveries",
+  "created": 1793000600,
+  "creator": "UFIX0001",
+  "members": [
+   "UFIX0001",
+   "UFIX0002"
+  ],
+  "purpose": {
+   "value": "made-up channel for a fixture"
+  }
+ }
+]

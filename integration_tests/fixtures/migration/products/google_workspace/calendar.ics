@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//gw made up by the fixture maker//EN
+X-WS-SYNTHETIC:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+BEGIN:VEVENT
+UID:gw-event-1@fixtures.example
+DTSTART:20261110T090000Z
+DTEND:20261110T093000Z
+SUMMARY:Planning call 1
+ORGANIZER;CN=Hollan Samplewood:mailto:hollan.samplewood@example.org
+LOCATION:Mockbury
+END:VEVENT
+BEGIN:VEVENT
+UID:gw-event-2@fixtures.example
+DTSTART:20261111T090000Z
+DTEND:20261111T093000Z
+SUMMARY:Planning call 2
+ORGANIZER;CN=Isomir Exampleson:mailto:isomir.exampleson@example.net
+LOCATION:Fixton
+END:VEVENT
+BEGIN:VEVENT
+UID:gw-event-3@fixtures.example
+DTSTART:20261112T090000Z
+DTEND:20261112T093000Z
+SUMMARY:Planning call 3
+ORGANIZER;CN=Jorvelle Notrealton:mailto:jorvelle.notrealton@example.com
+LOCATION:Placeham
+END:VEVENT
+END:VCALENDAR

@@ -210,6 +210,13 @@ SUBJECT_HOOKS = {
                                "are kept, the business's records (decision 19) (W3112, merged round G38)",
                                "the mandate's id and the subject's source references",
                                "agentic_core.migration.assimilate:erase_hook"),
+    #  merged round G39 (BM-16 W3117; P16.19, P16.20) - the named products' runs and round trips, a row of the one table
+    "migrations/products": ("a mandate's named-product runs and round trips (products.json): ids, counts, the "
+                            "profile's field names and keyed digests only; each difference row and refusal naming "
+                            "one subject's source references (every row, with the whole mandate) becomes a tombstone "
+                            "{source_ref, erased, tombstone} (W3117, merged round G39)",
+                            "the mandate's id and the subject's source references",
+                            "agentic_core.migration.products:erase_hook"),
 }
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")

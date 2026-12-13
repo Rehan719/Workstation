@@ -512,6 +512,34 @@ def export_csv(header: Sequence[str], rows: Iterable[Sequence[Any]], types: Opti
     return buf.getvalue()
 
 
+def export_xlsx(header: Sequence[str], rows: Iterable[Sequence[Any]], types: Optional[Sequence[str]] = None) -> bytes:
+    """Merged round G39 (BM-16, W3117): an XLSX workbook (one sheet) with every cell neutralised as export_csv's are.
+    A cell is written as text unless its column is declared numeric and it is a number; no cell is ever a formula
+    (a text beginning = + - @ is prefixed with an apostrophe, and every text cell is stored as a string)."""
+    from openpyxl import Workbook
+    types = list(types or ["text"] * len(header))
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "records"
+
+    def put(r: int, c: int, value: Any, declared: str) -> None:
+        s = neutralise_cell(value, declared)
+        cell = ws.cell(row=r, column=c)
+        if declared in NUMERIC_TYPES and _numeric(s):
+            cell.value = Decimal(s)
+        else:
+            cell.value = s
+            cell.data_type = "s"
+    for c, h in enumerate(header, 1):
+        put(1, c, h, "text")
+    for r, row in enumerate(rows, 2):
+        for c, v in enumerate(row, 1):
+            put(r, c, v, types[c - 1] if c - 1 < len(types) else "text")
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
 def write_csv(path: pathlib.Path, header: Sequence[str], rows: Iterable[Sequence[Any]],
               types: Optional[Sequence[str]] = None) -> None:
     text = export_csv(header, rows, types)

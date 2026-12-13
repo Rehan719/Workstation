@@ -1,0 +1,206 @@
+{
+ "kit": "recorded-fixture/1",
+ "service": "twenty",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "licence_boundary": "the service's code and licence are not in this tree; this file holds only invented answers in the shape its adapter reads",
+ "exchanges": [
+  {
+   "method": "GET",
+   "path": "/rest/people",
+   "query": [
+    [
+     "limit",
+     "60"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "data": {
+     "people": [
+      {
+       "id": "p0000000-0000-4000-8000-000000000001",
+       "name": {
+        "firstName": "Ardelo",
+        "lastName": "Mockridge"
+       },
+       "emails": {
+        "primaryEmail": "ardelo.mockridge@example.com",
+        "additionalEmails": []
+       },
+       "phones": {
+        "primaryPhoneNumber": "7700900120",
+        "primaryPhoneCountryCode": "+44"
+       },
+       "jobTitle": "Buyer",
+       "city": "Exampletown",
+       "companyId": "c0000000-0000-4000-8000-000000000001",
+       "createdAt": "2026-09-10T09:00:00.000Z"
+      },
+      {
+       "id": "p0000000-0000-4000-8000-000000000002",
+       "name": {
+        "firstName": "Bexima",
+        "lastName": "Dummerfield"
+       },
+       "emails": {
+        "primaryEmail": "bexima.dummerfield@example.org",
+        "additionalEmails": []
+       },
+       "phones": {
+        "primaryPhoneNumber": "7700900127",
+        "primaryPhoneCountryCode": "+44"
+       },
+       "jobTitle": "=SUM(1,2) planner",
+       "city": "Sampleford",
+       "companyId": "c0000000-0000-4000-8000-000000000002",
+       "createdAt": "2026-09-11T09:00:00.000Z"
+      },
+      {
+       "id": "p0000000-0000-4000-8000-000000000003",
+       "name": {
+        "firstName": "Corvane",
+        "lastName": "Synthwick"
+       },
+       "emails": {
+        "primaryEmail": "corvane.synthwick@example.net",
+        "additionalEmails": []
+       },
+       "phones": {
+        "primaryPhoneNumber": "7700900134",
+        "primaryPhoneCountryCode": "+44"
+       },
+       "jobTitle": "Director",
+       "city": "Mockbury",
+       "companyId": "c0000000-0000-4000-8000-000000000003",
+       "createdAt": "2026-09-12T09:00:00.000Z"
+      },
+      {
+       "id": "p0000000-0000-4000-8000-000000000004",
+       "name": {
+        "firstName": "Delphix",
+        "lastName": "Placeholt"
+       },
+       "emails": {
+        "primaryEmail": "delphix.placeholt@example.com",
+        "additionalEmails": []
+       },
+       "phones": {
+        "primaryPhoneNumber": "7700900141",
+        "primaryPhoneCountryCode": "+44"
+       },
+       "jobTitle": "Buyer",
+       "city": "Fixton",
+       "companyId": "c0000000-0000-4000-8000-000000000001",
+       "createdAt": "2026-09-13T09:00:00.000Z"
+      },
+      {
+       "id": "p0000000-0000-4000-8000-000000000005",
+       "name": {
+        "firstName": "Elowyn",
+        "lastName": "Fictionsby"
+       },
+       "emails": {
+        "primaryEmail": "elowyn.fictionsby@example.org",
+        "additionalEmails": []
+       },
+       "phones": {
+        "primaryPhoneNumber": "7700900148",
+        "primaryPhoneCountryCode": "+44"
+       },
+       "jobTitle": "=SUM(1,2) planner",
+       "city": "Placeham",
+       "companyId": "c0000000-0000-4000-8000-000000000002",
+       "createdAt": "2026-09-14T09:00:00.000Z"
+      },
+      {
+       "id": "p0000000-0000-4000-8000-000000000006",
+       "name": {
+        "firstName": "Faradel",
+        "lastName": "Fixtureby"
+       },
+       "emails": {
+        "primaryEmail": "faradel.fixtureby@example.net",
+        "additionalEmails": []
+       },
+       "phones": {
+        "primaryPhoneNumber": "7700900155",
+        "primaryPhoneCountryCode": "+44"
+       },
+       "jobTitle": "Director",
+       "city": "Exampletown",
+       "companyId": "c0000000-0000-4000-8000-000000000003",
+       "createdAt": "2026-09-15T09:00:00.000Z"
+      }
+     ]
+    },
+    "pageInfo": {
+     "hasNextPage": false,
+     "startCursor": null,
+     "endCursor": null
+    },
+    "totalCount": 6
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/companies",
+   "query": [
+    [
+     "limit",
+     "60"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "data": {
+     "companies": [
+      {
+       "id": "c0000000-0000-4000-8000-000000000001",
+       "name": "Samplewood Joinery Ltd (made up)",
+       "domainName": {
+        "primaryLinkUrl": "samplewood.example"
+       },
+       "employees": 4,
+       "address": {
+        "addressCity": "Exampletown"
+       },
+       "createdAt": "2026-09-01T08:00:00.000Z"
+      },
+      {
+       "id": "c0000000-0000-4000-8000-000000000002",
+       "name": "Mockridge Cycles Ltd (made up)",
+       "domainName": {
+        "primaryLinkUrl": "mockridge.example"
+       },
+       "employees": 7,
+       "address": {
+        "addressCity": "Sampleford"
+       },
+       "createdAt": "2026-09-02T08:00:00.000Z"
+      },
+      {
+       "id": "c0000000-0000-4000-8000-000000000003",
+       "name": "Fixtureby Foods Ltd (made up)",
+       "domainName": {
+        "primaryLinkUrl": "fixtureby.example"
+       },
+       "employees": 10,
+       "address": {
+        "addressCity": "Mockbury"
+       },
+       "createdAt": "2026-09-03T08:00:00.000Z"
+      }
+     ]
+    },
+    "pageInfo": {
+     "hasNextPage": false,
+     "startCursor": null,
+     "endCursor": null
+    },
+    "totalCount": 3
+   }
+  }
+ ]
+}

@@ -1508,6 +1508,9 @@
     "test_w2805_",
     "test_w2822_",
     "test_w3008_",
+    "test_w3016_",
+    "test_w3018_",
+    "test_w3019_",
     "test_w3020_",
     "test_w3024_",
     "test_w3301_"
@@ -3196,7 +3199,7 @@
     "test_w2008_",
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P14.14",
@@ -3419,6 +3422,9 @@
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3016_",
+    "test_w3018_",
+    "test_w3019_",
     "test_w3024_"
    ],
    "open_rows": 1
@@ -3438,6 +3444,7 @@
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3016_",
     "test_w3020_",
     "test_w3024_"
    ],
@@ -3658,20 +3665,22 @@
   {
    "id": "P16.19",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3117",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3117_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P16.20",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3117",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3117_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.21",
@@ -3700,7 +3709,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 7
+   "open_rows": 8
   },
   {
    "id": "P16.24",
@@ -3718,7 +3727,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 9
   },
   {
    "id": "P16.26",
@@ -3744,7 +3753,8 @@
    "phase": "P16",
    "done_by": null,
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3117_"
    ],
    "open_rows": 1
   },
@@ -4734,6 +4744,7 @@
    "mcp_projection": 7,
    "mcp_server_row": 9,
    "mcp_tool": 9,
+   "outside_service": 2,
    "page": 71,
    "protocol": 10,
    "provider": 3,
@@ -4757,7 +4768,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 24,
+   "boundaries": 25,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 8

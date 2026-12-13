@@ -39708,10 +39708,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3117",
       "note": "",
-      "slot_source": "W3024 charters P16.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.19 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G39: agentic_core/migration/profiles/*.json (16 profiles, each from memory and not verified against the live service), the fixture maker's invented fixtures with the marker, the scan; test_w3117_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2375",
@@ -39725,10 +39730,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3117",
       "note": "",
-      "slot_source": "W3024 charters P16.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.20 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G39: migration/products.py roundtrip over the Twenty and ERPNext adapters' recordings, re-exported through BM-18's bundle, canonical forms compared, every difference a recorded disposition; test_w3117_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2376",
@@ -43619,11 +43629,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P16.19",
+      "slot": "P16.25",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "BM-16 (P16.19) owns the named products' export profiles and fixtures, the finance ones among them",
+      "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
       "tier": 3
     },
     {
@@ -45327,6 +45337,120 @@
       "closed_by": null,
       "note": "",
       "slot_source": "G19 places it on P17.38, any outbound A2A, push or live peer only as an outside engagement: the Owner's act that alone makes a peer operational"
+    },
+    {
+      "id": "FU-2845",
+      "title": "The two separate services (the CRM and the ERP) have never been run live: starting each on the Owner's machine and reading it through its adapter is the Owner's act at Sitting 1",
+      "why": "G39 (OS-07a, OS-07c, OS-07d; P15.18) builds the separate-service kit and the Twenty and ERPNext adapters, run only on recorded fixtures the fixture maker invented; each adapter's endpoints, its Enterprise paths (the CRM) and its export shape are from memory, not verified against the live service. SERVICE_TWENTY and SERVICE_ERPNEXT are off and protected; a cloud session may not run the services (they need Postgres or MariaDB, Redis and Docker). ACCEPT: at Sitting 1 (docs/OWNER_SITTINGS.md act 8) the Owner, if the Owner chooses, runs each service from its own project's release on the Owner's own machine at the loopback address with made-up records only, sets its switch for one terminal and runs test_g39_products.py -k live_owner; the date and the result by kind are written into this row; where an endpoint or shape differed, a round corrects the adapter and its recording; the switches stay off in every committed file. Production use of either waits on the Owner's licence choice at release (OD-O4).",
+      "source": "G39 (W3016, W3018, W3019)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/adapters/service.py",
+        "docs/OWNER_SITTINGS.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2846",
+      "title": "The sixteen named-product profiles are written from memory on invented fixtures, not checked against the products' current exports",
+      "why": "G39 (W3117, P16.19) writes agentic_core/migration/profiles/*.json for Xero, QuickBooks Online, Sage, HubSpot, Salesforce, Shopify, WooCommerce, Google Workspace, Microsoft 365, Slack, Jira, Confluence, Notion, GitHub, Twenty and ERPNext, each saying 'from memory; the export shape is unverified' and 'not verified against the live service' (the vendors' documentation hosts were refused by the proxy, and no account may be made before build complete). ACCEPT: before a real customer's file (P16.26), each profile is checked against a current export of the product (the Owner's, by kind only), its basis rewritten as 'read from <where> on <date>' where a page was read, corrected where it differs, with its fixture remade by integration_tests/fixtures/migration/make.py; test_w3117_ passes.",
+      "source": "G39 (W3117)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/migration/products.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2847",
+      "title": "The named products' field refusals hold their own pay and performance word lists beside BM-11's people writer's: one list",
+      "why": "G39 (W3117) refuses a credential, pay or performance field and religious content in every named-product record (migration/products.py name_refusal, field_refusal), with word lists of the same families as BM-11's people writer (merged round G38, org/imported_people.py migration_field_refusal, moved from api/people.py by fix483), which landed on int-base while G39 ran. ACCEPT: one list (one module) serves both, the other importing it; test_w3117_ and test_w3112_ pass.",
+      "source": "G39 (W3117)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/migration/products.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "BM-11 (P16.14) is DONE W3112 (merged round G38); the migration's attack round (BM-22, merged round G44; P16.25) owns the field refusals' attacks (MIG-08), so one list rides it",
+      "tier": 3
+    },
+    {
+      "id": "FU-2848",
+      "title": "MCP-E01's connector kit is to reuse the one recorded-fixture adapter kit, never a second",
+      "why": "Integration I12 of rounds v2 (one recorded-fixture adapter kit): G39 (OS-07a, W3016) built it first, as agentic_core/adapters/recorded.py (the recording format with its marker, basis and 'not verified' words, the replay that answers only what was recorded, and the made-up-data screen), because G23 (MCP-E01) had not landed. ACCEPT: MCP-E01's connector kit reads its local reference servers' recordings through recorded.load and recorded.Replay and screens through recorded.synthetic_refusal; no second recording format or replay exists; a guard reads it.",
+      "source": "G39 (W3016; I12)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/adapters/recorded.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "Integration I12 of rounds v2: MCP-E01's connector kit (P14.13, merged round G23) reuses the one recorded-fixture kit G39 built",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914",
+        "file": "agentic_core/adapters/recorded.py",
+        "by": "W3016",
+        "on": "2026-12-13"
+      }
+    },
+    {
+      "id": "FU-2849",
+      "title": "The named-product runs, round trips and their CSV and XLSX tables have no route or page for the representative yet",
+      "why": "G39 (W3117, P16.19, P16.20) builds migration/products.py run, roundtrip, record and export_table as library functions bound to the representative (a person), as G16, G24 and G30 did. ACCEPT: the Command Centre (BM-20) offers a run of a named profile on an upload, a round trip's record with each difference's disposition, and the injection-safe CSV or XLSX table, to the representative (another person meets the unknown id's 404); a rendered test waits for the answer's text.",
+      "source": "G39 (W3117)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/migration/products.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (BM-20, P16.23) builds the migration's routes and page",
+      "tier": 2
+    },
+    {
+      "id": "FU-2850",
+      "title": "The named products' field refusal does not catch a field name with a digit in place of a letter (for example s4lary)",
+      "why": "G39 review 1 (W3117) normalises the field refusal's names: stems inside run-together names, look-alike letters and religion-named fields are refused. A digit swapped for a letter (\"s4lary\", \"p4y\", \"r3ligion\") is not normalised, so such a column is not refused by name. The known limit is held by a person with authority who reviews an import's columns (the mapping specification: no line is applied without a person's approval); whether the refusal should also fold digits is an open question, a later hardening. ACCEPT: the refusal folds digit look-alikes (or says why not), driven red by a field named s4lary; test_w3117_ passes.",
+      "source": "G39 review 1 (W3117)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/migration/products.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the migration's attack round (BM-22, merged round G44; P16.25) owns the field refusals' attacks (MIG-08); this hardening rides it",
+      "tier": 3
     }
   ],
   "routes": [

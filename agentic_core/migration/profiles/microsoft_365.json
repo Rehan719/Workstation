@@ -1,0 +1,272 @@
+{
+ "profile": "microsoft_365",
+ "product": "Microsoft 365",
+ "kind": "office",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "message",
+   "file": "microsoft_365/message.eml",
+   "object_type": "message",
+   "person_fields": [
+    "from",
+    "to"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "m365-message",
+    "version": 1,
+    "dataset": "messages",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "from",
+      "to": "sender"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "to",
+      "to": "recipients"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "subject",
+      "to": "subject"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "date",
+      "to": "sent_at"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "message-id",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "body",
+      "to": "body"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:a47704214245404982c01b90473a732c07f2fe3af521b322edf78e3fee740b9f"
+   }
+  },
+  {
+   "export": "calendar",
+   "file": "microsoft_365/calendar.ics",
+   "object_type": "event",
+   "person_fields": [
+    "organizer"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "m365-calendar",
+    "version": 1,
+    "dataset": "events",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "uid",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "dtstart",
+      "to": "starts"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "dtend",
+      "to": "ends"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "summary",
+      "to": "title"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "organizer",
+      "to": "organiser"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "location",
+      "to": "place"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:71c8bfdddd1051afac3a11ece1f0277c724f341594dc93d98dd316c25bc7a290"
+   }
+  },
+  {
+   "export": "contacts_vcf",
+   "file": "microsoft_365/contacts.vcf",
+   "object_type": "contact",
+   "person_fields": [
+    "fn",
+    "n"
+   ],
+   "company_fields": [
+    "org"
+   ],
+   "spec": {
+    "spec_id": "m365-contacts-vcf",
+    "version": 1,
+    "dataset": "contacts",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "fn",
+      "to": "full_name"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "email",
+      "to": "email"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "tel",
+      "to": "phone"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "org",
+      "to": "company"
+     },
+     {
+      "line_id": "l5",
+      "op": "drop",
+      "field": "n",
+      "reason": "the structured name repeats the full name"
+     },
+     {
+      "line_id": "l6",
+      "op": "drop",
+      "field": "version",
+      "reason": "the file format's version"
+     },
+     {
+      "line_id": "l7",
+      "op": "drop",
+      "field": "note",
+      "reason": "the fixture maker's note"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "full_name"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:7df2f546ed18cfb3287f4394406e96fe266420ca8cba9156d830e73636ec3e79"
+   }
+  },
+  {
+   "export": "contacts_csv",
+   "file": "microsoft_365/contacts.csv",
+   "object_type": "contact",
+   "person_fields": [
+    "First Name",
+    "Last Name"
+   ],
+   "company_fields": [
+    "Company"
+   ],
+   "spec": {
+    "spec_id": "m365-contacts-csv",
+    "version": 1,
+    "dataset": "contacts",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "First Name",
+      "to": "given_name"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "Last Name",
+      "to": "family_name"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "E-mail Address",
+      "to": "email"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Company",
+      "to": "company"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Business Phone",
+      "to": "phone"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "email"
+     },
+     {
+      "rule": "unique",
+      "field": "email"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:b7496cc15c31e70a7ee5a038c78e86be0da9782ec4a58d3f8daf319be567f271"
+   }
+  }
+ ]
+}

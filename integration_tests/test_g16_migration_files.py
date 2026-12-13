@@ -1103,9 +1103,10 @@ def test_fu2712_a_subjects_erasure_is_journalled_and_no_restore_brings_it_back(t
     #  CHANGED ON PURPOSE (G37): the bundles held on the server are a row of the table too
     #  CHANGED ON PURPOSE (2026-12-12, merged round G30): the finance records (W3113, W3114) are a row of the table
     #  CHANGED ON PURPOSE (merged round G38): the records assimilated into a customer business (W3112) are a row too
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G39): the named products' runs and round trips (W3117) are a row too
     assert set(EP.SUBJECT_HOOKS) == {"migrations/staging", "migrations/crosswalk", "migrations/fidelity",
                                      "migrations/equivalence", "migrations/sql_cursors", "migrations/bundles",
-                                     "migrations/finance", "migrations/assimilated"}
+                                     "migrations/finance", "migrations/assimilated", "migrations/products"}
     assert not set(EP.SUBJECT_HOOKS) & set(EP.HOOKS)
     assert EP.SUBJECT_HOOKS["migrations/staging"][2] == "agentic_core.migration.staging:erase_hook"
     assert EP.SUBJECT_HOOKS["migrations/crosswalk"][2] == "agentic_core.migration.crosswalk:erase_hook"

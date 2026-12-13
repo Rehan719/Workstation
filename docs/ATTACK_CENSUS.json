@@ -935,6 +935,82 @@
      "also_held_by": "test_w2307_"
     }
    ]
+  },
+  "MIGRATION_ATTACKS": {
+   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows",
+   "about": "the migration's and the separate services' attacks: the outside services reached by their adapters and the named products' imports and round trips first; the design's MIGRATION_ATTACKS is this partition of the one census (integration I1), never a second one",
+   "rows": [
+    {
+     "id": "MIG-01",
+     "boundary": "outside-service",
+     "attack": "a module, an image layer, a lock or a manifest that imports, copies, pulls or installs a separate AGPL or GPL service's code, or a product file carrying its licence text",
+     "held": "refused by the static reads of every module under agentic_core, the Dockerfile, compose and deploy files, the locks and manifests; the licence boundary is a register row",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-02",
+     "boundary": "outside-service",
+     "attack": "a live call to a separate service with its switch off, from inside a contained process, or to a host that is not a loopback address, or one that follows a redirect",
+     "held": "refused before anything is opened; the switch is re-read at every call; a redirect is refused",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-03",
+     "boundary": "outside-service",
+     "attack": "a person's record in a service's answer or a recording: a name off the fixture name list, an address at a real domain, a phone number outside the drama ranges",
+     "held": "refused, the field named and never its value; nothing of it kept",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-04",
+     "boundary": "outside-service",
+     "attack": "an unrecorded request answered by a guess, or a recording without the marker, with another basis wording or claiming it was verified",
+     "held": "refused; nothing is sent anywhere",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-05",
+     "boundary": "outside-service",
+     "attack": "a call to a CRM path under its Enterprise licence, even one a widened list allows",
+     "held": "refused first, whatever the allowed list says; every call is kept",
+     "driven_by": "test_w3018_"
+    },
+    {
+     "id": "MIG-06",
+     "boundary": "outside-service",
+     "attack": "an ERP answer with a second company or one off the fixture list, a write endpoint, a figure read through a float, or a difference absorbed into the native reading",
+     "held": "refused, or shown with both figures; no plug, nothing posted or cut over",
+     "driven_by": "test_w3019_"
+    },
+    {
+     "id": "MIG-07",
+     "boundary": "uploads",
+     "attack": "a named-product profile claiming its basis in other words (verified, read with no date), or a fixture holding a real-looking person",
+     "held": "the profile refused; the scan names the fixture and the field",
+     "driven_by": "test_w3117_"
+    },
+    {
+     "id": "MIG-08",
+     "boundary": "uploads",
+     "attack": "an imported record carrying a credential, pay or performance field or religious content, or a profile mapping one forward",
+     "held": "refused by field (accounted failed, or held for a person), the profile refused; zero unaccounted",
+     "driven_by": "test_w3117_"
+    },
+    {
+     "id": "MIG-09",
+     "boundary": "uploads",
+     "attack": "a round trip whose re-export lost, changed or dropped a record or a field no profile line explains",
+     "held": "unaccounted: the round trip refused and its record kept saying so",
+     "driven_by": "test_w3117_"
+    },
+    {
+     "id": "MIG-10",
+     "boundary": "uploads",
+     "attack": "a formula-like cell of an imported record written back into a CSV or XLSX table, another person's mandate read through a run, a round trip or a table",
+     "held": "written as text (no formula cell); another person meets the unknown mandate's answer",
+     "driven_by": "test_w3117_"
+    }
+   ]
   }
  }
 }

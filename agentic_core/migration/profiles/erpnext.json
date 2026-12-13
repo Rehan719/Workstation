@@ -1,0 +1,214 @@
+{
+ "profile": "erpnext",
+ "product": "ERPNext (ERP; a separate service)",
+ "kind": "erp",
+ "source": "service:erpnext",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "accounts",
+   "file": "accounts.json",
+   "object_type": "account",
+   "person_fields": [],
+   "company_fields": [
+    "company"
+   ],
+   "spec": {
+    "spec_id": "erpnext-accounts",
+    "version": 1,
+    "dataset": "accounts",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "name",
+      "to": "account_code"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "account_name",
+      "to": "title"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "root_type",
+      "to": "root_type"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "account_type",
+      "to": "account_type"
+     },
+     {
+      "line_id": "l5",
+      "op": "cast",
+      "field": "is_group",
+      "type": "boolean"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "account_code"
+     },
+     {
+      "rule": "required",
+      "field": "root_type"
+     },
+     {
+      "rule": "unique",
+      "field": "account_code"
+     }
+    ],
+    "digest": "sha256:6836dd3e86b5ec91a7123e620c296bc78823d59c9f0b107d2b8a35b9cef7cc6f"
+   }
+  },
+  {
+   "export": "customers",
+   "file": "customers.json",
+   "object_type": "organisation",
+   "person_fields": [],
+   "company_fields": [
+    "customer_name"
+   ],
+   "spec": {
+    "spec_id": "erpnext-customers",
+    "version": 1,
+    "dataset": "customers",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "name",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "customer_name",
+      "to": "company"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "email_id",
+      "to": "email"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "mobile_no",
+      "to": "phone"
+     },
+     {
+      "line_id": "l5",
+      "op": "drop",
+      "field": "territory",
+      "reason": "a sales territory of the product's own; not a field of the business's records"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:56913ce72fce1666b02cadb4dec2e70fe74c3c08c0922cf1602b10257647031c"
+   }
+  },
+  {
+   "export": "gl_entries",
+   "file": "gl_entries.json",
+   "object_type": "ledger_entry",
+   "person_fields": [],
+   "company_fields": [
+    "company"
+   ],
+   "spec": {
+    "spec_id": "erpnext-gl",
+    "version": 1,
+    "dataset": "ledger_entries",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "name",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "posting_date",
+      "to": "posted_on"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "account",
+      "to": "account_code"
+     },
+     {
+      "line_id": "l4",
+      "op": "money",
+      "field": "debit",
+      "currency": "GBP",
+      "to": "debit_minor"
+     },
+     {
+      "line_id": "l5",
+      "op": "money",
+      "field": "credit",
+      "currency": "GBP",
+      "to": "credit_minor"
+     },
+     {
+      "line_id": "l6",
+      "op": "date",
+      "field": "posted_on",
+      "format": "%Y-%m-%d"
+     },
+     {
+      "line_id": "l7",
+      "op": "cast",
+      "field": "is_cancelled",
+      "type": "boolean"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "required",
+      "field": "account_code"
+     },
+     {
+      "rule": "required",
+      "field": "posted_on"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:e0f92fed2681b4872c0d802bfc5f1a68eadfbe69cfbaa3d943b921bc78ccce1a"
+   }
+  }
+ ],
+ "note": "exported through agentic_core/adapters/erpnext.py (OS-07d) from the service's recording; the native ledger's reading is the incumbent (erpnext.native_reading); imported as records, never money"
+}

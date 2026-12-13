@@ -53118,7 +53118,7 @@
     "poetry.lock#openpyxl"
    ],
    "exists": true,
-   "reached": "agentic_core/api/deliverables.py, agentic_core/migration/sources/files.py, agentic_core/science/exports.py",
+   "reached": "agentic_core/api/deliverables.py, agentic_core/migration/screens.py, agentic_core/migration/sources/files.py and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53143,6 +53143,7 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/api/deliverables.py",
+    "agentic_core/migration/screens.py",
     "agentic_core/migration/sources/files.py",
     "agentic_core/science/exports.py"
    ],
@@ -55763,6 +55764,63 @@
    "native": "not classified",
    "nature": "not classified",
    "nature_basis": "the register's status legacy_internal: an internal record named after a protocol; not spoken; 1 schema file(s), 0 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "outside_service:erpnext",
+   "kind": "outside_service",
+   "owner": "agentic_core.adapters.erpnext",
+   "what": "ERPNext (ERP): a separate service reached by its adapter",
+   "sources": [
+    "agentic_core/adapters/service.py#SERVICES erpnext",
+    "agentic_core/adapters/erpnext.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_ERPNEXT is off and the adapter runs on recorded fixtures only; the live run is the Owner's (Sitting 1)",
+   "licence_declared": "GPL-3.0",
+   "licence_class": "strong_copyleft",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_ERPNEXT",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /api/resource/Company",
+    "GET /api/resource/Account",
+    "GET /api/resource/Customer",
+    "GET /api/resource/GL Entry",
+    "GET /api/method/frappe.desk.query_report.run"
+   ]
+  },
+  {
+   "id": "outside_service:twenty",
+   "kind": "outside_service",
+   "owner": "agentic_core.adapters.twenty",
+   "what": "Twenty (CRM): a separate service reached by its adapter",
+   "sources": [
+    "agentic_core/adapters/service.py#SERVICES twenty",
+    "agentic_core/adapters/twenty.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_TWENTY is off and the adapter runs on recorded fixtures only; the live run is the Owner's (Sitting 1)",
+   "licence_declared": "AGPL-3.0",
+   "licence_class": "network_copyleft",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_TWENTY",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /rest/people",
+    "GET /rest/companies"
+   ]
   },
   {
    "id": "volume:data",
@@ -70411,6 +70469,44 @@
     "stores": []
    },
    {
+    "file": "agentic_core/adapters/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/erpnext.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/service.py",
+     "agentic_core/migration/finance.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/recorded.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/service.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/twenty.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/service.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/__init__.py",
     "is": null,
     "imports": [],
@@ -74892,14 +74988,13 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
-     "agentic_core/ai/gateway.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/peers.py",
-     "agentic_core/interop/stop.py",
+     "agentic_core/mcp/perimeter.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/organism/jobs.py"
     ],
@@ -74917,8 +75012,8 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/peers.py",
-     "agentic_core/interop/stop.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/perimeter.py",
      "agentic_core/model_tag.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/organism/jobs.py"
@@ -75415,6 +75510,7 @@
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/interop/stop.py",
      "agentic_core/mcp/ceilings.py",
      "agentic_core/mcp/client.py",
@@ -75739,6 +75835,29 @@
      "store:migration_customer_import_release.json",
      "store:migrations"
     ]
+   },
+   {
+    "file": "agentic_core/migration/products.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/erpnext.py",
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/adapters/twenty.py",
+     "agentic_core/ai/data_class.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/bundle.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/screens.py",
+     "agentic_core/migration/sources/files.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/religious_domain/subject_screen.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/migration/reconcile.py",

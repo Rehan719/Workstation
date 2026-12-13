@@ -1,0 +1,99 @@
+{
+ "profile": "jira",
+ "product": "Jira (CSV export)",
+ "kind": "project",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "issues",
+   "file": "jira/issues.csv",
+   "object_type": "issue",
+   "person_fields": [
+    "Assignee",
+    "Reporter"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "jira-issues",
+    "version": 1,
+    "dataset": "issues",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Issue key",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "Issue id",
+      "to": "source_id"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "Summary",
+      "to": "title"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Issue Type",
+      "to": "type"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Status",
+      "to": "status"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "Priority",
+      "to": "priority"
+     },
+     {
+      "line_id": "l7",
+      "op": "rename",
+      "from": "Assignee",
+      "to": "assignee"
+     },
+     {
+      "line_id": "l8",
+      "op": "rename",
+      "from": "Reporter",
+      "to": "reporter"
+     },
+     {
+      "line_id": "l9",
+      "op": "rename",
+      "from": "Created",
+      "to": "created_as_stated"
+     },
+     {
+      "line_id": "l10",
+      "op": "rename",
+      "from": "Updated",
+      "to": "updated_as_stated"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:b7ab36c976e280707560081bf326c74647c86e7f8bcc8b14846289f69142a6aa"
+   }
+  }
+ ]
+}

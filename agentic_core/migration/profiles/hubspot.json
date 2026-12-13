@@ -1,0 +1,94 @@
+{
+ "profile": "hubspot",
+ "product": "HubSpot",
+ "kind": "crm",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "contacts",
+   "file": "hubspot/contacts.csv",
+   "object_type": "contact",
+   "person_fields": [
+    "First Name",
+    "Last Name"
+   ],
+   "company_fields": [
+    "Company Name"
+   ],
+   "spec": {
+    "spec_id": "hubspot-contacts",
+    "version": 1,
+    "dataset": "contacts",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Record ID",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "First Name",
+      "to": "given_name"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "Last Name",
+      "to": "family_name"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Email",
+      "to": "email"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Phone Number",
+      "to": "phone"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "Company Name",
+      "to": "company"
+     },
+     {
+      "line_id": "l7",
+      "op": "rename",
+      "from": "Lifecycle Stage",
+      "to": "stage"
+     },
+     {
+      "line_id": "l8",
+      "op": "drop",
+      "field": "Create Date",
+      "reason": "the product's own timestamp; the platform records when it imported the record"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:df34ef64f1480395da629d39af9cea2fbe5d77baded0d972163d0bf97b5129c1"
+   }
+  }
+ ]
+}

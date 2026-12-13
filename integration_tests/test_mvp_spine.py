@@ -116120,6 +116120,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root (ValueError) or a loop is skipped, and a path the image does not hold is read as spelt, so its target
         #  is the caller's, bounded by the root, and nothing it reaches need be held
         "agentic_core/api/change_control.py::protected_named": [],
+        #  CHANGED ON PURPOSE (merged round G39, W3117, 2026-12-13): the named products' profiles are read from
+        #  agentic_core/migration/profiles/ (products.PROFILES_DIR), a folder of the package the image copies whole
+        "agentic_core/migration/products.py::load": [f"agentic_core/migration/profiles/{p_.name}"
+                                                      for p_ in (root / "agentic_core/migration/profiles").glob("*.json")
+                                                      if not held(f"agentic_core/migration/profiles/{p_.name}")],
         #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the demo-store check (W2704) reads demo_seed.json
         #  in the folder that holds the data root (data_path()'s parent, given at run time); a folder that is the tree's
         #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
@@ -132986,9 +132991,11 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3402 (2026-12-12), ON PURPOSE: W3402's entry (the Owner's ruling of 12 December) is above W3401's, later too
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: G13's entry (Phase 17) is above W3402's, later too
     #  W3303-W3305 (merged round G19, 2026-12-13), ON PURPOSE: G19's entry (Phase 17's peers) is above G13's, later too
+    #  W3117 (merged round G39, 2026-12-13), ON PURPOSE: G39's entry (outside products offline) is above G13's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
+               or "(W3016, W3018, W3019, W3117; merged round G39)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -164283,7 +164290,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "library", "lead",
              #  CHANGED ON PURPOSE (merged round G13, W3301, integration I3): each row of the compatibility register
              #  (docs/PROTOCOL_REGISTER.json) is a row of the ONE capability register (test_w3301_)
-             "protocol")
+             "protocol",
+             #  CHANGED ON PURPOSE (merged round G39, W3016, integration I3): each separate AGPL or GPL service, its
+             #  licence class and the licence boundary, is a row of the ONE capability register (test_w3016_)
+             "outside_service")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
