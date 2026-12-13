@@ -121422,7 +121422,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  4. A LIMIT ON EVERY JOB
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the browser job's limit by this rule with the
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
-    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
+    limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 30}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
@@ -121486,7 +121487,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                             ("Install dependencies (the same list the Linux job installs)", "3e6316f615c4"),
                             #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
-                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "d82cce12b44a"),
+                            #  CHANGED ON PURPOSE (2026-12-13): only the suite step's limit moved, 65 -> 90
+                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "22c60093a397"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -149769,7 +149771,8 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     assert var == "WORKSTATION_STALL_DUMP" and thr_var == "WORKSTATION_STALL_DUMP_S"
     #  (a)
     suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 60),
-              "backend-windows": ("Integration suite", 75)}
+              #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
+              "backend-windows": ("Integration suite", 100)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
