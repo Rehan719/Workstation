@@ -4627,7 +4627,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept by rule: the customer's own record of who reached their business's records and when, shown to them (the Owner's ruling of 6 Dec 2026, about 23:00: every access is logged and shown to the customer); it is the mandate's and the entity's record (decision 19), never deleted; a data subject's erasure in a migration's records is BM-17's retention.erase_subject (merged round G37)"
+   "kept": "kept by rule: the customer's own record of who reached their business's records and when, shown to them (the Owner's ruling of 6 Dec 2026, about 23:00: every access is logged and shown to the customer); it is the mandate's and the entity's record (decision 19), never deleted; on an account's erasure its opaque account id stays on the log's lines as a pseudonymous id and the hash chain is not re-sealed, so the log stays tamper-evident (the Owner's ruling of 2026-12-13, FU-2643; the erasure journal's line says so); a data subject's erasure in a migration's records is BM-17's retention.erase_subject (merged round G37)"
   },
   {
    "store": "migration_customer_import_release.json",

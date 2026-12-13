@@ -406,7 +406,28 @@ def subject_refs(e: dict, candidates=None) -> list:
 def journal_erased(name: str, acct, report) -> dict:
     """retention.erase's last step: the completed erasure's key and counts, one line."""
     done = {d["store"]: d["removed"] for d in ((report or {}).get("done") or []) + ((report or {}).get("hooks") or [])}
-    return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done})
+    return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done,
+                    "access_log": access_log_note(name, acct)})
+
+
+def access_log_note(name: str, acct) -> dict:
+    """FU-2643 (the Owner's ruling of 2026-12-13, verbatim "go wth recommendation") - what the erasure leaves on the
+    hash-chained access grant log: NOTHING IS WRITTEN TO IT (the chain is not re-sealed, so it stays tamper-evident);
+    the account's opaque id stays on its lines as a pseudonymous id; a line keyed by the account's name (written before
+    that rule) is not changed either, and its grantee is withheld wherever the log is shown (access_grants.shown_line).
+    Counts only, never a line's values."""
+    from agentic_core.auth import access_grants as AG
+    from agentic_core.auth import owner_ids
+    key = owner_ids.key_of(acct, name) if acct else None
+    try:
+        n = AG.lines_naming(key)
+    except (OSError, ValueError):
+        n = {"pseudonymous": None, "withheld": None}
+    out = {"kept": AG.RULING_2026_12_13, "resealed": False, "lines_with_pseudonymous_id": n["pseudonymous"]}
+    if n["withheld"]:
+        out["withheld_when_shown"] = (f"grantee on {n['withheld']} line(s): an id keyed by the account's name, written "
+                                      "before the rule; withheld wherever the log is shown, the line not changed")
+    return out
 
 
 def _disk_restored() -> bool:

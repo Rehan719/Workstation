@@ -42203,11 +42203,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3405",
       "note": "",
       "slot_source": "G37 did the grant ledger's fields (mcp/grants.erase_person); what is left is the Owner's decision on the hash-chained access log, so the row waits on the Owner",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER RULING 2026-12-13 (about 04:00 UTC) (W3405), in the Owner's words: \"go wth recommendation\": recommendation (a) of FU-2643. When a person is erased, the hash-chained admin access log (data/access_grant_log.jsonl) keeps their account id as a pseudonymous id (no name, no contact details, nothing that reaches them); the chain is not re-sealed, so the log stays tamper-evident and still shows who accessed what. Everything else about the person is erased as before. Built by W3405: the log was checked to hold ids only (agentic_core/auth/access_grants.LINE_FIELDS: the instant, the grant, its basis, the entity, the grantee's account id, the kind, the operation, the outcome and the chain digest; never a name, email, IP, words typed or a record's content); the grantee is the account's own opaque id, and from now on an account keyed by its name (owner_ids.NAME_KEYED, a hand-made store's) asks for no grant and no line is written for it, while a name-keyed grantee on an older line is withheld wherever the log is shown (shown_line), the line not changed; the erasure writes nothing to the log and its erasure journal line records access_log (kept by the Owner's ruling of 2026-12-13, resealed false, the lines counted); retention.KEPT and docs/RETENTION_REGISTER.json say so for the log. Guard: integration_tests/test_g08_migration.py test_fu2643_an_erase_leaves_the_access_grant_log_chain_whole_with_only_the_opaque_id_and_no_name_or_email. Recorded by W3405, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2641",
