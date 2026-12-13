@@ -417,8 +417,9 @@ def in_house_reachable() -> bool:
         from agentic_core.ai.native import model_resource as _mr1242
         #  F03 (W1972) - the cached state says down: one fresh check before the stream is left to the floor
         up = bool(_mr1242.ollama_up()) or bool(_mr1242.ollama_recheck())
-        #  W2507 (G20) - a runtime that answers is not a model named: with none promoted and OLLAMA_MODEL unset there is
-        #  no local model to ask (no default name is in code), so the in-house model is not reachable for a stream
+        #  W2507 (G20) - a runtime that answers is not a model named: with none promoted, OLLAMA_MODEL unset and
+        #  (fix481e) no installed model to choose from, there is no local model to ask (no default name is in code), so
+        #  the in-house model is not reachable for a stream
         return up and bool(_mr1242.effective_default_local() or _mr1242.configured_default_local())
     except Exception:                             # noqa: BLE001 - not known to be reachable is not reachable
         return False

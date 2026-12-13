@@ -84,6 +84,7 @@ def _take_tags(now: float) -> None:
     models: List[str] = []
     digests: Dict[str, str] = {}
     caps: Dict[str, List[str]] = {}
+    sizes: Dict[str, int] = {}                   # fix481e - each model's size on disk, as the list reports it
     #  W854 - whether this read of the runtime succeeded: an empty list from a runtime that did not answer
     #  is not a runtime that holds nothing
     _read926, _why926 = False, "no answer"
@@ -110,8 +111,11 @@ def _take_tags(now: float) -> None:
                 #  W846 - the capabilities the runtime states for each model, from the same row
                 if short and isinstance(m.get("capabilities"), list):
                     caps[short] = [str(c) for c in m["capabilities"]]
+                #  fix481e - the size the runtime reports (the installed fallback's rule reads it; never typed)
+                if short and isinstance(m.get("size"), int) and not isinstance(m.get("size"), bool):
+                    sizes[short] = int(m["size"])
     except Exception as e:                       # noqa: BLE001 - not answering with a model is down
-        models, digests, caps = [], {}, {}
+        models, digests, caps, sizes = [], {}, {}, {}
         _read926, _why926 = False, e.__class__.__name__
         #  review 1 - a read that ran out of time (the runtime hung, or answered past UP_CHECK_TIMEOUT_S) is not read
         #  again by ollama_recheck before the cache's own time is up: each such read holds the caller for the whole
@@ -119,7 +123,8 @@ def _take_tags(now: float) -> None:
         waited = "Timeout" in type(e).__name__
     waited = waited or time.monotonic() - now >= UP_CHECK_TIMEOUT_S
     _OLLAMA_CACHE.update(at=now, up=up, waited=waited)
-    _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, read=_read926, why=_why926)
+    _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, sizes=sizes, read=_read926,
+                         why=_why926)
 
 
 #  W2708 (an adviser demo's laptop dry run, 6 Dec 2026) - WHEN THE LOCAL MODEL WAS THERE BUT DID NOT ANSWER IN TIME. On a
@@ -170,7 +175,8 @@ RECHECK_AFTER_S = 1.0
 
 
 _MODELS_CACHE = {"at": 0.0, "models": [], "digests": {},      # W841 (FU-1087) - each build's digest, same fetch
-                 "capabilities": {}}                            # W846 (FU-1129) - what the runtime says each can do
+                 "capabilities": {},                            # W846 (FU-1129) - what the runtime says each can do
+                 "sizes": {}}                                   # fix481e - each model's size, same fetch
 
 
 def local_models() -> List[str]:
@@ -480,7 +486,8 @@ def save_lifecycle(st: Dict) -> None:
 
 def effective_default_local() -> Optional[str]:
     """The local model the 'ollama' resource would serve with: the PROMOTED default when set (and not
-    retired), else the OLLAMA_MODEL env name IF that model is actually present.
+    retired), else the OLLAMA_MODEL env name IF that model is actually present, else (fix481e) the installed model
+    the platform chose (configured_default_local: unpromoted, unevaluated, and said so).
 
     W492 (FU-183) — this returned the env fallback string unconditionally, so with no model installed
     at all it answered the configured fallback name and /lifecycle published that as `effective_default`. The
@@ -508,10 +515,58 @@ def configured_default_local() -> Optional[str]:
     """The model NAME configured by OLLAMA_MODEL, whether or not it is installed. Naming what is
     configured is honest; presenting it as what serves is not.
 
-    W2507 (O04, P12.7 clause 1; merged round G20) - THE DEFAULT LOCAL NAME LEFT CODE (as MQ3): with OLLAMA_MODEL unset
-    nothing is configured and this is None (no setting, no default name). The Owner names the local model on the
-    machine; a promoted default (GET /api/v1/native-ai/lifecycle) serves before it."""
+    W2507 (O04, P12.7 clause 1; merged round G20) - THE DEFAULT LOCAL NAME LEFT CODE (as MQ3): no model name is typed
+    in code. The Owner names the local model on the machine; a promoted default (GET /api/v1/native-ai/lifecycle)
+    serves before it.
+
+    fix481e (the regression G20 made: on a plain machine with a model installed and nothing set, every step fell to
+    the floor) - with OLLAMA_MODEL unset, the configured local model is the one the platform CHOOSES FROM WHAT THE
+    LOCAL RUNTIME LISTS NOW (installed_fallback_local: the smallest by the size the runtime reports, retired ones
+    left out), as W1766 had it before G20: configured, unpromoted and unevaluated, and said so (INSTALLED_UNPROMOTED).
+    With nothing installed, or the runtime not read, nothing is configured and this is None. It never counts as
+    promoted and never fills a slot: promotion stays a person's act."""
+    return _env_model() or installed_fallback_local()
+
+
+def _env_model() -> Optional[str]:
+    """The name OLLAMA_MODEL sets, or None."""
     return (os.getenv("OLLAMA_MODEL") or "").strip() or None
+
+
+def choose_installed(rows: Any) -> Optional[str]:
+    """fix481e - THE ONE RULE FOR WHICH INSTALLED MODEL SERVES WHEN NONE IS NAMED, shared with scripts/demo_backend.py
+    so the two cannot drift: of the rows a local runtime lists ({"name", "size"}: its /api/tags rows, or names alone),
+    the SMALLEST BY THE SIZE THE RUNTIME REPORTS (a laptop's CPU answers a small model in time, W2708); a row with no
+    size comes after every row with one, and ties go by name. No model name is typed here: the answer is always one
+    of the names given, or None when none is."""
+    got = []
+    for r in rows or []:
+        name = str((r.get("name") or r.get("model") or "") if isinstance(r, dict) else (r or "")).strip()
+        if not name:
+            continue
+        size = r.get("size") if isinstance(r, dict) else None
+        known = isinstance(size, (int, float)) and not isinstance(size, bool) and size >= 0
+        got.append((0 if known else 1, size if known else 0, name))
+    return min(got)[2] if got else None
+
+
+def installed_fallback_local() -> Optional[str]:
+    """fix481e - the local model chosen from the models the local runtime lists now (choose_installed), retired ones
+    left out; None with local models switched off (AI_DISABLE_LOCAL), the runtime not answering, or none installed.
+    Read from the same cached list discovery reads (local_models): it adds no read of the runtime."""
+    if os.getenv("AI_DISABLE_LOCAL", "").lower() in ("1", "true", "yes"):
+        return None
+    names = active_local_models()
+    sizes = _MODELS_CACHE.get("sizes") or {}
+    return choose_installed([{"name": n, "size": sizes.get(n)} for n in names])
+
+
+def configured_default_source() -> Optional[str]:
+    """fix481e - where the configured local name comes from: "OLLAMA_MODEL" (the Owner's setting), "installed" (the
+    platform chose it from the installed models, OLLAMA_MODEL unset), or None (nothing is configured)."""
+    if _env_model():
+        return "OLLAMA_MODEL"
+    return "installed" if installed_fallback_local() else None
 
 
 #  W1766 (merged round M19; FU-1954, P3.32; decision 10 of the assessment, accepted 2026-11-27) - SERVING BY THE
@@ -522,6 +577,9 @@ def configured_default_local() -> Optional[str]:
 #  (LICENCE_FAMILIES: each entry cites what it matched), else "licence text not read" and no family; the runtime's
 #  "family" tag is the model family (its architecture), never a licence. Revisited when a local model is installed.
 CONFIGURED_UNPROMOTED = "served by configuration (OLLAMA_MODEL), not promoted: no evaluation of this build"
+#  fix481e - OLLAMA_MODEL unset: the platform chose the model from those installed (configured_default_local)
+INSTALLED_UNPROMOTED = ("served as the installed model the platform chose (OLLAMA_MODEL is unset and none is promoted: "
+                        "the smallest the local runtime lists), not promoted: no evaluation of this build")
 CONFIGURATION_COVERS = ("a model named by configuration stands in for promotion only: it is not an evaluation of the "
                         "build, and not a reading of its licence")
 LICENCE_NOT_READ = "licence text not read"
@@ -566,7 +624,8 @@ def serving_by_configuration(name: Optional[str], described: Optional[Dict[str, 
                 "licence_basis": ("not served by configuration: a promoted default, another model named, or none "
                                   "served")}
     one = described if isinstance(described, dict) else describe_installed_one(n)
-    return {"served_by_configuration": True, "basis": CONFIGURED_UNPROMOTED, "covers": CONFIGURATION_COVERS,
+    basis = CONFIGURED_UNPROMOTED if _env_model() else INSTALLED_UNPROMOTED
+    return {"served_by_configuration": True, "basis": basis, "covers": CONFIGURATION_COVERS,
             **licence_family(one.get("licence")),
             "licence_basis": (one.get("show_basis") or "the runtime's description of the model, read now")}
 

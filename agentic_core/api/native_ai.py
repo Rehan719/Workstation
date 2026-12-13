@@ -328,8 +328,13 @@ def _local_estate_reading854() -> Dict[str, Any]:
 def _serving_basis(effective, promoted, configured, estate) -> str:
     """W492 - what serves, and why, from the two names and the estate that were actually read."""
     if effective:
+        if effective == promoted:
+            return f"{effective} is installed and serves local calls (promoted)"
+        #  fix481e - OLLAMA_MODEL unset: the platform chose it from the installed models (unpromoted, unevaluated)
+        from agentic_core.ai.native.model_resource import configured_default_source as _cds481
         return (f"{effective} is installed and serves local calls"
-                + (" (promoted)" if effective == promoted else " (from OLLAMA_MODEL)"))
+                + (" (chosen from the installed models: OLLAMA_MODEL is unset; not promoted, not evaluated)"
+                   if _cds481() == "installed" else " (from OLLAMA_MODEL)"))
     absent = [n for n in (promoted, configured) if n and n not in set(estate or [])]
     if not estate:
         #  W854 (FU-926) - what is installed is read, not inferred from an empty estate: discovery is empty when local

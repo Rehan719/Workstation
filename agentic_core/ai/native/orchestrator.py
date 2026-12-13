@@ -746,10 +746,12 @@ class NativeOrchestrator:
                                                               configured_default_local)
             model = (name.split(":", 1)[1] if ":" in name
                      else (effective_default_local() or configured_default_local()))
-            #  W2507 (O04, P12.7; merged round G20) - no default local name is in code: with none promoted and
-            #  OLLAMA_MODEL unset no model is named, so nothing is asked of the runtime (a skip, the floor serves)
+            #  W2507 (O04, P12.7; merged round G20) - no default local name is in code: with none promoted,
+            #  OLLAMA_MODEL unset and (fix481e) no model installed to choose from, no model is named, so nothing is
+            #  asked of the runtime (a skip, the floor serves)
             if not model:
-                raise ResourceSkipped(name, "no local model is named: none is promoted and OLLAMA_MODEL is unset")
+                raise ResourceSkipped(name, "no local model is named: none is promoted, OLLAMA_MODEL is unset and the "
+                                            "local runtime lists no model to choose")
             url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
             # §6 (W323) — the owned model can actually SERVE: the old read=25.0 hard cap was a
             # self-inflicted ceiling (real warm node generation measured ~72s), so the owned model
