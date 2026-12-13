@@ -138238,8 +138238,18 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         assert "is_open(" not in t and "review_account" not in t, approver
 
     #  the accounts the command makes, through its own make (the function main calls after getpass)
+    #  CHANGED ON PURPOSE (fix481c, 2026-12-13): these accounts' hash was drawn fresh each run (a random salt, and a
+    #  password with the random tag), and the word scan below reads the whole account, hash included: about one run in
+    #  4,500 drew "dob" into its 65 random ab64 characters (PR 481's first Linux run; its rerun passed). The test's own
+    #  made-up hash of pw now comes from the first of its fixed salts whose hash carries none of the scanned words, so
+    #  the scan stays whole and as strict, and passes or fails on the account's fields alone.
+    words = ("birth", "dob", "photo")
+    made_hash = next(h for h in (core._pwd_ctx.handler().using(salt=f"w1950-salt-{i}".encode()).hash(pw)
+                                 for i in range(64)) if not any(k in h for k in words))
+    assert core._pwd_ctx.verify(pw, made_hash)
+
     def made(name, **kw):
-        acct, why = ra.make(name, hashed=core._pwd_ctx.hash(pw), **kw)
+        acct, why = ra.make(name, hashed=made_hash, **kw)
         assert why is None and acct, (name, why)
         return acct
     before_admin = json.loads(store.read_text(encoding="utf-8"))["admin"]
@@ -182228,7 +182238,9 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
 
     #  L6 - THE CORPUS IS MADE UP AND REDUCED; INDEXED; NOTHING UNMAPPED; NO SOCKET
     index = json.loads((root / "scripts/round_tools/captures/INDEX.json").read_text(encoding="utf-8"))["fixtures"]
-    names = sorted(p.name for p in fx.iterdir() if p.name.startswith("scholarly_"))
+    #  CHANGED ON PURPOSE (fix481c, 2026-12-12): G33 put four scholarly_held_* fixtures (OpenAlex, NCBI, arXiv,
+    #  ClinicalTrials.gov; test_g33_science4) in the same folder; this test counts its own two providers' fixtures.
+    names = sorted(p.name for p in fx.iterdir() if p.name.startswith(("scholarly_crossref_", "scholarly_europepmc_")))
     assert len(names) == 9 and set(table.values()) == set(names)
     for n in names:
         text = (fx / n).read_text(encoding="utf-8")
