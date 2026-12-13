@@ -6,6 +6,7 @@
     python scripts/capability_watch.py search --online --gap FU-#### --kind model --keyword FUNCTION
     python scripts/capability_watch.py watch --online [--native-ai http://localhost:8000]
     python scripts/capability_watch.py check                (offline: no network; CI runs it)
+    python scripts/capability_watch.py record-decision --cca ID   (W3006: a person's decision onto its lead row)
 
 SEARCH (P15.6). For a named gap (a FOLLOWUPS row, an OSEL scenario or a census id), against a fixed host list only:
 pypi.org (its JSON), registry.npmjs.org, huggingface.co (its model API), raw.githubusercontent.com and api.github.com
@@ -545,6 +546,61 @@ def check(root: pathlib.Path = ROOT, today: Optional[str] = None) -> Tuple[List[
     return out, said
 
 
+# ── record-decision (W3006, P15.9; merged round G20) ───────────────────────────────────────────────────────────────
+DECISION_KINDS = {"capability.promote": "promote", "capability.retire": "retire"}
+
+
+def record_decision(cca_id: str, root: pathlib.Path = ROOT, env: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """Append a person's capability.promote or capability.retire decision to its lead row's `decisions` (the only path
+    that writes them), after checking it on the live Change Control record: a person's decision (W2111's
+    persons_decision: never a machine, a marker, the biobus or a loop principal), HIGH ratified by another person, the
+    record's payload its own digest's, the lead a row of the register. The row keeps no person's name: the decider is
+    said as a kind ("a person") with a short reference to their account id. Asks nothing of any host; refused in CI,
+    on the release machine and in an agent session (the Owner's step)."""
+    why = cl.owner_step_refused(False, needs_online=False, env=env)
+    if why:
+        raise Refused(why)
+    from agentic_core.api import change_control as CC
+    from agentic_core.ops import approvals as A
+    c = CC._load_change(cca_id) if isinstance(cca_id, str) and CC._valid_cca_id(cca_id) else None
+    if not isinstance(c, dict):
+        raise Refused(f"refused: no Change Control record {str(cca_id)[:40]!r}, so it {NOTHING}")
+    p, pwhy = A.payload_of(c)
+    if p is None or p.get("action_id") not in DECISION_KINDS:
+        raise Refused(f"refused: change {cca_id} is not a capability.promote or capability.retire approval ({pwhy})")
+    try:
+        person = A.persons_decision(c)
+        if CC.effective_tier(c) == "HIGH":
+            A._ratified_by_a_person(c)
+    except A.Refused as r:
+        raise Refused(f"refused: {r.reason}") from None
+    if CC.body_binding(c).get("same_body") is not True:
+        raise Refused(f"refused: change {cca_id}'s body is not the body the person decided")
+    args = p.get("args") if isinstance(p.get("args"), dict) else {}
+    lead_id = str(args.get("lead_id") or "")
+    held = read_register(root)
+    block = held.get("leads") if isinstance(held.get("leads"), dict) else {"first_count": 0, "rows": []}
+    block = {"first_count": block.get("first_count", 0), "rows": [dict(r) for r in block.get("rows") or []]}
+    row = next((r for r in block["rows"] if r.get("lead_id") == lead_id), None)
+    if row is None:
+        raise Refused(f"refused: the lead {lead_id[:40]!r} is not a row of the register, so it {NOTHING}")
+    decisions = list(row.get("decisions") or [])
+    if any(d.get("approval_id") == cca_id for d in decisions if isinstance(d, dict)):
+        raise Refused(f"refused: change {cca_id} is already recorded on {lead_id}")
+    at = next((e.get("at") for e in reversed(c.get("audit_trail") or [])
+               if isinstance(e, dict) and e.get("event") == "approved"), None) or c.get("decided_at")
+    decision = {"lead_id": lead_id, "kind": DECISION_KINDS[p["action_id"]], "at": str(at or ""),
+                "decided_by_kind": cl.PERSON,
+                "decided_by": "a person" + (" at the console" if person.get("name") == A.CONSOLE else
+                                            " (a verified administrator's account)"),
+                "decided_by_ref": hashlib.sha256(str(person.get("user_id")).encode("utf-8")).hexdigest()[:16],
+                "approval_id": cca_id, "evidence_digests": list(args.get("evidence_digests") or []),
+                "build_digest": args.get("build_digest"), "payload_sha256": A.digest(p)}
+    row["decisions"] = decisions + [decision]
+    _write_register(held, block, root)
+    return decision
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="the Owner's capability search and watch (P15.6, P15.7)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -563,6 +619,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     w.add_argument("--native-ai", default=None)
     w.add_argument("--saved", default=None)
     sub.add_parser("check")
+    rd = sub.add_parser("record-decision")
+    rd.add_argument("--cca", required=True)
     a = ap.parse_args(argv)
     try:
         if a.cmd == "check":
@@ -575,6 +633,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                     print("  " + p)
                 return 1
             print("capability watch: ok")
+            return 0
+        if a.cmd == "record-decision":
+            d = record_decision(a.cca)
+            print(f"capability watch: {d['kind']} of {d['lead_id']} recorded from {d['approval_id']}")
             return 0
         fetcher = Fetcher(json.loads(pathlib.Path(a.saved).read_text(encoding="utf-8"))) if a.saved else None
         if a.cmd == "search":

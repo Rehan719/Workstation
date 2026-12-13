@@ -7,6 +7,7 @@ import { ReadFailures, useReadFailures } from '../../components/ReadFailures';  
 import { Technical } from '../../components/TechnicalDetails';   // W1257 - the technical labels, behind one switch
 import { AskPerson } from '../../components/AskPerson';   // W1797 (G14): retiring a cascade cannot be undone
 import { RichText, plainAnswer } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
+import { PoolPanel } from './PoolPanel';   // W2507, W2508 (G20) - the model pool by slot (held: review accounts, the administrator)
 
 interface ModelResource {
   name: string; kind: string; available: boolean; is_external: boolean; model?: string; note?: string;
@@ -1185,6 +1186,8 @@ export const NativeAI: React.FC = () => {
                 </p>
               ))}
             </div>
+            {/* W2507, W2508 (O04, P12.7 clause 2, P12.8 clause 5; merged round G20) - the pool by slot, in words (held) */}
+            <PoolPanel />
               {/* W850 (FU-1088) - the router's decision in its own words: the tier, every tier rejected and why, and
                   the Owner's ruled tie-break (privacy fit, risk fit, domain match, resource headroom) - no score */}
               <div data-testid="route-decision" className="mt-3 space-y-1 border-t border-slate-900 pt-2">

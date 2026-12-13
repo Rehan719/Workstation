@@ -630,6 +630,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     docs/lab_runs/E1.json. Calibrated only if the commit before W1761 lost an update and W1761 did not.
   - The agent environments' live run (FU-2684, G09 W2506), on the development worker, on the floor: `python -m
     agentic_core.lab env all --root DIR`; its record keeps every case with its denominator.
+  - A local model's environment runs and E2 (FU-2747, G20 W2508), on the development worker: set
+    `WS_MODEL_SLOT_LEAD_MODEL_<n>` to the slot's tag on that machine (the model installed by you), then `python -m
+    agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
+    agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
+    approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
   - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
     (FU-2687, G09 W3012). Their locks in locks/worker/ stay pending until then; no round fetches a package.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each

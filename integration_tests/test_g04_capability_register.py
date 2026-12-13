@@ -427,6 +427,11 @@ def test_w3001_the_model_column_is_append_only_and_the_cited_evaluation_outlives
     lp = mr._lifecycle_path()
     saved = lp.read_bytes() if lp.exists() else None
     model = "w3001-model"
+    #  CHANGED ON PURPOSE (G20, W2508, W3006): promoting needs the slot's environment runs and a person's approval, and
+    #  retiring the promoted default a person's capability.retire (test_g20_models drives both); this guard holds
+    #  W3001's append-only column, with those gates stood in as given
+    monkeypatch.setattr(na, "_promotion_gate2508", lambda req, dg, user: None)
+    monkeypatch.setattr(na, "_retire_gate3006", lambda req, st, user: None)
     monkeypatch.setattr(mr, "local_models", lambda: [model])
     monkeypatch.setattr(mr, "local_model_digest", lambda name: "sha256:w3001aaaa" if name == model else None)
     text = "W3001 MADE-UP LICENCE TEXT"

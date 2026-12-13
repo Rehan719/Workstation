@@ -1,5 +1,5 @@
 {
- "about": "W2503 (O02, P12.4; merged round G09): THE ONE EXPERIMENT REGISTER (integration I13). Each experiment {id, kind, hypothesis, baseline {commit or setting}, candidates [{commit or setting}], seeds, trials, drive (agentic_core/lab/drives.py, by name and source digest), verifier (agentic_core/lab/verifiers.py, by name and source digest), criteria (hard constraints and objectives, each with units), caps (seconds per trial, disk), data: synthetic}. OS-02a's, BM-21's and O05's scenario rows (and AP-35's, after launch) are rows here with their own kind, never a second register. `digest` is sha256 over RFC 8785 JSON of `experiments`; a register whose digest differs runs nothing. Run by the Owner's command on a development worker: python -m agentic_core.lab run E1. A protected path (docs/PROTECTED_PATHS.json).",
+ "about": "W2503 (O02, P12.4; merged round G09): THE ONE EXPERIMENT REGISTER (integration I13). Each experiment {id, kind, hypothesis, baseline {commit or setting}, candidates [{commit or setting}], seeds, trials, drive (agentic_core/lab/drives.py, by name and source digest), verifier (agentic_core/lab/verifiers.py, by name and source digest), criteria (hard constraints and objectives, each with units), caps (seconds per trial, disk), data: synthetic}; W3005 (OS-02a, P15.8; merged round G20): a row may name lead_id (the capability lead or pool slot its candidate arm is) and incumbent_ref (its baseline: the incumbent's id, or floor), and arms_are \"settings\" when its arms are settings, not commits; a row holding a key named score, weight, total, rank or rating is refused whole. OS-02a's, BM-21's and O05's scenario rows (and AP-35's, after launch) are rows here with their own kind, never a second register. `digest` is sha256 over RFC 8785 JSON of `experiments`; a register whose digest differs runs nothing. Run by the Owner's command on a development worker: python -m agentic_core.lab run E1. A protected path (docs/PROTECTED_PATHS.json).",
  "version": 1,
  "kinds": [
   "calibration",
@@ -58,7 +58,59 @@
     "disk_mb": 2048
    },
    "data": "synthetic"
+  },
+  {
+   "id": "E2",
+   "kind": "comparison",
+   "calibrates": false,
+   "hypothesis": "the tier tie-break under its current setting (the Owner's ruled order) routes every environment of the set no worse than one alternative setting (resource headroom first); on a machine with no local model only the floor arm runs (P12.8 clause 4)",
+   "arms_are": "settings",
+   "baseline": {
+    "setting": "tie_break=ruled",
+    "said": "the current setting: privacy fit, risk fit, domain match, resource headroom (tiers.TIE_BREAK_ORDER)"
+   },
+   "candidates": [
+    {
+     "setting": "tie_break=headroom_first",
+     "said": "one alternative: resource headroom first, then the ruled three"
+    }
+   ],
+   "seeds": [
+    "e2000000000000000000000000000001"
+   ],
+   "trials": 1,
+   "drive": {
+    "name": "e2_routing_tie_break",
+    "digest": "92cb41ae03800b9650a4365ef978df77b2c6b25646123b7e2e02d4748b4a38f1"
+   },
+   "verifier": {
+    "name": "e2_route_holds",
+    "digest": "a131d3a97daf0efa5d30e19264454bd309397c187d42f945085011da938bd1d1"
+   },
+   "nondeterminism": "deterministic",
+   "nondeterminism_why": "the drive orders names by fixed terms over the runtime's list read once; nothing is generated",
+   "criteria": {
+    "hard": [
+     {
+      "name": "passing_fraction",
+      "at_least": 1,
+      "units": "fraction of trials whose every case holds"
+     }
+    ],
+    "objectives": [
+     {
+      "name": "passing_fraction",
+      "direction": "maximise",
+      "units": "fraction of trials"
+     }
+    ]
+   },
+   "caps": {
+    "seconds_per_trial": 120,
+    "disk_mb": 2048
+   },
+   "data": "synthetic"
   }
  ],
- "digest": "4378263f3fb2f9593d9f165fcb8c33d0a675401d0d42d75e7573bee10ae1991d"
+ "digest": "074dd9b9c5df7296a9017bcaed4f85966d6ca1807ffd749ac47992709966c10b"
 }

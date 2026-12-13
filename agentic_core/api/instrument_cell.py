@@ -29,6 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from agentic_core.api import resource_fabric as _fab
+from agentic_core.auth.core import require_admin
 
 router = APIRouter(prefix="/api/v1/resources/cell", tags=["instrument-cell"])
 
@@ -141,6 +142,11 @@ def lab_field_defects(r: Dict[str, Any]) -> List[str]:
         out.append(f"{rid}: declares a determinism without one of its three words and a sentence why")
     if "licence_ref" in r and not str(r.get("licence_ref") or "").strip():
         out.append(f"{rid}: declares an empty licence_ref")
+    #  G20 (FU-2689, P12.1 clause 1) - the data class is one of data_class.py's classes: "not_declared" is not a class
+    from agentic_core.ai import data_class as _dc2689
+    if "data_class" in r and r.get("data_class") not in _dc2689.CLASSES:
+        out.append(f"{rid}: declares the data class {r.get('data_class')!r}, which is not one of "
+                   f"ai/data_class.py's classes (P12.1 clause 1)")
     ver = r.get("verification")
     if "verification" in r and ver != "none" and not (isinstance(ver, list) and ver
                                                       and all(k in CRITERION_KINDS for k in ver)):
@@ -1158,7 +1164,10 @@ async def cell_compare(experiment: str, user: dict | None = Depends(_fab.get_cur
     if not runs:
         raise unknown
     arms = _lab.arms_of(runs)
-    out = _lab.compare(defn, arms)
+    try:
+        out = _lab.compare(defn, arms)
+    except _lab.Refused as e:                               # W3005 - a planted score-like field: refused, said
+        raise HTTPException(status_code=409, detail=str(e)) from None
     latest = sorted(runs, key=lambda r: str(r.get("ended_at") or ""))[-1]
     out["runs"] = [{"run_id": r.get("run_id"), "ended_at": r.get("ended_at"), "stopped": r.get("stopped"),
                     "data_root_unchanged": r.get("data_root_unchanged"), "calibrated": r.get("calibrated"),
@@ -1188,3 +1197,66 @@ async def cell_experiments(user: dict | None = Depends(_fab.get_current_user)):
                             for e in reg["experiments"]],
             "register_digest": reg.get("digest"),
             "basis": "the one experiment register (docs/LAB_EXPERIMENTS.json) and the kept runs this reader may read"}
+
+
+#  W3005 (OS-02a, P15.8; merged round G20) - THE LIFECYCLE OF EVERY LEAD, READ. The administrator's read: every lead of
+#  the one capability register (docs/CAPABILITY_CENSUS.json's leads block) and every slot of the native model pool,
+#  each with its state DERIVED now (agentic_core/capability_lifecycle.py derive: from the lead record, the kept
+#  evaluations, the persons' decisions and presence, never stored as a bare word), the basis of that state, its gap and
+#  the ids of the evidence it rests on. Reads records; runs, evaluates and promotes nothing.
+def _basis3005(d: Dict[str, Any]) -> str:
+    """The derived state's own basis: a held or screened lead's is its screens'."""
+    if d.get("state") in ("held", "screened"):
+        return str(((d.get("facts") or {}).get("screened") or {}).get("basis") or d.get("basis") or "")
+    return str(d.get("basis") or "")
+
+
+def lifecycle_rows(installed: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    import pathlib as _pl
+    from agentic_core import capability_lifecycle as _cl
+    from agentic_core.ai.native import model_resource as _mr, pool as _pool
+    root = _pl.Path(__file__).resolve().parents[2]
+    try:
+        reg = json.loads((root / "docs" / "CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
+        rows = list(((reg.get("leads") or {}).get("rows")) or [])
+    except (OSError, ValueError):
+        rows = []
+    try:
+        evs, decs = _cl.evaluations(), _cl.decisions()
+    except Exception:                                       # noqa: BLE001 - a store that cannot be read: said
+        evs, decs = [], []
+    inst = installed if isinstance(installed, dict) else {}
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        d = _cl.derive(r, evaluations=evs, decisions=[*(r.get("decisions") or []), *decs])
+        out.append({"lead_id": r.get("lead_id"), "kind": r.get("kind"), "function": r.get("function"),
+                    "gap_ref": r.get("gap_ref"), "state": d["state"], "basis": _basis3005(d),
+                    "evidence": [e.get("digest") for e in evs if e.get("lead_id") == r.get("lead_id")]})
+    pooled = _pool.pool(inst, [])["slots"]
+    for s in pooled:
+        lic = _cl.classify_licence(s.get("licence_named"))["class"]
+        lead = {"lead_id": s["slot"], "kind": "model", "recorded_by": None, "code_licence_class": lic,
+                "weight_licence_class": lic, "requires": {"weight_format": "not read"}}
+        d = _cl.derive(lead, present=s.get("installed"), present_basis=s.get("installed_basis") or "",
+                       evaluations=evs, decisions=decs)
+        out.append({"lead_id": s["slot"], "kind": "model", "function": s.get("role"),
+                    "gap_ref": "the dated register of " + str(s.get("recorded_on")), "state": d["state"],
+                    "basis": _basis3005(d),
+                    "evidence": [e.get("digest") for e in evs if e.get("lead_id") == s["slot"]]
+                    + [x for dd in decs if dd.get("lead_id") == s["slot"] for x in (dd.get("evidence_digests") or [])]})
+    return out
+
+
+@router.get("/lifecycle", dependencies=[Depends(require_admin)])
+async def cell_lifecycle():
+    """W3005 (P15.8) - every lead with its derived state, basis, gap and evidence ids (the administrator's). Reads."""
+    import asyncio as _aio
+    from agentic_core.ai.native.model_resource import describe_installed
+    rows = await _aio.to_thread(lambda: lifecycle_rows(describe_installed(False)))
+    from agentic_core import capability_lifecycle as _cl
+    return {"leads": rows, "states": list(_cl.STATES),
+            "basis": ("each state derived now from the lead record, the kept evaluations, the persons' decisions and "
+                      "presence (agentic_core/capability_lifecycle.py derive); this route runs, evaluates and promotes "
+                      "nothing")}

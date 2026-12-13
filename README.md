@@ -193,7 +193,7 @@ proxy sends /api to :8000), and `npm run build` produces the static `dist/`.
 
 ```
 agentic_core/          — FastAPI backend (the real code)
-  app_mvp.py           — entrypoint; 1033 API operations (method+path; 948 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
+  app_mvp.py           — entrypoint; 1035 API operations (method+path; 950 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
   ai/                  — the NATIVE fabric: owned models, orchestration, swarm, memory, homeostasis
   ai/gateway.py        — in-house-first routing (native fabric → optional external providers)
   gaas/v5/             — constitutional interceptor engine + hash-chained UEG audit log
@@ -324,6 +324,8 @@ In plain words, what the merged rounds added. Held features stay held, and nothi
   person sends, communities and mentoring under the children's safeguards, and a 3D viewer with a labelled
   placeholder.
 - **G18, operations 2:** a fix is verified by a person who did not make it; entity support; a recovery rehearsal.
+- **G20, models:** the native model pool by slot; a candidate is measured against the incumbent and promoted only
+  by a person, citing two kept environment runs. No model name is in the code: the Owner names each slot's model.
 - **The Owner's rulings of 11 and 12 December:** the safeguarding lead is "the Owner"; the Owner's two sittings
   are listed in `docs/OWNER_SITTINGS.md`; chromadb is removed from the dependencies.
 - **Defaults and the demo:** light is the default appearance; the demo walk takes about 7 minutes and has

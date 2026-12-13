@@ -7,7 +7,8 @@ Excluded (the integrated MCP design of 6 Dec 2026, section 3b, and 1b section 20
   * six privileged resources: the loop's sandbox, an entity's spawning and establishing, the capital fund, change
     control and sovereign evolution (each moves money, makes an entity, or changes what the platform may do);
   * any registration whose data class (resource_fabric._CONTRACT) the Owner's rulings keep on the platform (BARRED):
-    G16's nine migration file readers (customer_import) among them.
+    G16's nine migration file readers (customer_import) among them, and (G20, FU-2689) the federated compliance
+    check (religious_content).
 
 EXCLUDED is pinned by hand; derive() computes it from the registry now; test_w2901_ holds the two equal, so a form
 added to a kept domain, or a kept class given to a registration, fails the guard until it is pinned here. excluded()
@@ -41,6 +42,8 @@ EXCLUDED = frozenset({
     "migration_reader_zip",
     # G24 (BM-14, W3115 in part): the SQLite source, customer_import too
     "migration_reader_sqlite",
+    # G20 (FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), kept
+    "compliance",
 })
 
 

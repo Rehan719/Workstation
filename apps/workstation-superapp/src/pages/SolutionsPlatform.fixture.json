@@ -67,7 +67,7 @@
      "available": false,
      "is_external": false,
      "model": null,
-     "configured_model": "llama3.2",
+     "configured_model": null,
      "local_models": [],
      "promoted_default": null,
      "retired": [],

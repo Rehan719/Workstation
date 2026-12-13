@@ -90,8 +90,10 @@ describe('NativeAI, rendered against its routes\' own answers', () => {
                                                                   local_estate: { sentence: string } };
     await waitFor(() => expect(screen.getByTestId('serving-default').textContent).toContain('Serving: the native floor'));
     expect(screen.getByTestId('serving-default').getAttribute('title')).toBe(lc.serving_basis);
-    expect(screen.getByTestId('local-estate-reading').textContent).toBe(
-      ` — ${lc.local_estate.sentence} (${lc.configured_default} is configured but absent)`);
+    //  CHANGED ON PURPOSE (G20, W2507; FU-2512): no default local name is in code, so the captured answer configures
+    //  none (configured_default null) and the page names no configured model
+    expect(lc.configured_default).toBeNull();
+    expect(screen.getByTestId('local-estate-reading').textContent).toBe(` — ${lc.local_estate.sentence}`);
   });
 
   // W1242c - next to serve, by what a call declares, in the route's own words: the floor for both on the captured

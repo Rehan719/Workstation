@@ -2698,13 +2698,14 @@
   {
    "id": "P12.1",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W2507",
    "guards": [
     "test_w2000_",
     "test_w2500_",
+    "test_w2507_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P12.2",
@@ -2766,6 +2767,7 @@
    "done_by": null,
    "guards": [
     "test_w1203_",
+    "test_w2507_",
     "test_w2600_"
    ],
    "open_rows": 2
@@ -2777,6 +2779,7 @@
    "guards": [
     "test_w841_",
     "test_w1203_",
+    "test_w2508_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -3267,23 +3270,27 @@
   {
    "id": "P15.8",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3005",
    "guards": [
+    "test_w2508_",
     "test_w3000_",
+    "test_w3005_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.9",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3006",
    "guards": [
     "test_w2111_",
+    "test_w2508_",
     "test_w3000_",
+    "test_w3006_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.10",
@@ -4177,12 +4184,12 @@
   },
   {
    "id": "method-and-plans",
-   "routes": 41,
+   "routes": 42,
    "pages": 0
   },
   {
    "id": "native-ai",
-   "routes": 38,
+   "routes": 39,
    "pages": 0
   },
   {
@@ -4232,7 +4239,7 @@
   }
  ],
  "census": {
-  "routes": 1034,
+  "routes": 1036,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4250,10 +4257,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 77,
-   "route": 1034,
+   "route": 1036,
    "route_group": 125,
    "step": 29,
-   "store": 228,
+   "store": 230,
    "volume": 1
   }
  },
@@ -4276,7 +4283,7 @@
   "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
  },
  "retention": {
-  "rows": 228,
+  "rows": 230,
   "erasure_hooks": [
    "commissions.json",
    "mcp",
