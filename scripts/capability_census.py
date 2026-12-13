@@ -60,7 +60,9 @@ KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domai
          #  read-only server serves (none until MCP-A03 builds them)
          "mcp_server_row", "mcp_tool", "mcp_projection",
          #  G04 (V11 W2807, OS-01a W3002; I3): every locked package, and each lead the Owner's search recorded
-         "library", "lead")
+         "library", "lead",
+         #  merged round G13 (W3301, AP-02; I3): each row of the compatibility register, docs/PROTOCOL_REGISTER.json
+         "protocol")
 #  W2102 (P8.3; merged round A02) - the services ATS watches are rows of this census too, each with an operations block
 SERVICE_KINDS = ("volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 NOT_REACHED = "not reached"
@@ -618,6 +620,28 @@ def _build() -> Dict[str, Any]:
                            nature=NOT_CLASSIFIED,
                            nature_basis=("served only by python -m agentic_core.mcp serve --grant, which refuses to "
                                          "start without the Owner's dated decision (admission false)")))
+
+    #  merged round G13 (W3301, AP-02; I3) - THE COMPATIBILITY REGISTER'S ROWS ARE ROWS OF THIS ONE REGISTER: one
+    #  capability of kind protocol per namespace, read from docs/PROTOCOL_REGISTER.json by agentic_core/interop/
+    #  versions.py (a register not read whole is named under unread, never guessed). exists is "built" or "built, off";
+    #  a pinned namespace no round has built yet does not exist here
+    from agentic_core.interop import versions as interop_versions
+    try:
+        proto_reg = interop_versions.read_register(ROOT)
+        proto_rows = {r["namespace"]: r for r in proto_reg["rows"]}
+    except interop_versions.Refused as r:
+        proto_reg, proto_rows = {}, {}
+        unread.append(f"{interop_versions.REGISTER_REL}: {r}")
+    for ns, row in sorted(proto_rows.items()):
+        pend = sum(1 for f in row["schema_files"] if f["sha256"] is None)
+        caps.append(_entry(f"protocol:{ns}", "protocol", "agentic_core.interop.versions",
+                           [f"{interop_versions.REGISTER_REL}#{ns}"],
+                           what=f"{row['name']}" + (f", pinned {row['pinned_version']}" if row["pinned_version"] else ""),
+                           exists=row["status"] in ("built", "built_off"), nature=NOT_CLASSIFIED,
+                           nature_basis=(f"the register's status {row['status']}: "
+                                         f"{(proto_reg.get('statuses') or {}).get(row['status'], row['status'])}; "
+                                         f"{len(row['schema_files'])} schema file(s), {pend} pending the Owner's "
+                                         "sitting (1)")))
 
     services = _services(caps, route_rows, unread)
     #  G04 (I3) - the ONE capability register: library rows (the SBOM), lead rows (carried, validated), incumbents

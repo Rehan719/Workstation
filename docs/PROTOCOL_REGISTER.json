@@ -1,0 +1,315 @@
+{
+  "about": "W3301 (AP-02, P17.2; merged round G13) - THE COMPATIBILITY REGISTER: one row per protocol namespace, each a row of the one capability register (scripts/capability_census.py reads them as capabilities of kind protocol). Written by a person; a schema's sha256 and commit are written only by scripts/protocol_register.py vendor, the Owner's act at sitting (1), from a pinned commit; nothing is fetched by the platform. agentic_core/interop/versions.py reads it: an unknown or lower version is refused with a fixed answer (no downgrade), and a schema is handed out only when its file's sha256 (its bytes read with CRLF as LF) is the one recorded here. A pending schema (sha256 null) refuses everything that needs it. source_repo is a repository's owner and name only; source_path and commit are written at the sitting.",
+  "statuses": {
+    "built": "built and serving",
+    "built_off": "built, every activation off",
+    "not_built": "pinned; its rounds have not built it",
+    "rejected": "not built by decision",
+    "retired_upstream": "retired by its maintainers; not built",
+    "legacy_internal": "an internal record named after a protocol; not spoken"
+  },
+  "rows": [
+    {
+      "namespace": "A2A",
+      "name": "Agent2Agent",
+      "status": "not_built",
+      "pinned_version": "1.0.1",
+      "accepted": [
+        "1.0",
+        "1.0.1"
+      ],
+      "floor": "1.0",
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.json",
+          "source_repo": "a2aproject/A2A",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
+          "read_on": null
+        }
+      ],
+      "licence": "Apache-2.0",
+      "sdk": {
+        "packages": [
+          "a2a-sdk==1.4.1"
+        ],
+        "environment": "locks/worker/a2a.txt",
+        "role": "oracle and reference_peer",
+        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock"
+      },
+      "refused_packages": [],
+      "downgrade_policy": "A2A below 1.0 (0.3 and earlier) is refused; 1.0 and 1.0.1 are read by the 1.0 rules",
+      "our_modules": [],
+      "activation_item": "P17.37 (A2A_LISTEN), P17.38 (A2A_OUTBOUND, A2A_PUSH)",
+      "note": "built by AP-07 to AP-13 (merged rounds G26 and G32); nothing is served or sent before then, and off after"
+    },
+    {
+      "namespace": "AG_UI",
+      "name": "Agent-User Interaction",
+      "status": "not_built",
+      "pinned_version": "1.0",
+      "accepted": [
+        "1.0"
+      ],
+      "floor": "1.0",
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/ag_ui/1.0/ag_ui.json",
+          "source_repo": "ag-ui-protocol/ag-ui",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
+          "read_on": null
+        }
+      ],
+      "licence": "MIT",
+      "sdk": {
+        "packages": [
+          "ag-ui-protocol==1.0.0"
+        ],
+        "environment": "locks/worker/agui.txt",
+        "role": "oracle",
+        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock"
+      },
+      "refused_packages": [],
+      "downgrade_policy": "only the frozen 1.0 specification is accepted; 0.x is refused",
+      "our_modules": [],
+      "activation_item": "P17.37 (AGUI_LISTEN)",
+      "note": "built by AP-14, AP-15, AP-16 and AP-18 (merged rounds G21 and G31)"
+    },
+    {
+      "namespace": "A2UI",
+      "name": "Agent-to-User Interface",
+      "status": "not_built",
+      "pinned_version": "1.0",
+      "accepted": [
+        "0.9",
+        "0.9.1",
+        "1.0"
+      ],
+      "floor": "0.9",
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/a2ui.json",
+          "source_repo": "google/A2UI",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
+          "read_on": null
+        }
+      ],
+      "licence": "Apache-2.0",
+      "sdk": {
+        "packages": [
+          "a2ui-agent-sdk==0.14.0",
+          "a2ui-a2a==0.5.0"
+        ],
+        "environment": "locks/worker/a2ui.txt",
+        "role": "oracle",
+        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock; the licence of a2ui-agent-sdk is unknown until read at the sitting (P15.3: unknown is never guessed)"
+      },
+      "refused_packages": [],
+      "downgrade_policy": "below 0.9 is refused; 0.9 and 0.9.1 (the specification's previous versions) are checked message by message against the 1.0 rules, because the SDKs lag the 1.0 specification",
+      "our_modules": [],
+      "activation_item": "none of its own: rendered only inside the platform's own pages",
+      "note": "built by AP-19 to AP-21 (merged round G22); AP-22 (inside MCP Apps and over A2A) is after launch"
+    },
+    {
+      "namespace": "MCP",
+      "name": "Model Context Protocol",
+      "status": "built_off",
+      "pinned_version": "2026-07-28",
+      "accepted": [
+        "2025-11-25",
+        "2026-07-28"
+      ],
+      "floor": "2025-11-25",
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/mcp/2026-07-28/schema.json",
+          "source_repo": "modelcontextprotocol/modelcontextprotocol",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
+          "read_on": null
+        }
+      ],
+      "licence": "MIT",
+      "sdk": {
+        "packages": [
+          "mcp-types==2.3.0"
+        ],
+        "environment": "pyproject.toml's dev group (W2902), the 2026-07-28 revision's oracle; locks/worker/mcp_types.txt is pending for the revision P14.14 moves to",
+        "role": "oracle",
+        "state": "the dev group's copy is pinned with its hashes in poetry.lock; the worker environment waits for the 2026-12-15 revision to be published (MCP-F01, W2915)"
+      },
+      "refused_packages": [],
+      "downgrade_policy": "2026-07-28 served stateless; 2025-11-25 only as the handshake the official reference client uses (agentic_core/mcp/dispatch.py LEGACY); anything older is refused",
+      "our_modules": [
+        "agentic_core/mcp/"
+      ],
+      "activation_item": "P14.15, P14.17 and the Owner's dated PERMITTED_USE rows (admission false)",
+      "note": "P14's pin; when MCP-F01 (W2915, P14.14) moves the platform to the 2026-12-15 revision, this row follows it"
+    },
+    {
+      "namespace": "ACP_CLIENT",
+      "name": "Agent Client Protocol",
+      "status": "not_built",
+      "pinned_version": "1",
+      "accepted": [
+        "1"
+      ],
+      "floor": "1",
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/acp_client/1/schema.json",
+          "source_repo": "agentclientprotocol/agent-client-protocol",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
+          "read_on": null
+        }
+      ],
+      "licence": "Apache-2.0 (read from the repository: the package's index entry carries no licence field)",
+      "sdk": {
+        "packages": [
+          "agent-client-protocol==1.1.0"
+        ],
+        "environment": "locks/worker/acp.txt",
+        "role": "oracle",
+        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock"
+      },
+      "refused_packages": [],
+      "downgrade_policy": "protocol version 1 only; version 2 is unstable upstream and refused",
+      "our_modules": [],
+      "activation_item": "P17.40 (hosted agents); the ACP agent face is P17.37",
+      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34)"
+    },
+    {
+      "namespace": "ACP_COMMERCE",
+      "name": "Agentic Commerce Protocol",
+      "status": "not_built",
+      "pinned_version": "2026-04-17",
+      "accepted": [
+        "2026-04-17"
+      ],
+      "floor": "2026-04-17",
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json",
+          "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
+          "read_on": null
+        }
+      ],
+      "licence": "Apache-2.0 (the specification)",
+      "sdk": null,
+      "refused_packages": [
+        "agentic-commerce-protocol"
+      ],
+      "downgrade_policy": "2026-04-17 only (beta upstream); 2026-01-30 and earlier are refused",
+      "our_modules": [],
+      "activation_item": "P17.41, P17.42 (outside engagements); real money is refused (P17.45, OD-P7)",
+      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field"
+    },
+    {
+      "namespace": "AP2",
+      "name": "Agent Payments Protocol",
+      "status": "not_built",
+      "pinned_version": "0.2.0",
+      "accepted": [
+        "0.2",
+        "0.2.0"
+      ],
+      "floor": "0.2",
+      "schema_files": [],
+      "licence": "Apache-2.0",
+      "sdk": {
+        "packages": [
+          "the repository's own SDK (code/sdk/python/ap2) at a pinned commit"
+        ],
+        "environment": "AP-29's (merged round G35), from the repository at a pinned commit",
+        "role": "oracle",
+        "state": "not yet made: AP-29's round names it; the package index's ap2 is third-party and refused"
+      },
+      "refused_packages": [
+        "ap2"
+      ],
+      "downgrade_policy": "0.2 only; the 0.1 Intent and Cart types are refused",
+      "our_modules": [],
+      "activation_item": "P17.44; real money is refused (P17.45, OD-P7)",
+      "note": "test trust roots only, made per test under data/, never tracked (AP-29)"
+    },
+    {
+      "namespace": "ACP_COMMUNICATION_LEGACY",
+      "name": "Agent Communication Protocol (retired)",
+      "status": "retired_upstream",
+      "pinned_version": null,
+      "accepted": [],
+      "floor": null,
+      "schema_files": [],
+      "licence": "Apache-2.0",
+      "sdk": null,
+      "refused_packages": [
+        "acp-sdk"
+      ],
+      "downgrade_policy": "not spoken: merged into A2A upstream; no adapter is built",
+      "our_modules": [],
+      "activation_item": "none",
+      "note": "the namespace label only (rejected in the design: retired upstream; not implemented)"
+    },
+    {
+      "namespace": "WORKSTATION_LEGACY_A2A_V3",
+      "name": "a 2026-03 internal sketch (not A2A)",
+      "status": "legacy_internal",
+      "pinned_version": null,
+      "accepted": [],
+      "floor": null,
+      "schema_files": [
+        {
+          "path": "packages/shared/schemas/a2a_v3.json",
+          "source_repo": "this repository",
+          "source_path": null,
+          "commit": null,
+          "sha256": "b27bd14475dc6a6c50bca5fe322cb73eb33bfd9ad5d49bc83358be4c501bcc8d",
+          "read_on": "2026-12-13"
+        }
+      ],
+      "licence": "this repository's",
+      "sdk": null,
+      "refused_packages": [],
+      "downgrade_policy": "not spoken: nothing consumes it (W3300)",
+      "our_modules": [],
+      "activation_item": "none",
+      "note": "kept as a record, renamed by W3300 (AP-01)"
+    },
+    {
+      "namespace": "WORKSTATION_LEGACY_ACP_V3",
+      "name": "a 2026-03 internal sketch (not ACP)",
+      "status": "legacy_internal",
+      "pinned_version": null,
+      "accepted": [],
+      "floor": null,
+      "schema_files": [
+        {
+          "path": "packages/shared/schemas/acp_v3.json",
+          "source_repo": "this repository",
+          "source_path": null,
+          "commit": null,
+          "sha256": "00482477014aad0f470d0a471446d91400e75ae7bc8b86438a26544ce28177b4",
+          "read_on": "2026-12-13"
+        }
+      ],
+      "licence": "this repository's",
+      "sdk": null,
+      "refused_packages": [],
+      "downgrade_policy": "not spoken: nothing consumes it (W3300)",
+      "our_modules": [],
+      "activation_item": "none",
+      "note": "kept as a record, renamed by W3300 (AP-01)"
+    }
+  ]
+}

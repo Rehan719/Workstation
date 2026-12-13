@@ -1,0 +1,56 @@
+{
+  "about": "OS-05 (W3014; P15.16; merged round G40): the engine packs and their named cases. A pack is a discrete-event, an optimisation or a symbolic engine; its primary engine is a library in its own worker environment (locks/worker/, the one set: integration I4), reached only through its adapter (agentic_core/lab/workers/) by agentic_core/lab/ext_runner.py, and its incumbent, where there is one, runs in agentic_core/science/runs.py's contained child. Both run under the sandbox's block with the network none. A run names a case of this table; no request carries code or a problem of its own. Every answer carries the case's assumptions, units and limits, and its check against the case's reference. Made-up numbers throughout: no case is a measurement of anything.",
+  "packs": {
+    "discrete_event": {
+      "title": "Discrete-event simulation",
+      "primary": {"library": "simpy", "worker": "simpy", "lock": "locks/worker/simpy.txt", "adapter": "agentic_core/lab/workers/simpy_worker.py"},
+      "incumbent": null,
+      "incumbent_said": "none: the platform had no discrete-event engine before this pack (P15.16 names none), so nothing runs while SimPy is not installed"
+    },
+    "optimisation": {
+      "title": "Optimisation (linear programmes)",
+      "primary": {"library": "ortools", "worker": "ortools", "lock": "locks/worker/ortools.txt", "adapter": "agentic_core/lab/workers/ortools_worker.py"},
+      "incumbent": {"library": "scipy", "call": "scipy.optimize.linprog (method highs)"},
+      "incumbent_said": "scipy.optimize, the incumbent P15.16 names, runs in the science run's contained child"
+    },
+    "symbolic": {
+      "title": "Symbolic algebra",
+      "primary": {"library": "sympy", "worker": null, "lock": null, "adapter": null},
+      "incumbent": {"library": "the grammar's own algebra", "call": "agentic_core/simulation/expr.py differentiate and simplify"},
+      "incumbent_said": "SC09's restricted grammar (simulation/expr.py) differentiates and folds on its own trees; nothing is evaluated from text",
+      "primary_not_wired": "SymPy is not wired: it stays in the product's lock only because a kept package requires it, and the Owner's ruling FU-604 (held by test_w907) keeps live code from importing it; no worker lock is written for it (FU-2688, recorded by G40). Whether it becomes a declared dependency after launch is the Owner's (FU-2522)"
+    }
+  },
+  "cases": [
+    {
+      "id": "queue_fixed_times",
+      "pack": "discrete_event",
+      "title": "One server, five arrivals at fixed times, first come first served",
+      "problem": {"arrivals": [0, 1, 2, 6, 7], "services": [2, 2, 2, 1, 1]},
+      "units": {"arrivals": "min", "services": "min", "waits": "min", "mean_wait": "min"},
+      "assumptions": ["one server", "first come, first served", "arrival and service times fixed as given (no randomness, so no seed)", "no one leaves the queue"],
+      "limits": ["five made-up customers; not a model of any real service", "at most 1000 arrivals per case"],
+      "reference": {"waits": [0, 1, 2, 0, 0], "mean_wait": 0.6, "tolerance": 1e-09, "basis": "Lindley's recursion W(n+1) = max(0, W(n) + S(n) - (A(n+1) - A(n))), worked by hand"}
+    },
+    {
+      "id": "lp_two_products",
+      "pack": "optimisation",
+      "title": "Two products, three capacity limits, the largest made-up value",
+      "problem": {"sense": "max", "variables": ["x", "y"], "objective": [3, 5], "constraints": [{"coefficients": [1, 0], "at_most": 4}, {"coefficients": [0, 2], "at_most": 12}, {"coefficients": [3, 2], "at_most": 18}], "lower_bounds": [0, 0]},
+      "units": {"x": "items/week", "y": "items/week", "objective": "value points/week (made-up)"},
+      "assumptions": ["linear objective and constraints", "continuous quantities (no whole-number restriction)", "both quantities at least zero"],
+      "limits": ["a made-up textbook programme; not a plan for anything", "at most 50 variables and 50 constraints per case"],
+      "reference": {"x": [2, 6], "objective": 36, "tolerance": 1e-06, "basis": "the vertices of the feasible region evaluated by hand: (2, 6) gives 3*2 + 5*6 = 36, the largest"}
+    },
+    {
+      "id": "diff_cubic",
+      "pack": "symbolic",
+      "title": "The derivative of x**3 + 2*x with respect to x",
+      "problem": {"op": "diff", "expression": "x**3 + 2*x", "wrt": "x", "symbols": ["x"]},
+      "units": {"x": "1", "result": "1"},
+      "assumptions": ["x is a real variable", "the standard rules of differentiation"],
+      "limits": ["the grammar's own algebra: differentiation, constant folding and a linear solve only; no integration, factorisation or general solve"],
+      "reference": {"result": "3 * x ** 2 + 2", "basis": "the power rule, worked by hand", "tolerance": 0}
+    }
+  ]
+}

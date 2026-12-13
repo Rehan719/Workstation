@@ -122,9 +122,13 @@ def _declares_journey_class(fn):
             #  W1242c - and nothing is declared over an establishment whose request carries, beside its problem, what
             #  the religious-content screen flags (_CARRIED_TEXTS1242C); the mark is undone as the route returns
             _tok1242c = _dc1242._DECLARED.set(None) if _carried_flagged1242c(req) else None
+            #  G40 review 1 - the route may keep its calls in once it has read the founder's evidence
+            #  (_evidence_kept2327); that mark, like the class above, ends as the route returns
+            _tok2327 = _dc1242._KEPT_HERE.set(_dc1242._KEPT_HERE.get())
             try:
                 return await fn(*args, **kwargs)
             finally:
+                _dc1242._KEPT_HERE.reset(_tok2327)
                 if _tok1242c is not None:
                     _dc1242._DECLARED.reset(_tok1242c)
     return _inner
@@ -478,6 +482,11 @@ def _screen_candidate(text: str) -> Dict[str, Any]:
     }
 
 
+def _ev2327_block(got: Dict[str, Any]) -> str:
+    from agentic_core.science import genesis_reads as _gr2327
+    return _gr2327.prompt_block(got)
+
+
 def research_basis(served_by: Any) -> str:
     """W2300 (SC01, P10.1 cl 5) - what Genesis's stage 3 (Innovate & Research) is, by who served it. The stage asks for
     the "best and latest" approaches; nothing is retrieved for it and no date bounds what it may draw on, so its
@@ -550,6 +559,76 @@ class JourneyRequest(BaseModel):
     #  W1504 - the person's second confirmation that an entity is to be established from THIS journey although no model
     #  wrote any of it; read only when every call was served by the floor, and never stored
     floor_served_confirmed: StrictBool = False
+    #  W2327 (SC15, P10.24 cl 1; G40) - ONE enquiry (enq-) or dossier (dos-) id of the founder's own, read for stage 3
+    #  in ONE scope: evidence_vsb_id names one of the founder's entities, or none for their own records. Never a run.
+    evidence_id: str = ""
+    evidence_vsb_id: str | None = None
+
+
+NO_EVIDENCE_RECORD = "no enquiry or dossier of that id"
+
+
+def _evidence2327(req, user) -> Dict[str, Any] | None:
+    """W2327 (SC15, P10.24 cl 1) - the founder's own enquiry or dossier, read before anything is composed: its verified
+    list, cited sentences and evidence cutoff (agentic_core/science/genesis_reads.py: one scope, never the library,
+    never another person's or entity's, screened first). None without an id; 404 (one answer) for an id this caller
+    cannot reach; 422 for a run or another record; 503 while the hazard screen is not configured."""
+    eid = str(getattr(req, "evidence_id", "") or "").strip()
+    scope = getattr(req, "evidence_vsb_id", None) or None
+    if not eid and scope is None:
+        return None
+    from agentic_core.auth import core as _c2327, owner_ids as _o2327
+    from agentic_core.science import evidence as _ev2327, genesis_reads as _gr2327, hazard as _hz2327
+    owner = None
+    if _c2327.auth_enabled():
+        owner = _o2327.account_id_of(user if isinstance(user, dict) else None)
+        if not owner:
+            raise HTTPException(status_code=401, detail="sign in to give Genesis your own evidence")
+    try:
+        if not eid:                   # a scope alone: another's entity is the unknown id's 404 first, then refused
+            _ev2327.check_scope(owner, scope)
+            raise _gr2327.Refused("a scope names where an evidence_id is read: give the enquiry or dossier id too")
+        return _gr2327.read(owner, scope, eid)
+    except _ev2327.Unknown:
+        raise HTTPException(status_code=404, detail=NO_EVIDENCE_RECORD) from None
+    except (_gr2327.Refused, _ev2327.Refused, ValueError) as exc:
+        said = str(exc)
+        if said == _hz2327.NOT_CONFIGURED:
+            raise HTTPException(status_code=503, detail=said) from None
+        raise HTTPException(status_code=422, detail=said) from None
+
+
+def _evidence_kept2327(got: Dict[str, Any]) -> str | None:
+    """G40 review 1 - WHAT THE FOUNDER'S EVIDENCE CARRIES, READ BY THE ONE RULE. Stage 3's prompt carries the evidence's
+    words (its question or title, the references' titles and levels, the cited sentences), so the rule reads them as it
+    reads the problem (data_class.why_kept), with the domain of the entity whose scope they were read in: care or
+    health material, a child, religious content, or a kept entity domain keeps the journey's calls on the platform.
+    An entity that cannot be read, or a rule that cannot run, keeps them too. None when the rule lets them go."""
+    head = "nothing is declared, so no call of this journey leaves the platform: the evidence it carries "
+    try:
+        from agentic_core.science import genesis_reads as _gr
+        texts = _gr._texts(got)
+        dom = ""
+        if got.get("scope"):
+            from agentic_core.api.vsb import _load_vsb as _lv2327
+            ent = _lv2327(str(got["scope"]))
+            if not isinstance(ent, dict):
+                return head + "was read in an entity that could not be read now, and what is not read is not sent"
+            dom = str(ent.get("domain") or "")
+        k = _dc1242.why_kept(dom, *texts)
+    except Exception as exc:                                       # noqa: BLE001 - the rule not read keeps it in
+        return head + f"could not be read by the one rule ({type(exc).__name__}), and what is not read is not sent"
+    if not k:
+        return None
+    return head + ("was read in an entity whose " + k["names"].removeprefix("its ") if k["by"] == "domain"
+                   else k["names"]) + ", and " + k["why"]
+
+
+def _evidence_class2327(cls: Dict[str, Any], kept: str | None) -> Dict[str, Any]:
+    """G40 review 1 - the journey's class as its calls were sent, once its evidence kept them on the platform."""
+    if not kept or not isinstance(cls, dict) or cls.get("data_class") is None:
+        return cls
+    return {**cls, "data_class": None, "may_leave": False, "basis": kept}
 
 
 async def _q_meta(prompt: str, agent: str, user_text: str | None = None) -> tuple:
@@ -744,6 +823,14 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
     _t0_2708 = _time2708.monotonic()
     #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
     _screen1744(req)
+    #  W2327 (SC15, P10.24 cl 1) - the founder's own evidence for stage 3, read (and refused) before anything is composed
+    _ev2327 = _evidence2327(req, user)
+    #  G40 review 1 - and read by the one rule: evidence it keeps keeps every call of this journey on the platform (the
+    #  decorator undoes both marks as the route returns)
+    _kept2327 = _evidence_kept2327(_ev2327) if _ev2327 else None
+    if _kept2327:
+        _dc1242._DECLARED.set(None)
+        _dc1242._KEPT_HERE.set(_kept2327)
 
     # In-house-first AI with provenance: the synthesis stages record which OWNED resource
     # served them (this local _q shadows the module helper for the journey's stages).
@@ -876,7 +963,9 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "most effective approaches and innovative options — drawing across science, technology, business, "
         "operations, law/compliance, and the domain.\n\n"
         f"Concept: {concept[:700]}\nDomain: {req.domain}\n\n"
-        "## Best & Latest Approaches (science · technology · business · operations · law)\n"
+        #  W2327 (SC15, P10.24 cl 1) - the founder's own cited sentences and references, with their cutoff
+        + (f"{_ev2327_block(_ev2327)}\n\n" if _ev2327 else "")
+        + "## Best & Latest Approaches (science · technology · business · operations · law)\n"
         "## Innovative Options\n## Recommended Direction",
         "genesis_research",
     )
@@ -1366,7 +1455,11 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "stage_3_innovate_research": research,     # §4.3 — best/latest approaches across science·tech·business·ops·law
         #  W2300 (SC01, P10.1 cl 5) - what stage 3 is: composed with no retrieval and no evidence cutoff, its "latest"
         #  the model's own word (the journey page shows it beside the stage). SC15 adds a dossier input.
-        "research_basis": research_basis((provenance.get("served_by_agent") or {}).get("genesis_research")),
+        "research_basis": (_ev2327["said"] if _ev2327 else
+                           research_basis((provenance.get("served_by_agent") or {}).get("genesis_research"))),
+        #  W2327 (SC15, P10.24 cl 1) - with an enquiry or dossier id: the verified list and the cited sentences with the
+        #  evidence cutoff, shown beside the stage; without one, None and P10.1's label above stands
+        "research_evidence": _ev2327,
         "stage_5_model_simulate_rank": stage_5,   # §4.5 — candidate solutions modelled + evidence-ranked → best selected
         "phase_2_design_development": design,
         #  P3.1 — §4.6 DEVELOP, as its own field. `phase_2_design_development` is NAMED for development but
@@ -1457,10 +1550,12 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         #  W1242 (OWNER RULING 2026-11-22) - what the journey's calls declared, and why; and, when no model answered
         #  any of them, the plain notice the page shows first
         #  W1682 - (FU-1941) the class as the calls were sent: a saved profile the one rule flagged kept them all here
-        "external_ai": _profile_class1682(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed),
-                                          provenance),
-        "no_model": _no_model_notice(provenance, established_vsb, _profile_class1682(
-            journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), provenance)),
+        #  G40 review 1 - and the founder's evidence the one rule keeps kept them all here too
+        "external_ai": _evidence_class2327(_profile_class1682(journey_data_class(req.domain, req.problem,
+                                                                                req.adult_learners_confirmed),
+                                                              provenance), _kept2327),
+        "no_model": _no_model_notice(provenance, established_vsb, _evidence_class2327(_profile_class1682(
+            journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), provenance), _kept2327)),
         # W485 — a journey whose every candidate was vetoed did not complete.
         "status": ("blocked_by_screen" if _blocked else "complete"),
         **({"blocked_by_screen": {
@@ -3066,3 +3161,160 @@ async def genesis_journey_summary(journey_id: str, user: dict | None = Depends(g
     if not isinstance(rec, dict) or not _journey_visible1736(rec, u):
         raise HTTPException(status_code=404, detail=f"No journey {str(journey_id)[:40]} was found.")
     return journey_summary1825(rec, u)
+
+
+# ══ BM-10 (W3111, merged round G38; P16.13) - ESTABLISHED BUSINESS GENESIS: THE SECOND PATHWAY ══════════════════════
+#  POST /api/v1/genesis/established {mandate_id}. The new-business journey above is untouched (its code paths and its
+#  answers are byte-identical: test_g38_migration5.py pins them). This pathway asks no model and composes nothing: it
+#  maps the BMAF stages of an established business onto the eight real lifecycle stages (api/vsb.py
+#  ESTABLISHED_STAGES), records commercialise and genome NOT APPLICABLE, and - once a person approved the blueprint's
+#  CURRENT digest (migration/blueprint.py) - bears the restricted customer entity through the ONE birth writer
+#  (org/genesis_hook.born around the entity store's one writer, vsb._save_vsb), its one profile carrying
+#  migration_profile (assurance/entity.py). A parent with subsidiaries (or a group) bears each subsidiary as its own
+#  child entity: its own profile, born_of naming its parent, nothing of the parent's copied. An existing target (the
+#  representative's own entity) is not born again: it is made a restricted customer business, the key appended to its
+#  profile on that write. Only the mandate's current representative, a person, acts; anyone else meets the unknown id.
+ESTABLISHED_THROUGH = "established_business_genesis"
+ESTABLISHED_BASIS = ("Established Business Genesis (BM-10): an existing business represented on the platform under its "
+                     "representative's mandate; a digital representation only, not a company, a transfer of title, a "
+                     "novation or a change of directors")
+ESTABLISHED_NOT_FOUND = "No such mandate."
+ESTABLISHED_DONE_UPTO = "restricted entity"
+_STAGE_IO = {
+    "identity": (["the mandate's legal identity as stated"], ["the mandate's current version"], "observed"),
+    "authority": (["the mandate's basis of authority as stated"], ["the representative bound by account id"],
+                  "observed"),
+    "discovery": (["the mandate's own sources"], ["per area: inspected, found, blind spots"], "observed"),
+    "digital shadow": (["the mandate's staging zones"], ["the shadow (as is)"], "derived"),
+    "appraisal": (["the equivalence matrix"], ["a person's disposition per function"], "derived"),
+    "blueprint": (["the blueprint's fields"], ["the blueprint's digest, approved by a person"], "human-confirmed"),
+    "restricted entity": (["the approved blueprint"], ["the restricted customer entity"], "observed"),
+}
+
+
+class EstablishedRequest(BaseModel):
+    mandate_id: str
+
+
+def established_stages(mode: str, upto: str = ESTABLISHED_DONE_UPTO) -> Dict[str, Any]:
+    """Every BMAF stage of an established business as a record {stage, maps_to, state, inputs, outputs, evidence_state,
+    capability_digest}, and the real stages that have no counterpart, recorded not applicable (never done)."""
+    from agentic_core import capability_scope as _cs
+    from agentic_core.api import vsb as _V
+    dig = _cs.capability_digest()
+    rows, reached = [], True
+    for name, maps in _V.ESTABLISHED_STAGES:
+        ins, outs, ev = _STAGE_IO.get(name, ([], [], "unknown"))
+        rows.append({"stage": name, "maps_to": maps, "state": "done" if reached else "planned",
+                     "inputs": ins, "outputs": outs, "evidence_state": ev if reached else "unknown",
+                     "capability_digest": dig})
+        if name == upto:
+            reached = False
+    return {"pathway": "established", "mode": mode, "stages": rows,
+            "not_applicable": {s: _V.NOT_APPLICABLE_ESTABLISHED for s in _V.ESTABLISHED_NOT_APPLICABLE}}
+
+
+def _established_entity(vid: str, name: str, user: Any, mandate_id: str, bp: Dict[str, Any], role: str,
+                        parent: Any = None) -> Dict[str, Any]:
+    from agentic_core.api import vsb as _V
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.migration import SENTENCE
+    import time as _t
+    at = _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime())
+    stamp = entity_owner_stamp(user if isinstance(user, dict) else None)
+    ent = {"vsb_id": vid, "name": name[:120], **stamp,
+           **({"owner_account_id": _oi.account_id_of(user)} if auth_enabled() and isinstance(user, dict) else {}),
+           "customer_business": True, "restricted": True,
+           "status": "restricted: a customer business before its activation", "stage": "build",
+           "established_through": ESTABLISHED_THROUGH, "established_through_basis": ESTABLISHED_BASIS,
+           "generation": 0 if parent is None else 1,
+           "established": {"pathway": "established", "mandate_id": mandate_id, "mode": bp["doc"]["mode"],
+                           "target_kind": bp["doc"]["target"]["kind"], "restricted": True, "born_at": at,
+                           "role": role, "blueprint_digest": bp["digest"],
+                           "stage_map": established_stages(bp["doc"]["mode"])},
+           "restricted_said": _V.RESTRICTED_SAID, "sentence": SENTENCE, "created_at": at}
+    if parent is not None:
+        ent["born_of"] = {"parent": parent, "via": "Established Business Genesis: a subsidiary, its own entity"}
+    return ent
+
+
+def established_genesis(mandate_id: Any, user: Any) -> Dict[str, Any]:
+    """The pathway's act. Raises HTTPException: 404 for anyone but the mandate's current representative (and an unknown
+    id), 403 for a machine, 409 with no approval of the blueprint's CURRENT digest, an exited business, or an entity
+    already born under this mandate."""
+    from agentic_core.api import vsb as _V
+    from agentic_core.migration import blueprint as BP, mandate as M
+    from agentic_core.migration.spec import person_refusal
+    from agentic_core.org.genesis_hook import born
+    u = user if isinstance(user, dict) else None
+    if not M.valid_id(mandate_id):
+        raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND)
+    try:
+        rec = M.current(mandate_id)
+    except M.VersionRewritten:
+        rec = None
+    if rec is None or not M.is_representative(u, rec):
+        raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND)
+    why = person_refusal(u)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    chk = M.check(mandate_id, "import")
+    if not chk["allowed"]:
+        raise HTTPException(status_code=409, detail=f"the mandate does not allow this now: {chk['why']}")
+    ok = BP.approved(mandate_id)
+    bp = BP.current(mandate_id)
+    if ok is None or bp is None or ok.get("digest") != bp["digest"]:
+        raise HTTPException(status_code=409, detail=(
+            "no person's approval of the blueprint's current digest is in force (a change voids every approval): the "
+            "restricted entity is not made"))
+    if M.born_entities(mandate_id):
+        raise HTTPException(status_code=409, detail={"message": "the entity was born under this mandate already",
+                                                     "vsb_ids": [b["vsb_id"] for b in M.born_entities(mandate_id)]})
+    target = (rec["versions"][-1]["doc"].get("entity_target") or {})
+    made: List[Dict[str, Any]] = []
+    if target.get("kind") == "existing":
+        vid = target["vsb_id"]
+        ent = _V._load_vsb(vid)
+        if not isinstance(ent, dict):
+            raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND)
+        #  review 2 of G38: an existing business is made restricted ONCE. A second act (this mandate's again, or
+        #  another mandate's) would overwrite status_before_restriction with the restricted status and rewrite the
+        #  established block, losing what activation (FU-2814) is to restore
+        if ent.get("restricted") is True or isinstance(ent.get("established"), dict):
+            raise HTTPException(status_code=409, detail={
+                "message": "the business is a restricted customer business already: it is made restricted once",
+                "vsb_ids": [vid]})
+        new = _established_entity(vid, str(ent.get("name") or vid), u, mandate_id, bp, "existing")
+        for k in ("customer_business", "restricted", "established", "restricted_said"):
+            ent[k] = new[k]
+        ent["status_before_restriction"] = ent.get("status")
+        ent["status"] = new["status"]
+        _V._save_vsb(ent)                         # not a birth: the profile gains migration_profile on this write
+        made.append({"vsb_id": vid, "role": "existing", "born": False})
+    else:
+        vid = f"vsb-{_uuid.uuid4().hex[:10]}"
+        ent = _established_entity(vid, str(target.get("name") or "an established business"), u, mandate_id, bp,
+                                  "parent")
+        with born(vid):
+            _V._save_vsb(ent)
+        M.note_born(mandate_id, vid, "parent")
+        made.append({"vsb_id": vid, "role": "parent", "born": True})
+        for sub in bp["doc"]["target"].get("subsidiaries") or []:
+            cid = f"vsb-{_uuid.uuid4().hex[:10]}"
+            child = _established_entity(cid, sub, u, mandate_id, bp, "subsidiary", parent=vid)
+            with born(cid):
+                _V._save_vsb(child)
+            M.note_born(mandate_id, cid, "subsidiary")
+            made.append({"vsb_id": cid, "role": "subsidiary", "born": True, "parent": vid})
+    from agentic_core.migration import SENTENCE
+    return {"api": "genesis/established/1", "mandate_id": mandate_id, "entities": made,
+            "stages": established_stages(bp["doc"]["mode"]), "blueprint_digest": bp["digest"],
+            "restricted": _V.RESTRICTED_SAID, "sentence": SENTENCE}
+
+
+@router.post("/established")
+async def genesis_established(req: EstablishedRequest, user: dict | None = Depends(get_current_user)):
+    """BM-10 (W3111, P16.13): Established Business Genesis under a mandate, by its representative (a person), once a
+    person approved the blueprint's current digest. Another person's mandate and an unknown id answer the same 404."""
+    return established_genesis(req.mandate_id, user)

@@ -23,7 +23,8 @@ const TABS = [
   // one form that records a review. Beside the method: both are what the platform is held to.
   { id: 'review',       name: 'Review',       icon: ClipboardCheck, El: ReviewRecords },
   // W2702 (the Owner's rulings of 5 Dec 2026) - the lists before public release: the scholar's review of each religious
-  // item delivered for review, and every other hold's public condition. Public release is refused while one is open.
+  // item delivered for review, and every other hold's public condition. A hold is refused while an item gating it is
+  // open (B1, the Owner's ruling of 11 Dec 2026: hold by hold).
   { id: 'release',      name: 'Release',      icon: ClipboardCheck, El: ReleaseLists },
 ] as const;
 

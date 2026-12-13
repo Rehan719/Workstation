@@ -477,8 +477,38 @@ def current(mandate_id: Any) -> Optional[Dict[str, Any]]:
 
 
 def entity_of(rec: Dict[str, Any]) -> Optional[str]:
+    """The entity the mandate is for: an existing target's, or - merged round G38 (BM-10) - the entity Established
+    Business Genesis bore for a new business (the customer list's "born" row of this mandate, its parent)."""
     t = ((rec.get("versions") or [{}])[-1].get("doc") or {}).get("entity_target") or {}
-    return t.get("vsb_id") if t.get("kind") == "existing" else None
+    if t.get("kind") == "existing":
+        return t.get("vsb_id")
+    born = born_entities(rec.get("mandate_id"))
+    return born[0]["vsb_id"] if born else None
+
+
+def born_entities(mandate_id: Any) -> List[Dict[str, Any]]:
+    """Merged round G38 (BM-10): the entities Established Business Genesis bore under this mandate, parent first, from
+    the customer list (appended, never removed): [{vsb_id, role: parent | subsidiary, at}]."""
+    if not valid_id(mandate_id):
+        return []
+    from agentic_core.config import read_json_strict
+    p = customer_entities_path()
+    rows = read_json_strict(p, list, expect=list) if p.exists() else []
+    return [{"vsb_id": r["vsb_id"], "role": r.get("born"), "at": r.get("at")} for r in rows
+            if isinstance(r, dict) and r.get("mandate_id") == mandate_id and r.get("born") in ("parent", "subsidiary")]
+
+
+def note_born(mandate_id: str, vsb_id: str, born_as: str) -> None:
+    """Merged round G38 (BM-10): the entity born for this mandate is a customer entity from its birth (appended)."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if born_as not in ("parent", "subsidiary"):
+        raise Refused("a born entity is the parent or a subsidiary")
+    p = customer_entities_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        rows = read_json_strict(p, list, expect=list)
+        rows.append({"vsb_id": vsb_id, "mandate_id": mandate_id, "at": _stamp(_now()), "born": born_as})
+        atomic_write_json(p, rows)
 
 
 def amend(mandate_id: str, changes: Any, *, by: Any) -> Dict[str, Any]:

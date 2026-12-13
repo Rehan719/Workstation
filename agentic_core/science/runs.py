@@ -55,7 +55,7 @@ from agentic_core import runs_manifest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ENVELOPES = ROOT / "docs" / "SCIENCE_ENVELOPES.json"
 LOCK = ROOT / "requirements.txt"
-KINDS = ("model", "stats")
+KINDS = ("model", "stats", "engine")     # G40 (W3014, P15.16): "engine", a named case of an engine pack
 PROFILES = ("inline", "long")
 JOB_KIND = "science_compute"
 RERUN_SAID = "rerun on this platform; not an independent replication"
@@ -149,6 +149,14 @@ def _check(req: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(settings, dict) or set(settings) - {"points", "method", "rtol", "atol", "max_step",
                                                                "benchmark"}:
             raise Refused("a model run's settings are points, method, rtol, atol, max_step and benchmark")
+    elif req["kind"] == "engine":
+        #  G40 (W3014, P15.16) - a named case of an engine pack (agentic_core/science/engines.py): its problem read from
+        #  the table into the request; a primary whose worker lock is pending is refused here, honestly: not installed
+        from agentic_core.science import engines
+        if set(req) - {"kind", "question", "profile", "pack", "case", "engine", "seed", "problem"}:
+            raise Refused("an engine run names its pack, its case and its engine (primary or incumbent) only")
+        req.pop("problem", None)                        # never the caller's: read from the table below
+        engines.check(req)
     else:
         from agentic_core.science import stats
         if req.get("method") not in STATS_CALLS:
@@ -214,6 +222,11 @@ def _child_compute(req: Dict[str, Any]) -> Dict[str, Any]:
         out = model._compute(req["model"], req["t_span"], **(req.get("settings") or {}))
         solver = out.pop("solver")
         return {"outputs": out, "solver": solver, "libraries": libs}
+    if req["kind"] == "engine":                         # G40 (W3014): the pack's incumbent, here in the child only
+        from agentic_core.science import engines
+        out = engines.child_compute(req)
+        return {"outputs": out, "solver": {"name": out["engine"].get("call"), "library": out["engine"].get("library"),
+                                           "status": out["result"].get("solver_status")}, "libraries": libs}
     from agentic_core.science import stats
     fn = getattr(stats, req["method"])
     out = fn(**_resolve(req.get("args") or {}, req.get("data")))
@@ -334,8 +347,9 @@ def launch_spec(work: pathlib.Path) -> Dict[str, Any]:
     benv = runner.block_env(block, work, work, ROOT)
     reads = [p for p in benv["WS_SANDBOX_READ"].split(os.pathsep) if p]
     reads += [os.path.realpath(str(ROOT / "agentic_core")), os.path.realpath(lib)]
-    from agentic_core.science import model
+    from agentic_core.science import engines, model
     reads.append(os.path.realpath(str(model.BENCHMARKS)))
+    reads.append(os.path.realpath(str(engines.CASES)))     # G40 (W3014): the engine packs' named cases, read only
     benv.update({"WS_SANDBOX_READ": os.pathsep.join(reads), "WS_SANDBOX_NET": "none",
                  "PYTHONPATH": os.pathsep.join([benv["PYTHONPATH"], lib]),
                  "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
@@ -393,6 +407,9 @@ def _parameters(req: Dict[str, Any]) -> Any:
                                for p in m.get("parameters") or []],
                 "variables": [{k: v.get(k) for k in ("name", "unit", "initial")} for v in m.get("variables") or []],
                 "independent": m.get("independent"), "t_span": req["t_span"]}
+    if req["kind"] == "engine":
+        return {"pack": req.get("pack"), "case": req.get("case"), "engine": req.get("engine"),
+                "problem": req.get("problem")}
     return {"method": req["method"], "args": {k: v for k, v in (req.get("args") or {}).items()
                                               if not isinstance(v, (list, dict))}}
 
@@ -402,6 +419,9 @@ def _assumptions(req: Dict[str, Any], outputs: Optional[Dict[str, Any]]) -> Any:
         m = req["model"]
         return {"declared": m.get("assumptions") or [], "illustrative": bool(m.get("illustrative")),
                 "classification": (outputs or {}).get("classification")}
+    if req["kind"] == "engine":                         # G40 (W3014, P15.16 ACCEPT 2): from the case, with its answer
+        o = outputs or {}
+        return {"assumptions": o.get("assumptions"), "units": o.get("units"), "limits": o.get("limits")} if o else None
     return (outputs or {}).get("assumptions") or []
 
 
@@ -409,6 +429,9 @@ def _uncertainty(req: Dict[str, Any], outputs: Optional[Dict[str, Any]]) -> Any:
     o = outputs or {}
     if req["kind"] == "stats":
         return {"interval": o.get("interval"), "p_value": o.get("p_value")} if o else None
+    if req["kind"] == "engine":
+        return ({"reference_check": o.get("reference_check"),
+                 "said": "the case's reference and its tolerance only; no other uncertainty was computed"} if o else None)
     return ("the solver's tolerances only (rtol and atol in the solver's settings); no other uncertainty was "
             "computed for this run") if o else None
 
@@ -416,7 +439,7 @@ def _uncertainty(req: Dict[str, Any], outputs: Optional[Dict[str, Any]]) -> Any:
 def _new_record(req: Dict[str, Any], vsb_id: Optional[str], profile_name: str,
                 profile: Dict[str, Any]) -> Dict[str, Any]:
     data_digests = {"inputs": _digest({k: req.get(k) for k in ("model", "t_span", "settings", "method", "args",
-                                                                 "data")})}
+                                                                 "data", "pack", "case", "engine", "problem")})}
     if req.get("data") is not None:
         data_digests["data"] = _digest(req["data"])
     return {"id": f"run-{uuid.uuid4().hex[:16]}", "kind": req["kind"], "vsb_id": vsb_id,
@@ -430,6 +453,8 @@ def _new_record(req: Dict[str, Any], vsb_id: Optional[str], profile_name: str,
                                          "its parent"},
             "outputs_digest": None, "outputs": None, "uncertainty": None,
             "validation_reference": ((req.get("settings") or {}).get("benchmark") or
+                                     (f"docs/SCIENCE_ENGINE_CASES.json case {req.get('case')}: its reference"
+                                      if req["kind"] == "engine" else None) or
                                      "none: no recorded benchmark was named for this run"),
             "envelope": {"profile": profile_name, **{k: profile[k] for k in ("wall_seconds", "cpu_seconds",
                                                                             "address_mb")},
@@ -523,7 +548,14 @@ def execute(rec: Dict[str, Any], profile: Dict[str, Any], stop: Optional[threadi
     """The record's request computed in the contained child under PROFILE; the record filled (not stored)."""
     rec = copy.deepcopy(rec)
     started, t0 = _now(), time.monotonic()
-    c = _contained(rec["request"], profile, stop)
+    req = rec["request"]
+    if req.get("kind") == "engine" and req.get("engine") == "primary":
+        #  G40 (W3014, P15.16 ACCEPT 1) - a pack's primary engine only through its adapter: ext_runner, its own
+        #  process under the sandbox's block with the network none (never this process, never runs.py's child)
+        from agentic_core.science import engines
+        c = engines.worker_compute(req, float(profile["wall_seconds"]))
+    else:
+        c = _contained(req, profile, stop)
     _fill(rec, c, started, time.monotonic() - t0, profile)
     return rec
 

@@ -41,6 +41,11 @@ HELD_TEXT = "built, held from the public, ON for review-access accounts"
 #  released only with the Owner's dated release AND every item of the two lists signed off (release_gate): the scholar
 #  review list (docs/SCHOLAR_REVIEW_LIST.json, each religious delivery) and the list before public release
 #  (docs/BEFORE_PUBLIC_RELEASE.json, every other hold's public condition). A review account's use is counted as before.
+#  B1 (the Owner's ruling of 11 Dec 2026 ~21:40, OD-V11, FU-2310) - RELEASE PER HOLD: a hold's release asks only ITS OWN
+#  items (hold_release_refusals): an item names the holds it gates by its ITEM_HOLDS ids and, as before, the row whose
+#  `what` it carries; an item that names no hold (or a hold the register does not hold) gates every hold; a list or the
+#  register not read whole refuses every hold; a hold with no item of its own (a religious delivery: none on the
+#  scholar list) is refused. release_gate() still answers the lists whole (the route, the preview).
 DELIVERY_RELIGIOUS = "religious"
 DELIVERED_TEXT = ("built, delivered for review: ON for every signed-in account on this install while sign-up is closed, "
                   "and with sign-in off on a machine that is not production; a scholar reviews it before public release")
@@ -57,12 +62,19 @@ PRODUCTION = ("production", "prod")
 #  (staging, live, prd, a typo, or set but blank) is read as production with sign-in off: it opens nothing (fail closed).
 #  Unset is development, as agentic_core/config.py reads it (the Owner's own machine, the tests).
 NOT_PRODUCTION = ("development", "dev", "local", "test", "testing")
-GATE_REFUSED = ("Public release is refused: {n} item(s) of the lists before public release are not signed off, and "
-                "{m} hold(s) have no item on either list.")
+#  B1 review 2 (the Owner's ruling of 11 Dec 2026, OD-V11): the list-wide answer says what is open, and that it refuses
+#  hold by hold (hold_release_refusals, the rule released() and gate E ask), never every hold for one item
+GATE_REFUSED = ("{n} item(s) of the lists before public release are not signed off, and {m} hold(s) have no item on "
+                "either list. Public release is refused hold by hold (B1): each hold an open item gates, every hold while "
+                "an open item names no hold, and each hold with no item of its own.")
 GATE_UNREAD = "Public release is refused: the holds register or a list before public release could not be read whole."
 GATE_CLEAR = "Every item of the lists before public release is signed off; each hold still waits for the Owner's dated release."
 GATE_BASIS = ("agentic_core/holds.py release_gate over docs/SCHOLAR_REVIEW_LIST.json, docs/BEFORE_PUBLIC_RELEASE.json and "
-              "docs/HOLDS_REGISTER.json, read whole; a hold is released only with its released_on and nothing open here")
+              "docs/HOLDS_REGISTER.json, read whole; a hold is released only with its released_on and nothing open here "
+              "on its own items or on an item that names no hold (B1, the Owner's ruling of 11 Dec 2026)")
+#  B1 - the field of a list item naming the hold ids it gates (a list of register ids). Absent or empty, the item names
+#  no hold unless its `what` is a row's; then, or when it names an id the register does not hold, it gates every hold.
+ITEM_HOLDS = "hold_ids"
 
 
 def on_production() -> bool:
@@ -173,12 +185,66 @@ def _items(path) -> list:
     if not isinstance(items, list) or not all(isinstance(i, dict) and isinstance(i.get("what"), str)
                                               and isinstance(i.get("status"), str) for i in items):
         raise ValueError(f"{path.name} is not a list of items")
+    #  B1 - an item's hold ids, where given, are a list of ids written as text: anything else is a list not read whole
+    if not all(ITEM_HOLDS not in i or (isinstance(i[ITEM_HOLDS], list)
+                                       and all(isinstance(h, str) and h for h in i[ITEM_HOLDS])) for i in items):
+        raise ValueError(f"{path.name} has an item whose {ITEM_HOLDS} is not a list of hold ids")
     return items
 
 
+def item_gates(item: dict, table: dict):
+    """B1 - the hold ids an item gates: its ITEM_HOLDS ids and the row whose `what` it carries. None when it names no
+    hold, or names one the register does not hold: such an item gates EVERY hold (fail closed)."""
+    named = list(item.get(ITEM_HOLDS) or [])
+    if [h for h in named if h not in table]:
+        return None
+    out = set(named) | {k for k, r in table.items() if isinstance(r, dict) and r.get("what") == item.get("what")}
+    return out or None
+
+
+def hold_release_refusals(hold_ids) -> list:
+    """B1 (the Owner's ruling of 11 Dec 2026, OD-V11, FU-2310): why the lists refuse each of these holds, hold by hold
+    (gate E's rule, scripts/audit_gates.py, asks this). A hold is refused while it has no item of its own on either
+    list (a religious delivery: none on the scholar review list), while an item gating it is not signed off, or while
+    an item that names no hold (or a hold the register does not hold) is not signed off: it gates every hold. A
+    register or list not read whole refuses every hold. An item open on ANOTHER hold does not refuse this one."""
+    try:
+        table, scholar, other = rows(), _items(SCHOLAR_LIST), _items(RELEASE_LIST)
+    except Exception:                       # noqa: BLE001 - not read whole: fail closed
+        return ["the holds register or a release list could not be read whole"]
+    whats = {str(r.get("what")) for r in table.values() if isinstance(r, dict)}
+    unsigned = [i for i in scholar + other if i.get("status") != SIGNED_OFF]
+    out, seen, gated = [], set(), {}
+    for i in unsigned:
+        g = item_gates(i, table)
+        if g is None:
+            why = ("an item that names no hold is not signed off: " if not i.get(ITEM_HOLDS) and i["what"] not in whats
+                   else "an item that names a hold the register does not hold is not signed off: ") + i["what"]
+            if why not in seen:
+                seen.add(why)
+                out.append(why)
+        else:
+            for h in g:
+                gated.setdefault(h, []).append(i)
+    out.sort()
+    for hid in hold_ids:
+        r = table.get(hid)
+        if not isinstance(r, dict):
+            out.append(f"{hid} is not a hold of the register")
+            continue
+        what = r.get("what")
+        if what not in {i["what"] for i in (scholar if religious_delivery(r) else scholar + other)}:
+            out.append(f"{hid} is not on " + ("the scholar review list" if religious_delivery(r) else "either list"))
+        elif hid in gated:
+            out.append(f"{hid}'s item is not signed off")
+    return out
+
+
 def release_gate() -> dict:
-    """W2702 - the lists before public release and whether public release is refused: refused while any item is not
-    signed off, while a hold has no item on either list, and whenever a list or the register cannot be read whole."""
+    """W2702 - the lists before public release and whether they refuse any hold: refused while any item is not signed
+    off, while a hold has no item on either list, and whenever a list or the register cannot be read whole. B1 (the
+    Owner's ruling of 11 Dec 2026, OD-V11): which holds that refuses is hold_release_refusals' answer, hold by hold
+    (the one rule released() and gate E ask); `refused` here is True while the lists refuse at least one hold."""
     out = {"scholar_review": [], "before_public_release": [], "open": None, "not_listed": [], "refused": True,
            "said": GATE_UNREAD, "basis": GATE_BASIS}
     try:
@@ -214,8 +280,8 @@ def release_gate() -> dict:
 #  document it relies on must be current (recorded, not withdrawn, issued on or before today, expiring on or after
 #  today). An expired document suspends exactly the holds that rely on it. A store that cannot be read whole, or any
 #  record in it that is not exactly what the writer writes, names nothing (fail closed: the held sites answer 423 as
-#  today). Whether a release may be decided per hold (an item on one hold not refusing another) is the Owner's decision
-#  OD-V11: the global gate stands. A religious delivery still needs the scholar list: the manifest never bypasses it.
+#  today). B1 (the Owner's ruling of 11 Dec 2026, OD-V11): the lists are asked per hold (hold_release_refusals), not
+#  as one global gate. A religious delivery still needs the scholar list: the manifest never bypasses it.
 MANIFEST_KIND = "release-manifest"
 DOCUMENT_KIND = "external-document"
 MANIFEST_STORE = "owner_release_manifests.json"
@@ -503,8 +569,13 @@ def released(hold_id: str) -> bool:
     if not (isinstance(on, str) and len(on) == 10 and on <= time.strftime("%Y-%m-%d", time.gmtime())):
         return False
     #  W2702 - and nothing open on the lists before public release (the scholar's review of every religious item, every
-    #  other hold's public condition); a list not read whole releases nothing
-    if release_gate()["refused"] is not False:
+    #  other hold's public condition); a list not read whole releases nothing. B1 (the Owner's ruling of 11 Dec 2026,
+    #  OD-V11, FU-2310): asked for THIS hold - its own items and every item that names no hold; an item open on another
+    #  hold no longer refuses it
+    try:
+        if hold_release_refusals([hold_id]):
+            return False
+    except Exception:                       # noqa: BLE001 - fail closed
         return False
     #  W2808 (V06, P13.8) - AND the hold named in the Owner's newest release manifest, not withdrawn, every outside
     #  document it relies on current: an additional refusal only (a manifest never releases what the above holds)

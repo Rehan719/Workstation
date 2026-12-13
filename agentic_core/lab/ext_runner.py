@@ -45,7 +45,8 @@ ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/l
 #  in a header line, and a lock can come from a folder a caller hands run(), so the name alone decides nothing: it must
 #  be one of these, and its resolved real path must be that same file inside the repo (no link out, nothing planted
 #  beside it). _ext_child.py keeps the same list (it imports nothing of the tree); the guard holds the two equal.
-ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py", "agentic_core/lab/workers/docling_worker.py")
+ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py", "agentic_core/lab/workers/docling_worker.py",
+            "agentic_core/lab/workers/simpy_worker.py", "agentic_core/lab/workers/ortools_worker.py")   # G40 (W3014)
 HEADER = re.compile(r"^#\s*([a-z_]+):\s*(.*)$")
 STATUSES = ("pinned", "pending")
 EXIT_NO_BLOCK = 3            # _ext_child.py's exits
@@ -111,11 +112,20 @@ def lock(lib: str, folder: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     return read_lock(p)
 
 
+#  Merged round G13 (W3301; MCP-F01's lock): a worker environment whose module is ALSO the product's dev-group test
+#  oracle, pinned with its hashes in poetry.lock. mcp_types (W2902) is the 2026-07-28 MCP revision's oracle, read by
+#  scripts/mcp_conformance.py and the guards; locks/worker/mcp_types.txt is pending for the revision P14.14 moves to.
+#  Its module is not refused in-process (the guards import the dev group's copy), and agentic_core/ never imports it
+#  (test_w2901_'s static walk). A fixed table, never a lock's own header: a lock cannot exempt itself.
+DEV_ORACLES = {"mcp_types": "mcp_types"}
+
+
 def refused_modules(folder: Optional[pathlib.Path] = None) -> List[str]:
-    """Every top-level module a worker lock names: none of them is imported into the product's own process."""
+    """Every top-level module a worker lock names: none of them is imported into the product's own process (the
+    dev-group oracles of DEV_ORACLES apart, each its own lock's module only)."""
     out: set = set()
     for h in locks(folder):
-        out.update(m.split(".")[0] for m in h["modules"])
+        out.update(m.split(".")[0] for m in h["modules"] if DEV_ORACLES.get(h["lib"]) != m.split(".")[0])
     return sorted(out)
 
 

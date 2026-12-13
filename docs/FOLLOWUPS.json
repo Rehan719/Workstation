@@ -37223,11 +37223,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P9.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
       "slot_source": "P9.4 clause 3, found in W2204's review 1 (merged round R03) by measurement",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38 (BM-11): org/comms.append_batch writes a channel's imported messages in ONE read and ONE write of its document per batch; the per-post rewrite stays for a single post (the brief's scope). Measured on a fresh data root (S/plan/g38.notes.md): a single post at about 2,000 messages 47 ms and a 1.8 MB rewrite; 10,000 imported messages in five batches of 2,000: 0.68 s in all, five writes. Held by test_w3112_ (one write per channel's batch) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2260",
@@ -38392,11 +38397,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3406",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B1: yes: public release goes feature by feature, each hold going public when its own conditions are met and the Owner records the release; this amends the 5 December rule that every list item must be signed off first, and the per-hold gate is built before the audit. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P13.5, the item that builds it (W3401).",
       "slot_source": "the Owner ruled on 2026-12-11 (B1, OD-V11): release hold by hold. W2805 (merged round G02) built gate E hold by hold (scripts/audit_gates.py hold_release_refusals, read only); holds.released() itself still asks every item of both lists, and its per-hold form changes the public release path, so it rides the one activation and release list (P13.16's release rows, merged round G43; two reviews)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W3406 (round B1): the Owner's ruling B1 of 2026-12-11 (~21:40, OD-V11) built: holds.released(hold) asks the lists per hold (holds.hold_release_refusals, the rule gate E reads): its own items (hold_ids on each item of docs/BEFORE_PUBLIC_RELEASE.json and docs/SCHOLAR_REVIEW_LIST.json, and the row its what carries), every open item naming no hold or an unknown hold (each refuses every hold), its own listing (a religious delivery on the scholar list); a list not read whole refuses every hold; the dated release and the Owner's release manifest unchanged. Held by test_w2808_b1_ (two tests); test_w2702_ and test_w2808_ changed on purpose. Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2311",
@@ -39174,10 +39184,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3014",
       "note": "",
-      "slot_source": "W3024 charters P15.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.16 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G40 (OS-05): engines.py's three packs, each engine only behind its adapter (SimPy and OR-Tools through ext_runner, pending: refused 'not installed'; the incumbents in the run's contained child), each answer with its case's assumptions, units and limits; test_w3014_, blinds red Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2349",
@@ -39573,10 +39588,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3111",
       "note": "",
-      "slot_source": "W3024 charters P16.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: guards test_w3111_ in integration_tests/test_g38_migration5.py (the stage map, the blueprint's digest binding its approvals, the restricted entity born through the one birth writer, every outward and cascade act refused, the new-business journey pinned), blinds red (S/plan/g38.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2369",
@@ -39590,10 +39610,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
-      "slot_source": "W3024 charters P16.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: guards test_w3112_ in integration_tests/test_g38_migration5.py (no credential imported, no pay or performance field reaches the people or seat writers and no pay-run function is reached from migration/, an imported message keeps its author and original time, a kill mid-batch and a rerun leave zero duplicates, the one journal's erasure reaching the knowledge index), blinds red (S/plan/g38.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2370",
@@ -42187,11 +42212,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
       "slot_source": "BM-11 (P16.14) is the round that imports into projects and people",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: every record BM-11 imports into projects (Project.vsb_id) and people (people/imported.json vsb_id) names its customer business, and owner_ids.customer_entity_of resolves each; held by test_w3112_ L8 Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2640",
@@ -42638,11 +42668,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3014",
       "note": "",
       "slot_source": "P15.16 (OS-05) owns SymPy's environment",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Decided by G40 (W3014): SymPy stays a product package (in the lock only because a kept package requires it), and live code does not import it (the Owner's FU-604, test_w907); no worker lock is written for it (test_w3014_ holds none); the symbolic pack runs on SC09's grammar (simulation/expr.py) and says SymPy is not wired. Whether it becomes a declared dependency stays the Owner's (FU-2522) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2689",
@@ -42745,7 +42780,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "Known limit (G13 review 1's open item): the approved-callers ledger (agentic_core/mcp/grants.py's grants.json, which holds agentic_core/interop/peers.py's peer records) is not signed, so a direct import or an edit of the ledger outside the terminal can admit a caller. The ledger should be signed by the Owner's key, so that such an edit is detected and the caller refused.",
       "slot_source": "the Owner's ruling of 2026-12-12 on FU-2453: the reader's check of the Owner's release records rides P2.40 with FU-2474 and FU-2605, the other rows on the same stores",
       "tier": 2
     },
@@ -43216,11 +43251,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3112",
       "note": "",
       "slot_source": "BM-11 (P16.14) builds the writers that assimilate a migrated business's records",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G38: assimilate._admit reads the fence (authority.holder) and calls authority.admit_write with it, side source, before every write of every object type (a stale fence refuses the record and nothing is written); held by test_w3112_ L5 and blind B18 Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2732",
@@ -43862,12 +43902,12 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P10.24",
+      "slot": "P10.3",
       "status": "open",
       "closed_by": null,
       "note": "",
       "tier": 2,
-      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a dossier watched by the Observatory is the person's evidence store's work: the open Science item on that store (P10.3)"
     },
     {
       "id": "FU-2766",
@@ -43880,12 +43920,12 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P10.24",
+      "slot": "P10.5",
       "status": "open",
       "closed_by": null,
       "note": "",
       "tier": 2,
-      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; an import's lookup goes through the one scholarly egress gate: the open item that owns it (P10.5)"
     },
     {
       "id": "FU-2767",
@@ -43899,12 +43939,963 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P10.24",
+      "slot": "P10.3",
       "status": "open",
       "closed_by": null,
       "note": "",
       "tier": 2,
-      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a provider's citation relation kept is a record of the person's evidence store: the open Science item on that store (P10.3)"
+    },
+    {
+      "id": "FU-2768",
+      "title": "The protocol schemas and the SDK environments are not installed: vendoring the schemas and installing the four SDK environments at Sitting 1 is the Owner's",
+      "why": "G13 (W3301, P17.2): docs/PROTOCOL_REGISTER.json pins each protocol's schema files and SDK, and every schema is PENDING (no sha256): agentic_core/interop/versions.schema() refuses each until it is vendored, and locks/worker/a2a.txt, agui.txt, acp.txt, a2ui.txt and mcp_types.txt are pending, so nothing runs them. Copying a schema from the project's own repository at a pinned commit, and installing an SDK into its own worker environment, are downloads: the Owner's act at Sitting 1 (docs/OWNER_SITTINGS.md), never a round's or an AI's. mcp_types waits for the 2026-12-15 MCP revision (MCP-F01). ACCEPT: for each pending schema, python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH at the Owner's own terminal (it refuses a file whose sha256 is not the one read at the commit, a file that is not JSON, a model-name shape), then python scripts/protocol_register.py check; each of the four SDKs (locks/worker/a2a.txt, agui.txt, acp.txt, a2ui.txt) installed into its own site folder under WS_WORKER_ENVS and its lock rewritten by scripts/worker_lock.py (locks/worker/mcp_types.txt is not this row's: it waits for the 2026-12-15 MCP revision and rides FU-2769, as Sitting 1's act 6 says); poetry.lock and requirements.txt byte-identical; the pypi ap2 and agentic-commerce-protocol packages never installed.",
+      "source": "G13 (merged round, 2026-12-13: W3301, W3302), from P17.2",
+      "found": "2026-12-13",
+      "files": [
+        "docs/PROTOCOL_REGISTER.json",
+        "scripts/protocol_register.py",
+        "locks/worker/a2a.txt",
+        "locks/worker/agui.txt",
+        "locks/worker/acp.txt",
+        "locks/worker/a2ui.txt"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "a download (a schema from a pinned commit, an SDK wheel) is the Owner's act at Sitting 1; no round fetches anything"
+    },
+    {
+      "id": "FU-2769",
+      "title": "MCP-F01 (W2915, P14.14) was left out of merged round G13: the 2026-12-15 MCP revision is not yet published",
+      "why": "The merged plan's G13 carries MCP-F01, the move to the 2026-12-15 MCP revision (P14.14). It was not published when G13 was built, so G13 landed AP-02 and AP-03 alone and left P14.14 open (its row FU-2329 stays open). The Owner's decision C22 of 11 Dec (OD-R2): move to the 15 Dec revision if it is published by about 21 Dec; otherwise July 2026, recorded. locks/worker/mcp_types.txt is pending for it, and docs/PROTOCOL_REGISTER.json's MCP row follows P14's pin (agentic_core/mcp/dispatch.py). ACCEPT: once published (or at about 21 Dec, if not), a round builds MCP-F01: the new revision served and checked against its pinned types, or the record that it was not published; the register's MCP row moves with it, and locks/worker/mcp_types.txt is pinned from the environment the Owner installs for the revision (a download: the Owner's act, as Sitting 1's act 6 says); no code path sends the registry entry.",
+      "source": "G13 (merged round, 2026-12-13: W3301, W3302), from the merged plan's G13 row",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/mcp/dispatch.py",
+        "docs/PROTOCOL_REGISTER.json",
+        "locks/worker/mcp_types.txt"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.14: MCP-F01 (W2915) delivers it; it waits for the revision's publication"
+    },
+    {
+      "id": "FU-2770",
+      "title": "P17.2: The compatibility register - not yet delivered",
+      "why": "Phase 17 item P17.2, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when the Owner's Sitting 1 has vendored the pending schemas and pinned the SDK environments (FU-2768) and W3301's guard (test_w3301_, built and landed by merged round G13 with its blinds red) reads them: the build is done, the downloads are the Owner's. ACCEPT: an unknown or lower version refused with a fixed answer (no insecure downgrade: A2A < 1.0, ACP other than 1, AP2 0.1 types, A2UI < 0.9 refused); a vendored file whose sha256 differs fails; poetry.lock and requirements.txt byte-identical; no model id in any vendored sample (scan).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2771",
+      "title": "P17.3: Peer credentials and the separate listener - not yet delivered",
+      "why": "Phase 17 item P17.3, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-03 (W3302) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: with AUTH_ENABLED false and true alike: no signature -> 401; bad signature -> 401; skew > 120 s -> 401; a nonce seen in the last 600 s -> 401; a full nonce store refuses (fails closed, never evicts inside the window; cap 100,000 per peer); over 60 requests a minute per peer -> 429; revoked -> refused at the next request; a request on the listener port to any /api/v1/* path -> 404; the listener refuses to start if any route lacks the peer check, and, with sign-in off, if the main app's bind host is not loopback; the server holds no secret that can sign as a peer; a private key never in a log, answer or tracked file.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/interop/peers.py",
+        "agentic_core/interop/peer_auth.py",
+        "agentic_core/interop/listener_app.py",
+        "agentic_core/interop/__main__.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.3",
+      "status": "done",
+      "closed_by": "W3302",
+      "note": "",
+      "slot_source": "W3301 charters P17.3 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G13 (W3302); held by test_w3302_ in integration_tests/test_g13_protocols.py, with sign-in off and on, blinds red (S/plan/g13.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2772",
+      "title": "P17.4: The delegation record - not yet delivered",
+      "why": "Phase 17 item P17.4, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-04 (W3303) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every root carries a person's approval_id (principal \"platform\" included); none -> refused; a child wider than its parent refused; a cycle refused; fan-out above the parent's remaining fan-out refused; depth > 3 refused; expiry and revocation read at every side-effecting step; after revoke, a running job's next side effect is refused, measured at most 2 s in the test, and running N04 jobs whose chain holds the id are cancelled; a scope reaching a customer entity through a BM-03 administrator grant refused (grants are not delegable); a model, loop principal, biobus, peer or MCP client is never a root principal.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2773",
+      "title": "P17.5: One admission order; translation; stop - not yet delivered",
+      "why": "Phase 17 item P17.5, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-05 (W3304) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every route and JSON-RPC method handler under interop/ is wrapped by @admitted (AST); a step admitted for peer A never runs with peer B's scope; card-declared URLs (Agent Card url, additional interfaces, OAuth URLs) never fetched: the endpoint is the peer row's (scheme, host, port) exactly; loopback allowed only through a constructor parameter tests inject (AST: no environment variable or setting enables it); redirects off the row, the loopback, the link-local metadata address and rebinding refused; responses capped at 4 MB and 30 s; queues bounded at 64 jobs per peer and 256 per protocol, over -> 429; same idempotency key with a different digest -> 409, kept at least the longest replay window; a stop scoped to one peer halts only that peer's jobs in every protocol; no translation row raises authority.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2774",
+      "title": "P17.6: Counterparty trust - not yet delivered",
+      "why": "Phase 17 item P17.6, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-06 (W3305) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: approval only by a person (protocol.peer_approve, MEDIUM); a peer's Agent Card text never reaches a model unfenced; degraded after 5 failures in 10 minutes, back to operational only after a person's review; suspended by a person or the stop; revoked keeps every record.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2775",
+      "title": "P17.7: A2A core - not yet delivered",
+      "why": "Phase 17 item P17.7, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-07 (W3306) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every message validated against the vendored schema and, in tests, against a2a-sdk in its own environment; an Agent Card lists only registrations the coverage matrix allows outward; unknown fields refused or ignored by the spec's rule.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2776",
+      "title": "P17.8: A2A server - not yet delivered",
+      "why": "Phase 17 item P17.8, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-08 (W3307) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: unauthenticated -> 401 with AUTH_ENABLED false; a tasks/get-only credential calling message/send over JSON-RPC -> 403; an entity named in the body outside scope -> 403 (authorisation in the dispatcher after parsing); an inbound task carrying this instance's origin id in ws_trace, or hops at least 3, refused; per-origin cap 30 tasks a minute; a duplicate (peer, messageId) within 24 h returns the first task; cancel stops the N04 job; a task reaching a model only through the gateway after W2909; another peer's task id = unknown.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2777",
+      "title": "P17.9: A2A client - not yet delivered",
+      "why": "Phase 17 item P17.9, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-09 (W3308) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a barred class never sent (whatever is switched); a peer not admitted refused before DNS; a peer's answer never becomes an instruction, memory or approval.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2778",
+      "title": "P17.10: A2A streaming and push - not yet delivered",
+      "why": "Phase 17 item P17.10, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-10 (W3309) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a push URL off the row refused; an unsigned or replayed push refused; resubscribe after a kill resumes without loss or duplicate.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2779",
+      "title": "P17.11: Entities as A2A agents in one instance - not yet delivered",
+      "why": "Phase 17 item P17.11, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-11 (W3310) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no agreement -> refused; a parent reaches no child's records without an agreement (mitosis gives none); every message carries both entities' ids into UEG.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2780",
+      "title": "P17.12: The private mesh (Option A's first step) - not yet delivered",
+      "why": "Phase 17 item P17.12, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-12 (W3311) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. The merged plan places it after launch. ACCEPT: no discovery call exists (AST guard); an unlisted URL refused; a wrong key refused; /mesh/status still \"simulated\" while no real peer is configured by the Owner.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2781",
+      "title": "P17.13: A2A conformance - not yet delivered",
+      "why": "Phase 17 item P17.13, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-13 (W3312) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: minimum that must pass: the SDK sample client against our server and our client against the SDK sample server, each passing send, stream, get, list and cancel; any further TCK case passed or a recorded deviation with reason; nothing outbound.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2782",
+      "title": "P17.14: AG-UI server events - not yet delivered",
+      "why": "Phase 17 item P17.14, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-14 (W3313) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: events validated against ag-ui-protocol 1.0 in its own environment; a reasoning event never emitted (guard); another account's run replay = 404; a resume after a kill neither loses nor duplicates; deltas only add, replace and remove, at most 64 KB, depth at most 8, at most 200 ops, path segments __proto__, constructor, prototype refused, paths inside the run's declared state schema; a person's erasure removes their run logs (a guard leg).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2783",
+      "title": "P17.15: AG-UI client - not yet delivered",
+      "why": "Phase 17 item P17.15, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-15 (W3314) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the five streamPost pages and the Factory and DigitalReactor readers use it; a dropped connection resumes; a non-JSON frame is an error event, never silently dropped.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2784",
+      "title": "P17.16: AG-UI across every workspace - not yet delivered",
+      "why": "Phase 17 item P17.16, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-16 (W3315) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the census lists all 13 streaming readers and each uses agui.ts; P6.16's label on every recitation result surface and no child-resolvable interrupt, each \"applies when built\" (no such surface streams today) and enforced by a static guard over the religion and children's pages.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2785",
+      "title": "P17.17: AG-UI remote and interrupts - not yet delivered",
+      "why": "Phase 17 item P17.17, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-18 (W3317) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an interrupt resolved by a model or peer refused; unauthenticated with AUTH_ENABLED false -> 401; client-declared tools refused; only the newest user message taken (earlier turns from the server's log); context and forwardedProps treated as peer_material or dropped.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2786",
+      "title": "P17.18: A2UI catalogue and the trusted-surface guard - not yet delivered",
+      "why": "Phase 17 item P17.18, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-19 (W3318) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an unknown component refused (static fallback); a URL prop, a data-bound URL or a remote image refused (data ids only; referrerPolicy=\"no-referrer\"); no position, overlay, modal or full-screen props; a button's label is the operation registry's fixed label; every data-model update re-validated with the trusted-surface guard on the composed result; trusted pages carry a shell marker the catalogue cannot draw; limits nodes at most 500, depth at most 12, string at most 4 KB, data model at most 256 KB.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2787",
+      "title": "P17.19: A2UI composition and accessibility - not yet delivered",
+      "why": "Phase 17 item P17.19, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-20 (W3319) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every catalogue component's automated legs run (name, role, focus order, contrast on both themes, target size 24x24, RTL); \"not assessed\" only for named criteria that need a person.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2788",
+      "title": "P17.20: A2UI generation - not yet delivered",
+      "why": "Phase 17 item P17.20, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-21 (W3320) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a generated surface failing validation is repaired once then falls back; no generated text is Qur'anic Arabic (P6.18's gate); external models never used.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2789",
+      "title": "P17.21: A2UI in MCP Apps and over A2A - not yet delivered",
+      "why": "Phase 17 item P17.21, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-22 (W3321) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. The merged plan places it after launch. ACCEPT: an A2UI payload from MCP or A2A goes through the same validator and the trusted-surface guard; the sandbox has no access to the page's session.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2790",
+      "title": "P17.22: ACP client and the engineering cascade - not yet delivered",
+      "why": "Phase 17 item P17.22, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-23 (W3322) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an agent's write outside the work folder refused; a permission answered by a model refused; network none except the stub; ACP v2 refused; a prompt carrying a barred class refused before send when the agent's endpoint is hosted; each agent's run recorded with the environment verifier's verdict, none promoted; an agent's \"approve\" or edit of its adapter refused.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.22 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2791",
+      "title": "P17.23: ACP agent (a thin face over MCP-A03) - not yet delivered",
+      "why": "Phase 17 item P17.23, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-24 (W3323) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no signature -> refused at the first non-initialize call; no write tool; a barred class never answered; with AUTH_ENABLED false still authenticated; every tool is MCP-A03's (no second registry).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.23 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2792",
+      "title": "P17.25: The commerce checkout facade - not yet delivered",
+      "why": "Phase 17 item P17.25, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-26 (W3325) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every complete reached through interop/commerce needs a person's exact commerce.checkout_wst (MEDIUM, single use, digest over listing, amount, mode and buyer) in WST mode; an internal agent principal completing without it refused; a non-synthetic outside sale would need commerce.checkout (HIGH, commerce_high), which cannot occur before P17.42; WST amounts at or above MATERIALITY_WST (economy/governance.py:28) go through the existing materiality hold; every POST, PUT and DELETE route under interop/commerce and interop/ap2 is in REVIEWER_REFUSED or declared read-only (census guard); currency fields carry XWS (WST mode) or XTS (synthetic), never \"WST\"; mode is a field on every session, order, refund, webhook, idempotency record and mandate, and cross-mode references refused; a float refused except in the one named conversion function into the ledger; real refused whatever is set; after W3200.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.25 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2793",
+      "title": "P17.26: Feed, orders, refunds, disputes - not yet delivered",
+      "why": "Phase 17 item P17.26, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-27 (W3326) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a refund above the order refused; a replayed webhook refused; a dispute never moves money; marketplace sovereignty: an entity's feed only lists its own listings.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.26",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.26 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2794",
+      "title": "P17.27: Processor sandbox on fixtures - not yet delivered",
+      "why": "Phase 17 item P17.27, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-28 (W3327) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. The merged plan places it after launch. ACCEPT: any key not sk_test_/rk_test_ refused before any call; no network in tests; the switch off by default and protected.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.27 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2795",
+      "title": "P17.28: AP2 mandates - not yet delivered",
+      "why": "Phase 17 item P17.28, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-29 (W3328) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no agent, model or peer signs any mandate: the agent only proposes a cart; the person's open mandate is signed by their per-person key under data/ only through the trusted surface's route with a matching ap2.mandate.sign (HIGH) approval whose payload digest = sha256(JCS(unsigned claims)); a closed hop is minted only by a deterministic signer after a Decimal constraint check, and no tool or loop path imports that signer (AST); a tampered disclosure refused; v0.1 Intent and Cart types refused.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.28",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.28 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2796",
+      "title": "P17.29: The trusted payment surface and flows - not yet delivered",
+      "why": "Phase 17 item P17.29, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-30 (W3329) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the surface's text is fixed vocabulary plus ids; a human-not-present flow never runs outside synthetic mode; a closed hop only inside an open mandate's limits; with sign-in off the page decides nothing (decisions at the Owner's console only).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.29",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.29 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2797",
+      "title": "P17.30: Transaction safety; ACP to AP2 mapping - not yet delivered",
+      "why": "Phase 17 item P17.30, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-31 (W3330) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a duplicate completion charges once; the stop halts every commerce and AP2 job; an unmappable pair refused with its reason.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.30 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2798",
+      "title": "P17.31: HAIRMS over A2A - not yet delivered",
+      "why": "Phase 17 item P17.31, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-32 (W3331) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: QEP content never crosses (refusal); authorship and time kept; a message never executes anything.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.31",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.31 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2799",
+      "title": "P17.32: The interop genome - not yet delivered",
+      "why": "Phase 17 item P17.32, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-33 (W3332) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: inherits capability, never authority, credentials, delegations, peers or agreements; no erase path for an entity's profile: a person's erasure leaves it kept (decision 19); retirement keeps the record; no delete path (guard).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.32 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2800",
+      "title": "P17.33: The collaboration centre; the coverage matrix - not yet delivered",
+      "why": "Phase 17 item P17.33, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-34 (W3333) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no percentage or score; every state computed with its basis; \"not run\" where nothing ran.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.33 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2801",
+      "title": "P17.34: The protocol lab; overhead - not yet delivered",
+      "why": "Phase 17 item P17.34, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-35 (W3334) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. The merged plan places it after launch. ACCEPT: results recorded as data; no weighted total.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.34",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.34 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2802",
+      "title": "P17.35: Reference workflows A-J - not yet delivered",
+      "why": "Phase 17 item P17.35, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-36 (W3335) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: each workflow's guard named; J (catastrophic failure) ends in the stop with nothing lost.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.35",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.35 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2803",
+      "title": "P17.36: Attacks, audit slice, completion - not yet delivered",
+      "why": "Phase 17 item P17.36, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-37 (W3336) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every attack row names its guard; P17.1-P17.36 before P5.22.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.36",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.36 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2804",
+      "title": "P17.37: Any network listener, and the ACP agent beyond stdio, only on the Owner's word - not yet delivered",
+      "why": "Phase 17 item P17.37, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: the Owner's switch; the caller listed and its key issued by the Owner at the terminal; a PERMITTED_USE row; a penetration test before any audience outside the Owner and reviewers; never while sign-in is off (OD-P2a, ruled no on 2026-12-11, decision C7); off at launch (OD-P3, decision C13): switched on one at a time after launch.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.37",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.37 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2805",
+      "title": "P17.38: Any outbound A2A, push or live peer, only as an outside engagement - not yet delivered",
+      "why": "Phase 17 item P17.38, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outside engagement: the peer's terms, a row, the Owner's dated decision; one at a time (as OD-M7).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.38",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.38 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2806",
+      "title": "P17.39: The private mesh only when a real second instance exists - not yet delivered",
+      "why": "Phase 17 item P17.39, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: a real second instance exists (Option A); the Owner configures its URL and key.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.39",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.39 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2807",
+      "title": "P17.40: ACP agents with a hosted endpoint only on the Owner's word - not yet delivered",
+      "why": "Phase 17 item P17.40, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: OSICAE P15.20 (terms read, a row, the £20 cap).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.40 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2808",
+      "title": "P17.41: The processor sandbox only with an outside account and the Owner's word - not yet delivered",
+      "why": "Phase 17 item P17.41, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: a processor account (an outside account) and the Owner's word.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.41",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.41 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2809",
+      "title": "P17.42: Merchant onboarding with a commerce platform only as an outside engagement - not yet delivered",
+      "why": "Phase 17 item P17.42, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outside engagement; \"compatible\" is not \"accepted\" until then.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.42",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.42 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2810",
+      "title": "P17.43: A public Agent Card or registry listing only on the Owner's go - not yet delivered",
+      "why": "Phase 17 item P17.43, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outward communication; the Owner's go (as P14.15).",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.43",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.43 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2811",
+      "title": "P17.44: AP2 credential providers and real trust roots only as an outside engagement - not yet delivered",
+      "why": "Phase 17 item P17.44, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outside engagement; real money stays off.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.44",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.44 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2812",
+      "title": "P17.45: Real money in any protocol: a permanent refusal - not yet delivered",
+      "why": "Phase 17 item P17.45, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: refused in every protocol path whatever is set (OD-P7, ruled on 2026-12-11 a permanent refusal, decision D4); REAL_MONEY_ENABLED is never read as permission by any Phase 17 module; any change is the Owner's code change after live onboarding, with W3200 landed.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.45",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.45 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2813",
+      "title": "P17.46: Standing delegations only if the owner ever rules for them - not yet delivered",
+      "why": "Phase 17 item P17.46, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: the Owner's word (OD-P1 was ruled no on 2026-12-11, decision C6: each act is approved once, by a person, for at most 24 hours); until then no delegation stands.",
+      "source": "W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered",
+      "found": "2026-12-13",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.46",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3301 charters P17.46 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2814",
+      "title": "A restricted customer business stays restricted: no activation lifts it yet",
+      "why": "G38 (BM-10, W3111; P16.13): Established Business Genesis bears the customer business restricted (no outward act, no cascade action) and maps activation onto the launch stage, but no act lifts the restriction: an existing business made restricted keeps status_before_restriction on its record, and nothing restores it. ACCEPT: activation is a person's migration.activate (HIGH, ratified by the Board) under a current mandate and an approval of the blueprint's current digest, after the Owner's customer-import release (P16.26); it appends the activation to the entity's record and its profile, lifts restricted, restores an existing business's status, and a guard drives a machine, a stale approval and a revoked mandate red.",
+      "source": "G38 (W3111, BM-10)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the migration's completion (P16.25) closes the established pathway end to end; activation is its last stage before launch",
+      "tier": 2
+    },
+    {
+      "id": "FU-2815",
+      "title": "Imported channels, meetings and access-listed knowledge are read by no member until a person maps them, and no act maps them",
+      "why": "G38 (BM-11, W3112; P16.14): an imported private channel, an imported meeting and an imported knowledge item with a source access list name imported people (Workstation ids, no accounts), so no member reads them (a private conversation is never opened wider than it was); there is no act by which a person maps an imported person to a member's account or names an imported record's readers. ACCEPT: the Command Centre (BM-20) offers the representative a person's act mapping an imported person to an appointed member, and an imported record's readers to members, each recorded with who and when; no machine maps anyone; a guard drives a non-member, a model and an administrator without a grant red.",
+      "source": "G38 (W3112, BM-11)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/migration/assimilate.py",
+        "agentic_core/org/knowledge.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (P16.23, BM-20) is where a person acts on the migration's exceptions and mappings",
+      "tier": 2
+    },
+    {
+      "id": "FU-2816",
+      "title": "A single post still rewrites its channel's whole document, so each post costs more as the channel grows; to be fixed before the hold on an organisation's channels and messages opens",
+      "why": "G38 (BM-11, W3112) closed FU-2259 for imports with a batched append (one write per channel per batch); a person's single post, edit, acknowledgement and marker still read and write the channel's whole document, measured at about 47 ms and a 1.8 MB rewrite at 2,000 messages on a fresh data root (S/plan/g38.notes.md). ACCEPT: before hold H44 opens, a single post's cost does not grow with the channel (an append-only log per channel with compaction, or fixed-size segments, the readers' markers kept apart), the erasure and the export reaching every segment; a test posts 10,000 messages and holds the per-post time flat.",
+      "source": "G38 (W3112, BM-11), from FU-2259",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "FU-2259's own item (P9.4 clause 3): the part of it the batched append did not close",
+      "tier": 2
+    },
+    {
+      "id": "FU-2817",
+      "title": "W2327 (SC15, P10.24): Genesis reads the founder's own evidence; an entity's science is its own; the Science engines are fabric resources",
+      "why": "P10.24's brief (merged round G40): Genesis's stage 3 takes one enquiry or dossier id of the founder's own and shows the verified list and cited sentences with the evidence cutoff; science records in an entity's scope are its principals' only (404 to anyone else); the enquiry, verify, review, statistics and modelling engines are registered fabric resources whose contracts the Instrument Cell derives. ACCEPT: as P10.24's, each clause driven red by test_w2327_ and a blind.",
+      "source": "G40 (merged round, 2026-12-13: W2327, W3014, W2328, W2329)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/genesis_reads.py",
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "done",
+      "closed_by": "W2327",
+      "note": "",
+      "slot_source": "the brief's own row (G40)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2818",
+      "title": "W2328 (SC16, P10.25 clause 1): the QMS checks Science, each check met, unmet or not assessed, never a pass and never an approval",
+      "why": "P10.25 clause 1's brief (merged round G40): the QMS gate (vbs/quality.py assure_delivery) gains twelve Science checks run on a Science deliverable's record, none passing by default and none approving anything. ACCEPT: as P10.25's, driven red by test_w2328_ and a blind.",
+      "source": "G40 (merged round, 2026-12-13: W2327, W3014, W2328, W2329)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/qms_checks.py",
+        "agentic_core/vbs/quality.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.25",
+      "status": "done",
+      "closed_by": "W2328",
+      "note": "",
+      "slot_source": "the brief's own row (G40)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2819",
+      "title": "W2329 (SC16, P10.25 clauses 2-4): the Science attacks a census partition, the demonstrations driven, the completion record citing its guards",
+      "why": "P10.25 clauses 2-4's brief (merged round G40): the SCIENCE_ATTACKS partition of the one attack census (integration I1), each attack planted and refused or labelled; the demonstrations A-F and H-I driven on fixtures with their records kept; the completion record in P10's block citing every guard and the open Owner rows. ACCEPT: as P10.25's, driven red by test_w2329_ and a blind.",
+      "source": "G40 (merged round, 2026-12-13: W2327, W3014, W2328, W2329)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/ATTACK_CENSUS.json",
+        "scripts/round_tools/science_demos.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.25",
+      "status": "done",
+      "closed_by": "W2329",
+      "note": "",
+      "slot_source": "the brief's own row (G40)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2820",
+      "title": "The GMP panel (HS-7) is not built: no screen shows the roster, the records or the signing to the administrator and the bound signatories (P10.25 clause 1)",
+      "why": "G40 review 2: P10.25 clause 1 names the GMP panel (HS-7), shown held to the administrator and the bound signatories with the roster, the records and P10.2's signing, and P10.2 clause 5 says the panel itself is P10.25's. G40 built the twelve Science checks and wrote that the panel is the Science hub's (P10.2), so neither item builds it; ScienceHub.tsx still says no screen calls /api/v1/science/gmp/..., and HOLDS_REGISTER.json has no row for it. P10.25 is reopened until it holds. ACCEPT: the panel on the Science hub, held behind its own row of docs/HOLDS_REGISTER.json with its site, shown only to the administrator and the signatories bound by P10.2 (driven with made-up accounts: another account sees nothing), drawing the roster, the records and the signing through the existing GMP routes; no surface says GMP-compliant, certified or QA-approved; its guard and a blind red.",
+      "source": "G40 review 2 (W2328, P10.25)",
+      "found": "2026-12-13",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "agentic_core/api/science.py",
+        "docs/HOLDS_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P10.25 clause 1 names the GMP panel, and P10.2 clause 5 says the panel is P10.25's",
+      "tier": 2
     }
   ],
   "routes": [

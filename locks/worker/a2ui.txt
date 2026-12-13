@@ -1,0 +1,10 @@
+# locks/worker/a2ui.txt - a worker environment of the one set (integration I4), written alone by
+# scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
+# status: pending
+# modules: a2ui
+# for: AP-02 (W3301; P17.2), the oracle of AP-19 to AP-21 (G22)
+# why: a2ui-agent-sdk, a2ui-a2a not present on the machine that wrote this; a pin is written only for what is present, and nothing is fetched
+# pending: a2ui-agent-sdk
+# pending: a2ui-a2a
+# wants: a2ui-agent-sdk==0.14.0 (docs/PROTOCOL_REGISTER.json's pin, installed by the Owner at sitting (1) into this environment only)
+# wants: a2ui-a2a==0.5.0 (docs/PROTOCOL_REGISTER.json's pin, installed by the Owner at sitting (1) into this environment only)

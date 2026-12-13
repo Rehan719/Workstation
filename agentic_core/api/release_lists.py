@@ -3,9 +3,10 @@
 GET /api/v1/release-lists answers the two lists agentic_core/holds.py reads before any hold is released to the public:
 docs/SCHOLAR_REVIEW_LIST.json (one item per religious feature delivered for review: what it is, where it shows, what a
 scholar must review, its status) and docs/BEFORE_PUBLIC_RELEASE.json (every other hold's public condition, its status),
-with how many items are still open and whether public release is refused (it is, while any item is open, a hold has no
-item, or a list cannot be read whole). The router is mounted for the administrator only; the answer keeps nothing and
-writes nothing. Signing an item off is not done here: a scholar's sign-off and the Owner's dated release are recorded
+with how many items are still open and whether the lists refuse public release of any hold (they do while any item is
+open, a hold has no item, or a list cannot be read whole; B1, the Owner's ruling of 11 Dec 2026: hold by hold, as
+holds.hold_release_refusals answers and holds.released() asks). The router is mounted for the administrator only;
+the answer keeps nothing and writes nothing. Signing an item off is not done here: a scholar's sign-off and the Owner's dated release are recorded
 where they are decided, as before, and no AI signs anything off.
 
 W2808 (V06, P13.8) - one read-only field more, "manifest": holds.manifest_state(), what the Owner's newest release

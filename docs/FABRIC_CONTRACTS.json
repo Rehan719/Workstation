@@ -244,6 +244,46 @@
    "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
   },
   {
+   "id": "science_enquiry",
+   "contract_version": 1,
+   "schema_digest": "f9613965bf5fb839312ddf67cb18b49adc6bf9019ae280b8a0f7022216dd54e0"
+  },
+  {
+   "id": "science_verify",
+   "contract_version": 1,
+   "schema_digest": "7afbe8e7df9f7b1d6bdf70dc532f2ce6241673820a160e3abe40b0d8d72dfd7f"
+  },
+  {
+   "id": "science_review",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "science_statistics",
+   "contract_version": 1,
+   "schema_digest": "05ab7ec426cfe39716fd6cf534e6fce608844b377ecd618f01bca6c82b434ac9"
+  },
+  {
+   "id": "science_modelling",
+   "contract_version": 1,
+   "schema_digest": "e912e8f63736bb86e88a26b894e4182d5e06218c4688b4554f3a5394f9084469"
+  },
+  {
+   "id": "science_engine_discrete_event",
+   "contract_version": 1,
+   "schema_digest": "1e1861ed3647c7a15840a6ce17ee6e8f8b91f084eb9411156e5dc81fdaddf63f"
+  },
+  {
+   "id": "science_engine_optimisation",
+   "contract_version": 1,
+   "schema_digest": "a549b724a429abb732967fd9aaa99f73a811a1e93cd5c135f08072089e4401c5"
+  },
+  {
+   "id": "science_engine_symbolic",
+   "contract_version": 1,
+   "schema_digest": "55403e37cb5230be704750269724f6ccd1a7fa681bc821596c938282161d77f2"
+  },
+  {
    "id": "omnimedia",
    "contract_version": 1,
    "schema_digest": "5fb8118fc8a7103672012940e18ffc9a3d567c4d655cb4ee18c63ab4ebcc0572"

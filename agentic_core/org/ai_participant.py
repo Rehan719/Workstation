@@ -168,7 +168,11 @@ def _material(vsb_id: str, channel: Dict[str, Any], message_ids: List[str]) -> L
         m = by_id.get(mid)
         if m is None or m.get("tombstone") or not isinstance(m.get("body"), str):
             raise Refused(422, NOT_THIS_CHANNEL.format(mid=str(mid)[:40]))
-        out.append(({"message_id": mid, "seq": m.get("seq")}, m["body"]))
+        #  review 1 of G38: a message assimilated from a customer business (BM-11) is the customer_import class,
+        #  which never reaches a model: it carries the class's marker, so the envelope refuses before any call
+        from agentic_core.ai.data_class import CUSTOMER_IMPORT_MARK
+        out.append(({"message_id": mid, "seq": m.get("seq")},
+                    (CUSTOMER_IMPORT_MARK if m.get("imported") else "") + m["body"]))
     return out
 
 

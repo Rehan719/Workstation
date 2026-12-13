@@ -275,6 +275,9 @@ PROCESS_MEMORY = {
                                                           "gateway admitted, each held only while its run is; no "
                                                           "person's words"),
     "agentic_core/ai/gateway.py:gateway": _pm(False, "the gateway's configuration cache; no person's words"),
+    #  W3302 (AP-03; merged round G13) - the listener's rate: per listed outside caller, its last minute's requests
+    "agentic_core/interop/peer_auth.py:_RATE": _pm(False, "per listed outside caller (a server-made peer id), the "
+                                                          "instants of its requests in the last minute; " + _COUNTS),
     "agentic_core/ai/improvement_engine.py:improvement_engine": _pm(False, _PLATFORM),
     "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)

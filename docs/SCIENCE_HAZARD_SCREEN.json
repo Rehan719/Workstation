@@ -21,7 +21,8 @@
     "experiment_design",
     "model_request",
     "dossier",
-    "export"
+    "export",
+    "genesis_evidence"
   ],
   "pattern_file": {
     "location": "the data root: science/hazard_screen/patterns.json",

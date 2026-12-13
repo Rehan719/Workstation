@@ -37,8 +37,8 @@ can refuse (fail closed); it never approves, releases or decides. Every widening
   E RELEASE ELIGIBILITY   D for each configuration the Owner's current release manifest names (by name or
                           fingerprint), and the release lists not refusing for each hold it names (the Owner's ruling
                           B1, OD-V11: hold by hold; an item naming no hold holds every hold; an unreadable list
-                          refuses). E is G0-G12 read by rule; it releases nothing, and holds.released() is unchanged
-                          (its per-hold form is FU-2310's).
+                          refuses). E is G0-G12 read by rule; it releases nothing. holds.released() asks the
+                          same per-hold rule (holds.hold_release_refusals; B1 built, FU-2310).
 
 THE RETEST (P13.10): an audit-found critical or high row (its source names a fidelity run, or a finding in gate C's
 form) closes only with a retest record (retest_refusals, read by scripts/followups.py close --retest FILE) on a
@@ -285,27 +285,11 @@ def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Opti
 def hold_release_refusals(hold_ids: List[str]) -> List[str]:
     """The Owner's ruling B1 (2026-12-11, OD-V11, FU-2310): public release goes hold by hold. For each hold the
     manifest names: refused while its row is not on either list (a religious delivery: not on the scholar list), while
-    its item is not signed off, or while an item that names no hold is not signed off (it holds every hold, fail
-    closed). An unreadable register or list refuses every hold. Read only: holds.released() is unchanged."""
+    an item gating it is not signed off, or while an item that names no hold is not signed off (it holds every hold,
+    fail closed). An unreadable register or list refuses every hold. The rule is holds.hold_release_refusals, the one
+    holds.released() asks (B1 built, FU-2310): gate E and the release path read the lists the same way."""
     from agentic_core import holds as H
-    try:
-        table, scholar, other = H.rows(), H._items(H.SCHOLAR_LIST), H._items(H.RELEASE_LIST)
-    except Exception:                                          # noqa: BLE001 - not read whole: fail closed
-        return ["the holds register or a release list could not be read whole"]
-    whats = {str(r.get("what")) for r in table.values() if isinstance(r, dict)}
-    unsigned = {i["what"]: i for i in scholar + other if i.get("status") != H.SIGNED_OFF}
-    out = [f"an item that names no hold is not signed off: {w}" for w in sorted(set(unsigned) - whats)]
-    for hid in hold_ids:
-        r = table.get(hid)
-        if not isinstance(r, dict):
-            out.append(f"{hid} is not a hold of the register")
-            continue
-        what = r.get("what")
-        if what not in {i["what"] for i in (scholar if H.religious_delivery(r) else scholar + other)}:
-            out.append(f"{hid} is not on " + ("the scholar review list" if H.religious_delivery(r) else "either list"))
-        elif what in unsigned:
-            out.append(f"{hid}'s item is not signed off")
-    return out
+    return H.hold_release_refusals(hold_ids)
 
 
 # ── E ────────────────────────────────────────────────────────────────────────────────────────────────────────────────

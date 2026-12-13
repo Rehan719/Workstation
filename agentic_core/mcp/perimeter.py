@@ -354,6 +354,11 @@ def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str
     if not adm["admitted"]:
         raise Refused(adm["step"], adm["why"])
     row = adm["row"]
+    #  BM-10 (W3111, merged round G38) - a restricted customer business makes no outbound call, whatever its class
+    if entity:
+        from agentic_core.api.vsb import RESTRICTED_SAID, is_restricted
+        if is_restricted(str(entity)):
+            raise Refused("restricted", RESTRICTED_SAID)
     tool = _tool(row, tool_name)
     cls = tool.get("side_effect_class")
     tier = TIERS.get(cls)

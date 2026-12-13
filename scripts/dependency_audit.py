@@ -570,7 +570,8 @@ def release_item(eco: str, package: str, ids: list, entry: Optional[dict] = None
             "holds": ("every hold: a dependency ships with the whole platform, so a feature released on its own "
                       "(OD-V11) waits on this item too"),
             "advisories": ids, "scope": scope,
-            "fix": str(e.get("fix") or "not named by the record"), "built": True, "status": "open"}
+            "fix": str(e.get("fix") or "not named by the record"), "built": True, "status": "open",
+            "hold_ids": []}    # B1 (FU-2310): names no hold, so it gates every hold
 
 
 def _entry(record: dict, eco: str, package: str) -> Optional[dict]:

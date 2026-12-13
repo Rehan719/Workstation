@@ -31693,6 +31693,32 @@ def test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_
     assert "no defects recorded" in panel,         "the honest zero-defects message was deleted along with the over-claim"
 
 
+def _spine_statements():
+    """fix482m - THIS FILE'S TOP-LEVEL STATEMENTS, EACH PARSED ON ITS OWN, with this file's own line numbers. One
+    ast.parse of the whole spine (14 MB, 195,000 lines) peaks near 1.1 GB, and the worker keeps most of that after the
+    tree is freed (fragmented), so the guards that walk this file (w535, w546 and w872 took a worker from 143 MB to
+    1.3 to 1.5 GB each; w1686 and w2300 added about 0.5 GB). Walked lazily, one statement's tree is held at a time. The file is cut where a line at column 0 opens a def, a class or a decorator; a piece that does not
+    parse (the cut fell inside a string, or a decorator waits for its def) is joined to the next one and tried again,
+    so every statement is read whole, exactly once, and every node of the file is still walked."""
+    import ast as _a
+    import pathlib as _pl
+    lines = _pl.Path(__file__).read_text(encoding="utf-8").splitlines(keepends=True)
+    start, i = 0, 1
+    while start < len(lines):
+        while i < len(lines) and not lines[i].startswith(("def ", "async def ", "class ", "@")):
+            i += 1
+        try:
+            tree = _a.parse("".join(lines[start:i]))
+        except SyntaxError:
+            if i >= len(lines):
+                raise
+            i += 1
+            continue
+        _a.increment_lineno(tree, start)
+        yield from tree.body
+        start, i = i, i + 1
+
+
 def test_w535_the_owners_four_rulings_of_2026_10_02():
     """The four rulings: sequencing stands, three bars corrected, HIGH routes by area, FU-332 is live work.
 
@@ -31844,8 +31870,8 @@ def test_w535_the_owners_four_rulings_of_2026_10_02():
     #  matched itself and could never fail. An assert cannot search its own file for its own text. The
     #  exclusion list is now read as a VALUE off the AST, and the case-insensitivity is asserted where it
     #  matters — on the repository, not on the screen's wording.
-    me_tree = _ast.parse(_P(__file__).read_text(encoding="utf-8"))
-    excl_nodes = [n for n in _ast.walk(me_tree)
+    #  fix482m - read statement by statement (_spine_statements): the same nodes, without one 1 GB tree
+    excl_nodes = [n for st in _spine_statements() for n in _ast.walk(st)
                   if isinstance(n, _ast.Assign)
                   and any(isinstance(t, _ast.Name) and t.id == "EXCLUDED" for t in n.targets)]
     assert len(excl_nodes) == 1, ("expected exactly one exclusion list in this file", len(excl_nodes))
@@ -33568,9 +33594,8 @@ def test_w546_the_thermodynamic_ledger_meters_what_a_stage_handled_and_reports_a
     import inspect as _insp
     from agentic_core.transcendent_subsystems.tfel import ThermodynamicFreeEnergyLedger as _RealTFEL   # W877
     _real_params = set(_insp.signature(_RealTFEL.meter_operation).parameters) - {"self"}
-    _suite_src = _pl.Path(__file__).read_text(encoding="utf-8")
-    _suite_tree = ast.parse(_suite_src)
-    for _cls in [n for n in ast.walk(_suite_tree) if isinstance(n, ast.ClassDef)]:
+    #  fix482m - this file read statement by statement (_spine_statements, the same nodes), not as one 1 GB tree
+    for _cls in [n for _st in _spine_statements() for n in ast.walk(_st) if isinstance(n, ast.ClassDef)]:
         for _meth in [m for m in _cls.body
                       if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))
                       and m.name == "meter_operation"]:
@@ -70848,6 +70873,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/relocate_data_store.py": "moves the data store",
         "scripts/purge_memory_contamination.py": "a one-time Owner-run remediation",
         "scripts/round_tools/patch.py": "an editing helper", "scripts/followups.py": "the register CLI",
+        #  CHANGED ON PURPOSE (2026-12-13, merged round G40, W2329): the Science demonstrations' driver: it drives the
+        #  product's modules on made-up records and writes or compares their kept record (test_w2329_ drives it)
+        "scripts/round_tools/science_demos.py": "drives the Science demonstrations and keeps or compares their record",
         "scripts/night_sim.py": "a forecast", "scripts/plan_night.py": "a plan generator",
         "scripts/session_forecast.py": "a forecast", "scripts/soak_organism.py": "a long-running soak driver",
         #  W1722 (M09, 2026-11-28): the Quran content scan reports tracked files by path only
@@ -70877,7 +70905,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (G09, W3012, 2026-12-12): a generator of one worker lock from what is present (nothing
         #  fetched); its check reads every lock whole and exits 1 naming one that is not
         "scripts/worker_lock.py": "writes one locks/worker/<lib>.txt from what is present, pending otherwise "
-                                  "(check exits 1 on a lock not read whole)"}
+                                  "(check exits 1 on a lock not read whole)",
+        #  CHANGED ON PURPOSE (merged round G13, W3301, 2026-12-13): the compatibility register's check and the Owner's
+        #  vendoring at sitting (1); check exits 1 on a register not read whole and names every pending schema
+        "scripts/protocol_register.py": "checks docs/PROTOCOL_REGISTER.json and vendors one schema at the Owner's "
+                                        "terminal (check exits 1 on a register not read whole)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -76551,10 +76583,12 @@ def test_w872_every_block_comment_strip_in_the_suite_goes_through_the_masking_pa
     import pathlib
     import re as _re872
     here = pathlib.Path(__file__)
-    tree = ast.parse(here.read_text(encoding="utf-8"))
-    parents = {ch: node for node in ast.walk(tree) for ch in ast.iter_child_nodes(node)}
     seen, bare = 0, []
-    for node in ast.walk(tree):
+    #  fix482m - each top-level statement parsed and walked on its own (_spine_statements): every node of the file is
+    #  still walked, and a call's parent is always inside its own statement, without one 1 GB tree held at once
+    for node, parents in ((n, p) for st in _spine_statements()
+                          for p in [{ch: nd for nd in ast.walk(st) for ch in ast.iter_child_nodes(nd)}]
+                          for n in ast.walk(st)):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "sub"
                 and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
                 and "/\\*" in node.args[0].value):
@@ -93964,7 +93998,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
+                     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -94052,7 +94087,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
+                     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -122725,13 +122761,17 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
         if SWITCH not in text:
             continue
         if rel.endswith(".py"):
+            #  fix482m - this file is read statement by statement (_spine_statements, the same nodes): one ast.parse of
+            #  its 14 MB took the worker up by about 0.5 GB, kept after the tree was freed; walked lazily,
+            #  one statement's tree at a time
             try:
-                tree = ast.parse(text)
+                tree = (_spine_statements() if (root / rel).resolve() == pathlib.Path(__file__).resolve()
+                        else [ast.parse(text)])
             except SyntaxError:
                 unparsed.append(rel)
                 continue
             parsed += 1
-            for n in ast.walk(tree):
+            for n in (x for st in tree for x in ast.walk(st)):
                 targets = (n.targets if isinstance(n, ast.Assign) else
                            [n.target] if isinstance(n, (ast.AnnAssign, ast.AugAssign)) else [])
                 for t in targets:
@@ -132864,8 +132904,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
     #  W3401 (2026-12-11), ON PURPOSE: W3401's entry (the Owner's ruling of 11 December) is above W3024's, later too
     #  W3402 (2026-12-12), ON PURPOSE: W3402's entry (the Owner's ruling of 12 December) is above W3401's, later too
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: G13's entry (Phase 17) is above W3402's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
-               or "(W3402)" in h
+               or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -132953,7 +132994,9 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 (W3024)
-                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")]
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 (W3301)
+                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16",
+                                         "P17")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -142620,7 +142663,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     assert _slots[_at:_at + 21] == want + ["P6.21"], "an earlier item is read inside Phase 6"
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 follow Phase 13 (W3024)
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17")
                for i in items[_at + 21:]), (
         "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     for it, title in zip(p6, _W1949_TITLES):
@@ -147320,6 +147364,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "dossier_id": (_g25_w1719_dossier, lambda i: f"/api/v1/science/dossier/{i}", lambda i: _ev2302w1719_file()),
         "science_record_id": (_g25_w1719_collection, lambda i: f"/api/v1/deliverables/science/{i}/export",
                               lambda i: _ev2302w1719_file()),
+        #  CHANGED ON PURPOSE (2026-12-13, merged round G40, W2327): A's enquiry given to Genesis's journey as B (its
+        #  evidence_id): the unknown id's 404 before anything is composed; A's file's bytes held unchanged
+        "evidence_id": (_g15_w1719_enquiry, lambda i: f"/api/v1/science/enquiry/{i}", lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -161566,7 +161613,8 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     _a2600 = _s2600.index("P7.1")
     assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
     #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024)
-    assert all(i["phase"] in ("P13", "P14", "P15", "P16") for i in items[_a2600 + len(want):]), (
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
+    assert all(i["phase"] in ("P13", "P14", "P15", "P16", "P17") for i in items[_a2600 + len(want):]), (
         "an item after Phases 7-12 is not in Phase 13 (W2822) or Phases 14-16 (W3024)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
@@ -164122,7 +164170,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "mcp_server_row", "mcp_tool", "mcp_projection",
              #  CHANGED ON PURPOSE (G04, V11 W2807 and OS-01a W3002, integration I3): every locked package and each lead
              #  the Owner's search recorded are rows of the ONE capability register (test_w2807_, test_w3002_)
-             "library", "lead")
+             "library", "lead",
+             #  CHANGED ON PURPOSE (merged round G13, W3301, integration I3): each row of the compatibility register
+             #  (docs/PROTOCOL_REGISTER.json) is a row of the ONE capability register (test_w3301_)
+             "protocol")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -164491,11 +164542,16 @@ def _sc01_imports(rel, text):
     """The dotted names a module imports (a relative import resolved against its own package), each with the names it
     takes from it: [(module, [names])]."""
     import ast
-    tree = ast.parse(text)
+    import pathlib as _pl
+    #  fix482m - this file itself (w2300's L5 reads integration_tests/) is walked statement by statement
+    #  (_spine_statements, the same nodes): one ast.parse of its 14 MB took the worker up by about 0.5 GB, kept after
+    me = _pl.Path(__file__)
+    stmts = (_spine_statements() if rel == f"integration_tests/{me.name}"
+             and text == me.read_text(encoding="utf-8", errors="replace") else [ast.parse(text)])
     mod = rel[:-3].replace("/", ".")
     pkg = mod.split(".")[:-1] if not mod.endswith("__init__") else mod.split(".")[:-1]
     out = []
-    for node in ast.walk(tree):
+    for node in (n for st in stmts for n in ast.walk(st)):
         if isinstance(node, ast.Import):
             out += [(a.name, []) for a in node.names]
         elif isinstance(node, ast.ImportFrom):
@@ -168376,7 +168432,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
         _core = pf.ORDERED_AFTER_ITEMS["P5.22"]
         #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13; their build items join the order's list
         #  (ORDERED_AFTER_ITEMS) and the items after the audit are listed after P5.22 (ORDERED_AFTER_AUDIT)
-        assert all(pf._phase_number(s) <= 16 for s in slots) and slots.index("P5.22") == max(
+        #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: Phase 17 follows Phase 16 (W3301), its build items before
+        #  launch in the order's list as well
+        assert all(pf._phase_number(s) <= 17 for s in slots) and slots.index("P5.22") == max(
             i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
@@ -175169,8 +175227,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         when = _holds.row(hid[0])["opens_to_the_public_when"]
         assert all(w in capi.HELD for w in ("solicitor", "cost", "dated release")) and all(
             w in when for w in ("solicitor", "costs more as its channel grows", "dated release")), (capi.HELD, when)
+        #  CHANGED ON PURPOSE (merged round G38): FU-2259 closed for imports by the batched append (BM-11); its single
+        #  post's cost is the open row FU-2816, which the hold's condition now rests on
         cost = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
-                if r.get("title", "").startswith("A channel's messages are one JSON document read and written whole")]
+                if r.get("title", "").startswith("A single post still rewrites its channel's whole document")]
         assert len(cost) == 1 and cost[0]["status"] == "open" and "before the hold" in cost[0]["title"], [
             (r["id"], r["status"]) for r in cost]
     finally:
@@ -176396,7 +176456,14 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     (tmp_path / "reg.json").write_text(json.dumps(extra), encoding="utf-8")
     g = H.release_gate()
     assert (g["refused"], g["not_listed"], g["open"]) == (True, ["w2702 a made-up hold"], 0), json.dumps(g)[:200]
-    assert H.released(hid) is False
+    #  CHANGED ON PURPOSE (2026-12-11, the Owner's ruling B1, OD-V11, FU-2310: "I want to go with all your
+    #  recommendations"): release goes hold by hold - the hold on neither list is refused itself, and no longer
+    #  refuses another hold (it was False here); the list-wide answer above still says refused
+    assert H.released(hid) is True
+    monkeypatch.setattr(H, "manifest_allows", lambda h: True)
+    assert H.released("w2702-extra") is False
+    assert H.hold_release_refusals(["w2702-extra"]) == ["w2702-extra is not on either list"]
+    monkeypatch.setattr(H, "manifest_allows", lambda h: h == hid)
     (tmp_path / "reg.json").write_text(json.dumps(regd), encoding="utf-8")
     (tmp_path / "o.json").write_text('{"items": [', encoding="utf-8")
     assert H.released(hid) is False and H.release_gate()["refused"] is True
@@ -182575,8 +182642,9 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     _s2822 = [i["slot"] for i in items]
     _a2822 = _s2822.index("P13.1")
     assert _s2822[_a2822:_a2822 + len(want)] == want, "an earlier item is read inside Phase 13"
-    assert all(i["phase"] in ("P14", "P15", "P16") for i in items[_a2822 + len(want):]), (
-        "an item after Phase 13 is not in Phases 14-16 (W3024)")
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 after Phase 16 (W3301)
+    assert all(i["phase"] in ("P14", "P15", "P16", "P17") for i in items[_a2822 + len(want):]), (
+        "an item after Phase 13 is not in Phases 14-17 (W3024, W3301)")
     for it in items[_a2822:_a2822 + len(want)]:
         assert it["phase"] == "P13" and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
@@ -182651,8 +182719,9 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     assert p13 <= set(_W2822_CORE) and _fu.AUDIT_GATE_ITEMS["P13"] == tuple(_W2822_CORE), (p13, "a P13 item refuses")
     #  W3024 (2026-12-11), ON PURPOSE: the order also names the build items of Phases 14 to 16 (W3024), and no other
     #  item of Phase 13
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17's build items before launch (W3301)
     assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE) and all(
-        _fu._phase_number(s) in (13, 14, 15, 16) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
+        _fu._phase_number(s) in (13, 14, 15, 16, 17) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
         "the renderer's order names other items")
     slots = [it["slot"] for it in _fu._open_items(items)]
     if "P5.22" in slots:
@@ -182676,8 +182745,11 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
         #  W3401 (2026-12-11), ON PURPOSE: the Owner decided OD-V0 to OD-V11 on 2026-12-11 (about 21:40, "I want to go
         #  with all your recommendations, ..."): a decided row is closed by W3401 with the Owner's words, or (OD-V11,
         #  which needs building) moved to the item that builds it with them; either way it leaves the Owner's lists
-        if r.get("closed_by") == "W3401" or (r["status"] == "open" and r["slot"] != "OWNER"):
-            said = r.get("close_note") or r.get("note") or ""
+        #  CHANGED ON PURPOSE (W3406, round B1, 2026-12-13; the Owner's ruling B1 of 2026-12-11): OD-V11's row, moved
+        #  with the Owner's words to the item that builds it, is closed by the round that built it (its note keeps them)
+        built_b1 = r["id"] == "FU-2310" and r.get("closed_by") == "W3406" and r["status"] == "done"
+        if r.get("closed_by") == "W3401" or built_b1 or (r["status"] == "open" and r["slot"] != "OWNER"):
+            said = (r.get("note") if built_b1 else r.get("close_note") or r.get("note")) or ""
             assert _W3401_WORDS in said and (r["status"] == "done" or r["owner_gated"] is False), r["id"]
             assert r["id"] not in _still2822 and f"Deciding OD-V{n} (" not in notes, (r["id"], "still asked")
             continue
@@ -183674,7 +183746,10 @@ def test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh(
     named = subprocess.run(["git", "grep", "-l", "-E", r"a2a_v3|acp_v3"], cwd=root, capture_output=True,
                            text=True).stdout.split()
     allowed = {"docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md",
-               "integration_tests/test_mvp_spine.py"}
+               "integration_tests/test_mvp_spine.py",
+               #  CHANGED ON PURPOSE (merged round G13, W3301): the compatibility register names the two files as its
+               #  legacy_internal rows (hashed in place, never spoken), so it may name them
+               "docs/PROTOCOL_REGISTER.json"}
     stray = [p for p in named if not p.startswith(("docs/knowledge/", "packages/shared/schemas/")) and p not in allowed]
     assert stray == [], ("a tracked file names the legacy schemas by their old path", stray)
     scraper = (root / "products/scraping_suite/sdk/dual_mode_scraper.py").read_text(encoding="utf-8")
@@ -185174,7 +185249,7 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
     ids = [r["id"] for r in _fab._REGISTRY]
     #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76; CHANGED ON PURPOSE (G24,
     #  W3115): the SQLite source's reader, 77
-    assert len(ids) == 77 == len(set(ids)), len(ids)
+    assert len(ids) == 85 == len(set(ids)), len(ids)          # CHANGED ON PURPOSE (G40): the eight Science registrations
     assert set(_fab._CONTRACT) == set(ids), sorted(set(_fab._CONTRACT) ^ set(ids))
     kept_classes = _dc.KEPT_IN_DOMAINS
     #  G16 (BM-04 W3105): the nine readers of the migration file source, each customer_import (barred: never sent to
@@ -185204,7 +185279,9 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
         want_class = (kept_classes.get(form["domain"].lower(), "person_entered") if form
                       else "customer_import" if rid in readers else _fab._CONTRACT[rid]["data_class"])
         assert c["data_class"] == want_class, (rid, c["data_class"], want_class)
-        assert form or rid in readers or rid in _fab._CLASS_BASIS2689, rid
+        #  CHANGED ON PURPOSE (G40, W2327 and W3014): the eight Science registrations' class with its sentence
+        #  (resource_fabric._CLASS_BASIS_SCIENCE)
+        assert form or rid in readers or rid in _fab._CLASS_BASIS2689 or rid in _fab._CLASS_BASIS_SCIENCE, rid
         assert c["data_class"] in _dc.CLASSES, rid
     assert {"platform_metadata", "entity_metadata"} <= set(_dc.CLASSES)
     #  the canonical form is RFC 8785's: keys by UTF-16 code units, ECMAScript escapes, JSON types only
@@ -188673,9 +188750,11 @@ def test_w2808_the_truth_table_is_enumerated_whole_and_a_manifest_only_refuses(m
     a newer one naming another, the newer withdrawn (review 1: the older one naming this hold is NOT revived), a manifest
     recorded again after that withdrawal, one edited after its fingerprint, one not the Owner's command's) x the document this hold relies on (none, current, expired, not yet issued, unknown,
     withdrawn) - is True exactly when the hold is released on a past day AND every list item is signed off AND the
-    newest manifest names it, not withdrawn, AND its document is current. It is never True where W2702's answer was False
-    (nothing is loosened), and an unsigned item on ANOTHER hold still refuses (the global gate stands, OD-V11). The
-    target is a religious delivery: the manifest never bypasses the scholar list."""
+    newest manifest names it, not withdrawn, AND its document is current. CHANGED ON PURPOSE (2026-12-11, the Owner's
+    ruling B1, OD-V11, FU-2310: "I want to go with all your recommendations"): "every list item" is now every item of
+    THIS hold and every item naming no hold, so an unsigned item on ANOTHER hold no longer refuses (it did under the
+    global gate); that is the only place the answer may differ from W2702's, and a manifest still never releases what
+    the lists hold. The target is a religious delivery: the manifest never bypasses the scholar list."""
     import itertools
     import json
     H, root, t = _w2808_setup(monkeypatch, tmp_path)
@@ -188724,20 +188803,28 @@ def test_w2808_the_truth_table_is_enumerated_whole_and_a_manifest_only_refuses(m
         docs_in, doc_store = docs[doc_k]
         t["write"]("man", manifests(m_k, docs_in))
         t["write"]("doc", doc_store)
-        before = d_k == "past" and l_k == "signed"                     # W2702's answer, unchanged
-        want = before and m_k in ("this", "recorded_again") and doc_k in ("none", "current")
+        before = d_k == "past" and l_k == "signed"                     # W2702's answer (the global gate)
+        #  CHANGED ON PURPOSE (B1, 2026-12-11): an item open on ANOTHER hold no longer refuses this one
+        per_hold = d_k == "past" and l_k in ("signed", "open_other")
+        want = per_hold and m_k in ("this", "recorded_again") and doc_k in ("none", "current")
         got = H.released(target)
         assert got is want, (d_k, l_k, m_k, doc_k, got)
-        assert not (got and not before), "a manifest released what W2702 held"
+        assert not (got and not per_hold), "a manifest released what the lists hold"
+        assert not (got and not before) or l_k == "open_other", "B1 loosened more than another hold's item"
         seen += 1
     assert seen == 3 * 4 * 10 * 6
-    #  the blind of ACCEPT (2), said alone: everything else allows, an item open on another hold refuses
+    #  the blind of ACCEPT (2), said alone. CHANGED ON PURPOSE (B1, the Owner's ruling of 2026-12-11, OD-V11,
+    #  FU-2310): an item open on another hold no longer refuses (it did: released was False here); the list-wide
+    #  answer still refuses, and an open item that names no hold refuses every hold
     t["write"]("reg", reg)
     t["write"]("sch", lists["open_other"][0])
     t["write"]("oth", lists["open_other"][1])
     t["write"]("man", [_w2808_manifest(H, [target])])
     t["write"]("doc", [])
-    assert H.manifest_allows(target) is True and H.release_gate()["refused"] is True and H.released(target) is False
+    assert H.manifest_allows(target) is True and H.release_gate()["refused"] is True and H.released(target) is True
+    t["write"]("oth", {**signed(oth), "items": signed(oth)["items"] + [
+        {"what": "w2808 an item naming no hold", "status": H.AWAITING, "hold_ids": []}]})
+    assert H.released(target) is False
     t["write"]("oth", signed(oth))
     assert H.released(target) is True
     #  a manifest whose audience is not the public, or that is not whole, is not one the reader reads
@@ -189212,6 +189299,171 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
     if posix:
         assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600
     assert json.loads(t["files"]["doc"].read_text(encoding="utf-8"))[-1]["by"] == H.OWNER_BY
+
+
+#  B1 (the Owner's ruling of 11 Dec 2026 ~21:40, OD-V11, FU-2310) - RELEASE PER HOLD. holds.released(hold) asks the
+#  lists for THIS hold only (holds.hold_release_refusals, the rule gate E reads): its own items, every item that names no
+#  hold or a hold the register does not hold, and its own listing. Nothing else changed: the dated release, the scholar
+#  list for a religious delivery, the manifest (named on its own, withdrawal, no revival, an expired document).
+_B1_CHILDREN = ("H01", "H02", "H03", "H17", "H24")
+
+
+def _b1_status(H, items, pred, status):
+    return [{**i, "status": status} if pred(i) else i for i in items]
+
+
+def test_w2808_b1_release_per_hold_truth_table(monkeypatch, tmp_path):
+    """B1 ACCEPT: released(target) over every combination of its dated release (past, none) x its own item (signed,
+    open) x an item of ANOTHER hold (signed, open) x an item naming no hold (absent, signed, open) x an item naming a
+    hold the register does not hold (absent, open) x a list read whole or not - for a religious delivery (H42), a
+    child's hold (H24), a money hold (H38) and a plain hold (H45), the manifest naming every hold - is True exactly when
+    released on a past day AND its own item is signed off AND no item naming no hold (or an unknown one) is open AND the
+    lists are read whole. The item of another hold never decides it (the per-hold rule); every other leg refuses."""
+    import itertools
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    reg, sch, oth, signed = t["reg"], t["sch"], t["oth"], t["signed"]
+    table = {r["id"]: r for r in reg["holds"]}
+    t["write"]("man", [_w2808_manifest(H, list(table))])
+    t["write"]("doc", [])
+    nohold = {"what": "b1 an item that names no hold", "where": "b1", "condition": "b1", "built": True,
+              "hold_ids": []}
+    unknown = {"what": "b1 an item naming a hold the register does not hold", "where": "b1", "condition": "b1",
+               "built": True, "hold_ids": ["H99"]}
+    seen = 0
+    for target, other in (("H42", "H45"), ("H24", "H45"), ("H38", "H45"), ("H45", "H42")):
+        own_what, other_what = table[target]["what"], table[other]["what"]
+        gates_target = lambda i, tg=target: tg in (H.item_gates(i, table) or set(table))  # noqa: E731
+        #  the other hold's own item does not gate the target (else it would be the target's item)
+        assert not [i for i in sch["items"] + oth["items"] if i["what"] == other_what and gates_target(i)]
+        for d_k, own_k, oth_k, nh_k, un_k, unread in itertools.product(
+                ("past", "none"), ("signed", "open"), ("signed", "open"), ("absent", "signed", "open"),
+                ("absent", "open"), (False, True)):
+            rows_ = [{**r, "released_on": "2026-12-01" if d_k == "past" else None} if r["id"] == target else r
+                     for r in reg["holds"]]
+            t["write"]("reg", {**reg, "holds": rows_})
+            s_items, o_items = signed(sch)["items"], signed(oth)["items"]
+            if own_k == "open":
+                s_items = _b1_status(H, s_items, lambda i: i["what"] == own_what, H.AWAITING_SCHOLAR)
+                o_items = _b1_status(H, o_items, lambda i: i["what"] == own_what, H.AWAITING)
+            if oth_k == "open":
+                s_items = _b1_status(H, s_items, lambda i: i["what"] == other_what, H.AWAITING_SCHOLAR)
+                o_items = _b1_status(H, o_items, lambda i: i["what"] == other_what, H.AWAITING)
+            if nh_k != "absent":
+                o_items = o_items + [{**nohold, "status": H.SIGNED_OFF if nh_k == "signed" else H.AWAITING}]
+            if un_k == "open":
+                o_items = o_items + [{**unknown, "status": H.AWAITING}]
+            t["write"]("sch", {**sch, "items": s_items})
+            t["write"]("oth", '{"items": [' if unread else {**oth, "items": o_items})
+            want = d_k == "past" and own_k == "signed" and nh_k != "open" and un_k == "absent" and not unread
+            got = H.released(target)
+            assert got is want, (target, d_k, own_k, oth_k, nh_k, un_k, unread, got)
+            if want and oth_k == "open":
+                assert H.release_gate()["refused"] is True      # the list-wide answer still says refused
+                #  B1 review 2: and what it says is the per-hold rule, never that public release is refused whole
+                #  while this hold is released
+                said = H.release_gate()["said"]
+                assert "hold by hold" in said and not said.startswith("Public release is refused"), said
+            seen += 1
+    assert seen == 4 * 2 * 2 * 2 * 3 * 2 * 2
+    #  an item with no hold_ids at all, its `what` no hold's, gates every hold too; and an item cannot narrow itself
+    #  away from the hold whose `what` it carries
+    t["write"]("reg", reg)
+    t["write"]("sch", signed(sch))
+    t["write"]("oth", {**oth, "items": signed(oth)["items"] + [{"what": "b1 bare", "status": H.AWAITING}]})
+    assert [H.released(h) for h in ("H42", "H24", "H45")] == [False, False, False]
+    assert H.hold_release_refusals(["H45"]) == ["an item that names no hold is not signed off: b1 bare"]
+    t["write"]("sch", {**sch, "items": [{**i, "hold_ids": ["H45"]} if i["what"] == table["H42"]["what"] else
+                                        {**i, "status": H.SIGNED_OFF} for i in sch["items"]]})
+    t["write"]("oth", signed(oth))
+    assert H.released("H42") is False and H.released("H45") is False and H.released("H38") is True
+    #  a religious delivery's item moved to the other list, signed off: refused (the scholar's review is not skipped)
+    moved = next(i for i in sch["items"] if i["what"] == table["H42"]["what"])
+    t["write"]("sch", {**sch, "items": [{**i, "status": H.SIGNED_OFF} for i in sch["items"] if i is not moved]})
+    t["write"]("oth", {**oth, "items": signed(oth)["items"] + [{**moved, "status": H.SIGNED_OFF}]})
+    assert H.released("H42") is False and H.released("H45") is True
+    assert H.hold_release_refusals(["H42"]) == ["H42 is not on the scholar review list"]
+    #  hold ids that are not a list of ids: the list is not read whole, every hold refused, the gate unread
+    for bad in ("H42", [1], [""], None):
+        t["write"]("sch", signed(sch))
+        t["write"]("oth", {**oth, "items": [{**i, "hold_ids": bad} if n == 0 else i
+                                            for n, i in enumerate(signed(oth)["items"])]})
+        assert [H.released(h) for h in ("H42", "H38", "H45")] == [False, False, False], bad
+        assert H.release_gate()["said"] == H.GATE_UNREAD and H.hold_release_refusals(["H45"]) == [
+            "the holds register or a release list could not be read whole"], bad
+    #  gate E and released() read one rule
+    from scripts import audit_gates as ag
+    t["write"]("oth", {**oth, "items": _b1_status(H, oth["items"], lambda i: True, H.AWAITING)})
+    assert ag.hold_release_refusals(list(table)) == H.hold_release_refusals(list(table)) != []
+
+
+def test_w2808_b1_each_item_names_its_holds_and_children_money_religion_stay_locked(monkeypatch, tmp_path):
+    """B1: every item of the two lists carries its hold ids (each a register id, its own hold among them); the
+    supply-chain, regulatory and activation items name none, so each still gates every hold; every item gating a
+    child's hold gates all five children's holds; the virtual-money items gate real money (H25) as well; the listed
+    cross-links hold; each religious delivery is still on the scholar list; and in the tree no hold is released. In a
+    copy with everything signed off but one item: H02's tajwid item holds every child's hold and no other; H28's holds
+    H32; H38's holds H25; H09's holds the lessons, tracks, scenes, tips and the children's tools."""
+    import json
+    import pathlib
+    from agentic_core import holds as H
+    from agentic_core.religious_domain import approval_pack as ap
+    from scripts import audit_gates as ag
+    root = pathlib.Path(__file__).resolve().parents[1]
+    table = H.rows()
+    assert tuple(sorted(ap.CHILDREN_HOLDS)) == _B1_CHILDREN
+    items = H._items(H.SCHOLAR_LIST) + H._items(H.RELEASE_LIST)
+    by_what = {r["what"]: k for k, r in table.items()}
+    for i in items:
+        assert isinstance(i.get(H.ITEM_HOLDS), list) and set(i[H.ITEM_HOLDS]) <= set(table), i["what"]
+        own = by_what.get(i["what"])
+        if own is None:
+            assert i.get("kind") in ("supply_chain", "regulatory", "activation") and i[H.ITEM_HOLDS] == [], i["what"]
+            assert H.item_gates(i, table) is None, i["what"]
+        else:
+            assert i.get("kind") is None and own in i[H.ITEM_HOLDS], i["what"]
+        g = H.item_gates(i, table) or set(table)
+        if g & set(_B1_CHILDREN):
+            assert set(_B1_CHILDREN) <= g, i["what"]
+    gated = lambda h: {i["what"] for i in items if h in (H.item_gates(i, table) or set(table))}  # noqa: E731
+    for h in ("H18", "H26", "H31", "H36", "H38"):
+        assert gated(h) <= gated("H25"), h
+    for src, dst in (("H28", "H32"), ("H04", "H28"), ("H05", "H32"), ("H06", "H32"), ("H09", "H01"),
+                     ("H09", "H16"), ("H09", "H29"), ("H09", "H35"), ("H09", "H37")):
+        assert table[src]["what"] in gated(dst), (src, dst)
+    #  B1 review 1 - the cross-links found by reading the sites: H35's scholar-approved lessons are played by H37's
+    #  player (authored_lessons/player.py) and its approved explanations shown by H23's study companion
+    #  (study_companion/companion.py explanations); H11 (more circles) and H12 (the circle effort board) run on the
+    #  teaching circle (H28) and H11's circles carry its shared recording (H04)
+    for src, dst in (("H35", "H37"), ("H35", "H23"), ("H28", "H11"), ("H28", "H12"), ("H04", "H11")):
+        assert table[src]["what"] in gated(dst), (src, dst)
+    on_scholar = {i["what"] for i in H._items(H.SCHOLAR_LIST)}
+    assert all(r["what"] in on_scholar for r in table.values() if H.religious_delivery(r))
+    assert not [h for h in table if H.released(h)]
+    refusals = H.hold_release_refusals(list(table))
+    assert all(any(x.startswith(h + "'s") or x.startswith(h + " ") for x in refusals) for h in table)
+    assert ag.hold_release_refusals(list(table)) == refusals
+    #  a copy: everything signed off and dated, but one item open
+    reg = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    for r in reg["holds"]:
+        r["released_on"] = "2026-12-01"
+    sch = json.loads((root / "docs/SCHOLAR_REVIEW_LIST.json").read_text(encoding="utf-8"))
+    oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
+    (tmp_path / "reg.json").write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.setattr(H, "REGISTER", tmp_path / "reg.json")
+    monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
+    monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
+    monkeypatch.setattr(H, "manifest_allows", lambda h: True)
+    for opened, held in (("H02", set(_B1_CHILDREN)), ("H28", {"H28", "H32", "H11", "H12"}), ("H38", {"H38", "H25"}),
+                         ("H35", {"H35", "H37", "H23"}), ("H04", {"H04", "H28", "H11"}),
+                         ("H09", {"H09", "H01", "H02", "H03", "H17", "H24", "H16", "H29", "H35", "H37"}),
+                         ("H42", {"H42"}), ("H45", {"H45"})):
+        w = table[opened]["what"]
+        for name, d in (("s.json", sch), ("o.json", oth)):
+            (tmp_path / name).write_text(json.dumps({**d, "items": [
+                {**i, "status": H.AWAITING if i["what"] == w else H.SIGNED_OFF} for i in d["items"]]}),
+                encoding="utf-8")
+        assert {h for h in table if not H.released(h)} == held, opened
+        assert ag.hold_release_refusals(list(table)) == H.hold_release_refusals(list(table)), opened
 #  ===================================================================================================================
 #  W2902 (MCP-A02, P14.2) - the protocol core over stdio: agentic_core/mcp/wire.py and dispatch.py, bounded reads and
 #  limits, errors that echo only the id, a clean stdout, the official types as a dev-only oracle
@@ -192930,7 +193182,10 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
     #  CHANGED ON PURPOSE (G04 review 1, 2026-12-12): W3400's preview launcher (agentic_core/preview/__main__.py) imports
     #  uvicorn too; the Dockerfile's load is still read from its site
-    assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/preview/__main__.py"]
+    #  CHANGED ON PURPOSE (merged round G13, W3302): the separate protocol listener (agentic_core/interop/listener_app.py)
+    #  starts its own uvicorn server, only after every refusal (never with sign-in off; its switches off)
+    assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/interop/listener_app.py",
+                                                          "agentic_core/preview/__main__.py"]
     assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True

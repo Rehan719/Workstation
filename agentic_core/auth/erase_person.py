@@ -202,6 +202,14 @@ SUBJECT_HOOKS = {
                            "the books still balance (W3113, W3114, merged round G30)",
                            "the mandate's id and the subject's source references",
                            "agentic_core.migration.finance:erase_hook"),
+    #  merged round G38 (BM-11 W3112; P16.14) - the records assimilated into a customer business's organisation stores
+    "migrations/assimilated": ("the records a mandate assimilated into its customer business (imported people, "
+                               "channels, messages, meetings, knowledge, agreements): for one subject, each record "
+                               "that is theirs or names them kept in its place, its personal fields the tombstone, and "
+                               "every knowledge answer resting on one revoked; with the whole mandate's erasure they "
+                               "are kept, the business's records (decision 19) (W3112, merged round G38)",
+                               "the mandate's id and the subject's source references",
+                               "agentic_core.migration.assimilate:erase_hook"),
 }
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")

@@ -74,7 +74,8 @@ def release_item(row: Dict[str, Any]) -> Dict[str, Any]:
     """The item a row not resolved keeps open in the one activation and release list."""
     return {"what": row["release_item"], "kind": KIND,
             "where": f"docs/REGULATORY_APPLICABILITY.json (row {row['id']}: {row['activity']})",
-            "condition": CONDITION, "holds": row["touches"], "built": True, "status": "open"}
+            "condition": CONDITION, "holds": row["touches"], "built": True, "status": "open",
+            "hold_ids": []}    # B1 (FU-2310): names no hold, so it gates every hold until resolved
 
 
 def _texts(row: Dict[str, Any]) -> str:
