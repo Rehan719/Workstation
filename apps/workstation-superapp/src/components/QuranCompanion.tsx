@@ -176,10 +176,12 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
               </li>
             ))}
           </ul>
+          {/* its two text boxes take the token border-strong (an input's edge: 3:1 on every surface, both themes,
+              docs/CONTRAST_CENSUS.json): slate-800's border was all but unseen on the light theme */}
           <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void ask(); }}>
             <label className="text-[10px] text-slate-300 flex-1">Ask where to look
               <input data-testid="quran-companion-question" value={question} maxLength={200}
-                onChange={e => setQuestion(e.target.value)} className="w-full bg-transparent border border-slate-800 rounded px-1" />
+                onChange={e => setQuestion(e.target.value)} className="w-full bg-transparent border border-strong rounded px-1" />
             </label>
             <button type="submit" data-testid="quran-companion-ask" disabled={!question.trim()} className="text-[10px] underline">Ask</button>
           </form>
@@ -199,7 +201,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
           <form data-testid="quran-companion-search" className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void search(query); }}>
             <label className="text-[10px] text-slate-300 flex-1">Search the sourced text (English words, or Arabic letters you type)
               <input data-testid="quran-companion-query" value={query} maxLength={200}
-                onChange={e => setQuery(e.target.value)} className="w-full bg-transparent border border-slate-800 rounded px-1" />
+                onChange={e => setQuery(e.target.value)} className="w-full bg-transparent border border-strong rounded px-1" />
             </label>
             <button type="submit" data-testid="quran-companion-find" disabled={!query.trim()} className="text-[10px] underline">Search</button>
           </form>

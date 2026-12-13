@@ -107,7 +107,9 @@ describe('WorkspaceSync and the sidebar, after a change of who is signed in (W16
     expect(heard['ws:user-prefs'][0]).toBe(TOKEN_A);
     expect(heard['ws:output-history'][0]).toBe(TOKEN_A);
     await waitFor(() => expect(screen.getByRole('button', { name: PINNED })).toBeInTheDocument());
-    expect(screen.getByText(NAME_A)).toBeInTheDocument();
+    //  the name comes from the session route's answer, which races the workspace's: on a loaded full run the page
+    //  was found showing the pinned page before the name (one red, green alone), so the name is waited for too
+    await waitFor(() => expect(screen.getByText(NAME_A)).toBeInTheDocument());
     await quiet();
     expect(reads).toEqual([TOKEN_A]);
     expect(asked).toEqual([null, TOKEN_A]);
