@@ -1006,6 +1006,12 @@
     "scripts/round_tools/captures/w1976e_nativeai_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/developers/PoolPanel.fixture.json": {
+   "written_by": [
+    "W2507"
+   ],
+   "how": "W2507 (merged round G20): PoolPanel.fixture.json captured from agentic_core/api/native_ai.py's model_pool answer (pool.pool with the route's _level_statement) over a made-up runtime list and one made-up kept environment run of slot 1 (synthetic). Its capture script is not kept in the tree."
+  },
   "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": {
    "written_by": [
     "W1816",

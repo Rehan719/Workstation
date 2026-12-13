@@ -59830,8 +59830,11 @@ def test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_nev
         r = _fab._R(rid, "Dec probe", "digital_resource", "probe", "a probe", [tag], {}, f"/api/v1/{rid}",
                     ["synthesis"], **kw)
         #  W2500 (G09): every registration is given its five lab fields at import (resource_fabric.lab_fields), so a
-        #  probe gets them too; the only declaration a probe leaves out is the one under test here, its needs
-        return {**r, **_fab.lab_fields(r)}
+        #  probe gets them too; the only declaration a probe leaves out is the one under test here, its needs.
+        #  G20 (FU-2689, P12.1 clause 1) - every registration now declares one of data_class.py's classes in the
+        #  fabric's contract table, which a probe has no row in, so it declares its class here as a row would: it
+        #  carries what a person typed for the request (person_entered)
+        return {**r, **_fab.lab_fields(r), "data_class": "person_entered"}
 
     # == 1. EVERY REGISTRATION DECLARES; AN ABSENT DECLARATION IS REFUSED AT IMPORT, BY NAME =============
     assert [r["id"] for r in _fab._REGISTRY if not isinstance(r.get("needs"), list)] == [], (
@@ -191457,7 +191460,15 @@ def test_w2903_no_kept_form_title_or_persons_words_is_projected_and_propose_scre
             assert type(e.value).__name__ == "Unknown", (rid, part)
     c = json.loads(s.read("workstation://platform/resources/bdp/contract")[0]["text"])["contract"]
     assert "description" not in json.dumps(c) and c["id"] == "bdp", c
-    assert s.read("workstation://platform/resources/compliance/contract")[0]["text"] == projections.WITHHELD
+    #  CHANGED ON PURPOSE (fix481d, after G20's FU-2689): compliance declares religious_content (its federated check
+    #  runs the Sharia and Halal frameworks over the person's subject), a class barred from leaving the platform, so it
+    #  is excluded from MCP altogether: its contract is not projected and then withheld, it is not listed or read at
+    #  all (stronger than before). The screen withholding a projected answer that carries a kept word is held by L4.
+    assert exclusions.excluded("compliance") and "compliance" not in ids
+    for part in ("contract", "availability"):
+        with _g03_pytest.raises(Exception) as e:
+            s.read(f"workstation://platform/resources/compliance/{part}")
+        assert type(e.value).__name__ == "Unknown", ("compliance", part)
     assert json.loads(s.read("workstation://platform/resources/bdp/availability")[0]["text"])["availability"] == \
         "endpoint not checked (no server process)"
 
