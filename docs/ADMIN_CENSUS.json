@@ -291,7 +291,7 @@
    "function": "_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 296,
+   "line": 305,
    "class": "platform_op",
    "why": "the loop's commissions: the platform's own work"
   },
@@ -480,7 +480,7 @@
    "function": "promote_model",
    "kind": "admin_route",
    "n": 1,
-   "line": 1403,
+   "line": 1409,
    "class": "platform_op",
    "why": "a person's promotion of a local model to the platform's serving default (W2508, W3006): the platform's own models"
   },
@@ -489,7 +489,7 @@
    "function": "retire_model",
    "kind": "admin_route",
    "n": 1,
-   "line": 1545,
+   "line": 1551,
    "class": "platform_op",
    "why": "retiring a local model from the platform's estate (W3006: the promoted default needs capability.retire): the platform's own models"
   },
@@ -498,7 +498,7 @@
    "function": "_rigor_series",
    "kind": "everyone",
    "n": 1,
-   "line": 2191,
+   "line": 2197,
    "class": "platform_op",
    "why": "the administrator's own rigor monitor (values posted under no account); no business record"
   },
@@ -1375,7 +1375,7 @@
    "function": "ingestion_adapter_compare",
    "kind": "admin_route",
    "n": 1,
-   "line": 719,
+   "line": 418,
    "class": "platform_op",
    "why": "compares the two document adapters on the administrator's own uploaded document (W3015): the platform's ingestion configuration, no business record is read"
   },
@@ -1384,7 +1384,7 @@
    "function": "ingestion_adapter_promote",
    "kind": "admin_route",
    "n": 1,
-   "line": 735,
+   "line": 434,
    "class": "platform_op",
    "why": "a person's promotion of the document adapter the platform reads with (W3015): the platform's own configuration, no business record is read"
   },

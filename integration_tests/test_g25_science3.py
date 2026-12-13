@@ -30,7 +30,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from agentic_core.ingestion import api as ingest  # noqa: E402
+from agentic_core.ingestion import documents as ingest  # noqa: E402
 from agentic_core.lab import ext_runner as X  # noqa: E402
 from agentic_core.science import atlas, bib, claims, dossier, evidence, exports, hazard, library, review  # noqa: E402
 
@@ -270,6 +270,45 @@ def test_w2314_the_library_imports_without_a_lookup_keeps_every_field_and_refuse
     assert allg["what_remains"] == library.REMAINS_ALL and allg["removed"]["sources"] == 4
     v = library.view(None, evidence.ANY)
     assert v["items"] == [] and v["collections"] == [] and v["documents"] == [] and v["notes"] == []
+
+
+def test_w2314_a_library_delete_waits_for_its_name_typed_back(client):
+    """W1797's list (api/_irreversible.py; the fix of PR 482's CI): deleting a library source (with its spans, documents
+    and notes) or a collection (with its versions) is a hard delete in the person's store, so each route refuses (409,
+    nothing changed) unless the name the library draws is typed back exactly (confirm); the right words delete it. A
+    source with no title is named by its first identifier, as the page draws it."""
+    from agentic_core.api import _irreversible as I
+    for key in ("DELETE /api/v1/science/library/collections/{collection_id}",
+                "DELETE /api/v1/science/library/sources/{source_id}"):
+        assert I.IRREVERSIBLE_ACTS[key]["param"] == "confirm" and key not in I.NOT_YET_ASKED, key
+    lib = "/api/v1/science/library"
+    col = client.post(f"{lib}/collections", json={"name": "W1797 made-up shelf"})
+    assert col.status_code == 200, col.text[:300]
+    cid = col.json()["id"]
+    imp = client.post(f"{lib}/import", json={"format": "bibtex", "text": BIBTEX, "collection_id": cid})
+    assert imp.status_code == 200 and imp.json()["imported"] == 2, imp.text[:300]
+    byid = client.post(f"{lib}/sources", json={"doi": "10.5555/made-up.g25.w1797"})
+    assert byid.status_code == 200, byid.text[:300]
+    items = {it["source_id"]: it for it in client.get(lib).json()["items"]}
+    titled = next(k for k, it in items.items() if it["title"] == "Another made-up paper")
+    untitled = byid.json()["source"]["id"]
+    assert items[untitled]["title"] is None and list(items[untitled]["ids"].values())[0] == "10.5555/made-up.g25.w1797"
+    cases = ((f"{lib}/collections/{cid}", "W1797 made-up shelf",
+              lambda: any(c["id"] == cid for c in client.get(lib).json()["collections"])),
+             (f"{lib}/sources/{titled}", "Another made-up paper",
+              lambda: titled in {it["source_id"] for it in client.get(lib).json()["items"]}),
+             (f"{lib}/sources/{untitled}", "10.5555/made-up.g25.w1797",
+              lambda: untitled in {it["source_id"] for it in client.get(lib).json()["items"]}))
+    for url, words, held in cases:
+        for bad in (None, {"confirm": ""}, {"confirm": words.upper()}, {"confirm": words + " "}):
+            got = client.delete(url, params=bad)
+            assert got.status_code == 409 and "typed back exactly" in got.json()["detail"], (url, bad, got.text[:200])
+            assert held(), (url, bad, "a refused delete changed the library")
+        ok = client.delete(url, params={"confirm": words})
+        assert ok.status_code == 200 and ok.json()["what_remains"], (url, ok.text[:200])
+        assert not held(), url
+    #  the collection's sources stayed in the library when the collection went
+    assert len(client.get(lib).json()["items"]) == len(items) - 2
 
 
 def test_w2314_a_second_account_reads_404_and_erasure_leaves_nothing(client, monkeypatch, _own_store):
@@ -734,7 +773,10 @@ def test_w2320_the_native_models_screening_suggestion_is_kept_as_one_and_applied
         return "include", {"served_by": "native"}
     monkeypatch.setattr(api, "ai_text", floor)
     got2 = client.post(f"/api/v1/science/reviews/{r['id']}/records/{sid}/suggestion")
-    assert got2.json() == {"state": "not_made", "said": api.G25_NO_SUGGESTION, "served_by": "native"}
+    #  CHANGED ON PURPOSE (the fix of PR 482's CI, W727): an answer that names what served states its level beside it
+    from agentic_core.api._ai_provenance import call_evidence
+    assert got2.json() == {"state": "not_made", "said": api.G25_NO_SUGGESTION, "served_by": "native",
+                           **call_evidence("native")}
 
 
 # ══ W2321 (SC11; P10.23): exports ═══════════════════════════════════════════════════════════════════════════════════

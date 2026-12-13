@@ -82696,7 +82696,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     users = [f for f in files if "bodyOrNull(" in _code_only(f.read_text(encoding="utf-8")) and f.name != "api.ts"]
     #  moved on purpose 2026-12-05: W1824 - + Deliverables (the price's refusal, read after its status is checked)
     #  CHANGED ON PURPOSE (2026-12-05, after W2204): + Messages (the stream's refusal, read after res.ok is checked)
-    assert len(users) == 21, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (2026-12-13, the fix of PR 482's CI): + ScienceLibrary (G25's upload: its refusal read after
+    #  res.ok is checked, said through bodyDetail; it had ended in a catch that returned nothing)
+    assert len(users) == 22, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -92094,7 +92096,15 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
             ("GET", "/api/v1/science/enquiry/{enquiry_id}"): "test_w1097",
             #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G33's run of an instrument case (W2326) takes the
             #  entity in its query too; driven below the same way, with the Owner's Gate-4 clearance stood in for
-            ("POST", "/api/v1/science/instruments/patterns/{case_id}/run"): "test_w1097"}
+            ("POST", "/api/v1/science/instruments/patterns/{case_id}/run"): "test_w1097",
+            #  CHANGED ON PURPOSE (2026-12-13, the fix of PR 482's CI): G25's library (W2314) and its exports (W2321)
+            #  take the entity in their query or body (vsb_id); each driven below as a second person naming the first
+            #  person's entity, answered as one that names nothing
+            ("POST", "/api/v1/science/library/collections/{collection_id}"): "test_w1097",
+            ("DELETE", "/api/v1/science/library/collections/{collection_id}"): "test_w1097",
+            ("DELETE", "/api/v1/science/library/sources/{source_id}"): "test_w1097",
+            ("POST", "/api/v1/science/library/notes/{note_id}"): "test_w1097",
+            ("GET", "/api/v1/deliverables/science/{record_id}/export"): "test_w1097"}
     assert passed == set(HELD), ("a route W1075's walk passes over names an entity, and no test is named for it",
                                  sorted(passed ^ set(HELD)))
     src = Path(__file__).read_text(encoding="utf-8")
@@ -92166,6 +92176,23 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
         assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
             theirs.status_code, theirs.text[:200], none.text[:200])
         assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
+        #  G25's library and its exports (H50, open to the review account): the same second person naming the first
+        #  person's entity, in the query or the body, is answered byte for byte as naming none, and nothing is written
+        lib = "/api/v1/science/library"
+        for method, path, extra in (
+                ("post", f"{lib}/collections/col-0000000000000000", {"json": {"name": "w1097 made up"}}),
+                ("delete", f"{lib}/collections/col-0000000000000000", {"params": {"confirm": "w1097 made up"}}),
+                ("delete", f"{lib}/sources/src-0000000000000000", {"params": {"confirm": "w1097 made up"}}),
+                ("post", f"{lib}/notes/nte-0000000000000000", {"json": {"text": "w1097 made up"}}),
+                ("get", "/api/v1/deliverables/science/col-0000000000000000/export", {"params": {"format": "md"}})):
+            def at(v, method=method, path=path, extra=extra):
+                if "json" in extra:
+                    return getattr(client, method)(path, headers=hr, json={**extra["json"], "vsb_id": v})
+                return getattr(client, method)(path, headers=hr, params={**extra["params"], "vsb_id": v})
+            theirs, none = at(vid), at(missing)
+            assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+                method, path, theirs.status_code, theirs.text[:200], none.text[:200])
+            assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
 
         #  the composition run: another person's run bound to the objective writes nothing; the owner's does
         _real = _rf.assure_delivery

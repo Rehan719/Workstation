@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 43,
   "pages": 256,
   "rendered_test_files": 367,
-  "testids_declared": 2413,
-  "testids_exercised": 1772,
+  "testids_declared": 2415,
+  "testids_exercised": 1774,
   "testids_not_exercised": 641,
   "testid_templates": 133,
   "testid_templates_exercised": 81
@@ -7189,8 +7189,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 0,
-   "testids": 9,
-   "testids_exercised": 8
+   "testids": 11,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/science/ScienceObservatory.tsx": {
    "tests": 0,
@@ -22881,7 +22881,8 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
-    "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx"
+    "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
    ]
   },
   "ask-question": {
@@ -22907,6 +22908,7 @@
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
    ]
@@ -33071,6 +33073,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "library-collection-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
   "library-document": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
@@ -33090,6 +33101,15 @@
    ]
   },
   "library-item": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-item-delete": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
    ],

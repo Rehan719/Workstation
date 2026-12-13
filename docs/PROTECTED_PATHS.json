@@ -530,8 +530,8 @@
    "why": "the document reader's contained process (W2314, merged round G25): the block asserted first, scripts, embedded files and actions refused, nesting and pages bounded; a loop that could edit it could run what a planted document carries"
   },
   {
-   "glob": "agentic_core/ingestion/api.py",
-   "why": "the one ingestion path (W2314, W3015, merged round G25): the caps, the archive and encryption refusals, the contained reader, the incumbent adapter and its promotion by a person only; a loop that could edit it could read an unbounded document in the server's own process or promote an adapter by itself"
+   "glob": "agentic_core/ingestion/documents.py",
+   "why": "the one ingestion path (W2314, W3015, merged round G25): the caps, the archive and encryption refusals, the contained reader, the incumbent adapter and its promotion by a person only; a loop that could edit it could read an unbounded document in the server's own process or promote an adapter by itself. Its own module since the fix of PR 482's CI (2026-12-13): it was agentic_core/ingestion/api.py whole, which also holds the general upload routes, the replay set's isolation case (W3100), that the loop must be able to fix"
   },
   {
    "glob": "agentic_core/lab/workers/docling_worker.py",

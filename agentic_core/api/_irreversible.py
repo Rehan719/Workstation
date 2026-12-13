@@ -49,6 +49,14 @@ IRREVERSIBLE_ACTS = {
     "DELETE /api/v1/qep/learner/{uid}": {
         "param": "confirm", "typed": RECORD_WORDS, "page": "components/QEPStudio.tsx",
         "by": "W1797 (merged round G14)", "on": "2026-12-12"},
+    #  G25 (W2314): both are hard deletes in the person's evidence store (library.delete_*), nothing kept to restore
+    "DELETE /api/v1/science/library/collections/{collection_id}": {
+        "param": "confirm", "typed": "the collection's name", "page": "components/science/ScienceLibrary.tsx",
+        "by": "W2314 (merged round G25; entered in this list by the fix of PR 482's CI)", "on": "2026-12-13"},
+    "DELETE /api/v1/science/library/sources/{source_id}": {
+        "param": "confirm", "typed": "the source's name as the library draws it (its title, else its first identifier)",
+        "page": "components/science/ScienceLibrary.tsx",
+        "by": "W2314 (merged round G25; entered in this list by the fix of PR 482's CI)", "on": "2026-12-13"},
 }
 
 #  every other mounted DELETE: why it is not asked by name here (an undoable act, or a row that carries it)

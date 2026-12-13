@@ -82,6 +82,34 @@ describe('ScienceHub G25: the library, the atlas and dossiers', () => {
     expect(said.textContent).toBe(`Failed (HTTP 422): ${g25.upload_refused.detail}`);
   });
 
+  it('a delete cannot be undone, so it waits for the name typed back and sends it (W1797\'s list)', async () => {
+    const col = g25.library.collections[0];
+    const it0 = g25.library.items[0];
+    const name0 = it0.title || Object.values(it0.ids as Record<string, string>)[0] || it0.source_id;
+    const colUrl = `${LIBRARY}/collections/${encodeURIComponent(col.id)}?confirm=${encodeURIComponent(col.name)}`;
+    const srcUrl = `${LIBRARY}/sources/${encodeURIComponent(it0.source_id)}?confirm=${encodeURIComponent(name0)}`;
+    const fn = serve({ [colUrl]: ok({ what_remains: 'the collection only' }), [srcUrl]: ok({ what_remains: 'the source only' }) });
+    mount('manage');
+    fireEvent.click((await screen.findAllByTestId('library-collection-delete'))[0]);
+    const choose = screen.getByTestId('ask-choose-delete') as HTMLButtonElement;
+    expect(choose.disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: col.name.toUpperCase() + ' ' } });
+    expect(choose.disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: col.name } });
+    expect(choose.disabled).toBe(false);
+    fireEvent.click(choose);
+    expect((await screen.findByTestId('library-said')).textContent).toBe('Deleted. the collection only.');
+    expect(fn.mock.calls.some(([u, init]) => u === colUrl && (init as RequestInit)?.method === 'DELETE')).toBe(true);
+    fireEvent.click(screen.getAllByTestId('library-item-delete')[0]);
+    fireEvent.click(screen.getByTestId('ask-choose-keep'));
+    expect(screen.queryByTestId('ask-person')).toBeNull();
+    expect(fn.mock.calls.some(([u]) => u === srcUrl)).toBe(false);
+    fireEvent.click(screen.getAllByTestId('library-item-delete')[0]);
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: name0 } });
+    fireEvent.click(screen.getByTestId('ask-choose-delete'));
+    await waitFor(() => expect(screen.getByTestId('library-said').textContent).toBe('Deleted. the source only.'));
+  });
+
   it('a plain account meets the library held: the hold\'s sentence and nothing else of it', async () => {
     serve({ [LIBRARY]: { status: 423, body: g25.held } });
     mount('manage');

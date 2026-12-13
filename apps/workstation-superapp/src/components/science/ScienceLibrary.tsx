@@ -4,9 +4,13 @@
 // a script or an embedded file is refused with its reason; the file's bytes are not kept), and their notes. Each
 // collection leaves as BibTeX, RIS or Markdown through the deliverables route. A delete says what remains, in the
 // server's words. A held route (423) draws only the hold's sentence. Nothing here is shared or sent anywhere.
+// W1797's list (api/_irreversible.py): deleting a source (with its spans, documents and notes) or a collection cannot
+// be undone, so each is asked through AskPerson and held until its name, as drawn here, is typed back; the route asks
+// the same words again (confirm) and refuses (409, nothing changed) without them.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { AskPerson } from '../AskPerson';
+import { ApiError, apiJson, bodyDetail, bodyOrNull, errorMessage } from '../../lib/api';
 import { Read, TabState, readTab } from './scienceRead';
 
 export const LIBRARY_URL = '/api/v1/science/library';
@@ -27,6 +31,9 @@ export interface Library {
 
 const box = 'w-full rounded-lg border border-subtle bg-surface text-ink text-xs p-2';
 const btn = 'px-3 py-1 rounded-lg border border-subtle text-ink text-xs';
+//  the words a source is drawn by, and typed back to delete it (the server's library.source_name reads the same)
+export const sourceName = (it: Item): string => it.title || Object.values(it.ids)[0] || it.source_id;
+type Removing = { kind: 'sources' | 'collections'; id: string; name: string };
 
 export const ScienceLibrary: React.FC = () => {
   const [read, setRead] = useState<Read<Library>>({ state: 'reading' });
@@ -36,6 +43,7 @@ export const ScienceLibrary: React.FC = () => {
   const [text, setText] = useState('');
   const [doi, setDoi] = useState('');
   const [col, setCol] = useState('');
+  const [removing, setRemoving] = useState<Removing | null>(null);
   const alive = useRef(true);
   const load = useCallback(() => { readTab<Library>(LIBRARY_URL).then(r => { if (alive.current) setRead(r); }); }, []);
   useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, [load]);
@@ -69,14 +77,17 @@ export const ScienceLibrary: React.FC = () => {
       form.append('file', f);
       if (target) form.append('collection_id', target);
       const res = await fetch(`${LIBRARY_URL}/documents`, { method: 'POST', body: form });
-      const body = await res.json().catch(() => null);
-      if (!res.ok) throw new ApiError(res.status, String((body && body.detail) || res.statusText || 'refused'));
+      //  W959 / W1012: a refusal's body read through bodyOrNull after the status is checked, said through bodyDetail
+      if (!res.ok) throw new ApiError(res.status, bodyDetail(await bodyOrNull(res), res.statusText || 'refused'));
+      const body = await res.json();
       return `Read: ${body.document.page_count} pages (${body.document.adapter} adapter). ${body.document.said}.`;
     });
   };
-  const removeSource = (id: string) => act(async () => {
-    const r = await apiJson<{ what_remains: string }>(`${LIBRARY_URL}/sources/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    return `Deleted. ${r.what_remains}.`;
+  const remove = (r: Removing) => act(async () => {
+    setRemoving(null);
+    const got = await apiJson<{ what_remains: string }>(
+      `${LIBRARY_URL}/${r.kind}/${encodeURIComponent(r.id)}?confirm=${encodeURIComponent(r.name)}`, { method: 'DELETE' });
+    return `Deleted. ${got.what_remains}.`;
   });
 
   if (read.state !== 'ok') return <TabState tab="library" read={read} />;
@@ -119,6 +130,21 @@ export const ScienceLibrary: React.FC = () => {
         </label>
         {said && <p data-testid="library-said" className="text-xs text-warn">{said}</p>}
       </div>
+      {removing && (
+        <AskPerson question={`Delete the ${removing.kind === 'sources' ? 'source' : 'collection'} "${removing.name}"?`}
+          kind="confirmation"
+          options={[
+            { id: 'delete', label: 'Delete it',
+              differs: removing.kind === 'sources'
+                ? 'the source is removed from your library with its pages, documents and notes'
+                : 'the collection and its earlier versions are removed; the sources it held stay in your library',
+              undo: 'it cannot be undone: it would have to be entered or made again, and its notes or versions are gone' },
+            { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+          ]}
+          typeBack={{ optionId: 'delete', text: removing.name,
+            label: `Type the ${removing.kind === 'sources' ? "source's" : "collection's"} name to delete it` }}
+          onChoose={id => { if (id === 'delete') void remove(removing); else setRemoving(null); }} />
+      )}
       <div className="space-y-2">
         {lib.collections.map(c => (
           <div key={c.id} data-testid="library-collection" className="text-xs text-ink border border-subtle rounded-lg p-2">
@@ -126,15 +152,18 @@ export const ScienceLibrary: React.FC = () => {
             {' '}{['bibtex', 'ris', 'md'].map(f => (
               <a key={f} href={EXPORT_URL(c.id, f)} className="underline text-ink-secondary ml-2" data-testid="library-export">{f}</a>
             ))}
+            <button type="button" className="ml-2 underline text-ink-secondary" data-testid="library-collection-delete"
+              onClick={() => setRemoving({ kind: 'collections', id: c.id, name: c.name })}>Delete</button>
           </div>
         ))}
       </div>
       <ul className="space-y-1">
         {lib.items.map(it => (
           <li key={it.source_id} data-testid="library-item" className="text-xs text-ink">
-            {it.title || Object.values(it.ids)[0] || it.source_id}
+            {sourceName(it)}
             <span className="text-ink-muted"> ({it.origin.replace(/_/g, ' ')}{it.fields_kept ? `, ${it.fields_kept} fields kept` : ''}){it.level_a ? ` - ${it.level_a}` : ''}</span>
-            <button type="button" className="ml-2 underline text-ink-secondary" onClick={() => removeSource(it.source_id)}>Delete</button>
+            <button type="button" className="ml-2 underline text-ink-secondary" data-testid="library-item-delete"
+              onClick={() => setRemoving({ kind: 'sources', id: it.source_id, name: sourceName(it) })}>Delete</button>
           </li>
         ))}
       </ul>
