@@ -189359,6 +189359,12 @@ def test_w2808_b1_each_item_names_its_holds_and_children_money_religion_stay_loc
     for src, dst in (("H28", "H32"), ("H04", "H28"), ("H05", "H32"), ("H06", "H32"), ("H09", "H01"),
                      ("H09", "H16"), ("H09", "H29"), ("H09", "H35"), ("H09", "H37")):
         assert table[src]["what"] in gated(dst), (src, dst)
+    #  B1 review 1 - the cross-links found by reading the sites: H35's scholar-approved lessons are played by H37's
+    #  player (authored_lessons/player.py) and its approved explanations shown by H23's study companion
+    #  (study_companion/companion.py explanations); H11 (more circles) and H12 (the circle effort board) run on the
+    #  teaching circle (H28) and H11's circles carry its shared recording (H04)
+    for src, dst in (("H35", "H37"), ("H35", "H23"), ("H28", "H11"), ("H28", "H12"), ("H04", "H11")):
+        assert table[src]["what"] in gated(dst), (src, dst)
     on_scholar = {i["what"] for i in H._items(H.SCHOLAR_LIST)}
     assert all(r["what"] in on_scholar for r in table.values() if H.religious_delivery(r))
     assert not [h for h in table if H.released(h)]
@@ -189376,7 +189382,8 @@ def test_w2808_b1_each_item_names_its_holds_and_children_money_religion_stay_loc
     monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
     monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
     monkeypatch.setattr(H, "manifest_allows", lambda h: True)
-    for opened, held in (("H02", set(_B1_CHILDREN)), ("H28", {"H28", "H32"}), ("H38", {"H38", "H25"}),
+    for opened, held in (("H02", set(_B1_CHILDREN)), ("H28", {"H28", "H32", "H11", "H12"}), ("H38", {"H38", "H25"}),
+                         ("H35", {"H35", "H37", "H23"}), ("H04", {"H04", "H28", "H11"}),
                          ("H09", {"H09", "H01", "H02", "H03", "H17", "H24", "H16", "H29", "H35", "H37"}),
                          ("H42", {"H42"}), ("H45", {"H45"})):
         w = table[opened]["what"]

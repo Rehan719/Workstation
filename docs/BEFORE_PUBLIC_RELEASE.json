@@ -51,6 +51,7 @@
    "status": "open",
    "hold_ids": [
     "H04",
+    "H11",
     "H28"
    ]
   },
@@ -201,6 +202,8 @@
    "built": true,
    "status": "open",
    "hold_ids": [
+    "H11",
+    "H12",
     "H28",
     "H32"
    ]
