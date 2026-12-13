@@ -1825,41 +1825,41 @@ every register change (add · close · drop · reslot · route · done · render
     [integration_tests/, docs/, config/] retired with P2.18 by W588
   Then, in order (the follow-ups riding each): P2.41 1/61 held until P5.22 · P3.30 0/210 held until P5.22 ·
     P3.32 1/30 · P4.1 6/90 · P4.2 2/28 · P4.5 4/24 · P5.1 9/145 · P5.9 1/15 · P5.10 7/46 · P5.12 2/15 ·
-    P5.13 1/17 · P5.14 1/8 · P5.15 2/25 · P5.17 7/41 · P5.18 0/21 · P5.19 1/4 · P5.20 2/16 · P6.1 0/2 ·
-    P6.2 0/1 · P6.3 0/6 · P6.4 1/4 · P6.5 0/0 · P6.6 0/3 · P6.7 0/0 · P6.8 0/0 · P6.9 0/2 · P6.10 0/0 ·
-    P6.11 0/0 · P6.12 0/0 · P6.13 0/0 · P6.14 0/0 · P6.15 0/0 · P6.16 1/4 · P6.17 0/0 · P6.18 1/6 · P6.19 0/1 ·
+    P5.13 1/17 · P5.14 1/8 · P5.15 2/25 · P5.17 7/41 · P5.18 0/21 · P5.19 1/4 · P5.20 2/16 · P6.1 1/3 ·
+    P6.2 1/2 · P6.3 1/7 · P6.4 2/5 · P6.5 1/1 · P6.6 1/4 · P6.7 1/1 · P6.8 1/1 · P6.9 1/3 · P6.10 1/1 ·
+    P6.11 1/1 · P6.12 1/1 · P6.13 1/1 · P6.14 1/1 · P6.15 1/1 · P6.16 2/5 · P6.17 1/1 · P6.18 1/6 · P6.19 1/2 ·
     P6.20 0/2 · P6.21 1/2 · P7.1 0/1 · P7.2 1/2 · P7.3 0/1 · P7.4 0/1 · P7.5 0/1 · P7.6 1/6 · P7.7 0/2 ·
     P7.8 1/2 · P7.9 0/1 · P8.1 0/1 · P8.2 0/2 · P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 · P8.9 2/2 ·
-    P8.10 1/2 · P9.1 1/5 · P9.2 0/1 · P9.3 0/2 · P9.4 2/4 · P9.5 3/4 · P9.6 0/0 · P9.7 2/4 · P9.8 1/1 ·
-    P9.9 0/0 · P9.10 0/0 · P9.11 0/0 · P9.12 1/1 · P9.13 1/1 · P9.14 3/3 · P9.15 1/1 · P10.1 0/5 · P10.2 0/2 ·
-    P10.3 2/3 · P10.4 0/1 · P10.5 2/3 · P10.6 1/3 · P10.8 0/1 · P10.18 0/1 · P10.25 1/3 · P11.5 0/2 ·
-    P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 · P11.10 0/0 · P11.11 2/2 · P11.13 0/9 · P11.14 1/1 ·
-    P11.15 2/2 · P11.17 1/1 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.3 0/0 · P12.4 0/0 ·
-    P12.5 0/1 · P12.6 1/1 · P12.7 2/3 · P12.8 0/0 · P12.9 0/0 · P12.10 1/1 · P14.8 1/1 · P14.9 3/3 ·
-    P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 4/4 · P14.14 2/2 · P14.16 1/1 · P15.14 2/2 · P15.18 1/1 ·
-    P15.19 1/3 · P16.17 1/1 · P16.18 1/1 · P16.19 2/2 · P16.20 1/1 · P16.23 7/7 · P16.24 1/1 · P16.25 5/5 ·
-    P16.34 1/1 · P16.35 1/2 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 · P17.2 1/1 · P17.4 1/1 · P17.5 1/1 ·
-    P17.6 1/1 · P17.7 1/1 · P17.8 1/1 · P17.9 1/1 · P17.10 1/1 · P17.11 1/1 · P17.13 1/1 · P17.14 1/1 ·
-    P17.15 1/1 · P17.16 1/1 · P17.17 1/1 · P17.18 1/1 · P17.19 1/1 · P17.20 1/1 · P17.22 1/1 · P17.23 1/1 ·
-    P17.25 1/1 · P17.26 1/1 · P17.28 1/1 · P17.29 1/1 · P17.30 1/1 · P17.31 1/1 · P17.32 1/1 · P17.33 1/1 ·
-    P17.35 1/1 · P17.36 1/1 · P5.22 2/5 · P13.14 1/1 · P13.15 0/0 · P13.16 1/2 · P13.17 1/1 · P13.18 0/0 ·
-    P13.19 5/5 · P13.20 0/0 · P13.21 0/0 · P14.15 1/1 · P14.17 1/1 · P15.15 1/1 · P15.20 1/1 · P15.21 1/1 ·
-    P15.22 1/1 · P15.23 1/1 · P16.26 1/1 · P16.27 1/1 · P16.28 1/1 · P16.29 1/1 · P16.30 1/1 · P16.31 1/1 ·
-    P17.12 1/1 · P17.21 1/1 · P17.27 1/1 · P17.34 1/1 · P17.37 1/1 · P17.38 1/1 · P17.39 1/1 · P17.40 1/1 ·
-    P17.41 1/1 · P17.42 1/1 · P17.43 1/1 · P17.44 1/1 · P17.45 1/1 · P17.46 1/1
+    P8.10 1/2 · P9.1 1/5 · P9.4 2/4 · P9.5 3/4 · P9.7 2/4 · P9.8 1/1 · P9.12 1/1 · P9.13 1/1 · P9.14 3/3 ·
+    P9.15 1/1 · P10.1 0/5 · P10.2 0/2 · P10.3 2/3 · P10.4 0/1 · P10.5 2/3 · P10.6 1/3 · P10.8 0/1 ·
+    P10.18 0/1 · P10.25 1/3 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 · P11.10 0/0 ·
+    P11.11 2/2 · P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.17 1/1 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 ·
+    P11.21 0/0 · P12.3 0/0 · P12.4 0/0 · P12.5 0/1 · P12.6 1/1 · P12.7 2/3 · P12.8 0/0 · P12.9 0/0 ·
+    P12.10 1/1 · P14.8 1/1 · P14.9 3/3 · P14.10 1/1 · P14.11 1/1 · P14.12 1/1 · P14.13 4/4 · P14.14 2/2 ·
+    P14.16 1/1 · P15.14 2/2 · P15.18 1/1 · P15.19 1/3 · P16.17 1/1 · P16.18 1/1 · P16.19 2/2 · P16.20 1/1 ·
+    P16.23 7/7 · P16.24 1/1 · P16.25 5/5 · P16.34 1/1 · P16.35 1/2 · P16.36 1/1 · P16.37 1/1 · P16.38 1/1 ·
+    P17.2 1/1 · P17.4 1/1 · P17.5 1/1 · P17.6 1/1 · P17.7 1/1 · P17.8 1/1 · P17.9 1/1 · P17.10 1/1 ·
+    P17.11 1/1 · P17.13 1/1 · P17.14 1/1 · P17.15 1/1 · P17.16 1/1 · P17.17 1/1 · P17.18 1/1 · P17.19 1/1 ·
+    P17.20 1/1 · P17.22 1/1 · P17.23 1/1 · P17.25 1/1 · P17.26 1/1 · P17.28 1/1 · P17.29 1/1 · P17.30 1/1 ·
+    P17.31 1/1 · P17.32 1/1 · P17.33 1/1 · P17.35 1/1 · P17.36 1/1 · P5.22 2/5 · P13.14 1/1 · P13.15 0/0 ·
+    P13.16 1/2 · P13.17 1/1 · P13.18 0/0 · P13.19 5/5 · P13.20 0/0 · P13.21 0/0 · P14.15 1/1 · P14.17 1/1 ·
+    P15.15 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 · P15.23 1/1 · P16.26 1/1 · P16.27 1/1 · P16.28 1/1 ·
+    P16.29 1/1 · P16.30 1/1 · P16.31 1/1 · P17.12 1/1 · P17.21 1/1 · P17.27 1/1 · P17.34 1/1 · P17.37 1/1 ·
+    P17.38 1/1 · P17.39 1/1 · P17.40 1/1 · P17.41 1/1 · P17.42 1/1 · P17.43 1/1 · P17.44 1/1 · P17.45 1/1 ·
+    P17.46 1/1
   Highest priority in P2.40 (score · area): FU-2429 21.0 domains_ux · FU-2710 15.0 unmapped ·
     FU-2474 13.6 unmapped · FU-2256 12.5 unmapped · FU-2406 9.0 tooling
-  Done: 197 of 388 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 6/15 · P8 9/17 · P9 0/15 · P10 16/25 · P11 6/21 · P12 2/10 · P13 14/22 · P14 7/17 · P15 15/23 · P16 20/38 · P17 2/45.
-  Follow-up completion weighted by priority — P2: 99.2% of its rows' priority closed (625 of 642 rows); every phase's rows: 95.6% (the retired pre-plan queue left out).
-  Follow-ups: 261 open — 214 ride a plan item (1 high), 0 unscheduled, 47 awaiting the Owner; 1849 done, 20 dropped.
+  Done: 203 of 388 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/21 · P7 6/15 · P8 9/17 · P9 6/15 · P10 16/25 · P11 6/21 · P12 2/10 · P13 14/22 · P14 7/17 · P15 15/23 · P16 20/38 · P17 2/45.
+  Follow-up completion weighted by priority — P2: 99.2% of its rows' priority closed (625 of 642 rows); every phase's rows: 94.7% (the retired pre-plan queue left out).
+  Follow-ups: 279 open — 232 ride a plan item (1 high), 0 unscheduled, 47 awaiting the Owner; 1849 done, 20 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 197 of 388 plan entries done, 261 open rows)
+WHERE THIS IS GOING (generated — 203 of 388 plan entries done, 279 open rows)
   PACE, over the last 6 round(s) that closed anything (W3401, W3402, W3403, W3404, W3405, W3406): 7.67 rows closed per round, 0.67 found, net 7.0.
   RATE USED: 7.67 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: 16 open rows — not projected: only 1 of the last 6 build round(s) closed a row on P2.40 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's.
-  ALL OPEN ROWS: 261 — of which 214 ride a plan item ≈ 28 round(s) at the overall rate, and 47 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687, FU-2727, FU-2737, FU-2738, FU-2747, FU-2751, FU-2752, FU-2756, FU-2763, FU-2764, FU-2768) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 191 open item(s) - 188 build ≈ 2765 round(s) at 0.068 item(s)/round, 3 owner-switch (not projected). 197 of 388 plan item(s) carry a DONE marker, across a span of 2854 round(s) (W449 to W3302) - a rate of 0.069 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 191 item(s) remain open, of which 60 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P17, P2, P3, P4, P5, P7, P8, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 128 of 188 build item(s) carry a registered row; the other 60 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  ALL OPEN ROWS: 279 — of which 232 ride a plan item ≈ 31 round(s) at the overall rate, and 47 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2521, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2683, FU-2684, FU-2687, FU-2727, FU-2737, FU-2738, FU-2747, FU-2751, FU-2752, FU-2756, FU-2763, FU-2764, FU-2768) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 185 open item(s) - 182 build ≈ 2600 round(s) at 0.07 item(s)/round, 3 owner-switch (not projected). 203 of 388 plan item(s) carry a DONE marker, across a span of 2854 round(s) (W449 to W3302) - a rate of 0.071 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 185 item(s) remain open, of which 38 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P17, P2, P3, P4, P5, P7, P8, P9, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 144 of 182 build item(s) carry a registered row; the other 38 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
   BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 16r— · P2.41 1r— · P3.32 1r— · P4.1 6r— · P4.2 2r— · P4.5 4r— · P5.1 9r— · P5.9 1r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
   BIGGEST BUNDLE: P2.40 — one subsystem, 9 row(s) across 1 file(s). It advances those items; only their own ACCEPT criteria close them.
@@ -1875,7 +1875,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 261 (214 scheduled, 1 high · 0 unscheduled · 47 awaiting the Owner) · done 1849 · dropped 20.
+Open 279 (232 scheduled, 1 high · 0 unscheduled · 47 awaiting the Owner) · done 1849 · dropped 20.
   P2.40 — THE FIFTEENTH TRUTH PASS
     FU-2429 [low] [p 21.0] The economy page still renders the retired ungated_bypass_logged transfer status and has no words for the new gate refusals — After W3201 a transfer whose gate is unavailable is refused with a 503 (and a cycle answers blocked_gate_unavailable or blocked_gate_unclear); EconomyOperations.tsx still has a branch for 'ungated_bypass_logged', which no transfer now returns, and shows the refusal only as a generic error. Render the refusal's own sentence and drop the dead branch. W3201's first review also retired 'allowed_action_retried' (the retry now runs inside the gate and answers the gate's own status with retried_inside_gate), so the page's branch for it is dead too. (found W3201 (the board and economy-transfer fail-opens, 2026-12-11))
     FU-2710 [medium] [p 15.0] The Owner's release manifests, outside documents and the lab's requests are not verified against the Owner's signing key: the reader accepts a record on the machine's checks alone — The Owner's ruling of 2026-12-12 ("go with your recommendations"; FU-2453 and FU-2685): one signing key, held only on the Owner's laptop and set up at Sitting 1, signs the Owner's release manifests, outside documents and the lab's requests. The readers (agentic_core/holds.py for release-manifest and external-document; agentic_core/owner_records.py writes them) verify no signature today. ACCEPT: each record carries the Owner's signature over its canonical fields; the public key is pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. No round or AI makes, holds or sees the private key. (found W3402 (the Owner's ruling of 2026-12-12, on FU-2453))
@@ -1955,12 +1955,46 @@ Open 261 (214 scheduled, 1 high · 0 unscheduled · 47 awaiting the Owner) · do
   P5.20 — [chartered W723 · the OWNER asked on 2026-10-13 for the best options, researched widely, for a scholar's
     FU-1081 [medium] [p 2.2] The terms on which a published commentary may be shown have not been read for any work — The Quran Foundation test service lists six commentaries, one in English, and states no licence for the work; the foundation's developer terms as recorded do not name commentary. No commentary is shown until the terms page has been re-read for it and, if silent, the foundation has answered. Clause 2 waits on this. (found W723 (the options for a scholar's review and a qualified legal review, researched; five recommendations accepted by the Owner on 2026-10-13))
     FU-2106 [low] [p 0.8] The regulator's page on consumer expectations of AI in legal services and its two reports are not re-read whole at the publisher: the register's row records the page as read through a summarising fetch (P5.20 clause 7) — W1808's third row closed in part: the expectation rows name their tests, but the lsb-ai-consumer-expectations-2026 row of docs/SOURCES.json still records the page as read through a summarising fetch, and no row is added for the code not yet published. ACCEPT: the page and both reports read whole at the publisher with a browser, the row's read_on and not_read rewritten from that read. (found W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data))
+  P6.1 — IDENTITY AND ROLES: A SECOND FACTOR, AN OUTSIDE SIGN-IN, THE TEACHER ROLE, INSTITUTIONS
+    FU-2821 [medium] [p 2.0] P6.1's outside sign-in (clause 2, H10) and the teacher role and institutions (clauses 3-4, W1901) are not built, and no merged round owns them — W1900 built clause 1 only (the second factor; test_w1900_). H10 has no site in docs/HOLDS_REGISTER.json and W1901 never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.1's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.2 — ADMINISTRATION, MODERATION, NOTIFICATIONS, SETTINGS AND LANGUAGES
+    FU-2822 [medium] [p 7.5] P6.2's human moderation with the flag-only assist, settings by a stated band, the translator workflow and the offline shell are not built (W1902-W1904), and no merged round owns them — W1900 built clause 1 (the admin console; test_w1900_) and W2205 built clause 3 at P9.5 (H45). Clauses 2 (W1902), 4 and 6 (W1903) and 5 (W1904) never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.2's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.3 — CURRICULUM: HUMAN LESSONS THROUGH THE VERSIONED GATE, FOUR TRACKS, QUIZZES, PATHS, COMPLETION
+    FU-2823 [medium] [p 25.0] P6.3's quizzes (clause 4) and badges for recorded facts (clause 8) are not built (W1907), and no merged round owns them — W1905 and W1906 built clauses 1-3 and 5-7 (H35, H37; test_w1905_, test_w1906_); W1907 never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.3's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
   P6.4 — MEMORISATION EXTRAS, AND OPT-IN ADULT STREAKS
+    FU-2824 [medium] [p 25.0] P6.4 clause 5, X4's opt-in adult streaks, is not built: W1908 built clauses 1-4 and registered no row for it — W1908 (H29; test_w1908_) built the review map, loop and segment, plan export and import, and the held method tips; memorisation_extras has no streak, off by default, adult-only and never compared. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.4 clause 5 and its ACCEPT: a streak off until the adult turns it on, never shown to a child or anyone but its adult, never compared; guarded with a blind seen red. (found the P6 and P9 records audit (2026-12-13))
     FU-2145 [medium] [p 22.7] Memorisation method tips are not fixed texts from a scholar-reviewed method source — P6.4 clause 4 (W1908's brief; decision 6): no method tip exists. W1908 built the read side: religious_domain/memorisation_extras/tips.py holds a fixed list of tip texts (empty: no method source has been read, so no text exists to enter), each shown only when the register row hifz-method-primary-text is current, read within the register's review period, and a rostered scholar approved the tip's exact text at tip:<id>:v<n> through the review gate (scholar_review.published_body); until then every tip is withheld ("held: no reviewed method source yet"), a review account sees drafts banded, and no model writes a tip. NOT BUILT, waiting: the Owner names and a person reads the method source (its row entered with its page and date); the tip texts are entered from it word for word; W1905's versioned gate (submit appending a version and keeping every decision) lands, and the tips are submitted through it; a scholar on the roster reviews each. ACCEPT: an approved tip's exact text shows to a learner with the scholar's name and date, a changed text is withheld, the trouble-spot cards stay the only cards; held by test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source. (found W1908 (vision round, P6.4; 2026-11-30), from the vision items (element V18))
+  P6.5 — TEACHING BEYOND THE FIRST SLICE, A PRIVATE CIRCLE'S BOARD, AND COLLABORATIVE LEARNING INSIGHTS
+    FU-2825 [medium] [p 22.7] P6.5 is not built: teaching beyond the first slice, more circles (H11), the adult effort board and X3's leaderboards (H12), and role-scoped analytics (W1909, W1910), and no merged round owns them — Neither W1909 nor W1910 landed; H11 and H12 have no site. P5.17's circle (H28) is the slice this item extends. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.5's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.6 — REFLECTION, WORSHIP AND GUIDANCE FOR ADULTS
+    FU-2826 [medium] [p 22.7] P6.6's reflection prompts, private writing and Fitrah aid (W1912, H13) and its worship tools and guidance (W1913) are not built, and no merged round owns them — W1911 built clauses 1-2 (H42, H43; test_w1911_). W1912 (clauses 3-4) and W1913 (clauses 5-6) never landed; H13 has no site. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.6's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.7 — COMMUNITY: DISCUSSION SPACES, EVENTS, ASK A SCHOLAR BY PEOPLE
+    FU-2827 [medium] [p 2.2] P6.7 is not built: boards, events and Ask a Scholar by people (W1914, W1915, H14), and no merged round owns them — Neither W1914 nor W1915 landed; H14 has no site. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.7's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.8 — LIVE TEACHING, HELD UNTIL THE FIRST STAGE'S REVIEW
+    FU-2828 [medium] [p 6.8] P6.8's live teaching is not built for the Quran platform (W1916, W1917), and no merged round owns it — The neutral live core agentic_core/live/ and H15's site came with the organisation's live meetings (G17, W2213, W2214, P9.8); no teaching session, screen share, whiteboard, caption or QEP recording store exists (P9.8's live meetings wait on W1917 too). No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.8's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.9 — IMMERSIVE LEARNING, HELD UNTIL ITS BENEFIT IS JUDGED
+    FU-2829 [medium] [p 10.5] P6.9's historical settings and virtual mosque (clause 2, W1919) and X17's AR overlay are not built, and no merged round owns them — W1918 built clauses 1 and 3 without the overlay (H16; test_w1918_); W1919 never landed; the overlay waits for P6.16's calibrated rules. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.9's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.10 — THE GUARDIAN LINK AND PARENTAL INSIGHTS, BUILT, HELD FROM THE PUBLIC, ON FOR REVIEW-ACCESS ACCOUNTS
+    FU-2830 [medium] [p 9.5] P6.10's guardian view of a child's facts, session limits, theme control and digest (W1920, H17) are not built, and no merged round owns them — W1958 (P6.19) gave each made-up child a guardian, a consent record and the guardian's page; W1920 never landed and H17 has no site. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.10's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.11 — DONATIONS AND STEWARDSHIP, IN VIRTUAL WST
+    FU-2831 [medium] [p 9.5] P6.11 is not built: QEP's own books as a trust, the published books, the governance records and the giving page (W1921, H18, H20), and no merged round owns them — W1921 never landed; H18 and H20 have no site. P3.23's donor view (components/QepDonorStatement.tsx) predates this item and is not its clauses. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.11's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.12 — LAUNCH FROM AN INSTITUTION'S LEARNING PLATFORM, HELD
+    FU-2832 [medium] [p 2.2] P6.12 is not built: launch from an institution's learning platform (W1922, H19), and no merged round owns it — W1922 never landed; H19 has no site. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.12's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.13 — DESCRIBE AND OUTPUT IN EVERY MEDIUM THE VISION NAMES
+    FU-2833 [medium] [p 2.2] P6.13 is not built: Describe in every medium, the Chief by voice and the avatar, rendered video and the new output kinds (W1923, W1924), and no merged round owns them — Neither W1923 nor W1924 landed; ledger v16 R2.13, R2.15 and R3.14 stand as measured. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.13's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.14 — SIMULATION, THE FORGE FACILITIES, REGULATION THAT REGULATES, AND THE PHASE'S RECORDS
+    FU-2834 [medium] [p 2.2] P6.14 is not built: the stage-2 simulation (W1925), the Forge facilities (W1927) and Q01's regulation rows and phase records (W1960, W1928), and no merged round owns them — G01 carried Q01 in the 11 Dec plan but landed (W3400) without it; FU-2482 holds only the checklist page as the preview's index (P6.21's row). W1925 and W1927 never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.14's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
+  P6.15 — AN OPERATING ENTERPRISE SERVES ITS CUSTOMERS
+    FU-2835 [medium] [p 22.5] P6.15 is not built: an entity's customer records, request queue and customer-given rating (W1926), and no merged round owns it — W1926 never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.15's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
   P6.16 — RECITATION SCORING, LABELLED AI-GENERATED AND CALIBRATED AUTONOMOUSLY
+    FU-2836 [medium] [p 25.0] P6.16 clauses 4-6 are not built: the label on every surface, the children's form with the guardian's switch, and X2's adult competitions (W1953), and no merged round owns them — W1951 and W1952 built clauses 1-3 (H21; test_w1951_, test_w1952_); W1953 never landed. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.16's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
     FU-2163 [medium] [p 22.7] The acoustic model recitation scoring aligns a take with is not named, its licence is not read, and it is not installed on this machine — Registered by W1951 (P6.16 clause 2; the Owner's question 54). The pipeline is built and tested on made-up signals with a made-up model; on a real take it answers "not assessed" (503) until an open-licensed acoustic model, run on this machine and never an outside service, is named by the Owner, its licence read and entered in docs/SOURCES.json's row recitation-acoustic-model (now named, not read), its files fetched to the machine by the setup step where its licence forbids their being in the tree, and its runtime added in the round after the naming. Never the reference-audio publisher's content (its terms forbid use on a model). ACCEPT: the row current with what its terms permit; model.load returns the model; the guard's made-up takes still pass through it; held by test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held. (found W1951 (review-access round, P6.16 clauses 1-2; 2026-11-30), from the review-access items)
+  P6.17 — AI ASK-A-SCHOLAR, LABELLED AI-GENERATED, EVERY SENTENCE CHECKED AGAINST ITS CITED SOURCE
+    FU-2837 [medium] [p 3.4] P6.17 is not built: AI Ask-a-Scholar (W1954, W1955, H22), and no merged round owns it — Neither W1954 nor W1955 landed; H22 has no site and the child accounts' feature list and the study companion say it is coming. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.17's clauses named here built in their round, each with its row, guard and a blind seen red, and every hold it names sited in docs/HOLDS_REGISTER.json. (found the P6 and P9 records audit (2026-12-13))
   P6.18 — AI AND QUR'AN ARABIC: THE ARABIC IS ALWAYS THE VERIFIED SOURCE; THE AI SELECTS, QUOTES AND EXPLAINS
     FU-2164 [medium] [p 0.8] The licensed Quran text dataset is not in the tree and no file of it is pinned, so every Arabic quote an AI makes is withheld until the Owner supplies the file and its pin — Found in W1956 (2026-12-04). agentic_core/ai/quran_arabic_gate.py reads the verified Quran text only from the one file the licence row tanzil-text-licence pins in its dataset_pins by its sha256 (the same pins as F01's DATASET_PINS in scripts/quran_content_scan.py, held equal by the guard), under docs/, knowledge/ or agentic_core/ (which the image copies), in Tanzil's text form (SURAH|AYAH|TEXT a line, its notice kept), while the row is current. No such file is in the tree and both pins are empty, so every Arabic run a model writes is blocked and every reference the renderer is asked for answers that no licensed dataset is pinned: the feature fails closed. Supplying the file is the Owner's (an outside party's text, taken verbatim with its notice, as the licence requires); which edition and script it is (the riwayah, the Uthmani or simple text) is for the scholar the Owner's engagement row asks for to confirm. No tester or AI supplies or edits it. ACCEPT: the Owner adds the licensed file to the tree unchanged, under docs/ or knowledge/, its sha256 entered in the row's dataset_pins and DATASET_PINS by a round that names the file in the licence row; the gate's guard then drives an exact quote of it through a route and the content scan classes the file as the dataset. (found W1956 (P6.18 clauses 1 and 2; 2026-12-04), found while building)
+  P6.19 — CHILD ACCOUNTS AND CHILD MODE: UNDER 13, A GUARDIAN LINK, CONSENT PER FEATURE, SAFEGUARDING
+    FU-2838 [medium] [p 3.4] P6.19 clause 1's sign-in through the guardian's device session or a code the guardian issues is not built, and no round owns it — W1958 built the child account under its guardian; the child review account signs in with the password the Owner's command set. No merged round of the 11 Dec plan (G01-G45) absorbs it, so nothing schedules it. ACCEPT: P6.19 clause 1 and its ACCEPT: a child signs in only through its guardian's device session or a code the guardian issues, never a password of its own; guarded with a blind seen red. (found the P6 and P9 records audit (2026-12-13))
   P6.21 — THE OWNER'S LOCAL PREVIEW OF EVERYTHING: EVERY BUILT HELD FEATURE SHOWN TO THE OWNER, NOTHING RELEASED
     FU-2482 [low] [p 6.8] The preview's index page (Q01's checklist page) and the demo autopilot's preview walk are not built yet (P6.21) — W3400 built the Owner's local preview with an index answer (GET /api/v1/preview/index, holds.preview_view) and the banner's list of held features shown. Q01 (W1960 and W1928: the P6.1-P6.20 records, the regulation switch and the checklist page) is about 6 builder-days and was not folded into W3400; its checklist page is to be the preview's index page (integration I17), and the demo autopilot (W2705) is to gain a preview walk reporting, page by page, which holds were shown. ACCEPT: the checklist page lists every hold from holds.preview_view with a link to see it in preview; the autopilot's preview walk reports the holds shown per page; both guarded. (found W3400 (merged round G01): what the round left for the next)
   P7.2 — THE OUTSIDE MODEL IS NAMED BY THE OWNER'S SETTING, NEVER BY A TRACKED FILE; ONE PROVIDER UNLESS TWO NAMED
@@ -9723,6 +9757,11 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       outside sign-in and the second educator answer "held" with what opens them; account recovery stays P4.1's.
       ROUNDS: W1900 (clauses 1-2), W1901 (clauses 3-4); two reviews each (security and isolation; isolation and
       records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part, not marked done. Clause (1), the authenticator
+      second factor with recovery codes shown once, its requirement for administrator and scholar accounts and the
+      lock-out path, by W1900 (landed 2026-12-05), held by test_w1900_. NOT BUILT: clause (2), the outside sign-in (H10
+      has no site); clauses (3) and (4), the teacher role and institutions (W1901, never landed). No merged round owns
+      them: FU-2821.
  P6.2 ADMINISTRATION, MODERATION, NOTIFICATIONS, SETTINGS AND LANGUAGES.
       [chartered W1949 · V06-V08, V10-V12]
       CLAUSES: (1) the Quran platform's admin console: accounts and roles, a suspension recorded under the admin's name
@@ -9743,6 +9782,12 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       forbids storage.
       ROUNDS: W1902 (clauses 1-2; two reviews, isolation and safety), W1903 (clauses 4, 6) and W1904 (clauses 3, 5),
       one review each; the flag-only assist adds about one round of 3-4 builder-days.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part, not marked done. Clause (1), the admin console
+      (accounts and roles, a reversible suspension under the administrator's name, platform settings, the append-only
+      history), by W1900, held by test_w1900_; clause (3), the notification centre, moved to P9.5 and built there by
+      W2205 (H45, test_w2205_). NOT BUILT: clause (2), human moderation with X11's flag-only assist (W1902); clauses (4)
+      and (6), settings by a stated band and the offline shell with background sync (W1903); clause (5), the Bahasa
+      dictionary and translator workflow (W1904). No merged round owns them: FU-2822.
  P6.3 CURRICULUM: HUMAN LESSONS THROUGH THE VERSIONED GATE, FOUR TRACKS, QUIZZES, PATHS, COMPLETION.
       [chartered W1949 · V13-V17, V19]
       CLAUSES: (1) authoring and publishing of a human-authored lesson with a versioned review decision, an edit
@@ -9762,6 +9807,12 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       (H09).
       ROUNDS: W1905 (clauses 1, 6), W1906 (clauses 2, 3, 5, 7), W1907 (clauses 4, 8); two reviews each
       (religious-content release).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part, not marked done. Clauses (1) and (6),
+      human-authored lessons through the versioned gate and approved explanations, by W1905 (H35, test_w1905_); clauses
+      (2), (3), (5) and (7), the four tracks, the lesson player, the next-lesson suggestion and the record of
+      completion, by W1906 (H37, test_w1906_); every learner-facing item withheld while the roster is empty (H09). NOT
+      BUILT: clause (4), quizzes, and clause (8), badges for recorded facts (W1907, never landed). No merged round owns
+      them: FU-2823.
  P6.4 MEMORISATION EXTRAS, AND OPT-IN ADULT STREAKS.
       [chartered W1949 · V18]
       CLAUSES: (1) a map of the learner's own reviews by surah and page, saying it is a review count, not a hifz
@@ -9774,6 +9825,11 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       an imported plan never asserts a teacher set it (decision 5); a streak is never shown to a child account or to
       anyone but its adult.
       ROUNDS: W1908; two reviews (religious, records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part, not marked done. Clauses (1)-(4) by W1908 (H29,
+      test_w1908_): the review map, loop and segment within the source's terms, plan export and import, and the method
+      tips held until a scholar-reviewed source exists, as clause 4 allows (FU-2145 rides this item: the Owner names the
+      source, a person reads it, and the tips pass W1905's gate). NOT BUILT: clause (5), X4's opt-in adult streaks;
+      W1908 built none and registered none. No merged round owns it: FU-2824.
  P6.5 TEACHING BEYOND THE FIRST SLICE, A PRIVATE CIRCLE'S BOARD, AND COLLABORATIVE LEARNING INSIGHTS.
       [chartered W1949 · V09, V19, V20, V21]
       CLAUSES: (1) a teacher assigns lessons and quizzes beside portions, posts announcements to a circle and writes
@@ -9787,6 +9843,11 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       did not give permission is in no count; nothing ranks a learner platform-wide or regionally, and no board or
       leaderboard holds a child (X5); a second circle's teacher reads none of the first circle's facts.
       ROUNDS: W1909 (clauses 1-3), W1910 (clauses 4-5); two reviews each (isolation, and religious or records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1909 (clauses 1-3: assignments,
+      announcements and written feedback, more circles held by H11, the adult effort board held by H12 with X3's
+      leaderboards) and W1910 (clauses 4-5: role-scoped analytics and a teacher's permitted counts) never landed; H11
+      and H12 have no site. P5.17's teaching circle (H28, W1777, W1778) is the first slice this item extends. No merged
+      round owns them: FU-2825.
  P6.6 REFLECTION, WORSHIP AND GUIDANCE FOR ADULTS.
       [chartered W1949 · V22-V27]
       CLAUSES: (1) a search of the fetched Arabic and the named rendering returning verbatim passages with their
@@ -9806,6 +9867,10 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       and deleted with the account; no location is read without the learner typing it; while the roster is empty,
       prompts, duas and guidance are withheld and say so (H09).
       ROUNDS: W1911 (clauses 1-2), W1912 (clauses 3-4), W1913 (clauses 5-6); two reviews each (religious, privacy).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part, not marked done. Clauses (1) and (2), the
+      sourced search and the companion on the Quran pages, by W1911 (H42, H43, test_w1911_). NOT BUILT: clauses (3) and
+      (4), reflection prompts, private writing and the Fitrah aid (W1912; H13 has no site); clauses (5) and (6),
+      prayer-time reminders, the deeds log, duas and rights guidance (W1913). No merged round owns them: FU-2826.
  P6.7 COMMUNITY: DISCUSSION SPACES, EVENTS, ASK A SCHOLAR BY PEOPLE.
       [chartered W1949 · V28-V30]
       CLAUSES: (1) boards scoped to a circle, an institution or a platform topic, posts and replies, peer Q&A,
@@ -9818,6 +9883,9 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       platform; no child account can join a board, an event or peer Q&A (P6.19 clause 4); the terms of use and privacy
       notice are linked from every posting surface; nothing claims a legal duty is met.
       ROUNDS: W1914 (clause 1), W1915 (clauses 2-3); two reviews each (isolation or religious, and safety).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1914 (clause 1, boards) and W1915
+      (clauses 2-3, events and Ask a Scholar by people; H14 has no site) never landed. No merged round owns them:
+      FU-2827.
  P6.8 LIVE TEACHING, HELD UNTIL THE FIRST STAGE'S REVIEW.
       [chartered W1949 · V31, V32]
       CLAUSES: (1) a self-hosted or approved-environment session service: 1:1 and group sessions led by a named
@@ -9830,6 +9898,11 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       approved environment (a census of hosts); no transcription runs without the policy's dated record or outside a
       review account.
       ROUNDS: W1916 (clauses 1, 3; two reviews, isolation and safety), W1917 (clause 2; one review).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built for the Quran platform, not marked done. W1916
+      (clauses 1 and 3) and W1917 (clause 2) never landed. The neutral live core agentic_core/live/ (seam 22) and H15's
+      site came with the organisation's live meetings (G17, W2213 and W2214, P9.8), which this item's sessions would
+      reuse; no teaching session, screen share, whiteboard or typed caption exists (P9.8's meetings wait on W1917 too).
+      No merged round owns them: FU-2828.
  P6.9 IMMERSIVE LEARNING, HELD UNTIL ITS BENEFIT IS JUDGED.
       [chartered W1949 · V33-V35]
       CLAUSES: (1) articulation visualisations (diagrams and a 3D view of each letter's articulation point) that teach
@@ -9841,6 +9914,11 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       overlay listens, and it hears only through P6.16's pipeline and shows only calibrated rules; each is held (H16)
       until the Owner records that it shows an educational benefit; nothing is shown without its scholar approval.
       ROUNDS: W1918 (clauses 1, 3), W1919 (clause 2); two reviews each (religious, and accessibility or records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part, not marked done. Clauses (1) and (3), each
+      letter's articulation view and the private memory palace, by W1918 (H16, test_w1918_), the figure a placeholder
+      until the Owner supplies a model (FU-2217). NOT BUILT: clause (2), historical settings and the virtual mosque
+      (W1919), and clause (1)'s X17 AR overlay, which waits for P6.16's rules to be calibrated (FU-2173). No merged
+      round owns them: FU-2829.
  P6.10 THE GUARDIAN LINK AND PARENTAL INSIGHTS, BUILT, HELD FROM THE PUBLIC, ON FOR REVIEW-ACCESS ACCOUNTS.
       [chartered W1949 · V05, V36]
       CLAUSES: (1) a guardian-to-child link with its own consent record, never an RBAC role (decision 11); (2) a
@@ -9851,6 +9929,11 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       children's-data code row and the Owner's dated release (decision 23; 2026-10-13; 2026-11-20); before that it
       opens only for the Owner's review accounts, with made-up children only (H17); nothing is emailed.
       ROUNDS: W1920; two reviews (children's safety, isolation).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part by P6.19's round, not marked done. W1958 gives
+      each made-up child a guardian (make-child --guardian), a consent record per child and the guardian's page
+      (components/GuardianPanel.tsx), held by test_w1958_. NOT BUILT: W1920 (clause 2: the guardian's view of a child's
+      facts, session-duration limits, theme control and the in-app digest) never landed, and H17 has no site. No merged
+      round owns it: FU-2830.
  P6.11 DONATIONS AND STEWARDSHIP, IN VIRTUAL WST.
       [chartered W1949 · V37, V38]
       OWNER RULING 2026-11-29 (about 05:00 UTC, in chat), in the Owner's words: "I want QEP P6.11 Donations and
@@ -9877,6 +9960,10 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       named or matched (X20); no paid tier or subscription exists for individuals (X12); no body is shown as
       established without its dated record; no division names a person.
       ROUNDS: W1921 (with clauses 4-7 of 2026-11-29); two reviews (money, records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1921 (clauses 1-7: QEP's own
+      ledger as a trust, each gift booked and spent by purpose, the published books, the governance records labelled
+      proposed, the giving page and dashboard) never landed; H18 and H20 have no site. P3.23's donor view
+      (components/QepDonorStatement.tsx) predates this item and is not its clauses. No merged round owns it: FU-2831.
  P6.12 LAUNCH FROM AN INSTITUTION'S LEARNING PLATFORM, HELD.
       [chartered W1949 · V39]
       CLAUSES: (1) a launch-only standard integration per institution, behind a new switch off by default: no grade
@@ -9884,6 +9971,8 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       ACCEPT: a row, a guard and a blind; a launch with no institution record, or with the switch off, is refused; no
       outbound call carries a learner record (a census).
       ROUNDS: W1922; two reviews (isolation, privacy).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1922 (the launch-only
+      integration; H19 has no site) never landed. No merged round owns it: FU-2832.
  P6.13 DESCRIBE AND OUTPUT IN EVERY MEDIUM THE VISION NAMES.
       [chartered W1949 · V40-V42]
       CLAUSES: (1) Describe takes audio and video files, data files, a web page by address and an app or model
@@ -9894,6 +9983,8 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       ACCEPT: rows, guards and blinds; no description is fabricated for a medium nothing read; an artefact is never
       executed; a format that cannot be rendered says so (ledger v16 R2.13, R2.15 and R3.14 closed as built).
       ROUNDS: W1923 (clauses 1-2), W1924 (clause 3); one review each.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1923 (clauses 1-2) and W1924
+      (clause 3) never landed; ledger v16 R2.13, R2.15 and R3.14 stand as measured. No merged round owns them: FU-2833.
  P6.14 SIMULATION, THE FORGE FACILITIES, REGULATION THAT REGULATES, AND THE PHASE'S RECORDS.
       [chartered W1949 · V43, V46, V47]
       CLAUSES: (1) a stage-2 simulation over stated assumptions, a cascade's "model before commit", and twin
@@ -9907,6 +9998,12 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       R6.11 and R6.13 closed as built or re-stated with the measurement.
       ROUNDS: W1925 (clause 1), W1927 (clause 2), W1960 and W1928 (clauses 3-4, W1928 last of the phase); one review
       each.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1925 (clause 1), W1927 (clause 2)
+      and Q01 (W1960 and W1928: clauses 3-4, the regulation rows re-measured, each P6 item's completion record, the
+      checklist pages, the holds register re-rendered, X1-X20, Appendix A and Part 0 re-stated) never landed. G01
+      (W3400) carried Q01 in the 11 Dec plan but landed without it; P6.21's open row holds only the checklist page as
+      the preview's index. This audit writes each P6 item's state, not its completion record. No merged round owns them
+      now: FU-2834.
  P6.15 AN OPERATING ENTERPRISE SERVES ITS CUSTOMERS.
       [chartered W1949 · V44]
       CLAUSES: (1) an entity's customer records, a request queue and a satisfaction rating the customer gives, for
@@ -9914,6 +10011,8 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       ACCEPT: a row, a guard and a blind; satisfaction is never inferred; a second entity reads none of the first's
       customers; the records join W1716's retention register and W1717's erasure drill.
       ROUNDS: W1926; two reviews (isolation, privacy).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1926 (customer records, a request
+      queue and a rating the customer gives) never landed. No merged round owns it: FU-2835.
  P6.16 RECITATION SCORING, LABELLED AI-GENERATED AND CALIBRATED AUTONOMOUSLY.
       [chartered W1949 · reverses X1; X16 in part; X2 by the default of about 22:40]
       CLAUSES: (1) SCOPE STATED: version 1 assesses, for a known passage, words omitted, added or substituted against
@@ -9944,6 +10043,12 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       solicitor, the DPIA and the Owner's dated release.
       ROUNDS: W1951 (clauses 1-2), W1952 (clause 3), W1953 (clauses 4-6); two reviews each (religious, and children or
       records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built in part, not marked done. Clauses (1) and (2), the
+      stated scope and the on-machine pipeline, by W1951 (H21, test_w1951_); clause (3), the calibration, by W1952
+      (test_w1952_). Every take answers "not assessed" until an acoustic model is named, its licence read and installed
+      (FU-2163, riding this item), and no rule reaches a learner until the Owner supplies the marked set (FU-2173). NOT
+      BUILT: clauses (4)-(6), the label on every surface, the children's form with the guardian's switch, and X2's adult
+      competitions (W1953, never landed). No merged round owns it: FU-2836.
  P6.17 AI ASK-A-SCHOLAR, LABELLED AI-GENERATED, EVERY SENTENCE CHECKED AGAINST ITS CITED SOURCE.
       [chartered W1949 · reverses X8's first form; the swarm form stays out]
       CLAUSES: (1) THE CORPUS: only sources with a register row and a licence for this use (the verified Arabic
@@ -9967,6 +10072,9 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       (H22) until a named scholar is rostered, the source corpus is approved, the solicitor has read it and the Owner's
       dated release.
       ROUNDS: W1954 (clauses 1-3), W1955 (clauses 4-6); two reviews each (religious-content release, records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not built, not marked done. W1954 (clauses 1-3) and W1955
+      (clauses 4-6) never landed; H22 has no site, and the child accounts' feature list and the study companion say it
+      is coming. No merged round owns them: FU-2837.
  P6.18 AI AND QUR'AN ARABIC: THE ARABIC IS ALWAYS THE VERIFIED SOURCE; THE AI SELECTS, QUOTES AND EXPLAINS.
       [chartered W1949 · reverses X9's text form in its safe form]
       CLAUSES: (1) QUOTED BY REFERENCE: the AI names passages by id (surah, ayah, word range); the renderer inserts the
@@ -9982,6 +10090,12 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       licence row names the use; held from the public (H23) until a scholar approves the explanation sources and the
       Owner's dated release.
       ROUNDS: W1956 (clauses 1-2), W1957 (clause 3); two reviews each (religious-content release, records).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built and held, not marked done. Clauses (1) and (2), quoting
+      by reference and the gate on every model output, by W1956 (H34, test_w1956_); clause (3), the study companion, by
+      W1957 (H23, test_w1957_, with W1957b's fixes). The ACCEPT's quote matching the dataset and the licence row naming
+      the use wait for the Owner's licensed dataset file and its pin (FU-2164, riding this item): until then every
+      Arabic run a model writes is withheld and the feature fails closed. No AI supplies or edits the text; no round is
+      needed beyond the round that pins the Owner's file.
  P6.19 CHILD ACCOUNTS AND CHILD MODE: UNDER 13, A GUARDIAN LINK, CONSENT PER FEATURE, SAFEGUARDING.
       [chartered W1949 · reverses X15; on for review with made-up children only]
       CLAUSES: (1) THE ACCOUNT: a child account is created only by its guardian's account (never self-signup), holds an
@@ -10026,6 +10140,11 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       (FU-2076, open); the two AI features themselves, which say they are coming until P6.16 and P6.17 land.
       ROUNDS: W1958 (landed; the W1958 and W1959 briefs as one round; children, and isolation or safeguarding); clause
       5's vetting record rides the round that first links a teacher to a child.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): the BUILT IN PART above stands (test_w1958_; FU-2451 closed by
+      W2808); not marked done. Open: clause (1)'s sign-in through the guardian's device session or a code the guardian
+      issues (FU-2838; no round owns it); the vetting record before any teacher is linked to a child (a row riding P4.1,
+      for the first teacher-to-child link, P6.5's W1909); the safeguarding lead (FU-2076, the Owner's); the two AI
+      features (P6.16's W1953, P6.17's W1954 and W1955).
  P6.20 THE OWNER'S REVIEW ACCOUNTS: THREE ACCOUNTS IN PLACE OF A GRANTS SYSTEM, NOTHING PUBLIC.
       [chartered W1949 · built first, by W1950]
       About 22:20 on 2026-11-28, in the Owner's words: "instead of grants system I want 3 accounts the admin se for me
@@ -10061,6 +10180,10 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       audit check that leaves these records out, once one exists; the guardian's sign-up notices beyond /me wait for
       P6.19.
       ROUNDS: W1950 (landed; two reviews, isolation and children); the rest rides each held round of this phase.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): the BUILT IN PART above stands (test_w1950_; FU-2266 and
+      FU-2267 closed by W2702); not marked done. H10-H14, H17-H20 and H22 have no site because their rounds have not
+      landed (the rows on P6.1, P6.5-P6.8, P6.10-P6.12 and P6.17); each held round sites its own hold, so this item adds
+      no row.
  P6.21 THE OWNER'S LOCAL PREVIEW OF EVERYTHING: EVERY BUILT HELD FEATURE SHOWN TO THE OWNER, NOTHING RELEASED.
       [chartered W3400 · built by W3400, merged round G01]
       The Owner's words of 11 Dec 2026: "I want to see the product without holds for all approvals and reviews so I can
@@ -10089,6 +10212,9 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       preview's index page) and the demo autopilot's preview walk (W2705) ride the next round; later rounds add their
       features to the preview as they land.
       ROUNDS: W3400 (G01; two reviews: children's and religious-content screens, auth, holds, outbound).
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): built by W3400 (merged round G01), held by test_w3400_; not
+      marked done. The NOT YET above stays open as FU-2482 (the checklist page as the preview's index, and the demo
+      autopilot's preview walk), which no merged round owns now that G01 has landed.
  COMPLETE when P6.1-P6.21 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.
 PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: build; chartered W2600, 2026-12-04, with
@@ -10865,8 +10991,11 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       held by test_w2210_). NOT YET: each later P9 round runs
       _no_person_metadata on its own answers; the other three readings of the row found in review 2 of F03 stay open,
       and the self-report route's count of open sockets is a row found in review 1 of R01.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): every clause is built and guarded as above (test_w2200_;
+      clause (3) by test_w2210_); not marked done: FU-2205 (the signed-in self-report route answers every account how
+      many sockets are open) rides it. No merged round owns it.
       ROUNDS: R01 (two reviews); briefs W2200.
- P9.2 THE MONITORING AND RECORDING QUESTIONS ARE WRITTEN DOWN BEFORE ANYTHING IS KEPT; THE COSTS ARE READ.
+ P9.2 ✅ DONE W2201 THE MONITORING AND RECORDING QUESTIONS ARE WRITTEN DOWN BEFORE ANYTHING IS KEPT; THE COSTS ARE READ.
       [chartered W2600 · W2201, R01 · input s.13, 17, 22; census A16, A18, C3, C6]
       IN FULL: THE MONITORING AND RECORDING QUESTIONS ARE WRITTEN DOWN BEFORE ANYTHING IS KEPT, AND THE COSTS ARE READ,
       NOT GUESSED.
@@ -10895,7 +11024,7 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       test_w2201_the_organisations_monitoring_questions_are_drafted_and_every_cost_figure_is_read_at_its_source. NOT
       YET: the solicitor's answers (after build complete); each later P9 round adds its own completion line.
       ROUNDS: R01 (two reviews); briefs W2201.
- P9.3 A SEAT'S HOLDER IS THE ENTITY'S MEMBER FOR AS LONG AS THE SEAT SAYS; ONE VIEW OF PEOPLE AND AI RESOURCES.
+ P9.3 ✅ DONE W2202 A SEAT'S HOLDER IS THE ENTITY'S MEMBER FOR AS LONG AS THE SEAT SAYS; ONE VIEW OF PEOPLE AND AI RESOURCES.
       [chartered W2600 · W2202, W2203, R02 · input s.4-6; census A14, A15, A17; seams 9, 10, 16]
       IN FULL: A SEAT'S HOLDER IS THE ENTITY'S MEMBER, FOR AS LONG AS THE SEAT SAYS, AND THE ENTITY SEES ITS PEOPLE AND
       AI RESOURCES TOGETHER WITHOUT A NEW REGISTRY.
@@ -10922,6 +11051,14 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       NOT: payroll fields, contact details, availability, performance, or anything typed about a person beyond (1).
       CONSOLIDATED 2026-12-04 (W2600): pages use palette names or tokens only, no raw hex (checked by W2403 once D02
       lands).
+      BUILT (merged round R02, W2202 and W2203, landed 2026-12-05; this completion line written by the P6 and P9 records
+      audit, 2026-12-13): (1)-(3) seat terms on P5.8's fill (MQ5's fields only, a planted extra key refused), the states
+      with every fact kept, members(vsb_id) read at each request and authority ending at the next read, held by
+      test_w2202_; the isolation census classes every seat route DRIVEN through the vsb_id recipe (route_inventory.py;
+      the seat_id kind's own line still reads not driven, though no route rests on it); (4)-(5) the organisation view
+      (agentic_core/org/view.py, mounted once in VSBCockpit): vacant shown vacant, AI seats by role key with the
+      capability census's values, no model id, an administrator without a seat answered as for nothing, held by
+      test_w2203_ and OrganisationView.test.tsx. Rows FU-2218 and FU-2219 closed by W2202. NOT YET: nothing.
       ROUNDS: R02 (two reviews); briefs W2202, W2203.
  P9.4 CHANNELS AND MESSAGES THAT PERSIST, ORDER, NEVER DUPLICATE, CATCH UP, AND CLOSE WHEN AUTHORITY ENDS.
       [chartered W2600 · W2204, R03 · input s.7; census C2, C7]
@@ -10952,6 +11089,12 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       CONSOLIDATED 2026-12-04 (W2600): MQ7 (answered as recommended, ruled 4 Dec): an administrator is not a reader of
       messages (a disclosure request is answered by the Owner reading the store by hand, recorded); no read receipts,
       typing, presence or last-seen; attachments wait for a document scanner. Pages use palette names or tokens only.
+      BUILT IN PART (merged round R03, W2204, landed 2026-12-05; completion line by the P6 and P9 records audit,
+      2026-12-13): clauses (1)-(5) and (7)-(10), held by test_w2204_ (the full lifecycle of the ACCEPT driven with
+      sign-in on in two made-up entities), H44 sited in agentic_core/api/comms.py; clause (6) answers with its sentence,
+      the form MQ16 allows while inter-entity channels are not built (FU-2734). FU-2257 closed by W2204, FU-2259 by
+      W3112. Not marked done: FU-2816 (a single post still rewrites its channel's whole document, to be fixed before H44
+      is released) and FU-2734 ride it. No merged round owns them.
       ROUNDS: R03 (two reviews); briefs W2204.
  P9.5 ONE NOTIFICATION CENTRE: OPT-IN BY KIND, WORDED AS FACTS, IN-APP ONLY, WITH QUIET PERIODS AND A DIGEST.
       [chartered W2600 · W2205, R04 · input s.7; W1904 clause 3 moved here; seams 13, 14, 19]
@@ -10974,8 +11117,14 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       ruled 4 Dec): W1904 keeps translations; A03, SC12 and W1902 register one kind each and add no adapter; D04 places
       the bell; D03's toaster is feedback on the person's own act only, never a notification; the design and the lab
       add no kind. Pages use palette names or tokens only.
+      BUILT IN PART (merged round R04, W2205, landed 2026-12-06; completion line by the P6 and P9 records audit,
+      2026-12-13): clauses (1)-(5), the one centre with W1904's A1-A5, quiet periods, the digest option and the in-app
+      channel only, H45 sited in agentic_core/api/notifications.py, held by test_w2205_; FU-2273 closed by W2205. Not
+      marked done: FU-2277 (three organisation kinds have no emitter), FU-2278 (the digest is gathered at the first
+      read, not by a job) and FU-2711 (a customer's emergency-access notice is off where the Owner ruled it always on)
+      ride it. No merged round owns them.
       ROUNDS: R04 (two reviews); briefs W2205.
- P9.6 AN AI IN A CHANNEL IS A LABELLED DRAFTER THAT READS MATERIAL AND CHANGES NOTHING.
+ P9.6 ✅ DONE W2206 AN AI IN A CHANNEL IS A LABELLED DRAFTER THAT READS MATERIAL AND CHANGES NOTHING.
       [chartered W2600 · W2206, R09 · input s.7, 8, 17; census C5, C7; seams 6, 8, 18]
       CLAUSES: (1) a member may add an AI role (role key, seam 7) to a channel; the channel shows it as AI, never as a
       person; removing it is one act by any member; (2) the AI reads only the messages of that channel it is asked
@@ -10992,6 +11141,12 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       NOT: AI-to-AI channels; an AI that acts.
       CONSOLIDATED 2026-12-04 (W2600): model calls go through ai/gateway.py only (no second wrapper); MQ12 (answered as
       recommended, ruled 4 Dec).
+      BUILT (merged round G17, R09, W2206, landed 2026-12-12; completion line by the P6 and P9 records audit,
+      2026-12-13): (1)-(6) an AI role a member adds and any member removes, shown as AI and never in members(vsb_id); it
+      reads only the named messages of its own channel, as material in one fenced block; a classified payload refused
+      before any call; no outside call; every post labelled with the ids it read and the call envelope; the typed
+      envelope refuses an AI asking for anything but a draft (agentic_core/org/ai_participant.py, envelope.py). Held by
+      test_w2206_ (integration_tests/test_g17_org.py; the matrix's row for it). NOT YET: nothing.
       ROUNDS: R09 (two reviews); briefs W2206.
  P9.7 A MEETING IS A RECORD: AGENDA, TYPED NOTES, A DRAFT THAT STAYS A DRAFT, DECISIONS, CHECKED ACTIONS.
       [chartered W2600 · W2207, W2208; R04 (W2207), R05 (W2208) · input s.5, 8, 14; seams 15]
@@ -11013,6 +11168,14 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       marked decided; an invalid CCA request is refused by change_control's own checks and the minutes say so; an
       assignment whose output fails its criterion stays open; a non-member of the entity gets 404 on each record.
       NOT: attendance recorded per person beyond the person's own "joined"; a decision made by an AI.
+      BUILT IN PART (merged round R04, W2207, landed 2026-12-06, and G17, R05, W2208, landed 2026-12-12; completion line
+      by the P6 and P9 records audit, 2026-12-13): (1)-(6) meetings, agenda by record id, typed notes and an AI draft
+      that stays a draft until a named member adopts it, decisions only as Board or Change Control records
+      (agentic_core/org/meetings.py), held by test_w2207_; (7)-(8) assignments as organisation commissions accepted only
+      by a named person's check (agentic_core/org/assignments.py), held by test_w2208_
+      (integration_tests/test_g17_org.py); FU-2274 and FU-2275 closed. Not marked done: FU-2276 (the draft's material
+      rule awaits N05's block) and FU-2279 (a meeting's chat channel does not name its meeting) ride it. No merged round
+      owns them.
       ROUNDS: R04 (two reviews); R05 (two reviews); briefs W2207, W2208.
  P9.8 LIVE MEETINGS ON A SHARED, DOMAIN-NEUTRAL LIVE CORE, AND RECORDINGS AND TRANSCRIPTS HELD FOR A POLICY.
       [chartered W2600 · W2213, W2214, R08 · input s.8, 17, 22; census C2, C3, C6; seam 22]
@@ -11037,8 +11200,14 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       CONSOLIDATED 2026-12-04 (W2600): one domain-neutral live core, agentic_core/live/, shared with the vision's live
       sessions (W1916), built by whichever starts first; MQ15 (answered as recommended, ruled 4 Dec): no media relay
       now (if hosted later, audio only by default, 0.5 GB a month).
+      BUILT IN PART (merged round G17, R08, W2213 and W2214, landed 2026-12-12; completion line by the P6 and P9 records
+      audit, 2026-12-13): the neutral live core agentic_core/live/ (seam 22); invitees join browser to browser with host
+      candidates only and no relay; connectivity kept as counts; the store held behind H15 (capture held for every
+      account, synthetic fills only, consent per participant, erasure reaching what derives from a person). Held by
+      test_w2213_ (two guards) and test_w2214_ (integration_tests/test_g17_org.py; the matrix's three rows for it). Not
+      marked done: clause (2)'s screen share and whiteboard wait for W1917 (FU-2718), which no merged round owns.
       ROUNDS: R08 (two reviews); briefs W2213, W2214.
- P9.9 THE ENTITY'S OWN KNOWLEDGE: VERSIONED, SEARCHED INSIDE MEMBERSHIP, AI ANSWERS SOURCED, REVOCATION REACHING ALL.
+ P9.9 ✅ DONE W2209 THE ENTITY'S OWN KNOWLEDGE: VERSIONED, SEARCHED INSIDE MEMBERSHIP, AI ANSWERS SOURCED, REVOCATION REACHING ALL.
       [chartered W2600 · W2209, R05 · input s.11; census C8; seams 18, 21]
       IN FULL: THE ENTITY'S OWN KNOWLEDGE: VERSIONED RECORDS, SEARCH INSIDE MEMBERSHIP, AI ANSWERS THAT SAY WHAT EACH
       SENTENCE RESTS ON, AND REVOCATION THAT REACHES EVERYTHING DERIVED.
@@ -11055,8 +11224,14 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       labelled.
       CONSOLIDATED 2026-12-04 (W2600): the entity's knowledge is not merged with ATS's known errors (P8.12) or
       science's evidence (P10.3): different subjects and owners, each in the retention register and erasure's one hook.
+      BUILT (merged round G17, R05, W2209, landed 2026-12-12; completion line by the P6 and P9 records audit,
+      2026-12-13): (1)-(5) knowledge records with kind, version, author, scope, review-by and source; lexical search
+      inside membership, no vector index; AI answers labelling each sentence and refusing one nothing supports; a
+      withdrawn record gone from search and from cached answers at the next read; a planted instruction read as material
+      only (agentic_core/org/knowledge.py). Held by test_w2209_ (integration_tests/test_g17_org.py; the matrix's row for
+      it). NOT YET: nothing.
       ROUNDS: R05 (two reviews); briefs W2209.
- P9.10 COMMUNITIES OF PRACTICE, MENTORING, CHALLENGES AND PATHWAYS, WITH NOBODY GRADED.
+ P9.10 ✅ DONE W2210 COMMUNITIES OF PRACTICE, MENTORING, CHALLENGES AND PATHWAYS, WITH NOBODY GRADED.
       [chartered W2600 · W2210, R06 · input s.10, 12]
       CLAUSES: (1) a community is a channel kind members join and leave by their own act; (2) mentoring: both parties
       opt in, the mentor's declared expertise is "declared, not verified", a plan and notes the mentee owns and may
@@ -11084,7 +11259,7 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       field 422). One erasure hook row, org_g28. Held by test_w2210_ (five guards in integration_tests/test_g28_org2.py)
       and the rendered tests Community.test.tsx and Mentoring.test.tsx. NOT YET: nothing.
       ROUNDS: R06 (two reviews); briefs W2210.
- P9.11 A VIRTUAL HEADQUARTERS IN TWO DIMENSIONS WHOSE EVERY ROOM OPENS SOMETHING REAL OR SAYS IT IS NOT BUILT.
+ P9.11 ✅ DONE W2211 A VIRTUAL HEADQUARTERS IN TWO DIMENSIONS WHOSE EVERY ROOM OPENS SOMETHING REAL OR SAYS IT IS NOT BUILT.
       [chartered W2600 · W2211, R06 · input s.9]
       CLAUSES: (1) a 2D plan of the entity's rooms (the Chief's office, boardroom, operations, departments, academy,
       library, labs, studios, quality, build-to-order), each a link to a real page or the sentence "not built"; (2)
@@ -11119,6 +11294,8 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       YET: drawing in VR (FU-2733); a supplied model (FU-2217, the Owner's); the three outside-reading rows that rode
       this round (P5.19's physical-assets sources, P5.12's framework and admissions pages) stay open: nothing connects
       outward, so no publisher's page was read.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not marked done: FU-2733 (the VR entry draws nothing until a
+      model is supplied; FU-2217 is the Owner's) rides it. No merged round owns it.
       ROUNDS: R07 (one review); briefs W2212.
  P9.13 THE AI CEO OBSERVES THE ORGANISATION IN COUNTS AND PROPOSES WORK; IT NEVER ACTS ON A PERSON.
       [chartered W2600 · W2215, R09 · input s.14; seams 15, 20]
@@ -11133,6 +11310,12 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       appears as a commission and nothing else changes.
       CONSOLIDATED 2026-12-04 (W2600): the AI CEO's observations are not merged with ATS's platform observations: both
       are scheduled through the one job store (P7.7).
+      BUILT IN PART (merged round G17, R09, W2215, landed 2026-12-12; completion line by the P6 and P9 records audit,
+      2026-12-13): observations as counts at read, a proposal filed as an organisation commission at the owner's word,
+      every act on a person refused, no body read, stopping with the loop's suspension
+      (agentic_core/org/observations.py). Held by test_w2215_ (integration_tests/test_g17_org.py; the matrix's row for
+      it). Not marked done: FU-2717 (the observations are not scheduled through the one job store) rides it. No merged
+      round owns it.
       ROUNDS: R09 (two reviews); briefs W2215.
  P9.14 A NEW ENTITY INHERITS THE CODE OF AN ORGANISATION, NEVER ANOTHER'S DATA.
       [chartered W2600 · W2216, R10 · input s.16; seams 11, 17]
@@ -11151,6 +11334,9 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       /api/v1/org/{vsb_id}/inheritance); never inherited: members, messages, transcripts, knowledge, assignments, pay
       runs, private records, credentials, governance privileges; lab: not eligible until the Owner says. Held by
       test_w2216_. NOT YET: inter-entity channels; seam 17's text.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): not marked done: FU-2736 (seam 17's text is not in the tree),
+      FU-2580 (the assurance profile is not carried by clone, succession and closure) and FU-2623 (an entity's
+      commission has no job kind) ride it, with inter-entity channels (P9.4's row). No merged round owns them.
       ROUNDS: R10 (two reviews); briefs W2216.
  P9.15 THE ALPHA/BETA LOOP, THE 24-ROW MATRIX AS GUARDS, AND P9'S COMPLETION RECORD.
       [chartered W2600 · W2217, R10 · input s.20, 21, 24-28; census C1, C9]
@@ -11169,6 +11355,10 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       which wrote none here: each still names no guard in this block, though the matrix's rows cite them); the
       journey drives /establish end to end for Beta; MQ21's solicitor questions after build complete. Nothing here
       claims compliance.
+      PROGRESS (the P6 and P9 records audit, 2026-12-13): the completion lines of P9.3 to P9.9 and P9.13 are now written
+      above, each citing its guard, and P9.2, P9.3, P9.6, P9.9, P9.10 and P9.11 are marked done. Not marked done:
+      FU-2735 (the journey makes Beta through the genesis hook, not by driving /establish) rides it, and P9.1, P9.4,
+      P9.5, P9.7, P9.8 and P9.12-P9.14 stay open on their rows. No merged round owns them.
       ROUNDS: R10 (two reviews); briefs W2217.
  COMPLETE when P9.1-P9.15 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.

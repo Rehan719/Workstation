@@ -1523,16 +1523,18 @@
     "test_w1900_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.2",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1900_",
+    "test_w1949_",
+    "test_w2205_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.3",
@@ -1543,26 +1545,29 @@
     "test_w1906_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.4",
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1905_",
     "test_w1908_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.5",
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1777_",
+    "test_w1778_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.6",
@@ -1573,7 +1578,7 @@
     "test_w1911_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.7",
@@ -1582,16 +1587,18 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.8",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w2213_",
+    "test_w2214_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.9",
@@ -1601,16 +1608,17 @@
     "test_w1918_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.10",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w1958_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.11",
@@ -1620,7 +1628,7 @@
     "test_w1786_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.12",
@@ -1629,7 +1637,7 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.13",
@@ -1638,16 +1646,17 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.14",
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w3400_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.15",
@@ -1658,7 +1667,7 @@
     "test_w1717_",
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.16",
@@ -1670,7 +1679,7 @@
     "test_w1951_",
     "test_w1952_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.17",
@@ -1679,7 +1688,7 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.18",
@@ -1688,7 +1697,8 @@
    "guards": [
     "test_w1949_",
     "test_w1956_",
-    "test_w1957_"
+    "test_w1957_",
+    "test_w1957b_"
    ],
    "open_rows": 1
   },
@@ -1700,9 +1710,10 @@
     "test_w1717_",
     "test_w1949_",
     "test_w1950_",
-    "test_w1958_"
+    "test_w1958_",
+    "test_w2808_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P6.20",
@@ -1710,7 +1721,8 @@
    "done_by": null,
    "guards": [
     "test_w1949_",
-    "test_w1950_"
+    "test_w1950_",
+    "test_w2702_"
    ],
    "open_rows": 0
   },
@@ -2079,7 +2091,7 @@
   {
    "id": "P9.2",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2201",
    "guards": [
     "test_w2200_",
     "test_w2201_",
@@ -2090,7 +2102,7 @@
   {
    "id": "P9.3",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2202",
    "guards": [
     "test_w2202_",
     "test_w2203_",
@@ -2106,7 +2118,8 @@
    "guards": [
     "test_w2204_",
     "test_w2216_",
-    "test_w2600_"
+    "test_w2600_",
+    "test_w3112_"
    ],
    "open_rows": 2
   },
@@ -2124,7 +2137,7 @@
   {
    "id": "P9.6",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2206",
    "guards": [
     "test_w2206_",
     "test_w2600_"
@@ -2156,7 +2169,7 @@
   {
    "id": "P9.9",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2209",
    "guards": [
     "test_w2209_",
     "test_w2600_"
@@ -2166,7 +2179,7 @@
   {
    "id": "P9.10",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2210",
    "guards": [
     "test_w1777_",
     "test_w2210_",
@@ -2177,7 +2190,7 @@
   {
    "id": "P9.11",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W2211",
    "guards": [
     "test_w2211_",
     "test_w2600_"
@@ -5227,7 +5240,10 @@
   },
   {
    "slice": "economy",
-   "requirements": [],
+   "requirements": [
+    "P9.4",
+    "P9.5"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"
