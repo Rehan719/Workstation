@@ -88,16 +88,16 @@ const fetchSpecs = () => apiJson<SpecList>('/api/v1/resources/specifications');
 const OUTCOMES = ['produced', 'read', 'assessed', 'specified', 'narrated'];
 const VERDICT_WORD: Record<string, string> = { met: 'met', unmet: 'NOT met', not_assessed: 'not assessed' };
 const VERDICT_STYLE: Record<string, string> = {
-  met: 'border-emerald-500/30 text-emerald-300',
-  unmet: 'border-rose-500/40 text-rose-300',
-  not_assessed: 'border-slate-600 text-slate-400',
+  met: 'border-emerald-500/30 text-ok',
+  unmet: 'border-rose-500/40 text-danger',
+  not_assessed: 'border-strong text-ink-muted',
 };
 const asText = (v: unknown): string => (typeof v === 'string' ? v : JSON.stringify(v));
 
 const STATE_STYLE: Record<string, string> = {
-  available: 'border-emerald-500/30 text-emerald-300',
-  prompt_stage_only: 'border-amber-500/40 text-amber-300',
-  not_checked: 'border-slate-600 text-slate-400',
+  available: 'border-emerald-500/30 text-ok',
+  prompt_stage_only: 'border-amber-500/40 text-warn',
+  not_checked: 'border-strong text-ink-muted',
 };
 const STATE_WORD: Record<string, string> = {
   available: 'fabric can run it',
@@ -271,36 +271,36 @@ export function InstrumentCellPanel() {
   };
 
   return (
-    <section data-testid="instrument-cell" className="p-5 rounded-2xl border border-slate-800 bg-slate-950/60 space-y-4">
+    <section data-testid="instrument-cell" className="p-5 rounded-2xl border border-subtle bg-overlay/60 space-y-4">
       <div>
-        <h2 className="text-sm font-black uppercase tracking-widest text-white">Instrument Cell</h2>
-        <p className="text-[11px] text-slate-400 mt-1">
+        <h2 className="text-sm font-semibold text-ink">Instrument Cell</h2>
+        <p className="text-xs text-ink-muted mt-1">
           Which resources the fabric can run now, and a proposal for an objective. A proposal saves nothing and runs nothing.
         </p>
       </div>
-      {availErr && <p role="alert" data-testid="cell-availability-error" className="text-[11px] text-rose-400">{availErr}</p>}
+      {availErr && <p role="alert" data-testid="cell-availability-error" className="text-xs text-danger">{availErr}</p>}
 
       {avail && (
         <div data-testid="cell-availability" className="space-y-2">
-          <p className="text-[11px] text-slate-300">
+          <p className="text-xs text-ink-secondary">
             {Object.entries(avail.counts).map(([k, v]) => `${v} ${STATE_WORD[k] ?? k}`).join(' · ')} — of {avail.total} registered.
           </p>
-          <p className="text-[10px] text-slate-500">{avail.basis}</p>
+          <p className="text-xs text-ink-muted">{avail.basis}</p>
           {Array.isArray(avail.available_without_engine) && avail.available_without_engine.length > 0 && (
-            <p data-testid="cell-available-without-engine" className="text-[10px] text-amber-300/90">
+            <p data-testid="cell-available-without-engine" className="text-xs text-warn">
               {avail.available_without_engine.length} of the available run no engine when composed: {avail.available_without_engine.join(', ')}.
             </p>
           )}
           {avail.checked_counts && (
-            <p data-testid="cell-checked" className="text-[11px] text-slate-300">
+            <p data-testid="cell-checked" className="text-xs text-ink-secondary">
               Checked against what each declares it needs: {Object.entries(avail.checked_counts).map(([k, v]) => `${v} ${CHECKED_WORD[k] ?? k}`).join(' · ')}.
-              <span className="block text-[10px] text-slate-500">{avail.needs_basis}</span>
+              <span className="block text-xs text-ink-muted">{avail.needs_basis}</span>
             </p>
           )}
           {(avail.resources ?? []).filter(r => r.needs_state === 'unmet').length > 0 && (
             <ul data-testid="cell-needs-unmet" className="space-y-1">
               {avail.resources.filter(r => r.needs_state === 'unmet').map(r => (
-                <li key={r.id} className="text-[11px] px-2 py-1 rounded-lg border border-rose-500/40 text-rose-300">
+                <li key={r.id} className="text-xs px-2 py-1 rounded-lg border border-rose-500/40 text-danger">
                   <span className="font-bold">{r.name}</span> — unavailable. {r.needs_basis}
                 </li>
               ))}
@@ -309,7 +309,7 @@ export function InstrumentCellPanel() {
           {notRunnable.length > 0 && (
             <ul className="space-y-1">
               {notRunnable.map(r => (
-                <li key={r.id} className={`text-[11px] px-2 py-1 rounded-lg border ${STATE_STYLE[r.state] ?? STATE_STYLE.not_checked}`}>
+                <li key={r.id} className={`text-xs px-2 py-1 rounded-lg border ${STATE_STYLE[r.state] ?? STATE_STYLE.not_checked}`}>
                   <span className="font-bold">{r.name}</span> — {STATE_WORD[r.state] ?? r.state}. {r.reason}
                 </li>
               ))}
@@ -318,23 +318,23 @@ export function InstrumentCellPanel() {
           {avail.declaration_defects.length > 0 && (
             <ul data-testid="cell-declaration-defects" className="space-y-1">
               {avail.declaration_defects.map(d => (
-                <li key={d.id} className="text-[11px] px-2 py-1 rounded-lg border border-rose-500/40 text-rose-300">
+                <li key={d.id} className="text-xs px-2 py-1 rounded-lg border border-rose-500/40 text-danger">
                   <span className="font-bold">{d.id}</span> — {d.basis}
                 </li>
               ))}
             </ul>
           )}
-          <button type="button" onClick={() => setShowAll(v => !v)} className="text-[10px] text-sky-400 underline underline-offset-2">
+          <button type="button" onClick={() => setShowAll(v => !v)} className="text-xs text-info underline underline-offset-2">
             {showAll ? 'Hide' : 'Show'} all {avail.total}
           </button>
           {showAll && (
             <ul className="grid grid-cols-1 @[640px]:grid-cols-2 gap-1">
               {avail.resources.map(r => (
-                <li key={r.id} className={`text-[10px] px-2 py-1 rounded-lg border ${STATE_STYLE[r.state] ?? STATE_STYLE.not_checked}`}>
+                <li key={r.id} className={`text-xs px-2 py-1 rounded-lg border ${STATE_STYLE[r.state] ?? STATE_STYLE.not_checked}`}>
                   {r.name} — {STATE_WORD[r.state] ?? r.state}
                   {r.needs_state ? ` · ${NEED_WORD[r.needs_state] ?? r.needs_state}` : ''}
                   {(r.needs_narrowed ?? []).map(n => (
-                    <span key={n.needs} data-testid="cell-listed-narrowed" className="block text-amber-300">Here, without {n.needs}: {n.why}</span>
+                    <span key={n.needs} data-testid="cell-listed-narrowed" className="block text-warn">Here, without {n.needs}: {n.why}</span>
                   ))}
                 </li>
               ))}
@@ -345,30 +345,30 @@ export function InstrumentCellPanel() {
 
       <div className="space-y-2">
         <input value={objective} onChange={e => setObjective(e.target.value)} placeholder="Objective"
-          aria-label="Objective" className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[12px] text-white" />
+          aria-label="Objective" className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink" />
         <input value={reqs} onChange={e => setReqs(e.target.value)} placeholder="Required capabilities, comma-separated (leave empty for suggestions)"
-          aria-label="Required capabilities" className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[12px] text-white" />
+          aria-label="Required capabilities" className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink" />
         <button type="button" disabled={busy || !objective.trim()} onClick={() => propose(stated)}
-          className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-sky-300 text-[11px] font-bold disabled:opacity-40">
+          className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
           {busy ? 'Working…' : stated.length ? 'Propose a set' : 'Suggest requirements'}
         </button>
-        {proposeErr && <p role="alert" data-testid="cell-propose-error" className="text-[11px] text-rose-400">{proposeErr}</p>}
+        {proposeErr && <p role="alert" data-testid="cell-propose-error" className="text-xs text-danger">{proposeErr}</p>}
       </div>
 
       {proposal && (
-        <div data-testid="cell-proposal" className="space-y-2 p-3 rounded-xl border border-slate-800">
-          <p className="text-[11px] text-amber-300">{proposal.what_this_is}</p>
+        <div data-testid="cell-proposal" className="space-y-2 p-3 rounded-xl border border-subtle">
+          <p className="text-xs text-warn">{proposal.what_this_is}</p>
           {!proposal.requirements_confirmed && (
             <>
-              <p className="text-[10px] text-slate-500">{proposal.suggestion_basis}</p>
+              <p className="text-xs text-ink-muted">{proposal.suggestion_basis}</p>
               {(proposal.suggested_requirements ?? []).length === 0
-                ? <p className="text-[11px] text-slate-300">No capability tag appears in that objective. State the capabilities you need.</p>
+                ? <p className="text-xs text-ink-secondary">No capability tag appears in that objective. State the capabilities you need.</p>
                 : (
                   <div className="flex flex-wrap gap-1">
                     {(proposal.suggested_requirements ?? []).map(s => (
                       <button key={s.capability} type="button"
                         onClick={() => setReqs(prev => (prev.trim() ? `${prev}, ${s.capability}` : s.capability))}
-                        className="text-[10px] px-2 py-0.5 rounded-full border border-slate-700 text-slate-300">
+                        className="text-xs px-2 py-0.5 rounded-full border border-subtle text-ink-secondary">
                         + {s.capability}
                       </button>
                     ))}
@@ -378,37 +378,37 @@ export function InstrumentCellPanel() {
           )}
           {proposal.selection && (
             <>
-              <p className="text-[10px] text-slate-500">{proposal.selection.method}</p>
+              <p className="text-xs text-ink-muted">{proposal.selection.method}</p>
               {proposal.selection.selected.length === 0 && (
-                <p className="text-[11px] text-slate-300">No available resource covers what was stated.</p>
+                <p className="text-xs text-ink-secondary">No available resource covers what was stated.</p>
               )}
               <ul className="space-y-1">
                 {proposal.selection.selected.map(s => (
-                  <li key={s.id} className="text-[11px] px-2 py-1 rounded-lg border border-emerald-500/30 text-slate-200">
+                  <li key={s.id} className="text-xs px-2 py-1 rounded-lg border border-emerald-500/30 text-ink-secondary">
                     <span className="font-bold">{s.name}</span> — covers {s.covers.join(', ')}. {s.contract.when_run}.
-                    <span className="block text-[10px] text-slate-500">What it persists: {s.contract.persists_basis}</span>
+                    <span className="block text-xs text-ink-muted">What it persists: {s.contract.persists_basis}</span>
                     {s.availability.needs_state === 'not_declared' && (
-                      <span data-testid="cell-needs-not-declared" className="block text-[10px] text-amber-300">
+                      <span data-testid="cell-needs-not-declared" className="block text-xs text-warn">
                         Its needs are not declared: it is proposed because the fabric has a handler for it, and nothing else about it was checked.
                       </span>
                     )}
                     {(s.availability.needs_per_run ?? []).length > 0 && (
-                      <span data-testid="cell-needs-per-run" className="block text-[10px] text-amber-300">
+                      <span data-testid="cell-needs-per-run" className="block text-xs text-warn">
                         Runs nothing unless configured: {(s.availability.needs_per_run ?? []).join(', ')}.
                       </span>
                     )}
                     {(s.availability.needs_narrowed ?? []).map(n => (
-                      <span key={n.needs} data-testid="cell-needs-narrowed" className="block text-[10px] text-amber-300">
+                      <span key={n.needs} data-testid="cell-needs-narrowed" className="block text-xs text-warn">
                         Here, without {n.needs}: {n.why}
                       </span>
                     ))}
                     {(s.availability.endpoint_state === 'not_served' || s.availability.endpoint_state === 'method_mismatch') && (
-                      <span data-testid="cell-endpoint-defect" className="block text-[10px] text-rose-300">
+                      <span data-testid="cell-endpoint-defect" className="block text-xs text-danger">
                         Its declaration is wrong: {s.availability.endpoint_basis}. The fabric runs this resource in-process and does not call that address, so it can still run.
                       </span>
                     )}
                     {(proposal.alternatives?.[s.id] ?? []).length > 0 && (
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-xs text-ink-muted">
                         Declared equivalent: {(proposal.alternatives?.[s.id] ?? []).map(a => `${a.id} (${STATE_WORD[a.availability] ?? a.availability})`).join(', ')}
                       </span>
                     )}
@@ -416,55 +416,55 @@ export function InstrumentCellPanel() {
                 ))}
               </ul>
               {proposal.selection.uncovered.length > 0 && (
-                <p data-testid="cell-uncovered" className="text-[11px] text-rose-300">
-                  Not covered by anything: {proposal.selection.uncovered.join(', ')}. <span className="text-slate-500">{proposal.selection.uncovered_basis}</span>
+                <p data-testid="cell-uncovered" className="text-xs text-danger">
+                  Not covered by anything: {proposal.selection.uncovered.join(', ')}. <span className="text-ink-muted">{proposal.selection.uncovered_basis}</span>
                 </p>
               )}
               {proposal.selection.excluded.length > 0 && (
                 <ul className="space-y-1">
                   {proposal.selection.excluded.map(x => (
-                    <li key={x.id} className="text-[10px] text-slate-500">Left out — {x.id}: {x.because}</li>
+                    <li key={x.id} className="text-xs text-ink-muted">Left out — {x.id}: {x.because}</li>
                   ))}
                 </ul>
               )}
-              {proposal.alternatives_basis && <p className="text-[10px] text-slate-500">{proposal.alternatives_basis}</p>}
+              {proposal.alternatives_basis && <p className="text-xs text-ink-muted">{proposal.alternatives_basis}</p>}
             </>
           )}
-          <p className="text-[10px] text-slate-600">
+          <p className="text-xs text-ink-muted">
             Limit: {proposal.limits.max_stages} resources per proposal (ceiling {proposal.limits.ceiling} — {proposal.limits.ceiling_basis}). {proposal.limits.attempts_basis}.
           </p>
           {proposal.selection && proposal.selection.selected.length > 0 && (
-            <div data-testid="cell-keep" className="space-y-2 pt-2 border-t border-slate-800">
-              <p className="text-[11px] font-bold text-slate-200">Keep this proposal as a specification</p>
-              <p className="text-[10px] text-slate-500">
+            <div data-testid="cell-keep" className="space-y-2 pt-2 border-t border-subtle">
+              <p className="text-xs font-bold text-ink-secondary">Keep this proposal as a specification</p>
+              <p className="text-xs text-ink-muted">
                 Keeping records the objective, the requirements, the criteria below and the proposed resources, with a digest of that content. It runs nothing. A kept specification is never edited: keeping a changed one makes a new version.
               </p>
               {proposal.selection.selected.map(s => (
-                <label key={s.id} className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+                <label key={s.id} className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
                   <span className="font-mono">{s.id}</span>
-                  <span className="text-[10px] text-slate-500">must end</span>
+                  <span className="text-xs text-ink-muted">must end</span>
                   <select value={specWant[s.id] ?? ''} aria-label={`Required outcome of ${s.id} in the specification`}
                     onChange={e => { const v = e.target.value; setSpecWant(w => ({ ...w, [s.id]: v })); }}
-                    className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-white">
+                    className="px-2 py-1 rounded-lg bg-surface border border-subtle text-xs text-ink">
                     <option value="">no criterion</option>
                     {OUTCOMES.map(o => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </label>
               ))}
-              <label className="flex items-center gap-2 text-[11px] text-slate-300">
+              <label className="flex items-center gap-2 text-xs text-ink-secondary">
                 <input type="checkbox" checked={specGate} onChange={e => setSpecGate(e.target.checked)} /> the quality gate passed
               </label>
               <textarea value={specText} onChange={e => setSpecText(e.target.value)} rows={2} aria-label="Other acceptance criteria"
                 placeholder="Other acceptance criteria, one per line. Nothing here can read a run against a sentence, so each will be recorded as not assessed."
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[12px] text-white" />
+                className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink" />
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={specBusy} onClick={() => keepSpec(null)}
-                  className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-sky-300 text-[11px] font-bold disabled:opacity-40">
+                  className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
                   {specBusy ? 'Working...' : 'Keep as a new specification'}
                 </button>
                 {specDetail && specDetail.is_latest && (
                   <button type="button" disabled={specBusy} onClick={() => keepSpec(specDetail.id)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 text-[11px] font-bold disabled:opacity-40">
+                    className="px-3 py-1.5 rounded-lg border border-subtle text-ink-secondary text-xs font-bold disabled:opacity-40">
                     Keep as the next version of {specDetail.id}
                   </button>
                 )}
@@ -474,50 +474,50 @@ export function InstrumentCellPanel() {
         </div>
       )}
 
-      <div data-testid="cell-specifications" className="space-y-2 p-3 rounded-xl border border-slate-800">
-        <p className="text-[11px] font-bold text-slate-200">Kept specifications</p>
-        {specErr && <p role="alert" data-testid="cell-spec-error" className="text-[11px] text-rose-400">{specErr}</p>}
-        {specMsg && <p data-testid="cell-spec-message" className="text-[11px] text-emerald-300">{specMsg}</p>}
-        {specsUnlisted && <p role="alert" data-testid="cell-specs-unlisted" className="text-[11px] text-rose-400">{specsUnlisted}</p>}
+      <div data-testid="cell-specifications" className="space-y-2 p-3 rounded-xl border border-subtle">
+        <p className="text-xs font-bold text-ink-secondary">Kept specifications</p>
+        {specErr && <p role="alert" data-testid="cell-spec-error" className="text-xs text-danger">{specErr}</p>}
+        {specMsg && <p data-testid="cell-spec-message" className="text-xs text-ok">{specMsg}</p>}
+        {specsUnlisted && <p role="alert" data-testid="cell-specs-unlisted" className="text-xs text-danger">{specsUnlisted}</p>}
         {specsListed && specs.length === 0 && <p className="text-[11px] text-slate-400">No specification has been kept.</p>}
         <ul className="space-y-1">
           {specs.map(s => (
-            <li key={s.id} className="text-[11px] px-2 py-1 rounded-lg border border-slate-800 text-slate-300">
-              <button type="button" onClick={() => openSpec(s.id)} className="font-mono text-sky-400 underline underline-offset-2">{s.id}</button>
+            <li key={s.id} className="text-xs px-2 py-1 rounded-lg border border-subtle text-ink-secondary">
+              <button type="button" onClick={() => openSpec(s.id)} className="font-mono text-info underline underline-offset-2">{s.id}</button>
               {` version ${s.version}, digest ${String(s.digest ?? '').slice(0, 12)}: ${s.objective}`}
-              {s.superseded_by ? <span className="text-amber-300"> Superseded by {s.superseded_by}.</span> : null}
-              {s.digest_ok === false ? <span className="text-rose-300"> Its content no longer has the digest it was kept under.</span> : null}
+              {s.superseded_by ? <span className="text-warn"> Superseded by {s.superseded_by}.</span> : null}
+              {s.digest_ok === false ? <span className="text-danger"> Its content no longer has the digest it was kept under.</span> : null}
             </li>
           ))}
         </ul>
         {specDetail && (
-          <div data-testid="cell-spec-detail" className="space-y-1 pt-2 border-t border-slate-800">
-            <p className="text-[11px] text-slate-200">
+          <div data-testid="cell-spec-detail" className="space-y-1 pt-2 border-t border-subtle">
+            <p className="text-xs text-ink-secondary">
               {specDetail.id}, version {specDetail.version}. Kept by {specDetail.saved_by ?? 'not recorded'} at {specDetail.saved_at ?? 'not recorded'}. Digest {specDetail.digest}.
             </p>
-            <p className="text-[11px] text-slate-300">
+            <p className="text-xs text-ink-secondary">
               Objective: {specDetail.objective}. Requirements: {(specDetail.required_capabilities ?? []).join(', ') || 'none'}. Not covered: {(specDetail.uncovered ?? []).join(', ') || 'nothing'}.
             </p>
-            <p className="text-[10px] text-slate-500">{specDetail.selection_rule}</p>
-            <p className="text-[11px] text-slate-300">Criteria: {(specDetail.acceptance_criteria ?? []).map(c => asText(c)).join(' | ') || 'none stated'}</p>
-            <p data-testid="cell-spec-versions" className="text-[10px] text-slate-400">
+            <p className="text-xs text-ink-muted">{specDetail.selection_rule}</p>
+            <p className="text-xs text-ink-secondary">Criteria: {(specDetail.acceptance_criteria ?? []).map(c => asText(c)).join(' | ') || 'none stated'}</p>
+            <p data-testid="cell-spec-versions" className="text-xs text-ink-muted">
               Versions: {(specDetail.versions ?? []).map(v => `${v.version} = ${v.id}, digest ${String(v.digest ?? '').slice(0, 12)}`).join('; ') || 'not listed'}
             </p>
             <ul className="space-y-1">
               {(specDetail.availability_now ?? []).map(a => (
                 <li key={a.id} data-testid="cell-spec-now"
-                  className={`text-[11px] px-2 py-1 rounded-lg border ${a.available ? 'border-emerald-500/30 text-slate-200' : 'border-rose-500/40 text-rose-300'}`}>
+                  className={`text-xs px-2 py-1 rounded-lg border ${a.available ? 'border-emerald-500/30 text-ink-secondary' : 'border-rose-500/40 text-danger'}`}>
                   <span className="font-mono">{a.id}</span>: {a.available ? 'available now' : 'NOT available now'}. {a.because}
                   {a.registration_changed ? ' Its registration is not the one that was proposed.' : ''}
                   {!a.available && (a.equivalents ?? []).length > 0 ? ` Declared equivalent: ${(a.equivalents ?? []).join(', ')}.` : ''}
                 </li>
               ))}
             </ul>
-            <p className="text-[10px] text-slate-500">{specDetail.replay?.basis}</p>
-            {specDetail.replay?.is_reproduction === false && <p data-testid="spec-replay-not-reproduction" className="text-[10px] text-highlight font-bold">Not a reproduction: {specDetail.replay.reproduction_basis}</p>}
+            <p className="text-xs text-ink-muted">{specDetail.replay?.basis}</p>
+            {specDetail.replay?.is_reproduction === false && <p data-testid="spec-replay-not-reproduction" className="text-xs text-highlight font-bold">Not a reproduction: {specDetail.replay.reproduction_basis}</p>}
             <select value={specComp} aria-label="Composition to run this specification through"
               onChange={e => { setSpecComp(e.target.value); setReplay(null); }}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[12px] text-white">
+              className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink">
               <option value="">Pick a saved composition</option>
               {(specDetail.replay?.compositions ?? []).map(c => (
                 <option key={c.id} value={c.id}>
@@ -526,14 +526,14 @@ export function InstrumentCellPanel() {
               ))}
             </select>
             <button type="button" disabled={specBusy || !specComp} onClick={runSpec}
-              className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-sky-300 text-[11px] font-bold disabled:opacity-40">
+              className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
               {specBusy ? 'Working...' : 'Run it again from this specification'}
             </button>
             {replay && (
               <div data-testid="cell-replay" className="space-y-1">
-                {replay.refused && <p className="text-[11px] text-rose-300">{asText(replay.final ?? 'The run was refused.')}</p>}
+                {replay.refused && <p className="text-xs text-danger">{asText(replay.final ?? 'The run was refused.')}</p>}
                 {replay.run_id && (
-                  <p className="text-[11px] text-slate-200">
+                  <p className="text-xs text-ink-secondary">
                     Run {replay.run_id}.{replay.run_record && replay.run_record.persisted === false ? ` Its record was NOT filed: ${replay.run_record.reason ?? 'no reason given'}.` : ''}
                   </p>
                 )}
@@ -544,13 +544,13 @@ export function InstrumentCellPanel() {
         )}
       </div>
 
-      <div data-testid="cell-verify" className="space-y-2 p-3 rounded-xl border border-slate-800">
-        <p className="text-[11px] font-bold text-slate-200">Check a recorded run against stated criteria</p>
-        <p className="text-[10px] text-slate-500">
+      <div data-testid="cell-verify" className="space-y-2 p-3 rounded-xl border border-subtle">
+        <p className="text-xs font-bold text-ink-secondary">Check a recorded run against stated criteria</p>
+        <p className="text-xs text-ink-muted">
           This reads a run that already happened; it runs nothing. A criterion nothing here can read ends as not assessed, and not assessed never counts as met.
         </p>
-        {runsErr && <p role="alert" data-testid="cell-runs-error" className="text-[11px] text-rose-400">{runsErr} No run is listed.</p>}
-        {runsNote && <p className="text-[10px] text-amber-300">{runsNote}</p>}
+        {runsErr && <p role="alert" data-testid="cell-runs-error" className="text-xs text-danger">{runsErr} No run is listed.</p>}
+        {runsNote && <p className="text-xs text-warn">{runsNote}</p>}
         {runsListed && runs.length === 0 && (
           <p className="text-[11px] text-slate-400">No recorded run is listed, so there is nothing to check yet.</p>
         )}
@@ -558,31 +558,31 @@ export function InstrumentCellPanel() {
           <>
             <select value={runId} aria-label="Run to check"
               onChange={e => { setRunId(e.target.value); setWant({}); setVerdict(null); setVErr(''); }}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[12px] text-white">
+              className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink">
               <option value="">Pick a recorded run…</option>
               {runs.map(r => <option key={r.run_id} value={r.run_id}>{r.run_id} — {r.name} — {r.created_at}</option>)}
             </select>
             {(pickedRun?.real_resources ?? []).map(rr => (
-              <label key={rr.resource} className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+              <label key={rr.resource} className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
                 <span className="font-mono">{rr.resource}</span>
-                {rr.alternative_for && <span className="text-[10px] text-amber-300">stand-in for {rr.alternative_for} — not composed</span>}
-                <span className="text-[10px] text-slate-500">recorded: {rr.outcome ?? 'not recorded'} · must be</span>
+                {rr.alternative_for && <span className="text-xs text-warn">stand-in for {rr.alternative_for} — not composed</span>}
+                <span className="text-xs text-ink-muted">recorded: {rr.outcome ?? 'not recorded'} · must be</span>
                 <select value={want[rr.resource] ?? ''} aria-label={`Required outcome of ${rr.resource}`}
                   onChange={e => { const v = e.target.value; setWant(w => ({ ...w, [rr.resource]: v })); }}
-                  className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-white">
+                  className="px-2 py-1 rounded-lg bg-surface border border-subtle text-xs text-ink">
                   <option value="">no criterion</option>
                   {OUTCOMES.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </label>
             ))}
-            <label className="flex items-center gap-2 text-[11px] text-slate-300">
+            <label className="flex items-center gap-2 text-xs text-ink-secondary">
               <input type="checkbox" checked={wantGate} onChange={e => setWantGate(e.target.checked)} /> the quality gate passed
             </label>
             <textarea value={freeText} onChange={e => setFreeText(e.target.value)} rows={2} aria-label="Other criteria"
               placeholder="Other criteria, one per line. Nothing here can read a run against a sentence, so each is recorded as not assessed."
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[12px] text-white" />
+              className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink" />
             <button type="button" disabled={vBusy || !runId} onClick={verify}
-              className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-sky-300 text-[11px] font-bold disabled:opacity-40">
+              className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
               {vBusy ? 'Working…' : 'Check the run'}
             </button>
           </>
@@ -591,36 +591,36 @@ export function InstrumentCellPanel() {
           <div data-testid="cell-run-specification" className="space-y-1">
             <ProposedVsExecuted link={pickedRun.specification} />
             <button type="button" disabled={vBusy} onClick={verifyKept}
-              className="px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 text-[11px] font-bold disabled:opacity-40">
+              className="px-3 py-1.5 rounded-lg border border-subtle text-ink-secondary text-xs font-bold disabled:opacity-40">
               Check it against the criteria kept with its specification
             </button>
           </div>
         )}
-        {vErr && <p role="alert" data-testid="cell-verify-error" className="text-[11px] text-rose-400">{vErr}</p>}
+        {vErr && <p role="alert" data-testid="cell-verify-error" className="text-xs text-danger">{vErr}</p>}
         {verdict && (
           <div data-testid="cell-verdict" className="space-y-1">
-            <p className="text-[11px] text-slate-200">
+            <p className="text-xs text-ink-secondary">
               Run {verdict.run_id}: {verdict.counts.met ?? 0} met · {verdict.counts.unmet ?? 0} not met · {verdict.counts.not_assessed ?? 0} not assessed — {verdict.all_met ? 'every stated criterion was assessed and met' : 'NOT every stated criterion is met'}.
             </p>
-            <p className="text-[10px] text-slate-500">{verdict.all_met_basis}</p>
+            <p className="text-xs text-ink-muted">{verdict.all_met_basis}</p>
             {verdict.criteria_source_basis && (
-              <p data-testid="cell-criteria-source" className="text-[10px] text-slate-400">{verdict.criteria_source_basis}</p>
+              <p data-testid="cell-criteria-source" className="text-xs text-ink-muted">{verdict.criteria_source_basis}</p>
             )}
             <ul className="space-y-1">
               {verdict.criteria.map((row, i) => (
-                <li key={i} className={`text-[11px] px-2 py-1 rounded-lg border ${VERDICT_STYLE[row.state] ?? VERDICT_STYLE.not_assessed}`}>
+                <li key={i} className={`text-xs px-2 py-1 rounded-lg border ${VERDICT_STYLE[row.state] ?? VERDICT_STYLE.not_assessed}`}>
                   <span className="font-bold">{VERDICT_WORD[row.state] ?? row.state}</span> — {asText(row.criterion)}
-                  <span className="block text-[10px] text-slate-500">Evidence: {row.evidence == null ? 'none' : asText(row.evidence)}. {row.basis}</span>
+                  <span className="block text-xs text-ink-muted">Evidence: {row.evidence == null ? 'none' : asText(row.evidence)}. {row.basis}</span>
                 </li>
               ))}
             </ul>
             {verdict.attempted && (
-              <p data-testid="cell-attempted" className="text-[10px] text-slate-400">
-                Attempted: {verdict.attempted.join(', ') || 'none'}. Not attempted: {verdict.not_attempted == null ? 'not known for this run' : (verdict.not_attempted.join(', ') || 'none')}. <span className="text-slate-500">{verdict.attempt_basis}</span>
+              <p data-testid="cell-attempted" className="text-xs text-ink-muted">
+                Attempted: {verdict.attempted.join(', ') || 'none'}. Not attempted: {verdict.not_attempted == null ? 'not known for this run' : (verdict.not_attempted.join(', ') || 'none')}. <span className="text-ink-muted">{verdict.attempt_basis}</span>
               </p>
             )}
             {(verdict.stand_ins ?? []).map(s => (
-              <p key={s.resource} data-testid="cell-stand-in" className="text-[10px] text-amber-300">{s.label}</p>
+              <p key={s.resource} data-testid="cell-stand-in" className="text-xs text-warn">{s.label}</p>
             ))}
           </div>
         )}
@@ -635,30 +635,30 @@ function ProposedVsExecuted({ link }: { link: SpecLink }) {
   const executed = link.executed ?? [];
   const extra = link.not_in_specification ?? [];
   return (
-    <div data-testid="cell-proposed-vs-executed" className="space-y-1 p-2 rounded-lg border border-slate-800">
-      <p className="text-[11px] text-slate-200">
+    <div data-testid="cell-proposed-vs-executed" className="space-y-1 p-2 rounded-lg border border-subtle">
+      <p className="text-xs text-ink-secondary">
         From specification {link.specification_id}{link.version != null ? `, version ${link.version}` : ''}. Proposed: {(link.proposed ?? []).join(', ') || 'none'}.
       </p>
-      {link.refused && <p className="text-[11px] text-rose-300">The run was refused before anything ran.</p>}
-      <p data-testid="cell-executed" className="text-[11px] text-emerald-300">
+      {link.refused && <p className="text-xs text-danger">The run was refused before anything ran.</p>}
+      <p data-testid="cell-executed" className="text-xs text-ok">
         Executed: {executed.map(x => `${x.resource} [${x.outcome ?? 'no outcome word recorded'}${x.stand_in?.tried ? `; stand-in tried: ${x.stand_in.tried}` : ''}${x.available_at_run === false ? '; read unavailable before the run' : ''}]`).join(', ') || 'none'}.
       </p>
       {(link.not_attempted ?? []).map(x => (
-        <p key={x.resource} data-testid="cell-not-attempted" className="text-[11px] text-amber-300">
-          Not attempted: {x.resource} ({x.why}). <span className="text-slate-500">{x.basis ?? ''}</span>
+        <p key={x.resource} data-testid="cell-not-attempted" className="text-xs text-warn">
+          Not attempted: {x.resource} ({x.why}). <span className="text-ink-muted">{x.basis ?? ''}</span>
         </p>
       ))}
       {extra.length > 0 && (
-        <p data-testid="cell-not-in-specification" className="text-[11px] text-amber-300">
+        <p data-testid="cell-not-in-specification" className="text-xs text-warn">
           Executed and NOT in the specification: {extra.map(x => `${x.resource} [${x.outcome ?? 'no outcome word recorded'}${x.alternative_for ? `; stand-in for ${x.alternative_for}` : ''}]`).join(', ')}.
         </p>
       )}
       {(link.unavailable_at_run ?? []).map(x => (
-        <p key={x.id} data-testid="cell-unavailable-at-run" className="text-[11px] text-rose-300">
+        <p key={x.id} data-testid="cell-unavailable-at-run" className="text-xs text-danger">
           Unavailable when the run started: {x.id}. {x.because}
         </p>
       ))}
-      {link.basis && <p className="text-[10px] text-slate-500">{link.basis}</p>}
+      {link.basis && <p className="text-xs text-ink-muted">{link.basis}</p>}
     </div>
   );
 }

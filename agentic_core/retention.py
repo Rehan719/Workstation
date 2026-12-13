@@ -312,6 +312,16 @@ PROCESS_MEMORY = {
                                                    "a message's words"),
     "agentic_core/api/comms.py:_WRITING": _pm(False, "the entity and channel ids whose readers' markers are being "
                                                      "written now (W2204); no person's words or ids"),
+    #  W2213 (merged round G17; P9.8, seam 22) - the live core's rooms: who has joined (by account id, shown only as
+    #  opaque peer ids), the signals queued for each peer, and the connectivity counts; and its empty ICE server list
+    "agentic_core/live/rooms.py:_ROOMS": _pm(True, "per account, within a room (a meeting's key): the account ids "
+                                                    "of the people in it, each peer's queued signals (session "
+                                                    "descriptions and host candidates, no media and no words) and the "
+                                                    "connectivity counts (W2213), lost at a restart; never written; "
+                                                    "the erasure's hook row \"org_g17\" takes a person out of every "
+                                                    "open room"),
+    "agentic_core/live/rooms.py:ICE_SERVERS": _pm(False, "always empty: no STUN or TURN server is given to a browser "
+                                                         "(W2213, MQ15); no person's data"),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
@@ -392,6 +402,12 @@ PROCESS_MEMORY = {
                                                          "and next time, counts only, no person's words"),
     "agentic_core/science/egress.py:_CIRCUITS": _pm(False, "per scholarly provider (W2304): its circuit breaker's "
                                                           "failure counts and state, no person's words"),
+    #  W2318 (merged round G15) - the tree's code revision, read once per process for every run's manifest
+    "agentic_core/science/runs.py:_CODE_REVISION": _pm(False, "the tree's own code revision (git describe), read once "
+                                                              "per process; no person's words"),
+    #  G15 review 1 - the one temporary folder (a link to agentic_core/) the runs' contained children import from
+    "agentic_core/science/runs.py:_LIB": _pm(False, "the path of this process's temporary folder holding a link to the "
+                                                    "package's code for the runs' children; no person's words"),
 }
 
 
@@ -1569,6 +1585,46 @@ def _journalled(report: dict, name: str, acct, journal: bool) -> dict:
         report["journal"] = (f"NOT journalled ({type(exc).__name__}): a restore of a snapshot taken before this "
                              "erasure would not replay it; run the erasure again after any restore")
     return report
+
+
+#  merged round G37 (BM-17, W3118; P16.32) - A DATA SUBJECT'S ERASURE IN IMPORTED RECORDS. A customer's data subject (an
+#  employee or a client of the business) has no account here, so erase(name) cannot find them; erase_subject finds them
+#  through the mandate's identity crosswalk and erases them through the ONE erasure journal's data-subject rows
+#  (agentic_core/auth/erase_person.py SUBJECT_HOOKS, via staging.erase_subject): in every staging zone and crosswalk
+#  entry naming them the personal fields become a tombstone {erased_at, journal_id, reason} and the row is kept; their
+#  member digests join the mandate's erased set; the mandate's key is kept (every other subject stays linkable) and the
+#  fidelity ledgers' counts are unchanged. The access grant log names no subject (ids only), so it holds nothing of
+#  theirs to tombstone. Journalled by ids, never a value; replayed after any restore or bundle restore. Assimilated
+#  records (BM-11, G38) follow decision 19 and, for a subject with an account, erase() above, unchanged.
+SUBJECT_REASONS = ("the data subject's request", "the representative's instruction", "the Owner's erasure drill")
+
+
+def erase_subject(mandate_id: str, subject_ref: str, *, by, reason: str = SUBJECT_REASONS[0]) -> dict:
+    """One data subject of a mandate, named by their Workstation id (the crosswalk's ws id), erased by a PERSON: the
+    mandate's representative acting on the subject's request, or the Owner's erasure drill (never a model, a loop
+    principal, the biobus or an MCP client). The reason is one of SUBJECT_REASONS (a fixed vocabulary: a free text
+    could carry the subject's name into every tombstone). Returns counts and the journal's line, never a value."""
+    from agentic_core.migration import crosswalk as XW, mandate as M, staging as ST
+    from agentic_core.migration.spec import person_refusal
+    why = person_refusal(by)
+    if why:
+        raise Refused(why)
+    if reason not in SUBJECT_REASONS:
+        raise Refused("the reason is one of: " + "; ".join(SUBJECT_REASONS))
+    rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
+    if rec is None or not M.is_representative(by, rec):
+        raise Refused("no such mandate")
+    if not isinstance(subject_ref, str) or not subject_ref.startswith("ws-"):
+        raise Refused("a data subject is named by their Workstation id (ws-...)")
+    refs = sorted({e["source_id"] for e in XW.entries(mandate_id, checked=True)
+                   if e.get("ws_id") == subject_ref and e.get("source_id") != XW.ERASED})
+    if not refs:
+        raise Refused("no such data subject in this mandate's crosswalk")
+    out = ST.erase_subject(mandate_id, refs, by=by, reason=reason)
+    return {"mandate_id": mandate_id, "subject": subject_ref, "source_refs": len(refs),
+            "records": out.get("records"), "files": out.get("files"), "crosswalk": out.get("crosswalk"),
+            "journal": out.get("journal"), "key": "kept: every other subject's digests stay recomputable",
+            "ledgers": "counts unchanged; the subject's member digests joined the mandate's erased set"}
 
 
 def report_text(report: dict) -> str:

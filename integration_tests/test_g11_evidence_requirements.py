@@ -43,14 +43,16 @@ def test_w2324_the_design_record_is_whole_nothing_of_cus_is_built_and_the_gate_i
     assert I.check() == []
     rec = I.load_design("CUS")
     assert len(I.DESIGN_FIELDS) == 18 and all(rec[f] for f in I.DESIGN_FIELDS)
-    assert rec["is"] == I.IS and tuple(rec["is_not"]) == I.IS_NOT and rec["status"] == I.STATUS
+    #  G33 (W2325, W2326; on purpose): the record says its increments are built and held
+    assert rec["is"] == I.IS and tuple(rec["is_not"]) == I.IS_NOT and rec["status"] == I.STATUS_BUILT_HELD
     ledger = I.load_ledger("CUS")
     fab = [c for c in ledger["claims"] if "95% match" in c["figures"]]
     assert len(fab) == 1 and fab[0]["corrected_status"] == "fabricated - rejected"
     assert I.figures_refused("CUS") == ["95% match"]
     assert I.surface_census("CUS") == [] and I.routes_naming("CUS") == []
     view = I.explore_view("CUS")
-    assert view["status"] == "design recorded; not cleared; nothing built" and view["cleared"] is False
+    #  G33 (W2325, W2326; on purpose): the increments are built and held behind Gate 4, and the record says so
+    assert view["status"] == I.STATUS_BUILT_HELD and view["cleared"] is False
     assert {r["claim_status"] for r in view["rejected_and_refused"]} == {"fabricated - rejected", "refused"}
     assert not any("95% match" in r["wording"] for r in view["rejected_and_refused"])
     #  clause 4 (G11 review 1): the hold HS-6 is CUS's register row, found by its `what` (test_w1950_ names it), built
@@ -58,11 +60,12 @@ def test_w2324_the_design_record_is_whole_nothing_of_cus_is_built_and_the_gate_i
     what = "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)"
     holds = [h for h in json.loads((ROOT / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
              if h["what"] == what]
-    assert [(h["built"], h["how"], h["released_on"]) for h in holds] == [(False, "gate", None)], holds
+    #  G33 (W2325, W2326; on purpose): the increments are built and held behind this row and Gate 4
+    assert [(h["built"], h["how"], h["released_on"]) for h in holds] == [(True, "gate", None)], holds
     assert "Gate-4 clearance" in holds[0]["opens_to_the_public_when"]
     items = [i for i in json.loads((ROOT / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))["items"]
              if i.get("what") == what]
-    assert [(i["built"], i["status"]) for i in items] == [(False, "open")], items
+    assert [(i["built"], i["status"]) for i in items] == [(True, "open")], items
     #  the censuses find what they look for (a planted route and a planted figure)
     fake = tmp_path / "planted"
     (fake / "agentic_core/api").mkdir(parents=True)
@@ -89,7 +92,7 @@ def test_w2324_the_design_record_is_whole_nothing_of_cus_is_built_and_the_gate_i
     #  generic: a second instrument in the same folder, checked and read the same way
     folder = tmp_path / "root/docs/instruments"
     shutil.copytree(ROOT / "docs/instruments", folder)
-    two = dict(rec, name="SECOND", claims_ledger="docs/instruments/SECOND_CLAIMS.json")
+    two = dict(rec, name="SECOND", claims_ledger="docs/instruments/SECOND_CLAIMS.json", status=I.STATUS)   # G33
     (folder / "SECOND.json").write_text(json.dumps(two), encoding="utf-8")
     (folder / "SECOND_CLAIMS.json").write_text(json.dumps(dict(ledger, instrument="SECOND")), encoding="utf-8")
     assert I.check(tmp_path / "root") == []
@@ -160,7 +163,7 @@ def test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high(
     edited["limits"] += " Edited."
     (folder / "CUS.json").write_text(json.dumps(edited), encoding="utf-8")
     monkeypatch.setattr(I, "FOLDER", folder)
-    assert I.cleared("CUS") is False and I.status("CUS") == I.STATUS
+    assert I.cleared("CUS") is False and I.status("CUS") == I.STATUS_BUILT_HELD   # G33, on purpose
     monkeypatch.setattr(I, "FOLDER", ROOT / "docs/instruments")
     assert I.cleared("CUS") is True
     orx.record("instrument-clearance", "withdraw", fields={"design_digest": rec["design_digest"]})
@@ -221,7 +224,7 @@ def test_w2324_a_clearance_refuses_a_rejected_withdrawn_or_superseded_filing(tmp
     assert I.cleared("CUS") is True
     #  the Board rejecting the filing after the clearance: not cleared
     cc._save_change({**cc._load_change(second), "status": "rejected"})
-    assert I.cleared("CUS") is False and I.status("CUS") == I.STATUS
+    assert I.cleared("CUS") is False and I.status("CUS") == I.STATUS_BUILT_HELD   # G33, on purpose
 
 
 def test_w2324_fu2125_every_economy_hold_title_is_reserved_the_capital_fund_reversal_among_them():

@@ -12,6 +12,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { apiJson, bodyDetail, bodyOrNull, errorMessage } from '../lib/api';
+import { AiDrafter } from '../components/org/AiDrafter';   // W2206 (G17) - the channel's AI drafter
 
 export interface ChannelRow {
   channel_id: string; kind: string; title: string; members: string[]; archived: boolean; may_post: boolean;
@@ -234,6 +235,7 @@ export const Messages: React.FC = () => {
                 <button type="button" data-testid="messages-send" className="text-[11px] text-highlight" onClick={send}>Send</button>
               </div>
             )}
+            {channel && <AiDrafter vsbId={vsb} channelId={channel.channel_id} messageIds={top.filter(m => !m.removed).map(m => m.message_id)} />}
           </section>
           <section className={pane} aria-label="Thread">
             <h3 className={head}>Thread</h3>

@@ -1,0 +1,8 @@
+{
+ "schemas": ["urn:ietf:params:scim:api:messages:2.0:ListResponse"],
+ "note": "made-up directory records; never sign-in accounts",
+ "Resources": [
+  {"id": "D-1", "externalId": "E-1", "userName": "made-up-one", "name": {"formatted": "Made-up Person One"}, "active": true},
+  {"id": "D-2", "externalId": "E-2", "userName": "made-up-two", "name": {"formatted": "Made-up Person Two"}, "active": false}
+ ]
+}

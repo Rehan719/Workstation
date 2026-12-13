@@ -336,15 +336,15 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">VSB · Living Economy</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Economic Metabolism</h1>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">VSB · Living Economy</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Economic Metabolism</h1>
         {loadErr && (
-          <p role="alert" className="text-[10px] font-bold text-vital mt-2" data-testid="living-error">{loadErr}</p>
+          <p role="alert" className="text-xs font-bold text-danger mt-2" data-testid="living-error">{loadErr}</p>
         )}
         {bpLoadErr && (
-          <p role="alert" className="text-[10px] font-bold text-vital mt-2" data-testid="board-pack-error">{bpLoadErr}</p>
+          <p role="alert" className="text-xs font-bold text-danger mt-2" data-testid="board-pack-error">{bpLoadErr}</p>
         )}
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           The VSB's value flows like a <span className="text-highlight">biogeochemical nutrient cycle</span> — intake →
           homeostasis → circulation → giving-back → storage → growth. A hybrid Waqf/Trust/Multinational entity that pays
           you, reinvests, funds users, and donates intelligently. <span className="text-amber-400">All flows are virtual/simulated WST — no real money moves.</span>
@@ -354,16 +354,16 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
       {/* W298 — WHICH entity's economy: the workstation apex or any established living VSB */}
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Entity</span>
+          <span className="text-xs font-semibold text-ink-muted">Entity</span>
           <select value={vsbId} onChange={e => setVsbId(e.target.value)} disabled={running || payingOut || closing || wfSaving || transferring}
             title={running || payingOut || closing || wfSaving || transferring ? 'Wait for the running action to finish before switching entity.' : undefined}
-            className="text-xs bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-highlight/50">
+            className="text-xs bg-surface border border-subtle rounded-lg px-3 py-2 text-ink focus:outline-none focus:border-highlight/50">
             {apex && <option value="workstation-idbo">Workstation IDBO (apex)</option>}
             {((living?.living_vsbs) ?? []).map((v: any) => (
               <option key={v.vsb_id} value={v.vsb_id}>{v.name || v.vsb_id}</option>
             ))}
           </select>
-          <span className="text-[9px] text-slate-500">cycles · waterfall · owner payments · board pack all follow this selection (virtual WST)</span>
+          <span className="text-xs text-ink-muted">cycles · waterfall · owner payments · board pack all follow this selection (virtual WST)</span>
         </div>
       </Card>
 
@@ -375,13 +375,13 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
           (W313); what changes is that the page now marks the form actually in force and says the pick
           was not used. */}
       <Card className="p-6">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-4 flex items-center gap-2"><Building2 size={14} /> Legal / Economic Form</h3>
-        {noCompanyFormed && <p data-testid="economy-no-company-formed" className="text-[10px] text-slate-400 font-bold mb-4 leading-relaxed">{noCompanyFormed}</p>}
+        <h3 className="text-xs font-semibold text-ink-muted mb-4 flex items-center gap-2"><Building2 size={14} /> Legal / Economic Form</h3>
+        {noCompanyFormed && <p data-testid="economy-no-company-formed" className="text-xs text-ink-muted font-bold mb-4 leading-relaxed">{noCompanyFormed}</p>}
         {formIgnored && (
           <div className="mb-4 p-3 rounded-xl border border-vital/40 bg-vital/5" data-testid="form-claim-ignored">
-            <p className="text-[10px] font-black uppercase tracking-wide text-vital">Your selection is not the form in force</p>
-            <p className="text-[11px] text-slate-300 font-bold mt-1 leading-relaxed">{wf?.form_note}</p>
-            <p className="text-[10px] text-slate-500 font-bold mt-1">
+            <p className="text-xs font-black uppercase tracking-wide text-danger">Your selection is not the form in force</p>
+            <p className="text-xs text-ink-secondary font-bold mt-1 leading-relaxed">{wf?.form_note}</p>
+            <p className="text-xs text-ink-muted font-bold mt-1">
               Every figure below — the waterfall, the cycle splits and the Owner&apos;s share — is computed under
               <span className="text-highlight"> {inForce}</span> ({wf?.entity_type_source}), not under your pick. The form is
               fixed at registration; change it by re-registering the entity.
@@ -389,20 +389,20 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
           </div>
         )}
         {!formIgnored && inForce && (
-          <p className="text-[10px] text-slate-500 font-bold mb-4" data-testid="form-in-force">In force: <span className="text-highlight">{inForce}</span> — {wf?.form_note}</p>
+          <p className="text-xs text-ink-muted font-bold mb-4" data-testid="form-in-force">In force: <span className="text-highlight">{inForce}</span> — {wf?.form_note}</p>
         )}
         <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-3">
           {types.map(t => (
             <button key={t.id} type="button" onClick={() => setEntity(t.id)}
               data-testid={`form-card-${t.id}`}
-              className={`text-left p-4 rounded-2xl border transition-all ${(inForce || entity) === t.id ? 'bg-highlight/10 border-highlight/50' : (formIgnored && entity === t.id ? 'bg-slate-900 border-vital/40 opacity-60' : 'bg-slate-900 border-slate-800 hover:border-slate-700')}`}>
-              <p className="font-black text-white text-sm">{t.name}</p>
-              {inForce === t.id && formIgnored && <p className="text-[9px] font-black uppercase text-highlight mt-1">in force — fixed at registration</p>}
-              {formIgnored && entity === t.id && <p className="text-[9px] font-black uppercase text-vital mt-1">your pick — NOT used</p>}
-              <p className="text-[10px] text-slate-500 leading-relaxed mt-1">{t.description}</p>
+              className={`text-left p-4 rounded-2xl border transition-all ${(inForce || entity) === t.id ? 'bg-highlight/10 border-highlight/50' : (formIgnored && entity === t.id ? 'bg-surface border-vital/40 opacity-60' : 'bg-surface border-subtle hover:border-subtle')}`}>
+              <p className="font-black text-ink text-sm">{t.name}</p>
+              {inForce === t.id && formIgnored && <p className="text-xs font-black uppercase text-highlight mt-1">in force — fixed at registration</p>}
+              {formIgnored && entity === t.id && <p className="text-xs font-black uppercase text-danger mt-1">your pick — NOT used</p>}
+              <p className="text-xs text-ink-muted leading-relaxed mt-1">{t.description}</p>
               <div className="flex gap-1.5 mt-2">
-                {t.capital_preserved && <span className="px-2 py-0.5 rounded-md bg-aura/10 text-aura text-[8px] font-black uppercase">capital preserved</span>}
-                {!t.distributes_profit && <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[8px] font-black uppercase">non-profit</span>}
+                {t.capital_preserved && <span className="px-2 py-0.5 rounded-md bg-accent/10 text-accent text-xs font-black uppercase">capital preserved</span>}
+                {!t.distributes_profit && <span className="px-2 py-0.5 rounded-md bg-surface-raised text-ink-muted text-xs font-black uppercase">non-profit</span>}
               </div>
             </button>
           ))}
@@ -411,57 +411,57 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
 
       {/* §4/§8/§10 — Owner-adjustable profit-distribution waterfall (virtual, template-bounded) */}
       {wfLoadErr && (
-        <p role="alert" className="text-[10px] font-bold text-vital" data-testid="waterfall-error">{wfLoadErr}</p>
+        <p role="alert" className="text-xs font-bold text-danger" data-testid="waterfall-error">{wfLoadErr}</p>
       )}
       {wf && (
         <Card className="p-6">
           <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><PiggyBank size={14} /> Profit-Distribution Waterfall · Owner-adjustable</h3>
-            <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${wf.source === 'owner_override' ? 'bg-highlight/15 text-highlight' : 'bg-slate-800 text-slate-400'}`}>
+            <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><PiggyBank size={14} /> Profit-Distribution Waterfall · Owner-adjustable</h3>
+            <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${wf.source === 'owner_override' ? 'bg-highlight/15 text-highlight' : 'bg-surface-raised text-ink-muted'}`}>
               {wf.source === 'owner_override' ? 'owner-set' : 'template default'}
             </span>
           </div>
-          <p className="text-[10px] text-slate-500 font-bold mb-4">
+          <p className="text-xs text-ink-muted font-bold mb-4">
             Proportions of distributable profit (after reserves). Adjust and save — the next cycle uses your split.
-            {wf.constraints.capital_preserved && <span className="text-aura"> · this form preserves capital (capital fund must be &gt; 0)</span>}
+            {wf.constraints.capital_preserved && <span className="text-accent"> · this form preserves capital (capital fund must be &gt; 0)</span>}
             {!wf.constraints.distributes_profit && <span className="text-amber-400"> · this form distributes no owner profit (owner must be 0)</span>}
           </p>
           <div className="grid grid-cols-2 @[560px]:grid-cols-5 gap-3">
             {(wf.stages || []).map(s => {
               const Icon = STAGE_ICON[s] ?? Coins;
               return (
-                <div key={s} className="p-3 rounded-2xl bg-slate-900 border border-slate-800">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-1.5 mb-2"><Icon size={11} className="text-highlight" /> {STAGE_LABEL[s] ?? s}</p>
+                <div key={s} className="p-3 rounded-2xl bg-surface border border-subtle">
+                  <p className="text-xs font-semibold text-ink-muted flex items-center gap-1.5 mb-2"><Icon size={11} className="text-highlight" /> {STAGE_LABEL[s] ?? s}</p>
                   <div className="flex items-center gap-1">
                     <input type="number" min={0} max={100} value={wfDraft[s] ?? 0}
                       onChange={e => setWfDraft({ ...wfDraft, [s]: Number(e.target.value) })}
                       aria-label={`${STAGE_LABEL[s] ?? s} percent`}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white font-black focus:outline-none focus:border-highlight/50" />
-                    <span className="text-[10px] font-black text-slate-600">%</span>
+                      className="w-full bg-overlay border border-subtle rounded-lg p-2 text-sm text-ink font-black focus:outline-none focus:border-highlight/50" />
+                    <span className="text-xs font-black text-ink-muted">%</span>
                   </div>
                 </div>
               );
             })}
           </div>
           <div className="flex items-center justify-between gap-3 flex-wrap mt-4">
-            <span className={`text-[10px] font-black uppercase tracking-widest ${Math.abs(wfDraftSum - 100) < 0.5 ? 'text-emerald-400' : 'text-slate-500'}`}>
-              sum {wfDraftSum}% {Math.abs(wfDraftSum - 100) >= 0.5 && <span className="text-slate-600 normal-case">(will be normalised to 100%)</span>}
+            <span className={`text-xs font-semibold ${Math.abs(wfDraftSum - 100) < 0.5 ? 'text-ok' : 'text-ink-muted'}`}>
+              sum {wfDraftSum}% {Math.abs(wfDraftSum - 100) >= 0.5 && <span className="text-ink-muted normal-case">(will be normalised to 100%)</span>}
             </span>
-            <Button onClick={saveWaterfall} disabled={wfSaving} className="flex items-center gap-2 bg-highlight text-sovereign text-xs">
+            <Button onClick={saveWaterfall} disabled={wfSaving} className="flex items-center gap-2 bg-highlight text-accent-ink text-xs">
               {wfSaving ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
               {wfSaving ? 'Saving…' : 'Save proportions'}
             </Button>
           </div>
           {(wf?.out_of_bound ?? []).length > 0 && (
             <div className="mt-2 space-y-0.5" data-testid="waterfall-out-of-bound">
-              <p className="text-amber-400 text-[10px] font-bold">This waterfall is out of bound. {wf?.out_of_bound_basis}</p>
-              {(wf?.out_of_bound ?? []).map((v, i) => <p key={i} className="text-amber-400/90 text-[10px] font-bold">{v}</p>)}
+              <p className="text-warn text-xs font-bold">This waterfall is out of bound. {wf?.out_of_bound_basis}</p>
+              {(wf?.out_of_bound ?? []).map((v, i) => <p key={i} className="text-warn text-xs font-bold">{v}</p>)}
             </div>
           )}
-          {wfMsg && <p className="text-emerald-400 text-[10px] font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {wfMsg}</p>}
+          {wfMsg && <p className="text-ok text-xs font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {wfMsg}</p>}
           {wfErr.length > 0 && (
             <div className="mt-2 space-y-1">
-              {wfErr.map((v, i) => <p key={i} className="text-vital text-[10px] font-bold flex items-center gap-1.5"><AlertCircle size={12} /> {v}</p>)}
+              {wfErr.map((v, i) => <p key={i} className="text-danger text-xs font-bold flex items-center gap-1.5"><AlertCircle size={12} /> {v}</p>)}
             </div>
           )}
         </Card>
@@ -471,38 +471,38 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
       <Card className="p-8 space-y-6">
         <div className="grid grid-cols-1 @[440px]:grid-cols-2 gap-6">
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Revenue (WST, virtual)</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Revenue (WST, virtual)</label>
             <input type="number" value={revenue} onChange={e => setRevenue(Number(e.target.value))}
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-highlight/50" />
           </div>
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Costs (WST, virtual)</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Costs (WST, virtual)</label>
             <input type="number" value={costs} onChange={e => setCosts(Number(e.target.value))}
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-highlight/50" />
           </div>
         </div>
-        <label className="flex items-center gap-2 text-[10px] text-slate-400 font-bold">
+        <label className="flex items-center gap-2 text-xs text-ink-muted font-bold">
           <input type="checkbox" data-testid="cycle-from-recorded" checked={fromRecorded} onChange={e => setFromRecorded(e.target.checked)} />
           Run on what this entity recorded (its sales and their costs), not on the figures above
         </label>
         <div className="flex items-center gap-4">
-          <Button onClick={runCycle} disabled={running} className="flex items-center gap-2 bg-highlight text-sovereign">
+          <Button onClick={runCycle} disabled={running} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <HeartPulse size={16} />}
             {running ? 'Cycling…' : 'Run Metabolic Cycle'}
           </Button>
-          {error && <p className="text-vital text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
+          {error && <p className="text-danger text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
         </div>
       </Card>
 
       {/* §7 — Owner-Payments ledger (virtual; real rails disabled + gated) */}
       {payLoadErr && (
-        <p role="alert" className="text-[10px] font-bold text-vital" data-testid="owner-payments-error">{payLoadErr}</p>
+        <p role="alert" className="text-xs font-bold text-danger" data-testid="owner-payments-error">{payLoadErr}</p>
       )}
       {pay && (
         <Card className="p-6">
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><Coins size={14} /> Owner Payments · your accrued share (§7)</h3>
-            <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-400" title="Real-money payout rails are disabled and gated until you authorise them + a compliance/KYC review passes.">real rails: {pay.real_money_rails}</span>
+            <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><Coins size={14} /> Owner Payments · your accrued share (§7)</h3>
+            <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-500/15 text-warn" title="Real-money payout rails are disabled and gated until you authorise them + a compliance/KYC review passes.">real rails: {pay.real_money_rails}</span>
           </div>
           <div className="grid grid-cols-3 gap-3 text-center">
             <Metric label="Accrued (total)" value={`${(pay.accrued_total_wst ?? 0).toLocaleString()} WST`} />
@@ -511,26 +511,26 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
           </div>
           {/* W880 (FU-1009) - the owner's share on the book of record beside what this account accrued */}
           {pay.owner_share_reconciliation?.basis && (
-            <p data-testid="owner-share-reconciliation" className="text-[9px] text-slate-400 mt-2 leading-snug">
+            <p data-testid="owner-share-reconciliation" className="text-xs text-ink-muted mt-2 leading-snug">
               {String(pay.owner_share_reconciliation.basis)}
             </p>
           )}
           <div className="flex items-end gap-3 mt-5 flex-wrap">
             <div className="flex-1 min-w-[160px]">
-              <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Virtual payout (WST)</label>
+              <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Virtual payout (WST)</label>
               <input type="number" min={0} value={payoutAmt} onChange={e => setPayoutAmt(Number(e.target.value))}
                 aria-label="Virtual payout amount"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-highlight/50" />
+                className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-highlight/50" />
             </div>
-            <Button onClick={doPayout} disabled={payingOut || payoutAmt <= 0} className="flex items-center gap-2 bg-highlight text-sovereign text-xs">
+            <Button onClick={doPayout} disabled={payingOut || payoutAmt <= 0} className="flex items-center gap-2 bg-highlight text-accent-ink text-xs">
               {payingOut ? <Loader2 size={14} className="animate-spin" /> : <Coins size={14} />}
               {payingOut ? 'Requesting…' : 'Request virtual payout'}
             </Button>
           </div>
-          <p className="text-[9px] text-amber-400/80 italic mt-2">{pay.note}</p>
-          {payMsg && <p className="text-emerald-400 text-[10px] font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {payMsg}</p>}
-          {payErr && <p className="text-vital text-[10px] font-bold mt-2 flex items-center gap-1.5"><AlertCircle size={12} /> {payErr}</p>}
-          <p className="text-[9px] text-slate-500 mt-2" data-testid="owner-payout-governed">
+          <p className="text-xs text-warn italic mt-2">{pay.note}</p>
+          {payMsg && <p className="text-ok text-xs font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {payMsg}</p>}
+          {payErr && <p className="text-danger text-xs font-bold mt-2 flex items-center gap-1.5"><AlertCircle size={12} /> {payErr}</p>}
+          <p className="text-xs text-ink-muted mt-2" data-testid="owner-payout-governed">
             {'Every payout is held at Change Control for the decision of a person, whatever its amount. A request pays nothing; once it is approved there, request the same amount again to apply it. The payee is the owner the entity\'s record names, not the name stored on the account: '}
             <span title={pay.owner_basis}>{pay.owner_recorded ? String(pay.owner) : 'none - the entity has no owner record'}</span>.
             {/* W860 (FU-1007) - the account's own name, kept as history */}
@@ -541,26 +541,26 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
           {/* W813 (FU-887) - the recorded owner, checked against the living registry: a disagreement is said here,
               and the account is not rewritten */}
           {pay.owner_matches_registry === false && (
-            <p className="text-amber-400 text-[10px] font-bold mt-2" data-testid="owner-payout-registry-differs">
+            <p className="text-warn text-xs font-bold mt-2" data-testid="owner-payout-registry-differs">
               {pay.owner_registry_basis}
             </p>
           )}
           {payHold && (
-            <p role="status" data-testid="owner-payout-held" className="text-amber-400 text-[10px] font-bold mt-2">
+            <p role="status" data-testid="owner-payout-held" className="text-warn text-xs font-bold mt-2">
               {payHold.status === 'rejected' ? 'Rejected' : 'Held'} — NOT PAID. {payHold.basis}
             </p>
           )}
           {Array.isArray(pay.payout_requests) && pay.payout_requests.length > 0 && (
             <div className="mt-3 space-y-1.5" data-testid="owner-payout-requests">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-600">Payout requests</p>
+              <p className="text-xs font-semibold text-ink-muted">Payout requests</p>
               {pay.payout_requests.slice(0, 6).map((q: any) => (
-                <div key={String(q.cca_id)} data-testid="owner-payout-request" className="flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-900 text-[10px]">
-                  <span data-testid="owner-payout-request-state" className={`font-black ${q.state === 'applied' ? 'text-emerald-400' : q.state === 'rejected' || q.state === 'withdrawn' ? 'text-vital' : 'text-amber-400'}`}>{String(q.state_label ?? q.state)}</span>
-                  <span className="text-slate-400 truncate px-2 flex-1">change {String(q.cca_id)}{q.decided_by ? ` · decided by ${String(q.decided_by)}${q.decided_by_verified ? '' : ' (a name the platform did not check)'}` : ' · not decided'}</span>
-                  <span className="font-mono text-slate-300 shrink-0">{typeof q.amount_wst === 'number' ? q.amount_wst.toLocaleString() : '—'} WST {q.state === 'applied' ? 'paid' : 'requested'}</span>
+                <div key={String(q.cca_id)} data-testid="owner-payout-request" className="flex items-center justify-between p-2 rounded-lg bg-overlay border border-subtle text-xs">
+                  <span data-testid="owner-payout-request-state" className={`font-black ${q.state === 'applied' ? 'text-ok' : q.state === 'rejected' || q.state === 'withdrawn' ? 'text-danger' : 'text-warn'}`}>{String(q.state_label ?? q.state)}</span>
+                  <span className="text-ink-muted truncate px-2 flex-1">change {String(q.cca_id)}{q.decided_by ? ` · decided by ${String(q.decided_by)}${q.decided_by_verified ? '' : ' (a name the platform did not check)'}` : ' · not decided'}</span>
+                  <span className="font-mono text-ink-secondary shrink-0">{typeof q.amount_wst === 'number' ? q.amount_wst.toLocaleString() : '—'} WST {q.state === 'applied' ? 'paid' : 'requested'}</span>
                   {q.state === 'approved_not_applied' && typeof q.amount_wst === 'number' && (
                     <button type="button" data-testid="owner-payout-request-refill" onClick={() => setPayoutAmt(q.amount_wst)}
-                            className="ml-2 shrink-0 underline text-amber-400">
+                            className="ml-2 shrink-0 underline text-warn">
                       put {q.amount_wst.toLocaleString()} WST in the request box
                     </button>
                   )}
@@ -569,19 +569,19 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
             </div>
           )}
           {pay.payout_requests === null && (
-            <p role="alert" data-testid="owner-payout-requests-unread" className="text-amber-400 text-[10px] font-bold mt-2">{String(pay.payout_requests_basis ?? 'the payout requests could not be read')}</p>
+            <p role="alert" data-testid="owner-payout-requests-unread" className="text-warn text-xs font-bold mt-2">{String(pay.payout_requests_basis ?? 'the payout requests could not be read')}</p>
           )}
           {pay.entries_truncated !== false && pay.entries_history_basis && (
-            <p data-testid="owner-payments-history-truncated" className="text-[9px] text-amber-400/80 mt-2">{String(pay.entries_history_basis)}</p>
+            <p data-testid="owner-payments-history-truncated" className="text-xs text-warn mt-2">{String(pay.entries_history_basis)}</p>
           )}
           {pay.entries && pay.entries.length > 0 && (
             <div className="mt-4 space-y-1.5">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-600">Recent entries</p>
+              <p className="text-xs font-semibold text-ink-muted">Recent entries</p>
               {pay.entries.slice(0, 6).map((e: any) => (
-                <div key={e.id} className="flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-900 text-[10px]">
-                  <span className={`font-black uppercase ${e.type === 'accrual' ? 'text-emerald-400' : 'text-amber-400'}`}>{e.type === 'accrual' ? 'accrual' : 'payout (virtual)'}</span>
-                  <span className="text-slate-400 truncate px-2 flex-1">{e.memo}{e.cca_id ? ` · released by change ${String(e.cca_id)} · requested by ${String(e.requested_by ?? 'nobody recorded')}` : ''}</span>
-                  <span className="font-mono text-slate-300 shrink-0">{e.amount_wst.toLocaleString()} WST</span>
+                <div key={e.id} className="flex items-center justify-between p-2 rounded-lg bg-overlay border border-subtle text-xs">
+                  <span className={`font-black uppercase ${e.type === 'accrual' ? 'text-ok' : 'text-warn'}`}>{e.type === 'accrual' ? 'accrual' : 'payout (virtual)'}</span>
+                  <span className="text-ink-muted truncate px-2 flex-1">{e.memo}{e.cca_id ? ` · released by change ${String(e.cca_id)} · requested by ${String(e.requested_by ?? 'nobody recorded')}` : ''}</span>
+                  <span className="font-mono text-ink-secondary shrink-0">{e.amount_wst.toLocaleString()} WST</span>
                 </div>
               ))}
             </div>
@@ -597,7 +597,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
               approval required", including a constitutional-gate BLOCK (no CCA request exists,
               approval releases nothing) and a Change Control REJECTION (the note contradicted
               the header). The three verdicts now say what they mean. */}
-          <p className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-2 ${['blocked', 'halted'].includes(hold.status || '') ? 'text-vital' : 'text-amber-400'}`}>
+          <p className={`text-xs font-semibold flex items-center gap-2 ${['blocked', 'halted'].includes(hold.status || '') ? 'text-danger' : 'text-warn'}`}>
             <ShieldCheck size={14} /> {['blocked', 'halted'].includes(hold.status || '')
               ? `Blocked by the constitutional gate (${hold.status}) — nothing ran, nothing posted`
               : hold.status === 'rejected_by_change_control' ? 'Rejected by Change Control — asked again when the action changes'
@@ -606,34 +606,34 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
               : !hold.cca_id ? 'Held — the governance check could not complete; nothing ran'
               : 'Held for Change Control — awaiting the Owner\'s decision'}
           </p>
-          <p className="text-xs text-slate-400 mt-2 leading-relaxed">{hold.note || 'This distribution is material: no WST moves until the Owner approves it in the Sovereign Sanctum.'}</p>
+          <p className="text-xs text-ink-muted mt-2 leading-relaxed">{hold.note || 'This distribution is material: no WST moves until the Owner approves it in the Sovereign Sanctum.'}</p>
           {hold.cca_id && (hold.decided_concurrently ? (
-            <p className="text-[10px] font-mono text-slate-500 mt-2" data-testid="hold-decided-concurrently">
-              Change request: <span className="text-aura">{hold.cca_id}</span> — decided while this cycle ran. Run the cycle again.
+            <p className="text-xs font-mono text-ink-muted mt-2" data-testid="hold-decided-concurrently">
+              Change request: <span className="text-accent">{hold.cca_id}</span> — decided while this cycle ran. Run the cycle again.
             </p>
           ) : hold.status === 'rejected_by_change_control' ? (
             // W463 — a rejected record cannot be reviewed: the same cycle stays refused; a changed one is asked again
-            <p className="text-[10px] font-mono text-slate-500 mt-2" data-testid="hold-rejected">
+            <p className="text-xs font-mono text-ink-muted mt-2" data-testid="hold-rejected">
               {/* W463 — a rejection is not always the Owner's: say what rejected it */}
-              Change request: <span className="text-aura">{hold.cca_id}</span> — rejected {hold.rejected_by === 'admin_override' ? 'by an explicit decision'
+              Change request: <span className="text-accent">{hold.cca_id}</span> — rejected {hold.rejected_by === 'admin_override' ? 'by an explicit decision'
                 : hold.rejected_by === 'model_decision_marker' ? "by the reviewing model's decision marker"
                 : hold.rejected_by === 'health_threshold_rule' ? 'by the organism-health threshold rule' : 'by Change Control'} for exactly this action. Running the same
               cycle again is refused; a different amount or new intake is asked again as a fresh hold.
             </p>
           ) : hold.follows_rejection ? (
             // W463 — a hold filed after a rejection says so. W464: every material hold is decided only by the Owner
-            <p className="text-[10px] font-mono text-slate-500 mt-2" data-testid="hold-follows-rejection">
-              Change request: <span className="text-aura">{hold.cca_id}</span> — it follows the rejection of {hold.follows_rejection}.
+            <p className="text-xs font-mono text-ink-muted mt-2" data-testid="hold-follows-rejection">
+              Change request: <span className="text-accent">{hold.cca_id}</span> — it follows the rejection of {hold.follows_rejection}.
               Only your explicit decision decides it: decide it in the{' '}
-              <a href="/governance-hub" className="text-aura underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then run the cycle again.
+              <a href="/governance-hub" className="text-accent underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then run the cycle again.
             </p>
           ) : (
             // W464 (FU-014) — a material distribution is CRITICAL: a review never decides it, so the page no longer sends
             // the Owner to request one
-            <p className="text-[10px] font-mono text-slate-500 mt-2" data-testid="hold-held-sanctum">
-              Change request: <span className="text-aura">{hold.cca_id}</span> — a material distribution is decided only by your
+            <p className="text-xs font-mono text-ink-muted mt-2" data-testid="hold-held-sanctum">
+              Change request: <span className="text-accent">{hold.cca_id}</span> — a material distribution is decided only by your
               explicit decision: decide it in the{' '}
-              <a href="/governance-hub" className="text-aura underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then run the cycle again.
+              <a href="/governance-hub" className="text-accent underline underline-offset-2">Governance hub's Sovereign Sanctum</a>, then run the cycle again.
             </p>
           ))}
         </Card>
@@ -647,7 +647,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
           || (bp?.registration === 'UNREGISTERED' && typeof bp?.registration_basis === 'string' ? bp.registration_basis : '')
           || (pay?.simulated === true && typeof pay?.simulated_basis === 'string' ? pay.simulated_basis : '');
         return _sim ? (
-        <p data-testid="economy-simulation-notice" className="text-[11px] text-amber-400 font-bold leading-relaxed border border-amber-500/30 rounded-xl p-3">
+        <p data-testid="economy-simulation-notice" className="text-xs text-warn font-bold leading-relaxed border border-amber-500/30 rounded-xl p-3">
           SIMULATION — {_sim} Its funds are not transferred or invested into registered entities, and it pays nothing into the shared capital fund.
         </p>
         ) : null;
@@ -674,31 +674,31 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
                 tone={cycle.metabolic_energy_basis ? 'good' : undefined} />
             </div>
             {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
-            {intakeSaid && <p className="text-[9px] text-slate-400 mt-2" data-testid="cycle-intake-said">{intakeSaid}</p>}
-            {cycle.metabolic_energy_scope_said && <p className="text-[9px] text-slate-500 mt-1" data-testid="vsb-cycle-energy-scope">Metabolic energy: {cycle.metabolic_energy_scope_said}</p>}
+            {intakeSaid && <p className="text-xs text-ink-muted mt-2" data-testid="cycle-intake-said">{intakeSaid}</p>}
+            {cycle.metabolic_energy_scope_said && <p className="text-xs text-ink-muted mt-1" data-testid="vsb-cycle-energy-scope">Metabolic energy: {cycle.metabolic_energy_scope_said}</p>}
             {cycle.platform_fee && (
-              <p className="text-[9px] text-slate-400 mt-2" data-testid="cycle-platform-fee">
+              <p className="text-xs text-ink-muted mt-2" data-testid="cycle-platform-fee">
                 Platform fee: {cycle.platform_fee.basis}.
               </p>
             )}
             {(cycle.cycle_result_wst ?? 0) < 0 && (
-              <p className="text-[10px] font-bold text-vital mt-2" data-testid="cycle-shortfall">
+              <p className="text-xs font-bold text-danger mt-2" data-testid="cycle-shortfall">
                 Cycle result {cycle.cycle_result_wst?.toLocaleString()} WST — {cycle.cycle_result_basis}
               </p>
             )}
             {cycle.energy_state && String(cycle.energy_state).startsWith('not_adjusted') && (
-              <p className="text-[9px] font-bold text-slate-500 mt-2" data-testid="energy-unmeasured">
+              <p className="text-xs font-bold text-ink-muted mt-2" data-testid="energy-unmeasured">
                 Energy term unmeasured — the reserve was NOT adjusted for it: {String(cycle.energy_state).replace(/^not_adjusted_term_unmeasured\s*—?\s*/, '')}
               </p>
             )}
             {cycle.energy_state && cycle.energy_state !== 'healthy' && !String(cycle.energy_state).startsWith('not_adjusted') && (
-              <p className="text-[9px] font-black uppercase tracking-widest text-amber-400 mt-2" title="§8→§12 — the living organism's energy is low, so the economic organism conserves more (raises reserves).">
+              <p className="text-xs font-semibold text-warn mt-2" title="§8→§12 — the living organism's energy is low, so the economic organism conserves more (raises reserves).">
                 §8→§12 survival instinct: {cycle.energy_state}{cycle.reserve_rate_applied != null ? ` · reserve ${Math.round(cycle.reserve_rate_applied * 100)}%` : ''}
               </p>
             )}
-            <p className="text-[9px] font-mono text-slate-600 mt-3 flex items-center gap-2"><ShieldCheck size={11} className={gov === 'allowed' ? 'text-emerald-400' : gov ? 'text-amber-400' : 'text-slate-500'} /> governance: {gov} · {cycle.biogeochemical_model}</p>
+            <p className="text-xs font-mono text-ink-muted mt-3 flex items-center gap-2"><ShieldCheck size={11} className={gov === 'allowed' ? 'text-emerald-400' : gov ? 'text-amber-400' : 'text-slate-500'} /> governance: {gov} · {cycle.biogeochemical_model}</p>
             {cycle.owner_accrual && cycle.owner_accrual.accrued === false && cycle.owner_accrual.error && (
-              <p role="alert" data-testid="owner-accrual-failed" className="text-[10px] font-bold text-vital mt-2">
+              <p role="alert" data-testid="owner-accrual-failed" className="text-xs font-bold text-danger mt-2">
                 The owner share of {cycle.owner_accrual.amount_wst.toLocaleString()} WST was distributed but NOT recorded in Owner
                 Payments ({cycle.owner_accrual.error}) — your balance is short by this amount
                 {cycle.owner_accrual.ueg_logged === true
@@ -710,19 +710,19 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
 
           {/* Circulation waterfall */}
           <div>
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2"><Activity size={14} /> Circulation — the distribution waterfall</h3>
+            <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Activity size={14} /> Circulation — the distribution waterfall</h3>
             <div className="grid grid-cols-1 @[560px]:grid-cols-2 gap-3">
               {Object.entries(cycle.circulation).map(([stage, v]) => {
                 const Icon = STAGE_ICON[stage] ?? Coins;
                 return (
-                  <div key={stage} className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-start gap-3">
+                  <div key={stage} className="p-4 rounded-2xl bg-surface border border-subtle flex items-start gap-3">
                     <div className="w-9 h-9 rounded-xl bg-highlight/10 flex items-center justify-center shrink-0"><Icon size={15} className="text-highlight" /></div>
                     <div className="min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-black text-white text-sm">{STAGE_LABEL[stage] ?? stage}</p>
-                        <p className="font-black text-highlight text-sm">{v.amount_wst.toLocaleString()} <span className="text-[9px] text-slate-500">WST</span></p>
+                        <p className="font-black text-ink text-sm">{STAGE_LABEL[stage] ?? stage}</p>
+                        <p className="font-black text-highlight text-sm">{v.amount_wst.toLocaleString()} <span className="text-xs text-ink-muted">WST</span></p>
                       </div>
-                      <p className="text-[10px] text-slate-500 italic mt-0.5">≈ {v.role}</p>
+                      <p className="text-xs text-ink-muted italic mt-0.5">≈ {v.role}</p>
                     </div>
                   </div>
                 );
@@ -732,25 +732,25 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
 
           {/* Charity grants (the nutrient-return loop) */}
           {cycle.giving_back && cycle.giving_back.grants.length > 0 && (
-            <Card className="p-6 border-aura/30 bg-aura/5">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-aura mb-4 flex items-center gap-2"><Gift size={14} /> Intelligent Charitable Giving (nutrient-return loop)</h3>
+            <Card className="p-6 border-aura/30 bg-accent/5">
+              <h3 className="text-xs font-semibold text-accent mb-4 flex items-center gap-2"><Gift size={14} /> Intelligent Charitable Giving (nutrient-return loop)</h3>
               {/* W618 (FU-505) — a named priority that received nothing is said, with why */}
               {(cycle.giving_back.priorities_unfunded || []).length > 0 && (
-                <p className="text-[10px] font-bold text-amber-300 mb-3" data-testid="charity-priorities-unfunded">
+                <p className="text-xs font-bold text-warn mb-3" data-testid="charity-priorities-unfunded">
                   Your priority {cycle.giving_back.priorities_unfunded!.map(p => `${p.cause} (${p.why})`).join('; ')}. It is already a priority, so no setting on these pages changes this - a weight or a guaranteed share is an Owner ruling.
                 </p>
               )}
               <div className="space-y-2">
                 {cycle.giving_back.grants.map((g, i) => (
-                  <div key={i} className="flex items-center justify-between p-3 bg-slate-950 rounded-lg border border-slate-900">
+                  <div key={i} className="flex items-center justify-between p-3 bg-overlay rounded-lg border border-subtle">
                     <div className="flex items-center gap-3">
-                      <Recycle size={13} className="text-aura" />
-                      <span className="text-sm text-slate-300 font-bold">{g.cause}</span>
-                      {(g.guaranteed_share ?? 0) > 0 && <span className="text-[9px] text-aura/80" title={cycle.giving_back?.allocation_rule}>priority · {Math.round((g.guaranteed_share ?? 0) * 100)}% guaranteed</span>}
+                      <Recycle size={13} className="text-accent" />
+                      <span className="text-sm text-ink-secondary font-bold">{g.cause}</span>
+                      {(g.guaranteed_share ?? 0) > 0 && <span className="text-xs text-accent" title={cycle.giving_back?.allocation_rule}>priority · {Math.round((g.guaranteed_share ?? 0) * 100)}% guaranteed</span>}
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] font-mono">
-                      <span className="text-slate-600" title="A weighted sum of editorial constants — nothing measures need, impact or trust. The arithmetic is real; the inputs are typed.">score {g.score} (editorial)</span>
-                      <span className="text-aura font-black">{g.amount_wst.toLocaleString()} WST</span>
+                    <div className="flex items-center gap-3 text-xs font-mono">
+                      <span className="text-ink-muted" title="A weighted sum of editorial constants — nothing measures need, impact or trust. The arithmetic is real; the inputs are typed.">score {g.score} (editorial)</span>
+                      <span className="text-accent font-black">{g.amount_wst.toLocaleString()} WST</span>
                     </div>
                   </div>
                 ))}
@@ -759,7 +759,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
                   disclosed since W415 that they are editorial priority weights a maintainer typed to encode the
                   2026-06-21 Owner directive, and that NOTHING measures or verifies any of them. The ranking
                   arithmetic over them is real; the inputs are not observations. */}
-              <p className="text-[9px] text-slate-600 mt-3">
+              <p className="text-xs text-ink-muted mt-3">
                 Ranked by a weighted sum of urgency × gravity × reach × marginal-impact × trust — and those five
                 are <span className="text-amber-400">EDITORIAL CONSTANTS a maintainer typed</span> to encode the
                 2026-06-21 Owner directive: no needs, impact or trust data is measured or sourced. The ranking
@@ -776,8 +776,8 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
       {bp && (
         <Card className="p-6 border-highlight/20">
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><Building2 size={14} /> Financial Board Pack (§7) · {bp.entity_name}</h3>
-            <button type="button" onClick={loadBoardPack} disabled={bpLoading} className="text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-white flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><Building2 size={14} /> Financial Board Pack (§7) · {bp.entity_name}</h3>
+            <button type="button" onClick={loadBoardPack} disabled={bpLoading} className="text-xs font-semibold text-ink-muted hover:text-ink flex items-center gap-1.5">
               {bpLoading ? <Loader2 size={11} className="animate-spin" /> : <Recycle size={11} />} refresh
             </button>
           </div>
@@ -795,50 +795,50 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
             <Metric label="Owner balance" value={bp.owner_payments?.available === false ? 'unavailable' : `${(bp.owner_payments?.balance_wst ?? 0).toLocaleString()} WST`} tone={bp.owner_payments?.available === false ? undefined : 'good'} />
           </div>
           {bp.profit_and_loss?.total_platform_fee_wst_basis && (
-            <p className="text-[9px] text-slate-500 mt-2" data-testid="pack-platform-fee">
+            <p className="text-xs text-ink-muted mt-2" data-testid="pack-platform-fee">
               Platform fee: {String(bp.profit_and_loss.total_platform_fee_wst_basis)}.
             </p>
           )}
           {bp.profit_and_loss?.reserve_fund_live_wst != null
             && bp.profit_and_loss.reserve_fund_live_wst !== bp.profit_and_loss.total_reserves_wst && (
-            <p className="text-[9px] text-amber-400/90 mt-2" data-testid="pack-reserve-split">
+            <p className="text-xs text-warn mt-2" data-testid="pack-reserve-split">
               The reserve fund holds {Number(bp.profit_and_loss.reserve_fund_live_wst).toLocaleString()} WST now.
               The cumulative figure above is {Number(bp.profit_and_loss.total_reserves_wst ?? 0).toLocaleString()} WST:
               {' '}{String(bp.profit_and_loss.total_reserves_wst_basis ?? 'a cumulative view')}.
             </p>
           )}
           <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-3 mt-3">
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">Venture portfolio (§6)</p>
-              <p className="text-sm font-black text-white">{(bp.venture_portfolio?.invested_total_wst ?? 0).toLocaleString()} WST <span className="text-[9px] text-slate-500">· {bp.venture_portfolio?.positions ?? 0} positions</span></p>
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-semibold text-ink-muted mb-1">Venture portfolio (§6)</p>
+              <p className="text-sm font-black text-ink">{(bp.venture_portfolio?.invested_total_wst ?? 0).toLocaleString()} WST <span className="text-xs text-ink-muted">· {bp.venture_portfolio?.positions ?? 0} positions</span></p>
               {/* W506 (P2.7(7)) — this block is the one the W446 ledger named: a WST figure and a position
                   count above NAMED investees, read as capital deployed, when no investee is ever credited.
                   The statement sits on the figure and above the names, because a reader who stops at the
                   names has already been told the wrong thing. Wording from the server. */}
-              <p className="text-[8px] font-black uppercase tracking-widest text-amber-400 mt-0.5" data-testid="pack-venture-funding"
+              <p className="text-xs font-semibold text-warn mt-0.5" data-testid="pack-venture-funding"
                  title={fundingLabel(bp.venture_portfolio?.funding_state, bp.venture_portfolio?.funding_basis).full}>
                 {fundingLabel(bp.venture_portfolio?.funding_state, bp.venture_portfolio?.funding_basis).short}
               </p>
               {(bp.venture_portfolio?.holdings ?? []).slice(0, 3).map((h: any) => (
-                <p key={h.id} className="text-[9px] text-slate-500 truncate mt-0.5">{h.name} · {h.invested_wst.toLocaleString()} WST</p>
+                <p key={h.id} className="text-xs text-ink-muted truncate mt-0.5">{h.name} · {h.invested_wst.toLocaleString()} WST</p>
               ))}
             </div>
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">Charitable giving (§5)</p>
-              <p className="text-sm font-black text-aura">{(bp.charitable_giving?.total_given_wst ?? 0).toLocaleString()} WST</p>
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-semibold text-ink-muted mb-1">Charitable giving (§5)</p>
+              <p className="text-sm font-black text-accent">{(bp.charitable_giving?.total_given_wst ?? 0).toLocaleString()} WST</p>
               {/* W804 (FU-985 R6[5]) - the figure is an allocation in virtual WST, and the pack says so */}
-              <p data-testid="pack-charity-label" className="text-[9px] text-slate-600 mt-0.5" title={bp.charitable_giving?.basis ?? ''}>
+              <p data-testid="pack-charity-label" className="text-xs text-ink-muted mt-0.5" title={bp.charitable_giving?.basis ?? ''}>
                 {bp.charitable_giving?.label ?? 'allocated (virtual)'}
               </p>
             </div>
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-              <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">§8 organism posture</p>
-              <p className="text-sm font-black text-white capitalize">{bp.organism_posture?.mode ?? '—'}</p>
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <p className="text-xs font-semibold text-ink-muted mb-1">§8 organism posture</p>
+              <p className="text-sm font-black text-ink capitalize">{bp.organism_posture?.mode ?? '—'}</p>
               {/* W494 (refutation) - this printed the BLENDED composite as plain "health NN%". The blend
                   is held up by a defaulted self-healing term and a simulated ATP term, so the measured
                   figure and the basis travel with it (clause 3). ATP is a simulation in every state, so since W902 the
                   energy shown is the work budget's. */}
-              <p className="text-[9px] text-slate-500 mt-0.5" data-testid="vsb-organism-posture"
+              <p className="text-xs text-ink-muted mt-0.5" data-testid="vsb-organism-posture"
                  title={bp.organism_posture?.composite_health_basis}>
                 work budget left {bp.organism_posture?.energy_ratio != null ? `${Math.round(bp.organism_posture.energy_ratio * 100)}%` : '—'}
                 {' · '}
@@ -849,48 +849,48 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
                   ? ` · blended ${Math.round(bp.organism_posture.composite_health * 100)}%` : ''}
               </p>
               {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
-              {bp.organism_posture?.energy_scope_said && <p className="text-[9px] text-slate-500 mt-0.5" data-testid="vsb-organism-energy-scope">{bp.organism_posture.energy_scope_said}</p>}
+              {bp.organism_posture?.energy_scope_said && <p className="text-xs text-ink-muted mt-0.5" data-testid="vsb-organism-energy-scope">{bp.organism_posture.energy_scope_said}</p>}
             </div>
           </div>
           {/* W442 — §9.1: the CFO's current-period statements (real double-entry postings) + the
               period-close act itself, previously API-only. */}
           {bp.statements && (
             <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-3 mt-3">
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-                <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">P&L · this period</p>
+              <div className="p-3 rounded-xl bg-overlay border border-subtle">
+                <p className="text-xs font-semibold text-ink-muted mb-1">P&L · this period</p>
                 {/* W624 (FU-540) — the bottom line is the surplus AFTER distributions, and says so */}
-                <p className="text-sm font-black text-white">{(bp.statements.profit_and_loss?.net_profit_wst ?? 0).toLocaleString()} WST <span className="text-[9px] text-slate-500">surplus after distributions</span></p>
+                <p className="text-sm font-black text-ink">{(bp.statements.profit_and_loss?.net_profit_wst ?? 0).toLocaleString()} WST <span className="text-xs text-ink-muted">surplus after distributions</span></p>
                 {bp.statements.profit_and_loss?.net_profit_basis && (
-                  <p className="text-[9px] text-slate-500 leading-relaxed" data-testid="pnl-net-basis">{bp.statements.profit_and_loss.net_profit_basis}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed" data-testid="pnl-net-basis">{bp.statements.profit_and_loss.net_profit_basis}</p>
                 )}
                 {bp.statements.profit_and_loss?.operating_result_before_distributions_wst != null && (
-                  <p className="text-[9px] text-slate-400" data-testid="pnl-operating">before distributions: {bp.statements.profit_and_loss.operating_result_before_distributions_wst.toLocaleString()} WST · distributed {(bp.statements.profit_and_loss.distributions_wst ?? 0).toLocaleString()} WST</p>
+                  <p className="text-xs text-ink-muted" data-testid="pnl-operating">before distributions: {bp.statements.profit_and_loss.operating_result_before_distributions_wst.toLocaleString()} WST · distributed {(bp.statements.profit_and_loss.distributions_wst ?? 0).toLocaleString()} WST</p>
                 )}
-                <p className="text-[9px] text-slate-500 mt-0.5">income {(bp.statements.profit_and_loss?.total_income_wst ?? 0).toLocaleString()} · expenses {(bp.statements.profit_and_loss?.total_expenses_wst ?? 0).toLocaleString()}</p>
+                <p className="text-xs text-ink-muted mt-0.5">income {(bp.statements.profit_and_loss?.total_income_wst ?? 0).toLocaleString()} · expenses {(bp.statements.profit_and_loss?.total_expenses_wst ?? 0).toLocaleString()}</p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-                <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">Balance sheet</p>
-                <p className="text-sm font-black text-white">{(bp.statements.balance_sheet?.assets_total_wst ?? 0).toLocaleString()} WST <span className="text-[9px] text-slate-500">assets</span></p>
-                <p className={`text-[9px] mt-0.5 ${bp.statements.balance_sheet?.balanced ? 'text-emerald-400' : 'text-vital'}`}>{bp.statements.balance_sheet?.balanced ? 'balanced' : 'NOT balanced'} · {bp.statements.trial_balance?.postings ?? 0} postings</p>
+              <div className="p-3 rounded-xl bg-overlay border border-subtle">
+                <p className="text-xs font-semibold text-ink-muted mb-1">Balance sheet</p>
+                <p className="text-sm font-black text-ink">{(bp.statements.balance_sheet?.assets_total_wst ?? 0).toLocaleString()} WST <span className="text-xs text-ink-muted">assets</span></p>
+                <p className={`text-xs mt-0.5 ${bp.statements.balance_sheet?.balanced ? 'text-ok' : 'text-danger'}`}>{bp.statements.balance_sheet?.balanced ? 'balanced' : 'NOT balanced'} · {bp.statements.trial_balance?.postings ?? 0} postings</p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-                <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mb-1">Cash flow · this period</p>
-                <p className="text-sm font-black text-white">{(bp.statements.cash_flow?.net_cash_movement_wst ?? 0).toLocaleString()} WST <span className="text-[9px] text-slate-500">net</span></p>
-                <p className="text-[9px] text-slate-500 mt-0.5">period {bp.statements.period?.opened_after_close ?? 0} · {bp.statements.period?.postings ?? 0} postings</p>
+              <div className="p-3 rounded-xl bg-overlay border border-subtle">
+                <p className="text-xs font-semibold text-ink-muted mb-1">Cash flow · this period</p>
+                <p className="text-sm font-black text-ink">{(bp.statements.cash_flow?.net_cash_movement_wst ?? 0).toLocaleString()} WST <span className="text-xs text-ink-muted">net</span></p>
+                <p className="text-xs text-ink-muted mt-0.5">period {bp.statements.period?.opened_after_close ?? 0} · {bp.statements.period?.postings ?? 0} postings</p>
               </div>
             </div>
           )}
           <div className="flex items-center gap-3 flex-wrap mt-4">
-            <Button onClick={doClosePeriod} disabled={closing} className="flex items-center gap-2 bg-slate-800 text-white text-xs">
+            <Button onClick={doClosePeriod} disabled={closing} className="flex items-center gap-2 bg-surface-raised text-ink text-xs">
               {closing ? <Loader2 size={14} className="animate-spin" /> : <PiggyBank size={14} />}
               {closing ? 'Closing…' : 'Close period (CFO)'}
             </Button>
-            <span className="text-[9px] text-slate-600">rolls this period's income/expenses into retained earnings — the next period starts clean (virtual)</span>
+            <span className="text-xs text-ink-muted">rolls this period's income/expenses into retained earnings — the next period starts clean (virtual)</span>
           </div>
-          {closeMsg && <p className="text-emerald-400 text-[10px] font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {closeMsg}</p>}
-          {closeErr && <p className="text-vital text-[10px] font-bold mt-2 flex items-center gap-1.5"><AlertCircle size={12} /> {closeErr}</p>}
-          <p className="text-[9px] font-mono text-slate-600 mt-3 flex items-center gap-2"><ShieldCheck size={11} className="text-slate-500" /> {bp.governance}</p>
-          <p className="text-[9px] text-amber-400/80 italic mt-1">{bp.disclaimer}</p>
+          {closeMsg && <p className="text-ok text-xs font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {closeMsg}</p>}
+          {closeErr && <p className="text-danger text-xs font-bold mt-2 flex items-center gap-1.5"><AlertCircle size={12} /> {closeErr}</p>}
+          <p className="text-xs font-mono text-ink-muted mt-3 flex items-center gap-2"><ShieldCheck size={11} className="text-slate-500" /> {bp.governance}</p>
+          <p className="text-xs text-warn italic mt-1">{bp.disclaimer}</p>
         </Card>
       )}
 
@@ -907,65 +907,65 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
       {/* W472 (P1.15) — a roster or a compliance history that could not be read whole is SAID here, never an empty list */}
       {living?.roster_unavailable && (
         <Card className="p-6 border-amber-500/40">
-          <p className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-1" data-testid="roster-unavailable">Living roster unavailable</p>
-          <p className="text-[11px] text-slate-400 leading-relaxed">{living.roster_unavailable}. No entity is tended and nothing is written to the roster until it can be read whole.</p>
+          <p className="text-xs font-semibold text-warn mb-1" data-testid="roster-unavailable">Living roster unavailable</p>
+          <p className="text-xs text-ink-muted leading-relaxed">{living.roster_unavailable}. No entity is tended and nothing is written to the roster until it can be read whole.</p>
         </Card>
       )}
       {living?.history_unavailable && (
-        <p className="text-[10px] text-amber-400/90 font-bold" data-testid="history-unavailable">Compliance history unavailable — {living.history_unavailable}. Each entity's standing is unknown, not clean; no cycle runs until it can be read whole.</p>
+        <p className="text-xs text-warn font-bold" data-testid="history-unavailable">Compliance history unavailable — {living.history_unavailable}. Each entity's standing is unknown, not clean; no cycle runs until it can be read whole.</p>
       )}
       {/* §4 — living enterprises the organism autonomously tends (continually operated on the heartbeat) */}
       {living && (living.living_vsbs?.length ?? 0) > 0 && (
         <Card className="p-6">
           <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><HeartPulse size={14} className="text-emerald-400" /> Living Enterprises · the living roster (§4)</h3>
-            <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">{living.total} living</span>
+            <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><HeartPulse size={14} className="text-emerald-400" /> Living Enterprises · the living roster (§4)</h3>
+            <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-ok">{living.total} living</span>
           </div>
           {/* W475 (ledger v4 R2.0) — the present tense only while the heartbeat's Self-run lever is on */}
           {living.autonomous_cycles === false
-            ? <p className="text-[10px] text-amber-400 font-bold mb-4">{living.autonomous_cycles_note || 'Autonomous economy cycles are OFF — enable Self-run on the Heartbeat page.'} These enterprises are registered; none is being operated until the lever is on.</p>
-            : <p className="text-[10px] text-slate-500 font-bold mb-4">Established VSB IDBO enterprises the organism operates on the circadian heartbeat — each runs paced virtual economy cycles, led by its Chief.</p>}
+            ? <p className="text-xs text-warn font-bold mb-4">{living.autonomous_cycles_note || 'Autonomous economy cycles are OFF — enable Self-run on the Heartbeat page.'} These enterprises are registered; none is being operated until the lever is on.</p>
+            : <p className="text-xs text-ink-muted font-bold mb-4">Established VSB IDBO enterprises the organism operates on the circadian heartbeat — each runs paced virtual economy cycles, led by its Chief.</p>}
           <div className="space-y-2">
             {(living.living_vsbs || []).slice(0, 8).map((v: any) => (
-              <div key={v.vsb_id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-900">
+              <div key={v.vsb_id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-overlay border border-subtle">
                 <div className="min-w-0">
-                  <p className="text-sm font-black text-white truncate">{v.name}</p>
-                  <p className="text-[9px] font-mono text-slate-600">{v.vsb_id} · {v.entity_type} · {domainLabel(v.domain)}</p>
+                  <p className="text-sm font-black text-ink truncate">{v.name}</p>
+                  <p className="text-xs font-mono text-ink-muted">{v.vsb_id} · {v.entity_type} · {domainLabel(v.domain)}</p>
                 </div>
                 <div className="text-right shrink-0">
                   {/* W491 (FU-192) - an emerald "N cycles" was this roster's own tally presented as the
                       entity's cycle count; the books' count sits beside it and disagrees whenever a cycle
                       ran outside the roster. Both are shown, each saying which it is. */}
-                  <p className="text-sm font-black text-emerald-400" title={v.operating_cycles_basis}
+                  <p className="text-sm font-black text-ok" title={v.operating_cycles_basis}
                      data-testid={`roster-cycles-${v.vsb_id}`}>
-                    {v.operating_cycles} <span className="text-[9px] text-slate-500">roster cycles</span></p>
-                  <p className="text-[8px] text-slate-500 font-bold"
+                    {v.operating_cycles} <span className="text-xs text-ink-muted">roster cycles</span></p>
+                  <p className="text-xs text-ink-muted font-bold"
                      title={v.ledger_cycles_basis || v.ledger_cycles_unavailable}
                      data-testid={`ledger-cycles-${v.vsb_id}`}>
                     {v.ledger_cycles === null || v.ledger_cycles === undefined
                       ? 'books not readable - no cycle count'
                       : `${v.ledger_cycles} on the books`}</p>
-                  <p className="text-[8px] text-slate-600">{v.last_operated ? `last ${v.last_operated.slice(0, 10)}` : 'awaiting first tick'}</p>
+                  <p className="text-xs text-ink-muted">{v.last_operated ? `last ${v.last_operated.slice(0, 10)}` : 'awaiting first tick'}</p>
                   {/* §11 × §13 (W421) — the compliance verdict and the economic consequence it causes,
                       where the entity's OWNER can see them. Both existed only as side effects: the
                       hold was written to the store and the UEG, so a held enterprise looked idle. */}
                   <div className="flex items-center gap-1 justify-end mt-1">
                     {v.economy_held?.held && (
-                      <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital"
+                      <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger"
                         title={v.economy_held.consequence || 'this entity is held'}>
                         held · {String(v.economy_held.reason).replace(/_/g, ' ')}
                       </span>
                     )}
                     {/* W468 — a heartbeat visit that raised advances the rotation; without this it looked freshly tended */}
                     {v.economy_held?.last_visit_error && (
-                      <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400"
+                      <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
                         title={`The last heartbeat visit raised: ${v.economy_held.last_visit_error}`} data-testid="living-visit-error">
                         last visit failed
                       </span>
                     )}
                     {/* W493 (refutation) - FU-214's second surface: each beat re-screens ONE entity */}
                     {v.compliance?.never_screened ? (
-                      <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-500"
+                      <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                         title="§11 has not screened this entity yet. Switch on Self-defend (auto_compliance) on the Heartbeat surface: each beat re-screens ONE entity in round-robin, so with N entities this one is reached about every N beats. Not screened is NOT the same as clean.">
                         not screened
                       </span>
@@ -974,7 +974,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
                         // W483 — one rule for every §11 chip: the roster record's `verdict` IS the
                         // screen's overall, and complianceChip says what actually assessed it.
                         const _c = complianceChip({ ...(v.compliance || {}), overall: v.compliance?.verdict }); return (
-                        <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`}
+                        <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`}
                           title={`${_c.title}${v.compliance?.screened_at ? `
 screened ${v.compliance.screened_at}` : ''}`}>
                           §11 {_c.label.replace('compliance: ', '')}
@@ -987,9 +987,9 @@ screened ${v.compliance.screened_at}` : ''}`}>
           </div>
           {/* W460 — the list shows eight; the rest used to vanish with no status and no word */}
           {(living.living_vsbs || []).length > 8 && (
-            <p className="text-[9px] text-slate-500 font-bold mt-2">{(living.living_vsbs || []).length - 8} more living entities are not shown here, so their §11 status is not shown either.</p>
+            <p className="text-xs text-ink-muted font-bold mt-2">{(living.living_vsbs || []).length - 8} more living entities are not shown here, so their §11 status is not shown either.</p>
           )}
-          <p className="text-[9px] text-amber-400/80 italic mt-3">{living.note}</p>
+          <p className="text-xs text-warn italic mt-3">{living.note}</p>
         </Card>
       )}
 
@@ -1005,8 +1005,8 @@ screened ${v.compliance.screened_at}` : ''}`}>
 };
 
 const Metric: React.FC<{ label: string; value: any; tone?: 'good' }> = ({ label, value, tone }) => (
-  <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-    <p className={`text-xl font-black ${tone === 'good' ? 'text-emerald-400' : 'text-white'}`}>{typeof value === 'number' ? value.toLocaleString() : value}</p>
-    <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mt-1">{label}</p>
+  <div className="p-3 rounded-xl bg-overlay border border-subtle">
+    <p className={`text-xl font-black ${tone === 'good' ? 'text-ok' : 'text-ink'}`}>{typeof value === 'number' ? value.toLocaleString() : value}</p>
+    <p className="text-xs font-semibold text-ink-muted mt-1">{label}</p>
   </div>
 );

@@ -746,6 +746,12 @@ class NativeOrchestrator:
                                                               configured_default_local)
             model = (name.split(":", 1)[1] if ":" in name
                      else (effective_default_local() or configured_default_local()))
+            #  W2507 (O04, P12.7; merged round G20) - no default local name is in code: with none promoted,
+            #  OLLAMA_MODEL unset and (fix481e) no model installed to choose from, no model is named, so nothing is
+            #  asked of the runtime (a skip, the floor serves)
+            if not model:
+                raise ResourceSkipped(name, "no local model is named: none is promoted, OLLAMA_MODEL is unset and the "
+                                            "local runtime lists no model to choose")
             url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
             # §6 (W323) — the owned model can actually SERVE: the old read=25.0 hard cap was a
             # self-inflicted ceiling (real warm node generation measured ~72s), so the owned model
@@ -1010,7 +1016,10 @@ class NativeOrchestrator:
         # (immune threat and the measured-health recommendation; the ATP term is a simulator that cannot lower
         # the cap on the current model) and of the S18.1 work budget behind its switch; and FEED the cognitive
         # demand back into the ATP simulator. Fail-CLOSED (W742): an organism that cannot be read admits 1.
-        homeo = homeostasis.assess(demand_nodes=len(nodes), requested_parallel=max_parallel)
+        #  W2501 (P12.2, FU-2139) - the run's chain (molecular/run_cost.run_for, set by the fabric's run) is passed
+        _own2501, _vsb2501 = __import__("agentic_core.molecular.run_cost", fromlist=["chain"]).chain()
+        homeo = homeostasis.assess(demand_nodes=len(nodes), requested_parallel=max_parallel,
+                                   owner_id=_own2501, vsb_id=_vsb2501)
         max_parallel = max(1, int(homeo["max_parallel"]))
         _fire("cognitive", "native.tree", f"plan {len(nodes)} nodes ({homeo['posture']}): {goal[:48]}", 0.6)
 
@@ -1342,7 +1351,9 @@ class NativeOrchestrator:
         # §8→§6: a bespoke swarm cascade is cognitive work too — register its demand with the homeostatic
         # controller so it EXPENDS metabolic ATP (the cascade runs sequentially, so concurrency isn't capped,
         # but the metabolic loop + posture still apply). Best-effort; never blocks the cascade.
-        homeo = homeostasis.assess(demand_nodes=len(stages), requested_parallel=1)
+        #  W2501 (P12.2, FU-2139) - the run's chain (molecular/run_cost.run_for, set by the fabric's run) is passed
+        _own2501, _vsb2501 = __import__("agentic_core.molecular.run_cost", fromlist=["chain"]).chain()
+        homeo = homeostasis.assess(demand_nodes=len(stages), requested_parallel=1, owner_id=_own2501, vsb_id=_vsb2501)
         for i, stage in enumerate(stages):
             role = stage.get("role", f"agent_{i+1}")
             instruction = stage.get("instruction", "")

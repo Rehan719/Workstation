@@ -116,8 +116,10 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
                                _limits(120, None, 0, 16), phases=ALL_PHASES, periodic=True),
     "science_compute": _kind("auto_science_compute", "a long science computation (W2318)",
                              _limits(3600, None, 0, 1024)),
+    #  G33 (W2323, P10.17 cl 2) - periodic: enqueued on a beat only when a scheduled topic is due (DUE below,
+    #  agentic_core/science/observatory.py due()); no model (tokens None); its switch the Owner's, off by default
     "science_observe": _kind("auto_science_observe", "a person's saved Observatory topic, run (W2323)",
-                             _limits(600, None, 50, 64)),
+                             _limits(600, None, 50, 64), periodic=True),
     "organisation_observation": _kind("auto_organisation_observation", "the organisation's observation (W2215)",
                                       _limits(600, 20000, 20, 16)),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
@@ -837,8 +839,34 @@ async def _diagnose(job: Dict[str, Any], check: Checkpoint) -> str:
 
 RUNNERS["ops.snapshot"] = _snapshot
 RUNNERS["ops.diagnose"] = _diagnose
+
+
+async def _science_compute(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2318 (merged round G15, P10.20 cl 3) - a queued long science computation (agentic_core/science/runs.py): run in
+    #  its contained child under the long envelope; the job's stop or the run's cancellation ends the child
+    from agentic_core.science import runs as _runs2318
+    return await _runs2318.run_job(job, check)
+
+
+RUNNERS["science_compute"] = _science_compute
+
+
+async def _science_observe(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  G33 (W2323, P10.17 cl 2) - the due Observatory topics (agentic_core/science/observatory.py), each run once at the
+    #  scheduled priority as its owner; the switch is read again before anything runs
+    from agentic_core.science import observatory as _obs2323
+    return await _obs2323.run_job(job, check)
+
+
+def _observe_due() -> bool:
+    from agentic_core.science import observatory as _obs2323
+    return _obs2323.due()
+
+
+RUNNERS["science_observe"] = _science_observe
 #  W2105 - a periodic kind named here is enqueued only when its due() says so (one that raises is not due)
-DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snapshot": _snapshot_due}
+DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snapshot": _snapshot_due,
+                                      "science_observe": _observe_due}
 
 
 def _due(kind: str) -> bool:

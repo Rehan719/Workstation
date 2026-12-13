@@ -234,3 +234,676 @@ async def meeting_decision(vsb_id: str, meeting_id: str, item_id: str, body: Dec
         raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
     except meetings.Refused as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+#  ══ G17 (merged round absorbing R05, R08 and R09: W2208, W2209, W2213, W2214, W2215; FU-2275) ══════════════════════════
+#  Every route below asks the organisation's channels' gate first (agentic_core/api/comms.py _gate: sign-in off 423, a
+#  child's account 403, a caller who is not a member of the entity now answered exactly as an id that names nothing, then
+#  the hold H44), then the record's own readers (each answered as for an id that names nothing otherwise). The live
+#  routes and a meeting's records then ask the live sessions' hold (H15). No route here deletes anything, and no AI
+#  approves, decides, checks or accepts anything.
+HELD_LIVE = ("Held: live meetings and their recording and transcription store are built and held from the public until "
+             "a recording policy, its review and the Owner's dated release. They are open only to the Owner's review "
+             "accounts (hold H15), and this account is not one of them. Nothing was read or written.")
+
+
+def _g17(fn, *a, **kw):
+    """One mapping of the organisation's refusals: an id the caller does not read is the channels' NOT_FOUND."""
+    from agentic_core.api import comms as comms_api
+    from agentic_core.live import rooms
+    from agentic_core.org import (ai_participant, assignments, envelope, knowledge, meeting_store, meetings,
+                                  observations)
+    nf = (meetings.NotYours, assignments.NotYours, knowledge.NotYours, meeting_store.NotYours, ai_participant.NotYours)
+    refused = (meetings.Refused, assignments.Refused, knowledge.Refused, meeting_store.Refused, ai_participant.Refused,
+               observations.Refused, envelope.Refused, rooms.Refused)
+    try:
+        return fn(*a, **kw)
+    except nf:
+        raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
+    except refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+async def _g17_async(coro_fn, *a, **kw):
+    from agentic_core.api import comms as comms_api
+    from agentic_core.org import ai_participant, assignments, envelope, knowledge
+    try:
+        return await coro_fn(*a, **kw)
+    except (assignments.NotYours, knowledge.NotYours, ai_participant.NotYours):
+        raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
+    except (assignments.Refused, knowledge.Refused, ai_participant.Refused, envelope.Refused) as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+def _hold_live(u) -> None:
+    from agentic_core import holds
+    if not holds.is_open("H15", u):
+        raise HTTPException(status_code=423, detail=HELD_LIVE)
+
+
+# ── W2208 - assignments (and FU-2275, a meeting's actions) ────────────────────────────────────────────────────────────
+class EvidenceIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    kind: str = _F2207(..., max_length=20)
+    id: str = _F2207(..., min_length=1, max_length=120)
+
+
+class AssignmentFields(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    objective: str = _F2207(..., min_length=1, max_length=400)
+    expected_output: str = _F2207(..., min_length=1, max_length=400)
+    acceptance_criterion: str = _F2207(..., min_length=1, max_length=400)
+    review_seat: str = _F2207(..., max_length=48)
+    owner_word: _Opt2207[str] = _F2207(None, max_length=400)
+    cca_id: _Opt2207[str] = _F2207(None, max_length=60)
+    ic_spec_digest: _Opt2207[str] = _F2207(None, max_length=64)
+    dependencies: _List2207[str] = _F2207(default_factory=list, max_length=10)
+    uncertainty: _Opt2207[str] = _F2207(None, max_length=400)
+    due: _Opt2207[str] = _F2207(None, max_length=10)
+
+
+class AssignmentIn(AssignmentFields):
+    responsible_seat: str = _F2207(..., max_length=48)
+    evidence: _List2207[EvidenceIn] = _F2207(default_factory=list, max_length=10)
+
+
+class OutputIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    text: str = _F2207(..., min_length=1, max_length=8000)
+
+
+class CheckIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    met: bool
+    note: str = _F2207(..., min_length=1, max_length=400)
+
+
+class FailIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    error: str = _F2207(..., min_length=1, max_length=400)
+
+
+def _a_shown(a, vid, me, here):
+    from agentic_core.org import assignments
+    return _g17(assignments.shown, a, vid, me, here)
+
+
+@router.get("/{vsb_id}/assignments")
+def assignments_list(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The assignments this caller reads (the owner, its maker, the person responsible, the person reviewing)."""
+    from agentic_core.org import assignments
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return {"vsb_id": vid, "assignments": [_a_shown(a, vid, me, here) for a in _g17(assignments.mine, vid, me, here)],
+            "draft_label": assignments.AI_DRAFT_LABEL}
+
+
+@router.post("/{vsb_id}/assignments")
+def assignment_make(vsb_id: str, body: AssignmentIn, user: dict | None = Depends(get_current_user)):
+    """A member makes an assignment on the owner's word or an approved Change Control record of this entity."""
+    from agentic_core.org import assignments
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    f = body.model_dump()
+    f["evidence"] = [dict(x) for x in f.get("evidence") or []]
+    a = _g17(assignments.create, vid, me, here, **f)
+    return _a_shown(a, vid, me, here)
+
+
+@router.get("/{vsb_id}/assignments/{assignment_id}")
+def assignment_read(vsb_id: str, assignment_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import assignments
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _a_shown(_g17(assignments.find, vid, str(assignment_id)[:20], me, here), vid, me, here)
+
+
+@router.post("/{vsb_id}/assignments/{assignment_id}/output")
+def assignment_output(vsb_id: str, assignment_id: str, body: OutputIn, user: dict | None = Depends(get_current_user)):
+    """The person who holds the responsible seat hands in the output."""
+    from agentic_core.org import assignments
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
+    return _a_shown(_g17(assignments.deliver, vid, str(assignment_id), me, here, body.text), vid, me, here)
+
+
+@router.post("/{vsb_id}/assignments/{assignment_id}/ai-draft")
+async def assignment_ai_draft(vsb_id: str, assignment_id: str, user: dict | None = Depends(get_current_user)):
+    """An AI seat's output: the organisation's AI drafts it, labelled a draft until the named person checks it."""
+    import asyncio
+    from agentic_core.org import assignments
+    vid, u, me, here = await asyncio.to_thread(_meeting_gate, vsb_id, user)
+    a = await _g17_async(assignments.ai_draft, vid, str(assignment_id)[:20], me, here)
+    return _a_shown(a, vid, me, here)
+
+
+@router.post("/{vsb_id}/assignments/{assignment_id}/check")
+def assignment_check(vsb_id: str, assignment_id: str, body: CheckIn, user: dict | None = Depends(get_current_user)):
+    """The named reviewer's check against the criterion: met accepts it; not met keeps it open. Never an AI's."""
+    from agentic_core.org import assignments
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
+    return _a_shown(_g17(assignments.check, vid, str(assignment_id), me, here, u, body.met, body.note), vid, me, here)
+
+
+@router.post("/{vsb_id}/assignments/{assignment_id}/failed")
+def assignment_failed(vsb_id: str, assignment_id: str, body: FailIn, user: dict | None = Depends(get_current_user)):
+    """A failed execution, recorded as failed with its error (never as done)."""
+    from agentic_core.org import assignments
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
+    return _a_shown(_g17(assignments.fail, vid, str(assignment_id), me, here, body.error), vid, me, here)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/actions")
+def meeting_action(vsb_id: str, meeting_id: str, item_id: str, body: AssignmentFields,
+                   user: dict | None = Depends(get_current_user)):
+    """FU-2275 - an action on an agenda item: an assignment made with the item's reference and its owner seat."""
+    from agentic_core.org import meetings
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    _g17(meetings.find, vid, str(meeting_id)[:20], me, here)
+    a = _g17(meetings.add_action, vid, str(meeting_id), str(item_id)[:20], me, here, body.model_dump())
+    return _a_shown(a, vid, me, here)
+
+
+# ── W2209 - the entity's knowledge ─────────────────────────────────────────────────────────────────────────────────────
+class SourceIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    kind: str = _F2207(..., max_length=10)
+    id: _Opt2207[str] = _F2207(None, max_length=120)
+
+
+class RecordIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    kind: str = _F2207(..., max_length=20)
+    title: str = _F2207(..., min_length=1, max_length=120)
+    body: str = _F2207(..., min_length=1, max_length=20000)
+    review_by: str = _F2207(..., max_length=10)
+    channel_id: _Opt2207[str] = _F2207(None, max_length=40)
+    source: _Opt2207[SourceIn] = None
+
+
+class VersionIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    body: str = _F2207(..., min_length=1, max_length=20000)
+
+
+class QuestionIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    question: str = _F2207(..., min_length=1, max_length=400)
+
+
+@router.get("/{vsb_id}/knowledge")
+def knowledge_list(vsb_id: str, q: str = "", user: dict | None = Depends(get_current_user)):
+    """The records this caller reads now; with q, the lexical search inside the caller's membership."""
+    from agentic_core.org import knowledge
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    if q.strip():
+        hits = _g17(knowledge.search, vid, me, here, q[:400])
+        return {"vsb_id": vid, "q": q[:400], "records": [knowledge.shown(r, here, me, full=False) for r in hits],
+                "search": "lexical: whole words of the title and the latest version; no vector index"}
+    return {"vsb_id": vid, "records": _g17(knowledge.mine, vid, me, here)}
+
+
+@router.post("/{vsb_id}/knowledge")
+def knowledge_make(vsb_id: str, body: RecordIn, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import knowledge
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    r = _g17(knowledge.create, vid, me, here, body.kind, body.title, body.body, body.review_by, body.channel_id,
+             body.source.model_dump() if body.source else None)
+    return knowledge.shown(r, here, me)
+
+
+@router.get("/{vsb_id}/knowledge/{record_id}")
+def knowledge_read(vsb_id: str, record_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import knowledge
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return knowledge.shown(_g17(knowledge.find, vid, str(record_id)[:20], me, here), here, me)
+
+
+@router.put("/{vsb_id}/knowledge/{record_id}")
+def knowledge_version(vsb_id: str, record_id: str, body: VersionIn, user: dict | None = Depends(get_current_user)):
+    """The author writes a new version; every version is kept."""
+    from agentic_core.org import knowledge
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return knowledge.shown(_g17(knowledge.revise, vid, str(record_id)[:20], me, here, body.body), here, me)
+
+
+@router.post("/{vsb_id}/knowledge/{record_id}/withdraw")
+def knowledge_withdraw(vsb_id: str, record_id: str, user: dict | None = Depends(get_current_user)):
+    """The author or the owner withdraws a record: out of search and out of every cached answer derived from it."""
+    from agentic_core.org import knowledge
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    r = _g17(knowledge.withdraw, vid, str(record_id)[:20], me, here)
+    return {"record_id": r["record_id"], "state": r["state"]}
+
+
+@router.post("/{vsb_id}/knowledge-answers")
+async def knowledge_answer(vsb_id: str, body: QuestionIn, user: dict | None = Depends(get_current_user)):
+    """The organisation's AI answers over the records this caller reads; every sentence says what it rests on."""
+    import asyncio
+    from agentic_core.org import knowledge
+    vid, u, me, here = await asyncio.to_thread(_meeting_gate, vsb_id, user)
+    return await _g17_async(knowledge.answer, vid, me, here, body.question)
+
+
+@router.get("/{vsb_id}/knowledge-answers/{derived_id}")
+def knowledge_cached(vsb_id: str, derived_id: str, user: dict | None = Depends(get_current_user)):
+    """A cached answer, served only while every record it rests on is active and open to this caller."""
+    from agentic_core.org import knowledge
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g17(knowledge.cached, vid, str(derived_id)[:20], me, here)
+
+
+# ── W2213 - a meeting joined live; W2214 - its records, held ─────────────────────────────────────────────────────────
+class SignalIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    to_peer: str = _F2207(..., max_length=20)
+    kind: str = _F2207(..., max_length=12)
+    payload: str = _F2207("", max_length=16000)
+
+
+class OutcomeIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    outcome: str = _F2207(..., max_length=12)
+
+
+class ConsentIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    state: str = _F2207(..., max_length=12)
+
+
+def _live(vsb_id, meeting_id, user):
+    from agentic_core.org import meetings
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    m = _g17(meetings.find, vid, str(meeting_id)[:20], me, here)
+    _hold_live(u)
+    return vid, u, me, here, m
+
+
+@router.get("/{vsb_id}/meetings/{meeting_id}/live")
+def live_state(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
+    """The live room as counts: how many joined, the mesh cap, the relay's answer (none is hosted)."""
+    from agentic_core.org import live_meetings
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    return live_meetings.state(vid, m["meeting_id"])
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/live/join")
+def live_join(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
+    """An invitee joins: audio first, video optional, browser to browser, host candidates only, no relay."""
+    from agentic_core.org import live_meetings
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    return _g17(live_meetings.join, vid, m, me, u)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/live/signal")
+def live_signal(vsb_id: str, meeting_id: str, body: SignalIn, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import live_meetings
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    return _g17(live_meetings.signal, vid, m["meeting_id"], me, body.to_peer, body.kind, body.payload)
+
+
+@router.get("/{vsb_id}/meetings/{meeting_id}/live/signals")
+def live_signals(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import live_meetings
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    return _g17(live_meetings.take, vid, m["meeting_id"], me)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/live/leave")
+def live_leave(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import live_meetings
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    return _g17(live_meetings.leave, vid, m["meeting_id"], me)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/live/connectivity")
+def live_connectivity(vsb_id: str, meeting_id: str, body: OutcomeIn, user: dict | None = Depends(get_current_user)):
+    """One pair's outcome (connected or failed), counted with no person named."""
+    from agentic_core.org import live_meetings
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    return _g17(live_meetings.report, vid, m["meeting_id"], me, body.outcome)
+
+
+@router.get("/{vsb_id}/meetings/{meeting_id}/records")
+def records_read(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
+    """The meeting's recordings, transcripts and summaries (synthetic only), each with its expiry and consents."""
+    from agentic_core.org import meeting_store
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    return _g17(meeting_store.records, vid, m["meeting_id"], me, here)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/records/capture")
+def records_capture(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
+    """Recording: held for every account (no recording policy is approved)."""
+    from agentic_core.org import meeting_store
+    _live(vsb_id, meeting_id, user)
+    return _g17(meeting_store.capture)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/records/transcribe")
+def records_transcribe(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
+    """Transcription: held with capture, for every account."""
+    from agentic_core.org import meeting_store
+    _live(vsb_id, meeting_id, user)
+    return _g17(meeting_store.capture)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/records/{record_id}/consent")
+def records_consent(vsb_id: str, meeting_id: str, record_id: str, body: ConsentIn,
+                    user: dict | None = Depends(get_current_user)):
+    """A participant's own consent on an item of their part."""
+    from agentic_core.org import meeting_store
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    it = _g17(meeting_store.consent, vid, m["meeting_id"], str(record_id)[:20], me, body.state)
+    return meeting_store.item_shown(it, me, here)
+
+
+@router.post("/{vsb_id}/meetings/{meeting_id}/records/{record_id}/remove")
+def records_remove(vsb_id: str, meeting_id: str, record_id: str, user: dict | None = Depends(get_current_user)):
+    """A participant removes their own part (kept as removed; every summary derived from it blanked with it)."""
+    from agentic_core.org import meeting_store
+    vid, u, me, here, m = _live(vsb_id, meeting_id, user)
+    it = _g17(meeting_store.remove_mine, vid, m["meeting_id"], str(record_id)[:20], me)
+    return meeting_store.item_shown(it, me, here)
+
+
+# ── W2215 - the AI CEO's observations ─────────────────────────────────────────────────────────────────────────────────
+class ProposeIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    kind: str = _F2207(..., max_length=40)
+
+
+class ActIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    act: str = _F2207(..., max_length=40)
+
+
+def _owner_gate(vsb_id, user):
+    from agentic_core.api import comms as comms_api
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    if me != here.owner_id:
+        raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
+    return vid, u, me, here
+
+
+@router.get("/{vsb_id}/observations")
+def observations_read(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The AI CEO's observations, in counts, to the entity's owner (who decides a proposal)."""
+    from agentic_core.org import observations
+    vid, u, me, here = _owner_gate(vsb_id, user)
+    return _g17(observations.observe, vid, here)
+
+
+@router.post("/{vsb_id}/observations/propose")
+def observations_propose(vsb_id: str, body: ProposeIn, user: dict | None = Depends(get_current_user)):
+    """An observation filed as a commission of kind "organisation", for a person to decide; nothing else changes."""
+    from agentic_core.org import observations
+    vid, u, me, here = _owner_gate(vsb_id, user)
+    return _g17(observations.propose, vid, here, me, body.kind)
+
+
+@router.post("/{vsb_id}/observations/act")
+def observations_act(vsb_id: str, body: ActIn, user: dict | None = Depends(get_current_user)):
+    """Any act on a person asked of the AI CEO is refused, with the reason."""
+    from agentic_core.org import observations
+    _owner_gate(vsb_id, user)
+    return _g17(observations.refuse, body.act)
+
+
+#  ══ G28 (merged round "Organisation 2": R06 W2210 + W2211, R07 W2212, R10 W2216 + W2217 and the W2810 line) ═══════════
+#  Communities, mentoring, challenges and pathways (P9.10) and the inheritance census (P9.14). Every route asks the
+#  organisation's channels' gate first (agentic_core/api/comms.py _gate: sign-in off 423, A CHILD'S ACCOUNT 403 - a child
+#  never reaches mentoring or any of these - a caller who is not a member of the entity now answered exactly as an id
+#  that names nothing, then the hold H44), then the record's own readers (each answered as for an id that names nothing
+#  otherwise). Every body is a closed model (extra="forbid"): a planted score, rating, grade or rank field is refused 422,
+#  and no answer carries one. No route deletes anything, and no AI mentors, judges, decides or acts as the adult.
+class CommunityIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    title: str = _F2207(..., min_length=1, max_length=120)
+
+
+class OfferIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    expertise: str = _F2207(..., min_length=1, max_length=400)
+
+
+class AskIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    offer_id: str = _F2207(..., min_length=1, max_length=20)
+
+
+class PairActIn(_BM2207):
+    """One act on a mentoring pair: accept (the mentor), end (either), write (the mentee: kind plan|note, text, shared),
+    share / unshare / remove (the mentee, an item_id), feedback (the mentor: words). Nothing else."""
+    model_config = _CD2207(extra="forbid")
+    act: str = _F2207(..., max_length=20)
+    kind: _Opt2207[str] = _F2207(None, max_length=10)
+    text: _Opt2207[str] = _F2207(None, max_length=4000)
+    shared: bool = False
+    item_id: _Opt2207[str] = _F2207(None, max_length=20)
+    words: _Opt2207[str] = _F2207(None, max_length=4000)
+
+
+class ChallengeIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    title: str = _F2207(..., min_length=1, max_length=120)
+    criteria: _List2207[str] = _F2207(..., min_length=1, max_length=10)
+    judges: _List2207[str] = _F2207(..., min_length=1, max_length=10, description="seat ids held by people, or \"owner\"")
+
+
+class ChallengeActIn(_BM2207):
+    """One act on a challenge: link (kind knowledge|channel, id), judge (words: a named judge), milestone (team, name)."""
+    model_config = _CD2207(extra="forbid")
+    act: str = _F2207(..., max_length=20)
+    kind: _Opt2207[str] = _F2207(None, max_length=20)
+    id: _Opt2207[str] = _F2207(None, max_length=120)
+    words: _Opt2207[str] = _F2207(None, max_length=4000)
+    team: _Opt2207[str] = _F2207(None, max_length=60)
+    milestone: _Opt2207[str] = _F2207(None, max_length=60)
+
+
+class StepIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    kind: str = _F2207(..., max_length=20)
+    id: str = _F2207(..., min_length=1, max_length=120)
+
+
+class PathwayIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    title: str = _F2207(..., min_length=1, max_length=120)
+    steps: _List2207[StepIn] = _F2207(..., min_length=1, max_length=50)
+
+
+class PathwayActIn(_BM2207):
+    """The person's own act on their progress: done (a step's index), share, unshare."""
+    model_config = _CD2207(extra="forbid")
+    act: str = _F2207(..., max_length=20)
+    step: _Opt2207[int] = _F2207(None, ge=0, le=49)
+
+
+def _g28(fn, *a, **kw):
+    """One mapping of this round's refusals: an id the caller does not read is the channels' NOT_FOUND."""
+    from agentic_core.api import comms as comms_api
+    from agentic_core.org import challenges, comms, mentoring, pathways
+    nf = (mentoring.NotYours, challenges.NotYours, pathways.NotYours, comms.NotYours)
+    refused = (mentoring.Refused, challenges.Refused, pathways.Refused, comms.Refused)
+    try:
+        return fn(*a, **kw)
+    except nf:
+        raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
+    except refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+def _unknown_act(act: str, known) -> None:
+    if act not in known:
+        raise HTTPException(status_code=422, detail=f"act is one of {', '.join(known)}; nothing was written")
+
+
+# ── W2210 - communities (a channel kind joined and left by the person's own act) ───────────────────────────────────
+@router.get("/{vsb_id}/communities")
+def communities_list(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The entity's open communities, each with whether the caller joined; what is said in one is its members' only."""
+    from agentic_core.org import comms
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return {"vsb_id": vid, "communities": _g28(comms.communities, vid, me, here), "who": comms.COMMUNITY_WHO}
+
+
+@router.post("/{vsb_id}/communities")
+def community_make(vsb_id: str, body: CommunityIn, user: dict | None = Depends(get_current_user)):
+    """A member makes a community; they are its first member, and nobody else is added by them."""
+    from agentic_core.org import comms
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    c = _g28(comms.create_channel, vid, me, here, comms.COMMUNITY, body.title, [], [])
+    return {"channel_id": c["channel_id"], "title": c["title"], "joined": True}
+
+
+@router.post("/{vsb_id}/communities/{channel_id}/join")
+def community_join(vsb_id: str, channel_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import comms
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(comms.join_community, vid, str(channel_id)[:40], me, here)
+
+
+@router.post("/{vsb_id}/communities/{channel_id}/leave")
+def community_leave(vsb_id: str, channel_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import comms
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(comms.leave_community, vid, str(channel_id)[:40], me, here)
+
+
+# ── W2210 - mentoring ────────────────────────────────────────────────────────────────────────────────────────────────
+@router.get("/{vsb_id}/mentoring")
+def mentoring_read(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The open offers (expertise declared, not verified) and the caller's own pairs."""
+    from agentic_core.org import mentoring
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return {"vsb_id": vid, **_g28(mentoring.overview, vid, me, here)}
+
+
+@router.post("/{vsb_id}/mentoring/offers")
+def mentoring_offer(vsb_id: str, body: OfferIn, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import mentoring
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(mentoring.offer, vid, me, here, u, body.expertise)
+
+
+@router.post("/{vsb_id}/mentoring/offers/{offer_id}/withdraw")
+def mentoring_withdraw(vsb_id: str, offer_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import mentoring
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(mentoring.withdraw_offer, vid, str(offer_id)[:20], me, here)
+
+
+@router.post("/{vsb_id}/mentoring/pairs")
+def mentoring_ask(vsb_id: str, body: AskIn, user: dict | None = Depends(get_current_user)):
+    """The mentee's opt-in: a request to an offer's maker (active only once the mentor accepts)."""
+    from agentic_core.org import mentoring
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(mentoring.ask, vid, body.offer_id, me, here, u)
+
+
+@router.get("/{vsb_id}/mentoring/pairs/{pair_id}")
+def mentoring_pair(vsb_id: str, pair_id: str, user: dict | None = Depends(get_current_user)):
+    """A pair, to its mentee (everything) or its mentor (what the mentee shares); anyone else as for no pair."""
+    from agentic_core.org import mentoring
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(mentoring.read_pair, vid, str(pair_id)[:20], me, here)
+
+
+@router.post("/{vsb_id}/mentoring/pairs/{pair_id}/acts")
+def mentoring_act(vsb_id: str, pair_id: str, body: PairActIn, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import mentoring
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    pid = str(pair_id)[:20]
+    _unknown_act(body.act, ("accept", "end", "write", "share", "unshare", "remove", "feedback"))
+    if body.act == "accept":
+        return _g28(mentoring.accept, vid, pid, me, here, u)
+    if body.act == "end":
+        return _g28(mentoring.end, vid, pid, me, here, u)
+    if body.act == "write":
+        return _g28(mentoring.write_item, vid, pid, me, here, u, body.kind or "", body.text or "", body.shared)
+    if body.act in ("share", "unshare"):
+        return _g28(mentoring.share_item, vid, pid, str(body.item_id or ""), me, here, u, body.act == "share")
+    if body.act == "remove":
+        return _g28(mentoring.remove_item, vid, pid, str(body.item_id or ""), me, here, u)
+    return _g28(mentoring.feedback, vid, pid, me, here, u, body.words or "")
+
+
+# ── W2210 - challenges ──────────────────────────────────────────────────────────────────────────────────────────────
+@router.get("/{vsb_id}/challenges")
+def challenges_list(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import challenges
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return {"vsb_id": vid, "challenges": _g28(challenges.all_of, vid, me, here), "ranking": challenges.NO_RANKING}
+
+
+@router.post("/{vsb_id}/challenges")
+def challenge_make(vsb_id: str, body: ChallengeIn, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import challenges
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(challenges.create, vid, me, here, u, body.title, list(body.criteria), list(body.judges))
+
+
+@router.get("/{vsb_id}/challenges/{challenge_id}")
+def challenge_read(vsb_id: str, challenge_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import challenges
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(challenges.read, vid, str(challenge_id)[:20], me, here)
+
+
+@router.post("/{vsb_id}/challenges/{challenge_id}/acts")
+def challenge_act(vsb_id: str, challenge_id: str, body: ChallengeActIn, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import challenges
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    cid = str(challenge_id)[:20]
+    _unknown_act(body.act, ("link", "judge", "milestone"))
+    if body.act == "link":
+        return _g28(challenges.link, vid, cid, me, here, u, body.kind or "", body.id or "")
+    if body.act == "judge":
+        return _g28(challenges.judge, vid, cid, me, here, u, body.words or "")
+    return _g28(challenges.milestone, vid, cid, me, here, u, body.team or "", body.milestone or "")
+
+
+# ── W2210 - pathways ────────────────────────────────────────────────────────────────────────────────────────────────
+@router.get("/{vsb_id}/pathways")
+def pathways_list(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import pathways
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return {"vsb_id": vid, "pathways": _g28(pathways.all_of, vid, me, here), "is": pathways.NOT_A_CERTIFICATE}
+
+
+@router.post("/{vsb_id}/pathways")
+def pathway_make(vsb_id: str, body: PathwayIn, user: dict | None = Depends(get_current_user)):
+    from agentic_core.org import pathways
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(pathways.create, vid, me, here, body.title, [s.model_dump() for s in body.steps])
+
+
+@router.post("/{vsb_id}/pathways/{pathway_id}/acts")
+def pathway_act(vsb_id: str, pathway_id: str, body: PathwayActIn, user: dict | None = Depends(get_current_user)):
+    """The person's own act on their own progress: a step done, or their progress shared with the entity's owner
+    (share) or taken back (unshare)."""
+    from agentic_core.org import pathways
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    pid = str(pathway_id)[:20]
+    _unknown_act(body.act, ("done", "share", "unshare"))
+    if body.act == "done":
+        return _g28(pathways.complete, vid, pid, me, here, body.step if body.step is not None else -1)
+    return _g28(pathways.share, vid, pid, me, here, body.act == "share")
+
+
+@router.get("/{vsb_id}/pathways/{pathway_id}/progress")
+def pathway_progress(vsb_id: str, pathway_id: str, user: dict | None = Depends(get_current_user)):
+    """The caller's own progress; to the entity's owner also what each person shares now, and nothing else."""
+    from agentic_core.org import pathways
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    return _g28(pathways.progress, vid, str(pathway_id)[:20], me, here)
+
+
+# ── W2216 - what the entity inherited: the census, to its owner ─────────────────────────────────────────────────────
+@router.get("/{vsb_id}/inheritance")
+def inheritance(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The entity's records in every P9 store and N07's scope, as counts; what it inherits (code) and never inherits."""
+    from agentic_core.org import genesis_hook
+    vid, u, me, here = _owner_gate(vsb_id, user)
+    return genesis_hook.census(vid)

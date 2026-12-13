@@ -51,62 +51,62 @@ export const Accounts: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       <header>
-        <h1 className="text-3xl font-black text-white tracking-tighter">Accounts</h1>
-        <p className="text-xs text-slate-500 font-semibold">
+        <h1 className="text-3xl font-black text-ink tracking-tighter">Accounts</h1>
+        <p className="text-xs text-ink-muted font-semibold">
           Every account and its role. Revoking access ends it in one step: the account can no longer sign in, and
           every sign-in and key it held is refused. The account and its records are kept.
         </p>
         {/* W1900 - the Quran platform's admin console: roles, a reversible suspension, settings, the audit history */}
-        <a href="/admin-console" data-testid="accounts-admin-console" className="text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">
+        <a href="/admin-console" data-testid="accounts-admin-console" className="text-xs font-black uppercase tracking-[0.2em] text-info">
           Open the admin console
         </a>
       </header>
       {readError ? (
-        <p data-testid="accounts-read-failed" className="text-sm text-amber-400 break-words">
+        <p data-testid="accounts-read-failed" className="text-sm text-warn break-words">
           The accounts could not be read: {readError}
         </p>
       ) : accounts === null ? (
-        <p className="text-sm text-slate-500">Reading the accounts…</p>
+        <p className="text-sm text-ink-muted">Reading the accounts…</p>
       ) : (
         <ul className="space-y-3">
           {accounts.map(a => (
-            <li key={a.username} data-testid={`account-${a.username}`} className="rounded-xl border border-slate-800 p-4 space-y-2">
-              <p className="text-sm font-black text-white break-words">{a.username}</p>
-              <p className="text-xs text-slate-400">
+            <li key={a.username} data-testid={`account-${a.username}`} className="rounded-xl border border-subtle p-4 space-y-2">
+              <p className="text-sm font-black text-ink break-words">{a.username}</p>
+              <p className="text-xs text-ink-muted">
                 Role {a.role}; made {a.created_at || 'when not recorded'}; {a.api_keys_count ?? 0} API key(s);{' '}
                 {a.access_revoked ? `access revoked ${a.revoked_at || '(when not recorded)'}` : 'can sign in'}
               </p>
               {a.tester_role && (
-                <p data-testid="account-tester-role" className="text-xs text-sky-300">Tester role {a.tester_role}</p>
+                <p data-testid="account-tester-role" className="text-xs text-info">Tester role {a.tester_role}</p>
               )}
               {a.synthetic && (
-                <p data-testid="account-ai-simulated" className="text-xs text-amber-300 break-words">{AI_SIMULATED_LABEL}</p>
+                <p data-testid="account-ai-simulated" className="text-xs text-warn break-words">{AI_SIMULATED_LABEL}</p>
               )}
               {a.name_reserved && (
-                <p data-testid="account-name-reserved" className="text-xs text-amber-400 break-words">{a.name_reserved}</p>
+                <p data-testid="account-name-reserved" className="text-xs text-warn break-words">{a.name_reserved}</p>
               )}
               {a.role !== 'admin' && !a.access_revoked && asking !== a.username && (
                 <button type="button" disabled={busy === a.username} onClick={() => setAsking(a.username)}
-                  className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">
+                  className="text-xs font-black uppercase tracking-[0.2em] text-danger">
                   Revoke access
                 </button>
               )}
               {asking === a.username && (
                 <div data-testid="revoke-ask" className="space-y-2">
-                  <p className="text-xs text-slate-300">
+                  <p className="text-xs text-ink-secondary">
                     Revoke {a.username}'s access? They can no longer sign in, and every sign-in and key they hold is
                     refused. Their account and records are kept.
                   </p>
                   <div className="flex gap-3">
                     <button type="button" onClick={() => revoke(a.username)}
-                      className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">Yes, revoke access</button>
+                      className="text-xs font-black uppercase tracking-[0.2em] text-danger">Yes, revoke access</button>
                     <button type="button" onClick={() => setAsking(null)}
-                      className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Keep access</button>
+                      className="text-xs font-black uppercase tracking-[0.2em] text-ink-muted">Keep access</button>
                   </div>
                 </div>
               )}
               {said[a.username] && (
-                <p data-testid="revoke-said" className={`text-xs break-words ${said[a.username].done ? 'text-emerald-400' : 'text-amber-400'}`}>
+                <p data-testid="revoke-said" className={`text-xs break-words ${said[a.username].done ? 'text-ok' : 'text-warn'}`}>
                   {said[a.username].text}
                 </p>
               )}

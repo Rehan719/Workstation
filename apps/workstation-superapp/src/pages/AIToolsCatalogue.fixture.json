@@ -30,7 +30,7 @@
       },
       {
         "available": false,
-        "configured_model": "llama3.2",
+        "configured_model": null,
         "is_external": false,
         "kind": "local",
         "local_models": [],

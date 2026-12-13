@@ -420,7 +420,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
      (FU-1824) - built once: drawn in the result's header, or after the text where the emergency line comes first. */
   const provBadge = effectiveProv ? (() => {
     const b = provenanceBadge(effectiveProv.served_by, provExternal);
-    return <span className={`text-[8px] font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>;
+    return <span className={`text-xs font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>;
   })() : null;
 
   const copyResult = async () => {
@@ -450,10 +450,10 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   return (
     <div className="space-y-5">
       <div>
-        <h4 className="text-lg font-black text-white uppercase tracking-tight flex items-center gap-2"><Sparkles size={18} className="text-aura" /> {title}</h4>
-        <p className="text-[11px] text-slate-500 font-bold mt-1 max-w-2xl leading-relaxed">{description}</p>
+        <h4 className="text-lg font-black text-ink uppercase tracking-tight flex items-center gap-2"><Sparkles size={18} className="text-accent" /> {title}</h4>
+        <p className="text-xs text-ink-muted font-bold mt-1 max-w-2xl leading-relaxed">{description}</p>
         {/* W655 (FU-657) - said ONCE, for every tool: what "own AI" delivers depends on what is serving */}
-        <p data-testid="tool-serving-note" className="text-[10px] text-slate-600 mt-1 max-w-2xl leading-relaxed">
+        <p data-testid="tool-serving-note" className="text-xs text-ink-muted mt-1 max-w-2xl leading-relaxed">
           "Own AI" means an owned model when one is serving. When none is, the result is a structured frame built
           from what you typed, not model-written work, and the result says which it was.
         </p>
@@ -464,34 +464,34 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
         <ReviewOptions endpoint={endpoint} />
         {/* W1169 (P5.11 clause 9) - said before the form: on the advice surface nothing typed is kept before sign-in */}
         {keepsNothing(endpoint) && (
-          <p data-testid="tool-keeps-nothing" className="text-[10px] text-slate-500 mt-1 max-w-2xl leading-relaxed">{KEEPS_NOTHING}</p>
+          <p data-testid="tool-keeps-nothing" className="text-xs text-ink-muted mt-1 max-w-2xl leading-relaxed">{KEEPS_NOTHING}</p>
         )}
       </div>
 
       {fields.map(f => (
         <div key={f.name}>
-          <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">{f.label}</label>
+          <label className="text-xs font-semibold text-ink-muted">{f.label}</label>
           {f.type === 'select' ? (
             <select aria-label={f.label} data-testid="tool-select" value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })}
-              className="block mt-1 text-[11px] font-black uppercase bg-slate-900 border border-slate-800 rounded-lg text-slate-300 px-3 py-2">
+              className="block mt-1 text-xs font-black uppercase bg-surface border border-subtle rounded-lg text-ink-secondary px-3 py-2">
               {(f.options || []).map(o => <option key={o} value={o}>{f.optionLabels?.[o] ?? o}</option>)}
             </select>
           ) : (f.type === 'textarea' || f.type === 'keyvalue' || f.type === 'list' || f.type === 'claims') ? (
             <textarea aria-label={f.label} value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })} rows={3}
               placeholder={f.placeholder || (f.type === 'keyvalue' ? 'one per line — key: value' : f.type === 'list' ? 'one item per line' : f.type === 'claims' ? 'one per line — claim | confidence | reputation' : undefined)}
-              className={`block w-full mt-1 text-xs bg-slate-950 border border-slate-900 rounded-2xl p-3 text-slate-300 ${(f.type === 'keyvalue' || f.type === 'list' || f.type === 'claims') ? 'font-mono' : ''}`} />
+              className={`block w-full mt-1 text-xs bg-overlay border border-subtle rounded-2xl p-3 text-ink-secondary ${(f.type === 'keyvalue' || f.type === 'list' || f.type === 'claims') ? 'font-mono' : ''}`} />
           ) : f.type === 'number' ? (
             <>
               {/* W1256 - a number is typed into a number field, held to the range the route works in */}
               <input type="number" inputMode="numeric" step={1} min={f.min} max={f.max} aria-label={f.label} value={form[f.name]}
                 onChange={e => setForm({ ...form, [f.name]: e.target.value })} placeholder={f.placeholder}
-                className="block w-full mt-1 text-xs bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300" />
-              <p className="text-[9px] text-slate-600 mt-1">{numberRange(f)}</p>
+                className="block w-full mt-1 text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary" />
+              <p className="text-xs text-ink-muted mt-1">{numberRange(f)}</p>
             </>
           ) : (
             <input aria-label={f.label} value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })}
               placeholder={f.placeholder}
-              className="block w-full mt-1 text-xs bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300" />
+              className="block w-full mt-1 text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary" />
           )}
         </div>
       ))}
@@ -507,14 +507,14 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
 
       {/* W1261 - before the button: the confirmation an Education request may leave the platform on */}
       {adultLearners && <AdultLearnersConfirm checked={adultOk} onChange={setAdultOk} what="request" />}
-      <Button type="button" onClick={run} disabled={busy || !canSubmit} className="bg-aura text-sovereign flex items-center gap-2 text-xs">
+      <Button type="button" onClick={run} disabled={busy || !canSubmit} className="bg-accent text-accent-ink flex items-center gap-2 text-xs">
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {submitLabel}
       </Button>
       {/* W1690 - beside the button: its answer was set aside, because who is signed in changed while it was on its way */}
       {aside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{aside}</p>}
       {/* W1256 - a disabled button says what it needs */}
       {!busy && !canSubmit && primaryField && (
-        <p data-testid="tool-needs-input" className="text-[10px] text-slate-500">Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it.</p>
+        <p data-testid="tool-needs-input" className="text-xs text-ink-muted">Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it.</p>
       )}
       {error && <p data-testid="tool-error" className="text-vital text-xs font-bold">{error}</p>}
 
@@ -525,7 +525,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           {/* W1975 (F05) - every call floor-served: said first after what a form draws first, in plain words */}
           {floorCalls > 0 && <NoModelNotice calls={floorCalls} what="this form" />}
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h4 className="text-sm font-black text-white uppercase tracking-wide">{t('tool.result', 'Result')}</h4>
+            <h4 className="text-sm font-black text-ink uppercase tracking-wide">{t('tool.result', 'Result')}</h4>
             {/* P3.6 clause (2) — THE LABEL A READER SEES. The item names the defect as "silent
                 English": an answer in English to a request made in another language, with nothing
                 saying so. A field in the API is not a label, which is why this is rendered here and
@@ -533,13 +533,13 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             {(effectiveProv as any)?.language_basis
               && (effectiveProv as any)?.language_delivered !== (effectiveProv as any)?.language_requested && (
               <p data-testid="tool-language-note" title={(effectiveProv as any).language_basis}
-                 className="basis-full text-[10px] font-bold text-amber-400 leading-relaxed">
+                 className="basis-full text-xs font-bold text-warn leading-relaxed">
                 {(effectiveProv as any).language_basis}
               </p>
             )}
             <div className="flex items-center gap-2">
               {refineCount > 0 && (
-                <span className="text-[8px] font-black uppercase px-2 py-1 rounded bg-aura/15 text-aura">refined ×{refineCount}</span>
+                <span className="text-xs font-black uppercase px-2 py-1 rounded bg-accent/15 text-accent">refined ×{refineCount}</span>
               )}
               {!emergencyFirst && <NoModelDetails fold={floorCalls > 0}>{provBadge}</NoModelDetails>}
               {/* §10×§11 (W308) — every Offering-1 response carries its real QMS + compliance posture */}
@@ -561,18 +561,18 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
                 const c = qmsChip(qa);
                 return c && (
                   <span title={`${c.title} · compliance ${qa?.compliance_overall ?? 'n/a'}`}
-                    className={`text-[8px] font-black uppercase px-2 py-1 rounded ${c.cls}`}>{c.label}</span>
+                    className={`text-xs font-black uppercase px-2 py-1 rounded ${c.cls}`}>{c.label}</span>
                 );
               })()}
               <button type="button" onClick={copyResult} aria-label="Copy result"
-                className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1">
-                {copied ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />} {copied ? 'Copied' : 'Copy'}
+                className="text-xs font-black uppercase px-2 py-1 rounded bg-surface-raised text-ink-secondary hover:text-ink flex items-center gap-1">
+                {copied ? <Check size={11} className="text-ok" /> : <Copy size={11} />} {copied ? 'Copied' : 'Copy'}
               </button>
-              <span className="inline-flex items-center rounded bg-slate-800 overflow-hidden">
-                <span className="text-[8px] font-black uppercase px-1.5 text-slate-500 flex items-center"><Download size={10} /></span>
+              <span className="inline-flex items-center rounded bg-surface-raised overflow-hidden">
+                <span className="text-xs font-black uppercase px-1.5 text-ink-muted flex items-center"><Download size={10} /></span>
                 {(['md', 'txt', 'html', 'json'] as const).map(fmt => (
                   <button key={fmt} type="button" onClick={() => downloadAs(fmt)} aria-label={`Download as ${fmt.toUpperCase()}`}
-                    className="text-[8px] font-black uppercase px-1.5 py-1 text-slate-300 hover:text-white hover:bg-slate-700">
+                    className="text-xs font-black uppercase px-1.5 py-1 text-ink-secondary hover:text-ink hover:bg-slate-700">
                     {fmt}
                   </button>
                 ))}
@@ -587,7 +587,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             const around = (<>
           {renderExtra && renderExtra(result)}
           {(complianceOf(result) === 'fail' || complianceOf(result) === 'review') && (
-            <p data-testid="domain-compliance-chip" className={`text-[10px] font-black uppercase tracking-widest rounded-lg p-2 border ${complianceOf(result) === 'fail' ? 'text-vital border-vital/40 bg-vital/10' : 'text-amber-400 border-amber-500/30'}`}>
+            <p data-testid="domain-compliance-chip" className={`text-xs font-semibold rounded-lg p-2 border ${complianceOf(result) === 'fail' ? 'text-danger border-vital/40 bg-vital/10' : 'text-warn border-amber-500/30'}`}>
               §11 compliance {String(complianceOf(result)).toUpperCase()} — {complianceOf(result) === 'fail' ? 'this output did not pass the constitutional screen' : 'the screen could not clear this output'}
               {/* W643 (FU-620) — when the only match was the person's own words repeated by the floor, the
                   server says so and the reason is printed with the verdict, not left behind it */}
@@ -599,16 +599,16 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           {/* W688 (Owner ruling 2026-10-12) — the tier of review this tool has reached, in the server's words,
               where the answer is. With no record the server says there is none, and that is what shows. */}
           {(effectiveProv as any)?.review?.label && (
-            <p data-testid="domain-review-tier" className="text-[10px] text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-2">
-              <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review: {(effectiveProv as any).review.label}</span>
+            <p data-testid="domain-review-tier" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">
+              <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Review: {(effectiveProv as any).review.label}</span>
               {' — '}{(effectiveProv as any).review.basis}.
             </p>
           )}
           {/* W842 (FU-1092) — which model and which build answered, in the server's words. The floor names no
               model, and its own note below says what it did not do. */}
           {(effectiveProv as any)?.served_identity?.model && (
-            <p data-testid="domain-served-identity" className="text-[10px] text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-2">
-              <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Answered by: {(effectiveProv as any).served_identity.model}</span>
+            <p data-testid="domain-served-identity" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">
+              <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Answered by: {(effectiveProv as any).served_identity.model}</span>
               {' — build '}{(effectiveProv as any).served_identity.build_digest || 'not known'}
               {' — ran on '}<span data-testid="domain-served-processor">{(effectiveProv as any).served_identity.processor || 'not known'}</span>
               {' — '}{(effectiveProv as any).served_identity.basis}.
@@ -616,16 +616,16 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           )}
           {/* W627 (FU-536) — floor output says what was NOT done, where the output is, not only in a badge */}
           {(effectiveProv as any)?.floor_note && !result.floor_note && (
-            <p data-testid="domain-floor-note" className="text-[10px] text-amber-400 leading-relaxed border border-amber-500/30 rounded-lg p-2">
+            <p data-testid="domain-floor-note" className="text-xs text-warn leading-relaxed border border-amber-500/30 rounded-lg p-2">
               {(effectiveProv as any).floor_note}
             </p>
           )}
           {/* W1261 - whether this request could be sent to an external AI model, and why, in the route's own words */}
           {typeof result.external_ai?.said === 'string' && result.external_ai.said && (
-            <p data-testid="domain-external-ai" className="text-[10px] text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-2">{result.external_ai.said}</p>
+            <p data-testid="domain-external-ai" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">{result.external_ai.said}</p>
           )}
           {(effectiveProv as any)?.profile_state === 'not_usable_by_floor' && (
-            <p data-testid="domain-profile-not-usable" className="text-[10px] text-amber-400 leading-relaxed border border-amber-500/30 rounded-lg p-2">
+            <p data-testid="domain-profile-not-usable" className="text-xs text-warn leading-relaxed border border-amber-500/30 rounded-lg p-2">
               profile: {(effectiveProv as any).profile_basis || 'the structured floor served this and does not read a saved profile'}
             </p>
           )}
@@ -636,11 +636,11 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               /care and the Law page. An answer that held no text field is the server's whole answer in JSON, which is
               data: it is shown as typed, in a <pre>. A refined text is always prose. */}
           {resultIsJson && refinedText === null ? (
-            <pre data-testid="tool-result-json" className="text-[11px] text-slate-300 whitespace-pre-wrap font-mono leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">
+            <pre data-testid="tool-result-json" className="text-xs text-ink-secondary whitespace-pre-wrap font-mono leading-relaxed bg-overlay border border-subtle rounded-xl p-4 max-h-[420px] overflow-y-auto">
               {displayText}
             </pre>
           ) : (
-            <div data-testid="tool-result-text" className="text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+            <div data-testid="tool-result-text" className="text-xs text-ink-secondary leading-relaxed bg-overlay border border-subtle rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
               <RichText text={displayText} />
             </div>
           )}
@@ -652,26 +652,26 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               : <>{around}<FallbackFold fold={floorCalls > 0}>{body}</FallbackFold></>;
           })()}
           {renderAfter && renderAfter(result)}
-          {result.disclaimer && <p className="text-[10px] text-slate-600 italic leading-relaxed">{result.disclaimer}</p>}
+          {result.disclaimer && <p className="text-xs text-ink-muted italic leading-relaxed">{result.disclaimer}</p>}
 
           {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last.
               W1708 review 1 - not offered where the route refuses every refine of this form's answer: said instead */}
           {!refinable ? (
-            <p data-testid="refine-not-offered" className="pt-3 border-t border-slate-800/60 text-[10px] text-slate-400 leading-relaxed">{REFINE_NOT_OFFERED}</p>
+            <p data-testid="refine-not-offered" className="pt-3 border-t border-slate-800/60 text-xs text-ink-muted leading-relaxed">{REFINE_NOT_OFFERED}</p>
           ) : (
           <div className="pt-3 border-t border-slate-800/60 space-y-2">
-            <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Refine this output</label>
-            {refineNote && <p role="status" data-testid="refine-withheld" className="text-[10px] text-amber-400 font-semibold leading-relaxed">Scholar review — the rewrite is withheld: {refineNote}</p>}
+            <label className="text-xs font-semibold text-ink-muted">Refine this output</label>
+            {refineNote && <p role="status" data-testid="refine-withheld" className="text-xs text-warn font-semibold leading-relaxed">Scholar review — the rewrite is withheld: {refineNote}</p>}
             {/* W806 (FU-840) - an approved rewrite says who approved it, as the original answer's note did */}
             {!refineNote && refineData?.scholar_review?.state === 'approved' && typeof refineData?.scholar_review?.basis === 'string' && (
-              <p role="status" data-testid="refine-approved" className="text-[10px] text-emerald-400 font-semibold leading-relaxed">Scholar review — this rewrite was approved: {refineData.scholar_review.basis}</p>
+              <p role="status" data-testid="refine-approved" className="text-xs text-ok font-semibold leading-relaxed">Scholar review — this rewrite was approved: {refineData.scholar_review.basis}</p>
             )}
             <div className="flex items-center gap-2 flex-wrap">
               <input aria-label="Refinement instruction" value={refineText} onChange={e => setRefineText(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') refine(); }}
                 placeholder="e.g. make it more concise · add a risks section · adjust tone for a lay reader"
-                className="flex-1 min-w-[220px] text-xs bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300" />
-              <Button type="button" onClick={refine} disabled={refining || !refineText.trim()} className="bg-slate-800 text-aura flex items-center gap-2 text-xs">
+                className="flex-1 min-w-[220px] text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary" />
+              <Button type="button" onClick={refine} disabled={refining || !refineText.trim()} className="bg-surface-raised text-accent flex items-center gap-2 text-xs">
                 {refining ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Refine
               </Button>
             </div>
@@ -683,17 +683,17 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           {/* W965 (FU-1190) - say this answer is wrong: a claim a person decides, raised on the answer as it is shown */}
           {claimable && (
             <div data-testid="domain-claim" className="pt-3 border-t border-slate-800/60 space-y-2">
-              <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Say this answer is wrong</label>
+              <label className="text-xs font-semibold text-ink-muted">Say this answer is wrong</label>
               <div className="flex items-center gap-2 flex-wrap">
                 <input aria-label="What is wrong with this answer" value={claimWrong} onChange={e => setClaimWrong(e.target.value)}
-                  className="flex-1 min-w-[220px] text-xs bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300" />
-                <Button type="button" onClick={raiseClaim} disabled={claimBusy || !claimWrong.trim()} className="bg-slate-800 text-slate-300 text-xs">
+                  className="flex-1 min-w-[220px] text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary" />
+                <Button type="button" onClick={raiseClaim} disabled={claimBusy || !claimWrong.trim()} className="bg-surface-raised text-ink-secondary text-xs">
                   Raise a claim about this answer
                 </Button>
               </div>
-              {claimDone && <p role="status" data-testid="domain-claim-done" className="text-[10px] text-emerald-400">{claimDone}</p>}
-              {claimBasis && <p data-testid="domain-claim-basis" className="text-[10px] text-slate-500 leading-relaxed">{claimBasis}</p>}
-              {claimRefused && <p role="alert" data-testid="domain-claim-refused" className="text-[10px] text-vital">{claimRefused}</p>}
+              {claimDone && <p role="status" data-testid="domain-claim-done" className="text-xs text-ok">{claimDone}</p>}
+              {claimBasis && <p data-testid="domain-claim-basis" className="text-xs text-ink-muted leading-relaxed">{claimBasis}</p>}
+              {claimRefused && <p role="alert" data-testid="domain-claim-refused" className="text-xs text-danger">{claimRefused}</p>}
             </div>
           )}
 
@@ -703,12 +703,12 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               raw material for an enterprise */}
           {primary && (form[primary] || '').trim() && !endpoint.startsWith(ADVICE_SURFACE) && !keepsNothing(endpoint) && (
             <div className="pt-3 border-t border-slate-800/60 flex items-center justify-between gap-3 flex-wrap">
-              <p className="text-[10px] text-slate-500 leading-relaxed max-w-sm">
+              <p className="text-xs text-ink-muted leading-relaxed max-w-sm">
                 Want to take this further? Commercialise it end-to-end into your own <span className="text-highlight font-bold">VSB IDBO enterprise</span>, run by the heartbeat levers you turn on.
               </p>
               <Button type="button"
                 onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title, domain: domainSeed, input: primary ? form[primary] : '', output: String(result?.[resultKey] ?? result?.deliverable ?? ''), output_withheld: (!String(result?.[resultKey] ?? result?.deliverable ?? '').trim() && typeof result?.review_note === 'string' && result.review_note ? result.review_note : '') })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${domainSeed ? `&domain=${encodeURIComponent(domainSeed)}` : ''}`); }}
-                className="bg-highlight text-sovereign flex items-center gap-2 text-xs shrink-0">
+                className="bg-highlight text-accent-ink flex items-center gap-2 text-xs shrink-0">
                 <Rocket size={14} /> Commercialise via Genesis
               </Button>
             </div>

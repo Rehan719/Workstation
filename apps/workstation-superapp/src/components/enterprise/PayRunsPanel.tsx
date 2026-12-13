@@ -64,50 +64,50 @@ export const PayRunsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     return act(base, { lines });
   };
 
-  const field = 'bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white';
+  const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-pay-runs" className="space-y-3">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">Virtual pay runs</h4>
+      <h4 className="text-xs font-semibold text-highlight">Virtual pay runs</h4>
       {readError ? (
-        <p data-testid="pay-runs-unread" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">
+        <p data-testid="pay-runs-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's pay runs — {readError}
         </p>
       ) : !runs ? (
-        <p className="text-[10px] text-slate-600">Reading this entity's pay runs…</p>
+        <p className="text-xs text-ink-muted">Reading this entity's pay runs…</p>
       ) : (
         <>
           <ul data-testid="pay-runs-said" className="space-y-1">
-            {runs.said.map(s => <li key={s} className="text-[11px] text-slate-300 leading-relaxed">{s}</li>)}
+            {runs.said.map(s => <li key={s} className="text-xs text-ink-secondary leading-relaxed">{s}</li>)}
           </ul>
-          {runs.approver && <p data-testid="pay-runs-approver" className="text-[10px] text-slate-500">{runs.approver}</p>}
+          {runs.approver && <p data-testid="pay-runs-approver" className="text-xs text-ink-muted">{runs.approver}</p>}
           {runs.payable_seats.length === 0 ? (
-            <p data-testid="pay-runs-no-seats" className="text-[10px] text-slate-600">No seat of this entity is held by a person, so no pay run can be composed.</p>
+            <p data-testid="pay-runs-no-seats" className="text-xs text-ink-muted">No seat of this entity is held by a person, so no pay run can be composed.</p>
           ) : (
             <div className="space-y-2">
               {runs.payable_seats.map(s => (
-                <label key={s.seat_id} className="flex gap-2 items-center text-[11px] text-slate-300">
+                <label key={s.seat_id} className="flex gap-2 items-center text-xs text-ink-secondary">
                   <span>{s.title} — {s.fill.label}</span>
                   <input value={amounts[s.seat_id] ?? ''} inputMode="decimal" aria-label={`Amount in WST for ${s.title}`}
                     placeholder="WST" onChange={e => setAmounts(a => ({ ...a, [s.seat_id]: e.target.value }))} className={field} />
                 </label>
               ))}
               <button type="button" disabled={busy} onClick={compose}
-                className="text-[10px] font-black uppercase text-sovereign bg-highlight px-3 py-1.5 rounded-lg">Compose a pay run</button>
+                className="text-xs font-black uppercase text-accent-ink bg-highlight px-3 py-1.5 rounded-lg">Compose a pay run</button>
             </div>
           )}
           {runs.runs.map(r => (
-            <div key={r.run_id} data-testid={`pay-run-${r.run_id}`} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-              <p className="text-sm font-black text-white">{r.run_id} — {r.total_wst} {r.currency} (virtual) — {r.status}</p>
-              <p className="text-[10px] text-slate-400">Change Control record {r.cca_id}; composed by {r.composed_by} on {r.composed_at}</p>
-              {r.lines.map(l => <p key={l.seat_id} className="text-[10px] text-slate-400">{l.title} — {l.label}: {l.amount_wst} WST</p>)}
-              <p className="text-[10px] text-slate-300">{r.note}</p>
+            <div key={r.run_id} data-testid={`pay-run-${r.run_id}`} className="p-3 rounded-xl bg-surface border border-subtle space-y-1">
+              <p className="text-sm font-black text-ink">{r.run_id} — {r.total_wst} {r.currency} (virtual) — {r.status}</p>
+              <p className="text-xs text-ink-muted">Change Control record {r.cca_id}; composed by {r.composed_by} on {r.composed_at}</p>
+              {r.lines.map(l => <p key={l.seat_id} className="text-xs text-ink-muted">{l.title} — {l.label}: {l.amount_wst} WST</p>)}
+              <p className="text-xs text-ink-secondary">{r.note}</p>
               {r.status === 'held' && (
                 <button type="button" disabled={busy} onClick={() => act(`${base}/${encodeURIComponent(r.run_id)}/release`)}
-                  className="text-[10px] font-black uppercase text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg">Ask for its release</button>
+                  className="text-xs font-black uppercase text-ink-secondary border border-subtle px-3 py-1.5 rounded-lg">Ask for its release</button>
               )}
             </div>
           ))}
-          {refused && <p data-testid="pay-runs-refused" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">{refused}</p>}
+          {refused && <p data-testid="pay-runs-refused" role="alert" className="text-xs font-bold text-warn leading-relaxed">{refused}</p>}
         </>
       )}
     </div>

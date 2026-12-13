@@ -563,3 +563,180 @@ async def support_satisfaction(subject: Optional[str] = None,
             "every rating: an administrator reads them all" if _everyone else
             "the ratings you gave; the figure above is every rating's, and another person's rating is not listed")
     return out
+
+
+#  ═══ G18 (merged round: A07 W2113, A09 W2116 + W2117; P8.12 clause 5, P8.15) - AN ENTITY'S SUPPORT IS ITS OWN ═══════
+#  The entity owner's Support panel on the Cockpit (OpsEntitySupport.tsx) and the support page's knowledge search.
+#    GET  /api/v1/support/knowledge?q=&vsb_id=            active, unexpired known errors in the caller's scope only (the
+#                                                         platform's; an entity's for its owner); each marked untrusted
+#    GET  /api/v1/support/entity/{vsb_id}                 the owner's panel: the entity's tickets, incidents, the probes
+#                                                         that cover its services, its known errors, its consents and
+#                                                         who read under them, its fix offers and actions
+#    POST /api/v1/support/entity/{vsb_id}/consent         {incident_id, days}: a dated consent for ONE incident (at most
+#                                                         30 days, 14 by default); every read under it is logged
+#    POST /api/v1/support/entity/{vsb_id}/consent/{consent_id}/withdraw
+#    POST /api/v1/support/entity/{vsb_id}/actions/{action_id}/run      an entity action, run by a person
+#    POST /api/v1/support/entity/{vsb_id}/approvals       {action_id, for_account, days}: the owner's own approval
+#    POST /api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw   the owner withdraws that approval
+#    POST /api/v1/support/entity/{vsb_id}/fixes/{offer_id}/{move}      accept, decline or apply an offered fix
+#  Anyone but the entity's owner (another owner, a member, a reviewer, an administrator, a loop principal) is answered
+#  exactly as an entity id naming nothing (404, the same body). Each is held with what ATS can see (hold H40, as the
+#  ops routes: with sign-in on, open for the Owner's review accounts only).
+ENTITY_PROBES: tuple = ()          # (probe id, service id) pairs that watch an entity's own service: none yet
+
+
+class ConsentRequest(BaseModel):
+    model_config = __import__("agentic_core.api._strict_models", fromlist=["STRICT"]).STRICT
+    incident_id: str = Field(..., max_length=40)
+    days: Optional[int] = None
+
+
+class EntityApprovalRequest(BaseModel):
+    model_config = __import__("agentic_core.api._strict_models", fromlist=["STRICT"]).STRICT
+    action_id: str = Field(..., max_length=60)
+    for_account: str = Field(..., max_length=120)
+    days: int = 7
+
+
+def _held2116(user: Any) -> None:
+    from agentic_core.api.ops import _reads_held
+    _reads_held(user)
+
+
+def _said2116(r: Exception) -> HTTPException:
+    return HTTPException(status_code=getattr(r, "status", 503), detail=getattr(r, "detail", str(r)))
+
+
+def _me2116(user: Any) -> Any:
+    return user if isinstance(user, dict) else None
+
+
+def _owner2116(vsb_id: str, user: Any) -> None:
+    from agentic_core.ops import scope
+    try:
+        scope.owner_entity(_me2116(user), vsb_id)
+    except scope.NotFound as r:
+        raise _said2116(r) from None
+
+
+@router.get("/knowledge")
+def support_knowledge(q: str = "", vsb_id: Optional[str] = None,
+                      user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2113 (P8.12 clause 5) - knowledge search over active, in-scope records only. Reads."""
+    _held2116(user)
+    from agentic_core.ops import knowledge, scope
+    try:
+        return knowledge.search(q[:200], _me2116(user), vsb_id=vsb_id)
+    except (knowledge.Refused, scope.NotFound) as r:
+        raise _said2116(r) from None
+
+
+@router.get("/entity/{vsb_id}")
+def support_entity(vsb_id: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2116 (P8.15 clause 1) - the entity owner's Support panel. Reads; writes nothing."""
+    _held2116(user)
+    _owner2116(vsb_id, user)
+    from agentic_core.ops import actions, federation, incidents, knowledge
+    from agentic_core.config import StoreUnavailable
+    try:
+        mine = [r for r in tickets.owned(None) if r.get("vsb_id") == vsb_id]
+        incs = [incidents.shown(i) for i in incidents.read_doc()["incidents"] if i.get("vsb_id") == vsb_id]
+        probs = [p for p in incidents.read_doc()["problems"] if p.get("vsb_id") == vsb_id]
+        services = sorted({i["service"] for i in incs} | {f"compliance:vsb:{vsb_id}"})
+        #  the readiness probes (agentic_core/ops/probes.py) watch the platform's services; none is an entity's yet
+        covering = [{"probe": pid, "service": sid} for pid, sid in ENTITY_PROBES if sid in services]
+        out = {"vsb_id": vsb_id,
+               "tickets": [_ticket_view(r, tickets._now(), None) for r in mine[:TICKETS_SHOWN]],
+               "incidents": incs[-50:][::-1], "problems": probs[-50:][::-1], "services": services,
+               "probes": covering,
+               "probes_said": (None if covering else "no probe covers this entity's services yet: its compliance "
+                                                     "screen's regressions open its incidents (the heartbeat's "
+                                                     "rotation)"),
+               "knowledge": knowledge.for_entity(vsb_id), "consent": federation.for_entity(vsb_id),
+               "actions": actions.for_entity(vsb_id),
+               "basis": ("your entity's support is yours: the platform sees your incidents as counts only, unless you "
+                         "consent for one incident, and every read under a consent is listed here"),
+               "staffing": SUPPORT_STAFFING, "staffing_sentence": NO_SUPPORT_TEAM}
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"The entity's support could not be read ({e}); none is shown.")
+    except (incidents.Refused, knowledge.Refused, federation.Refused, actions.Refused) as r:
+        raise _said2116(r) from None
+    return out
+
+
+@router.post("/entity/{vsb_id}/consent")
+def support_entity_consent(vsb_id: str, req: ConsentRequest,
+                           user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2117 (P8.15 clause 3) - the owner's dated consent for one incident."""
+    _held2116(user)
+    from agentic_core.ops import federation, incidents, scope
+    try:
+        return federation.grant(_me2116(user), vsb_id, req.incident_id, req.days)
+    except (federation.Refused, scope.NotFound, incidents.Refused) as r:
+        raise _said2116(r) from None
+
+
+@router.post("/entity/{vsb_id}/consent/{consent_id}/withdraw")
+def support_entity_consent_withdraw(vsb_id: str, consent_id: str,
+                                    user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2117 - the owner withdraws a consent; the incident is a count again at once."""
+    _held2116(user)
+    from agentic_core.ops import federation, scope
+    try:
+        return federation.withdraw(_me2116(user), vsb_id, consent_id)
+    except (federation.Refused, scope.NotFound) as r:
+        raise _said2116(r) from None
+
+
+@router.post("/entity/{vsb_id}/actions/{action_id}/run")
+def support_entity_action(vsb_id: str, action_id: str,
+                          user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2116 (P8.15 clause 2) - one of the entity's own actions, run by a person."""
+    _held2116(user)
+    from agentic_core.ops import actions, scope
+    try:
+        return actions.run(_me2116(user), vsb_id, action_id)
+    except (actions.Refused, scope.NotFound) as r:
+        raise _said2116(r) from None
+
+
+@router.post("/entity/{vsb_id}/approvals")
+def support_entity_approval(vsb_id: str, req: EntityApprovalRequest,
+                            user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2116 - the owner's own dated standing approval for one person to run one entity action."""
+    _held2116(user)
+    from agentic_core.ops import actions, scope
+    try:
+        return actions.approve(_me2116(user), vsb_id, req.action_id, req.for_account, req.days)
+    except (actions.Refused, scope.NotFound) as r:
+        raise _said2116(r) from None
+
+
+@router.post("/entity/{vsb_id}/approvals/{approval_id}/withdraw")
+def support_entity_approval_withdraw(vsb_id: str, approval_id: str,
+                                     user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """Review 1 of G18 (W2116) - the owner withdraws their own standing approval at once (it was withdrawable in the
+    store with no door to it, so an approval lived to its expiry)."""
+    _held2116(user)
+    from agentic_core.ops import actions, scope
+    try:
+        return actions.withdraw_approval(_me2116(user), vsb_id, approval_id)
+    except (actions.Refused, scope.NotFound) as r:
+        raise _said2116(r) from None
+
+
+@router.post("/entity/{vsb_id}/fixes/{offer_id}/{move}")
+def support_entity_fix(vsb_id: str, offer_id: str, move: str,
+                       user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2117 (P8.15 clause 4) - the owner accepts, declines or applies a fix offered to their entity."""
+    _held2116(user)
+    _owner2116(vsb_id, user)
+    from agentic_core.ops import actions, scope
+    fn = {"accept": actions.accept, "decline": actions.decline, "apply": actions.apply}.get(move)
+    try:
+        o = next((x for x in actions._read()["offers"] if x.get("id") == offer_id), None)
+        if fn is None or o is None or o.get("vsb_id") != vsb_id:
+            raise scope.NotFound(scope.NOT_FOUND_RECORD.format(kind="offer", rid=offer_id[:40]))
+        return fn(_me2116(user), offer_id)
+    except (actions.Refused, scope.NotFound) as r:
+        raise _said2116(r) from None

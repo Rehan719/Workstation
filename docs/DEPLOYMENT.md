@@ -100,6 +100,7 @@ for it was not read in this round, and the copy is not yet driven on the release
    | `AI_ALLOW_EXTERNAL` | `false` | Keep `false` for pure in-house. Set `true` only to allow external accelerants. |
    | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | unset | Optional. Only used when `AI_ALLOW_EXTERNAL=true`. OpenAI also enables avatar voice/vision. |
    | `OLLAMA_URL` | unset | Optional self-hosted model; absent → native floor. |
+   | `OLLAMA_MODEL` | unset | The local model's runtime tag, named on this machine only; no default name is in code (W2507), so unset and with none promoted the native floor serves. The pool by slot: `GET /api/v1/native-ai/pool`. |
    | `AI_DISABLE_LOCAL` | unset | Set `1` to skip the local model and always use the native floor (fast/deterministic). |
    | `CORS_ORIGINS` | — | Your frontend origin(s), e.g. `https://<app>.vercel.app`. |
    | `AUTH_ENABLED` / `JWT_SECRET` / `ADMIN_PASSWORD` | `false` / auto / — | Set before a public launch. |
@@ -164,7 +165,7 @@ fees). Nothing chargeable is triggered autonomously.
   keeps its records as files and Cloud Run's storage volumes do not lock them; Cloud Run stays a candidate for
   development and beta. Deploys from GitHub sign in by Workload Identity Federation (no stored keys). The
   project and the deploy are the Owner's.
-- Build: root `apps/workstation-superapp` (npm workspace), `npm run build` → `dist` (Vite).
+- Build: `npm ci` at the repository root, then `npm run build --workspace=apps/workstation-superapp` → `dist` (Vite).
 
 ## The dry run (P4.5), measured on 2026-11-20 (W1128)
 
@@ -1141,6 +1142,10 @@ external-provider switch is on, or an outside sign-in provider is named; it read
 serves this machine's loopback address only, uses its own store of made-up people (`PREVIEW_STORE`, else
 `.workstation_preview` in the home folder), refuses every outside connection and program start, and releases nothing.
 Nothing here changes for a deploy.
+
+The adviser demo is laptop-only too: `python scripts/demo_backend.py` serves the built pages and the platform on
+127.0.0.1:8040 from its own store of made-up records, with sign-in off and no held switch set, and
+`python scripts/demo_autopilot.py` walks it in a browser window in about 7 minutes. Neither is part of a deploy.
 
 ## Payments & money safety (READ BEFORE LAUNCH)
 

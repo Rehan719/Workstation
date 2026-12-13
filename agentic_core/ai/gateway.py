@@ -416,7 +416,11 @@ def in_house_reachable() -> bool:
             return False
         from agentic_core.ai.native import model_resource as _mr1242
         #  F03 (W1972) - the cached state says down: one fresh check before the stream is left to the floor
-        return bool(_mr1242.ollama_up()) or bool(_mr1242.ollama_recheck())
+        up = bool(_mr1242.ollama_up()) or bool(_mr1242.ollama_recheck())
+        #  W2507 (G20) - a runtime that answers is not a model named: with none promoted, OLLAMA_MODEL unset and
+        #  (fix481e) no installed model to choose from, there is no local model to ask (no default name is in code), so
+        #  the in-house model is not reachable for a stream
+        return up and bool(_mr1242.effective_default_local() or _mr1242.configured_default_local())
     except Exception:                             # noqa: BLE001 - not known to be reachable is not reachable
         return False
 
@@ -604,7 +608,8 @@ class ModelGateway:
         self.anthropic_key = os.getenv("ANTHROPIC_API_KEY")
         self.openai_key = os.getenv("OPENAI_API_KEY")
         self.ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
-        self.ollama_model = os.getenv("OLLAMA_MODEL", "llama3.2")
+        #  W2507 (O04, P12.7 clause 1; merged round G20) - no default local name: unset, nothing is configured (None)
+        self.ollama_model = (os.getenv("OLLAMA_MODEL") or "").strip() or None
         #  W2002 (P7.2) - no outside model is named here: claude_model, below, reads the Owner's setting at each call
         self.max_tokens = int(os.getenv("GATEWAY_MAX_TOKENS", "4096"))
         from agentic_core.config import settings as _settings891
@@ -626,7 +631,7 @@ class ModelGateway:
         return model_for("runtime_small", "anthropic", self._keyed2002())
 
     @property
-    def _effective_ollama_model(self) -> str:
+    def _effective_ollama_model(self) -> "str | None":
         # W276 — the serving local model honours the PROMOTED lifecycle default (persisted),
         # not just the env captured at init.
         try:

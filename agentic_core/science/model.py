@@ -272,6 +272,15 @@ def run(m: Dict[str, Any], t_span: List[float], *, points: int = 51, method: str
         atol: float = 1e-9, max_step: Optional[float] = None, benchmark: Optional[str] = None) -> Dict[str, Any]:
     """An ODE model integrated, or an algebraic one evaluated, over t_span (in the independent's unit)."""
     _screen(m)
+    return _compute(m, t_span, points=points, method=method, rtol=rtol, atol=atol, max_step=max_step,
+                    benchmark=benchmark)
+
+
+def _compute(m: Dict[str, Any], t_span: List[float], *, points: int = 51, method: str = "RK45", rtol: float = 1e-6,
+             atol: float = 1e-9, max_step: Optional[float] = None, benchmark: Optional[str] = None) -> Dict[str, Any]:
+    """W2318 (G15) - run()'s computation after its screen. Called only by run() and by the contained child of
+    agentic_core/science/runs.py, whose parent screened the same model's words with _screen before starting it (the
+    child's data root is fresh and empty, so it could not read the pattern file)."""
     d = declare(m)
     if method not in METHODS:
         raise Refused(f"the method is one of {', '.join(METHODS)}")

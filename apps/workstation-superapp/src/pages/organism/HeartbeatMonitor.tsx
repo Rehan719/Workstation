@@ -103,11 +103,11 @@ export const HeartbeatMonitor: React.FC = () => {
   return (
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
-      {actErr && <p className="text-vital text-xs font-bold">{actErr}</p>}
+      {actErr && <p className="text-danger text-xs font-bold">{actErr}</p>}
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Continuous Autonomy</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Organism Heartbeat</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Continuous Autonomy</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Organism Heartbeat</h1>
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           The circadian rhythm that makes Workstation <span className="text-highlight">run itself continuously</span> — pulsing the
           nervous system, checking homeostasis, ticking API-surface coverage (router and store checks — not delivery), and logging every beat to the constitutional UEG.
           Cheap by default; expensive AI cognition is opt-in and paced.
@@ -119,19 +119,19 @@ export const HeartbeatMonitor: React.FC = () => {
           <Card className="p-8">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${s.running ? 'bg-vital/20' : 'bg-slate-800'}`}>
-                  <HeartPulse size={22} className={s.running ? 'text-vital animate-pulse' : 'text-slate-500'} />
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${s.running ? 'bg-vital/20' : 'bg-surface-raised'}`}>
+                  <HeartPulse size={22} className={s.running ? 'text-danger animate-pulse' : 'text-ink-muted'} />
                 </div>
                 <div>
-                  <p className="font-black text-white text-lg">{s.running ? 'Beating' : 'Stopped'}</p>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{s.beats} beats · every ~{s.effective_interval_seconds ?? s.interval_seconds}s{s.effective_interval_seconds != null && s.effective_interval_seconds !== s.interval_seconds ? ` now (base ${s.interval_seconds}s)` : ''}</p>
+                  <p className="font-black text-ink text-lg">{s.running ? 'Beating' : 'Stopped'}</p>
+                  <p className="text-xs font-semibold text-ink-muted">{s.beats} beats · every ~{s.effective_interval_seconds ?? s.interval_seconds}s{s.effective_interval_seconds != null && s.effective_interval_seconds !== s.interval_seconds ? ` now (base ${s.interval_seconds}s)` : ''}</p>
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button onClick={() => act('beat')} disabled={busy} className="flex items-center gap-1.5 bg-highlight text-sovereign text-xs"><Zap size={13} /> Beat</Button>
+                <Button onClick={() => act('beat')} disabled={busy} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs"><Zap size={13} /> Beat</Button>
                 {s.running
-                  ? <Button onClick={() => act('stop')} disabled={busy} className="flex items-center gap-1.5 bg-slate-800 text-white text-xs"><Square size={13} /> Stop</Button>
-                  : <Button onClick={() => act('start')} disabled={busy} className="flex items-center gap-1.5 bg-emerald-600 text-white text-xs"><Play size={13} /> Start</Button>}
+                  ? <Button onClick={() => act('stop')} disabled={busy} className="flex items-center gap-1.5 bg-surface-raised text-ink text-xs"><Square size={13} /> Stop</Button>
+                  : <Button onClick={() => act('start')} disabled={busy} className="flex items-center gap-1.5 bg-emerald-600 text-ink text-xs"><Play size={13} /> Start</Button>}
               </div>
             </div>
             <div className="grid grid-cols-2 @[560px]:grid-cols-4 gap-3 text-center">
@@ -140,14 +140,14 @@ export const HeartbeatMonitor: React.FC = () => {
               <Metric icon={Activity} label="API coverage (not delivery)" value={s.last_realisation != null ? `${Math.round(s.last_realisation * 100)}%` : '—'} />
               <Metric icon={ShieldCheck} label="Auto-evolve" value={s.auto_evolve ? 'ON' : 'OFF'} tone={s.auto_evolve ? 'good' : undefined} />
             </div>
-            <div className="mt-5 pt-4 border-t border-slate-800">
+            <div className="mt-5 pt-4 border-t border-subtle">
               <div className="flex items-baseline justify-between gap-3 mb-1">
-                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Autonomy — what the organism does on its own</p>
-                <span className="text-[9px] font-bold text-slate-500">
+                <p className="text-xs text-ink-muted font-black uppercase tracking-widest">Autonomy — what the organism does on its own</p>
+                <span className="text-xs font-bold text-ink-muted">
                   {[...AUTONOMY].filter(a => s[a.key]).length} of {AUTONOMY.length} on
                 </span>
               </div>
-              <p className="text-[10px] text-slate-500 font-semibold mb-3 leading-relaxed">
+              <p className="text-xs text-ink-muted font-semibold mb-3 leading-relaxed">
                 All {AUTONOMY.length} are OFF by default. A switch is read on the next beat; what it then does
                 is paced by its own rule. <span data-testid="evolve-pacing">{s.evolve_pacing || 'How Self-improve is paced could not be read.'}</span> Money moved by
                 self-run is virtual WST.
@@ -163,17 +163,17 @@ export const HeartbeatMonitor: React.FC = () => {
               </p>
               <div className="space-y-2">
                 {AUTONOMY.map(a => (
-                  <label key={a.key} className="flex items-start gap-3 cursor-pointer p-2.5 rounded-xl bg-slate-950 border border-slate-900 hover:border-slate-800">
+                  <label key={a.key} className="flex items-start gap-3 cursor-pointer p-2.5 rounded-xl bg-overlay border border-subtle hover:border-subtle">
                     <input type="checkbox" checked={!!s[a.key]}
                       aria-label={`${a.label} — ${a.does}`}
                       onChange={e => act('configure', { [a.key]: e.target.checked })}
                       className="accent-highlight w-4 h-4 mt-0.5 shrink-0" />
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-black text-slate-200">
-                        {a.label} <span className="text-slate-600 font-bold">· {a.key}</span>
-                        <span className={`ml-2 text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${s[a.key] ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-500'}`}>{s[a.key] ? 'on' : 'off'}</span>
+                      <span className="block text-xs font-black text-ink-secondary">
+                        {a.label} <span className="text-ink-muted font-bold">· {a.key}</span>
+                        <span className={`ml-2 text-xs font-black uppercase px-1.5 py-0.5 rounded ${s[a.key] ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>{s[a.key] ? 'on' : 'off'}</span>
                       </span>
-                      <span className="block text-[10px] text-slate-500 font-semibold leading-relaxed mt-0.5">{a.does}</span>
+                      <span className="block text-xs text-ink-muted font-semibold leading-relaxed mt-0.5">{a.does}</span>
                     </span>
                   </label>
                 ))}
@@ -183,16 +183,16 @@ export const HeartbeatMonitor: React.FC = () => {
                   evolution work would ever land. Shown READ-ONLY: routing a switch here would
                   bypass the arms-length approval it exists behind. */}
               {s.evolution_auto_apply && (
-                <div className="mt-3 p-2.5 rounded-xl bg-slate-950 border border-slate-900">
+                <div className="mt-3 p-2.5 rounded-xl bg-overlay border border-subtle">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-black text-slate-200">
-                      Apply approved evolution <span className="text-slate-600 font-bold">· evolution_auto_apply</span>
+                    <span className="text-xs font-black text-ink-secondary">
+                      Apply approved evolution <span className="text-ink-muted font-bold">· evolution_auto_apply</span>
                     </span>
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${s.evolution_auto_apply.enabled ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-500'}`}>
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${s.evolution_auto_apply.enabled ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>
                       {s.evolution_auto_apply.readable ? (s.evolution_auto_apply.enabled ? 'on' : 'off') : 'unreadable'}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-500 font-semibold leading-relaxed mt-1">
+                  <p className="text-xs text-ink-muted font-semibold leading-relaxed mt-1">
                     {s.evolution_auto_apply.enabled
                       ? s.evolution_auto_apply.consumer
                       : s.evolution_auto_apply.effect_when_off}{' '}
@@ -202,7 +202,7 @@ export const HeartbeatMonitor: React.FC = () => {
               )}
             </div>
             <div className="flex flex-wrap gap-1.5 mt-3">
-              {s.integrations.map(i => <span key={i} className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[8px] font-black uppercase tracking-wider">{i.replace(/_/g, ' ')}</span>)}
+              {s.integrations.map(i => <span key={i} className="px-2 py-0.5 rounded-md bg-surface-raised text-ink-muted text-xs font-black uppercase tracking-wider">{i.replace(/_/g, ' ')}</span>)}
             </div>
           </Card>
 
@@ -220,58 +220,58 @@ export const HeartbeatMonitor: React.FC = () => {
               success colour for a withheld cycle: the stages are green because they were measured, and
               the mouth is amber because it was empty. */}
           <Card className="p-6" data-testid="heartbeat-metabolic">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+            <h3 className="text-xs font-semibold text-ink-muted mb-3">
               Metabolic cycle (six stages) — measured, and whether it delivered
             </h3>
             {!s.last_metabolic ? (
-              <p className="text-[11px] text-slate-500 font-bold leading-relaxed">
+              <p className="text-xs text-ink-muted font-bold leading-relaxed">
                 {s.metabolic_basis ?? 'The metabolic cycle has not run on this process.'}
               </p>
             ) : s.last_metabolic.failed ? (
-              <div role="alert" className="text-[11px] text-vital font-bold leading-relaxed">
+              <div role="alert" className="text-xs text-danger font-bold leading-relaxed">
                 The cycle FAILED: {s.last_metabolic.failed}. Nothing was measured, so this is not a clean
                 beat. {s.last_metabolic.basis}
               </div>
             ) : (
-              <div className="space-y-2 text-[11px]">
+              <div className="space-y-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-black">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-ok font-black">
                     {s.last_metabolic.stages_measured ?? 0} stage(s) measured
                   </span>
                   {/* A BREACH IS A FACT, BY NAME — not a count a reader has to go looking for. */}
                   {(s.last_metabolic.breach_count ?? 0) > 0 ? (
-                    <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-black">
+                    <span className="px-2 py-0.5 rounded bg-amber-500/20 text-warn font-black">
                       {s.last_metabolic.breach_count} breached: {(s.last_metabolic.breached_stages ?? []).join(', ')}
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">
+                    <span className="px-2 py-0.5 rounded bg-surface-raised text-ink-muted font-bold">
                       no stage breached its budget
                     </span>
                   )}
                   {/* THE OUTCOME, NEVER INFERRED FROM THE STAGES. `emitted` is three-state and each
                       state is drawn differently: delivered, withheld, or not reported. */}
                   {s.last_metabolic.emitted === true ? (
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-black">
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-ok font-black">
                       emission DELIVERED
                     </span>
                   ) : s.last_metabolic.emitted === false ? (
-                    <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-black">
+                    <span className="px-2 py-0.5 rounded bg-amber-500/20 text-warn font-black">
                       emission WITHHELD{s.last_metabolic.cycle_status ? ` (${s.last_metabolic.cycle_status})` : ''}
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">
+                    <span className="px-2 py-0.5 rounded bg-surface-raised text-ink-muted font-bold">
                       the cycle reported no outcome
                     </span>
                   )}
                 </div>
                 {s.last_metabolic.withheld_reason && (
-                  <p className="text-amber-400/90 font-bold leading-relaxed">
+                  <p className="text-warn font-bold leading-relaxed">
                     Why nothing was delivered: {s.last_metabolic.withheld_reason}
                   </p>
                 )}
                 {/* The backend's own sentence, not a second wording of it. */}
                 {s.last_metabolic.basis && (
-                  <p className="text-slate-500 font-bold leading-relaxed border-t border-slate-800 pt-2">
+                  <p className="text-ink-muted font-bold leading-relaxed border-t border-subtle pt-2">
                     {s.last_metabolic.basis}
                   </p>
                 )}
@@ -281,14 +281,14 @@ export const HeartbeatMonitor: React.FC = () => {
 
           {s.immune_quarantine && (
             <Card className="p-6" data-testid="heartbeat-immune-quarantine">
-              <div className={`text-xs font-bold ${s.immune_quarantine.engaged ? 'text-vital' : 'text-slate-400'}`}>
+              <div className={`text-xs font-bold ${s.immune_quarantine.engaged ? 'text-danger' : 'text-ink-muted'}`}>
                 Immune quarantine: {s.immune_quarantine.engaged === null ? 'NOT KNOWN' : s.immune_quarantine.engaged ? 'ENGAGED' : 'off'}
                 {s.immune_quarantine.engaged_by ? ` — engaged by ${s.immune_quarantine.engaged_by}` : ''}
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">{s.immune_quarantine.basis}</p>
-              {s.immune_quarantine.revert_with && <p className="text-[11px] text-slate-500 mt-1">Revert: {s.immune_quarantine.revert_with}</p>}
+              <p className="text-xs text-ink-muted mt-1">{s.immune_quarantine.basis}</p>
+              {s.immune_quarantine.revert_with && <p className="text-xs text-ink-muted mt-1">Revert: {s.immune_quarantine.revert_with}</p>}
               {s.last_immune_defence?.reverted_at && (
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   Last defence ({s.last_immune_defence.threat}, {s.last_immune_defence.at}) stood down {s.last_immune_defence.reverted_at}
                   {s.last_immune_defence.stood_down_because ? ` — ${s.last_immune_defence.stood_down_because}` : ''}
                 </p>
@@ -298,17 +298,17 @@ export const HeartbeatMonitor: React.FC = () => {
 
           {(s.last_vsb_operated || s.last_vsb_failed || s.last_vsb_not_operated || s.last_vsb_evolved) && (
             <Card className="p-6" data-testid="heartbeat-vsb-visits">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Living entities the beat tended</h3>
-              <div className="space-y-2 text-[11px]">
+              <h3 className="text-xs font-semibold text-ink-muted mb-3">Living entities the beat tended</h3>
+              <div className="space-y-2 text-xs">
                 {s.last_vsb_operated && (
-                  <p><span className="text-slate-500">Last cycle ran for: </span>
-                    <span className="text-emerald-400 font-bold">{String(s.last_vsb_operated)}</span></p>
+                  <p><span className="text-ink-muted">Last cycle ran for: </span>
+                    <span className="text-ok font-bold">{String(s.last_vsb_operated)}</span></p>
                 )}
                 {s.last_vsb_not_operated && (
                   <p data-testid="heartbeat-vsb-not-operated">
-                    <span className="text-slate-500">Last visit that ran no cycle: </span>
-                    <span className="text-amber-400 font-bold">{String(s.last_vsb_not_operated.vsb_id ?? 'an entity')}</span>
-                    <span className="text-slate-400">
+                    <span className="text-ink-muted">Last visit that ran no cycle: </span>
+                    <span className="text-warn font-bold">{String(s.last_vsb_not_operated.vsb_id ?? 'an entity')}</span>
+                    <span className="text-ink-muted">
                       {' — '}
                       {s.last_vsb_not_operated.outcome === 'held'
                         ? <>held by a decision ({String(s.last_vsb_not_operated.reason ?? 'reason not recorded')})</>
@@ -319,9 +319,9 @@ export const HeartbeatMonitor: React.FC = () => {
                 )}
                 {s.last_vsb_failed && (
                   <p role="alert" data-testid="heartbeat-vsb-failed">
-                    <span className="text-slate-500">Last visit that failed: </span>
-                    <span className="text-vital font-bold">{String(s.last_vsb_failed.vsb_id ?? 'an entity')}</span>
-                    <span className="text-slate-400">
+                    <span className="text-ink-muted">Last visit that failed: </span>
+                    <span className="text-danger font-bold">{String(s.last_vsb_failed.vsb_id ?? 'an entity')}</span>
+                    <span className="text-ink-muted">
                       {' — '}{String(s.last_vsb_failed.error ?? 'no error recorded')}
                       {s.last_vsb_failed.cycle_ran
                         ? ' (the cycle itself posted; the record of the visit did not)'
@@ -331,9 +331,9 @@ export const HeartbeatMonitor: React.FC = () => {
                   </p>
                 )}
                 {s.last_vsb_evolved && (
-                  <p><span className="text-slate-500">Last evolution cycle filed for: </span>
-                    <span className="text-white font-bold">{String(s.last_vsb_evolved.vsb_id ?? 'an entity')}</span>
-                    <span className="text-slate-500"> — a cycle FILES proposals; the traits change only when an approved evolution is applied</span></p>
+                  <p><span className="text-ink-muted">Last evolution cycle filed for: </span>
+                    <span className="text-ink font-bold">{String(s.last_vsb_evolved.vsb_id ?? 'an entity')}</span>
+                    <span className="text-ink-muted"> — a cycle FILES proposals; the traits change only when an approved evolution is applied</span></p>
                 )}
               </div>
             </Card>
@@ -341,30 +341,30 @@ export const HeartbeatMonitor: React.FC = () => {
 
           {s.recent.length > 0 && (
             <Card className="p-6">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Recent Beats</h3>
+              <h3 className="text-xs font-semibold text-ink-muted mb-1">Recent Beats</h3>
               {/* W633 (FU-572) — said where the beats are read, not only in a hover title */}
-              <p data-testid="heartbeat-survival-note" className="text-[10px] text-slate-500 mb-4">The survival instinct and energy regulation read the simulated ATP model while the work budget is switched off, and ATP cannot fall, so they do not fire in practice. With the budget switched on they read what is left of it, and they fire when it runs low.</p>
+              <p data-testid="heartbeat-survival-note" className="text-xs text-ink-muted mb-4">The survival instinct and energy regulation read the simulated ATP model while the work budget is switched off, and ATP cannot fall, so they do not fire in practice. With the budget switched on they read what is left of it, and they fire when it runs low.</p>
               <div className="space-y-2">
                 {s.recent.slice().reverse().map(b => (
-                  <div key={b.beat} className="flex items-center justify-between p-3 bg-slate-950 rounded-lg border border-slate-900 text-xs">
+                  <div key={b.beat} className="flex items-center justify-between p-3 bg-overlay rounded-lg border border-subtle text-xs">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-slate-600">#{b.beat}</span>
-                      <span className="text-highlight font-black uppercase text-[9px]">{b.phase.replace('_', ' ')}</span>
+                      <span className="font-mono text-ink-muted">#{b.beat}</span>
+                      <span className="text-highlight font-black uppercase text-xs">{b.phase.replace('_', ' ')}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-[9px] font-mono">
-                      <span className="text-slate-500">{b.actions.join(' · ')}</span>
+                    <div className="flex items-center gap-3 text-xs font-mono">
+                      <span className="text-ink-muted">{b.actions.join(' · ')}</span>
                       {b.steps_failed && Object.keys(b.steps_failed).length > 0 && (
-                        <span className="text-vital font-black uppercase" data-testid="beat-steps-failed"
+                        <span className="text-danger font-black uppercase" data-testid="beat-steps-failed"
                               title={Object.entries(b.steps_failed).map(([k, v]) => `${k}: ${v}`).join('\n')}>
                           {Object.keys(b.steps_failed).length} step(s) FAILED: {Object.keys(b.steps_failed).join(', ')}
                         </span>
                       )}
                       {b.self_recovery && (
-                        <span className="text-amber-400 font-black uppercase" title="§8 survival instinct — the organism rested and restored its own simulated energy on this beat. On the current energy model ATP cannot fall (see /api/v1/native-ai/homeostasis), so this does not fire in practice">
+                        <span className="text-warn font-black uppercase" title="§8 survival instinct — the organism rested and restored its own simulated energy on this beat. On the current energy model ATP cannot fall (see /api/v1/native-ai/homeostasis), so this does not fire in practice">
                           self-healed ATP {b.self_recovery}
                         </span>
                       )}
-                      {b.realisation != null && <span className="text-slate-400" title="API surface coverage — not delivery">{Math.round(b.realisation * 100)}% cov</span>}
+                      {b.realisation != null && <span className="text-ink-muted" title="API surface coverage — not delivery">{Math.round(b.realisation * 100)}% cov</span>}
                     </div>
                   </div>
                 ))}
@@ -378,9 +378,9 @@ export const HeartbeatMonitor: React.FC = () => {
 };
 
 const Metric: React.FC<{ icon: React.ComponentType<any>; label: string; value: any; tone?: 'good' }> = ({ icon: Icon, label, value, tone }) => (
-  <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
-    <Icon size={13} className="text-slate-500 mx-auto mb-1" />
-    <p className={`text-sm font-black ${tone === 'good' ? 'text-emerald-400' : 'text-white'}`}>{value}</p>
-    <p className="text-[8px] font-black uppercase tracking-widest text-slate-600 mt-1">{label}</p>
+  <div className="p-3 rounded-xl bg-overlay border border-subtle">
+    <Icon size={13} className="text-ink-muted mx-auto mb-1" />
+    <p className={`text-sm font-black ${tone === 'good' ? 'text-ok' : 'text-ink'}`}>{value}</p>
+    <p className="text-xs font-semibold text-ink-muted mt-1">{label}</p>
   </div>
 );

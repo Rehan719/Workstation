@@ -13,7 +13,7 @@ Fabric's registry for a resource (the source the native AI inventory counts) and
 AN AI SEAT IS NEVER STAFF: it is labelled by its roster's role key and title, "AI: {title}, a platform resource; not a
 person"; no model id is named (role keys only). A person's seat shows a display label only, with its state; its terms
 (the state and the dated facts) are shown to the entity's owner and to that seat's holder alone. No per-person figure:
-assignments are counted by seat, and none exist until W2207/W2208 build them ("no assignments yet").
+assignments are counted by seat (W2208, merged round G17), and an entity with none reads "no assignments yet".
 """
 from __future__ import annotations
 
@@ -52,9 +52,9 @@ BASIS = {
                      "executable its executes column, verbatim, never raised. Which entries a seat acts through is the "
                      "route or resource its roster plays (the Board's or the delivery cascade's), named by the census's "
                      "ids."),
-    "assignments_by_seat": ("No assignment store exists yet (W2207 and W2208 build assignments): there is nothing to "
-                            "count, so no figure is shown. Once one exists, open and overdue are counted by seat, "
-                            "never by person."),
+    "assignments_by_seat": ("This entity has no assignments yet (W2208, merged round G17, builds them): there is "
+                            "nothing to count, so no figure is shown. Once one exists, open and overdue are counted by "
+                            "seat, never by person."),
     "vacancies": "Counted from the seats above: each seat its roster plays by no one and no person holds.",
     "service_identities": ("No loop principal is built yet (W2005 builds them): one that exists for this entity is "
                            "listed here as \"service identity: {role}\", never as a seat."),
@@ -136,6 +136,17 @@ def view(vsb_id: str, vsb: Dict[str, Any], viewer: Dict[str, Any]) -> Dict[str, 
             "registered is read from the Resource Fabric's registry for a resource (the source GET "
             "/api/v1/native-ai/inventory counts) and is \"not measured\" for a route. Which entries a seat acts "
             "through is the route or resource its roster plays (the Board's or the delivery cascade's).")
-    return {"vsb_id": vsb_id, "seats": rows, "ai_resources": ai, "assignments_by_seat": NO_ASSIGNMENTS,
+    #  W2208 (merged round G17) - the assignments store exists now: open (open or delivered) and overdue counted by
+    #  seat, never by person; an entity with none still reads "no assignments yet"
+    from agentic_core.org import assignments as _as2208
+    try:
+        counted = _as2208.by_seat(vsb_id)
+    except _as2208.Refused:
+        counted = {}
+    if counted:
+        basis["assignments_by_seat"] = ("Read now from this entity's assignments (agentic_core/org/assignments.py, "
+                                        "W2208): open (open or delivered, not yet accepted) and overdue (past the due "
+                                        "date), counted by seat, never by person.")
+    return {"vsb_id": vsb_id, "seats": rows, "ai_resources": ai, "assignments_by_seat": counted or NO_ASSIGNMENTS,
             "vacancies": sum(1 for r in rows if r["filled_by"] == "vacant"), "service_identities": [],
             "basis": basis}

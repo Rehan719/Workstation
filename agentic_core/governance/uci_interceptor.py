@@ -6,8 +6,9 @@ from agentic_core.ueg.logger import VSBUEGLogger
 
 # vΩ∞-CONVERGED Canonical Components
 #  W3400 (MQ22, the found row placed on 6 Dec) - the simulated Reconfigulator is no longer imported or constructed
-#  here: nothing in this pre-flight has called it since W533 removed its registry step. The Regulator's repair call is
-#  unchanged and stays the Owner's decision (FU-2208, slot OWNER).
+#  here: nothing in this pre-flight has called it since W533 removed its registry step. W3402 (FU-2208, the Owner's
+#  ruling of 2026-12-12) removed the Regulator's repair call too: a failed action reads as failed. The Regulator is
+#  still constructed, as the immune system's and the reflection engine's validator.
 from agentic_core.change_control.regulator import Regulator as RegulatorV140
 from agentic_core.genetic_immune.immune_system import ImmuneSystem
 from agentic_core.mjm.recursive_meta_learner import MJMRecursiveLearner
@@ -113,14 +114,17 @@ class RecirculationPreflight:
             #  advertise them.
             output = await action()
         except Exception as e:
-            logger.error(f"Definitive execution failed: {e}. Initiating Self-Healing.")
-            # W584 — THE METHOD IS `repair`, NOT `repair_tier`. The v2/v140 consolidation into
-            # change_control/regulator.Regulator renamed it and this caller was never updated, so the
-            # SELF-HEALING branch of this interceptor raised AttributeError every time an intercepted
-            # action failed - the handler for a failure was itself a failure. Driven in W584 by passing an
-            # action that raises.
-            output = await self.regulator.repair({"error": str(e), "context": context}, tier="HDR")
-            await self.ueg.log_minimisation_event("uci_self_healing", {"error": str(e)})
+            #  W3402 (FU-2208; the Owner's ruling of 2026-12-12, C3 of 11 Dec: the failure stands as a failure) - a
+            #  failed action reads as FAILED to its caller. This branch handed back Regulator.repair()'s answer in
+            #  place of the action's output, inside a "success" result: the simulated Regulator repairs nothing and
+            #  answers every fault with a repair_status of fixed, reconciled, excised or recovered, so the failure
+            #  read as a repaired fault. No repair is called or reported here now: the failure is recorded as a
+            #  failure and the action's own exception reaches the caller unchanged.
+            logger.error(f"Definitive execution failed: {e}. The failure stands; nothing was repaired.")
+            await self.ueg.log_minimisation_event("uci_action_failed", {
+                "error": str(e), "repaired": False,
+                "basis": "the action raised; no repair was attempted and none is reported"})
+            raise
 
         latency = (time.perf_counter() - start_ts) * 1000
 

@@ -1,0 +1,5 @@
+Date,Description,Amount,Balance,Status
+01/04/2026,made-up owner capital,1000.00,1000.00,
+10/04/2026,made-up receipt INV-1,250.00,1250.00,
+12/04/2026,made-up advert,-45.50,1204.50,
+13/04/2026,made-up card payment not yet settled,-9.99,,pending

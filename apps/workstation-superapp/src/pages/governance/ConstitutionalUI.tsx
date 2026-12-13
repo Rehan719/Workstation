@@ -104,15 +104,15 @@ export const ConstitutionalUI: React.FC = () => {
       <ReadFailures failures={readFailures} />
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase italic break-words">Constitutional Core</h1>
-          <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Self-Modification Engine • Universal Governance • Phase 4</p>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter uppercase italic break-words">Constitutional Core</h1>
+          <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">Self-Modification Engine • Universal Governance • Phase 4</p>
         </div>
-        <div className="flex gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800 flex-wrap shrink-0">
+        <div className="flex gap-4 p-1 rounded-2xl bg-surface border border-subtle flex-wrap shrink-0">
            {['articles', 'timeline', 'history'].map((tab) => (
              <button
                key={tab}
                onClick={() => setActiveTab(tab as any)}
-               className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === tab ? 'bg-aura text-sovereign shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+               className={`px-6 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === tab ? 'bg-accent text-accent-ink shadow-lg' : 'text-ink-muted hover:text-ink-secondary'}`}
              >
                {tab}
              </button>
@@ -122,12 +122,12 @@ export const ConstitutionalUI: React.FC = () => {
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10">
          <aside className="@[440px]:col-span-4 space-y-10">
-            <Card className="p-10 space-y-10 bg-aura/5 border-aura/20">
-               <div className="flex items-center gap-4 text-aura">
+            <Card className="p-10 space-y-10 bg-accent/5 border-aura/20">
+               <div className="flex items-center gap-4 text-accent">
                   <Shield size={24} />
                   <h4 className="text-xl font-black uppercase tracking-tight">Adaptation Engine</h4>
                </div>
-               <p className="text-sm text-slate-400 font-bold leading-relaxed">
+               <p className="text-sm text-ink-muted font-bold leading-relaxed">
                   No change is approved automatically by Change Control: a person decides each one, and a model's or the
                   health rule's view is recorded as a recommendation. The one exception is the immune system's defensive
                   levers, which its reflex approves when an admin runs the immune reconfigure action or the heartbeat
@@ -138,12 +138,12 @@ export const ConstitutionalUI: React.FC = () => {
                       Nothing computes trust, and a filled bar is a strong visual claim of a
                       measurement. There IS a real integrity signal for a governance page — the UEG
                       hash chain — so it is shown instead: verified or not, over a real event count. */}
-                  <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
+                  <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted">
                      <span>Ledger integrity</span>
-                     <span className={!integrity ? "text-slate-500"
-                       : integrity.outcome === 'unreadable' ? "text-amber-400"
-                       : integrity.valid ? (integrity.anchor_checked ? "text-aura" : "text-amber-400")
-                       : "text-vital"}>
+                     <span className={!integrity ? "text-ink-muted"
+                       : integrity.outcome === 'unreadable' ? "text-warn"
+                       : integrity.valid ? (integrity.anchor_checked ? "text-accent" : "text-warn")
+                       : "text-danger"}>
                         {/* W492 (FU-196) - "TAMPER DETECTED" was shown for an UNREADABLE ledger,
                              where nothing was checked at all, and "VERIFIED" was shown when the tail
                              anchor was missing or corrupt, so truncation was never ruled out. */}
@@ -159,7 +159,7 @@ export const ConstitutionalUI: React.FC = () => {
                   {/* W492 (FU-196) - for an unreadable ledger there is no count and no root hash; this
                       printed String(undefined) as one. No figure is claimed for books not read. */}
                   {integrity && (
-                     <p className="text-[9px] font-bold text-slate-600" data-testid="ledger-integrity-figures">
+                     <p className="text-xs font-bold text-ink-muted" data-testid="ledger-integrity-figures">
                         {/* W492 (refutation) - "the ledger was not read" was shown for a hash mismatch
                             too, where the ledger WAS read and a stored hash disagreed. Only the
                             unreadable outcome means it could not be read. */}
@@ -171,17 +171,17 @@ export const ConstitutionalUI: React.FC = () => {
                      </p>
                   )}
                </div>
-               <Button type="button" onClick={() => navigate('/change-control')} className="w-full bg-aura text-sovereign py-6 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-aura/20">
+               <Button type="button" onClick={() => navigate('/change-control')} className="w-full bg-accent text-accent-ink py-6 rounded-2xl font-semibold text-xs shadow-lg shadow-aura/20">
                   <Sparkles size={18} /> Propose Amendment
                </Button>
             </Card>
 
             {/* Live GaaS v5 constitutional engine */}
-            <Card className="p-8 space-y-5 border-slate-800">
+            <Card className="p-8 space-y-5 border-subtle">
                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-aura">
+                  <div className="flex items-center gap-3 text-accent">
                      <Terminal size={18} />
-                     <h4 className="text-[11px] font-black uppercase tracking-widest">Constitutional Engine</h4>
+                     <h4 className="text-xs font-black uppercase tracking-widest">Constitutional Engine</h4>
                   </div>
                   {/* W460 — the green verdict used to show even when the status call never answered.
                       W494 (FU-141) — and the verdict describes ONE route's breaker, not the engine: the
@@ -193,44 +193,44 @@ export const ConstitutionalUI: React.FC = () => {
                        : `${gaas.circuit_breaker_node ?? 'node'} BREAKER CLOSED`}
                   </Badge>
                </div>
-               <p className="text-[9px] font-mono text-slate-600">{gaas?.interceptor ?? '—'}</p>
+               <p className="text-xs font-mono text-ink-muted">{gaas?.interceptor ?? '—'}</p>
                {/* W494 (FU-141) — the three figures below are this ONE interceptor's; every other governed
                    path builds its own per call and nothing aggregates them. Said, not left to a hover. */}
                {gaas?.circuit_breaker_scope && (
-                 <p className="text-[9px] text-amber-400/80 leading-relaxed" data-testid="gaas-breaker-scope">
+                 <p className="text-xs text-warn leading-relaxed" data-testid="gaas-breaker-scope">
                    These figures cover {gaas.circuit_breaker_scope}
                  </p>
                )}
                <div className="space-y-3">
-                  <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
+                  <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted">
                      <span>Breaker Threshold</span>
-                     <span className="text-white">{gaas?.circuit_breaker?.threshold ?? '—'}</span>
+                     <span className="text-ink">{gaas?.circuit_breaker?.threshold ?? '—'}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
+                  <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted">
                      <span>Error Rate</span>
-                     <span className="text-white">{gaas?.circuit_breaker?.error_rate ?? '—'}</span>
+                     <span className="text-ink">{gaas?.circuit_breaker?.error_rate ?? '—'}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
+                  <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted">
                      <span>UEG Events</span>
-                     <span className={gaas?.ueg ? 'text-aura' : 'text-slate-500'}>{gaas?.ueg?.total_events ?? '—'}</span>
+                     <span className={gaas?.ueg ? 'text-accent' : 'text-ink-muted'}>{gaas?.ueg?.total_events ?? '—'}</span>
                   </div>
                </div>
                {gaas?.ueg?.root_hash && (
-                  <p className="text-[8px] font-mono text-slate-700 break-all pt-2 border-t border-slate-900">
+                  <p className="text-xs font-mono text-ink-muted break-all pt-2 border-t border-subtle">
                      root: {String(gaas.ueg.root_hash).slice(0, 32)}…
                   </p>
                )}
             </Card>
 
             <Card className="p-10 space-y-6">
-               <h4 className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Filter Codex</h4>
-               <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-900">
-                  <Search size={18} className="text-slate-700" />
+               <h4 className="text-xs font-black uppercase text-ink-muted tracking-[0.2em]">Filter Codex</h4>
+               <div className="flex items-center gap-4 p-4 rounded-2xl bg-overlay border border-subtle">
+                  <Search size={18} className="text-ink-muted" />
                   <input
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     placeholder="Search by Title, Category..."
-                    className="bg-transparent border-none outline-none text-xs text-white font-bold w-full"
+                    className="bg-transparent border-none outline-none text-xs text-ink font-bold w-full"
                   />
                </div>
                {/* W495 (FU-126, S10.3) - the four chips were hard-coded and three of them matched
@@ -238,16 +238,16 @@ export const ConstitutionalUI: React.FC = () => {
                    actually parsed, so a chip exists only if something carries it. */}
                {canon && canon.canon_present === false && (
                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30" data-testid="canon-absent">
-                   <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                   <p className="text-xs font-semibold text-warn">
                      No constitution document is present
                    </p>
-                   <p className="text-[10px] text-amber-400/80 mt-1 leading-relaxed">{canon.canon_basis}</p>
+                   <p className="text-xs text-warn mt-1 leading-relaxed">{canon.canon_basis}</p>
                    {!!canon.what_governs_instead?.length && (
                      <>
-                       <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mt-2">What governs instead</p>
+                       <p className="text-xs font-semibold text-ink-muted mt-2">What governs instead</p>
                        <ul className="mt-1 space-y-0.5">
                          {canon.what_governs_instead.map(w => (
-                           <li key={w} className="text-[9px] text-slate-400">{w}</li>
+                           <li key={w} className="text-xs text-ink-muted">{w}</li>
                          ))}
                        </ul>
                      </>
@@ -258,7 +258,7 @@ export const ConstitutionalUI: React.FC = () => {
                   {(canon?.categories_available?.length
                      ? canon.categories_available
                      : Array.from(new Set(articles.map(a => a.category).filter(Boolean)))).map(cat => (
-                    <button type="button" key={cat} onClick={() => setSearch(cat)} className="px-3 py-1 rounded-lg bg-slate-900 text-[8px] font-black text-slate-500 hover:text-aura transition-all">{cat}</button>
+                    <button type="button" key={cat} onClick={() => setSearch(cat)} className="px-3 py-1 rounded-lg bg-surface text-xs font-black text-ink-muted hover:text-accent transition-all">{cat}</button>
                   ))}
                </div>
             </Card>
@@ -272,49 +272,49 @@ export const ConstitutionalUI: React.FC = () => {
                         reader must see that without diffing every card. A zero here is stated as a zero, never
                         as compliance: when no canon is present these lists are empty for that reason. */}
                     {articlesUnread && (
-                      <p data-testid="articles-unread" className="text-[11px] font-bold px-2 py-1 rounded bg-amber-500/20 text-amber-400">
+                      <p data-testid="articles-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">
                         The constitution's articles could not be read, so none is shown. This is not an empty constitution.
                       </p>
                     )}
                     {articles.length > 0 && (
-                      <div className="mb-8 p-6 rounded-3xl bg-slate-950/60 border border-slate-900 text-[11px] font-bold">
-                        <span className="text-slate-400">{articles.length} articles · </span>
+                      <div className="mb-8 p-6 rounded-3xl bg-overlay/60 border border-subtle text-xs font-bold">
+                        <span className="text-ink-muted">{articles.length} articles · </span>
                         {(summary.breach?.length ?? 0) > 0 ? (
-                          <span className="text-vital">{summary.breach!.length} record their own breach (Art. {summary.breach!.join(', ')})</span>
+                          <span className="text-danger">{summary.breach!.length} record their own breach (Art. {summary.breach!.join(', ')})</span>
                         ) : (
-                          <span className="text-slate-500">none records a breach</span>
+                          <span className="text-ink-muted">none records a breach</span>
                         )}
                         {(summary.noMechanism?.length ?? 0) > 0 && (
-                          <span className="text-amber-500/80"> · {summary.noMechanism!.length} name no verification mechanism (Art. {summary.noMechanism!.join(', ')})</span>
+                          <span className="text-warn"> · {summary.noMechanism!.length} name no verification mechanism (Art. {summary.noMechanism!.join(', ')})</span>
                         )}
-                        {summary.note && <span className="block mt-2 text-slate-600 font-medium">{summary.note}</span>}
+                        {summary.note && <span className="block mt-2 text-ink-muted font-medium">{summary.note}</span>}
                       </div>
                     )}
                     {filtered.map((art, i) => (
-                      <div key={art.id} className="p-10 rounded-[2.5rem] bg-slate-950/80 border border-slate-900 group hover:border-aura/30 transition-all">
+                      <div key={art.id} className="p-10 rounded-[2.5rem] bg-overlay/80 border border-subtle group hover:border-aura/30 transition-all">
                          <div className="flex justify-between items-center mb-6">
                             <div className="flex items-center gap-4">
-                               <div className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-[10px] font-black text-aura uppercase">Article {art.id}</div>
+                               <div className="px-4 py-2 rounded-xl bg-surface border border-subtle text-xs font-black text-accent uppercase">Article {art.id}</div>
                                <Badge color={art.category === 'COSMIC' ? 'highlight' : 'aura'}>{art.category}</Badge>
                             </div>
                          </div>
-                         <h3 className="text-3xl font-black mb-4 text-white uppercase tracking-tight">{art.title}</h3>
-                         <p className="text-lg text-slate-400 font-bold leading-relaxed">{art.content}</p>
+                         <h3 className="text-3xl font-black mb-4 text-ink uppercase tracking-tight">{art.title}</h3>
+                         <p className="text-lg text-ink-muted font-bold leading-relaxed">{art.content}</p>
                          {/* W515 (FU-295) - an article without its verification mechanism cannot be audited,
                              and a governance page that lists rules without them is the defect the document
                              exists to remove. `verified` is null (never an empty string) when the document
                              names no mechanism, and that case is labelled rather than left blank. */}
                          {art.verified ? (
-                           <p className="mt-6 text-[11px] font-bold text-slate-500 leading-relaxed">
-                             <span className="text-aura uppercase tracking-widest">Verified by </span>{art.verified}
+                           <p className="mt-6 text-xs font-bold text-ink-muted leading-relaxed">
+                             <span className="text-accent uppercase tracking-widest">Verified by </span>{art.verified}
                            </p>
                          ) : (
-                           <p className="mt-6 text-[11px] font-bold text-amber-500/80 leading-relaxed">
+                           <p className="mt-6 text-xs font-bold text-warn leading-relaxed">
                              This article names no verification mechanism — it is a statement, not a checkable rule.
                            </p>
                          )}
                          {art.unmet && (
-                           <p className="mt-3 text-[11px] font-black text-vital leading-relaxed">
+                           <p className="mt-3 text-xs font-black text-danger leading-relaxed">
                              <span className="uppercase tracking-widest">Unmet — </span>
                              {art.unmet_reason || 'this article records its own breach and states no reason'}
                            </p>
@@ -327,25 +327,25 @@ export const ConstitutionalUI: React.FC = () => {
                {activeTab === 'timeline' && (
                  <motion.div key="timeline" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
                     <Card className="p-10">
-                       <h3 className="text-2xl font-black text-white uppercase tracking-tight flex items-center gap-4 mb-10">
-                          <Clock size={24} className="text-aura" />
+                       <h3 className="text-2xl font-black text-ink uppercase tracking-tight flex items-center gap-4 mb-10">
+                          <Clock size={24} className="text-accent" />
                           Evolution Timeline
                        </h3>
-                       <div className="space-y-8 relative before:absolute before:left-7 before:top-2 before:bottom-2 before:w-px before:bg-slate-800">
+                       <div className="space-y-8 relative before:absolute before:left-7 before:top-2 before:bottom-2 before:w-px before:bg-surface-raised">
                           {timeline.map((ev, i) => (
                             <div key={ev.id} className="relative pl-20">
-                               <div className="absolute left-4 top-1 w-6 h-6 rounded-full bg-slate-950 border-2 border-aura flex items-center justify-center z-10">
-                                  <div className="w-2 h-2 rounded-full bg-aura animate-pulse" />
+                               <div className="absolute left-4 top-1 w-6 h-6 rounded-full bg-overlay border-2 border-aura flex items-center justify-center z-10">
+                                  <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
                                </div>
-                               <div className="p-8 rounded-[2.5rem] bg-slate-900/50 border border-slate-800 group hover:border-aura/30 transition-all">
+                               <div className="p-8 rounded-[2.5rem] bg-surface/50 border border-subtle group hover:border-aura/30 transition-all">
                                   <div className="flex justify-between items-start mb-4">
                                      <div>
-                                        <p className="text-lg font-black text-white mb-1 uppercase tracking-widest">{ev.title}</p>
+                                        <p className="text-lg font-black text-ink mb-1 uppercase tracking-widest">{ev.title}</p>
                                         <Badge color="aura">{ev.type}</Badge>
                                      </div>
-                                     <span className="text-[10px] font-black text-slate-600 uppercase">{ev.time}</span>
+                                     <span className="text-xs font-black text-ink-muted uppercase">{ev.time}</span>
                                   </div>
-                                  <p className="text-sm text-slate-400 font-bold leading-relaxed">{ev.rationale}</p>
+                                  <p className="text-sm text-ink-muted font-bold leading-relaxed">{ev.rationale}</p>
                                </div>
                             </div>
                           ))}
@@ -358,8 +358,8 @@ export const ConstitutionalUI: React.FC = () => {
                  <motion.div key="history" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
                     <Card className="p-10">
                        <div className="flex justify-between items-center mb-8">
-                          <h3 className="text-2xl font-black text-white uppercase tracking-tight flex items-center gap-4">
-                             <History size={24} className="text-aura" />
+                          <h3 className="text-2xl font-black text-ink uppercase tracking-tight flex items-center gap-4">
+                             <History size={24} className="text-accent" />
                              UEG Audit Trail
                           </h3>
                           {/* W491 — says what it covers; an unreadable chain shows —, never 0 */}
@@ -367,17 +367,17 @@ export const ConstitutionalUI: React.FC = () => {
                        </div>
                        {/* W1705 - whose events these are and what the count counts, as the answer says */}
                        {uegBasis && (
-                          <p className="text-[10px] text-slate-500 font-bold -mt-4 mb-6 leading-relaxed" data-testid="ueg-trail-basis">
+                          <p className="text-xs text-ink-muted font-bold -mt-4 mb-6 leading-relaxed" data-testid="ueg-trail-basis">
                              {uegBasis}
                           </p>
                        )}
                        {uegUnreadable ? (
-                          <p className="text-sm text-amber-400 font-bold" data-testid="ueg-unreadable">
+                          <p className="text-sm text-warn font-bold" data-testid="ueg-unreadable">
                              The constitutional ledger could not be read whole ({uegUnreadable}), so no events are
                              shown and no count is claimed. This is not the same as no events having been logged.
                           </p>
                        ) : ueg.length === 0 ? (
-                          <p className="text-sm text-slate-500 font-bold" data-testid="ueg-trail-empty">
+                          <p className="text-sm text-ink-muted font-bold" data-testid="ueg-trail-empty">
                              {/* W1705 - with sign-in on the list is a set the basis above names, so none of it is not none */}
                              {uegBasis && uegLedgerTotal
                                ? `The ledger holds ${uegLedgerTotal.toLocaleString()} events, and none is listed here: the list holds only the events said above.`
@@ -394,25 +394,25 @@ export const ConstitutionalUI: React.FC = () => {
                                // an Owner's recorded refusal rendered as adverse. A decision is neither.
                                const nat = node?.flag?.nature ?? (node?.flag?.level === 'flagged' ? 'fault'
                                  : node?.flag?.level === 'review' ? 'hold' : 'routine');
-                               const tone = nat === 'fault' ? 'text-vital' : nat === 'hold' ? 'text-highlight'
-                                 : nat === 'decision' ? 'text-aura' : 'text-slate-400';
+                               const tone = nat === 'fault' ? 'text-danger' : nat === 'hold' ? 'text-highlight'
+                                 : nat === 'decision' ? 'text-accent' : 'text-ink-muted';
                                const why = typeof node?.flag?.why === 'string' ? node.flag.why : null;
                                return (
-                                 <div key={node.id} className="p-5 rounded-2xl bg-slate-950 border border-slate-900 flex items-start justify-between gap-4">
+                                 <div key={node.id} className="p-5 rounded-2xl bg-overlay border border-subtle flex items-start justify-between gap-4">
                                     <div className="min-w-0">
-                                       <p className={`text-[10px] font-black uppercase tracking-widest ${tone}`}>{kind.replace(/_/g, ' ')}</p>
-                                       <p className="text-xs text-slate-400 font-bold mt-1 truncate">
+                                       <p className={`text-xs font-semibold ${tone}`}>{kind.replace(/_/g, ' ')}</p>
+                                       <p className="text-xs text-ink-muted font-bold mt-1 truncate">
                                           {d.action ?? d.reason ?? d.checkpoint_id ?? node.id}
                                        </p>
                                        {/* the classifier's own reason, including "a decision, not a fault" */}
-                                       {why && <p className={`text-[10px] font-bold mt-1 ${tone}`}>{why}</p>}
+                                       {why && <p className={`text-xs font-bold mt-1 ${tone}`}>{why}</p>}
                                        {/* W1705 - the event's own basis: why it is yours, or who asked for it */}
                                        {typeof node?.event_basis === 'string' && node.event_basis && (
-                                          <p className="text-[9px] font-bold text-slate-500 mt-1" data-testid="ueg-event-basis">{node.event_basis}</p>
+                                          <p className="text-xs font-bold text-ink-muted mt-1" data-testid="ueg-event-basis">{node.event_basis}</p>
                                        )}
-                                       <p className="text-[8px] font-mono text-slate-700 mt-1 break-all">{String(node.hash ?? '').slice(0, 24)}…</p>
+                                       <p className="text-xs font-mono text-ink-muted mt-1 break-all">{String(node.hash ?? '').slice(0, 24)}…</p>
                                     </div>
-                                    <Activity size={14} className="text-slate-700 shrink-0 mt-1" />
+                                    <Activity size={14} className="text-ink-muted shrink-0 mt-1" />
                                  </div>
                                );
                              })}

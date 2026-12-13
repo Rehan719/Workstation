@@ -44,3 +44,47 @@ def test_each_worker_owns_its_store(i, tmp_path):
             "this worker's own store is not writable and readable as its own — which is a precondition for "
             "every other test's result, and is all this probe establishes: isolation itself is asserted on "
             "the PATHS above, not here")
+
+
+def test_the_suite_calls_no_outside_service_and_the_quran_provider_fails_closed(monkeypatch, tmp_path):
+    """Fix of int-base (2026-12-12): conftest's _the_suite_calls_no_outside_service refuses every httpx request to a
+    host that is not this machine before a connection is opened. The religion routes' Qur'an provider, read cache-first,
+    is the caller that went out: with nothing cached it now meets the refusal, answers None (the source-down path, never
+    a generated text) and writes nothing to its cache; a socket opened anywhere in the attempt fails the test."""
+    import asyncio
+    import socket
+    import httpx
+    from agentic_core.religious_domain import api as rd
+    #  every connection this machine's sockets attempt is recorded; one to another host is refused and fails the test.
+    #  Loopback is let through: on Windows asyncio.run's proactor loop connects a socketpair to 127.0.0.1 for its own
+    #  self-pipe (PR 481's Windows run), which reaches nothing outside
+    opened, local = [], []
+    real_connect = socket.socket.connect
+
+    def connect(self, addr):
+        host = addr[0] if isinstance(addr, tuple) else addr
+        if isinstance(host, str) and (host in ("127.0.0.1", "::1", "localhost") or host.startswith("127.")):
+            local.append(addr)
+            return real_connect(self, addr)
+        opened.append(addr)
+        raise OSError("a socket was opened to another host")
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(rd, "_QURAN_CACHE", tmp_path)
+    assert asyncio.run(rd.fetch_ayah_arabic(1, 1)) is None
+    assert list(tmp_path.iterdir()) == [] and opened == [], opened
+
+    async def get():
+        async with httpx.AsyncClient() as c:
+            return await c.get(f"{rd._QURAN_API}/ayah/1:1/quran-uthmani")
+    with pytest.raises(httpx.ConnectError, match="calls no outside service"):
+        asyncio.run(get())
+    with pytest.raises(httpx.ConnectError, match="calls no outside service"):
+        httpx.get("https://api.alquran.cloud/v1/surah")
+    assert opened == [], opened
+    #  and nothing reached a proxy on this machine either (a proxy is loopback here, so the loopback let through above
+    #  must be the event loop's own pipe and never the way out)
+    import os
+    import urllib.parse
+    proxies = {urllib.parse.urlsplit(v).port for k, v in os.environ.items()
+               if k.lower() in ("https_proxy", "http_proxy", "all_proxy") and v and urllib.parse.urlsplit(v).port}
+    assert not [a for a in local if isinstance(a, tuple) and len(a) > 1 and a[1] in proxies], (local, proxies)

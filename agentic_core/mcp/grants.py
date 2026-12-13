@@ -287,9 +287,17 @@ def call_allowed(grant: Dict[str, Any]) -> bool:
     return signin_mode() == "off" or (isinstance(acct, dict) and acct.get("role") == "admin")
 
 
+#  FU-2643 (G37): the people a grant names besides its grantee - the consenting owner, the Board reviewer and the
+#  revoker - are account ids too, replaced by the erased marker with that person's erasure (the grant is kept, and is
+#  not revoked for it: only the grantee's own grants are)
+NAMED_BY_ID = ("consented_by", "reviewed_by", "revoked_by")
+
+
 def erase_person(account_id: Any) -> int:
     """The erasure's step (the hook table's row HOOKS["mcp"], run by agentic_core.retention.erase): every grant of
-    this account is revoked (if it was not) and its account id becomes "an erased account". No record is removed. Returns the records changed."""
+    this account is revoked (if it was not) and its account id becomes "an erased account"; on every other grant
+    that names this account as its consenter, reviewer or revoker (NAMED_BY_ID) that id becomes the same marker.
+    No record is removed. Returns the records changed."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     if not isinstance(account_id, str) or not account_id:
         return 0
@@ -300,10 +308,18 @@ def erase_person(account_id: Any) -> int:
         rows = read_json_strict(p, list, expect=list)
         n = 0
         for r in rows:
-            if isinstance(r, dict) and r.get("account_id") == account_id:
+            if not isinstance(r, dict):
+                continue
+            hit = False
+            if r.get("account_id") == account_id:
                 r["account_id"] = ERASED
                 r["revoked_at"] = r.get("revoked_at") or _stamp(_now())
-                n += 1
+                hit = True
+            for f in NAMED_BY_ID:
+                if r.get(f) == account_id:
+                    r[f] = ERASED
+                    hit = True
+            n += hit
         if n:
             atomic_write_json(p, rows)
     return n

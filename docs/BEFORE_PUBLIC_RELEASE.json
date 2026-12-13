@@ -199,9 +199,23 @@
   },
   {
    "what": "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)",
-   "where": "agentic_core/science/instruments.py (Gate 4: cleared()); docs/instruments/CUS.json and CUS_CLAIMS.json; nothing of CUS is built (hold H47)",
+   "where": "agentic_core/science/instruments.py (Gate 4: cleared()); docs/instruments/CUS.json and CUS_CLAIMS.json; its increments 1-2 (agentic_core/science/cus/, docs/instruments/cus/; merged round G33) built and held behind hold H47 and the Owner's clearance: nothing of them runs or is shown before it",
    "condition": "the Owner's Gate-4 clearance record of its design (docs/instruments/CUS.json), its increments built and guarded, and the Owner's dated release",
-   "built": false,
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and, when built, dossiers",
+   "where": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, and a deliverable read; through _g15_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx)",
+   "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the Science Observatory: a person's saved topics, run by hand or on the Owner's schedule switch",
+   "where": "agentic_core/science/observatory.py and agentic_core/api/science.py /api/v1/science/observatory (hold H49); the second provider set answers only from the Owner's held copies (agentic_core/science/providers/held.py)",
+   "condition": "the providers' terms rows read whole and current (or the Owner's held copies recorded with the licence they read), the notification kind's wording read by the Owner, and the Owner's dated release",
+   "built": true,
    "status": "open"
   },
   {

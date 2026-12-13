@@ -86,10 +86,10 @@ const readFile = (f: File): Promise<string> => new Promise((resolve, reject) => 
 
 function Source({ s }: { s: Sourced }) {
   if (s.status === 'NOT READ' || !s.page) {
-    return <span className="text-amber-400"> NOT READ: {s.why}</span>;
+    return <span className="text-warn"> NOT READ: {s.why}</span>;
   }
   return (
-    <span className="text-slate-500"> (<a href={s.page} className="underline" rel="noreferrer" target="_blank">{s.page_title}</a>, read {s.read_on})</span>
+    <span className="text-ink-muted"> (<a href={s.page} className="underline" rel="noreferrer" target="_blank">{s.page_title}</a>, read {s.read_on})</span>
   );
 }
 
@@ -180,9 +180,9 @@ export const SoleTrader: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       <header className="space-y-2">
-        <h1 className="text-3xl font-black text-white tracking-tighter">Sole trader</h1>
-        <p data-testid="sole-trader-said" className="text-sm font-bold text-amber-300">{SAID}</p>
-        <p className="text-xs text-slate-500">
+        <h1 className="text-3xl font-black text-ink tracking-tighter">Sole trader</h1>
+        <p data-testid="sole-trader-said" className="text-sm font-bold text-warn">{SAID}</p>
+        <p className="text-xs text-ink-muted">
           The Owner's own ledger and Self Assessment self-employment summary, kept on this machine. Each bank line
           waits for your category; nothing is counted until you confirm it, and a wrong entry is answered by a
           reversal, never edited.
@@ -190,37 +190,37 @@ export const SoleTrader: React.FC = () => {
       </header>
 
       {packOff ? (
-        <p data-testid="sole-trader-off" className="text-sm text-slate-300 font-bold break-words">{packOff}</p>
+        <p data-testid="sole-trader-off" className="text-sm text-ink-secondary font-bold break-words">{packOff}</p>
       ) : readError ? (
-        <p data-testid="sole-trader-read-failed" className="text-sm text-amber-400 break-words">
+        <p data-testid="sole-trader-read-failed" className="text-sm text-warn break-words">
           The sole-trader pack could not be read: {readError}
         </p>
       ) : ledger === null ? (
-        <p className="text-sm text-slate-500">Reading the ledger…</p>
+        <p className="text-sm text-ink-muted">Reading the ledger…</p>
       ) : (
         <>
           <section className="space-y-2">
-            <h2 className="text-lg font-black text-white">Import a bank's CSV export</h2>
+            <h2 className="text-lg font-black text-ink">Import a bank's CSV export</h2>
             <input data-testid="sole-trader-file" type="file" accept=".csv,text/csv" aria-label="A bank's CSV export"
               onChange={e => upload(e.target.files?.[0])} />
-            {imported && <p data-testid="sole-trader-import-said" className="text-xs text-slate-300 break-words">{imported}</p>}
-            <p className="text-xs text-slate-500">{ledger.receipts} The records are {ledger.records}.</p>
+            {imported && <p data-testid="sole-trader-import-said" className="text-xs text-ink-secondary break-words">{imported}</p>}
+            <p className="text-xs text-ink-muted">{ledger.receipts} The records are {ledger.records}.</p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-black text-white">The ledger: {ledger.counts.waiting} waiting, {ledger.counts.confirmed} confirmed</h2>
-            <p data-testid="sole-trader-signs" className="text-xs text-slate-500">
+            <h2 className="text-lg font-black text-ink">The ledger: {ledger.counts.waiting} waiting, {ledger.counts.confirmed} confirmed</h2>
+            <p data-testid="sole-trader-signs" className="text-xs text-ink-muted">
               Each line says paid in or paid out as its export gave it: above nought is paid in. A card's export that
               writes a purchase above nought shows that purchase here as paid in, so check each line's direction
               before you confirm it.
             </p>
             <ul className="space-y-3">
               {ledger.lines.map(line => (
-                <li key={line.line_id} data-testid={`line-${line.line_id}`} className="rounded-xl border border-slate-800 p-3 space-y-2">
-                  <p className="text-sm text-white break-words">{line.date} · {line.description} · {money(line.amount_pence)} · {direction(line.amount_pence)}</p>
+                <li key={line.line_id} data-testid={`line-${line.line_id}`} className="rounded-xl border border-subtle p-3 space-y-2">
+                  <p className="text-sm text-ink break-words">{line.date} · {line.description} · {money(line.amount_pence)} · {direction(line.amount_pence)}</p>
                   {line.state === 'waiting' ? (
                     <div className="flex flex-wrap gap-2 items-center">
-                      <span className="text-xs text-amber-300">Waits for your category.</span>
+                      <span className="text-xs text-warn">Waits for your category.</span>
                       <select aria-label={`Category for ${line.line_id}`} value={chosen[line.line_id]?.category || ''}
                         onChange={e => setChosen(c => ({ ...c, [line.line_id]: { category: e.target.value, note: c[line.line_id]?.note || '' } }))}>
                         <option value="">Choose a category</option>
@@ -229,30 +229,30 @@ export const SoleTrader: React.FC = () => {
                       <input aria-label={`Note for ${line.line_id}`} placeholder="Where the receipt is kept (a note only)"
                         value={chosen[line.line_id]?.note || ''}
                         onChange={e => setChosen(c => ({ ...c, [line.line_id]: { category: c[line.line_id]?.category || '', note: e.target.value } }))} />
-                      <button type="button" onClick={() => confirm(line)} className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">Confirm {line.date}, {shown(line.amount_pence)}</button>
+                      <button type="button" onClick={() => confirm(line)} className="text-xs font-black uppercase tracking-[0.2em] text-danger">Confirm {line.date}, {shown(line.amount_pence)}</button>
                     </div>
                   ) : (
                     <div className="flex flex-wrap gap-2 items-center">
-                      <span className="text-xs text-emerald-400">Confirmed as {label(line.category)} ({line.entry_id}).</span>
+                      <span className="text-xs text-ok">Confirmed as {label(line.category)} ({line.entry_id}).</span>
                       {reversing !== line.line_id ? (
                         <button type="button" onClick={() => { setReversing(line.line_id); setReason(''); }}
-                          className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-300">Reverse</button>
+                          className="text-xs font-black uppercase tracking-[0.2em] text-ink-secondary">Reverse</button>
                       ) : (
                         <>
                           <input aria-label={`Why ${line.entry_id} is reversed`} value={reason} onChange={e => setReason(e.target.value)}
                             placeholder="Why the entry is wrong" />
-                          <button type="button" onClick={() => reverse(line)} className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">Reverse the entry: {line.date}, {shown(line.amount_pence)}</button>
+                          <button type="button" onClick={() => reverse(line)} className="text-xs font-black uppercase tracking-[0.2em] text-danger">Reverse the entry: {line.date}, {shown(line.amount_pence)}</button>
                         </>
                       )}
                     </div>
                   )}
-                  {said[line.line_id] && <p data-testid={`line-said-${line.line_id}`} className="text-xs text-slate-300 break-words">{said[line.line_id]}</p>}
+                  {said[line.line_id] && <p data-testid={`line-said-${line.line_id}`} className="text-xs text-ink-secondary break-words">{said[line.line_id]}</p>}
                 </li>
               ))}
             </ul>
             <details>
-              <summary className="text-xs text-slate-400">Every entry, in the order written ({ledger.entries.length})</summary>
-              <ul data-testid="sole-trader-entries" className="text-xs text-slate-400 space-y-1">
+              <summary className="text-xs text-ink-muted">Every entry, in the order written ({ledger.entries.length})</summary>
+              <ul data-testid="sole-trader-entries" className="text-xs text-ink-muted space-y-1">
                 {ledger.entries.map(e => (
                   <li key={e.entry_id}>{e.entry_id} · {e.kind} · {e.line_id} · {label(e.category)} · {money(e.amount_pence)}{e.reverses ? ` · reverses ${e.reverses}: ${e.reason}` : ''}</li>
                 ))}
@@ -264,15 +264,15 @@ export const SoleTrader: React.FC = () => {
 
       {!packOff && (
       <section className="space-y-3">
-        <h2 className="text-lg font-black text-white">Self Assessment: the self-employment summary</h2>
+        <h2 className="text-lg font-black text-ink">Self Assessment: the self-employment summary</h2>
         {ledger && (
           <select aria-label="Tax year" value={year} onChange={e => setYear(e.target.value)}>
             {ledger.tax_years.map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         )}
-        {summaryError && <p data-testid="sole-trader-summary-failed" className="text-sm text-amber-400 break-words">The summary could not be read: {summaryError}</p>}
+        {summaryError && <p data-testid="sole-trader-summary-failed" className="text-sm text-warn break-words">The summary could not be read: {summaryError}</p>}
         {summary && (
-          <div data-testid="sole-trader-summary" className="space-y-3 text-sm text-slate-300">
+          <div data-testid="sole-trader-summary" className="space-y-3 text-sm text-ink-secondary">
             <p>{summary.from} to {summary.to}: {summary.counted}. <span data-testid="summary-waiting">{summary.waiting}</span></p>
             <p data-testid="summary-income">Income from the trade: {money(summary.income.total_pence)} ({boxSaid(summary.income.short_pages_box)})</p>
             <ul data-testid="summary-expenses">
@@ -283,7 +283,7 @@ export const SoleTrader: React.FC = () => {
             <p data-testid="summary-expenses-total">Allowable expenses in all: {money(summary.expenses_total_pence)}. Not on the pages: personal {money(summary.not_on_the_pages.personal_pence)}, transfers between your own accounts {money(summary.not_on_the_pages.transfer_pence)}.</p>
             {summary.boxes && (summary.boxes.status === 'READ' && summary.boxes.bases ? (
               <div data-testid="summary-boxes" className="space-y-1">
-                <p>The short pages' boxes for {summary.tax_year}: {summary.boxes.why}{summary.boxes.form && <span className="text-slate-500"> (<a href={summary.boxes.form.page} className="underline" rel="noreferrer" target="_blank">{summary.boxes.form.page_title}</a>, read {summary.boxes.form.read_on}{summary.boxes.form.read_by ? ` by ${summary.boxes.form.read_by}` : ''})</span>}</p>
+                <p>The short pages' boxes for {summary.tax_year}: {summary.boxes.why}{summary.boxes.form && <span className="text-ink-muted"> (<a href={summary.boxes.form.page} className="underline" rel="noreferrer" target="_blank">{summary.boxes.form.page_title}</a>, read {summary.boxes.form.read_on}{summary.boxes.form.read_by ? ` by ${summary.boxes.form.read_by}` : ''})</span>}</p>
                 {summary.boxes.bases.map(b => (
                   <div key={b.basis}>
                     <p className="font-bold">The boxes {b.basis}:</p>
@@ -292,17 +292,17 @@ export const SoleTrader: React.FC = () => {
                     </ul>
                   </div>
                 ))}
-                {(summary.boxes.groups || []).map(g => <p key={g.boxes.join('-')} className="text-xs text-slate-400">{g.said}</p>)}
+                {(summary.boxes.groups || []).map(g => <p key={g.boxes.join('-')} className="text-xs text-ink-muted">{g.said}</p>)}
                 {summary.boxes.box20_only && <p data-testid="summary-box20">{summary.boxes.box20_only.said}</p>}
-                <p className="text-xs text-slate-500">{summary.boxes.mapping} {summary.boxes.computes}</p>
+                <p className="text-xs text-ink-muted">{summary.boxes.mapping} {summary.boxes.computes}</p>
                 {summary.boxes.notes && (summary.boxes.notes.page_status === 'READ' ? (
-                  <p data-testid="summary-box-notes" className="text-xs text-slate-500">{summary.boxes.notes.page_title}: read {summary.boxes.notes.read_on}{summary.boxes.notes.read_by ? ` by ${summary.boxes.notes.read_by}` : ''}{summary.boxes.notes_general ? `: ${Object.values(summary.boxes.notes_general).join('; ')}` : ''}</p>
+                  <p data-testid="summary-box-notes" className="text-xs text-ink-muted">{summary.boxes.notes.page_title}: read {summary.boxes.notes.read_on}{summary.boxes.notes.read_by ? ` by ${summary.boxes.notes.read_by}` : ''}{summary.boxes.notes_general ? `: ${Object.values(summary.boxes.notes_general).join('; ')}` : ''}</p>
                 ) : (
-                  <p className="text-xs text-amber-400">{summary.boxes.notes.page_title}: NOT READ ({summary.boxes.notes.page_why})</p>
+                  <p className="text-xs text-warn">{summary.boxes.notes.page_title}: NOT READ ({summary.boxes.notes.page_why})</p>
                 ))}
               </div>
             ) : (
-              <p data-testid="summary-boxes" className="text-xs text-amber-400">The short pages' boxes for {summary.tax_year}: NOT READ: {summary.boxes.why}</p>
+              <p data-testid="summary-boxes" className="text-xs text-warn">The short pages' boxes for {summary.tax_year}: NOT READ: {summary.boxes.why}</p>
             ))}
             <div data-testid="summary-allowance" className="space-y-1">
               <p>Profit with the actual expenses: {money(summary.allowance_compared.profit_with_expenses_pence)}.</p>
@@ -310,7 +310,7 @@ export const SoleTrader: React.FC = () => {
                 <p>Profit with the trading allowance ({money(summary.allowance_compared.allowance_deducted_pence ?? 0)} deducted): {money(summary.allowance_compared.profit_with_allowance_pence)}.<Source s={summary.allowance_compared.allowance} /></p>
               )}
               <p data-testid="summary-lower" className="font-bold">{summary.allowance_compared.sentence}</p>
-              {(summary.allowance_compared.rule || []).map(r => <p key={r} className="text-xs text-slate-500">“{r}”</p>)}
+              {(summary.allowance_compared.rule || []).map(r => <p key={r} className="text-xs text-ink-muted">“{r}”</p>)}
             </div>
             <ul data-testid="summary-checks">
               {summary.checks.map((c, i) => (
@@ -328,8 +328,8 @@ export const SoleTrader: React.FC = () => {
               confirmed {summary.tie_out.confirmed.count}, {money(summary.tie_out.confirmed.total_pence)};
               waiting {summary.tie_out.waiting.count}, {money(summary.tie_out.waiting.total_pence)}.
             </p>
-            <p className="text-xs text-slate-500">{summary.computes}</p>
-            <ul data-testid="summary-pages" className="text-xs text-slate-500">
+            <p className="text-xs text-ink-muted">{summary.computes}</p>
+            <ul data-testid="summary-pages" className="text-xs text-ink-muted">
               {summary.pages.map(p => (
                 <li key={p.id}>{p.page_title}: {p.page_status === 'READ' ? `read ${p.read_on}${p.read_by ? ` by ${p.read_by}` : ''}` : `NOT READ (${p.page_why})`}</li>
               ))}

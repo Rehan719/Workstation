@@ -24,9 +24,9 @@ export const PageSignInShell: React.FC<{ children: React.ReactNode }> = ({ child
   if (!changed) return <>{children}</>;
   return (
     <div role="alert" data-testid="page-signin-changed" className="p-10 max-w-2xl">
-      <p className="text-sm font-bold text-amber-400 leading-relaxed">{PAGE_SIGNED_IN_ELSEWHERE}</p>
+      <p className="text-sm font-bold text-warn leading-relaxed">{PAGE_SIGNED_IN_ELSEWHERE}</p>
       <button type="button" data-testid="page-signin-reload" onClick={() => window.location.reload()}
-        className="mt-4 px-4 py-2 rounded bg-slate-800 text-sky-300 text-xs font-bold underline">Reload this page</button>
+        className="mt-4 px-4 py-2 rounded bg-surface-raised text-info text-xs font-bold underline">Reload this page</button>
     </div>
   );
 };

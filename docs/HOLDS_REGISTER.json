@@ -219,14 +219,18 @@
   {
    "id": "H15",
    "what": "live sessions; their recording and transcription store",
-   "built_by": "P6.8",
-   "built": false,
-   "site": null,
+   "built_by": "P6.8; W2213, W2214 (merged round G17: an organisation meeting joined live, and its store)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/org.py",
+    "check": "holds.is_open(\"H15\", u)",
+    "asked_by": "agentic_core/api/org.py (_hold_live, on every route under /api/v1/org/{vsb_id}/meetings/{meeting_id}/live and /records, after the organisation's channels' gate and the meeting's own readers), read by components/org/LiveMeeting.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "P5.17 clause 4's review, a policy and the Owner's media relay",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "once the relay is hosted; the store with made-up recordings only",
+   "review_note": "no media relay is hosted (MQ15): a live meeting works browser to browser on the platform's own network, host candidates only; recording and transcription stay held for every account (\"held: no recording policy is approved\"); the store holds made-up synthetic signals only, made by the machine's command; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -645,18 +649,18 @@
   {
    "id": "H41",
    "what": "the light theme, the appearance switch, focus mode and saved layouts (Phase 11)",
-   "built_by": "P11.5; W2402 (merged round D02, with W2403)",
+   "built_by": "P11.5; W2402 (merged round D02, with W2403); focus mode and saved layouts: W2406 (merged round G12, D04)",
    "built": true,
    "site": {
     "file": "agentic_core/api/appearance.py",
     "check": "_holds.is_open(\"H41\", who)",
-    "asked_by": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens"
+    "asked_by": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens; W2406: lib/layoutMemory.ts useLayoutsOpen reads the same answer (the provider offers light only where it opens), and components/layout/Shell.tsx keeps the layout per sign-in and offers focus mode only where it opens"
    },
    "how": "gate",
    "opens_to_the_public_when": "the Owner's dated release, with everything else held in Phase 11, after completion (MQ29, ruled 4 Dec)",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "never for a child's account; focus mode and saved layouts join this row when their rounds build them (D04); the dark lift, the 12px floor and reduced motion are defect fixes for every account and are not held",
+   "review_note": "never for a child's account; focus mode and saved layouts joined this row when D04 built them (W2406, merged round G12): for every other account the shell's layout lives for the visit only and focus mode is not offered; the dark lift, the 12px floor and reduced motion are defect fixes for every account and are not held",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -703,7 +707,7 @@
    "site": {
     "file": "agentic_core/api/comms.py",
     "check": "holds.is_open(\"H44\", u)",
-    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx"
+    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx; and, from G17 (W2206, W2208, W2209, W2213, W2214, W2215), every route under /api/v1/org/{vsb_id}/channels/{channel_id}/ai, /api/v1/org/{vsb_id}/assignments, /api/v1/org/{vsb_id}/knowledge, /api/v1/org/{vsb_id}/knowledge-answers and /api/v1/org/{vsb_id}/observations, and the meetings' actions, live and records routes, through the same gate, read by components/org/ (AiDrafter, Assignments, Knowledge, LiveMeeting, Observations)"
    },
    "how": "gate",
    "opens_to_the_public_when": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
@@ -737,7 +741,7 @@
    "site": {
     "file": "agentic_core/science/egress.py",
     "check": "holds.is_open(\"H46\", who)",
-    "asked_by": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; the Science Discover and Verify tabs (SC06) ask the same"
+    "asked_by": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; and, from G15 (W2310, W2311), every route of the Science Discover and Verify tabs: GET /api/v1/science/enquiry/modes, POST /api/v1/science/enquiry, GET /api/v1/science/enquiry/{enquiry_id} and POST /api/v1/science/verify (agentic_core/api/science.py, holds.is_open(\"H46\", user)), read by pages/domains/ScienceHub.tsx and components/science/"
    },
    "how": "gate",
    "opens_to_the_public_when": "each provider's terms row read whole and current, the Owner's dated decision for each provider, the setting turned on at the machine by the Owner, and the Owner's dated release",
@@ -749,14 +753,52 @@
   {
    "id": "H47",
    "what": "CUS, the Science instrument (the scale navigator, the pattern explorer and its benchmarked cases)",
-   "built_by": "P10.21 (HS-6); W2324 (merged round G11) records its design only; P10.22's increments 1-2 (SC14) build it",
-   "built": false,
-   "site": null,
+   "built_by": "P10.21 (HS-6); W2324 (merged round G11) records its design; P10.22's increments 1-2 (SC14) are built by W2325 and W2326 (merged round G33), held behind this row AND the Owner's Gate-4 clearance",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/science.py",
+    "check": "holds.is_open(\"H47\", u)",
+    "asked_by": "agentic_core/api/science.py GET /api/v1/science/instruments/navigator, GET /api/v1/science/instruments/patterns and POST /api/v1/science/instruments/patterns/{case_id}/run (through _g33_hold), each then asking agentic_core/science/cus gate() (instruments.cleared, the Owner's dated clearance record); read by pages/domains/ScienceHub.tsx's Explore tab (components/science/ScienceIncrements.tsx)"
+   },
    "how": "gate",
    "opens_to_the_public_when": "the Owner's Gate-4 clearance record of its design (docs/instruments/CUS.json), its increments built and guarded, and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "nothing is built: the Explore tab reads 'design recorded; not cleared; nothing built'",
+   "review_note": "the increments are built and held: before the Owner's Gate-4 clearance record every route answers 'design recorded; not cleared: its increments are built and held, and nothing of them runs or is shown until the Owner's Gate-4 clearance', whoever asks, so no value, case or result of the instrument is shown; a refused figure is never shown; never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H48",
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and, when built, dossiers",
+   "built_by": "P10.12 clauses 1-8 and P10.13 clauses 1-5 (HS-2); W2312, W2313 and W2319 (merged round G15); dossiers are P10.14's (merged round G25), which adds its routes to this row",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/science.py",
+    "check": "holds.is_open(\"H48\", u)",
+    "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, and a deliverable read; through _g15_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review is its owner's and its named screeners' only, each screener blind to the others' decisions until both are recorded; no model screens, extracts or appraises; never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H49",
+   "what": "the Science Observatory: a person's saved topics, run by hand or on the Owner's schedule switch",
+   "built_by": "P10.17 clauses 2-6 (HS-4); W2323 (merged round G33); the second provider set (W2322) answers only from the Owner's held copies",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/science.py",
+    "check": "holds.is_open(\"H49\", u)",
+    "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/observatory: the topics listed, a topic saved, read, run, scheduled, and a proposal decided; through _g33_hold), read by pages/domains/ScienceHub.tsx's Manage tab (components/science/ScienceObservatory.tsx)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the providers' terms rows read whole and current (or the Owner's held copies recorded with the licence they read), the notification kind's wording read by the Owner, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a topic is its owner's only; run by hand by default; a schedule only while the Owner's switch auto_science_observe is on; notices in-app only; nothing is edited in place (an update proposal is accepted or dismissed by the person); never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

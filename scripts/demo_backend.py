@@ -34,7 +34,8 @@ money, self-serve sign-up or the external provider on, or names a production dep
 
 THE LOCAL MODEL IS ON (unlike the sign-in check): DEMO_MODEL for this process when it names one; else the small model
 (SMALL_MODEL) when the local runtime has it installed (W2708: a laptop's CPU answered the larger default too slowly);
-else the in-house model the usual setting names. `serve` and `check` say which. No external provider is asked. `seed`
+else the in-house model the usual setting names; else the installed model the platform itself chooses from the same
+list (the smallest; one shared rule). `serve` and `check` say which. No external provider is asked. `seed`
 and the check's network-refused leg run with the local model off.
 
 THE PAGES are the built ones (apps/workstation-superapp/dist), served by this one process; when they are missing the
@@ -244,6 +245,13 @@ def _loopback_url(url: str) -> bool:
 def installed_models(timeout: float = 5.0):
     """W2708 - the models the local runtime on this machine lists (its /api/tags), or None when it does not answer or the
     model address is not this machine."""
+    rows = installed_rows(timeout)
+    return None if rows is None else sorted({str(m.get("name") or "") for m in rows} - {""})
+
+
+def installed_rows(timeout: float = 5.0):
+    """fix481e - the rows the local runtime on this machine lists (its /api/tags: name and size), or None as
+    installed_models. The platform's own rule (model_resource.choose_installed) reads them."""
     import httpx
     url = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/generate")
     if not _loopback_url(url):
@@ -256,26 +264,34 @@ def installed_models(timeout: float = 5.0):
         return None
     if not isinstance(rows, list):
         return None
-    return sorted({str(m.get("name") or "") for m in rows if isinstance(m, dict)} - {""})
+    return [m for m in rows if isinstance(m, dict)]
 
 
 def demo_model() -> tuple:
     """W2708 - (the model the demo uses, why): DEMO_MODEL when it names one; else SMALL_MODEL when the local runtime has
-    it installed; else the usual setting's model (OLLAMA_MODEL, or the platform's own default)."""
+    it installed; else the usual setting's model (OLLAMA_MODEL); else (fix481e) the installed model the platform itself
+    would choose from the same list (model_resource.choose_installed: the smallest the runtime lists), so the demo and
+    the platform cannot drift; with none installed, none (G20 W2507: no model name is typed), and item 2 says so."""
     named = os.environ.get("DEMO_MODEL", "").strip()
     if named:
         return named, "DEMO_MODEL names it"
-    have = installed_models()
+    rows = installed_rows()
+    have = None if rows is None else sorted({str(m.get("name") or "") for m in rows} - {""})
     if have is not None and SMALL_MODEL in have:
         return SMALL_MODEL, "the small model is installed, so the demo uses it (DEMO_MODEL overrides this)"
     usual = os.environ.get("OLLAMA_MODEL", "").strip()
-    if not usual:
-        if str(ROOT) not in sys.path:
-            sys.path.insert(0, str(ROOT))
-        from agentic_core.ai.native import model_resource as mr
-        usual = (mr.configured_default_local() or "").strip()
-    return usual, ("the usual setting names it; the small model is "
-                   + ("not installed" if have is not None else "not known: the local runtime did not answer"))
+    if usual:
+        return usual, ("the usual setting names it; the small model is "
+                       + ("not installed" if have is not None else "not known: the local runtime did not answer"))
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from agentic_core.ai.native import model_resource as mr
+    chosen = (mr.choose_installed(rows) or "").strip()
+    if chosen:
+        return chosen, ("the platform's own choice from the installed models (the smallest the local runtime lists; "
+                        "OLLAMA_MODEL is unset; DEMO_MODEL overrides this)")
+    return "", ("no model is named and the local runtime lists " + ("none" if have is not None else
+                                                                     "nothing: it did not answer"))
 
 
 def dotenv_can_be_kept_out() -> bool:
@@ -792,14 +808,24 @@ def _http(base: str):
     return get, post
 
 
+#  G20 review 2 - what served_model answers when the running demo backend says it was started with NO model named: with
+#  no default local name in code (W2507), a backend started while the local runtime did not answer (and with no setting
+#  naming one) asks no model at all, so warming one now readies nothing for it
+NONE_SERVED = "(no model named)"
+
+
 def served_model(get) -> str:
     """W2708 review 1 - the model the running demo backend was started with (its lifecycle answer's configured_default),
-    or '' when it does not say."""
+    or '' when it does not say. G20 review 2: NONE_SERVED when it answers that it was started with no model named
+    (configured_default null: W2507 took the default local name out of code)."""
     try:
         status, body = get(LIFECYCLE)
-        said = json.loads(body).get("configured_default") if status == 200 else None
+        life = json.loads(body) if status == 200 else None
+        said = life.get("configured_default") if isinstance(life, dict) else None
     except Exception:                                   # noqa: BLE001 - not said is not known
         return ""
+    if isinstance(life, dict) and "configured_default" in life and said is None:
+        return NONE_SERVED
     return said.strip() if isinstance(said, str) else ""
 
 
@@ -813,7 +839,13 @@ def _model_answers(served: str = "") -> tuple:
     import httpx
     model, why = demo_model()
     if not model:
-        return False, "no local model is named (the usual setting, or DEMO_MODEL for this process)"
+        return False, ("no local model is named (the usual setting, or DEMO_MODEL for this process), and the local "
+                       "runtime lists none to choose: the platform names no default (W2507), so start Ollama with the "
+                       "small model installed, or name one")
+    if served == NONE_SERVED:
+        return False, (f"the demo backend was started with no local model named (the local runtime did not answer "
+                       f"when it started, say), but the model to use now is {model} ({why}); restart the demo backend, "
+                       f"then run the check again")
     if served and served != model:
         return False, (f"the demo backend was started with the model {served}, but the model to use now is {model} "
                        f"({why}); restart the demo backend, then run the check again")

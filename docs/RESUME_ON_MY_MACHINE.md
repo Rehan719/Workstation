@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-12-11 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740, W1732, W3401). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-12-12 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740, W1732, W3401, W3402, W3403, W3404). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -28,7 +28,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
 2. Read, in this order: docs/REMAINING_WORK_MEASURED.md (every open item, measured 2026-11-22),
    docs/HANDOVER_W626.md section 3 (the round discipline - follow it exactly), then docs/FABLE_DELIVERY_PROMPT.md.
 3. Set up once if needed: a Python 3.12 venv with
-   pip install -r requirements.txt pytest pytest-xdist==3.8.0, then npm install at the repo root.
+   pip install -r requirements.txt pytest pytest-xdist==3.8.0, then npm ci at the repo root (never npm install
+   inside apps/workstation-superapp: it writes a second lock file).
    Then, once: add the line LEGAL_MATTER_FOLDER=${USERPROFILE}\data\legal-matter to .env if it is not there
    (W1129: the legal matter's folder is named on this machine only, never in a committed file), and check it with
    python -c "from dotenv import load_dotenv; load_dotenv(); from agentic_core.legal import bundle; print(bundle.resolve_bundle_dir()['state'])"
@@ -74,7 +75,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
    text, as ruled on 2026-10-14.)
    - G04 (V11, OS-01b): my two sittings, which only this machine can run and which refuse in CI, on the release
      machine and inside an agent session, so I type them myself in a plain terminal, not through Claude Code.
-     Sitting (1), about 21-23 December (FU-2412): python scripts/dependency_audit.py --write-pip --online (OSV
+     Sitting (1), about 21-23 December (FU-2412; your ruling of 12 December set Sitting 1 about 22 December and
+     Sitting 2 about 15 January, docs/OWNER_SITTINGS.md): python scripts/dependency_audit.py --write-pip --online (OSV
      for advisories and PyPI for each installed Python package's licence; only package names and versions leave
      this machine), then a reason for each open advisory in docs/DEPENDENCY_AUDIT.json, or my acceptance of one
      with python scripts/dependency_audit.py --accept --ecosystem pypi --package NAME --advisory ID --reason
@@ -323,6 +325,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   answered (E5); and everything built before public release. W3401 recorded each where the work reads it: thirty-six
   rows closed, seven moved to the item that builds each, and the rows that still need an act of yours kept below with a
   dated line.
+- **Ruled on 12 December, about 12:20:** in your words "go with your recommendations": the recommendations put to you
+  in chat that day for the decisions waiting on you accepted. Two sittings at your own machine, about 2 hours each,
+  with the checklist in docs/OWNER_SITTINGS.md: Sitting 1 about Tuesday 22 December, Sitting 2 at build complete about
+  Friday 15 January, before the audit (OD-R6); the MCP protocol test runs at Sitting 1 (OD-M3); a customer's
+  emergency-access notice always on, the Board's window 72 hours; one signing key held only on your laptop, set up at
+  Sitting 1; Docling approved for install at Sitting 1, SimPy and OR-Tools at G40, statsmodels and Pint after launch;
+  you the named safeguarding lead now, training after build complete and before invitations. W3402 recorded each,
+  fixed FU-2208 and closed FU-2620 as not applicable.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
@@ -538,54 +548,23 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     word, for the review and preview stage (made-up children only); before children's features go public, the lead
     takes a recognised safeguarding course and the appropriate background check (part of E1's trigger). Naming the
     lead in the platform is the Owner's act; the row stays open until it is recorded.
-  - Choosing what the recirculation pre-flight says when an action fails (FU-2208, W2101): today it hands back
-    the simulated Regulator's "repaired" answer; keep the call and have it say not repaired, or let the
-    failure stand. It runs only when the heartbeat's recirculation loop is switched on.
-    As you ruled on 11 December (decision C3, W3401): the failure stands as a failure: the simulated repair's answer
-    is dropped. It fits MQ22 (4 December): the live interceptor stops constructing the simulated Reconfigulator in a
-    records round after the audit's notes. Nothing for the Owner to do; the row, unreached while the recirculation
-    loop is off, waits for that records round.
+    As you ruled on 12 December (W3402): you are the named safeguarding lead now, recorded in the platform by role (a
+    child's "tell someone" message still reaches you); basic safeguarding training after build complete, before
+    invitations. The training is yours; the row stays open until it is done.
   - Supplying a licensed or authored 3D model for the articulation view (FU-2217, W1918): until it is supplied with
     its own row in docs/SOURCES.json, the view draws an authored placeholder figure, labelled as one. No tester or
     AI supplies it.
     As you ruled on 11 December (decision E10, W3401): the labelled placeholder is kept and a licensed 3D model is
     deferred. Supplying a model is the Owner's act, later; the row stays open.
-  - Deciding OD-M3 (FU-2396, W3024), from the MCP mandate (Phase 14): Record the protocol test runs: about 20 minutes
-    on the Owner's own machine at sitting (2), after round B04; the official MCP package is installed into a throwaway
-    folder outside the project and run locally; folder paths, user name and machine name are replaced by placeholders
-    before anything is saved. Recommended: do it at sitting (2), about Monday 4 January. Default if you say nothing:
-    not recorded: the plan says not recorded (the Owner's step) and never claims it passed. Needed by: before the last
-    round before the audit (M48, early January).
-    How, once MCP-A03 and MCP-A04 have landed (W2902 built the tool; until then it says which round each direction
-    waits for and writes nothing): make a throwaway folder outside the clone, create a venv there and install the
-    official SDK into it (`pip install mcp`), never into the clone's own venv (the tool refuses to run from the
-    clone's venv, and refuses if `mcp` is importable there). Then, from the clone, run that folder's python:
-    `<throwaway folder>/venv/bin/python scripts/mcp_conformance.py record` (on Windows
-    `<throwaway folder>\venv\Scripts\python.exe scripts\mcp_conformance.py record`). It talks to the Workstation over
-    stdio only, nothing is sent anywhere, and before saving it replaces your folder paths, user name, machine name and
-    timestamps with placeholders, re-scans the result with the privacy screen and refuses to save if anything
-    remains. It writes docs/MCP_CONFORMANCE.json itself (recorded by "the Owner's run (script)", with the SDK's MIT
-    notice). Then, in the clone's own venv, `python scripts/mcp_conformance.py check`, and commit that one file on your
-    branch. Delete the throwaway folder afterwards.
-    As you ruled on 11 December (decision F7, W3401): yes: the protocol test runs are recorded at sitting (2), about
-    Monday 4 January, about 20 minutes. The recording is the Owner's act at that sitting; the row stays open until it
-    is made.
-  - Deciding OD-R6 (FU-2412, W3024), from the build-before-audit re-plan (Phases 14 and 15): Two sittings: (1) about
-    Monday 21 - Wednesday 23 December, about 1.5 hours: the Python dependency check, the capability search for every
-    lead the library, agent and service rounds need, and fetching pinned agent programs and layout files with their
-    checksums; (2) about Monday 4 January, about 1 hour: the capability watch and the MCP protocol test recordings.
-    Recommended: both, as described; no AI can type the record of either sitting. Default if you say nothing: each
-    recorded not recorded: the Owner's step, if not done; a library, agent or service round cannot start before
-    sitting (1) writes its lead row. Needed by: (1) about Monday 21 December; (2) about Monday 4 January.
-    As you ruled on 11 December (decision G2, W3401): both sittings, as planned: (1) about 21-23 December, about 1.5
-    hours; (2) about 4 January, about 1 hour; then the watch monthly. The sittings are the Owner's acts; the row stays
-    open until both are held.
-  - Deciding FU-2453 (W2808 review 2): your release manifests and outside documents are proved yours only by this
+  - The signing key (FU-2453, W2808 review 2): your release manifests and outside documents are proved yours only by this
     machine (a fingerprint typed at a terminal, the platform's own user, a store no one else can write), not by a
     signature. Whether each record carries your signature by a key kept off the machine (no outside service), its
     public half pinned in the tree and changed only by a reviewed commit, the reader naming nothing whose signature
     does not verify; and where that key is kept and how it is backed up. Default if you say nothing: no signature;
     the machine's checks stand.
+    As you ruled on 12 December (W3402): one signing key, held only on your laptop, signs your release manifests,
+    outside documents and the lab's requests (with FU-2685, which comes with G09); you set it up at Sitting 1, free,
+    with no outside account (docs/OWNER_SITTINGS.md). Checking the signatures is a round's (FU-2710, P2.40).
   - Making the holdout commitment (FU-2601, merged round G02, W2802), as you ruled on 11 December (decision F2): at
     your own terminal, `python -m agentic_core.owner_records holdout new --k 1`; keep the printed recovery sheet (the
     seed and the commitment's digest) in your password manager, never in a file of the repository or an AI session;
@@ -613,18 +592,30 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     outbound access; allow the chosen references' hosts for one session of a round, or supply the pages.
   - statsmodels and Pint (FU-2522, G05 W2316 and W2317): whether they are added after launch. Until then REML
     is not offered and the modelling engine's units are its own SI table.
+    As you ruled on 12 December (W3402): they are added after launch; until build complete no new science library is
+    added except Docling, approved for install at Sitting 1; SimPy and OR-Tools wait for G40 (FU-2687, with G09).
   - At the next deploy sitting, FU-2541 (G06: W2114, W2115): whether the daily local snapshot runs (switch
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
     Default if you say nothing: the switch off, the mirror unset, the drill unrun.
-  - Deciding FU-2641 (G08, W3104): whether a customer's emergency-access notice is on by default. When an
-    administrator opens emergency read access to a customer business's records the customer is alerted in their own
-    access view; the notice in their notification centre is off until they switch it on, as you ruled on 12 October
-    for every kind. Recommended: keep the ruling. Default if you say nothing: the ruling stands.
-  - Installing bubblewrap 0.8 or later on the development machine (FU-2620, G07 W3009), as you decided on 11 December
-    (C20): the development machine only. Until it is there the shell sandbox's namespace layer refuses ("not evaluable here") and
-    no coding agent can be tried; its snoop guard (test_w3009_snoop_) runs only there. Tell the cloud session the
-    version and the date.
+  - FU-2727 (G15, W2319): the appraisal tools' terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form
+    opens; read each tool's terms and enter its docs/SOURCES.json row (page, date, reader, permits), or allow its
+    publisher's host for one session of a round. Default if you say nothing: the forms stay shut and say why.
+  - FU-2737 (G33, W2325): the Scale Navigator's three source rows (SI Brochure, IAU 2012 B2, IAU 2015 B3) are not
+    read; read each page, check the values of docs/instruments/cus/scales.json and enter the rows. Default if you say
+    nothing: every value stays withheld.
+  - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
+    (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
+    you say nothing: none is admitted, and a held abstract is never stored.
+  - FU-2643 (G08, G37): on an account's erasure, does its id stay on the hash-chained access log
+    (data/access_grant_log.jsonl) as a pseudonymous id, or is it replaced and the chain re-sealed? Recommended: keep
+    it as a pseudonymous id and do not re-seal the chain (the grant ledger's own ids are already erased). Default if
+    you say nothing: the id stays and the chain is left whole.
+  - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
+    December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
+    test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
+    Friday 15 January (FU-2601, FU-2669, FU-2621, FU-2660 and FU-2541). The checklist gives each act's commands, what
+    it records and about how long it takes.
   - The loop's first whole exercise (FU-2621, G07 W2012), on the development worker: `python
     scripts/organism_exercise.py choose` names the row after a replay run; you decide its Change Control record and
     the chain lands its package; the second exercise (the reviewer's attack list) is a CRITICAL change you decide.
@@ -634,6 +625,18 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     seal-cases --purpose replay --cases FILE` (asks your seed; seals it; removes the plain file; records only its
     digests in docs/REPLAY_SET.json - commit that), and on the development worker `... holdout replay --cases
     FILE.sealed --hypothesis H --baseline B --control C`. Never paste the case or the seed into an AI session.
+  - The lab's calibration run E1 (FU-2683, G09 W2503), on the development worker only: `WS_LOOP_WORKER=on python -m
+    agentic_core.lab run E1 --root DIR` (one tester sandbox per arm, synthetic data); commit its record in place of
+    docs/lab_runs/E1.json. Calibrated only if the commit before W1761 lost an update and W1761 did not.
+  - The agent environments' live run (FU-2684, G09 W2506), on the development worker, on the floor: `python -m
+    agentic_core.lab env all --root DIR`; its record keeps every case with its denominator.
+  - A local model's environment runs and E2 (FU-2747, G20 W2508), on the development worker: set
+    `WS_MODEL_SLOT_LEAD_MODEL_<n>` to the slot's tag on that machine (the model installed by you), then `python -m
+    agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
+    agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
+    approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
+  - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
+    (FU-2687, G09 W3012). Their locks in locks/worker/ stay pending until then; no round fetches a package.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
@@ -671,6 +674,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   ruling of 4 December (G6); and moved seven to the item that builds each (FU-2163 to P6.16; FU-2164 to P6.18; FU-2297
   to P10.5; FU-2298 to P10.6; FU-2310 to P13.5; FU-2406 to P15.5; FU-2424 to P4.1). Two rows were registered: the street
   address (FU-2475, yours) and the immune reflex's held fixes (FU-2476, P7.6, a round's).
+- **Settled on 2026-12-12:** on your ruling of that day (about 12:20), W3402 closed OD-R6 (FU-2412), OD-M3 (FU-2396)
+  and the emergency-access notice's question (FU-2641) on your word, FU-2208 as fixed (a failed action reads as failed,
+  never as repaired), and FU-2620 as not applicable (your laptop runs Windows; the namespace snoop runs in CI and the
+  cloud). Two rows were registered, each a round's: checking the signing key's signatures (FU-2710, P2.40) and the
+  always-on emergency-access notice (FU-2711, P9.5). Later that day, on your word "go with your recommendations"
+  (about 17:00 and 17:20 UTC), W3403 closed FU-2720 and FU-2716 as already satisfied, and W3404 removed chromadb from the
+  dependencies (FU-2502, closed), declaring websockets and jsonschema at the versions already locked.
 
 ---
 
@@ -678,7 +688,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
 
 From the repository folder on your laptop, with the backend's virtual environment active:
 
-    (cd apps/workstation-superapp && npm run build)   # once, and after each update: preview shows the built pages
+    npm ci && npm run build --workspace=apps/workstation-superapp   # once, and after each update: preview shows
+                                                                    # the built pages
     python -m agentic_core.preview check     # says READY, or each reason it would refuse
     python -m agentic_core.preview on        # type PREVIEW when asked; then open http://localhost:8050
 
@@ -688,6 +699,20 @@ Nothing is released or approved, nothing leaves the laptop, and it writes only t
 Close the window or press Ctrl+C to turn it off; your normal backend is unchanged. It refuses to start while sign-in,
 sign-up, real money or outside AI is on, or over SSH or Remote Desktop, in a container or on a cloud machine,
 and says which. Type the address yourself: preview refuses a link from another site, and keeps no offline copy.
+
+## The adviser demo on your laptop (W2700, W2705)
+
+From the repository folder, with the pages built as above:
+
+    python scripts/demo_backend.py seed      # once: the made-up example, in the demo's own store
+    python scripts/demo_backend.py prepare   # online, once: the Qur'an text the search and studio show
+    python scripts/demo_backend.py check     # READY, or which item failed
+    python scripts/demo_backend.py           # serves the demo on http://127.0.0.1:8040
+    python scripts/demo_autopilot.py         # the seven stops, about 7 minutes
+
+`--minutes N` sets the whole walk, `--search WORD` (or DEMO_SEARCH) changes the search word (default "guidance"),
+and `--live` adds one short live step with the local model: not on the day unless the check timed the model fast.
+The demo never reads your real data, keeps sign-in off and sets none of the held switches.
 
 ## Deciding an approval while sign-in is off: the console (W2111 item 10, merged round G10)
 

@@ -5,7 +5,8 @@ import { Check, Trash2, User, Settings as SettingsIcon } from 'lucide-react';
 import { interfaceLanguages, useT } from '../lib/i18n';
 import { getPrefs, setPrefs, clearPrefs, LANGUAGES, type UserPrefs } from '../lib/userPrefs';
 import { coverageFor, applyDocumentDirection } from '../lib/i18n';
-import { clearWorkspaceEverywhere } from '../lib/outputHistory';
+import { clearWorkspaceEverywhere, HISTORY_WORDS } from '../lib/outputHistory';
+import { AskPerson } from '../components/AskPerson';   // W1797 (G14): the two acts that cannot be undone ask first
 import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this page was loaded for
 import { SignInChanged } from '../components/SignInChanged';   // W1700 - said when another tab's sign-in stops an act
 import { errorMessage } from '../lib/api';   // W980 (FU-399 part 13)
@@ -20,7 +21,7 @@ import { useIdentity } from '../lib/useIdentity';   // W2407 first-impression pa
 import { seesAdminPages } from '../lib/roles';
 import {
   PROFILE_FIELDS, MAX_FIELD_CHARS, EMPTY_PROFILE,
-  getProfile, putProfile, clearProfile, type UserProfile,
+  getProfile, putProfile, clearProfile, PROFILE_WORDS, type UserProfile,
 } from '../lib/userProfile';
 
 // §17.1 canonical realms × domains — kept consistent with Genesis.
@@ -73,6 +74,7 @@ export const Settings: React.FC = () => {
   //  does nothing and says why beside its button, with a link that reloads the page.
   const [loadedFor] = useState(signInNow);
   const [refusedAt, setRefusedAt] = useState<'prefs' | 'profile' | 'data' | null>(null);
+  const [asking, setAsking] = useState<'profile' | 'data' | null>(null);   // W1797 (G14)
   const stillTheirs = (at: 'prefs' | 'profile' | 'data'): boolean => {
     const theirs = stillSignedIn(loadedFor);
     setRefusedAt(theirs ? null : at);
@@ -359,17 +361,27 @@ export const Settings: React.FC = () => {
             {profSaved ? <><Check size={14} /> Saved</> : 'Save profile'}
           </Button>
           <Button type="button" variant="outline" disabled={profBusy || !preamble}
-            onClick={async () => {
-              if (!stillTheirs('profile')) return;   // W1700 - first, before the profile is deleted
-              setProfBusy(true); setProfErr('');
-              try { await clearProfile(); setProfile(EMPTY_PROFILE); setPreamble(''); }
-              catch (e) { setProfErr(errorMessage(e)); }   // W980 - with the server's reason
-              finally { setProfBusy(false); }
-            }}
+            onClick={() => setAsking(asking === 'profile' ? null : 'profile')}
             className="text-[10px] border-slate-800 text-slate-400">
             <Trash2 size={14} /> Delete profile
           </Button>
         </div>
+        {/* W1797 (G14; P5.14 clause 6) - asked through the one shape and held for the words typed back */}
+        {asking === 'profile' && (
+          <AskPerson question="Delete your profile?" kind="confirmation"
+            options={[{ id: 'delete', label: 'Delete it', differs: 'your profile is removed from the server and no longer reaches your prompts', undo: 'it cannot be undone: you would write it again' },
+                      { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'nothing to undo', recommended: true }]}
+            typeBack={{ optionId: 'delete', text: PROFILE_WORDS, label: `Type "${PROFILE_WORDS}" to delete it` }}
+            onChoose={async id => {
+              setAsking(null);
+              if (id !== 'delete') return;
+              if (!stillTheirs('profile')) return;   // W1700 - first, before the profile is deleted
+              setProfBusy(true); setProfErr('');
+              try { await clearProfile(PROFILE_WORDS); setProfile(EMPTY_PROFILE); setPreamble(''); }
+              catch (e) { setProfErr(errorMessage(e)); }   // W980 - with the server's reason
+              finally { setProfBusy(false); }
+            }} />
+        )}
         {refusedAt === 'profile' && <SignInChanged />}
       </Card>
 
@@ -401,10 +413,18 @@ export const Settings: React.FC = () => {
           your own account and follow you across devices; in single-user mode they live only in this browser.
           Clearing removes both copies.
         </p>
-        <Button type="button" onClick={() => { if (!stillTheirs('data')) return; clearPrefs(); clearWorkspaceEverywhere(); setLocal({}); }}
+        <Button type="button" onClick={() => setAsking(asking === 'data' ? null : 'data')}
           variant="outline" className="text-[10px] border-slate-800 text-slate-400 w-fit">
           <Trash2 size={14} /> Clear preferences & history
         </Button>
+        {/* W1797 (G14; P5.14 clause 6) - asked through the one shape and held for the words typed back */}
+        {asking === 'data' && (
+          <AskPerson question="Clear your preferences and history?" kind="confirmation"
+            options={[{ id: 'clear', label: 'Clear them', differs: 'your preferences and My Work history are removed from this browser and from your account', undo: 'it cannot be undone: they are kept nowhere else' },
+                      { id: 'keep', label: 'Keep them', differs: 'nothing changes', undo: 'nothing to undo', recommended: true }]}
+            typeBack={{ optionId: 'clear', text: HISTORY_WORDS, label: `Type "${HISTORY_WORDS}" to clear them` }}
+            onChoose={id => { setAsking(null); if (id !== 'clear') return; if (!stillTheirs('data')) return; clearPrefs(); void clearWorkspaceEverywhere(HISTORY_WORDS); setLocal({}); }} />
+        )}
         {refusedAt === 'data' && <SignInChanged />}
       </Card>
     </div>

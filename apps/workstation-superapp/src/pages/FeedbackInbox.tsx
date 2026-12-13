@@ -45,29 +45,29 @@ const TriageForm: React.FC<{ item: Item; states: string[]; done: () => void }> =
   return (
     <div data-testid="inbox-triage" className="space-y-1">
       <select aria-label={`Triage ${item.feedback_id}`} data-testid="inbox-triage-state" value={state}
-        onChange={e => setState(e.target.value)} className="rounded bg-slate-900 border border-slate-800 p-1 text-[10px]">
+        onChange={e => setState(e.target.value)} className="rounded bg-surface border border-subtle p-1 text-xs">
         {offered.map(s => <option key={s} value={s}>{s}</option>)}
       </select>
       {state === ROW_DRAFTED && (
         <div className="space-y-1">
           <input aria-label="Row title" value={title} onChange={e => setTitle(e.target.value)} maxLength={200}
-            className="w-full rounded bg-slate-900 border border-slate-800 p-1 text-[10px]" />
+            className="w-full rounded bg-surface border border-subtle p-1 text-xs" />
           <textarea aria-label="Row why, in your own words" value={why} onChange={e => setWhy(e.target.value)} maxLength={4000}
-            className="w-full rounded bg-slate-900 border border-slate-800 p-1 text-[10px]" />
+            className="w-full rounded bg-surface border border-subtle p-1 text-xs" />
           <select aria-label="Severity" value={severity} onChange={e => setSeverity(e.target.value)}
-            className="rounded bg-slate-900 border border-slate-800 p-1 text-[10px]">
+            className="rounded bg-surface border border-subtle p-1 text-xs">
             {['high', 'medium', 'low'].map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
       )}
       {state === 'duplicate' && (
         <input aria-label="Duplicate of (a row id or a feedback id)" value={dup} onChange={e => setDup(e.target.value)}
-          className="w-full rounded bg-slate-900 border border-slate-800 p-1 text-[10px]" />
+          className="w-full rounded bg-surface border border-subtle p-1 text-xs" />
       )}
       <input aria-label="Note" value={note} onChange={e => setNote(e.target.value)} maxLength={2000}
-        className="w-full rounded bg-slate-900 border border-slate-800 p-1 text-[10px]" />
-      <button type="button" onClick={send} className="text-[10px] font-black uppercase text-aura">Triage</button>
-      {said && <p data-testid="inbox-triage-said" className="text-[10px] text-slate-400">{said}</p>}
+        className="w-full rounded bg-surface border border-subtle p-1 text-xs" />
+      <button type="button" onClick={send} className="text-xs font-black uppercase text-accent">Triage</button>
+      {said && <p data-testid="inbox-triage-said" className="text-xs text-ink-muted">{said}</p>}
     </div>
   );
 };
@@ -85,11 +85,11 @@ export const FeedbackInbox: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-24">
-      <h1 className="text-3xl font-black text-white tracking-tighter">Feedback inbox</h1>
-      <p data-testid="inbox-person-words" className="text-xs text-slate-400">{inbox?.person_words}</p>
-      {failed && <p data-testid="inbox-failed" className="text-xs text-amber-400">The inbox could not be read: {failed}</p>}
+      <h1 className="text-3xl font-black text-ink tracking-tighter">Feedback inbox</h1>
+      <p data-testid="inbox-person-words" className="text-xs text-ink-muted">{inbox?.person_words}</p>
+      {failed && <p data-testid="inbox-failed" className="text-xs text-warn">The inbox could not be read: {failed}</p>}
       {inbox && (
-        <div data-testid="inbox-counts" className="text-xs text-slate-300 space-y-1">
+        <div data-testid="inbox-counts" className="text-xs text-ink-secondary space-y-1">
           <p data-testid="inbox-count-people">People: {inbox.counts.people}</p>
           <p data-testid="inbox-count-ai">AI-simulated (not a person's evidence): {inbox.counts.ai_simulated}</p>
           {Object.entries(inbox.counts.by_form).map(([f, c]) => (
@@ -98,25 +98,25 @@ export const FeedbackInbox: React.FC = () => {
         </div>
       )}
       <select aria-label="Which items" data-testid="inbox-kind" value={kind} onChange={e => setKind(e.target.value)}
-        className="rounded bg-slate-900 border border-slate-800 p-1 text-xs">
+        className="rounded bg-surface border border-subtle p-1 text-xs">
         <option value="all">all</option>
         <option value="people">people</option>
         <option value="ai-simulated">AI-simulated</option>
       </select>
       {(inbox?.feedback || []).map(it => (
-        <div key={it.feedback_id} data-testid="inbox-item" className="rounded-xl border border-slate-800 p-3 space-y-1">
-          <p className="text-xs text-slate-200 break-words">{it.text}</p>
-          <p className="text-[10px] text-slate-500">{it.role_label || 'general form'} · {it.page || '(no page)'} · {it.left_at}
+        <div key={it.feedback_id} data-testid="inbox-item" className="rounded-xl border border-subtle p-3 space-y-1">
+          <p className="text-xs text-ink-secondary break-words">{it.text}</p>
+          <p className="text-xs text-ink-muted">{it.role_label || 'general form'} · {it.page || '(no page)'} · {it.left_at}
             {it.how_much ? ` · ${it.how_much}` : ''}</p>
           {Object.entries(it.answers || {}).map(([q, a]) => (
-            <p key={q} className="text-[10px] text-slate-400">{q}: {a}</p>
+            <p key={q} className="text-xs text-ink-muted">{q}: {a}</p>
           ))}
-          <p data-testid="inbox-item-state" className="text-[10px] text-slate-400">State: {it.state}</p>
+          <p data-testid="inbox-item-state" className="text-xs text-ink-muted">State: {it.state}</p>
           {it.ai_simulated && (
             <div className="space-y-0.5">
-              <p data-testid="inbox-item-label" className="text-[10px] text-amber-400">{it.label}</p>
-              <p data-testid="inbox-item-run" className="text-[10px] text-slate-400">Run {it.run} · steps {(it.steps || []).join(', ')}</p>
-              <p data-testid="inbox-item-replay" className="text-[10px] text-slate-400">{it.row_from}</p>
+              <p data-testid="inbox-item-label" className="text-xs text-warn">{it.label}</p>
+              <p data-testid="inbox-item-run" className="text-xs text-ink-muted">Run {it.run} · steps {(it.steps || []).join(', ')}</p>
+              <p data-testid="inbox-item-replay" className="text-xs text-ink-muted">{it.row_from}</p>
             </div>
           )}
           <TriageForm item={it} states={inbox?.states || []} done={read} />

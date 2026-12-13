@@ -13,6 +13,21 @@ Science Domain API — Research synthesis and scholarly tools.
        its version and pinned digest (never a pattern); every route here refuses a child's account (403)
   GET  /api/v1/science/retrieval/status — W2304 (merged round SC03, P10.5): the scholarly retrieval setting and each
        provider's admission, counts and circuit (the hold's accounts only)
+  G15 (merged round: W2310, W2311, W2312, W2313, W2318, W2319; P10.11-P10.13, P10.20, P10.21 cl 5):
+  GET  /api/v1/science/enquiry/modes, POST /enquiry, GET /enquiry/{id} — the enquiry assistant (Discover; hold H46)
+  POST /api/v1/science/verify — P10.9 on a pasted reference list or text (Verify; hold H46)
+  GET  /api/v1/science/instruments/explore — each recorded instrument's Explore view (no path names an instrument)
+  GET, POST /api/v1/science/reviews, GET /reviews/{id}, POST /reviews/{id}/actions, GET /reviews/{id}/deliverables/{n}
+       — review runs, a person's acts on them, and their deliverables (Review; hold H48)
+  GET  /api/v1/science/runs/envelopes, POST /runs, GET /runs/{id}, POST /runs/{id}/rerun, POST /runs/{id}/cancel —
+       computations with their manifests and envelopes; a rerun compared, never a replication
+  G33 (merged round: W2322, W2323, W2325, W2326; P10.17, P10.22):
+  GET  /api/v1/science/providers/held — the held second providers' admission (hold H46); nothing is fetched
+  GET, POST /api/v1/science/observatory/topics, GET /observatory/topics/{id}, POST /observatory/topics/{id}/run,
+       POST /observatory/topics/{id}/schedule, POST /observatory/topics/{id}/proposals/{proposal_id} — the
+       Observatory (hold H49)
+  GET  /api/v1/science/instruments/navigator, GET /instruments/patterns, POST /instruments/patterns/{case_id}/run —
+       the Science instrument's increments 1-2 (hold H47), 423 until the Owner's Gate-4 clearance
 """
 from __future__ import annotations
 
@@ -635,3 +650,562 @@ async def science_hazard_screen_status():
     st = _hz.state()
     return {"family": st["family"], "configured": st["configured"], "why": st["why"], "version": st["version"],
             "sha256": st["sha256"], "said": st["said"]}
+
+
+# ══ G15 (merged round: SC06 W2310 + W2311, SC07 W2312 + W2313, SC10 W2318 + W2319; P10.11-P10.13, P10.20) ══════════
+#  The enquiry assistant (Discover), the Verify tab, review runs (Review), the instrument page (Explore) and the
+#  computations' manifests and envelopes. Every route here refuses a child's account (the router's dependency); every
+#  draft, search and run passes the hazardous-research screen first, which FAILS CLOSED (503 with its sentence while it
+#  is not configured); Discover and Verify are behind the hold H46 (HS-1), reviews behind H48 (HS-2): anyone else is
+#  answered 423 with the held sentence. Each record is the caller's own (their account id), another's id answered as an
+#  id that names nothing. Nothing here sends anything but through the one egress gate, and no AI decides or appraises.
+from typing import Any as _Any15, Dict as _Dict15, List as _List15, Optional as _Opt15
+
+
+def _g15_hold(hold_id: str, user) -> None:
+    """H46 (HS-1: Discover and Verify) or H48 (HS-2: reviews), asked of the account on this call."""
+    from agentic_core import holds
+    u = user if isinstance(user, dict) else None
+    opened = (holds.is_open("H46", u) if hold_id == "H46" else holds.is_open("H48", u) if hold_id == "H48"
+              else False)
+    if not opened:
+        raise HTTPException(status_code=423, detail=holds.HELD_TEXT)
+
+
+def _g15_owner(user) -> _Opt15[str]:
+    from agentic_core.auth import core as _c15, owner_ids as _o15
+    if not _c15.auth_enabled():
+        return None
+    acct = _o15.account_id_of(user if isinstance(user, dict) else None)
+    if not acct:
+        raise HTTPException(status_code=401, detail="sign in to use the Science records")
+    return acct
+
+
+def _g15_refusal(exc: Exception, what: str = "record"):
+    """One mapping of the Science modules' refusals: the screen held (503), an unknown or another's id (404, one
+    answer), a refused act (409), a store not read whole (503)."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.science import evidence as _ev15, hazard as _hz15
+    if isinstance(exc, _ev15.Unknown):
+        return HTTPException(status_code=404, detail=f"no {what} of that id")
+    if isinstance(exc, StoreUnavailable):
+        return HTTPException(status_code=503, detail="the Science store could not be read whole, so nothing was done")
+    said = exc.detail if isinstance(exc, _ev15.Refused) else str(exc)
+    if said == _hz15.NOT_CONFIGURED:
+        return HTTPException(status_code=503, detail=said)
+    return HTTPException(status_code=409, detail=said)
+
+
+def _g15_call(fn, what: str = "record"):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.science import appraisal as _ap15, enquiry as _eq15, evidence as _ev15, review as _rv15, \
+        runs as _rn15
+    try:
+        return fn()
+    except HTTPException:
+        raise
+    except (_ev15.Refused, _rv15.Refused, _ap15.Refused, _eq15.Refused, _rn15.Refused, StoreUnavailable,
+            ValueError) as exc:
+        raise _g15_refusal(exc, what) from None
+
+
+# ── W2310 (P10.11 clauses 1-4): the enquiry assistant, behind H46 ───────────────────────────────────────────────────
+class EnquiryRequest(BaseModel):
+    question: str
+    mode: str = "quick"
+    terms: _List15[str] = []
+    vsb_id: _Opt15[str] = None
+    include_library: bool = False
+
+
+@router.get("/enquiry/modes")
+async def science_enquiry_modes(user: dict | None = Depends(get_current_user)):
+    """W2310 (P10.11 cl 1) - the declared table of the enquiry's modes and limits, and where review, dossier,
+    monitoring and computational go. Behind H46."""
+    _g15_hold("H46", user)
+    from agentic_core.science import enquiry as _eq15
+    return _eq15.limits()
+
+
+G15_SYNTHESIS_KEPT = ("the enquiry's synthesis is shown only when the native model drafts it, so the question and "
+                      "the held spans are never sent to an outside model")
+
+
+def _g15_drafter(loop, owner):
+    """The native model's synthesis of the held spans (P10.11 cl 3): every sentence must cite a span id; the answer
+    says who served it, and whether it was the floor or an outside model (neither is shown)."""
+    import asyncio as _aio15
+
+    def draft(question, spans):
+        listing = "\n".join(f"[{s['span_id']}] {s['text'][:1500]}" for s in spans[:30])
+        prompt = ("Claim no professional role. Write a short synthesis answering the question from the SPANS only. "
+                  "End every sentence with the id of the span it rests on, in square brackets, exactly as given "
+                  "(for example [spn-0123456789abcdef]). Write no sentence a span does not support, and no "
+                  "reference, figure or study that is not in a span.\n\n"
+                  + _block_said("The question and the spans are", {"material": "x"}))
+        material = f"QUESTION: {question}\n\nSPANS:\n{listing}"
+
+        async def _go():
+            #  W1754 (M27) - declares by the one rule: the person's question and the held spans' text
+            from agentic_core.ai import data_class as _dc2310
+            #  review 1 (G15): only a native draft is ever shown, so the call is kept on the platform (kept_here, the
+            #  innermost mark): the question and the held spans never go to an outside model only to be discarded
+            with _dc2310.by_rule(["science"], prompt, material), _dc2310.kept_here(G15_SYNTHESIS_KEPT):
+                return await ai_text(prompt, "science_enquiry", owner_id=owner, user_text=person_said(question),
+                                     material=material, material_label="RESEARCHER",
+                                     material_limit=SCIENCE_MATERIAL_LIMIT)
+        text, prov = _aio15.run_coroutine_threadsafe(_go(), loop).result(timeout=120)
+        sb = str((prov or {}).get("served_by") or "")
+        return {"text": text, "served_by": sb, "floor": bool(is_floor_served(sb)) if sb else True,
+                "is_external": bool((prov or {}).get("is_external"))}
+    return draft
+
+
+@router.post("/enquiry")
+async def science_enquiry(req: EnquiryRequest, user: dict | None = Depends(get_current_user)):
+    """W2310 (P10.11) - one enquiry: the screen, the plan, the search (through the one egress gate), dedup, read,
+    verify and the optional native draft, each stage recorded; the verified list first. Behind H46."""
+    import asyncio as _aio15
+    _g15_hold("H46", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import enquiry as _eq15
+    loop = _aio15.get_running_loop()
+    got = await _aio15.to_thread(lambda: _g15_call(lambda: _eq15.run(
+        user, req.vsb_id, req.question, req.mode, terms=list(req.terms or []) or None,
+        drafter=_g15_drafter(loop, owner), include_library=req.include_library), "entity"))
+    if got.get("state") == "held":
+        raise HTTPException(status_code=503, detail=got["said"])
+    if got.get("state") == "refused":
+        raise HTTPException(status_code=409, detail=got["said"])
+    return got
+
+
+@router.get("/enquiry/{enquiry_id}")
+async def science_enquiry_read(enquiry_id: str, vsb_id: _Opt15[str] = None,
+                               user: dict | None = Depends(get_current_user)):
+    """W2310 - one of the caller's enquiries with its stage records. Behind H46."""
+    _g15_hold("H46", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import enquiry as _eq15, evidence as _ev15
+    return _g15_call(lambda: _eq15.get(owner, vsb_id if vsb_id else _ev15.ANY, enquiry_id), "enquiry")
+
+
+# ── W2311 (P10.11 cl 5-6): the Verify tab, behind H46 ───────────────────────────────────────────────────────────────
+class VerifyRequest(BaseModel):
+    text: str = ""
+    references: _List15[_Dict15[str, _Any15]] = []
+
+
+_G15_DOI = __import__("re").compile(r"\b(10\.\d{4,9}/[^\s\"'<>\]\)]+?)(?=[.,;]?(?:\s|$))")
+_G15_PMID = __import__("re").compile(r"(?i)\bPMID:?\s*(\d{1,9})\b")
+
+
+@router.post("/verify")
+async def science_verify(req: VerifyRequest, user: dict | None = Depends(get_current_user)):
+    """W2311 (P10.11 cl 5; P10.9 on what is pasted) - a reference list or a text: every DOI and PMID in it (or each
+    reference given) checked to the levels that can be computed, each said in words; a text comes back with every
+    reference that did not resolve withheld wherever it appears. Lookups go only through the one egress gate. Behind
+    H46; the screen reads the words first."""
+    import asyncio as _aio15
+    _g15_hold("H46", user)
+    from agentic_core.science import verify as _vf15
+    if len(req.text) > 100_000 or len(req.references) > 200:
+        raise HTTPException(status_code=413, detail="at most 100000 characters and 200 references at once")
+    refs = [dict(r) for r in req.references if isinstance(r, dict)]
+    seen = {(r.get("doi"), r.get("pmid")) for r in refs}
+    for d in _G15_DOI.findall(req.text or ""):
+        if (d, None) not in seen:
+            refs.append({"doi": d})
+            seen.add((d, None))
+    for p in _G15_PMID.findall(req.text or ""):
+        if (None, p) not in seen:
+            refs.append({"pmid": p})
+            seen.add((None, p))
+    words = [req.text] + [str(v) for r in refs for v in r.values()]
+    _hazard_door("question", *[("the text", w) for w in words if w])
+
+    def check():
+        out = []
+        for r in refs:
+            ref = {k: r.get(k) for k in ("doi", "pmid", "title", "venue", "year", "volume", "pages") if r.get(k)}
+            if not (ref.get("doi") or ref.get("pmid")):
+                out.append({"reference": ref, "levels": [], "words": ["identity not checked: no DOI or PMID given"]})
+                continue
+            out.append(_vf15.reference(ref))
+        return out
+    checked = await _aio15.to_thread(check)
+    held = _vf15.withhold(req.text, checked) if req.text else None
+    return {"references": checked, "text": held, "never_said": list(_vf15.NEVER_SAID),
+            "what_this_is": "each reference's levels as computed here, in words; a level not computed is not shown"}
+
+
+# ── FU-2667 (P10.21 cl 5): the instruments' Explore page, read-only, no route path names an instrument ──────────────
+@router.get("/instruments/explore")
+async def science_instruments_explore():
+    """W2311 with FU-2667 (P10.21 cl 5) - each recorded Science instrument's Explore view: the status sentence and the
+    claim ledger's rejected and refused rows by the wording a surface must use, never a refused figure."""
+    from agentic_core.science import instruments as _in15
+    out = []
+    for name in _in15.names(_in15.KIND_DESIGN):
+        try:
+            out.append(_in15.explore_view(name))
+        except Exception:                               # noqa: BLE001 - a record not read is said, never guessed
+            out.append({"instrument": name, "status": f"the design record of {name} could not be read",
+                        "cleared": False, "rejected_and_refused": []})
+    return {"instruments": out, "atlas": "the evidence atlas (P10.16) is not built yet (merged round G25)"}
+
+
+# ── W2312, W2313, W2319 (P10.12, P10.13): review runs, behind H48 ───────────────────────────────────────────────────
+class ReviewCreate(BaseModel):
+    protocol: _Dict15[str, _Any15]
+    title: str = ""
+    vsb_id: _Opt15[str] = None
+
+
+class ReviewAction(BaseModel):
+    action: str
+    protocol: _Opt15[_Dict15[str, _Any15]] = None
+    account: _Opt15[str] = None
+    retrieval_id: _Opt15[str] = None
+    record: _Opt15[str] = None
+    decision: _Opt15[str] = None
+    reason_code: _Opt15[str] = None
+    suggestion_id: _Opt15[str] = None
+    note: str = ""
+    field: _Opt15[str] = None
+    value: _Any15 = None
+    span_id: _Opt15[str] = None
+    quote: _Opt15[str] = None
+    text: _Opt15[str] = None
+    claim_ids: _List15[str] = []
+    section: _Opt15[int] = None
+    tool: _Opt15[str] = None
+    answers: _Opt15[_Dict15[str, _Any15]] = None
+    outcome: _Opt15[str] = None
+    judgements: _Opt15[_Dict15[str, _Any15]] = None
+    certainty: _Opt15[str] = None
+    effect_field: _Opt15[str] = None
+    spread_field: _Opt15[str] = None
+    spread: str = "variance"
+    proposal_id: _Opt15[str] = None
+
+
+_G15_ACTIONS = ("revise_protocol", "start", "name_screener", "attach_retrieval", "search", "screen",
+                "apply_suggestion", "resolve", "extract", "add_statement", "set_section", "make_deliverable",
+                "appraise", "grade", "meta_analysis", "propose_update", "accept_update")
+
+
+@router.get("/reviews")
+async def science_reviews(vsb_id: _Opt15[str] = None, user: dict | None = Depends(get_current_user)):
+    """W2312 (P10.12) - the caller's review runs in a scope, and the appraisal tools' forms (open, or why not)."""
+    _g15_hold("H48", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import appraisal as _ap15, review as _rv15
+    return {"reviews": _g15_call(lambda: _rv15.list_reviews(owner, vsb_id), "entity"),
+            "methodologies": list(_rv15.METHODOLOGIES), "frames": {k: list(v) for k, v in _rv15.FRAMES.items()},
+            "appraisal_forms": _ap15.forms(), "not_systematic": _rv15.NOT_SYSTEMATIC,
+            "counts_said": _rv15.COUNTS_SAID}
+
+
+@router.post("/reviews")
+async def science_review_create(req: ReviewCreate, user: dict | None = Depends(get_current_user)):
+    """W2312 (P10.12 cl 1) - a review run made with its protocol (the hazard screen reads its words first)."""
+    _g15_hold("H48", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import review as _rv15
+    return _g15_call(lambda: _rv15.create(owner, req.vsb_id, req.protocol, _rv15.person(owner), req.title), "entity")
+
+
+@router.get("/reviews/{review_id}")
+async def science_review(review_id: str, user: dict | None = Depends(get_current_user)):
+    """W2312 - a review as the caller may see it (its owner, or a screener it names, blind to the others' decisions
+    until every screener has recorded one); its label and flow counts from its records."""
+    _g15_hold("H48", user)
+    actor = _g15_owner(user)
+    from agentic_core.science import review as _rv15
+
+    def read():
+        owner = _rv15.locate(actor, review_id)
+        r = _rv15.view(owner, review_id, _rv15.person(actor))
+        v = r["versions"][-1]
+        r["flow"] = _rv15.flow(v) if all(s.get("how") != "hidden until every screener has recorded a decision"
+                                         for s in r["standing"].values()) else None
+        return r
+    return _g15_call(read, "review")
+
+
+@router.post("/reviews/{review_id}/actions")
+async def science_review_act(review_id: str, req: ReviewAction, user: dict | None = Depends(get_current_user)):
+    """W2312, W2313, W2319 (P10.12, P10.13) - one act on a review run, by the person signed in (never a model)."""
+    import asyncio as _aio15
+    _g15_hold("H48", user)
+    actor = _g15_owner(user)
+    if req.action not in _G15_ACTIONS:
+        raise HTTPException(status_code=400, detail=f"the action is one of {', '.join(_G15_ACTIONS)}")
+    from agentic_core.science import appraisal as _ap15, review as _rv15
+    by = _rv15.person(actor)
+
+    def act():
+        owner = _rv15.locate(actor, review_id)
+        a = req.action
+        if a == "revise_protocol":
+            return _rv15.revise_protocol(owner, review_id, req.protocol or {}, by)
+        if a == "start":
+            return _rv15.start(owner, review_id, by)
+        if a == "name_screener":
+            return _rv15.name_screener(owner, review_id, req.account or "", by)
+        if a == "attach_retrieval":
+            return _rv15.attach_retrieval(owner, review_id, req.retrieval_id or "", by)
+        if a == "search":
+            return _rv15.run_search(user, owner, review_id, by)
+        if a == "screen":
+            return _rv15.screen(owner, review_id, req.record or "", req.decision or "", by, req.reason_code)
+        if a == "apply_suggestion":
+            return _rv15.apply_suggestion(owner, review_id, req.suggestion_id or "", by)
+        if a == "resolve":
+            return _rv15.resolve(owner, review_id, req.record or "", req.decision or "", by, req.reason_code,
+                                 req.note)
+        if a == "extract":
+            return _rv15.extract(owner, review_id, req.record or "", req.field or "", by, value=req.value,
+                                 span_id=req.span_id, quote=req.quote)
+        if a == "add_statement":
+            return _rv15.add_statement(owner, review_id, req.text or "", list(req.claim_ids or []), by)
+        if a == "set_section":
+            return _rv15.set_section(owner, review_id, int(req.section or 0), req.text or "", by)
+        if a == "make_deliverable":
+            return _rv15.make_deliverable(owner, review_id, by)
+        if a == "appraise":
+            return _ap15.appraise(owner, review_id, req.record or "", req.tool or "", req.answers or {}, by)
+        if a == "grade":
+            return _ap15.grade(owner, review_id, req.outcome or "", req.judgements or {}, req.certainty or "", by)
+        if a == "meta_analysis":
+            return _ap15.meta_analysis(owner, review_id, req.effect_field or "", req.spread_field or "", by,
+                                       spread=req.spread)
+        if a == "propose_update":
+            return _rv15.propose_update(user, owner, review_id, by)
+        return _rv15.accept_update(owner, review_id, req.proposal_id or "", by)
+    return await _aio15.to_thread(lambda: _g15_call(act, "review"))
+
+
+@router.get("/reviews/{review_id}/deliverables/{number}")
+async def science_review_deliverable(review_id: str, number: int, user: dict | None = Depends(get_current_user)):
+    """W2313 (P10.12 cl 5, 7) - a kept deliverable, refused when its counts no longer equal the run's records."""
+    _g15_hold("H48", user)
+    actor = _g15_owner(user)
+    from agentic_core.science import review as _rv15
+    return _g15_call(lambda: _rv15.read_deliverable(_rv15.locate(actor, review_id), review_id, number,
+                                                    _rv15.person(actor)), "review")
+
+
+# ── W2318 (P10.20): computations with a manifest and an envelope ────────────────────────────────────────────────────
+class RunRequest(BaseModel):
+    kind: str
+    question: str
+    profile: str = "inline"
+    model: _Opt15[_Dict15[str, _Any15]] = None
+    t_span: _Opt15[_List15[float]] = None
+    settings: _Opt15[_Dict15[str, _Any15]] = None
+    method: _Opt15[str] = None
+    args: _Opt15[_Dict15[str, _Any15]] = None
+    data: _Opt15[_Dict15[str, _Any15]] = None
+    seed: _Opt15[int] = None
+    vsb_id: _Opt15[str] = None
+
+
+@router.get("/runs/envelopes")
+async def science_run_envelopes():
+    """W2318 (P10.20 cl 3) - the declared envelope of each science job kind, and what a rerun is."""
+    from agentic_core.science import runs as _rn15
+    env = _g15_call(_rn15.envelopes)
+    return {"envelopes": env, "rerun_said": _rn15.RERUN_SAID}
+
+
+@router.post("/runs")
+async def science_run(req: RunRequest, user: dict | None = Depends(get_current_user)):
+    """W2318 (P10.20) - a computation screened, admitted, then run in its envelope (inline) or queued (long), with its
+    manifest kept in the caller's own store."""
+    import asyncio as _aio15
+    owner = _g15_owner(user)
+    from agentic_core.science import runs as _rn15
+    body = {k: v for k, v in req.model_dump().items() if v is not None and k != "vsb_id"}
+    return await _aio15.to_thread(lambda: _g15_call(lambda: _rn15.start(owner, req.vsb_id, body), "entity"))
+
+
+@router.get("/runs/{run_id}")
+async def science_run_read(run_id: str, user: dict | None = Depends(get_current_user)):
+    """W2318 - one of the caller's runs with its manifest."""
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev15, runs as _rn15
+    return _g15_call(lambda: _rn15.get(owner, _ev15.ANY, run_id), "run")
+
+
+@router.post("/runs/{run_id}/rerun")
+async def science_run_rerun(run_id: str, user: dict | None = Depends(get_current_user)):
+    """W2318 (P10.20 cl 2) - the run computed again and compared: "identical" or "differs: <fields>", labelled a rerun
+    on this platform, not an independent replication."""
+    import asyncio as _aio15
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev15, runs as _rn15
+    return await _aio15.to_thread(lambda: _g15_call(lambda: _rn15.rerun(owner, _ev15.ANY, run_id), "run"))
+
+
+@router.post("/runs/{run_id}/cancel")
+async def science_run_cancel(run_id: str, user: dict | None = Depends(get_current_user)):
+    """W2318 (P10.20 cl 3) - a queued long run cancelled by its owner (its job then runs nothing)."""
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev15, runs as _rn15
+    return _g15_call(lambda: _rn15.cancel(owner, _ev15.ANY, run_id), "run")
+
+
+# ══ G33 (merged round: SC12 W2322 + W2323, SC14 W2325 + W2326; P10.17, P10.22) ═════════════════════════════════════
+#  The second provider set, held (never fetched); the Observatory (a person's saved searches, watched); the Science
+#  instrument's increments 1-2, built and held behind Gate 4. Every route refuses a child's account (the router's
+#  dependency); every topic and run passes the hazardous-research screen first, which FAILS CLOSED (503 with its sentence
+#  while it is not configured). The held providers' status is behind H46 (HS-1, with Discover), the Observatory behind
+#  H49 (HS-4), the increments behind H47 (HS-6) AND the Owner's Gate-4 clearance: until that record, each answers 423
+#  with the not-cleared sentence and shows no value, case or result. No route path names the instrument. Each record is
+#  the caller's own (their account id); another's id is answered as an id that names nothing. Nothing connects outward.
+from agentic_core.science import observatory as _obs2323  # noqa: E402,F401 - registers the Observatory's notice kind
+
+
+def _g33_hold(hold_id: str, user) -> None:
+    from agentic_core import holds
+    u = user if isinstance(user, dict) else None
+    opened = (holds.is_open("H46", u) if hold_id == "H46" else holds.is_open("H49", u) if hold_id == "H49"
+              else holds.is_open("H47", u) if hold_id == "H47" else False)
+    if not opened:
+        raise HTTPException(status_code=423, detail=holds.HELD_TEXT)
+
+
+def _g33_call(fn, what: str = "record"):
+    """G15's one mapping of refusals (the Observatory's and the increments' Refused are ValueErrors: 409, or 503 for
+    a held screen), and the instrument not cleared: 423 with its sentence, nothing shown."""
+    from agentic_core.science import cus as _cus33
+    try:
+        return _g15_call(fn, what)
+    except _cus33.NotCleared as nc:
+        raise HTTPException(status_code=423, detail=nc.said) from None
+
+
+# ── W2322 (P10.17 cl 1): the held providers' admission, behind H46 ──────────────────────────────────────────────────
+@router.get("/providers/held")
+async def science_held_providers(user: dict | None = Depends(get_current_user)):
+    """W2322 (P10.17 cl 1) - each held provider's admission: its terms row, the Owner's recorded copies (names,
+    digests, licence, when recorded; never their bytes) and why one is not read. Nothing is fetched. Behind H46."""
+    _g33_hold("H46", user)
+    from agentic_core.science.providers import held as _hp33
+    return _hp33.status()
+
+
+# ── W2323 (P10.17 cl 2-6): the Observatory, behind H49 ─────────────────────────────────────────────────────────────
+class TopicCreate(BaseModel):
+    question: str
+    terms: _List15[str]
+    title: str = ""
+    providers: _Opt15[_List15[str]] = None
+    watch: _Opt15[_Dict15[str, str]] = None
+    vsb_id: _Opt15[str] = None
+
+
+class TopicSchedule(BaseModel):
+    cadence: str
+
+
+class TopicDecision(BaseModel):
+    decision: str
+
+
+@router.get("/observatory/topics")
+async def science_observatory_topics(vsb_id: _Opt15[str] = None, user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17) - the caller's saved topics in a scope, with their runs' reports; the cadences offered and
+    whether the Owner's switch for scheduled runs is on."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import observatory as _ob33
+    return {"topics": _g33_call(lambda: _ob33.list_topics(owner, vsb_id), "entity"),
+            "cadences": list(_ob33.CADENCES), "scheduled_runs_on": _ob33._switch_on(),
+            "scheduled_said": None if _ob33._switch_on() else _ob33.SWITCH_OFF, "never": _ob33.NOT_EDITED}
+
+
+@router.post("/observatory/topics")
+async def science_observatory_create(req: TopicCreate, user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 2) - a topic saved (its words screened first); run by hand by default."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import observatory as _ob33
+    return _g33_call(lambda: _ob33.create_topic(owner, req.vsb_id, question=req.question, terms=list(req.terms),
+                                                title=req.title, providers=req.providers, watch=req.watch), "entity")
+
+
+@router.get("/observatory/topics/{topic_id}")
+async def science_observatory_topic(topic_id: str, user: dict | None = Depends(get_current_user)):
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return _g33_call(lambda: _ob33.get_topic(owner, _ev33.ANY, topic_id), "topic")
+
+
+@router.post("/observatory/topics/{topic_id}/run")
+async def science_observatory_run(topic_id: str, user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 3-5) - the topic run now, by its owner: new records, preprint links, status changes on what
+    the caller holds, an update proposal for a watched review, and an in-app notice."""
+    import asyncio as _aio33
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return await _aio33.to_thread(lambda: _g33_call(lambda: _ob33.run_topic(user, owner, _ev33.ANY, topic_id),
+                                                    "topic"))
+
+
+@router.post("/observatory/topics/{topic_id}/schedule")
+async def science_observatory_schedule(topic_id: str, req: TopicSchedule,
+                                       user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 2) - the topic's cadence: manual always; daily or weekly only while the Owner's switch is
+    on (refused otherwise, nothing changed)."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return _g33_call(lambda: _ob33.schedule(owner, _ev33.ANY, topic_id, req.cadence), "topic")
+
+
+@router.post("/observatory/topics/{topic_id}/proposals/{proposal_id}")
+async def science_observatory_decide(topic_id: str, proposal_id: str, req: TopicDecision,
+                                     user: dict | None = Depends(get_current_user)):
+    """W2323 (P10.17 cl 4) - the person accepts (a new version of the watched review) or dismisses an update
+    proposal; nothing is edited in place."""
+    _g33_hold("H49", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev33, observatory as _ob33
+    return _g33_call(lambda: _ob33.decide(owner, _ev33.ANY, topic_id, proposal_id, req.decision), "proposal")
+
+
+# ── W2325, W2326 (P10.22): the instrument's increments 1-2, behind H47 and the Owner's Gate-4 clearance ─────────────
+@router.get("/instruments/navigator")
+async def science_instrument_navigator(user: dict | None = Depends(get_current_user)):
+    """W2325 (P10.22 cl 1) - the Scale Navigator: sourced values on a log axis, grouped by dimension, each with its
+    source row and licence. 423 with the not-cleared sentence until the Owner's Gate-4 clearance."""
+    _g33_hold("H47", user)
+    from agentic_core.science.cus import scales as _sc33
+    return _g33_call(_sc33.navigator)
+
+
+@router.get("/instruments/patterns")
+async def science_instrument_patterns(user: dict | None = Depends(get_current_user)):
+    """W2326 (P10.22 cl 2-4) - the Pattern Explorer's declared relationships and classical cases, and the later
+    increments listed as not built. 423 with the not-cleared sentence until the Owner's Gate-4 clearance."""
+    _g33_hold("H47", user)
+    from agentic_core.science.cus import patterns as _pt33
+    return _g33_call(_pt33.cases)
+
+
+@router.post("/instruments/patterns/{case_id}/run")
+async def science_instrument_pattern_run(case_id: str, vsb_id: _Opt15[str] = None,
+                                         user: dict | None = Depends(get_current_user)):
+    """W2326 (P10.22 cl 3) - one classical case run at its two step sizes (each a screened, contained run kept in the
+    caller's store), compared with its benchmark, its convergence said. 423 until the Owner's Gate-4 clearance."""
+    import asyncio as _aio33
+    _g33_hold("H47", user)
+    owner = _g15_owner(user)
+    from agentic_core.science.cus import patterns as _pt33
+    return await _aio33.to_thread(lambda: _g33_call(lambda: _pt33.run_case(owner, vsb_id, case_id), "entity"))

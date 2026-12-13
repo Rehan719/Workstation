@@ -56,6 +56,15 @@ and writable by no group or other user (the writer leaves it 0600). A record's `
 running as the platform's own user could still write the store; an Owner's signature by a key kept off the machine is
 FU-2453.
 
+G33 (merged round; W2322, P10.17) adds the kind "science-held-source": the Owner's record of a held copy of a scholarly
+provider's records (OpenAlex, NCBI E-utilities, arXiv, ClinicalTrials.gov), which the second provider set reads instead
+of connecting anywhere (agentic_core/science/providers/held.py), bound to the sha256 of the file the Owner put in the
+data root and to the licence they read:
+
+    python -m agentic_core.owner_records science-held-source release --provider openalex --held works.json \
+        --licence "the licence as read" --attest licence_read=yes:2027-01-10 \
+        --attest obtained_outside_the_platform=yes:2027-01-10
+
 W2324 (SC13, merged round G11; P10.21) adds the kind "instrument-clearance": the Owner's Gate-4 clearance of a Science
 instrument, bound to the digest of its design record and ledger (docs/instruments/NAME.json, NAME_CLAIMS.json) and to
 the HIGH Change Control change that files it (scripts/instrument_record.py file NAME). It is written only here, read by
@@ -281,6 +290,28 @@ def _clearance_kind() -> Dict[str, Any]:
             "fields": _clearance_subject}
 
 
+def _held_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
+    """G33 (W2322, P10.17 clause 1) - the Owner's record of a held copy of a scholarly provider's records: bound to the
+    sha256 of the file's bytes as they are in the data root now (science/held/<provider>/<file>), with the provider,
+    the file's name and the licence the Owner read. Nothing is fetched: the Owner obtained the copy outside the
+    platform and put it there."""
+    from agentic_core import holds as H
+    from agentic_core.science.providers import held as hp
+    if action == "withdraw":
+        return _withdrawn_subject(H, hp.records, hp.HELD_FP, given, "held copy")
+    try:
+        return hp.subject(action, given)
+    except ValueError as why:
+        raise Refused(str(why)) from None
+
+
+def _held_kind() -> Dict[str, Any]:
+    """G33 (W2322) - a held copy of a scholarly provider's records (agentic_core/science/providers/held.py)."""
+    from agentic_core.science.providers import held as hp
+    return {"path": hp.store_path, "record_kind": hp.HELD_KIND, "attestations": dict(hp.HELD_ATTESTATIONS),
+            "fingerprint": hp.HELD_FP, "fields": _held_subject}
+
+
 def _customer_import_kind() -> Dict[str, Any]:
     """W3129 (merged round G08; P16.26, OD-B12 as the Owner ruled it on 11 Dec 2026, decision C28) - the Owner's dated
     customer-import release: every condition before a real customer's records are imported, the signed
@@ -299,6 +330,7 @@ KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "release-manifest": _manifest_kind,               # W2808
     "external-document": _document_kind,              # W2808
     "instrument-clearance": _clearance_kind,          # W2324 (SC13, G11)
+    "science-held-source": _held_kind,                # G33 (W2322, P10.17)
 }
 
 
@@ -386,7 +418,7 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
 def _what(k: Dict[str, Any]) -> str:
     """W1729 - what a kind's fingerprint is the fingerprint of, in the command's words."""
     return {"wording_hash": "wording", "subject": "subject", "manifest_hash": "manifest",
-            "digest": "document", "design_digest": "design record"}.get(k.get("fingerprint", "pack_hash"), "pack")
+            "digest": "document", "design_digest": "design record", "held_digest": "held copy"}.get(k.get("fingerprint", "pack_hash"), "pack")
 
 
 def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
@@ -403,7 +435,8 @@ def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
 def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """W2808 - the subject the Owner states on the command line for a kind that takes one; refused for any other."""
     named = {n: getattr(args, n, None) for n in ("manifest", "file", "doc_kind", "issuer", "issued", "expiry",
-                                                 "fingerprint", "instrument", "change")
+                                                 "fingerprint", "instrument", "change", "provider", "held",
+                                                 "licence")
              if getattr(args, n, None) is not None}
     if "fields" not in k:
         if named:
@@ -414,6 +447,10 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if set(named) != {"fingerprint"}:
             raise Refused("a withdrawal names --fingerprint and nothing else")
         return {fp: args.fingerprint.strip()}
+    if fp == "held_digest":                                      # G33 (W2322) - a held copy, by its file
+        if set(named) != {"provider", "held", "licence"}:
+            raise Refused("a held copy is given as --provider NAME, --held FILE and --licence WORDS and nothing else")
+        return {"provider": args.provider.strip(), "file": args.held.strip(), "licence": args.licence.strip()}
     if fp == "design_digest":                                    # W2324 (SC13) - the instrument and its filing
         if set(named) != {"instrument", "change"}:
             raise Refused("an instrument clearance is given as --instrument NAME and --change CCA-ID and nothing else")
@@ -826,6 +863,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     #  W2324 (SC13) - what the Owner states for an instrument-clearance release (no other kind takes these)
     ap_.add_argument("--instrument", help="instrument-clearance release: the design record's name (docs/instruments/)")
     ap_.add_argument("--change", help="instrument-clearance release: its Change Control filing (cca-...)")
+    #  G33 (W2322) - what the Owner states for a science-held-source release (no other kind takes these)
+    ap_.add_argument("--provider", help="science-held-source release: openalex, ncbi, arxiv or ctgov")
+    ap_.add_argument("--held", metavar="FILE", help="science-held-source release: the file's name in "
+                                                    "science/held/<provider>/ under the data root")
+    ap_.add_argument("--licence", help="science-held-source release: the licence as the Owner read it")
     args = ap_.parse_args(argv)
     from agentic_core.config import StoreUnavailable
     try:

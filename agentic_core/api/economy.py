@@ -1085,6 +1085,7 @@ def _owner_only_r5(user: dict | None, what: str) -> None:
 
 
 class ProtectedEntitiesRequest(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     entities: Dict[str, str] = {}      # {vsb_id: why it is protected}
     owner_confirms: bool = False       # the caller states this is the Owner's own direction
 
@@ -3161,3 +3162,158 @@ async def settle_invoice(invoice_id: str, user: dict | None = Depends(get_curren
                 f"Nothing was paid; once approved, settle again." if posted is False else
                 "Whether the transfer's debit is in the payer's ledger could not be read, so it does not read settled.")
     return _invoice_answer(out, governance=gov, note=note)
+
+
+#  merged round G30 (M42: W1805, P5.9 clauses 4 and 5; W1806, clause 6 and the ACCEPT) - WHAT IS OWED AND WHEN, WHAT
+#  HAS BEEN ASKED FOR, AND ONE READ-ONLY VIEW OF THE BOOKS. Each route is the entity's owner's or an administrator's
+#  under a grant (_require_economy_access: another person meets the unknown id's 404); a write is a person's (a loop
+#  principal, a machine name or an API key is refused 403) and its answer says who recorded it. Nothing here computes
+#  tax, files, sends, applies for, receives or pays anything: agentic_core/economy/obligations.py, funding.py, books.py
+def _books_person(user) -> str:
+    """The person recording an entry or a move: refused (403) when the caller is not one; named by account id with
+    sign-in on (W3102: every ownership check by account id), and said as unnamed with it off."""
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.auth.core import auth_enabled
+    u = user if isinstance(user, dict) else None
+    why = _oi.person_refusal(u)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    return (_oi.account_id_of(u) if auth_enabled() else None) or REVERSAL_ASKER_UNNAMED
+
+
+def _books_http(e) -> HTTPException:
+    field = getattr(e, "field", None)
+    return HTTPException(status_code=getattr(e, "status", 422),
+                         detail=({"field": field, "message": str(e)} if field else str(e)))
+
+
+class ObligationWithdraw(BaseModel):
+    model_config = STRICT
+    reason: str = ""
+
+
+class FundingMove(BaseModel):
+    model_config = STRICT
+    to: str = ""
+    done_on: Optional[str] = None
+    note: Optional[str] = None
+
+
+@router.get("/{vsb_id}/obligations")
+async def entity_obligations(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """W1805 (clause 4) - the entity's calendar: the Owner's entries, each with its source and the date it was read,
+    and the approved bills not yet settled; the fixed sentence that Workstation computes no tax and files nothing."""
+    _require_economy_access(vsb_id, user)
+    from agentic_core.economy import obligations as _ob
+    try:
+        return _ob.calendar(vsb_id)
+    except _ob.ObligationRefused as e:
+        raise _books_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No calendar is shown rather than an empty one.") from None
+
+
+@router.post("/{vsb_id}/obligations")
+async def enter_obligation(vsb_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)):
+    """W1805 - one entry as the Owner types it (what, to whom, the date, the source and the date it was read; an amount,
+    when given, in whole minor units with its currency). Nothing is computed; a field not on the list is refused."""
+    _require_economy_access(vsb_id, user)
+    who = _books_person(user)
+    from agentic_core.economy import obligations as _ob
+    try:
+        entry = _ob.enter(vsb_id, body, who)
+    except _ob.ObligationRefused as e:
+        raise _books_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return {"entry": entry, "said": _ob.SAID, "recorded_by": who}
+
+
+@router.post("/{vsb_id}/obligations/{entry_id}/withdraw")
+async def withdraw_obligation(vsb_id: str, entry_id: str, req: ObligationWithdraw,
+                              user: dict | None = Depends(get_current_user)):
+    """W1805 - a wrong entry withdrawn by a second record naming it, its reason and who asked; the entry stays."""
+    _require_economy_access(vsb_id, user)
+    who = _books_person(user)
+    from agentic_core.economy import obligations as _ob
+    try:
+        w = _ob.withdraw(vsb_id, entry_id, req.reason, who)
+    except _ob.ObligationRefused as e:
+        raise _books_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return {"withdrawal": w, "said": _ob.SAID}
+
+
+@router.get("/{vsb_id}/funding")
+async def entity_funding(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """W1805 (clause 5) - the entity's funding records, each with its source's address and the date it was read, its
+    state and history, whether it bears interest as declared, and its permissibility NOT ASSESSED until a certificate
+    is recorded."""
+    _require_economy_access(vsb_id, user)
+    from agentic_core.economy import funding as _fd
+    try:
+        return _fd.listing(vsb_id)
+    except _fd.FundingRefused as e:
+        raise _books_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No record is shown rather than none.") from None
+
+
+@router.post("/{vsb_id}/funding")
+async def create_funding(vsb_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)):
+    _require_economy_access(vsb_id, user)
+    who = _books_person(user)
+    from agentic_core.economy import funding as _fd
+    try:
+        rec = _fd.create(vsb_id, body, who)
+    except _fd.FundingRefused as e:
+        raise _books_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return {"record": rec, "said": _fd.SAID}
+
+
+@router.post("/{vsb_id}/funding/{funding_id}/move")
+async def move_funding(vsb_id: str, funding_id: str, req: FundingMove, user: dict | None = Depends(get_current_user)):
+    """W1805 - one step of a funding record; "submitted" and later are the Owner recording what they did, with its date;
+    "received" is refused while money is virtual (409), whatever any setting says."""
+    _require_economy_access(vsb_id, user)
+    who = _books_person(user)
+    from agentic_core.economy import funding as _fd
+    try:
+        rec = _fd.move(vsb_id, funding_id, req.to, who, req.done_on, req.note)
+    except _fd.FundingRefused as e:
+        raise _books_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return {"record": rec, "said": _fd.SAID}
+
+
+@router.post("/{vsb_id}/funding/{funding_id}/certificate")
+async def certify_funding(vsb_id: str, funding_id: str, body: Dict[str, Any],
+                          user: dict | None = Depends(get_current_user)):
+    """W1805 - the Owner records a permissibility certificate as stated on it; never verified by the platform."""
+    _require_economy_access(vsb_id, user)
+    who = _books_person(user)
+    from agentic_core.economy import funding as _fd
+    try:
+        rec = _fd.certify(vsb_id, funding_id, body, who)
+    except _fd.FundingRefused as e:
+        raise _books_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return {"record": rec, "said": _fd.SAID}
+
+
+@router.get("/{vsb_id}/books")
+async def entity_books(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """W1806 (clause 6) - ONE READ-ONLY VIEW: the profile, the ledger, the invoices and their reconciliation, what is
+    owed and what was asked for; every figure labelled virtual, declared or forecast, none added across labels, and
+    what could not be read said as not read. Nothing is written."""
+    _require_economy_access(vsb_id, user)
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.economy import books as _bk
+    u = user if isinstance(user, dict) else None
+    #  review of G08 (FU-2644) - an invoice or a ledger naming a customer business is read only for a caller reaching it
+    return _bk.books(vsb_id, keep=lambda v: _oi.listed(u, v))

@@ -59,7 +59,7 @@
       "available": false,
       "is_external": false,
       "model": null,
-      "configured_model": "llama3.2",
+      "configured_model": null,
       "local_models": [],
       "promoted_default": null,
       "retired": [],
@@ -432,6 +432,12 @@
       "stated_in_its_own_answer": true
      },
      {
+      "path": "/api/v1/native-ai/pool",
+      "level": "configuration",
+      "rests_on": "the pool's slots by the dated register, installed read from the runtime's list now, the licence the runtime holds against the one named, and each slot's latest kept environment-set run (a behaviour record); this route measures and promotes nothing",
+      "stated_in_its_own_answer": true
+     },
+     {
       "path": "/api/v1/native-ai/resources",
       "level": "configuration",
       "rests_on": "the model resources configured and whether each is reachable",
@@ -577,7 +583,7 @@
       "available": false,
       "is_external": false,
       "model": null,
-      "configured_model": "llama3.2",
+      "configured_model": null,
       "local_models": [],
       "promoted_default": null,
       "retired": [],
@@ -741,7 +747,7 @@
         "available": false,
         "is_external": false,
         "model": null,
-        "configured_model": "llama3.2",
+        "configured_model": null,
         "local_models": [],
         "promoted_default": null,
         "retired": [],
@@ -905,9 +911,9 @@
      "basis": "no model is promoted"
     },
     "effective_default": null,
-    "configured_default": "llama3.2",
+    "configured_default": null,
     "serves": "native_floor",
-    "serving_basis": "the deterministic native floor serves: local models are switched off on this process (AI_DISABLE_LOCAL is set), so whether any is installed was not read; llama3.2 configured but absent",
+    "serving_basis": "the deterministic native floor serves: local models are switched off on this process (AI_DISABLE_LOCAL is set), so whether any is installed was not read; none is configured either",
     "local_estate": {
      "state": "switched_off",
      "models": [],
@@ -956,8 +962,8 @@
       "evaluated": false,
       "evaluated_basis": "no evaluation or baseline run recorded here names it",
       "state": "not known whether downloaded, not evaluated",
-      "configured_default": false,
-      "configured_default_basis": "the configured default model name is llama3.2, not qwen3.5:4b-q4_K_M",
+      "configured_default": null,
+      "configured_default_basis": "NOT CHECKED: no configured default model name was read",
       "licence_basis": "the licence the research named when the lead was recorded (2026-10-16); this platform has not read its text"
      },
      {
@@ -1061,8 +1067,8 @@
       "evaluated": false,
       "evaluated_basis": "no evaluation or baseline run recorded here names it",
       "state": "not known whether downloaded, not evaluated",
-      "configured_default": true,
-      "configured_default_basis": "llama3.2 is the configured default model name (llama3.2), read at this call. Configured is not serving: GET /api/v1/native-ai/lifecycle says what serves",
+      "configured_default": null,
+      "configured_default_basis": "NOT CHECKED: no configured default model name was read",
       "licence_basis": "the licence the research named when the lead was recorded (2026-10-16); this platform has not read its text"
      }
     ],

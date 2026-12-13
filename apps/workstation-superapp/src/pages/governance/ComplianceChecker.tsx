@@ -20,7 +20,7 @@ interface Result {
 //  W991 (FU-399 part 23) - the screen answers not_assessed for an area only a word list looked at, and neither map
 //  knew it: the icon fell back to MinusCircle with the class "undefined". It is the slate of an area nothing assessed.
 const STATUS_ICON: Record<string, React.ComponentType<any>> = { pass: CheckCircle2, review: AlertTriangle, fail: XCircle, not_checked: MinusCircle, not_assessed: MinusCircle, error: XCircle };
-const STATUS_TONE: Record<string, string> = { pass: 'text-emerald-400', review: 'text-amber-400', fail: 'text-vital', not_checked: 'text-slate-500', not_assessed: 'text-slate-500', error: 'text-vital' };
+const STATUS_TONE: Record<string, string> = { pass: 'text-ok', review: 'text-warn', fail: 'text-danger', not_checked: 'text-ink-muted', not_assessed: 'text-ink-muted', error: 'text-danger' };
 
 // W574 (M1 R1.2) — THE MEASURED CONSUMERS OF THE §11 FEDERATED SCREEN. Each carries the module
 // that calls it, so this list is checkable rather than remembered: `test_w574_...` asserts every
@@ -68,9 +68,9 @@ export const ComplianceChecker: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Governance</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Compliance</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Governance</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Compliance</h1>
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           One federated screen across <span className="text-highlight">Sharia/Halal · UK Legal (London) · Regulatory · EHS · Ethical · Constitutional</span> —
           keyword and vocabulary screens plus engines where one exists. It flags; it does not certify. A pass is a pass of the screen;
           "review — no engine covers this area" means nothing here read the subject.
@@ -81,9 +81,9 @@ export const ComplianceChecker: React.FC = () => {
             below now carries the module it refers to, so the claim ships with its own evidence
             and the suite can check every entry against the tree — a bare list of names is what
             rotted here, and a corrected bare list would rot the same way. */}
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed text-[11px]">
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed text-xs">
           Called by: {SCREEN_CONSUMERS.map(c => c.label).join(" · ")}.{" "}
-          <span className="text-slate-600">
+          <span className="text-ink-muted">
             The Forge screens only its request’s intent label against the prohibited list, not the
             delivery’s content, and the Synthesis studio does not call this screen at all.
           </span>
@@ -91,31 +91,31 @@ export const ComplianceChecker: React.FC = () => {
       </header>
 
       <Card className="p-6">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-2"><Scale size={14} /> Frameworks</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Scale size={14} /> Frameworks</h3>
         <div className="flex flex-wrap gap-2">
           {frameworksUnread && frameworks.length === 0 && (
-            <p className="text-[11px] font-bold text-amber-400/90" data-testid="frameworks-unread">
+            <p className="text-xs font-bold text-warn" data-testid="frameworks-unread">
               The frameworks could not be read, so this is not a list of none.
             </p>
           )}
           {/* W455 — each framework says what it actually checks (the card had shown only the names) */}
           {frameworks.map(f => (
-            <div key={f.id} className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 max-w-xs" title={f.engine}>
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{f.name}</p>
-              <p className="text-[9px] text-slate-500 leading-snug mt-0.5">{f.engine}</p>
+            <div key={f.id} className="px-3 py-2 rounded-lg bg-surface border border-subtle max-w-xs" title={f.engine}>
+              <p className="text-xs font-black uppercase tracking-wider text-ink-muted">{f.name}</p>
+              <p className="text-xs text-ink-muted leading-snug mt-0.5">{f.engine}</p>
             </div>
           ))}
         </div>
       </Card>
 
       <Card className="p-8 space-y-5">
-        <textarea value={subject} onChange={e => setSubject(e.target.value)} rows={3} placeholder="Describe a product, intent, or content to check — e.g. 'A halal meal-prep subscription'" className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50 resize-none" />
+        <textarea value={subject} onChange={e => setSubject(e.target.value)} rows={3} placeholder="Describe a product, intent, or content to check — e.g. 'A halal meal-prep subscription'" className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
         <div className="flex items-center gap-4">
-          <Button onClick={check} disabled={running || !subject.trim()} className="flex items-center gap-2 bg-highlight text-sovereign">
+          <Button onClick={check} disabled={running || !subject.trim()} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
             {running ? 'Checking…' : 'Run Compliance Check'}
           </Button>
-          {error && <p className="text-vital text-xs font-bold flex items-center gap-2" data-testid="compliance-error"><AlertCircle size={14} /> {error}</p>}
+          {error && <p className="text-danger text-xs font-bold flex items-center gap-2" data-testid="compliance-error"><AlertCircle size={14} /> {error}</p>}
         </div>
       </Card>
 
@@ -128,14 +128,14 @@ export const ComplianceChecker: React.FC = () => {
             const _c = complianceChip(result);
             const _assessed = (result.assessed_by ?? []).length > 0;
             return (
-              <Card className={`p-5 border ${result.overall === 'fail' ? 'border-vital/40 bg-vital/5' : result.overall === 'review' ? 'border-amber-400/40 bg-amber-400/5' : (result.overall === 'pass' && _assessed) ? 'border-emerald-400/40 bg-emerald-400/5' : 'border-slate-700'}`}>
+              <Card className={`p-5 border ${result.overall === 'fail' ? 'border-vital/40 bg-vital/5' : result.overall === 'review' ? 'border-amber-400/40 bg-amber-400/5' : (result.overall === 'pass' && _assessed) ? 'border-emerald-400/40 bg-emerald-400/5' : 'border-subtle'}`}>
                 <div className="flex items-center gap-3">
-                  {result.overall === 'fail' ? <XCircle size={20} className="text-vital" /> : result.overall === 'review' ? <AlertTriangle size={20} className="text-amber-400" /> : (result.overall === 'pass' && _assessed) ? <CheckCircle2 size={20} className="text-emerald-400" /> : <MinusCircle size={20} className="text-slate-500" />}
-                  <p className="font-black text-white text-lg uppercase">{result.overall}</p>
-                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>{_c.label}</span>
-                  <span className="text-[10px] font-mono text-slate-500 ml-auto">{result.jurisdiction}</span>
+                  {result.overall === 'fail' ? <XCircle size={20} className="text-danger" /> : result.overall === 'review' ? <AlertTriangle size={20} className="text-warn" /> : (result.overall === 'pass' && _assessed) ? <CheckCircle2 size={20} className="text-ok" /> : <MinusCircle size={20} className="text-ink-muted" />}
+                  <p className="font-black text-ink text-lg uppercase">{result.overall}</p>
+                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>{_c.label}</span>
+                  <span className="text-xs font-mono text-ink-muted ml-auto">{result.jurisdiction}</span>
                 </div>
-                <p data-testid="compliance-coverage-line" className="text-[10px] text-slate-400 mt-2 leading-relaxed">
+                <p data-testid="compliance-coverage-line" className="text-xs text-ink-muted mt-2 leading-relaxed">
                   {_assessed
                     ? `Assessed by: ${(result.assessed_by ?? []).join(' · ')}.`
                     : 'NOTHING here assessed this subject. A keyword screen can refuse a subject; it cannot clear one.'}
@@ -159,10 +159,10 @@ export const ComplianceChecker: React.FC = () => {
                 <div className="flex items-start gap-3">
                   <Icon size={16} className={`${STATUS_TONE[v.status]} mt-0.5 shrink-0`} />
                   <div>
-                    <p className="font-black text-white text-sm uppercase">{v.framework.replace(/_/g, ' ')} <span className={`text-[10px] ${STATUS_TONE[v.status] ?? 'text-slate-500'}`}>· {v.status.replace('_', ' ')}</span>
-                      {v.coverage === 'none' && <span className="ml-2 text-[9px] normal-case font-bold text-slate-500">nothing here read this subject</span>}
+                    <p className="font-black text-ink text-sm uppercase">{v.framework.replace(/_/g, ' ')} <span className={`text-xs ${STATUS_TONE[v.status] ?? 'text-ink-muted'}`}>· {v.status.replace('_', ' ')}</span>
+                      {v.coverage === 'none' && <span className="ml-2 text-xs normal-case font-bold text-ink-muted">nothing here read this subject</span>}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{v.reason}</p>
+                    <p className="text-xs text-ink-muted mt-0.5">{v.reason}</p>
                   </div>
                 </div>
               </Card>

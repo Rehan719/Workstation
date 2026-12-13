@@ -32,14 +32,14 @@ export const LivingOrganisationHub: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-16">
-      <div className="flex items-center gap-2 flex-wrap border-b border-slate-900 pb-3">
+      <div className="flex items-center gap-2 flex-wrap border-b border-subtle pb-3">
         {TABS.map(t => (
           <button
             key={t.id}
             type="button"
             onClick={() => setSp(t.id === 'ceo' ? {} : { tab: t.id }, { replace: true })}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${
-              active === t.id ? 'bg-aura text-sovereign shadow-lg shadow-aura/20' : 'text-slate-500 hover:text-white hover:bg-slate-900/50'
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              active === t.id ? 'bg-accent text-accent-ink shadow-lg shadow-aura/20' : 'text-ink-muted hover:text-ink hover:bg-surface/50'
             }`}
           >
             <t.icon size={14} /> {t.name}

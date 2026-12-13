@@ -93,22 +93,22 @@ export const CareHub: React.FC = () => {
     <div className="space-y-12 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter italic break-words">Sanctuary of Healing</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter italic break-words">Sanctuary of Healing</h1>
           <div className="flex items-center gap-4">
-             <p className="text-vital font-black uppercase text-[10px] tracking-[0.3em]">Care Hub • the tools are in the tabs below</p>
+             <p className="text-danger font-black uppercase text-xs tracking-[0.3em]">Care Hub • the tools are in the tabs below</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
                  No affordance is gated on the mode and no request carries the tone. They are
                  saved preferences, and the badges now say so. */}
-             <Badge color="highlight" className="text-[8px]"
+             <Badge color="highlight" className="text-xs"
                     title="a saved preference - no affordance on this hub is gated on it yet">{layout} MODE (saved pref.)</Badge>
-             <Badge color="aura" className="text-[8px]"
+             <Badge color="aura" className="text-xs"
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
         <div className="flex gap-4 flex-wrap shrink-0">
            <Button type="button" onClick={() => navigate('/reactor?domain=care')} variant="outline"><History size={18} /> Open the Reactor (care)</Button>
-           <Button type="button" onClick={() => navigate('/projects?realm=care&domain=service&new=1')} className="bg-vital text-white shadow-xl shadow-vital/20">
+           <Button type="button" onClick={() => navigate('/projects?realm=care&domain=service&new=1')} className="bg-vital text-ink shadow-xl shadow-vital/20">
               <HeartPulse size={18} /> Start a care project
            </Button>
         </div>
@@ -117,15 +117,15 @@ export const CareHub: React.FC = () => {
 
       <Card className="p-10 space-y-10">
          <div className="flex justify-between items-center border-b border-white/5 pb-8">
-            <h3 className="text-2xl font-black text-white flex items-center gap-4 uppercase tracking-tight">
-               <Layers size={24} className="text-vital" />
+            <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
+               <Layers size={24} className="text-danger" />
                Clinical Engines
             </h3>
-            <div className="flex gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800">
-               <button type="button" onClick={() => setActiveTab('clinical')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'clinical' ? 'bg-slate-800 text-vital shadow-lg' : 'text-slate-500 hover:text-white'}`}>Clinical</button>
-               <button type="button" onClick={() => setActiveTab('care-plan')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'care-plan' ? 'bg-slate-800 text-vital shadow-lg' : 'text-slate-500 hover:text-white'}`}>Care Plan</button>
-               <button type="button" onClick={() => setActiveTab('risk')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'risk' ? 'bg-slate-800 text-vital shadow-lg' : 'text-slate-500 hover:text-white'}`}>Risk Assess</button>
-               <button type="button" onClick={() => setActiveTab('safeguarding')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'safeguarding' ? 'bg-slate-800 text-vital shadow-lg' : 'text-slate-500 hover:text-white'}`}>Safeguarding</button>
+            <div className="flex gap-4 p-1 rounded-2xl bg-surface border border-subtle">
+               <button type="button" onClick={() => setActiveTab('clinical')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'clinical' ? 'bg-surface-raised text-danger shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Clinical</button>
+               <button type="button" onClick={() => setActiveTab('care-plan')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'care-plan' ? 'bg-surface-raised text-danger shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Care Plan</button>
+               <button type="button" onClick={() => setActiveTab('risk')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'risk' ? 'bg-surface-raised text-danger shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Risk Assess</button>
+               <button type="button" onClick={() => setActiveTab('safeguarding')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'safeguarding' ? 'bg-surface-raised text-danger shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Safeguarding</button>
             </div>
          </div>
 
@@ -135,7 +135,7 @@ export const CareHub: React.FC = () => {
             {activeTab === 'care-plan' ? (
               <DomainTool
                 title={T['care-plan'].title}
-                description={<>Describe the person and their needs — Workstation's <span className="text-vital">own</span> AI drafts an organiser of what you supply (goals, interventions, review schedule), in-house. It is a draft, not a care plan.</>}
+                description={<>Describe the person and their needs — Workstation's <span className="text-danger">own</span> AI drafts an organiser of what you supply (goals, interventions, review schedule), in-house. It is a draft, not a care plan.</>}
                 endpoint="/api/v1/care/care-plan"
                 resultKey="care_plan"
                 submitLabel="Build care plan"
@@ -153,7 +153,7 @@ export const CareHub: React.FC = () => {
             ) : activeTab === 'risk' ? (
               <DomainTool
                 title={T['risk'].title}
-                description={<>Enter the observations — the NEWS2 score is <span className="text-vital">computed in-house from the published chart</span> and shown after the urgent routes and the 999 line, with its band and the chart's clinical response; nothing is composed and nothing interprets it. MUST and Waterlow are withheld on their owners' terms. The care frames are used through the care plan tab, and safeguarding through its own tab. A decision aid — clinical judgement by a qualified professional is required.</>}
+                description={<>Enter the observations — the NEWS2 score is <span className="text-danger">computed in-house from the published chart</span> and shown after the urgent routes and the 999 line, with its band and the chart's clinical response; nothing is composed and nothing interprets it. MUST and Waterlow are withheld on their owners' terms. The care frames are used through the care plan tab, and safeguarding through its own tab. A decision aid — clinical judgement by a qualified professional is required.</>}
                 endpoint="/api/v1/care/risk-assess"
                 resultKey="assessment"
                 // W1816 (M16 review 2) - the 999 line opens the text, drawn before the badge and the score
@@ -165,47 +165,47 @@ export const CareHub: React.FC = () => {
                 renderExtra={(r: any) => r.held ? (
                   // W1718 (FU-1887) - a score for someone's care is held: the server's 999 line first, then that it
                   // is held for a named reviewer; nothing of the score is in the answer, so nothing of it is drawn
-                  <div className="p-4 rounded-xl bg-slate-950 border border-vital/40 space-y-2" data-testid="care-held">
-                    <p className="text-[11px] text-vital font-bold" data-testid="care-held-said">{r.said}</p>
-                    <p className="text-[11px] text-slate-300" data-testid="care-held-reason">{r.held_said}</p>
+                  <div className="p-4 rounded-xl bg-overlay border border-vital/40 space-y-2" data-testid="care-held">
+                    <p className="text-xs text-danger font-bold" data-testid="care-held-said">{r.said}</p>
+                    <p className="text-xs text-ink-secondary" data-testid="care-held-reason">{r.held_said}</p>
                   </div>
                 ) : r.score && (
-                  <div className="p-4 rounded-xl bg-slate-950 border border-slate-900 space-y-2" data-testid="care-score">
+                  <div className="p-4 rounded-xl bg-overlay border border-subtle space-y-2" data-testid="care-score">
                     {/* W1718 - a training score is labelled first, in the server's words */}
-                    {r.label && <p className="text-[10px] text-amber-400 font-black" data-testid="care-training-label">{r.label}</p>}
+                    {r.label && <p className="text-xs text-warn font-black" data-testid="care-training-label">{r.label}</p>}
                     {/* W457 (P1.9) — the computed score renders FIRST; W1733 - the text below it holds typed lines only, and nothing interprets the score */}
                     {r.score.available === false ? (
-                      <p className="text-[10px] text-amber-400 font-bold">{r.score.note}</p>
+                      <p className="text-xs text-warn font-bold">{r.score.note}</p>
                     ) : (
                       <>
-                        <p className="text-sm font-black text-white">{String(r.score.tool).toUpperCase().replace('_', ' ')} {r.score.tool === 'falls_risk' ? 'factor count ' : r.score.complete === false && r.score.total != null ? '≥ ' : ''}{r.score.total ?? '—'}{r.score.band ? <span className={`ml-2 text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded ${/high|very high|emergency/i.test(r.score.band) ? 'bg-vital/15 text-vital' : /medium|at risk|warranted/i.test(r.score.band) ? 'bg-amber-500/15 text-amber-400' : /not assessed|no trigger recorded|no band/i.test(r.score.band) ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/15 text-emerald-400'}`}>{r.score.band}</span> : null}</p>
-                        {r.score.response && <p className="text-[11px] text-slate-300">{r.score.response}</p>}
-                        <p className="text-[9px] text-slate-500">{r.score.table} · {r.score.basis}</p>
+                        <p className="text-sm font-black text-ink">{String(r.score.tool).toUpperCase().replace('_', ' ')} {r.score.tool === 'falls_risk' ? 'factor count ' : r.score.complete === false && r.score.total != null ? '≥ ' : ''}{r.score.total ?? '—'}{r.score.band ? <span className={`ml-2 text-xs uppercase tracking-widest px-1.5 py-0.5 rounded ${/high|very high|emergency/i.test(r.score.band) ? 'bg-vital/15 text-danger' : /medium|at risk|warranted/i.test(r.score.band) ? 'bg-amber-500/15 text-warn' : /not assessed|no trigger recorded|no band/i.test(r.score.band) ? 'bg-surface-raised text-ink-muted' : 'bg-emerald-500/15 text-ok'}`}>{r.score.band}</span> : null}</p>
+                        {r.score.response && <p className="text-xs text-ink-secondary">{r.score.response}</p>}
+                        <p className="text-xs text-ink-muted">{r.score.table} · {r.score.basis}</p>
                         {/* W1098 (FU-1275) - the acknowledgement the chart's owner requires, whole, where its score is read */}
                         {r.score.acknowledgement && (
-                          <p className="text-[9px] text-slate-500" data-testid="care-score-acknowledgement">{r.score.acknowledgement}</p>
+                          <p className="text-xs text-ink-muted" data-testid="care-score-acknowledgement">{r.score.acknowledgement}</p>
                         )}
                         <div className="flex flex-wrap gap-1.5">
                           {Object.entries(r.score.components || {}).map(([k, v]: [string, any]) => (
-                            <span key={k} className="text-[9px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400" title={v.note || ''}>{k.replace(/_/g, ' ')}: {String(v.value)} → <b className="text-white">{v.points}</b></span>
+                            <span key={k} className="text-xs px-1.5 py-0.5 rounded bg-surface text-ink-muted" title={v.note || ''}>{k.replace(/_/g, ' ')}: {String(v.value)} → <b className="text-ink">{v.points}</b></span>
                           ))}
                         </div>
                         {/* W496 (FU-113) - a green chip for "no trigger recorded" read as a clean
                             result, and a key the instrument did not understand was dropped in silence. */}
                         {r.score.assessed === false && (
-                          <p className="text-[10px] text-slate-400 font-bold" data-testid="care-not-assessed">
+                          <p className="text-xs text-ink-muted font-bold" data-testid="care-not-assessed">
                             Not assessed — none of this instrument's factors was recorded, so nothing here is a finding about the patient.
                           </p>
                         )}
                         {(r.score.keys_not_read || []).length > 0 && (
-                          <p className="text-[10px] text-amber-400 font-bold" data-testid="care-keys-not-read"
+                          <p className="text-xs text-warn font-bold" data-testid="care-keys-not-read"
                              title={(r.score.warnings || []).join(' | ')}>
                             Not read: {r.score.keys_not_read.join(' · ')} — these are not part of this instrument, so they did not affect the result.
                           </p>
                         )}
-                        {(r.score.missing || []).length > 0 && <p className="text-[10px] text-amber-400 font-bold">Incomplete — missing: {r.score.missing.join(' · ')}. The total is a lower bound{r.score.band ? '' : ' — no band until the missing observations are recorded'}.</p>}
-                        {(r.score.warnings || []).length > 0 && <p className="text-[10px] text-amber-300">{r.score.warnings.join(' · ')}</p>}
-                        {r.score.note && (r.score.missing || []).length === 0 && <p className="text-[10px] text-slate-500">{r.score.note}</p>}
+                        {(r.score.missing || []).length > 0 && <p className="text-xs text-warn font-bold">Incomplete — missing: {r.score.missing.join(' · ')}. The total is a lower bound{r.score.band ? '' : ' — no band until the missing observations are recorded'}.</p>}
+                        {(r.score.warnings || []).length > 0 && <p className="text-xs text-warn">{r.score.warnings.join(' · ')}</p>}
+                        {r.score.note && (r.score.missing || []).length === 0 && <p className="text-xs text-ink-muted">{r.score.note}</p>}
                       </>
                     )}
                   </div>
@@ -223,7 +223,7 @@ export const CareHub: React.FC = () => {
             ) : activeTab === 'safeguarding' ? (
               <DomainTool
                 title={T['safeguarding'].title}
-                description={<>Describe a safeguarding concern — Workstation's <span className="text-vital">own</span> AI structures the right response under the Care Act 2014 (immediate-safety check, category, who to notify, what to record, consent &amp; Making Safeguarding Personal), in-house. Process guidance only — if anyone is in immediate danger, call 999.</>}
+                description={<>Describe a safeguarding concern — Workstation's <span className="text-danger">own</span> AI structures the right response under the Care Act 2014 (immediate-safety check, category, who to notify, what to record, consent &amp; Making Safeguarding Personal), in-house. Process guidance only — if anyone is in immediate danger, call 999.</>}
                 endpoint="/api/v1/care/safeguarding"
                 resultKey="guidance"
                 emergencyFirst
@@ -245,7 +245,7 @@ export const CareHub: React.FC = () => {
             ) : (
               <DomainTool
                 title={T['clinical'].title}
-                description={<>Compose a structured clinical handover — Workstation's <span className="text-vital">own</span> AI drafts it using the SBAR/ISBAR framework, in-house.</>}
+                description={<>Compose a structured clinical handover — Workstation's <span className="text-danger">own</span> AI drafts it using the SBAR/ISBAR framework, in-house.</>}
                 endpoint="/api/v1/care/handover"
                 resultKey="handover"
                 submitLabel="Compose handover"
@@ -268,32 +268,32 @@ export const CareHub: React.FC = () => {
           words: its tool, the tier and its basis, and the reviewer agent's calibration, with its rates once it has a
           run of its own. A failed read is said on its tool's line, and no tier is shown there. */}
       <Card className="p-6" data-testid="care-tiers">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">The review each tool has reached</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-3">The review each tool has reached</h3>
         <ul className="space-y-3">
           {REVIEWED.map(([tab]) => {
             const got = tiers[tab];
             const said = got?.said;
             return (
-              <li key={tab} data-testid="care-tier" className="text-[10px] text-slate-300 space-y-0.5">
-                <p data-testid="care-tier-tool" className="font-bold text-white">{T[tab].title}{said ? ` · ${said.tool}` : ''}</p>
+              <li key={tab} data-testid="care-tier" className="text-xs text-ink-secondary space-y-0.5">
+                <p data-testid="care-tier-tool" className="font-bold text-ink">{T[tab].title}{said ? ` · ${said.tool}` : ''}</p>
                 {got?.error ? (
-                  <p data-testid="care-tier-refusal" className="text-amber-300 leading-relaxed">The tier of review this tool has reached could not be read, so none is shown: {got.error}</p>
+                  <p data-testid="care-tier-refusal" className="text-warn leading-relaxed">The tier of review this tool has reached could not be read, so none is shown: {got.error}</p>
                 ) : !said ? (
-                  <p className="text-slate-600">Reading the tier of review this tool has reached…</p>
+                  <p className="text-ink-muted">Reading the tier of review this tool has reached…</p>
                 ) : (
                   <>
-                    <p data-testid="care-tier-review" className="text-slate-400 leading-relaxed">
-                      <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review reached: {said.review.label}</span>
+                    <p data-testid="care-tier-review" className="text-ink-muted leading-relaxed">
+                      <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Review reached: {said.review.label}</span>
                       {' — '}{said.review.basis}.
                     </p>
                     {said.reviewer && (
-                      <p data-testid="care-tier-reviewer" className="text-slate-400 leading-relaxed">
-                        <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
+                      <p data-testid="care-tier-reviewer" className="text-ink-muted leading-relaxed">
+                        <span className="font-black uppercase tracking-widest text-xs text-ink-secondary">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
                         {' — '}{said.reviewer.basis}.
                       </p>
                     )}
                     {said.reviewer?.rates && (
-                      <p data-testid="care-tier-reviewer-rates" className="text-slate-500 leading-relaxed">{said.reviewer.rates.basis}.</p>
+                      <p data-testid="care-tier-reviewer-rates" className="text-ink-muted leading-relaxed">{said.reviewer.rates.basis}.</p>
                     )}
                   </>
                 )}
@@ -306,20 +306,20 @@ export const CareHub: React.FC = () => {
           entry points at, in the server's sentences (status, the date read, whether within the review period) */}
       {(toolsNote || tools.length > 0) && (
         <Card className="p-6" data-testid="care-sources">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Where each tool's standard comes from</h3>
-          {toolsNote && <p data-testid="care-sources-refusal" className="text-[10px] text-amber-300">{toolsNote}</p>}
-          {sourcesBasis && <p className="text-[10px] text-slate-500 mb-3">{sourcesBasis}</p>}
+          <h3 className="text-xs font-semibold text-ink-muted mb-1">Where each tool's standard comes from</h3>
+          {toolsNote && <p data-testid="care-sources-refusal" className="text-xs text-warn">{toolsNote}</p>}
+          {sourcesBasis && <p className="text-xs text-ink-muted mb-3">{sourcesBasis}</p>}
           <ul className="space-y-2">
             {tools.map((t: any) => (
-              <li key={t.id} data-testid="care-source-tool" className="text-[10px] text-slate-300">
-                <span className="font-bold text-white">{t.name}</span>: {t.standard}
+              <li key={t.id} data-testid="care-source-tool" className="text-xs text-ink-secondary">
+                <span className="font-bold text-ink">{t.name}</span>: {t.standard}
                 {(t.sources ?? []).length === 0
-                  ? <span className="text-slate-500"> - no row of the register is named for this entry.</span>
+                  ? <span className="text-ink-muted"> - no row of the register is named for this entry.</span>
                   : (
                     <ul className="ml-4 mt-1 space-y-0.5">
                       {t.sources.map((s: any) => (
-                        <li key={s.id} data-testid="care-source-row" className="text-slate-400">
-                          <span className="font-mono text-slate-500">{s.id}</span> · {s.status_said}
+                        <li key={s.id} data-testid="care-source-row" className="text-ink-muted">
+                          <span className="font-mono text-ink-muted">{s.id}</span> · {s.status_said}
                         </li>
                       ))}
                     </ul>
@@ -331,22 +331,22 @@ export const CareHub: React.FC = () => {
       )}
       {hazardsNote && (
         <Card className="p-6" data-testid="care-hazard-refusal">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Hazard log - open</h3>
-          <p role="alert" className="text-[10px] text-amber-300">{hazardsNote}</p>
+          <h3 className="text-xs font-semibold text-ink-muted mb-1">Hazard log - open</h3>
+          <p role="alert" className="text-xs text-warn">{hazardsNote}</p>
         </Card>
       )}
       {hazards?.hazards && (
         <Card className="p-6" data-testid="care-hazard-log">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Hazard log - open</h3>
-          <p className="text-[10px] text-slate-500 mb-3">{hazards.basis}</p>
+          <h3 className="text-xs font-semibold text-ink-muted mb-1">Hazard log - open</h3>
+          <p className="text-xs text-ink-muted mb-3">{hazards.basis}</p>
           <ul className="space-y-2">
             {hazards.hazards.map((h: any) => (
-              <li key={h.id} className="text-[10px] text-slate-300" data-testid="care-hazard">
-                <span className="font-mono text-slate-500">{h.id}</span> · {h.tool} · {h.hazard} -{' '}
+              <li key={h.id} className="text-xs text-ink-secondary" data-testid="care-hazard">
+                <span className="font-mono text-ink-muted">{h.id}</span> · {h.tool} · {h.hazard} -{' '}
                 {h.guarded
-                  ? <span className="text-emerald-400">guarded: {h.how}</span>
-                  : <span className="text-amber-400">{h.guard && h.guard_present === false ? `GUARD MISSING (${h.guard}): ` : ''}{h.how}</span>}
-                {h.residual && <span className="text-slate-500"> Not covered: {h.residual}.</span>}
+                  ? <span className="text-ok">guarded: {h.how}</span>
+                  : <span className="text-warn">{h.guard && h.guard_present === false ? `GUARD MISSING (${h.guard}): ` : ''}{h.how}</span>}
+                {h.residual && <span className="text-ink-muted"> Not covered: {h.residual}.</span>}
               </li>
             ))}
           </ul>

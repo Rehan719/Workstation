@@ -12,8 +12,8 @@ const BASE = '/api/v1/agreements';
 const FIELDS = ['kind', 'term', 'break', 'repair', 'insurance', 'consent_for_use', 'consent_for_alteration'] as const;
 type Field = typeof FIELDS[number];
 const KINDS = ['licence', 'lease', 'not stated'];
-const field = 'w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200';
-const button = 'px-3 py-1.5 rounded-lg bg-slate-800 text-[10px] font-black uppercase tracking-widest text-aura disabled:opacity-40';
+const field = 'w-full p-2 rounded-lg bg-overlay border border-subtle text-xs text-ink-secondary';
+const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40';
 
 type Term = { as_stated: string; clause: string; entered_by: string; entered_at: string };
 type Row = { id: string; names?: string[]; page?: string; read_on?: string; read_by?: string; not_read?: string;
@@ -57,36 +57,36 @@ export default function PremisesPanel({ agreementId, premises, ended, onRecorded
 
   return (
     <div className="space-y-1" data-testid="premises-panel">
-      <p className="text-[11px] font-black text-slate-100">Premises: the right to occupy, as the document states it</p>
+      <p className="text-xs font-black text-ink-secondary">Premises: the right to occupy, as the document states it</p>
       {!premises.recorded ? (
-        <p data-testid="premises-none" className="text-[11px] text-slate-500">{premises.said}</p>
+        <p data-testid="premises-none" className="text-xs text-ink-muted">{premises.said}</p>
       ) : (
         <>
-          <p data-testid="premises-version" className="text-[10px] text-slate-400">
+          <p data-testid="premises-version" className="text-xs text-ink-muted">
             {`The premises record as it stands is version ${premises.version} (${premises.hash}).${(premises.history ?? []).length ? ` ${(premises.history ?? []).length} earlier version(s) kept.` : ''}`}
           </p>
           <ul className="space-y-1">
             {FIELDS.map(k => {
               const t = premises.terms?.[k];
               return t ? (
-                <li key={k} data-testid="premises-term" className="text-[11px] text-slate-300">
+                <li key={k} data-testid="premises-term" className="text-xs text-ink-secondary">
                   {`${label(k)}: ${t.as_stated} (${t.clause}), entered by ${t.entered_by} at ${t.entered_at}.`}
                 </li>
               ) : (
-                <li key={k} data-testid="premises-not-entered" className="text-[11px] text-slate-500">
+                <li key={k} data-testid="premises-not-entered" className="text-xs text-ink-muted">
                   {`${label(k)}: `}{premises.not_entered_said}
                 </li>
               );
             })}
           </ul>
-          <p data-testid="premises-basis" className="text-[10px] text-slate-500">{premises.basis}</p>
+          <p data-testid="premises-basis" className="text-xs text-ink-muted">{premises.basis}</p>
           {premises.renewal && (
             <div className="space-y-1" data-testid="premises-renewal">
-              <p data-testid="premises-renewal-basis" className="text-[10px] text-amber-300">{premises.renewal.basis}</p>
-              {premises.renewal.said && <p data-testid="premises-renewal-unread" className="text-[10px] text-rose-300">{premises.renewal.said}</p>}
+              <p data-testid="premises-renewal-basis" className="text-xs text-warn">{premises.renewal.basis}</p>
+              {premises.renewal.said && <p data-testid="premises-renewal-unread" className="text-xs text-danger">{premises.renewal.said}</p>}
               <ul className="space-y-1">
                 {premises.renewal.rows.map(row => (
-                  <li key={row.id} data-testid="premises-source" className="text-[10px] text-slate-400">
+                  <li key={row.id} data-testid="premises-source" className="text-xs text-ink-muted">
                     {row.said ? `${row.id}: ${row.said}` : `${(row.names ?? [row.id]).join('; ')}: read on ${row.read_on} at ${row.page}${row.recently_checked ? '' : ` (${row.checked_basis})`}. `}
                     {!row.said && <span data-testid="premises-source-not-read">{row.not_read}</span>}
                   </li>
@@ -119,7 +119,7 @@ export default function PremisesPanel({ agreementId, premises, ended, onRecorded
           </button>
         </div>
       )}
-      {err && <p data-testid="premises-error" className="text-[11px] text-rose-300">{err}</p>}
+      {err && <p data-testid="premises-error" className="text-xs text-danger">{err}</p>}
     </div>
   );
 }

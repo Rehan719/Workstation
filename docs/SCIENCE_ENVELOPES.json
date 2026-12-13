@@ -1,0 +1,32 @@
+{
+  "about": "W2318 (merged round G15; P10.20 clause 3) - THE DECLARED ENVELOPE OF EACH SCIENCE JOB KIND. A computation (a declared model's run, or a statistics method) runs in a contained child process (agentic_core/sandbox/contain.py, the science profile below: an argv list, an environment built from nothing, the CPU and address-space limits on POSIX, a wall-time timeout everywhere) and is stopped when it passes a limit, the run saying which. The machine has 1 GiB of memory and the platform's own process holds part of it, so a child's address space is held well under that. CPU only: no GPU, no cloud and no HPC is used or offered. 'inline' runs in the person's request; 'long' is queued as the job kind science_compute (agentic_core/organism/jobs.py), whose switch auto_science_compute is the Owner's and OFF by default, and is cancellable. On Windows only the wall time is enforced (contain.py says so in each run's limits).",
+  "machine_memory_mb": 1024,
+  "network": "none",
+  "sandbox": "review 1 (G15): every child runs under the sandbox's best-effort block (agentic_core/sandbox/sitecustomize_block.py, its audit hook loaded before the child reads its request or imports the tree) with WS_SANDBOX_NET=none: no connection, bind, datagram or name lookup, the loopback included; the live tree, the data root and the real home denied by their real paths (no way out through '..' or a link); writes only in the run's own work folder; no shell and no program but Python. The child reads agentic_core/ through a link and the benchmark table, and refuses to compute unless it finds the block loaded with the network none. It is a block, never isolation. It runs no code of a person or a request: only model.py's fold over its accepted grammar or one of stats.py's named methods.",
+  "profiles": {
+    "inline": {
+      "wall_seconds": 30,
+      "cpu_seconds": 30,
+      "address_mb": 512,
+      "said": "in the request: at most 30 s of wall time, 30 s of CPU and 512 MB of address space"
+    },
+    "long": {
+      "job_kind": "science_compute",
+      "wall_seconds": 3600,
+      "cpu_seconds": 3600,
+      "address_mb": 512,
+      "said": "queued as science_compute (off until the Owner turns auto_science_compute on): at most 3600 s of wall time, 3600 s of CPU and 512 MB of address space; cancellable"
+    }
+  },
+  "kinds": {
+    "model": {
+      "what": "a declared model run through agentic_core/science/model.py (P10.19): an ODE integrated or an algebraic model evaluated",
+      "profiles": ["inline", "long"]
+    },
+    "stats": {
+      "what": "one declared statistics method of agentic_core/science/stats.py (P10.18)",
+      "profiles": ["inline", "long"]
+    }
+  },
+  "not_offered": ["GPU", "cloud", "HPC"]
+}

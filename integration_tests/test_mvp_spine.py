@@ -975,9 +975,9 @@ def test_composition_lifecycle_params_and_gate(client):
     assert warned["usage_area_supported"] is False            # the structural signal is surfaced…
     assert warned["quality_warning"] and "usage area" in warned["quality_warning"]   # …and explained
     assert warned.get("real_resource_runs") is not None       # …but the run was NOT blocked
-    assert client.delete(f"/api/v1/resources/compositions/{cid}").json()["deleted"] == cid
+    assert _typed_delete(client, f"/api/v1/resources/compositions/{cid}").json()["deleted"] == cid
     assert client.get(f"/api/v1/resources/compositions/{cid}").status_code == 404
-    client.delete(f"/api/v1/resources/compositions/{bad['id']}")   # tidy the second design
+    _typed_delete(client, f"/api/v1/resources/compositions/{bad['id']}")   # tidy the second design
 
 
 def test_marketplace_attribution_owner_scoped(client, monkeypatch):
@@ -1010,12 +1010,14 @@ def test_marketplace_attribution_owner_scoped(client, monkeypatch):
     lid = l1["id"]
     assert client.patch(f"/api/v1/marketplace/listings/{lid}",
                         json={"price_wst": 1}, headers=hb).status_code == 404
-    assert client.delete(f"/api/v1/marketplace/listings/{lid}", headers=hb).status_code == 404
+    assert _typed_delete(client, f"/api/v1/marketplace/listings/{lid}", headers=hb).status_code == 404
     assert client.patch(f"/api/v1/marketplace/listings/{lid}",
                         json={"price_wst": 12}, headers=ha).status_code == 200
-    assert client.patch(f"/api/v1/marketplace/listings/{lid}",
-                        json={"creator_id": "hax"}, headers=ha).json()["creator_id"] == "w311a"
-    client.delete(f"/api/v1/marketplace/listings/{lid}", headers=ha)
+    #  CHANGED ON PURPOSE (W1796, merged round G14; P5.14 clause 5): an attribution field is refused by name, not dropped
+    _r1796 = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"creator_id": "hax"}, headers=ha)
+    assert _r1796.status_code == 422 and "creator_id" in _r1796.json()["detail"], _r1796.text[:200]
+    assert client.get(f"/api/v1/marketplace/listings/{lid}", headers=ha).json()["creator_id"] == "w311a"
+    _typed_delete(client, f"/api/v1/marketplace/listings/{lid}", headers=ha)
 
 
 def test_taxonomy_is_canonical():
@@ -2182,7 +2184,7 @@ def test_composition_runs_persist_feed_selection_and_move_the_plan(client):
     assert [x["resource"] for x in runs[0]["real_resources"]] == ["petri_dish"]
     ops = client.get("/api/v1/operations/rankings").json()["rankings"]
     assert any(str(x["resource"]) == "fabric:petri_dish" for x in ops)   # facility outcomes accrued
-    client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+    _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
 
 def test_every_generated_vsb_carries_board_and_economy(client):
@@ -5952,8 +5954,10 @@ def test_marketplace_screened_and_birth_verdict_substance_aware(client):
     again = client.patch(f"/api/v1/marketplace/listings/{lid}", json={
         "description": "now with interest-bearing riba loans and casino gambling"}).json()
     assert again.get("status") == "held"                      # a failing edit re-holds
-    direct = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"status": "active"}).json()
-    assert direct.get("status") == "held"                     # never patchable around the screen
+    #  CHANGED ON PURPOSE (W1796, merged round G14): the status is refused by name, never patched around the screen
+    direct = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"status": "active"})
+    assert direct.status_code == 422 and "status" in direct.json()["detail"], direct.text[:200]
+    assert client.get(f"/api/v1/marketplace/listings/{lid}").json().get("status") == "held"
     est = client.post("/api/v1/genesis/establish", json={
         "problem": "Launch an interest-based riba lending desk with casino gambling revenue",
         "name": "Crescent Community Services", "ship_output": False}).json()
@@ -5989,7 +5993,7 @@ def test_resource_fabric_designs_tenant_scoped(client, monkeypatch):
     assert client.get(f"/api/v1/resources/compositions/{cid}", headers=B).status_code == 404
     assert client.put(f"/api/v1/resources/compositions/{cid}",
                       json={"name": "hijack"}, headers=B).status_code == 404
-    assert client.delete(f"/api/v1/resources/compositions/{cid}", headers=B).status_code == 404
+    assert _typed_delete(client, f"/api/v1/resources/compositions/{cid}", headers=B).status_code == 404
     assert client.post(f"/api/v1/resources/compositions/{cid}/run",
                        json={"objective": "x"}, headers=B).status_code == 404
     assert client.get(f"/api/v1/resources/compositions/{cid}", headers=A).status_code == 200
@@ -6842,7 +6846,7 @@ def test_user_workspace_store(client):
     assert len(rec["versions"]) == 5, f"version cap not enforced ({len(rec['versions'])})"
 
     # the delete control clears the server copy
-    d = client.delete("/api/v1/user/workspace")
+    d = _typed_delete(client, "/api/v1/user/workspace")
     assert d.status_code == 200 and d.json()["cleared"] is True
     assert client.get("/api/v1/user/workspace").json()["count"] == 0
 
@@ -8306,7 +8310,7 @@ def test_w428_profile_round_trip_and_delete(client):
     from agentic_core.ai.user_context import load_preamble
     assert load_preamble("default") == saved["preamble_preview"]
 
-    client.delete("/api/v1/user/profile")
+    _typed_delete(client, "/api/v1/user/profile")
     assert client.get("/api/v1/user/profile").json()["preamble_preview"] == ""
     assert load_preamble("default") == "", "delete must actually stop it reaching prompts"
 
@@ -9775,21 +9779,23 @@ def test_w444_residual_clusters_hardened_and_honest(client):
     #    an unsold one deletes cleanly
     from agentic_core.api.marketplace import _load as _ml, _save as _ms
     _l = _ml(lid); _l.sales_count = 1; _ms(_l)
-    d1 = client.delete(f"/api/v1/marketplace/listings/{lid}").json()
+    d1 = _typed_delete(client, f"/api/v1/marketplace/listings/{lid}").json()
     assert d1["retired_to_draft"] == lid and d1["deleted"] is None
     # refuter catch (reproduced): the retired draft stayed PURCHASABLE by id — selling and
     # charging WST after its owner deleted it. Anything not 'active' is not for sale.
     pd = client.post(f"/api/v1/marketplace/listings/{lid}/purchase", json={"quantity": 1})
     assert pd.status_code == 409 and "not offered for sale" in pd.json()["detail"]
     # refuter catch: origin is PROVENANCE — a patch cannot forge 'catalog' onto a user listing
-    og = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"origin": "catalog"}).json()
-    assert og["origin"] != "catalog"
+    #  CHANGED ON PURPOSE (W1796, merged round G14): the provenance field is refused by name, not dropped
+    og = client.patch(f"/api/v1/marketplace/listings/{lid}", json={"origin": "catalog"})
+    assert og.status_code == 422 and "origin" in og.json()["detail"], og.text[:200]
+    assert client.get(f"/api/v1/marketplace/listings/{lid}").json()["origin"] != "catalog"
     # refuter catch: an empty description is a legal stored state — the valuation refuses on
     # the FLOOR (503), never on an innocent empty field (422)
     ve = client.post("/api/v1/marketplace/value", json={"title": "T", "description": ""})
     assert ve.status_code == 503
     _l = _ml(lid); _l.sales_count = 0; _ms(_l)
-    d2 = client.delete(f"/api/v1/marketplace/listings/{lid}").json()
+    d2 = _typed_delete(client, f"/api/v1/marketplace/listings/{lid}").json()
     assert d2["deleted"] == lid
 
     # 6. XAI inputs are bounded to SM-2's actual domain (quality 0-5 etc.)
@@ -20110,7 +20116,10 @@ def test_w488_the_page_and_the_api_say_the_same_thing(client):
     # ── FU-149 (S13.3): the tooltip names what the button opens ─────────────────────────────────
     fc = (root / "apps/workstation-superapp/src/components/layout/FourthColumn.tsx").read_text(encoding="utf-8")
     assert 'title="External AI Agents"' not in fc
-    assert 'title="In-house assistant' in fc
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12): the rail and the tabs are the one dock's (Dock.tsx)
+    dk = (root / "apps/workstation-superapp/src/components/layout/Dock.tsx").read_text(encoding="utf-8")
+    assert "External AI Agents" not in dk
+    assert "title: \"In-house assistant — served by Workstation's own fabric\"" in dk
 
     # ── FU-150 (S5.7): the page does not claim provisioning the API denies ──────────────────────
     bto_api = (root / "agentic_core/catalog/bto.py").read_text(encoding="utf-8")
@@ -21396,7 +21405,11 @@ def test_w492_the_page_says_what_the_engine_said(client):
     # forced: with nothing installed, the answer is the floor — not the env fallback name
     with _mock492.patch.object(_mr, "active_local_models", lambda: []):
         assert _mr.effective_default_local() is None
-        assert _mr.configured_default_local()          # the configured NAME is still nameable
+        #  CHANGED ON PURPOSE (G20, W2507): no default name is in code; a name the Owner configures is still nameable
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": "w492-configured"}):
+            assert _mr.configured_default_local() == "w492-configured"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": ""}):
+            assert _mr.configured_default_local() is None
     # W492 refutation — the first fix presence-checked only the ENV branch, so a PROMOTED model that
     # had been uninstalled was still returned as what serves. Both branches, forced.
     with _mock492.patch.object(_mr, "lifecycle_state", lambda: {"default_local": "ghost-model"}):
@@ -21411,8 +21424,13 @@ def test_w492_the_page_says_what_the_engine_said(client):
     assert "is installed and serves" in _sb492("real", None, "real", ["real"])
     # an ATTEMPT may still use the configured name; only the REPORT must say the floor
     from agentic_core.ai.gateway import gateway as _gw
+    #  CHANGED ON PURPOSE (G20, W2507): with no default name in code, the attempt uses the configured name even when it
+    #  is not installed; with none configured and none installed there is no name to attempt (never an invented one)
     with _mock492.patch.object(_mr, "active_local_models", lambda: []):
-        assert _gw._effective_ollama_model, "the attempt path lost its model name"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": "w492-configured"}):
+            assert _gw._effective_ollama_model == "w492-configured", "the attempt path lost its model name"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": ""}):
+            assert not _gw._effective_ollama_model, "an attempt invented a model name"
     nai = (app / "pages/developers/NativeAI.tsx").read_text(encoding="utf-8")
     assert nai.count('data-testid="serving-default"') == 2   # BOTH branches: installed, and the floor
     assert '<span data-testid="serving-default" title={lifecycle.serving_basis}>' in nai
@@ -22936,7 +22954,10 @@ def test_w496_a_default_is_not_a_decision(client, monkeypatch, tmp_path):
     _cc = (root / "packages/ui/src/CommandCenter.tsx").read_text(encoding="utf-8")
     assert "Cognitive durability optimization in progress" not in _cc
     assert "RL-Powered Suggestions" not in _cc              # nothing learns this suggestion
-    assert "greys this dock" in _cc                          # it says what the click did
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.11; MQ34 ruled 4 Dec): the click that only greyed this dock's
+    #  launcher is gone with the header's mode selector (a control that did nothing); the suggestion stays fixed text
+    assert "greys this dock" not in _cc and "handleApplyRest" not in _cc and "Apply REST Mode" not in _cc
+    assert "this suggestion is illustrative, not a reading" in _cc   # it says what it is
 
     # ── FU-258: an unattributed write is recorded and recalled by nobody ───────────────────────────
     from agentic_core.ai.memory import memory as _mem
@@ -25577,7 +25598,7 @@ def test_w505_p23_avatar_and_profile_honesty(client):
     finally:
         #  W748 (FU-676) - AND THE PROFILE THIS TEST SAVED IS CLEARED, pass or fail, back to the empty profile it made
         #  at its start. It was left saved, so a later test in this worker reading "no profile" read this one.
-        _clr = client.delete("/api/v1/user/profile")
+        _clr = _typed_delete(client, "/api/v1/user/profile")
         assert _clr.status_code == 200, ("the saved profile was not cleared, so it is left for later tests", _clr.status_code)
 
     # ── 4 (display) + 5: the two surfaces ──
@@ -39170,12 +39191,17 @@ def test_w583_p325_what_the_platform_records_when_it_fails(client, tmp_path):
     _req583 = (_root583 / "requirements.txt").read_text(encoding="utf-8", errors="replace")
     #  W583 — ANCHORED TO THE LINE START. `"opentelemetry-api" in text` is satisfied by
     #  `_opentelemetry-api`, so a renamed pin passed the first cut — a substring is not a declaration.
-    for _pin583 in ("opentelemetry-api", "opentelemetry-sdk"):
+    #  W3404 (FU-2502) - changed on purpose: the Owner's ruling of 2026-12-12 (about 17:20 UTC) removed chromadb, and
+    #  opentelemetry-sdk, Required-by chromadb alone, left the lock with it (poetry lock, every other version kept).
+    #  opentelemetry-api is still Required-by anthropic, so its pin is still held; the sdk's is held ABSENT, so the
+    #  lock's export never carries a package nothing requires
+    for _pin583 in ("opentelemetry-api",):
         assert _re583.search(r"(?m)^" + _re583.escape(_pin583) + r"[=<>~\s]", _req583), (
-            "a pin this item explicitly excludes was removed. `pip show` reports it Required-by chromadb, "
-            "which pyproject.toml still declares (and opentelemetry-api by anthropic), and a lock "
-            "lists transitive dependencies BY DESIGN - removing one breaks the install rather than tidying "
+            "a pin this item explicitly excludes was removed. `pip show` reports it Required-by anthropic, and a "
+            "lock lists transitive dependencies BY DESIGN - removing one breaks the install rather than tidying "
             "it", _pin583)
+    assert not _re583.search(r"(?m)^(chromadb|opentelemetry-sdk)[=<>~\s]", _req583), (
+        "chromadb or opentelemetry-sdk is pinned again, though FU-2502 removed chromadb and nothing else requires the sdk")
 
 
 def test_w582_an_area_with_no_owner_is_retired_and_a_deliberation_names_its_real_cause(tmp_path):
@@ -40097,8 +40123,11 @@ def test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told(c
             ("put_profile", lambda: _uw577.put_profile(
                 _uw577.ProfilePut(owner_id="w577-owner"),
                 {"id": "w577-owner", "user_id": "w577-owner", "owner_id": "w577-owner"})),
+            #  CHANGED ON PURPOSE (W1797, merged round G14): the delete is sent with its words typed back, so the
+            #  store's own refusal (503) is what answers it
             ("clear_profile", lambda: _uw577.clear_profile(
-                "w577-owner", {"id": "w577-owner", "user_id": "w577-owner", "owner_id": "w577-owner"})),
+                "w577-owner", {"id": "w577-owner", "user_id": "w577-owner", "owner_id": "w577-owner"},
+                confirm="delete my profile")),
     ):
         try:
             _aio577.run(_req577())
@@ -47924,7 +47953,7 @@ def test_w627_p225_establish_subject_kpi_and_quarantine(client, monkeypatch):
     _r2 = client.post("/api/v1/marketplace/listings", json={
         "name": "w627 priced probe", "price_wst": 25, "vsb_id": _vid})
     assert _r2.status_code == 200, ("a fully-measured entity is refused", _r2.text[:300])
-    client.delete(f"/api/v1/marketplace/listings/{_r2.json()['id']}")
+    _typed_delete(client, f"/api/v1/marketplace/listings/{_r2.json()['id']}")
     assert client.post("/api/v1/marketplace/listings", json={
         "name": "w627 personal listing", "price_wst": 5}).status_code == 200, (
         "a listing that names no entity releases no entity's work and must not be KPI-gated")
@@ -48777,7 +48806,7 @@ def test_w637_every_writer_stamps_what_it_wrote_and_no_gate_counts_a_placeholder
     #  W748 (FU-676) - THAT DIAGNOSIS DID NOT HOLD: every xdist worker has its own DATA_DIR (conftest, W507), so no other
     #  worker reaches this store. The profile on disk was left by test_w505_p23 in this same worker; it now clears it,
     #  and the line below keeps this reading independent of it either way.
-    client.delete("/api/v1/user/profile")
+    _typed_delete(client, "/api/v1/user/profile")
     _np638 = client.post("/api/v1/education/feedback", json={
         "student_work": "An essay on the causes of the First World War.", "subject": "History"}).json()
     _state_none638 = (_np638.get("ai_provenance") or {}).get("profile_state")
@@ -48799,7 +48828,7 @@ def test_w637_every_writer_stamps_what_it_wrote_and_no_gate_counts_a_placeholder
             "the profile verdict is the same with and without a saved profile, so it reports nothing",
             _state_none638, _ap638.get("profile_state"))
     finally:
-        client.delete("/api/v1/user/profile")
+        _typed_delete(client, "/api/v1/user/profile")
 
     # ── FU-588. THE TRANSLATION REFUSAL POINTS AT NO ROUTE IT DOES NOT SERVE ────────────────────
     _sacred638 = client.get("/api/v1/qep/translation/status").json().get("sacred_text", "")
@@ -49816,7 +49845,7 @@ def test_w640_the_instrument_cell_proposes_checks_and_verifies_and_runs_nothing(
         client.post(f"/api/v1/resources/compositions/{_cid}/run", json={"objective": "read the organism"})
         assert _attempts == [_victim, _stand_ins[0]], ("a failed stand-in was itself replaced", _attempts)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{_cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{_cid}")
     #  an ENGINE that raises is never stood in for
     _engine = next(r["id"] for r in _fab._REGISTRY if _fab._resource_kind(r["id"]) == "facility_run" and r["id"] in _real)
     _attempts.clear()
@@ -49829,7 +49858,7 @@ def test_w640_the_instrument_cell_proposes_checks_and_verifies_and_runs_nothing(
         client.post(f"/api/v1/resources/compositions/{_cid2}/run", json={"objective": "x"})
         assert _attempts == [_engine], ("an engine run that raised was given a stand-in", _attempts)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{_cid2}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{_cid2}")
     monkeypatch.setattr(_fab, "_run_real_resource_handler", _real_handler)
     #  the ceiling is enforced BEFORE anything runs
     monkeypatch.setattr(_cell, "MAX_STAGES", 0)
@@ -49840,7 +49869,7 @@ def test_w640_the_instrument_cell_proposes_checks_and_verifies_and_runs_nothing(
         _over = client.post(f"/api/v1/resources/compositions/{_cid3}/run", json={"objective": "x"})
         assert _over.status_code == 422 and "Nothing was run" in _over.text, (_over.status_code, _over.text[:200])
     finally:
-        client.delete(f"/api/v1/resources/compositions/{_cid3}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{_cid3}")
     monkeypatch.undo()
 
     #  and the CELL itself still runs and saves nothing
@@ -50545,7 +50574,7 @@ def test_w645_a_choice_survives_being_saved_and_a_row_says_what_actually_ran(cli
             _st2 = _st2.get("stages") or (_st2.get("swarm") or {}).get("stages")
             assert _st2[0].get("model") == "native", ("the update path dropped the stage's model", _st2)
     finally:
-        client.delete(f"/api/v1/resources/swarm/{_sid}")
+        _typed_delete(client, f"/api/v1/resources/swarm/{_sid}")
 
     # ── FU-647: an output type nothing generates is refused, and leaves nothing ─────────────────
     import agentic_core.synthesis.api as _syn
@@ -55738,7 +55767,9 @@ def test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists(client, monkeypa
     assert _hf["hypotheses_raw"] == ["a frame with no such lines"] and _hf["hypotheses_text"] == "a frame with no such lines", _hf
     monkeypatch.undo()
     _sh = _page("pages/domains/ScienceHub.tsx")
-    _tool = _between(_sh, "{activeTab === 'hypothesis' ? (", ") : activeTab === 'design' ? (")
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15 put its four new tabs ahead of the hypothesis tab in the
+    #  page's chain, so the tab opens as ") : activeTab === 'hypothesis' ? (", no longer with "{"; the same element
+    _tool = _between(_sh, " activeTab === 'hypothesis' ? (", ") : activeTab === 'design' ? (")
     assert re.search(r"<DomainTool\s+title=\{T\['hypothesis'\]\.title\}", _tool), "the tab does not mount the registry's tool"
     assert 'endpoint="/api/v1/science/hypothesis"' in _tool and 'resultKey="hypotheses_text"' in _tool
     assert "setActiveTab('hypothesis')" in _sh and "form('hypothesis', 'Hypothesis Generator'," in _page("lib/toolRegistry.ts")
@@ -58400,9 +58431,9 @@ def test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_
     finally:
         monkeypatch.undo()
         for _c in _made_comps:
-            client.delete(f"/api/v1/resources/compositions/{_c}")
+            _typed_delete(client, f"/api/v1/resources/compositions/{_c}")
         for _s in _made_swarms:
-            client.delete(f"/api/v1/resources/swarm/{_s}")
+            _typed_delete(client, f"/api/v1/resources/swarm/{_s}")
 
 
 def test_p3d_r10_a_declared_need_is_checked_and_an_undeclared_one_reads_not_declared(client, monkeypatch):
@@ -58993,7 +59024,7 @@ def test_lgc_spec_a_kept_proposal_is_immutable_versioned_linked_to_its_run_and_r
     finally:
         monkeypatch.undo()
         for _cid in _comps:
-            client.delete(f"/api/v1/resources/compositions/{_cid}")
+            _typed_delete(client, f"/api/v1/resources/compositions/{_cid}")
         for _p_, _b_ in _held.items():
             if _b_ is None:
                 if _p_.exists():
@@ -59801,8 +59832,14 @@ def test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_nev
         return next(n for n in _cell.needs_check(rid)["needs"] if n["kind"] == kind)
 
     def _built(rid, tag, **kw):
-        return _fab._R(rid, "Dec probe", "digital_resource", "probe", "a probe", [tag], {}, f"/api/v1/{rid}",
-                       ["synthesis"], **kw)
+        r = _fab._R(rid, "Dec probe", "digital_resource", "probe", "a probe", [tag], {}, f"/api/v1/{rid}",
+                    ["synthesis"], **kw)
+        #  W2500 (G09): every registration is given its five lab fields at import (resource_fabric.lab_fields), so a
+        #  probe gets them too; the only declaration a probe leaves out is the one under test here, its needs.
+        #  G20 (FU-2689, P12.1 clause 1) - every registration now declares one of data_class.py's classes in the
+        #  fabric's contract table, which a probe has no row in, so it declares its class here as a row would: it
+        #  carries what a person typed for the request (person_entered)
+        return {**r, **_fab.lab_fields(r), "data_class": "person_entered"}
 
     # == 1. EVERY REGISTRATION DECLARES; AN ABSENT DECLARATION IS REFUSED AT IMPORT, BY NAME =============
     assert [r["id"] for r in _fab._REGISTRY if not isinstance(r.get("needs"), list)] == [], (
@@ -63777,7 +63814,7 @@ def test_w686_every_answer_that_carries_a_learners_id_says_the_id_is_not_a_verif
         assert _r1908.status_code == 200 and _r1908.json().get("uid") == uid, _r1908.text[:200]
         assert _r1908.json().get("identity_verified") is False and _r1908.json().get("identity_basis") in said, (
             _r1908.request.url.path, _r1908.text[:200])
-    for _r852 in (client.get(f"/api/v1/qep/learner/{uid}/export"), client.delete(f"/api/v1/qep/learner/{uid}")):
+    for _r852 in (client.get(f"/api/v1/qep/learner/{uid}/export"), _typed_delete(client, f"/api/v1/qep/learner/{uid}")):
         assert _r852.status_code == 409 and set(_r852.json()) == {"detail"}, ("with sign-in off a learner route "
                                                                               "handed out or removed a record", _r852.text[:200])
     #  the one learner route that answers with no id is the refused award, and it carries nothing of a learner
@@ -67518,7 +67555,7 @@ def test_w728_a_saved_composition_is_never_lost_to_a_store_that_could_not_be_rea
         torn = store.read_bytes()
         for call in (lambda: client.post("/api/v1/resources/compose", json={"name": "w728 third", "resource_ids": ["vsb_org_swarm"], "usage_area": "general"}),
                      lambda: client.put(f"/api/v1/resources/compositions/{a}", json={"name": "w728 renamed"}),
-                     lambda: client.delete(f"/api/v1/resources/compositions/{a}")):
+                     lambda: _typed_delete(client, f"/api/v1/resources/compositions/{a}")):
             r = call()
             assert r.status_code == 503 and "nothing was written" in r.json()["detail"], (r.status_code, r.text[:200])
             assert store.read_bytes() == torn, "a writer replaced a store it could not read"
@@ -70190,6 +70227,12 @@ def test_w748_no_test_leaves_the_single_users_profile_saved(client):
                        for _tg_w748 in _n_w748.targets if isinstance(_tg_w748, _ast_w748.Name)}
         _puts_w748, _clears_w748 = [], []
         for _n_w748 in _ast_w748.walk(_tree_w748):
+            #  CHANGED ON PURPOSE (W1797, merged round G14): a clear sent through _typed_delete (its words typed back)
+            if (isinstance(_n_w748, _ast_w748.Call) and isinstance(_n_w748.func, _ast_w748.Name)
+                    and _n_w748.func.id == "_typed_delete" and len(_n_w748.args) > 1
+                    and isinstance(_n_w748.args[1], _ast_w748.Constant) and _n_w748.args[1].value == _route_w748):
+                _clears_w748.append(_n_w748.lineno)
+                continue
             if not (isinstance(_n_w748, _ast_w748.Call) and isinstance(_n_w748.func, _ast_w748.Attribute)):
                 continue
             _a0_w748 = (_n_w748.args[0].value if _n_w748.args and isinstance(_n_w748.args[0], _ast_w748.Constant)
@@ -70669,6 +70712,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/audit_surface_census.py", "scripts/auth_perimeter.py", "scripts/coupling.py",
                     "scripts/privacy_check.py", "scripts/row_components.py", "scripts/truth_sweep_inventory.py",
                     #  W809 (FU-1154) - the other six
+                    #  CHANGED ON PURPOSE (W1830, merged round G14, 2026-12-12): the fact census refuses a run with no
+                    #  fact or no surface ("examined nothing", exit 2)
+                    "scripts/fact_census.py",
                     "scripts/pass_set_diff.py", "scripts/readme_figures.py", "scripts/render_fidelity_ledger.py",
                     "scripts/screen_phrasings.py", "scripts/prune_test_entities.py",
                     "scripts/quarantine_test_entities.py",
@@ -70815,7 +70861,15 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/build_tokens.py": "renders docs/DESIGN_TOKENS.json into tokens.css (--check exits 1 when it is stale)",
         #  CHANGED ON PURPOSE (G05, W2309, 2026-12-11): a generator; with no labelled set it writes "uncalibrated"
         "scripts/science_calibrate.py": "writes docs/SCIENCE_CALIBRATION.json from the data root's labelled set "
-                                        "(--check exits 1 on typed figures or figures with no set)"}
+                                        "(--check exits 1 on typed figures or figures with no set)",
+        #  CHANGED ON PURPOSE (W2408, merged round G12, D06, 2026-12-12): a codemod, not a census; its dry run lists each
+        #  literal it would change and each it skips, and --check exits 1 while a dry run would change anything
+        "scripts/token_codemod.py": "rewrites page wave 1's class strings by the token file's roles (--check exits 1 "
+                                    "while a dry run would change anything)",
+        #  CHANGED ON PURPOSE (G09, W3012, 2026-12-12): a generator of one worker lock from what is present (nothing
+        #  fetched); its check reads every lock whole and exits 1 naming one that is not
+        "scripts/worker_lock.py": "writes one locks/worker/<lib>.txt from what is present, pending otherwise "
+                                  "(check exits 1 on a lock not read whole)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -73695,7 +73749,7 @@ def test_w829_a_composition_run_and_a_vsb_scoped_cascade_book_their_work_to_the_
         assert all(s[1] is None for s in nested), ("a facility row inside a composition run booked the entity a "
                                                    "second time", seen)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
     # ── 2. A CASCADE SCOPED TO A VSB, called holding no user (as the repository cascade and a delivery call it)
     _vsb829._save_vsb({"vsb_id": "vsb-w829", "name": "W829 Probe", "owner_id": "w829-owner"})
@@ -73840,7 +73894,7 @@ def test_w832_a_runs_checks_can_state_what_served_a_stage_how_long_it_took_and_i
         assert states == ["met", "unmet"], ("a real run's recorded duration was not read through /cell/verify",
                                             v.json()["criteria"])
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
 
 def test_w833_a_retired_entity_can_be_restored_through_change_control(client):
@@ -74047,7 +74101,7 @@ def test_w835_every_facility_run_says_what_its_engine_persists(client, monkeypat
         r = client.post(f"/api/v1/resources/compositions/{comp['id']}/run", json={"objective": "w835 probe"})
         assert r.status_code == 200, r.text[:300]
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
     assert "petri" in labels, ("the petri dish is declared to seal a QMS record and its run sealed none", labels)
 
 
@@ -74158,7 +74212,7 @@ def test_w838_each_kind_of_stored_output_carries_the_eight_items_of_one_evidence
         run = next(x for x in client.get("/api/v1/resources/compositions/runs").json()["runs"]
                    if x["run_id"] == r.json()["run_id"])
     finally:
-        client.delete(f"/api/v1/resources/compositions/{comp['id']}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{comp['id']}")
 
     est = client.post("/api/v1/genesis/establish", json={
         "problem": "W838 a village bakery", "domain": "enterprise", "owner_id": "w838-owner", "name": "W838 Bakery",
@@ -74294,6 +74348,10 @@ def test_w841_a_model_is_made_the_serving_default_on_an_evaluation_of_that_build
     reported as tied to no build. The decision reads the lifecycle's own evaluations and never the on-demand runs."""
     from agentic_core.ai.native import model_resource as _mr841
     from agentic_core.api import native_ai as _na841
+    #  CHANGED ON PURPOSE (G20, W2508 and W3006's rider): a promotion also needs environment runs of the slot and the
+    #  incumbent and a person's capability.promote approval (test_g20_models drives that gate); this guard holds W841's
+    #  own clause, the evaluation of the build, with the later gate stood in as passed
+    monkeypatch.setattr(_na841, "_promotion_gate2508", lambda req, dg, user: None)
 
     lp = _mr841._lifecycle_path()
     saved = lp.read_bytes() if lp.exists() else None
@@ -75035,7 +75093,7 @@ def test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and
     import agentic_core.religious_domain.api as _qep852
 
     off_e = client.get("/api/v1/qep/learner/w852-anyone/export")
-    off_d = client.delete("/api/v1/qep/learner/w852-anyone")
+    off_d = _typed_delete(client, "/api/v1/qep/learner/w852-anyone")
     assert off_e.status_code == 409 and off_d.status_code == 409, (off_e.text[:200], off_d.text[:200])
     assert "tied to no person" in off_e.json()["detail"], off_e.json()
 
@@ -75066,18 +75124,18 @@ def test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and
     assert e["gamification"] is None and "no award record" in e["basis"], e["basis"]
 
     assert client.get("/api/v1/qep/learner/w852a/export", headers=hb).status_code == 404
-    assert client.delete("/api/v1/qep/learner/w852a", headers=hb).status_code == 404
+    assert _typed_delete(client, "/api/v1/qep/learner/w852a", headers=hb).status_code == 404
     assert client.get("/api/v1/qep/learner/w852a/export", headers=ha).json()["hifz"], "another's refused delete removed it"
 
     aside = _qep852._hifz_path("w852a").with_name("w852a.corrupt-w852.json")
     aside.write_text("{}", encoding="utf-8")                       # a copy a corrupt read set aside
-    gone = client.delete("/api/v1/qep/learner/w852a", headers=ha)
+    gone = _typed_delete(client, "/api/v1/qep/learner/w852a", headers=ha)
     assert gone.status_code == 200 and gone.json()["deleted"] is True, gone.text[:300]
     assert "memorisation record" in gone.json()["removed"] and not _qep852._hifz_path("w852a").exists()
     assert not aside.exists(), "a copy of the learner's record set aside after a corrupt read was kept"
     after = client.get("/api/v1/qep/learner/w852a/export", headers=ha).json()
     assert after["hifz"] is None and after["gamification"] is None, after
-    again = client.delete("/api/v1/qep/learner/w852a", headers=ha).json()
+    again = _typed_delete(client, "/api/v1/qep/learner/w852a", headers=ha).json()
     assert again["deleted"] is False and "no record" in again["basis"], again
 
     page = _code_only((_pl852.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
@@ -78861,12 +78919,27 @@ def test_w909_fu399_the_metabolic_card_is_guarded_by_a_render_against_the_apis_o
     src_text = "\n".join(p.read_text(encoding="utf-8", errors="replace")
                          for p in (app / "src").rglob("*.tsx") if not p.name.endswith(".test.tsx"))
     declared = set(re.findall(r'data-testid="([^"]+)"', src_text))
-    queried = set()
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): a testid the app declares as a template (G14's decision cards:
+    #  data-testid={`ask-choose-${o.id}`}) is declared for every id it is drawn with, so a queried id that the template
+    #  makes, by its literal parts in order, is declared; a template with fewer than four literal characters declares
+    #  nothing here. And an element a test draws itself (EntityChip.test.tsx's own <p data-testid="a-danger-state">)
+    #  is declared by that test. A renamed literal part still fails, as a renamed literal id does
+    templates = []
+    for t_ in set(re.findall(r"data-testid=\{`([^`]+)`\}", src_text)):
+        lits = re.split(r"\$\{[^}]*\}", t_)
+        if sum(len(x) for x in lits) >= 4 and len(lits) > 1:
+            templates.append(re.compile(".+".join(re.escape(x) for x in lits) + r"\Z"))
+    queried, undeclared = set(), set()
     for tf in (app / "src").rglob("*.test.tsx"):
-        queried |= set(re.findall(r"(?:get|find|query)(?:All)?ByTestId\('([^']+)'\)", tf.read_text(encoding="utf-8")))
+        tt = tf.read_text(encoding="utf-8")
+        q_ = set(re.findall(r"(?:get|find|query)(?:All)?ByTestId\('([^']+)'\)", tt))
+        queried |= q_
+        undeclared |= {x for x in q_ - declared - set(re.findall(r'data-testid="([^"]+)"', tt))
+                       if not any(r_.match(x) for r_ in templates)}
     assert "organism-work-budget-left" in queried
-    assert queried <= declared, ("a rendered test queries a data-testid the app does not declare",
-                                 sorted(queried - declared))
+    assert any(r_.match("ask-choose-approve") for r_ in templates) and not any(
+        r_.match("ask-chose-approve") for r_ in templates), "the template reading no longer reads G14's decision card"
+    assert not undeclared, ("a rendered test queries a data-testid the app does not declare", sorted(undeclared))
 
     #  the fixture is the API's own answer: every field the card reads is where the live route puts it
     fx = json.loads((page_dir / "OrganismDashboard.fixture.json").read_text(encoding="utf-8"))
@@ -79182,7 +79255,7 @@ def test_w915_fu609_a_saved_composition_has_a_lifecycle_and_a_run_honours_its_de
         finally:
             store.write_bytes(held)
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
 
 def test_w916_fu609_the_beat_records_a_composition_expiry_once_and_a_change_closes_the_record(client, monkeypatch):
@@ -79253,7 +79326,7 @@ def test_w916_fu609_the_beat_records_a_composition_expiry_once_and_a_change_clos
         assert [e["event"] for e in r.json()["lifecycle_events"]] == ["expired", "renewed", "expired", "expiry cleared"]
         assert comp(cid)["lifecycle"]["state"] == "operating"
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
 
 def test_w917_fu609_the_fabric_page_shows_each_compositions_lifecycle_against_the_apis_own_answers(client, monkeypatch):
@@ -79325,7 +79398,7 @@ def test_w917_fu609_the_fabric_page_shows_each_compositions_lifecycle_against_th
         assert set(ended["lifecycle"]["expiry_recorded"]) == set(live["lifecycle"]["expiry_recorded"])
         assert live["lifecycle"]["expiry_recorded"]["recorded_by"] == SERVICE_IDENTITY
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
 
 def test_w918_fu742_the_file_stores_are_backed_up_verified_and_restored_byte_for_byte(tmp_path):
@@ -82714,8 +82787,11 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-05, W2701): lib/auth.ts names one more silence, a catch holding only it: storage
     #  refused when the reason an ended sign-in gave is kept for the sign-in page, which then says only that the
     #  session ended (42 -> 43, 47 -> 48)
-    assert len(in_catch) == 43, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 48 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (2026-12-12, W2406, merged round G12): lib/layoutMemory.ts names three silences, each a catch
+    #  holding only it: with browser storage refused, no other sign-in's layout can be removed, none is kept, and no
+    #  kept one is there to reset (43 -> 46, 48 -> 51)
+    assert len(in_catch) == 46, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 51 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -83346,6 +83422,28 @@ def test_w970_p522_every_census_surface_is_in_exactly_one_slice_and_the_slices_a
     f = tmp_path / "census.json"
     f.write_text(json.dumps(census), encoding="utf-8")
     assert p.main([str(f)]) == 0 and "ok - " in capsys.readouterr().out
+
+
+def _typed_delete(client, url, headers=None, **kw):
+    """W1797 (merged round G14) - an act that cannot be undone, sent as a caller must: with what it asks typed back
+    (agentic_core/api/_irreversible.py). A record's name is read first as the caller reads it; one the caller cannot
+    read is sent with nothing typed, so the route's own answer (404, 503) stands."""
+    from agentic_core.api._irreversible import HISTORY_WORDS, PROFILE_WORDS, RECORD_WORDS
+    path = url.split("?", 1)[0]
+    if path.endswith("/api/v1/user/profile"):
+        words = PROFILE_WORDS
+    elif path.endswith("/api/v1/user/workspace"):
+        words = HISTORY_WORDS
+    elif "/api/v1/qep/learner/" in path:
+        words = RECORD_WORDS
+    else:
+        got = client.get(path, headers=headers)
+        body = got.json() if got.status_code == 200 else None
+        words = (str(body.get("name") or "") or path.rsplit("/", 1)[1]) if isinstance(body, dict) else None
+    params = dict(kw.pop("params", None) or {})
+    if words is not None:
+        params["confirm"] = words
+    return client.delete(url, params=params or None, headers=headers, **kw)
 
 
 def _delete_project(client, pid, headers=None):
@@ -84122,7 +84220,12 @@ def test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unrea
     #  (a second factor and sign out everywhere), the SecurityPanel the page imports by name; its testids are drawn there
     assert "import SecurityPanel from '../components/SecurityPanel';" in page and "<SecurityPanel />" in page
     sec = (src / "components/SecurityPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (W1797, merged round G14): Delete profile asks through AskPerson, whose testids are its own
+    ask = (src / "components/AskPerson.tsx").read_text(encoding="utf-8")
     for tid in read:
+        if tid.startswith("ask-"):
+            assert f"data-testid={{`{tid.rsplit('-', 1)[0]}-${{o.id}}`}}" in ask or f'data-testid="{tid}"' in ask, tid
+            continue
         assert any(f'data-testid="{tid}"' in s for s in (page, avatar, prot, sec)), tid
 
     #  an unread profile is said as unread, and each refusal keeps the server's reason
@@ -84154,7 +84257,7 @@ def test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unrea
     assert put.json()["preamble_preview"] == fx["profile_put"]["preamble_preview"], "the page's preamble is not the route's"
     assert set(fx["profile_saved"]) == set(client.get("/api/v1/user/profile").json())
     #  cleared after, as every test that saves the profile leaves it (W748); it is this test's own store either way
-    assert client.delete("/api/v1/user/profile").json()["cleared"] is True
+    assert _typed_delete(client, "/api/v1/user/profile").json()["cleared"] is True
     assert client.get("/api/v1/user/profile").json()["preamble_preview"] == ""
     assert set(fx["ratifications_empty"]) == set(client.get("/api/v1/avatar/ratifications").json())
     rec = client.post("/api/v1/avatar/ratifications", json={"purpose": "w980 probe", "modes": ["instructor"]})
@@ -86853,7 +86956,13 @@ def test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_f
         assert f"const [activeTab, setActiveTab] = useTab({const}, '{first}');" in page, rel
         declared = re.search(rf"const {const} = \[([^\]]*)\] as const;", page)
         assert declared, rel
-        ids = re.findall(r"'([a-z-]+)'", declared.group(1))
+        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15's Science hub declares its tabs as a spread of a list
+        #  declared beside it ([...INVESTIGATE, 'discover', ...]); a spread of a list the page declares is read as
+        #  its ids, in place, and a spread of anything else is not read
+        body = re.sub(r"\.\.\.([A-Z_]+)", lambda m_: (re.search(rf"const {m_.group(1)} = \[([^\]]*)\] as const;",
+                                                                page) or m_).group(1), declared.group(1))
+        assert "..." not in body, (rel, "a spread the page does not declare", body)
+        ids = re.findall(r"'([a-z-]+)'", body)
         shown = set(re.findall(r"activeTab === '([a-z-]+)'", page)) | set(re.findall(r"setActiveTab\('([a-z-]+)'\)", page))
         assert first in ids and set(ids) == shown and len(ids) == len(set(ids)), (rel, ids, sorted(shown))
     cockpit = _code_only((src / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8"))
@@ -87037,7 +87146,7 @@ def test_w1029_an_awaited_answer_is_read_before_it_is_used_and_never_left_unread
     sim = client.post("/api/v1/resources/compose/simulate", json={
         "name": "W1029 made up", "resource_ids": ["w1029-made-up-gone"], "usage_area": "general", "config": {}})
     put = client.put("/api/v1/resources/compositions/comp-w1029-made-up", json={"config": {"compliance": {"subject": "x"}}})
-    rm = client.delete("/api/v1/resources/compositions/comp-w1029-made-up")
+    rm = _typed_delete(client, "/api/v1/resources/compositions/comp-w1029-made-up")
     for key, r in (("simulate_refused", sim), ("save_refused", put), ("retire_refused", rm)):
         assert (r.status_code, r.json()) == (fx[key]["status"], fx[key]["body"]), (key, r.status_code, r.text[:200])
         assert r.status_code >= 400 and isinstance(r.json().get("detail"), str), (key, r.text[:200])
@@ -87046,7 +87155,7 @@ def test_w1029_an_awaited_answer_is_read_before_it_is_used_and_never_left_unread
     rf = _code_only((src / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8"))
     assert "if (r.ok) { setSim(await r.json()); setActErr(''); } else setActErr(await refusalOf(r));" in rf
     assert "if (!r.ok) setActErr(await refusalOf(r));\n      else { setActErr(''); loadCompositions(); }" in rf
-    retire = rf[rf.index("const deleteComposition = async (cid: string) => {"):]
+    retire = rf[rf.index("const deleteComposition = async (cid: string, name: string) => {"):]   # W1797 (G14), on purpose
     retire = retire[:retire.index("\n  };\n")]
     assert "if (!r.ok) { setActErr(await refusalOf(r)); return; }" in retire, retire
     assert retire.index("if (!r.ok)") < retire.index("setRunCompId(null)"), "the design is dropped before the answer is read"
@@ -88964,7 +89073,10 @@ def test_w1067_fu1254_the_fourth_column_reads_each_list_on_its_own_and_git_s_rea
     assert "const asked = ++reads.current;" in fc
     assert ".then(s => { if (asked === reads.current) setSessions(s.data || []); })" in fc
     assert "if (asked !== reads.current) return;\n        setCommits(g.data.commits || []);" in fc
-    assert "  }, []);\n\n  useEffect(() => {\n    if (!isCollapsed && activeTab === 'projects') readDock();\n  }, [isCollapsed, activeTab, readDock]);" in fc
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12): the one dock chooses the tab, and the history is read
+    #  again at a change of who is signed in or of the entity (readKey), its earlier answer set aside by readDock
+    assert ("  }, []);\n\n  useEffect(() => {\n    if (!isCollapsed && activeTab === 'projects') readDock();\n"
+            "  }, [isCollapsed, activeTab, readDock, readKey]);") in fc
     assert "onClick={readDock}" in fc and 'aria-label="Read the sessions and the commits again"' in fc
     #  each list says its own state: unread until its read answers, and its own failure in its own place
     assert "useState<SessionSummary[] | null>(null)" in fc and "useState<CommitEntry[] | null>(null)" in fc
@@ -91968,7 +92080,13 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
             ("POST", "/api/v1/business-plan/objective/{oid}/review"): "test_w1097",
             ("POST", "/api/v1/economy/transfers/{transfer_id}/complete"): "test_w1097",
             ("POST", "/api/v1/resources/compositions/{cid}/run"): "test_w1097",
-            ("POST", "/api/v1/swarm/catalogue/proposed/{run_id}/curate"): "test_w1093"}
+            ("POST", "/api/v1/swarm/catalogue/proposed/{run_id}/curate"): "test_w1093",
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G15's read of an enquiry (W2310) takes the entity in
+            #  its query (?vsb_id=); driven below as a second person naming the first person's entity
+            ("GET", "/api/v1/science/enquiry/{enquiry_id}"): "test_w1097",
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G33's run of an instrument case (W2326) takes the
+            #  entity in its query too; driven below the same way, with the Owner's Gate-4 clearance stood in for
+            ("POST", "/api/v1/science/instruments/patterns/{case_id}/run"): "test_w1097"}
     assert passed == set(HELD), ("a route W1075's walk passes over names an entity, and no test is named for it",
                                  sorted(passed ^ set(HELD)))
     src = Path(__file__).read_text(encoding="utf-8")
@@ -92012,6 +92130,34 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
                 path, theirs.status_code, theirs.text[:200], none.text[:200])
             assert who["one"] not in theirs.text and f"made-up pilot {tag}" not in theirs.text
         assert objective()["status"] == "planned" and not objective().get("reviews")
+
+        #  G15's enquiry read (held from the public by H46, open to the Owner's review accounts): a second person, as a
+        #  made-up review account so the call meets the entity's gate and not the hold, naming the first person's
+        #  entity is answered byte for byte as when it names an entity that does not exist
+        rev = f"w1097-rev-{tag}"
+        users = _ac._load_users()
+        users[rev] = {"user_id": rev, "username": rev, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                      "role": "user", "created_at": "2026-11-15T00:00:00Z", "api_keys": [],
+                      "account_kind": "owner-review", "review_made_by": _ac.REVIEW_MADE_BY, "review_mode": "adult"}
+        _ac._save_users(users)
+        hr = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+            "username": rev, "password": "pw12345678"}).json()["access_token"]}
+        enq = "/api/v1/science/enquiry/enq-0000000000000000"
+        theirs = client.get(enq, headers=hr, params={"vsb_id": vid})
+        none = client.get(enq, headers=hr, params={"vsb_id": missing})
+        assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+            theirs.status_code, theirs.text[:200], none.text[:200])
+        assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
+        #  G33's case run (H47, behind the Owner's Gate-4 clearance, stood in for here as test_w2326 does): the same
+        #  second person naming the first person's entity is answered as naming none, and no run is made
+        from agentic_core.science import cus as _cus
+        monkeypatch.setattr(_cus, "cleared", lambda: True)
+        run_at = "/api/v1/science/instruments/patterns/undamped-oscillator/run"
+        theirs = client.post(run_at, headers=hr, params={"vsb_id": vid})
+        none = client.post(run_at, headers=hr, params={"vsb_id": missing})
+        assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+            theirs.status_code, theirs.text[:200], none.text[:200])
+        assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
 
         #  the composition run: another person's run bound to the objective writes nothing; the owner's does
         _real = _rf.assure_delivery
@@ -103399,7 +103545,7 @@ def test_w1197_fu1841_the_composition_preview_computes_its_verdict_and_records_n
                 saved["controlled"] - sealed["controlled"]) == (1, 1, 1), ("a save did not seal once", sealed, saved)
         assert p.json()["quality_assurance"]["quality"]["document_controlled"] is True
     finally:
-        client.delete(f"/api/v1/resources/compositions/{cid}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{cid}")
 
     #  L6. record=False where the gate could run is refused, and nothing moves (W489)
     assert Q.floor_served("ollama:w1197-probe") is False and not Q.floor_served(None)
@@ -104336,12 +104482,79 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", MT + "/draft-minutes"): ("test_w2207",),
                 ("POST", MT + "/minutes/adopt"): ("test_w2207",),
                 ("POST", MT + "/agenda/{item_id}/decisions"): ("test_w2207",)}
-    assert mixed == set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04), (
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G17 (R05 W2208/W2209, R08 W2213/W2214, R09 W2206) and G18 (A09 W2116/
+    #  W2117) mounted thirty-one routes of the class and named none of them here, so this census failed from G17's
+    #  merge on. Each is named with the test that drives it as another person on the entity's real id, answered as for
+    #  an entity that names nothing (G17's R and the administrator, G18's second owner), where one does; and every one
+    #  is driven here as the second person too (B2c), so none is held only by a name
+    MTL, AS, KN, SE = MT + "/live", "/api/v1/org/{vsb_id}/assignments/{assignment_id}", \
+        "/api/v1/org/{vsb_id}/knowledge/{record_id}", "/api/v1/support/entity/{vsb_id}"
+    HELD_G17 = {("GET", C + "/ai"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai/ask"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai/drafts/{draft_id}/send"): ("test_w2206", "test_w1207"),
+                ("POST", C + "/ai/drafts/{draft_id}/discard"): ("test_w1207",),
+                ("POST", C + "/ai/{role_id}/remove"): ("test_w1207",),
+                ("GET", AS): ("test_w2208", "test_w1207"),
+                ("POST", AS + "/ai-draft"): ("test_w1207",),
+                ("POST", AS + "/check"): ("test_w1207",),
+                ("POST", AS + "/failed"): ("test_w1207",),
+                ("POST", AS + "/output"): ("test_w1207",),
+                ("GET", "/api/v1/org/{vsb_id}/knowledge-answers/{derived_id}"): ("test_w1207",),
+                ("GET", KN): ("test_w2209", "test_w1207"),
+                ("PUT", KN): ("test_w1207",),
+                ("POST", KN + "/withdraw"): ("test_w1207",),
+                ("POST", MT + "/agenda/{item_id}/actions"): ("test_w1207",),
+                ("GET", MTL): ("test_w2213", "test_w1207"),
+                ("POST", MTL + "/join"): ("test_w2213", "test_w1207"),
+                ("GET", MTL + "/signals"): ("test_w2213", "test_w1207"),
+                ("POST", MTL + "/signal"): ("test_w2213", "test_w1207"),
+                ("POST", MTL + "/connectivity"): ("test_w1207",),
+                ("POST", MTL + "/leave"): ("test_w1207",),
+                ("GET", MT + "/records"): ("test_w2214", "test_w1207"),
+                ("POST", MT + "/records/capture"): ("test_w1207",),
+                ("POST", MT + "/records/transcribe"): ("test_w1207",),
+                ("POST", MT + "/records/{record_id}/consent"): ("test_w1207",),
+                ("POST", MT + "/records/{record_id}/remove"): ("test_w1207",)}
+    HELD_G18 = {("POST", SE + "/actions/{action_id}/run"): ("test_w2116", "test_w1207"),
+                ("POST", SE + "/approvals/{approval_id}/withdraw"): ("test_g18_review1", "test_w1207"),
+                ("POST", SE + "/consent/{consent_id}/withdraw"): ("test_w1207",),
+                ("POST", SE + "/fixes/{offer_id}/{move}"): ("test_w2117", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-12, review 2 of G28): G28 (R06 W2210, R10 W2216) mounted nine routes of the class
+    #  (communities, mentoring, challenges and pathways) and named none of them here, so this census failed from G28 on.
+    #  Each is named with the test that drives it as another entity's owner on the entity's real id, answered as for an
+    #  entity that names nothing (test_w2216_, test_w2210_), where one does; and every one is driven here as the second
+    #  person too (B2c), so none is held only by a name
+    OG = "/api/v1/org/{vsb_id}"
+    HELD_G28 = {("POST", OG + "/communities/{channel_id}/join"): ("test_w2216", "test_w1207"),
+                ("POST", OG + "/communities/{channel_id}/leave"): ("test_w1207",),
+                ("POST", OG + "/mentoring/offers/{offer_id}/withdraw"): ("test_w1207",),
+                ("GET", OG + "/mentoring/pairs/{pair_id}"): ("test_w2210", "test_w2216", "test_w1207"),
+                ("POST", OG + "/mentoring/pairs/{pair_id}/acts"): ("test_w2216", "test_w1207"),
+                ("GET", OG + "/challenges/{challenge_id}"): ("test_w2216", "test_w1207"),
+                ("POST", OG + "/challenges/{challenge_id}/acts"): ("test_w2216", "test_w1207"),
+                ("POST", OG + "/pathways/{pathway_id}/acts"): ("test_w2216", "test_w1207"),
+                ("GET", OG + "/pathways/{pathway_id}/progress"): ("test_w2210", "test_w2216", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G30, M42 W1805): a calendar entry's withdrawal and a funding record's
+    #  move and certificate, each behind the entity's owner check (test_w1805_ drives another person to the unknown
+    #  entity's 404), and each driven here as the second person too (B2c)
+    EC = "/api/v1/economy/{vsb_id}"
+    HELD_G30 = {("POST", EC + "/obligations/{entry_id}/withdraw"): ("test_w1805", "test_w1207"),
+                ("POST", EC + "/funding/{funding_id}/move"): ("test_w1805", "test_w1207"),
+                ("POST", EC + "/funding/{funding_id}/certificate"): ("test_w1805", "test_w1207")}
+    HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
+                | set(HELD_G28) | set(HELD_G30))
+    assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
-        "gone", sorted(mixed ^ (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04))))
-    suite = pathlib.Path(__file__).read_text(encoding="utf-8")
+        "gone", sorted(mixed ^ HELD_ALL))
+    here = pathlib.Path(__file__)
+    suite = "".join(f.read_text(encoding="utf-8") for f in (here, here.with_name("test_g17_org.py"),
+                                                           here.with_name("test_g18_ops.py"),
+                                                           here.with_name("test_g28_org2.py"),
+                                                           here.with_name("test_g30_books.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
-                                                  *HELD_R04.values())
+                                                  *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
+                                                  *HELD_G28.values(), *HELD_G30.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -104448,6 +104661,58 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 path = path.replace("{" + n + "}", v)
             r = client.request(method, path, headers=H["two"], json=body)
             seen.append((method, path, "two", r.status_code))
+            got[eid] = (r.status_code, norm(r.text, eid), r.text)
+        assert got[vid][0] == 404 and got[vid][:2] == got[missing][:2], ((method, tmpl), got[vid][:2], got[missing][:2])
+        assert canary not in got[vid][2] and who["one"] not in got[vid][2], ((method, tmpl), "the first person's canary")
+    #  B2c (2026-12-12, fix of int-base): G17's and G18's routes, driven as the second person on the first person's
+    #  entity and on an id naming none, each with made-up ids of its own kind; each answers 404 exactly as the id naming
+    #  none, and never with the first person's canary or name. G18's support routes are held from the public (423), so
+    #  the second person drives them as one of the Owner's made-up review accounts, as test_w2116's second owner does,
+    #  and meets the entity's gate, not the hold
+    rev = f"w1207-rev-{tag}"
+    users = _ac._load_users()
+    users[rev] = {"user_id": rev, "username": rev, "hashed_password": _ac._pwd_ctx.hash("pw12345678"), "role": "user",
+                  "created_at": "2026-11-22T00:00:00Z", "api_keys": [], "account_kind": "owner-review",
+                  "review_made_by": _ac.REVIEW_MADE_BY, "review_mode": "adult"}
+    _ac._save_users(users)
+    tok = client.post("/api/v1/auth/token", data={"username": rev, "password": "pw12345678"})
+    assert tok.status_code == 200, tok.text[:200]
+    H["rev"] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    made_up = {"assignment_id": "as-000000000000", "derived_id": "ka-000000000000", "record_id": "kn-000000000000",
+               "meeting_id": "mt-000000000000", "item_id": "it-000000000000", "action_id": "entity.store_read",
+               "approval_id": "ap-000000000000", "consent_id": "cs-000000000000", "offer_id": "of-000000000000",
+               "move": "accept", "channel_id": "ch-000000000000", "draft_id": "ad-000000000000",
+               "role_id": "ar-000000000000", "pair_id": "mp-000000000000", "challenge_id": "cg-000000000000",
+               "pathway_id": "pw-000000000000", "entry_id": "obl-000000000000", "funding_id": "fund-000000000000"}
+    G_BODY = {("POST", C + "/ai"): {"role_key": "drafter"},
+              ("POST", C + "/ai/ask"): {"message_ids": ["ms-000000000000"], "task": "w1207 made up"},
+              ("POST", AS + "/check"): {"met": True, "note": "w1207"},
+              ("POST", AS + "/failed"): {"error": "w1207 a made-up failure"},
+              ("POST", AS + "/output"): {"text": "w1207 a made-up output"},
+              ("POST", MT + "/records/{record_id}/consent"): {"state": "given"},
+              ("PUT", KN): {"body": "w1207 a made-up record body"},
+              ("POST", MT + "/agenda/{item_id}/actions"): {"objective": "w1207 made up", "expected_output": "x",
+                                                            "acceptance_criterion": "y", "review_seat": "owner",
+                                                            "owner_word": "made up"},
+              ("POST", MTL + "/signal"): {"to_peer": "pe-000000000000", "kind": "offer", "payload": "v=0"},
+              ("POST", MTL + "/connectivity"): {"outcome": "connected"},
+              ("POST", OG + "/mentoring/pairs/{pair_id}/acts"): {"act": "end"},
+              ("POST", OG + "/challenges/{challenge_id}/acts"): {"act": "milestone", "team": "t", "milestone": "m"},
+              ("POST", OG + "/pathways/{pathway_id}/acts"): {"act": "done", "step": 0},
+              ("POST", EC + "/obligations/{entry_id}/withdraw"): {"reason": "w1207 made up"},
+              ("POST", EC + "/funding/{funding_id}/move"): {"to": "eligibility_screened"},
+              ("POST", EC + "/funding/{funding_id}/certificate"): {"issued_by": "x", "reference": "y",
+                                                                    "dated": "2026-12-01"}}
+    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28) | set(HELD_G30)):
+        got = {}
+        for eid in (vid, missing):
+            path = tmpl.replace("{vsb_id}", eid)
+            for n, v in made_up.items():
+                path = path.replace("{" + n + "}", v)
+            assert "{" not in path, path
+            k = "rev" if tmpl.startswith(SE) else "two"
+            r = client.request(method, path, headers=H[k], json=G_BODY.get((method, tmpl)))
+            seen.append((method, path, k, r.status_code))
             got[eid] = (r.status_code, norm(r.text, eid), r.text)
         assert got[vid][0] == 404 and got[vid][:2] == got[missing][:2], ((method, tmpl), got[vid][:2], got[missing][:2])
         assert canary not in got[vid][2] and who["one"] not in got[vid][2], ((method, tmpl), "the first person's canary")
@@ -106234,6 +106499,10 @@ def test_w1203_a_model_becomes_the_default_only_when_an_administrator_promotes_a
     monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
 
     #  T2. THE PROMOTION, on builds evaluated as W841's check requires: licence text held, or refused
+    #  CHANGED ON PURPOSE (G20, W2508 and W3006): the environment runs and a person's approval (test_g20_models), and a
+    #  person's capability.retire for the promoted default, stood in as given: this guard holds W1203's licence clause
+    monkeypatch.setattr(_na, "_promotion_gate2508", lambda req, dg, user: None)
+    monkeypatch.setattr(_na, "_retire_gate3006", lambda req, st, user: None)
     dig = {name: "sha256:w1203-" + name for name in rt["show"]}
     monkeypatch.setattr(_mr, "local_models", lambda: list(rt["show"]))
     monkeypatch.setattr(_mr, "local_model_digest", lambda name: dig.get(name))
@@ -109277,7 +109546,7 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
     r = client.post(f"/api/v1/resources/compositions/{cid2}/run", json={"objective": d_nots[4]})
     assert r.status_code == 200 and r.json().get("final"), (r.status_code, r.text[:300])
     for x in made:
-        client.delete(f"/api/v1/resources/compositions/{x}")
+        _typed_delete(client, f"/api/v1/resources/compositions/{x}")
     assert not [x for x in made if client.get(f"/api/v1/resources/compositions/{x}").status_code == 200], made
 
     #  6. the Synthesis Studio: /generate and /stream, after the ruling check, before anything is composed or saved
@@ -111165,6 +111434,10 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
         for t in ("w1242 ", "local ", "answer."):
             yield t
     monkeypatch.setattr(_g.ModelGateway, "_stream_owned_model", _owned)
+    #  CHANGED ON PURPOSE (G20, W2507): no default model name is in code, so a runtime that answers is in-house reachable
+    #  only with a model to ask; the Owner's configured name stands in for one here (the switch and floor legs are
+    #  unchanged)
+    monkeypatch.setenv("OLLAMA_MODEL", "w1242-configured")
     assert _g.in_house_reachable() is True
     q5, s5 = query("person_entered"), stream(data_class="person_entered")
     assert q5["served_by"] == "ollama" and q5["resources_tried"][0] == "ollama", q5
@@ -112576,7 +112849,11 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
     assert renders == ["components/layout/Header.tsx"], ("the switch is not the header's one", renders)
     hd = code("components/layout/Header.tsx")
     assert hd.count("<TechnicalDetailsToggle />") == 1 and "import { TechnicalDetailsToggle } from '../TechnicalDetails';" in hd
-    assert code("components/layout/Shell.tsx").count("<Header avatar={avatar} />") == 2, "a layout without the header"
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12): the desktop's header is also given focus mode (held)
+    shell_code = code("components/layout/Shell.tsx")
+    assert shell_code.count("<Header avatar={avatar} />") == 1 and shell_code.count(
+        "<Header avatar={avatar} focus={focus} onFocus={layoutsOpen ? () => setFocusAsked(f => !f) : undefined} />") == 1, \
+        "a layout without the header"
     #  3. THE CENSUS
     labels = ("§10 bar:", "Deterministic floor active", "polling every 10s — live SSE unavailable (auth mode or stream error)",
               "stream connected (SSE)")
@@ -112726,7 +113003,12 @@ def test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_sh
                                              "chiefResult.chief_directive", "String(pack.narrative ?? '').slice(0, 1200)"), {
             "{m.text}": "a person's own words in Converse, as typed",
             "{repoFile.text.slice(0, 4000)}": "a file read from the entity's repository: code, as typed"}),
-        "pages/support/Support.tsx": (("ans.answer",), {}),
+        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18's known errors (W2113) on /support show a record's
+        #  symptoms and procedure, the operator's own words about a failure class (agentic_core/ops/knowledge.py),
+        #  served as untrusted data: shown as typed, never read as markdown, and stated here as G18 left them unstated
+        "pages/support/Support.tsx": (("ans.answer",), {
+            "{r.symptoms}": "a known error's symptoms: the operator's own words, untrusted data shown as typed",
+            "{r.procedure}": "a known error's procedure: the operator's own words, untrusted data shown as typed"}),
         "pages/Deliverables.tsx": (("(viewVer !== null && selected.versions[viewVer]?.content !== undefined "
                                     "? selected.versions[viewVer].content : selected.content) ?? ''",), {}),
         "pages/developers/Generator.tsx": (("result.output",), {"{result.output}": "code a model wrote, as typed"}),
@@ -112763,13 +113045,33 @@ def test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_sh
         assert "import { DomainTool } from '../../components/DomainTool';" in page and "<DomainTool" in page, hub
         assert not opening.search(page), (hub, "a hub shows an answer of its own as it came")
     assert code("pages/domains/LawHub.tsx").count('submitLabel="Analyse document"') == 1
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): a component a hub draws that shows NO composed answer, only a
+    #  person's own words as typed, is named here with each element it keeps and why. G15's Verify tab (W2311) returns
+    #  the text the person pasted, each unresolved reference withheld where it stood: their words, line breaks kept,
+    #  never read as markdown. It imports no renderer, sets no raw HTML, and keeps nothing else as it came
+    as_typed = {
+        "components/science/ScienceVerify.tsx": {
+            "{String(got.text.text ?? '')}": "the text the person pasted, as typed, each unresolved reference withheld"},
+    }
+    for rel, kept in as_typed.items():
+        page = code(rel)
+        assert "dangerouslySetInnerHTML" not in page and "innerHTML" not in page and "RichText" not in page, rel
+        left = {}
+        for m in opening.finditer(page):
+            tag = m.group(1) or "pre"
+            start = page.index(">", m.start()) + 1
+            body = " ".join(page[start:page.index(f"</{tag}>", start)].split())
+            left[body] = left.get(body, 0) + 1
+        assert sorted(left) == sorted(kept), (rel, "a <pre> or pre-wrap element holds what is not a stated exception",
+                                              left, sorted(kept))
     #  every component a hub draws that holds a <pre> or a pre-wrap element is DomainTool or in the census above
     for hub in ("ScienceHub", "EducationHub", "EmploymentHub", "CareHub", "LawHub"):
         page = code(f"pages/domains/{hub}.tsx")
         for imp in re.findall(r"^import [^;]*? from '(\.\./\.\./components/[\w/]+)';", page, re.M):
             rel = imp[len("../../"):] + ".tsx"
             if (src / rel).is_file() and opening.search(code(rel)):
-                assert rel == "components/DomainTool.tsx" or rel in census, (hub, rel, "shows an answer as it came")
+                assert rel == "components/DomainTool.tsx" or rel in census or rel in as_typed, (
+                    hub, rel, "shows an answer as it came")
 
     #  3. the decisions each page made
     gen = code("pages/developers/Generator.tsx")
@@ -115719,6 +116021,33 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  with G07's entries above)
         "agentic_core/mcp/client.py::launch_spec": [],
         "agentic_core/sandbox/runner.py::_denied_roots": [], "agentic_core/sandbox/runner.py::_readable": [],
+        #  CHANGED ON PURPOSE (G09, W3012, 2026-12-12): the server's boot installs the worker-only import refusal, which
+        #  reads locks/worker/*.txt (the image copies locks/), and the composition handler's one worker branch reaches
+        #  ext_runner.run, which reads a lock by its name under that folder (or a folder a guard hands it) and resolves
+        #  the block's folders and the lock's adapter (a pattern under agentic_core/lab/workers/ or the guard's
+        #  fixtures) for the child's settings; the child (_ext_child.py) is reached by no import. It launches nothing
+        #  while no lock is pinned (none is). CHANGED ON PURPOSE (2026-12-12): _adapter_real resolves the lock's adapter,
+        #  one of ext_runner.ADAPTERS (a fixed list of repo-tracked files), to its real path inside the repo
+        "agentic_core/lab/ext_runner.py::lock": [], "agentic_core/lab/ext_runner.py::read_lock": [],
+        "agentic_core/lab/ext_runner.py::launch_spec": [], "agentic_core/lab/ext_runner.py::_adapter_real": [],
+        #  CHANGED ON PURPOSE (G15, W2311 with FU-2667 and W2318, 2026-12-12): the Explore page's read-only route (GET
+        #  /api/v1/science/instruments/explore) reaches instruments.py, whose _read opens a design record or ledger under
+        #  docs/instruments/ (the image copies docs/); registered_problems and surface_census read that folder and the
+        #  page code (a guard's census, never called by the route). The computations' route reaches runs.py, whose
+        #  _contained writes its request into a fresh temporary folder it removes after, and whose code_revision runs git
+        #  in the tree inside a handler that catches OSError (the image holds no git: it says "not known")
+        "agentic_core/science/instruments.py::_read": [],
+        "agentic_core/science/instruments.py::surface_census": [],
+        "agentic_core/science/instruments.py::registered_problems": [],
+        #  CHANGED ON PURPOSE (G15 review 1, 2026-12-12): runs.py's child is started under the sandbox's block; its argv
+        #  (with the request's path in the run's temporary folder) is now built by launch_spec, and the places runs.py
+        #  names (the block, agentic_core/, the benchmark table; all in the image) are named from its own file, so this
+        #  census finds no load in _contained it cannot name
+        "agentic_core/science/runs.py::code_revision": [],
+        #  CHANGED ON PURPOSE (G33, W2325 and W2326, 2026-12-12): the instrument's increments' routes reach
+        #  agentic_core/science/cus/__init__.py read, which opens a declared file under docs/instruments/cus/ (the image
+        #  copies docs/) by a name its callers give as a constant (scales.json, cases.json)
+        "agentic_core/science/cus/__init__.py::read": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -117055,7 +117384,9 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
                                 decl, val = n, k.value
                     if decl is not None:
                         declares = True
-                        if reads(val):
+                        #  CHANGED ON PURPOSE (G16, W3106): declaring the barred customer_import class by name only
+                        #  narrows (the gateway refuses it for every model); there is no domain to rule on
+                        if reads(val) or (isinstance(val, ast.Constant) and val.value == "customer_import"):
                             ruled_any = True
                         else:
                             out["unruled"].append((rel, decl.lineno, getattr(unit, "name", "<module>")))
@@ -118549,6 +118880,36 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "takes the author's own message (or, by the entity's owner, a member's) out of a channel's current "
             "view with its number typed back; its versions are kept and it moves no money, setting or account "
             "(W2204); a reviewer is answered by the channel's membership and hold"),
+        #  CHANGED ON PURPOSE (2026-12-12, G17: W2206, W2209, W2214): an AI role's removal from a channel, a knowledge
+        #  record's withdrawal and a participant's removal of their own part of a meeting's records
+        ("POST", "/api/v1/org/{vsb_id}/channels/{channel_id}/ai/{role_id}/remove"): (
+            "takes the organisation's AI drafter out of one channel (W2206), kept as a record; it moves no money, "
+            "setting or account; a reviewer is answered by the channel's membership and hold"),
+        ("POST", "/api/v1/org/{vsb_id}/knowledge/{record_id}/withdraw"): (
+            "withdraws one knowledge record of an entity (W2209), kept, out of search and its derived answers; it "
+            "moves no money, setting or account; a reviewer is answered by the entity's membership and hold"),
+        ("POST", "/api/v1/org/{vsb_id}/meetings/{meeting_id}/records/{record_id}/remove"): (
+            "a participant blanks their own part of a meeting's synthetic records (W2214), kept as removed; it "
+            "moves no money, setting or account; a reviewer is answered by the meeting's readers and holds"),
+        #  CHANGED ON PURPOSE (2026-12-12, G28 W2210): a member withdraws their own offer to mentor
+        ("POST", "/api/v1/org/{vsb_id}/mentoring/offers/{offer_id}/withdraw"): (
+            "a member withdraws their own offer to mentor (W2210), kept as withdrawn; it moves no money, setting or "
+            "account; a reviewer is answered by the entity's membership and hold"),
+        #  CHANGED ON PURPOSE (2026-12-12, G18 W2117): an entity owner withdraws their own consent for the platform to
+        #  read one incident
+        ("POST", "/api/v1/support/entity/{vsb_id}/consent/{consent_id}/withdraw"): (
+            "the entity's owner withdraws their own consent for the platform to read one incident (W2117); it moves no "
+            "money, setting or account, and anyone but the owner is answered as for an unknown entity"),
+        #  CHANGED ON PURPOSE (2026-12-12, review 1 of G18, W2116): an entity owner withdraws their own standing approval
+        ("POST", "/api/v1/support/entity/{vsb_id}/approvals/{approval_id}/withdraw"): (
+            "the entity's owner withdraws their own standing approval for one person to run one entity action (W2116); "
+            "it moves no money, setting or account, and anyone but the owner is answered as for an unknown entity"),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G30, W1805): an entity's owner withdraws an entry of its own
+        #  calendar of what is owed by a second record; nothing is paid, posted or ended
+        ("POST", "/api/v1/economy/{vsb_id}/obligations/{entry_id}/withdraw"): (
+            "the entity's owner withdraws an entry of its own calendar of what is owed by a second record naming it "
+            "(W1805); it moves no money, setting or account, and anyone but the owner is answered as for an unknown "
+            "entity"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -121061,7 +121422,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  4. A LIMIT ON EVERY JOB
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the browser job's limit by this rule with the
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
-    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
+    limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 30}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
@@ -121125,7 +121487,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                             ("Install dependencies (the same list the Linux job installs)", "3e6316f615c4"),
                             #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
-                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "d82cce12b44a"),
+                            #  CHANGED ON PURPOSE (2026-12-13): only the suite step's limit moved, 65 -> 90
+                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "22c60093a397"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -122838,7 +123201,10 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
     at = [push.index(s) for s in ("  if (!signedIn()) return;\n", "  const askedWith = getToken();",
                                   "  if (_pushTimer) clearTimeout(_pushTimer);\n", gate,
                                   "      const res = await fetch(WORKSPACE_URL, {\n        method: 'PUT',",
-                                  "        body: JSON.stringify({ history: read(), prefs: getPrefs() }),")]
+                                  #  CHANGED ON PURPOSE (the last record's removal, after G14): the body also names
+                                  #  the records removed since the last push taken, so the route can tell a removal
+                                  #  of the one record kept from a clear of the history
+                                  "        body: JSON.stringify({ history: read(), prefs: getPrefs(), ...pendingRemoved() }),")]
     assert at == sorted(at), ("the push is sent, or its body read, before it asks again", at)
     delay = int(re.search(r"\n  \}, (\d+)\);\n\}\n$", push).group(1))
     assert 500 <= delay <= 5000, delay
@@ -122850,10 +123216,13 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
     assert len(code) > 100, ("this read almost nothing", len(code))
     assert sorted(f for f, c in code.items() if "/api/v1/user/workspace" in c) == ["lib/outputHistory.ts"], (
         "the workspace route is called from another file")
-    assert oh.count("const WORKSPACE_URL = '/api/v1/user/workspace';") == 1 and oh.count("fetch(WORKSPACE_URL") == 3
+    assert oh.count("const WORKSPACE_URL = '/api/v1/user/workspace';") == 1 and oh.count("fetch(WORKSPACE_URL") == 2
+    assert oh.count("fetch(`${WORKSPACE_URL}?confirm=") == 1, "W1797 (G14): the clear's DELETE carries its words"
     assert oh.count("method: 'PUT'") == 1 and push.count("method: 'PUT'") == 1, "the workspace is PUT outside the push"
-    clr = block(oh, "export async function clearWorkspaceEverywhere(): Promise<void> {")
-    assert "  if (!signedIn()) return;\n  try {\n    const res = await fetch(WORKSPACE_URL, { method: 'DELETE' });" in clr, (
+    #  CHANGED ON PURPOSE (W1797, merged round G14): the clear carries the words its page asked typed back
+    clr = block(oh, "export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {")
+    assert ("  if (!signedIn()) return;\n  try {\n    const res = await fetch(`${WORKSPACE_URL}?confirm=${encodeURIComponent(confirm)}`, "
+            "{ method: 'DELETE' });") in clr, (
         "the server copy's clear waits between asking who is signed in and its DELETE")
     callers = sorted(f for f, c in code.items() if "syncWorkspaceFromServer(" in c and f != "lib/outputHistory.ts")
     assert callers == ["components/layout/WorkspaceSync.tsx", "pages/MyWork.tsx", "pages/synthesis/GenesisJourney.tsx"], (
@@ -126004,6 +126373,7 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
     from agentic_core.api import horizon as hz
     from agentic_core.api import scholar_review as sr
     from agentic_core.api import support as sup
+    from agentic_core.api import ops as _ops_api
     from agentic_core.auth import core
     from agentic_core.economy import ledger as econ_ledger
     from agentic_core.horizon import consumption as cons
@@ -126120,6 +126490,10 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                         "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
                         "/api/v1/scholar-review/pack", "/api/v1/scholar-review/pack.md",
                         "/api/v1/scholar-review/queue", "/api/v1/scholar-review/status",
+                        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18 (W2113, W2116) added the known
+                        #  errors' search and an entity's support panel, both held from the public (H40): swept as the
+                        #  second person, on the first person's entity, and answered by the hold's own sentence
+                        "/api/v1/support/entity/{vsb_id}", "/api/v1/support/knowledge",
                         #  moved on purpose 2026-12-05: W2100 (P8.1) lists a person's own tickets, swept here too
                         "/api/v1/support/satisfaction", "/api/v1/support/sla", "/api/v1/support/tickets"], gets
         assert [p for p in gets if any(s in p for s in ("stream", "/events", "/sse", "/ws"))] == []
@@ -126127,7 +126501,7 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                   "/api/v1/horizon/records": [{}, {"limit": 2000}], "/api/v1/horizon/lessons": [{}, {"limit": 2000}],
                   "/api/v1/horizon/archive/search": [{"term": "w1698probe", "limit": 200}],
                   "/api/v1/support/satisfaction": [{}, {"subject": f"w1698 one {run}"}]}
-        CALLS = [(p.replace("{number}", str(n)), q) for p in gets
+        CALLS = [(p.replace("{number}", str(n)).replace("{vsb_id}", vid["one"]), q) for p in gets
                  for n in ((1, 2, 3, 4) if "{number}" in p else (0,)) for q in WIDEST.get(p, [{}])]
 
         def read(k, path, params=None):
@@ -126137,6 +126511,10 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
             if path.startswith("/api/v1/horizon/archive") and r.status_code == 403:
                 assert k != "adm" and r.json()["detail"] == hz.ARCHIVE_THE_ADMINISTRATORS, (k, path, r.text[:200])
                 return ""
+            #  G18's support reads are held from the public (H40): a person meets the hold's own sentence
+            if path.startswith(("/api/v1/support/entity/", "/api/v1/support/knowledge")) and k != "adm":
+                assert (r.status_code, r.json()["detail"]) == (423, _ops_api.READS_HELD), (k, path, r.text[:200])
+                return r.text
             assert r.status_code == 200, (k, path, params, r.status_code, r.text[:200])
             return r.text
         seen = [(path, q, hit) for path, q in CALLS
@@ -126314,6 +126692,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
             #  question never enters the brief (L5's said-checks)
             "agentic_core/ops/brief.py": ("the Owner's morning brief reads the tickets' states and times to count and "
                                           "link them; it is an administrator's alone and carries no ticket's text"),
+            #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18's scorecard (W2112) reads the tickets to count
+            #  them; its route is held from the public (H40), and it answers two numbers, never a ticket
+            "agentic_core/ops/scorecard.py": ("the ATS scorecard reads the tickets only to count confirmed resolutions "
+                                              "over confirmed tickets, and the review accounts' apart by number; it "
+                                              "carries no ticket, its words or its asker"),
             #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29; W1772, FU-1927): the approved item's label
             "agentic_core/religious_domain/api.py": ("an approved lesson's or curriculum's label reads only the record of "
                                                      "the exact text it serves, once a scholar approved it, and says the "
@@ -126770,8 +127153,11 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     #  the learner's own offline record is kept for, and reads it back only for (W1776), through the one reader
     #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): lib/recents.ts reads the account the
     #  stored token was issued to, through the one reader, for the key of that sign-in's recents (test_w2407)
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12, 2026-12-12): lib/layoutMemory.ts reads it the same way,
+    #  through the one reader, for the key of that sign-in's shell layout (test_w2406)
     assert sorted(f for f, c in code.items() if re.search(r"\baccountOf\(", c)) == [
-        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/offlinePack.ts", "lib/recents.ts", "lib/sameSignIn.ts"], (
+        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/layoutMemory.ts", "lib/offlinePack.ts", "lib/recents.ts",
+        "lib/sameSignIn.ts"], (
         "the account is read somewhere this guard does not know")
     assert "import { accountOf } from './sameSignIn';" in _code_only(read(FE + "lib/offlinePack.ts"))
 
@@ -126793,7 +127179,7 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     first = "    if (!stillTheirs()) return;"
     assert lines_of(ca)[1] == first and "await" not in ca[:ca.index(first)], (
         "Clear all does something before it asks who is signed in")
-    assert ca.index(first) < ca.index("clearWorkspaceEverywhere();") and ca.index(first) < ca.index("      clearOutputs();")
+    assert ca.index(first) < ca.index("clearWorkspaceEverywhere(HISTORY_WORDS);") and ca.index(first) < ca.index("      clearOutputs();")
     remove = "onClick={() => { if (!stillTheirs()) return; removeOutput(rec.id); refresh(); }}"
     assert mw.count(remove) == 1, "a record's Remove does not ask first"
     for act, n in (("clearWorkspaceEverywhere(", 1), ("clearOutputs(", 1), ("removeOutput(", 1)):
@@ -126806,9 +127192,12 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     sv = st[st.index("  const save = () => {\n"):]
     sv = sv[:sv.index("\n  };\n")]
     assert lines_of(sv)[1] == "    if (!stillTheirs('prefs')) return;" and sv.index("stillTheirs(") < sv.index("setPrefs(prefs);")
-    dl = "            onClick={async () => {\n              if (!stillTheirs('profile')) return;"
-    assert st.count(dl) == 1 and st.index(dl) < st.index("try { await clearProfile();"), "Delete profile does not ask first"
-    cl = "onClick={() => { if (!stillTheirs('data')) return; clearPrefs(); clearWorkspaceEverywhere(); setLocal({}); }}"
+    #  CHANGED ON PURPOSE (W1797, merged round G14): the two acts are asked through AskPerson first; the sign-in check
+    #  still comes first in each act, from the question's answer, before anything is sent
+    dl = "              if (id !== 'delete') return;\n              if (!stillTheirs('profile')) return;"
+    assert st.count(dl) == 1 and st.index(dl) < st.index("try { await clearProfile(PROFILE_WORDS);"), "Delete profile does not ask first"
+    cl = ("onChoose={id => { setAsking(null); if (id !== 'clear') return; if (!stillTheirs('data')) return; clearPrefs(); "
+          "void clearWorkspaceEverywhere(HISTORY_WORDS); setLocal({}); }}")
     assert st.count(cl) == 1, "Clear preferences & history does not ask first"
     for act, n in (("putProfile(", 1), ("clearProfile(", 1), ("setPrefs(", 1), ("clearPrefs(", 1),
                    ("clearWorkspaceEverywhere(", 1), ("await ", 2)):
@@ -126857,13 +127246,14 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     up = _code_only(read(FE + "lib/userProfile.ts"))
     assert ("export async function putProfile(p: UserProfile): Promise<ProfileResponse> {\n"
             "  return apiJson<ProfileResponse>('/api/v1/user/profile', { method: 'PUT', body: p });\n}") in up
-    assert "export async function clearProfile(): Promise<void> {\n  await apiJson('/api/v1/user/profile', { method: 'DELETE' });\n}" in up
+    assert ("export async function clearProfile(confirm: string): Promise<void> {\n"
+            "  await apiJson(`/api/v1/user/profile?confirm=${encodeURIComponent(confirm)}`, { method: 'DELETE' });\n}") in up
     aj = block(_code_only(read(FE + "lib/api.ts")) + "\n", "export async function apiJson<T = any>(url: string, opts: ApiOptions = {}): Promise<T> {")
     assert aj.index("await ") == aj.index("const res = await fetch(url, {") + len("const res = "), "apiJson waits before it sends"
     oh = _code_only(read(FE + "lib/outputHistory.ts")) + "\n"
-    cw = block(oh, "export async function clearWorkspaceEverywhere(): Promise<void> {")
-    assert cw.startswith("export async function clearWorkspaceEverywhere(): Promise<void> {\n  clearOutputs();\n"
-                         "  if (!signedIn()) return;\n  try {\n    const res = await fetch(WORKSPACE_URL, { method: 'DELETE' });")
+    cw = block(oh, "export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {")   # W1797 (G14)
+    assert cw.startswith("export async function clearWorkspaceEverywhere(confirm: string): Promise<void> {\n  clearOutputs();\n"
+                         "  if (!signedIn()) return;\n  try {\n    const res = await fetch(`${WORKSPACE_URL}?confirm=${encodeURIComponent(confirm)}`, { method: 'DELETE' });")
     for rel, n in (("lib/outputHistory.ts", 1), ):
         assert oh.count("export function signInNow(): SignIn {") == n and oh.count(
             "export function stillSignedIn(asked: SignIn | null | undefined): boolean {") == n, rel
@@ -127928,6 +128318,7 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
     from agentic_core.api import capital_fund as cf
     from agentic_core.api import horizon as hz
     from agentic_core.api import support as sup
+    from agentic_core.api import ops as _ops_api
     from agentic_core.auth import core
     from agentic_core.horizon import archive as arc
     from agentic_core.horizon import consumption as cons
@@ -128050,6 +128441,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                         "/api/v1/horizon/archive/search", "/api/v1/horizon/consumption", "/api/v1/horizon/guardrails",
                         "/api/v1/horizon/lessons", "/api/v1/horizon/records", "/api/v1/horizon/seam",
                         "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
+                        #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18 (W2113, W2116) added the known
+                        #  errors' search and an entity's support panel, both held from the public (H40): swept as the
+                        #  second person, on the first person's entity, and answered by the hold's own sentence
+                        "/api/v1/support/entity/{vsb_id}", "/api/v1/support/knowledge",
                         #  moved on purpose 2026-12-05: W2100 (P8.1) lists a person's own tickets, swept here too
                         "/api/v1/support/satisfaction", "/api/v1/support/sla", "/api/v1/support/tickets"], gets
         WIDEST = {"/api/v1/horizon/consumption": [{}, {"limit": cons._CAP}],
@@ -128057,11 +128452,15 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                   "/api/v1/horizon/lessons": [{}, {"limit": muh._CAP}, {"limit": 0}],
                   "/api/v1/horizon/archive/search": [{"term": canary["owner"], "limit": 200}],
                   "/api/v1/support/satisfaction": [{}, {"subject": f"w1701 one {run}"}]}
-        CALLS = [(p.replace("{number}", str(n)), q) for p in gets
+        CALLS = [(p.replace("{number}", str(n)).replace("{vsb_id}", vid["one"]), q) for p in gets
                  for n in ((1, 2, 3, 4) if "{number}" in p else (0,)) for q in WIDEST.get(p, [{}])]
 
         def read(k, path, params=None):
             r_ = client.get(path, headers=H[k], params=params or {})
+            #  G18's support reads are held from the public (H40): a person meets the hold's own sentence
+            if path.startswith(("/api/v1/support/entity/", "/api/v1/support/knowledge")) and k != "adm":
+                assert (r_.status_code, r_.json()["detail"]) == (423, _ops_api.READS_HELD), (k, path, r_.text[:200])
+                return r_.text
             assert r_.status_code == 200, (k, path, params, r_.status_code, r_.text[:200])
             return r_.text
         seen = []
@@ -129917,7 +130316,16 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
                 if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
         assert mods <= {"datetime", "hashlib", "io", "csv", "os", "re", "time", "fastapi", "fastapi.routing",
                         "agentic_core.api", "agentic_core.auth", "agentic_core.config",
-                        "json", "agentic_core.body_cap"}, (rel, sorted(mods))   # W3100 - the body read bounded
+                        "json", "agentic_core.body_cap",
+                        #  CHANGED ON PURPOSE (2026-12-12, merged round G30, BM-13 W3114): the reader's header-finding,
+                        #  pence and masking helpers extracted unchanged to agentic_core/statement_text.py, which
+                        #  imports nothing of the platform (no model, no store, no network)
+                        "agentic_core.statement_text"}, (rel, sorted(mods))   # W3100 - the body read bounded
+    #  review 2 of merged round G30 - and the claim above held: statement_text imports nothing of the platform, so the
+    #  allow-list's line for it lets in nothing the pack could not import itself (a model, a store, the network)
+    _st = ast.parse(read("agentic_core/statement_text.py"))
+    assert {a.name if isinstance(n, ast.Import) else (n.module or "") for n in ast.walk(_st)
+            if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names} <= {"__future__", "re", "sys"}
     mine = ["agentic_core/api/sole_trader.py", "agentic_core/api/sole_trader_pages.py", "docs/SOLE_TRADER_PACK.md",
             "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
             "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
@@ -132410,7 +132818,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
     #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
     #  W3401 (2026-12-11), ON PURPOSE: W3401's entry (the Owner's ruling of 11 December) is above W3024's, later too
+    #  W3402 (2026-12-12), ON PURPOSE: W3402's entry (the Owner's ruling of 12 December) is above W3401's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
+               or "(W3402)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -137022,6 +137432,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                          "tester's made-up account (the fields read: is_synthetic only)",
         "agentic_core/org/meetings.py": "W2207 (CHANGED ON PURPOSE 2026-12-06, after R04) - an AI tester's made-up account "
                                         "is marked AI among a meeting's participants (the fields read: is_synthetic only)",
+        #  CHANGED ON PURPOSE (G20, 2026-12-13): these two read the word "synthetic" as a lab RUN's data value, never
+        #  an account's field: a promotion's evidence must be runs on synthetic, held-out data
+        "agentic_core/ai/native/pool.py": "G20 (W3005) - a promotion's two runs must be on synthetic data that left the "
+                                          "data root unchanged (a run's data value; no account is read)",
+        "agentic_core/capability_lifecycle.py": "G20 (W2508) - an evaluation run must be on synthetic, held-out data "
+                                                "(a run's data value; no account is read)",
         "agentic_core/holds.py": "W2702 - a hold delivered for review never opens for an AI tester's made-up account "
                                  "(_signed_in_account): it sees nothing held",
         #  CHANGED ON PURPOSE (W3400, G01, 2026-12-11): the preview's made-up child carries the made-up child's mark
@@ -137034,6 +137450,20 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                "the fixture maker; no account's tester field is read",
         "agentic_core/migration/mandate.py": "G08 (W3129, P16.2) - a synthetic-only mandate names only sources whose "
                                              "marker is_synthetic finds; no account's tester field is read",
+        #  CHANGED ON PURPOSE (review 1 of G17, 2026-12-12): a meeting's record store marks each item it makes
+        #  "synthetic" (made-up signals by the machine's command); it reads no account's tester field
+        "agentic_core/org/meeting_store.py": "G17 (W2214) - each record item the machine's seed command makes is marked "
+                                             "synthetic; no account's tester field is read",
+        #  CHANGED ON PURPOSE (G17's landing, 2026-12-12): merged round G09's lab files match the reader's pattern on
+        #  their own records' words, not on an account's tester field (they landed without a row here)
+        "agentic_core/lab/drives.py": "G09 (W2503) - E1's made-up entities carry \"synthetic\": True; no account's "
+                                      "tester field is read",
+        "agentic_core/lab/fixtures.py": "G09 (W2506) - the environments' clean references carry a SYNTHETIC token in "
+                                        "their records; no account's tester field is read",
+        "agentic_core/lab/runner.py": "G09 (W2503) - a run's data is \"synthetic\" and an arm's sandbox carries the "
+                                      "tester sandbox marker; no account's tester field is read",
+        "agentic_core/runs_manifest.py": "G09 (W2500) - a run record's data must read \"synthetic\"; no account's "
+                                         "tester field is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -137773,7 +138203,12 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  Verify tabs (merged round SC03, P10.5), built and held as a gate (found by its `what` in test_w2304_)
     #  CHANGED ON PURPOSE (2026-12-12, W2324, merged round G11): H47, CUS (P10.21's HS-6), designed and not built,
     #  held as a gate (found by its `what` in test_w2324_the_design_record_, with its release-list item)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 48)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-12, W2312, W2313, W2319, merged round G15): H48, the Science review runs (P10.12-P10.13's
+    #  HS-2; dossiers join it in G25), built and held as a gate (found by its `what` in test_w2311_)
+    #  CHANGED ON PURPOSE (2026-12-12, W2323, merged round G33): H49, the Science Observatory (P10.17's HS-4), built and
+    #  held as a gate (found by its id in test_g33_registers_); and H47 (CUS) is built now, its increments held behind it
+    #  and the Owner's Gate-4 clearance (W2325, W2326)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 50)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -137813,6 +138248,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("agentic_core/api/notifications.py") and any(
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
                     if r_.get("what") == "the notification centre")) or (
+                #  CHANGED ON PURPOSE (2026-12-12, G17: W2213, W2214): a live meeting's and its records' gate, the hold
+                #  of live sessions, found by `what` (ids shift at integration)
+                p.as_posix().endswith("agentic_core/api/org.py") and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what") == "live sessions; their recording and transcription store")) or (
                 #  CHANGED ON PURPOSE (2026-12-06, W2304): the science routes' 423 is the hold of scholarly
                 #  retrieval (merged round SC03, P10.5), found by `what` (ids shift at integration)
                 p.as_posix().endswith("agentic_core/api/science.py") and any(
@@ -137845,8 +138285,18 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         assert "is_open(" not in t and "review_account" not in t, approver
 
     #  the accounts the command makes, through its own make (the function main calls after getpass)
+    #  CHANGED ON PURPOSE (fix481c, 2026-12-13): these accounts' hash was drawn fresh each run (a random salt, and a
+    #  password with the random tag), and the word scan below reads the whole account, hash included: about one run in
+    #  4,500 drew "dob" into its 65 random ab64 characters (PR 481's first Linux run; its rerun passed). The test's own
+    #  made-up hash of pw now comes from the first of its fixed salts whose hash carries none of the scanned words, so
+    #  the scan stays whole and as strict, and passes or fails on the account's fields alone.
+    words = ("birth", "dob", "photo")
+    made_hash = next(h for h in (core._pwd_ctx.handler().using(salt=f"w1950-salt-{i}".encode()).hash(pw)
+                                 for i in range(64)) if not any(k in h for k in words))
+    assert core._pwd_ctx.verify(pw, made_hash)
+
     def made(name, **kw):
-        acct, why = ra.make(name, hashed=core._pwd_ctx.hash(pw), **kw)
+        acct, why = ra.make(name, hashed=made_hash, **kw)
         assert why is None and acct, (name, why)
         return acct
     before_admin = json.loads(store.read_text(encoding="utf-8"))["admin"]
@@ -141032,7 +141482,8 @@ _W1958_NEW = ("agentic_core/auth/child_accounts.py", "agentic_core/api/child_mod
 _W1958_ROWS = ("A made-up child's review account sees the adult app", "No consent record names each AI feature",
                "The Children's Code's fifteen standards are not recorded", "No census of the routes a child account",
                "A teacher can be linked to a child's circle with no vetting record",
-               "No safeguarding lead is named")
+               #  W3402 (2026-12-12), ON PURPOSE: FU-2076 retitled on the Owner's ruling of 12 Dec (the lead is named)
+               "OWNER: basic safeguarding training after build complete")
 
 
 def _w1958_files_scan(roots, marker: bytes) -> list:
@@ -141117,7 +141568,9 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         ("recitation_scoring", True, True, ca.COMING_CHILD), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
-    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (False, ca.NO_LEAD_YET, list(ca.URGENT))
+    #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
+    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (True, "", list(ca.URGENT))
+    assert ca.SAFEGUARDING_LEAD == "the Owner"
     rest = json.dumps({k: v for k, v in home.items() if k != "no_ranking"}).lower()
     assert not re.search(r"streak|rank|leaderboard|points|badge|\bxp\b|come back tomorrow|don't break", rest), rest
     for k in ("adm", "user", "adult", "other"):
@@ -141246,10 +141699,12 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
 
     #  L6 - tell someone, to the safeguarding queue
     r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
-    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, False), r.text[:200]
+    #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
+    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
     assert q.status_code == 200 and [m["text"] for m in q.json()["messages"]] == [f"a made-up worry {tag}"]
-    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["said"] == ca.NO_LEAD_YET
+    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["lead_named"] is True
+    assert q.json()["messages"][0]["lead_named"] is True and q.json()["messages"][0]["to"] == "the safeguarding lead"
     for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
         assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
     src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")
@@ -143242,6 +143697,10 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
     assert {"workstation_token", "workstation_refresh", "ws_user_prefs_v1", "ws:appearance", "ws_tour_seen_v1",
             "ws:technical-details", "ws_output_history_v1", "ws_genesis_memory_v1:*", "ws_draft_*",
             "ws_genesis_*", "ws:recents:*",
+            #  CHANGED ON PURPOSE (2026-12-12, W2406, merged round G12): ws:layout:* (lib/layoutMemory.ts): the shell's
+            #  layout (navigation share, dock width, fold and tab, footer height) under the sign-in that made it, removed
+            #  at each change of who is signed in; held (H41) for every account but the review accounts; it names no one
+            "ws:layout:*",
             #  CHANGED ON PURPOSE (2026-12-05, W2701): ws_sign_in_ended_said (lib/auth.ts), in one tab's session storage:
             #  the server's own sentence for why a sign-in ended, kept for the sign-in page and removed once said; it
             #  names no one
@@ -143426,7 +143885,7 @@ def test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_an
     ex = client.get(f"/api/v1/qep/learner/{a}/export", headers=H[a]).json()
     assert ex["hifz"]["practice_facts"] == facts and ex["content_role"] == "learner_record"
     assert client.get(f"/api/v1/qep/learner/{a}/export", headers=H[b]).status_code == 404
-    gone = client.delete(f"/api/v1/qep/learner/{a}", headers=H[a])
+    gone = _typed_delete(client, f"/api/v1/qep/learner/{a}", headers=H[a])
     assert gone.status_code == 200 and not _q._hifz_path(a).exists()
     assert client.get(f"/api/v1/qep/learner/{a}/export", headers=H[a]).json()["hifz"] is None
     monkeypatch.setenv("AUTH_ENABLED", "false")
@@ -144577,7 +145036,7 @@ def test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agr
     assert sale.status_code == 200, sale.text[:300]
     receipt = sale.json()
     assert receipt["user_id"] == TWO and ONE not in json.dumps(receipt), receipt     # the buyer's own, as signed in
-    draft = client.delete(f"/api/v1/marketplace/listings/{lid}", headers=H["one"])     # sold: retired to draft
+    draft = _typed_delete(client, f"/api/v1/marketplace/listings/{lid}", headers=H["one"])     # sold: retired to draft
     assert draft.status_code == 200 and draft.json()["retired_to_draft"] == lid, draft.text[:300]
     unk = f"w1751none{run}"
     seen = client.get(f"/api/v1/marketplace/listings/{lid}", headers=H["two"])
@@ -145843,7 +146302,8 @@ def test_w1717_the_workspace_and_profile_delete_answers_say_what_is_beyond_reach
     this platform sent to an external provider is beyond its reach, claiming nothing about the provider."""
     from agentic_core.retention import EXTERNAL_BEYOND_REACH
     for path in ("/api/v1/user/workspace", "/api/v1/user/profile"):
-        r = client.delete(path, params={"owner_id": "w1717-made-up-owner"})
+        #  CHANGED ON PURPOSE (W1797, merged round G14): each asks for its words typed back
+        r = _typed_delete(client, path, params={"owner_id": "w1717-made-up-owner"})
         assert r.status_code == 200 and r.json()["cleared"] is True, (path, r.text[:200])
         assert r.json()["beyond_reach"] == EXTERNAL_BEYOND_REACH, (path, r.json())
 
@@ -146523,6 +146983,45 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     def _ev2302w1719_file():
         return digest(_ev2302w1719()._path(_ev2302w1719().owner_key(full["a"] + "-id")))
 
+    #  review 2 (G15): the Science holds H46 (enquiry) and H48 (reviews) open for A and B only, as H16 above
+    _was_g15 = _h1905.is_open
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G33): the Observatory's hold H49 opens for A and B only too
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid in ("H46", "H48", "H49") else _was_g15(hid, user))
+
+    def _g15_w1719_enquiry():
+        eid = f"enq-{uuid.uuid4().hex[:16]}"
+
+        def put(d):
+            d.setdefault("enquiries", {})[eid] = {"id": eid, "vsb_id": None, "question": f"w1719 made up {can}",
+                                                  "mode": "quick", "stages": [], "answer": {}}
+        _ev2302w1719().mutate(full["a"] + "-id", put)
+        return eid
+
+    def _g15_w1719_review():
+        from agentic_core.science import review as _rv_g15
+        a = full["a"] + "-id"
+        return _rv_g15.create(a, None, {
+            "question": f"w1719 a made-up question {can}", "frame": "PICO",
+            "frame_fields": {"population": "made-up adults", "intervention": "a made-up course"},
+            "criteria": {"include": ["made-up adults"], "exclude": ["made-up children"]},
+            "providers": ["madeup"], "methodology": "narrative", "terms": ["w1719 made up"],
+            "extraction_template": [{"name": "effect", "type": "number"}], "reason_codes": ["wrong_population"]},
+            _rv_g15.person(a), f"w1719 review {can}")["id"]
+
+    BODIES["/api/v1/science/reviews/{review_id}/actions"] = {"action": "screen", "record": "src-0123456789abcdef",
+                                                             "decision": "include"}
+
+    #  CHANGED ON PURPOSE (2026-12-12, merged round G33, W2323): A's Observatory topic (made through the module as A,
+    #  its words screened first), read, run, scheduled and a proposal decided as B; A's file's bytes held unchanged
+    def _g33_w1719_topic():
+        from agentic_core.science import observatory as _ob_g33
+        return _ob_g33.create_topic(full["a"] + "-id", None, question=f"w1719 a made-up topic {can}",
+                                    terms=["w1719 made up"], providers=["crossref"])["id"]
+
+    BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
+    BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
+
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
         "project_id": (lambda: j(client.post("/api/v1/projects/", headers=H["a"], json={
@@ -146733,6 +147232,13 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                        lambda i: digest(__import__("agentic_core.migration.mandate", fromlist=["x"])._file(i))),
         "grant_id": (lambda: _g08_w1719_grant(client, H["a"], full), None,
                      lambda i: row(__import__("agentic_core.mcp.grants", fromlist=["x"]).ledger_path(), "id", i)),
+        #  CHANGED ON PURPOSE (2026-12-12, merged round G15's review 2): A's enquiry (kept in A's file as the enquiry
+        #  module keeps one) and A's review run (made through the module as A), read and acted on as B; holds H46 and
+        #  H48 open for A and B only, and A's file's bytes held unchanged
+        "enquiry_id": (_g15_w1719_enquiry, lambda i: f"/api/v1/science/enquiry/{i}", lambda i: _ev2302w1719_file()),
+        "review_id": (_g15_w1719_review, lambda i: f"/api/v1/science/reviews/{i}", lambda i: _ev2302w1719_file()),
+        "topic_id": (_g33_w1719_topic, lambda i: f"/api/v1/science/observatory/topics/{i}",
+                     lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -149265,7 +149771,8 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     assert var == "WORKSTATION_STALL_DUMP" and thr_var == "WORKSTATION_STALL_DUMP_S"
     #  (a)
     suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 60),
-              "backend-windows": ("Integration suite", 75)}
+              #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
+              "backend-windows": ("Integration suite", 100)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
@@ -151528,8 +152035,12 @@ _M29_APP = "apps/workstation-superapp"
 #  the files of the app that may use a listening API, each for what it is: the browser's dictation of typed text
 #  (DictateButton, the avatar's conversation, the entity cockpit's voice box, Settings' check that dictation exists),
 #  and the learner hearing themselves (HearYourself.tsx, W1775). A new listener anywhere is a difference.
+#  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G17's live meeting (W2213, P9.8) asks for the microphone and
+#  camera when an invitee joins, and sends them browser to browser only: no relay, no ICE server, host candidates
+#  only, a child never in a room with one adult, held by H15; nothing records it (W2214's capture is held for every
+#  account). test_w2213_ holds each of these; it is named here as a file that listens, as G17 did not
 _M29_LISTENERS = {
-    "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
+    "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "components/org/LiveMeeting.tsx"},
     "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
     "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
@@ -154032,8 +154543,9 @@ def test_w1765_the_energy_figure_says_whose_it_is_and_admission_reads_each_runs_
     assert st["admission_reads"] == wb.SCOPE_CHAIN and st["scope"] == wb.SCOPE_PLATFORM, st
     assert "admission reads each run's own chain" in st["gate_basis"], st["gate_basis"]
     assert wb.entity_gate()["enforced"] is True and wb.entity_gate()["note"].startswith("enforced at admission")
-    #  review 1 - the note says no admission caller names an entity yet, and the heartbeat's energy reading says whose
-    assert "admission's callers name none yet" in wb.entity_gate()["note"], wb.entity_gate()["note"]
+    #  review 1 - the note says which admission callers name an entity (W2501, merged round G09: each of them now), and
+    #  the heartbeat's energy reading says whose
+    assert "admission's callers name the run's owner and entity" in wb.entity_gate()["note"], wb.entity_gate()["note"]
     from agentic_core.organism.heartbeat import heartbeat as _hb1765
     _re = _hb1765.respond_to_energy()
     assert _re["reads"] == "work_budget" and _re["scope_said"].startswith((wb.SCOPE_PLATFORM, wb.SCOPE_CHAIN)), _re
@@ -154513,7 +155025,7 @@ def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_their
                        headers=H[B]).status_code == 200
     kb = client.post("/api/v1/qep/circle/recordings", content=webm, headers={**H[B], "Content-Type": "audio/webm"})
     assert kb.status_code == 200, kb.text[:300]
-    rm = client.delete(f"/api/v1/qep/learner/{B}", headers=H[B])
+    rm = _typed_delete(client, f"/api/v1/qep/learner/{B}", headers=H[B])
     assert rm.status_code == 200 and any("pinned note" in x for x in rm.json()["removed"]) and any(
         "circle share" in x for x in rm.json()["removed"]), rm.text[:300]
     left = json.loads(ci._path().read_text(encoding="utf-8"))
@@ -154801,7 +155313,7 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
         as_(A)
         assert client.get(f"{X}/plan/{A}/imported").json()["plan"]["imported_said"] == "imported by you"
         assert client.get(f"/api/v1/qep/learner/{A}/export").json()["imported_plan"]["portions"] == rec["portions"]
-        gone = client.delete(f"/api/v1/qep/learner/{A}")
+        gone = _typed_delete(client, f"/api/v1/qep/learner/{A}")
         assert "imported portion plan" in gone.json()["removed"] and not path.exists(), gone.text
         assert "review_mark(" in src[_W1908_X + "__init__.py"]
 
@@ -156497,9 +157009,9 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     assert ent["erasure"]["method"].startswith("agentic_core.retention.erase") and "children_practice" not in \
         _rt1814.NOT_REACHED_SAID, ent
     #     review 2 of M36: the learner's own delete removes it too (another's delete leaves it)
-    assert client.delete(f"/api/v1/qep/learner/{N['sch']}", headers=H["sch"]).status_code == 200
+    assert _typed_delete(client, f"/api/v1/qep/learner/{N['sch']}", headers=H["sch"]).status_code == 200
     assert files[0].read_bytes() == snap, "L3: another's delete touched the children's record"
-    dl = client.delete(f"/api/v1/qep/learner/{N['adult']}", headers=H["adult"])
+    dl = _typed_delete(client, f"/api/v1/qep/learner/{N['adult']}", headers=H["adult"])
     assert dl.status_code == 200 and not files[0].exists() and [x for x in dl.json()["removed"]
                                                                 if x.startswith("children's record")], dl.text[:300]
     files[0].write_bytes(snap)
@@ -157501,7 +158013,7 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
     assert client.post("/api/v1/qep/circle/leave", headers=H[B]).status_code == 200
     d = json.loads(ci._path().read_text(encoding="utf-8"))
     assert not [x for x in d["word_notes"] if x["learner"] == B], "L3: the leave left B's notes"
-    rm = client.delete(f"/api/v1/qep/learner/{A}", headers=H[A])
+    rm = _typed_delete(client, f"/api/v1/qep/learner/{A}", headers=H[A])
     assert rm.status_code == 200, rm.text[:300]
     d = json.loads(ci._path().read_text(encoding="utf-8"))
     assert not [x for k in ("word_notes", "attestations") for x in d[k] if x["learner"] == A], (
@@ -157630,7 +158142,7 @@ def test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_
         assert client.post(f"/api/v1/qep/circle/assignments/{aid}/done", headers=H[who]).status_code == 200
     t = client.get("/api/v1/qep/circle/total", headers=H[E]).json()
     assert t["this_week"]["portions_done"] == 2, t
-    rm = client.delete(f"/api/v1/qep/learner/{B}", headers=H[B])
+    rm = _typed_delete(client, f"/api/v1/qep/learner/{B}", headers=H[B])
     assert rm.status_code == 200, rm.text[:300]
     t = client.get("/api/v1/qep/circle/total", headers=H[E]).json()
     assert t["this_week"]["portions_done"] is None and t["this_week"]["said"] == _cm.WEEK_CLOSED, (
@@ -159555,7 +160067,7 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     #  the learner's export carries the requests; their own delete removes them
     r = client.get(f"/api/v1/qep/learner/{N['lb']}/export", headers=H["lb"])
     assert r.status_code == 200 and [x["id"] for x in r.json()["explanation_requests"]] == [rid], r.text[:300]
-    r = client.delete(f"/api/v1/qep/learner/{N['lb']}", headers=H["lb"])
+    r = _typed_delete(client, f"/api/v1/qep/learner/{N['lb']}", headers=H["lb"])
     assert "explanation requests" in r.json()["removed"] and not ex.path_for(ex.key_for(N["lb"])).exists()
 
     #  L4 - the Owner's dated release: a public account sees approved lessons only, never a draft
@@ -161971,7 +162483,7 @@ def test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_i
     assert ex_la["content_roles"]["lesson_completions"] == "learner_record"
     ex_lb = client.get(f"{Q}/learner/{N['lb']}/export", headers=H["lb"]).json()
     assert rec["completion_record_id"] not in json.dumps(ex_lb) and [f["lesson"] for f in ex_lb["lesson_completions"]["facts"]] == [lid2]
-    r = client.delete(f"{Q}/learner/{N['la']}", headers=H["la"])
+    r = _typed_delete(client, f"{Q}/learner/{N['la']}", headers=H["la"])   # W1797 (G14): its words typed back
     assert r.status_code == 200 and "lesson completions and records of completion" in r.json()["removed"], r.text[:300]
     assert not cp.path_for(cp.key_for(N["la"])).exists()
     assert _rt.ERASERS["qep_lesson_completions"][2](N["lb"], None) == 1
@@ -162486,8 +162998,11 @@ def test_w1787_a_priced_deliverable_is_sold_in_virtual_wst_as_a_revenue_event_an
         r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json=patch)
         assert r.status_code == 409 and "never typed (P5.2)" in r.text, (patch, r.status_code, r.text[:200])
         assert stored[poster].read_bytes() == before, patch
+    #  CHANGED ON PURPOSE (W1796, merged round G14): what a listing was made from is refused by name, not dropped
     r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json={"source_deliverable_id": flyer,
                                                                                     "name": "W1787 Poster, renamed"})
+    assert r.status_code == 422 and "source_deliverable_id" in r.json()["detail"], r.text[:200]
+    r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json={"name": "W1787 Poster, renamed"})
     assert r.status_code == 200 and r.json()["source_deliverable_id"] == poster and r.json()["price_wst"] == 100.0
     hand = client.post("/api/v1/marketplace/listings", headers=S, json={"name": "W1787 a hand listing", "price_wst": 7})
     assert hand.status_code == 200 and hand.json()["price_wst"] == 7, hand.text[:300]
@@ -163318,8 +163833,10 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): tokens.css now holds a light block and the text
     #  splits and opacity floors (--ws-<name>-text, --ws-<name>-text-floor); every name keeps its variable in the dark block
     _dark_block = css.split('[data-appearance="light"]', 1)[0]
+    #  CHANGED ON PURPOSE (W2408, merged round G12, D06, 2026-12-12): a semantic text utility also declares
+    #  --ws-<name>-text (its name's text value), so those lines are counted apart
     assert all(f"\n  --ws-{k}: " in _dark_block for k in tokens["names"]) and len(re.findall(
-        r"(?m)^  --ws-[a-z0-9-]+: var\(", _dark_block)) == sum(1 for k, v in tokens["semantic"].items() if v["dark"] != k), \
+        r"(?m)^  --ws-[a-z0-9-]+(?<!-text): var\(", _dark_block)) == sum(1 for k, v in tokens["semantic"].items() if v["dark"] != k), \
         "L5: a token without its variable"
     index_css = (root / _D01_APP / "src/index.css").read_text(encoding="utf-8")
     assert index_css.index('@import "./styles/tokens.css";') < index_css.index("@tailwind base;")
@@ -165627,7 +166144,11 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
                 #  CHANGED ON PURPOSE (2026-12-11, G06: W2106, W2108): moving an incident or a problem, recording its
                 #  recovered fact and asking for a diagnosis write ATS's incidents and diagnoses stores only, never the
                 #  mode (agentic_core/ops/incidents.py and diagnosis.py read the mode and never write it)
-                and not r.path.startswith(("/api/v1/ops/incidents/", "/api/v1/ops/problems/"))], (
+                and not r.path.startswith(("/api/v1/ops/incidents/", "/api/v1/ops/problems/"))
+                #  CHANGED ON PURPOSE (2026-12-12, G18: W2113, W2117): proposing, accepting, re-confirming or
+                #  deprecating a known error and offering or verifying an entity's fix write ATS's knowledge and entity
+                #  actions stores only, never the mode (agentic_core/ops/knowledge.py and actions.py never import it)
+                and not r.path.startswith(("/api/v1/ops/knowledge", "/api/v1/ops/fixes"))], (
         "L3: an ops route other than the stop writes")
 
     def body(value="ACT_LOW", **over):
@@ -166702,8 +167223,15 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
 
     #  L2 - NEVER LISTENS, NEVER SENSES
     imm = root / _W1918_APP / "components/immersive"
+    #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G28's equipment viewer (W2212, P9.12) is the fifth component
+    #  here. Its placeholder is drawn through the scene module (the flat view and the text equivalent always); a
+    #  supplied model (none is: FU-2217) would draw in its own 3D view. It is read by the sensing scan below like the
+    #  four, and test_g28's W2212 guard holds its model rows
     assert imm.is_dir() and {p.name for p in imm.glob("*.tsx") if ".test." not in p.name} == {
-        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx"}
+        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "ModelViewer.tsx"}
+    viewer = " ".join((imm / "ModelViewer.tsx").read_text(encoding="utf-8").split())
+    assert "{row.kind === 'placeholder' && <Scene scene={placeholderScene(row, annotations)} />}" in viewer, (
+        "L1: the equipment viewer's placeholder is drawn outside the scene module")
     sensing = re.compile(r"getUserMedia|mediaDevices|getDisplayMedia|enumerateDevices|DeviceMotion|DeviceOrientation|"
                          r"devicemotion|deviceorientation|ImageCapture|MediaRecorder|SpeechRecognition|AudioContext|"
                          r"Accelerometer|Gyroscope|Magnetometer|navigator\.permissions|capture=|webkitSpeech", re.I)
@@ -166929,7 +167457,7 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         pal._path().write_bytes(good[:-3])
         with pytest.raises(_rt.Refused):
             run(A, None)
-        assert client.delete(f"/api/v1/qep/learner/{A}").status_code == 503
+        assert _typed_delete(client, f"/api/v1/qep/learner/{A}").status_code == 503
         assert pal._path().read_bytes() == good[:-3], "review 1: an unreadable store was changed"
         pal._path().write_bytes(good)
         assert run(A, None) == 1, "L4: the account erasure left the palace"
@@ -166938,7 +167466,7 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         assert client.get(f"{S}/{pid}").status_code == 404 and client.get(f"/api/v1/qep/learner/{A}/export").json()[
             "memory_palace"] is None
         as_(B)
-        gone = client.delete(f"/api/v1/qep/learner/{B}")
+        gone = _typed_delete(client, f"/api/v1/qep/learner/{B}")
         assert "memory palace" in gone.json()["removed"] and bp not in pal._path().read_text(encoding="utf-8")
         monkeypatch.setattr(q, "_auth_on", lambda: False)
         r = client.post(S)
@@ -169706,9 +170234,9 @@ _W2002_LEDGER = "a pinned ledger: its findings quote what was observed on the da
 #  G04 (W3002) - recounted with the open-weight shapes, each count exact
 _W3002_DATED = ("a dated record of the plan, a measurement or the Owner's instruction: it quotes what was observed, "
                 "named or ruled on its day, and is not configuration (a guard may quote the same words)")
-_W3002_CAPTURED = ("a captured answer of the backend: its configured_model is the gateway's local default, which "
-                   "leaves code in O04's W2507; the page fixtures are captured again then (one CHANGED ON PURPOSE "
-                   "line per fixture)")
+_W2507_CANDIDATES = ("a captured answer of the backend: GET /api/v1/native-ai/lifecycle/candidates serves the dated "
+                      "register of 16 Oct (MQ33) as recorded, so the page's capture carries its eight leads; no "
+                      "configured default is in it since W2507 (G20)")
 _W2002_KEPT = {
     "_archive/agentic_core/ai/gateway_legacy_call.py": (1, _W2002_ARCHIVED),
     "_archive/agentic_core/api/v260/marketplace.py": (1, _W2002_ARCHIVED),
@@ -169788,25 +170316,18 @@ _W2002_KEPT = {
     "_archive/scripts/Religion/regenerate_path_to_love.py": (2, _W2002_ARCHIVED),
     "_archive/scripts/ingest/huggingface.py": (4, _W2002_ARCHIVED),
     "_archive/src/organism/python/evidence/science_reactor.py": (1, _W2002_ARCHIVED),
-    "agentic_core/ai/gateway.py":
-        (1, ("the gateway's local default, which leaves code in O04's W2507 (its files gain ai/gateway.py; one "
-        "CHANGED ON PURPOSE line lowers this count to none)")),
+    #  CHANGED ON PURPOSE (G20, W2507; FU-2512): the gateway's local default left code (its entry is gone, at none), and
+    #  model_resource.py keeps the dated register's eight leads only (21 -> 18: the fallback and its docstring's two)
     "agentic_core/ai/native/model_resource.py":
-        (21, ("the dated register of 16 Oct (MQ33): its eight research leads, kept as recorded, and the "
-        "configured default's fallback until O04's W2507 removes it (one CHANGED ON PURPOSE line lowers this count)")),
+        (18, ("the dated register of 16 Oct (MQ33): its eight research leads, kept as recorded; the pool keys them by "
+        "slot (W2507) and names none of them elsewhere")),
     "agentic_core/ai/native/tiers.py":
         (8, ("VISION_FAMILIES: the families the runtime reports, matched to say whether an installed model can "
         "see; never a default, never sent")),
-    "apps/workstation-superapp/src/components/DomainTool.education.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/components/DomainTool.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/AIToolsCatalogue.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/SolutionsPlatform.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json": (27, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/DomainsHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/EducationHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/LawHub.fixture.json": (1, _W3002_CAPTURED),
-    "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": (1, _W3002_CAPTURED),
+    #  CHANGED ON PURPOSE (G20, W2507; FU-2512): the nine page fixtures that carried only the configured default were
+    #  captured again (configured_model null) and left this table; NativeAI's answers were captured again (27 -> 18):
+    #  what remains is the candidates route's answer, which serves the dated register's eight leads as recorded
+    "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json": (18, _W2507_CANDIDATES),
     "docs/AUTONOMOUS_PROGRESS.md":
         (33, ("the cycle log up to 2026-10-03, not written since: an entry records what was "
                                        "built on its day, and is not configuration (review 1, 2026-12-05)")),
@@ -169927,13 +170448,12 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     res = client.get("/api/v1/native-ai/resources")
     assert res.status_code == 200, res.text[:200]
     whole = json.dumps(res.json())
-    #  CHANGED ON PURPOSE (G04, W3002, P15.4): the shapes now find open-weight names too; the served registry may name
-    #  only the gateway's local fallback (ai/gateway.py's default, which leaves code in O04's W2507 with one CHANGED ON
-    #  PURPOSE line here), and never a provider's model
-    _gw_default = re.search(r'os\.getenv\("OLLAMA_MODEL", "([^"]+)"\)',
-                            (root / "agentic_core" / "ai" / "gateway.py").read_text(encoding="utf-8"))
-    _allowed = {_gw_default.group(1)} if _gw_default else set()
-    assert not [x for x in ids(whole) if x not in _allowed], ids(whole)
+    #  CHANGED ON PURPOSE (G04, W3002, P15.4): the shapes now find open-weight names too. CHANGED ON PURPOSE (G20,
+    #  W2507): the gateway's local fallback left code, so the served registry names no model at all, and the gateway
+    #  holds no default name (with OLLAMA_MODEL unset nothing is configured)
+    assert not re.search(r'os\.getenv\("OLLAMA_MODEL", "([^"]+)"\)',
+                         (root / "agentic_core" / "ai" / "gateway.py").read_text(encoding="utf-8"))
+    assert not ids(whole), ids(whole)
     ext = {r["name"]: r for r in res.json()["resources"] if r.get("kind") == "external"}
     assert set(ext) == {"anthropic", "openai"} and all(r["model"] is None and r["role"] == "runtime_small"
                                                          for r in ext.values()), ext
@@ -174401,8 +174921,17 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         assert after_digest == [x for x in before if f"/{beta}/" not in x[0]], "L4: a refused call wrote Alpha's store"
         #  CHANGED ON PURPOSE (2026-12-06, W2205): the meetings' routes (merged round R04) are under the same
         #  prefix and are held by test_w2207_; this census counts the channels' routes
+        #  CHANGED ON PURPOSE (2026-12-12, G17): the assignments', knowledge's and observations' routes and a channel's AI
+        #  drafter's routes are under the same prefix and are held by integration_tests/test_g17_org.py
+        #  CHANGED ON PURPOSE (2026-12-12, review 2 of G28): G28's communities', mentoring's, challenges', pathways' and
+        #  inheritance routes are under the same prefix and are held by integration_tests/test_g28_org2.py (test_w2216_
+        #  drives each as another entity's owner) and test_w1207_'s second-person leg; this census counts the channels'
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
-                  and "/view" not in x["path"] and "/meetings" not in x["path"]}
+                  and "/view" not in x["path"] and "/meetings" not in x["path"]
+                  and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai)(/|$)",
+                                                  x["path"])
+                  and not __import__("re").search(r"/(communities|mentoring|challenges|pathways|inheritance)(/|$)",
+                                                  x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
@@ -179142,6 +179671,14 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
             "the-usual-model"
         assert demo.served_model(lambda p: (503, "{}")) == "" and demo.served_model(lambda p: 1 / 0) == ""
         assert "_model_answers(served=served_model(get) if up else \"\")" in src
+        #  G20 review 2 (W2507 took the default local name out of code): a backend that answers it was started with NO
+        #  model named (configured_default null) is not "not said": nothing is warmed, and the item says to restart it
+        assert demo.served_model(lambda p: (200, json.dumps({"configured_default": None}))) == demo.NONE_SERVED
+        assert demo.served_model(lambda p: (200, json.dumps({"other": 1}))) == ""
+        n_seen = len(seen)
+        ok, said = demo._model_answers(served=demo.NONE_SERVED)
+        assert not ok and "started with no local model named" in said and "restart the demo backend" in said, said
+        assert len(seen) == n_seen, seen
     finally:
         srv.shutdown()
 
@@ -179456,9 +179993,10 @@ def test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_wi
                        ("Sovereign Output<", shell), ("Simulation Engine", shell),
                        ("multi-modal synthesis", shell), ("L12 Fabric", shell), ("Sovereign Journey", gj)):
         assert gone not in text, gone
-    assert "Workstation IDBO · from an idea to a working business" in header
-    assert ('<p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-600 truncate hidden md:block">'
-            in header)
+    #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.11): the decorative tagline left the header; the place (the
+    #  section and the page, from the one navigation registry) is said there instead
+    assert "Workstation IDBO · from an idea to a working business" not in header and "tracking-[0.22em]" not in header
+    assert "Where you are" in header and "placeOf(location.pathname)" in header   # the place (test_w2406_ holds it)
     for line in ('<h3 className="text-xs font-black uppercase tracking-widest text-aura truncate">Output<',
                  '<p className="mb-2 text-[10px] font-bold uppercase text-slate-500">Ready<',
                  '<span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Ready<'):
@@ -181748,7 +182286,9 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
 
     #  L6 - THE CORPUS IS MADE UP AND REDUCED; INDEXED; NOTHING UNMAPPED; NO SOCKET
     index = json.loads((root / "scripts/round_tools/captures/INDEX.json").read_text(encoding="utf-8"))["fixtures"]
-    names = sorted(p.name for p in fx.iterdir() if p.name.startswith("scholarly_"))
+    #  CHANGED ON PURPOSE (fix481c, 2026-12-12): G33 put four scholarly_held_* fixtures (OpenAlex, NCBI, arXiv,
+    #  ClinicalTrials.gov; test_g33_science4) in the same folder; this test counts its own two providers' fixtures.
+    names = sorted(p.name for p in fx.iterdir() if p.name.startswith(("scholarly_crossref_", "scholarly_europepmc_")))
     assert len(names) == 9 and set(table.values()) == set(names)
     for n in names:
         text = (fx / n).read_text(encoding="utf-8")
@@ -181904,6 +182444,8 @@ _W2822_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "RE
 #  W3401 - the Owner's words of 2026-12-11 (about 21:40 UK time), deciding every open recommendation of that day's paper
 _W3401_WORDS = ("I want to go with all your recommendations, ensure pre release to public everything is build complete "
                 "product")
+#  W3402 - the Owner's words of 2026-12-12 (about 12:20 UK time), accepting the recommendations put in chat that day
+_W3402_WORDS = '"go with your recommendations"'
 
 
 def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owners_twelve_decisions_wait_as_rows():
@@ -183793,6 +184335,15 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
             if r["id"] in still or f"Deciding {code} (" in notes:
                 out.append(f"{code} ({r['id']}): decided on 2026-12-11 and still asked of the Owner")
             continue
+        #  W3402 (2026-12-12), ON PURPOSE: the Owner's ruling of 12 Dec ("go with your recommendations") closed OD-R6
+        #  (the two sittings, docs/OWNER_SITTINGS.md) and OD-M3 (the MCP test runs at Sitting 1): closed by W3402 with
+        #  the Owner's words, off both of the Owner's lists
+        if r.get("closed_by") == "W3402":
+            if code not in ("OD-M3", "OD-R6") or _W3402_WORDS not in str(r.get("close_note") or ""):
+                out.append(f"{code} ({r['id']}): closed by W3402 without the Owner's words of 2026-12-12")
+            if r["id"] in still or f"Deciding {code} (" in notes:
+                out.append(f"{code} ({r['id']}): decided on 2026-12-12 and still asked of the Owner")
+            continue
         if not (r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by")
                 and "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"]
                 and "none is decided by a round or an AI" in r["why"]):
@@ -183869,11 +184420,12 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     bad = fable.replace("\n P16.32 ", "\n P16.11a ", 1)
     assert any("cannot parse" in p or "P16:" in p for p in _w3024_problems(_fu, bad, living, notes, reg, root))
     reg2 = json.loads(json.dumps(reg))
-    #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8
+    #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8.
+    #  CHANGED ON PURPOSE (G20, 2026-12-12): P15.8 and P15.9 are done (W3005, W3006): the next open item, P15.10
     for r in reg2["items"]:
-        if r.get("slot") == "P15.8" and r.get("status") == "open":
-            r["slot"] = "P15.9"
-    assert any("P15.8 is open and no open row rides it" in p
+        if r.get("slot") == "P15.10" and r.get("status") == "open":
+            r["slot"] = "P15.11"
+    assert any("P15.10 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named
@@ -184493,10 +185045,11 @@ def test_w2909_review2_a_refused_tool_answer_is_not_reviewed(monkeypatch):
 # ── W2901 (MCP-A01, P14.1): contracts carry a version, digest, class and namespace; one kept-text form ───────────────
 def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(monkeypatch, tmp_path):
     """W2901 (MCP-A01, P14.1; ACCEPT 1 and 5). Held here:
-    L1 every one of the 67 registrations carries the six fields: contract_version (from resource_fabric._CONTRACT, a
+    L1 every one of the 77 registrations carries the six fields: contract_version (from resource_fabric._CONTRACT, a
        row for each and none for anything else), schema_digest (sha256 of the RFC 8785 form of inputs, required,
        yields and persists), namespace (workstation.<resource_class>.<id>), side_effect_class, data_class and
-       trust_class; the data class is set by the rule only (a form by its domain, everything else not_declared);
+       trust_class; the data class is set by the rule only (a form by its domain, G16's nine migration file readers
+       customer_import, everything else not_declared);
     L2 the side-effect class table: nothing S0, side_effect S1, records S2, not declared S2 (never S0); S3 and above
        only raised, with what was read; a planted registration that writes records reads S2;
     L3 docs/FABRIC_CONTRACTS.json is what the registry renders now; --check refuses an inputs, required or persists
@@ -184518,9 +185071,20 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
 
     #  L1 and L4
     ids = [r["id"] for r in _fab._REGISTRY]
-    assert len(ids) == 67 == len(set(ids)), len(ids)
+    #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76; CHANGED ON PURPOSE (G24,
+    #  W3115): the SQLite source's reader, 77
+    assert len(ids) == 77 == len(set(ids)), len(ids)
     assert set(_fab._CONTRACT) == set(ids), sorted(set(_fab._CONTRACT) ^ set(ids))
     kept_classes = _dc.KEPT_IN_DOMAINS
+    #  G16 (BM-04 W3105): the nine readers of the migration file source, each customer_import (barred: never sent to
+    #  any model), the only registrations of resource class migration, and the fabric starts none of them (S0)
+    readers = {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
+                                                 "docx", "zip", "sqlite")}     # G24: sqlite
+    assert {r for r in ids if _fab._BY_ID[r]["resource_class"] == "migration"} == readers
+    assert "customer_import" in _dc.CLASSES and "customer_import" in _dc.BARRED
+    for rid in readers:
+        c = _ic.contract(rid)
+        assert (c["data_class"], c["persists"], c["side_effect_class"]) == ("customer_import", "nothing", "S0"), rid
     for rid in ids:
         c = _ic.contract(rid)
         assert all(k in c for k in _ic.CONTRACT_FIELDS), (rid, [k for k in _ic.CONTRACT_FIELDS if k not in c])
@@ -184534,9 +185098,13 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
         assert c["side_effect_class"] in _ic.SIDE_EFFECT_CLASSES, rid
         assert c["trust_class"] == "platform" and c["trust_class"] in _ic.TRUST_CLASSES, rid
         form = _fab._FORM_BY_ID.get(rid)
-        want_class = kept_classes.get(form["domain"].lower(), "person_entered") if form else "not_declared"
+        #  CHANGED ON PURPOSE (G20, FU-2689; P12.1 clause 1): the 42 that read "not_declared" each declare a class of
+        #  data_class.CLASSES, read from its handler, with its sentence (resource_fabric._CLASS_BASIS2689)
+        want_class = (kept_classes.get(form["domain"].lower(), "person_entered") if form
+                      else "customer_import" if rid in readers else _fab._CONTRACT[rid]["data_class"])
         assert c["data_class"] == want_class, (rid, c["data_class"], want_class)
-        assert c["data_class"] == "not_declared" or c["data_class"] in _dc.CLASSES, rid
+        assert form or rid in readers or rid in _fab._CLASS_BASIS2689, rid
+        assert c["data_class"] in _dc.CLASSES, rid
     assert {"platform_metadata", "entity_metadata"} <= set(_dc.CLASSES)
     #  the canonical form is RFC 8785's: keys by UTF-16 code units, ECMAScript escapes, JSON types only
     assert _ic.jcs({"b": [1, None, True], "a": {"￿": 1, "\U0001F600": 2}, "c": "q\"\\\n\x01"}) == (
@@ -184626,7 +185194,8 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
 def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_listed():
     """W2901 (P14.1 ACCEPT 3): agentic_core/mcp/exclusions.py's pinned EXCLUDED is exactly what derive() computes from the
     registry now - the fifteen kept forms (religion, care, education and law), the six privileged resources and any
-    registration of a kept data class - and listable() leaves none of them in."""
+    registration of a kept data class (G16's nine migration file readers, customer_import) - and listable() leaves
+    none of them in."""
     from agentic_core.ai import data_class as _dc
     from agentic_core.api import resource_fabric as _fab
     from agentic_core.mcp import exclusions as ex
@@ -184637,13 +185206,19 @@ def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_lis
     assert {f["domain"] for f in _fab._FORMS if f["id"] in forms} == {"law", "education", "care", "religion"}
     assert set(ex.PRIVILEGED) == {"sandbox", "vsb_spawn", "genesis_establish", "capital_fund", "change_control",
                                   "sovereign_evolution"} and set(ex.PRIVILEGED) <= ex.EXCLUDED
-    assert len(ex.EXCLUDED) == 21
+    #  21 (15 kept forms + 6 privileged) until G16 (a45e7ee9) added nine registrations of the barred class
+    #  customer_import: 21 + 9 = 30; CHANGED ON PURPOSE (G24, W3115): the SQLite reader, 31; CHANGED ON PURPOSE (G20,
+    #  FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), 32
+    barred = {rid for rid, row in _fab._CONTRACT.items() if row["data_class"] in _dc.BARRED and rid not in forms}
+    assert barred == {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
+                                                         "docx", "zip", "sqlite")} | {"compliance"}, sorted(barred)
+    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 32
     for rid, row in _fab._CONTRACT.items():
         if row["data_class"] in _dc.BARRED:
             assert rid in ex.EXCLUDED, rid
     every = [r["id"] for r in _fab._REGISTRY]
     listed = ex.listable(every)
-    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 21, listed
+    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 32, listed   # CHANGED ON PURPOSE (G24): 31; (G20): 32
     assert all(ex.excluded(r) for r in ex.EXCLUDED) and not ex.excluded("bdp")
 
 
@@ -189040,9 +189615,21 @@ def test_w2902_a_transcript_carrying_a_path_a_user_or_a_host_is_refused_before_i
     assert mc.transcripts_problems(dict(unrec, note="conformant")), "an unrecorded section said conformant"
     assert mc.transcripts_problems(dict(unrec, recorded_by="the Owner's run (script)"))
     assert mc.transcripts_problems(dict(t, recorded_by="the Owner"))
+    #  The Owner's ruling of 12 December (W3402; OD-M3, FU-2396 closed) put the recording at Sitting 1: the step is
+    #  told in docs/OWNER_SITTINGS.md's Sitting 1 checklist, and the local notes point there.
     resume = " ".join((root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8").split())
-    assert "python scripts/mcp_conformance.py record" in resume and "W2902" in resume and \
-        "outside the clone" in resume, "the Owner is not told the step"
+    assert "the MCP protocol test runs at Sitting 1 (OD-M3)" in resume and "docs/OWNER_SITTINGS.md" in resume, \
+        "the local notes do not send the Owner to the sitting"
+    sittings = (root / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")
+    sitting1 = sittings.split("## Sitting 1", 1)[1].split("\n## ", 1)[0]
+    step = [ln for ln in sitting1.splitlines() if "MCP protocol test runs" in ln]
+    assert len(step) == 1, "Sitting 1 does not carry the MCP protocol test runs"
+    step = " ".join(step[0].split())
+    for words in ("OD-M3", "FU-2396", "outside the clone", "never into the clone's own venv",
+                  "python scripts/mcp_conformance.py record", "python scripts/mcp_conformance.py check",
+                  "docs/MCP_CONFORMANCE.json"):
+        assert words in step, ("the Owner is not told the step", words)
+    assert "mcp_conformance.py record" not in sittings.split("## Sitting 2", 1)[1], "the step is told at Sitting 2"
 
 
 #  W2111 (merged round A06, P8.10) - what runs unasked: a standing approval bound to exact values, a reserved recovery
@@ -190264,11 +190851,78 @@ def test_w3400_mq22_the_recirculation_preflight_no_longer_constructs_the_simulat
     assert not [n for n in _ast.walk(tree) if isinstance(n, _ast.Name) and "Reconfigulator" in n.id]
     from agentic_core.governance.uci_interceptor import RecirculationPreflight
     assert not hasattr(RecirculationPreflight(), "reconfigulator")
-    #  the repair call itself is the Owner's decision (FU-2208, C3 of the 11 Dec paper): unchanged and still open
-    assert "self.regulator.repair(" in src
+    #  W3402 (2026-12-12), ON PURPOSE: the repair call was the Owner's decision (FU-2208, C3 of the 11 Dec paper); the
+    #  Owner ruled on 12 Dec that it is fixed now, so the call is gone and the row is closed by W3402
+    #  (test_w3402_fu2208_a_failed_action_reads_as_failed_never_as_repaired holds the behaviour)
+    assert not [n for n in _ast.walk(tree) if isinstance(n, _ast.Attribute) and n.attr == "repair"]
     reg = _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
     row = next(r for r in reg["items"] if r.get("id") == "FU-2208")
-    assert row["status"] == "open" and row["slot"] == "OWNER"
+    assert row["status"] == "done" and row.get("closed_by") == "W3402"
+
+
+def test_w3402_fu2208_a_failed_action_reads_as_failed_never_as_repaired():
+    """W3402 (FU-2208; the Owner's ruling of 2026-12-12, C3 of 11 Dec: the failure stands as a failure). The avatar
+    recirculation pre-flight answered an intercepted action that raised with the simulated Regulator's repair inside a
+    "success" result, so the failure read to its caller as a repaired fault. Held: the action's own exception reaches
+    the caller unchanged; no repair is called; nothing the pre-flight records or returns says fixed, reconciled,
+    excised or recovered; the failure is recorded as not repaired; a passing action is unchanged."""
+    import asyncio as _aio
+    import json as _json
+    import pathlib as _pl
+    from agentic_core.governance.uci_interceptor import RecirculationPreflight
+
+    class _ActionFailed(RuntimeError):
+        pass
+
+    async def _fails():
+        raise _ActionFailed("the action's own failure")
+
+    async def _passes():
+        return {"ok": "the caller's own output"}
+
+    pre = RecirculationPreflight("w3402-guard")
+    repairs, logged = [], []
+
+    async def _repair(fault, tier="HDR"):
+        repairs.append((fault, tier))
+        return {**fault, "repair_status": "recovered", "tier": tier}
+
+    _orig_log = pre.ueg.log_minimisation_event
+
+    async def _capture(kind, payload):
+        logged.append((kind, payload))
+        return await _orig_log(kind, payload)
+
+    pre.regulator.repair = _repair
+    pre.ueg.log_minimisation_event = _capture
+    out, raised = None, None
+    try:
+        out = _aio.run(pre.intercept({"intent": "ratify"}, _fails))
+    except _ActionFailed as e:
+        raised = e
+    assert raised is not None and str(raised) == "the action's own failure", (
+        "a failed action did not read as failed to its caller", out)
+    assert repairs == [], ("the simulated Regulator was asked to repair a failed action", repairs)
+    flat = _json.dumps(logged, default=str)
+    for word in ("fixed", "reconciled", "excised", "recovered", "repair_status", "uci_self_healing"):
+        assert f'"{word}"' not in flat, ("the pre-flight recorded a repair for a failed action", word, flat[:400])
+    failed = [p for k, p in logged if k == "uci_action_failed"]
+    assert len(failed) == 1 and failed[0]["repaired"] is False, logged
+    assert "the action's own failure" in failed[0]["error"], logged
+    assert not [k for k, _ in logged if "converged_complete" in str(k)], "a failed action was recorded as completed"
+    #  a passing action is unchanged: its own output, in a success result
+    ok = _aio.run(RecirculationPreflight("w3402-guard-ok").intercept({"intent": "ratify"}, _passes))
+    assert ok["status"] == "success" and ok["result"] == {"ok": "the caller's own output"}, ok
+    #  the source: no repair call is left in the pre-flight, and the register row is closed by this round
+    root = _pl.Path(__file__).resolve().parent.parent
+    src = (root / "agentic_core/governance/uci_interceptor.py").read_text(encoding="utf-8")
+    import ast as _ast
+    calls = [n.func.attr for n in _ast.walk(_ast.parse(src)) if isinstance(n, _ast.Call)
+             and isinstance(n.func, _ast.Attribute)]
+    assert "repair" not in calls, "the pre-flight still calls a repair"
+    reg = _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    row = next(r for r in reg["items"] if r.get("id") == "FU-2208")
+    assert row["status"] == "done" and row.get("closed_by") == "W3402", row
 
 
 #  ================================================================================================================
@@ -190818,7 +191472,15 @@ def test_w2903_no_kept_form_title_or_persons_words_is_projected_and_propose_scre
             assert type(e.value).__name__ == "Unknown", (rid, part)
     c = json.loads(s.read("workstation://platform/resources/bdp/contract")[0]["text"])["contract"]
     assert "description" not in json.dumps(c) and c["id"] == "bdp", c
-    assert s.read("workstation://platform/resources/compliance/contract")[0]["text"] == projections.WITHHELD
+    #  CHANGED ON PURPOSE (fix481d, after G20's FU-2689): compliance declares religious_content (its federated check
+    #  runs the Sharia and Halal frameworks over the person's subject), a class barred from leaving the platform, so it
+    #  is excluded from MCP altogether: its contract is not projected and then withheld, it is not listed or read at
+    #  all (stronger than before). The screen withholding a projected answer that carries a kept word is held by L4.
+    assert exclusions.excluded("compliance") and "compliance" not in ids
+    for part in ("contract", "availability"):
+        with _g03_pytest.raises(Exception) as e:
+            s.read(f"workstation://platform/resources/compliance/{part}")
+        assert type(e.value).__name__ == "Unknown", ("compliance", part)
     assert json.loads(s.read("workstation://platform/resources/bdp/availability")[0]["text"])["availability"] == \
         "endpoint not checked (no server process)"
 
@@ -191112,6 +191774,13 @@ def test_w2106_incidents_are_records_with_a_resumable_lifecycle_and_four_separat
     assert f["responded"] and f["acted"] and f["recovered"] is None and f["confirmed"] is None, f
     cur = incidents.record_recovered(iid, ["probe:stores healthy"], person)
     assert cur["state"] == "verifying", "L5: the recovered fact moved the state"
+    #  CHANGED ON PURPOSE (G18, W2112, P8.11 clause 1): resolved now also needs a closure verification of PASS by a
+    #  person who neither proposed nor ran the fix (agentic_core/ops/verify.py); a third administrator verifies it here
+    from agentic_core.ops import verify as _vrf2112
+    monkeypatch.setattr(_vrf2112, "store_path", lambda: tmp_path / "g06_verifications.json")
+    _vrf2112.verify_incident(iid, "closure", {k: {"result": "PASS", "evidence": ["w2106:read"]}
+                                              for k in _vrf2112.CHECKS},
+                             {"username": who["c"], "user_id": "uid-" + who["c"], "role": "admin"})
     cur = incidents.transition(iid, "resolved", cur["record_version"], person)
     assert all(cur["facts"][k] for k in incidents.FACTS) and cur["resolved"] is True
 
@@ -192150,14 +192819,21 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     monkeypatch.undo()
     assert cc.check_findings_raised(held["supply_chain"]["findings"]) == []
     unused = {f["id"] for f in held["supply_chain"]["findings"]}
-    assert {"library:pypi:chromadb", "library:pypi:autogen"} <= unused
+    #  CHANGED ON PURPOSE (W3404, FU-2502): chromadb was removed by the Owner's ruling of 2026-12-12, so it is no row at
+    #  all; websockets and jsonschema, declared in its place, are each read as loaded at the site that names them
+    assert "library:pypi:autogen" in unused and "library:pypi:chromadb" not in unused
+    assert not any(e["id"] == "library:pypi:chromadb" for e in caps)
     lib = {e["id"]: e for e in caps if e["kind"] == "library"}
     assert lib["library:pypi:fastapi"]["imported_by"] and lib["library:pypi:fastapi"]["declared"] is True
     assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
     #  CHANGED ON PURPOSE (G04 review 1, 2026-12-12): W3400's preview launcher (agentic_core/preview/__main__.py) imports
     #  uvicorn too; the Dockerfile's load is still read from its site
     assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/preview/__main__.py"]
-    #  imported_by is read, not written down: a file that imports chromadb makes it imported, and its finding goes
+    assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
+    assert lib["library:pypi:jsonschema"]["imported_by"] == ["scripts/mcp_conformance.py (loads it)"]
+    assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
+    #  imported_by is read, not written down: a file that imports autogen makes it imported, and its finding goes
+    #  (chromadb until W3404 removed it)
     fake = tmp_path / "w3002_root"
     for rel in ("poetry.lock", "package-lock.json", "pyproject.toml", "package.json",
                 "apps/workstation-superapp/package.json", "docs/DEPENDENCY_AUDIT.json", "docs/SOURCES.json",
@@ -192165,11 +192841,11 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
         (fake / rel).parent.mkdir(parents=True, exist_ok=True)
         (fake / rel).write_bytes((root / rel).read_bytes())
     (fake / "agentic_core").mkdir()
-    (fake / "agentic_core" / "w3002_user.py").write_text("import chromadb\n", encoding="utf-8")
+    (fake / "agentic_core" / "w3002_user.py").write_text("import autogen\n", encoding="utf-8")
     rows, sections = cc.library_rows(fake)
     by = {r["id"]: r for r in rows}
-    assert by["library:pypi:chromadb"]["imported_by"] == ["agentic_core/w3002_user.py"]
-    assert "library:pypi:chromadb" not in {f["id"] for f in sections["findings"]}
+    assert by["library:pypi:autogen"]["imported_by"] == ["agentic_core/w3002_user.py"]
+    assert "library:pypi:autogen" not in {f["id"] for f in sections["findings"]}
     assert by["library:pypi:fastapi"]["imported_by"] == [], "imported_by was not read from the tree walked"
 
 

@@ -2928,6 +2928,369 @@
     "agentic_core/science/egress.py",
     "agentic_core/science/providers/europepmc.py"
    ]
+  },
+  {
+   "id": "rob2-tool-terms",
+   "names": [
+    "RoB 2"
+   ],
+   "kind": "tool terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the tool's own page and the terms on which its form and wording may be reproduced or used in software"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13's appraisal forms (agentic_core/science/appraisal.py): the form for this outside party's tool opens only when this row says its terms were read (status current, with the page, the date and the reader). Until then the form does not open and nothing of the tool is shown or kept.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
+  },
+  {
+   "id": "robins-i-tool-terms",
+   "names": [
+    "ROBINS-I"
+   ],
+   "kind": "tool terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the tool's own page and the terms on which its form and wording may be reproduced or used in software"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13's appraisal forms (agentic_core/science/appraisal.py): the form for this outside party's tool opens only when this row says its terms were read (status current, with the page, the date and the reader). Until then the form does not open and nothing of the tool is shown or kept.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
+  },
+  {
+   "id": "amstar2-tool-terms",
+   "names": [
+    "AMSTAR 2"
+   ],
+   "kind": "tool terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the tool's own page and the terms on which its sixteen items may be reproduced or used in software (the items' words are entered from it once read)"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13's appraisal forms (agentic_core/science/appraisal.py): the form for this outside party's tool opens only when this row says its terms were read (status current, with the page, the date and the reader). Until then the form does not open and nothing of the tool is shown or kept.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
+  },
+  {
+   "id": "prisma-2020-statement",
+   "names": [
+    "PRISMA 2020"
+   ],
+   "kind": "reporting guideline",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the statement and its flow diagram"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.12's flow counts (agentic_core/science/review.py flow): the counts are drawn in the PRISMA 2020 flow diagram's structure and labelled a mapping, not an endorsement.",
+   "used_by": [
+    "agentic_core/science/review.py"
+   ]
+  },
+  {
+   "id": "prisma-scr-checklist",
+   "names": [
+    "PRISMA-ScR"
+   ],
+   "kind": "reporting guideline",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the checklist's 22 items"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.12's deliverable (agentic_core/science/review.py SECTIONS): its 22 items are the deliverable's sections, a mapping, not an endorsement.",
+   "used_by": [
+    "agentic_core/science/review.py"
+   ]
+  },
+  {
+   "id": "prisma-s-extension",
+   "names": [
+    "PRISMA-S"
+   ],
+   "kind": "reporting guideline",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the extension's items"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13 clause 5 (agentic_core/science/review.py prisma_s): its items listed against the search manifest's fields, labelled a mapping, not an endorsement.",
+   "used_by": [
+    "agentic_core/science/review.py"
+   ]
+  },
+  {
+   "id": "grade-approach",
+   "names": [
+    "GRADE"
+   ],
+   "kind": "method",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G15 (W2312, W2313, W2319), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the approach's handbook on certainty of evidence"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for P10.13 clause 2 (agentic_core/science/appraisal.py grade): a table of a person's own judgements per outcome, each labelled entered by its account; nothing here rates certainty.",
+   "used_by": [
+    "agentic_core/science/appraisal.py"
+   ]
+  },
+  {
+   "id": "equipment-placeholder-model",
+   "names": [
+    "the placeholder model of the equipment viewer"
+   ],
+   "used_by": [
+    "docs/MODELS.json"
+   ],
+   "kind": "authored model",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "docs/MODELS.json",
+   "read_on": "2026-12-12",
+   "read_by": "merged round G28 (W2212), authored in this repository",
+   "says": "Authored in this repository by merged round G28 (W2212): simple shapes drawn in code (components/immersive/ModelViewer.tsx), a bench, a machine and its controls, each an annotation linked to an SOP record of the entity. It is a placeholder, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)', and the scene is labelled 'simulated, not training certification'. No outside asset, licence or term is involved.",
+   "authored_here": true
+  },
+  {
+   "id": "openalex-data-licence",
+   "names": [
+    "OpenAlex"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G33 (W2322, W2325), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the data licence and terms of use the provider publishes",
+    "the licence of the records and what may be kept or shown"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "licence_named": "CC0 1.0, as the provider is known to name it for its data (not read in this round)",
+   "says": "NOT READ. Named for G33's held provider (agentic_core/science/providers/held.py): this platform never connects to it; it reads only a copy the Owner obtained outside the platform and recorded with the licence they read (owner_records science-held-source). Until this row is read and current, permits_keeping is empty, so of a held record only its metadata is kept: its abstract is shown to the person who asked and never stored (FU-2738).",
+   "used_by": [
+    "agentic_core/science/providers/held.py",
+    "agentic_core/science/providers/openalex.py"
+   ]
+  },
+  {
+   "id": "ncbi-eutilities-terms",
+   "names": [
+    "NCBI E-utilities",
+    "PubMed"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G33 (W2322, W2325), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the E-utilities usage policies and the database's copyright and disclaimer pages",
+    "the licence of the records and what may be kept or shown"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "licence_named": "the NLM's terms for PubMed records: abstracts may be under their publishers' copyright (not read in this round)",
+   "says": "NOT READ. Named for G33's held provider (agentic_core/science/providers/held.py): this platform never connects to it; it reads only a copy the Owner obtained outside the platform and recorded with the licence they read (owner_records science-held-source). Until this row is read and current, permits_keeping is empty, so of a held record only its metadata is kept: its abstract is shown to the person who asked and never stored (FU-2738).",
+   "used_by": [
+    "agentic_core/science/providers/held.py",
+    "agentic_core/science/providers/ncbi.py"
+   ]
+  },
+  {
+   "id": "arxiv-metadata-licence",
+   "names": [
+    "arXiv"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G33 (W2322, W2325), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the terms of use of the API and the licence of its metadata",
+    "the licence of the records and what may be kept or shown"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "licence_named": "CC0 1.0 for the metadata, as the provider is known to name it; each paper keeps its own licence (not read in this round)",
+   "says": "NOT READ. Named for G33's held provider (agentic_core/science/providers/held.py): this platform never connects to it; it reads only a copy the Owner obtained outside the platform and recorded with the licence they read (owner_records science-held-source). Until this row is read and current, permits_keeping is empty, so of a held record only its metadata is kept: its abstract is shown to the person who asked and never stored (FU-2738).",
+   "used_by": [
+    "agentic_core/science/providers/held.py",
+    "agentic_core/science/providers/arxiv.py"
+   ]
+  },
+  {
+   "id": "clinicaltrials-gov-terms",
+   "names": [
+    "ClinicalTrials.gov"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G33 (W2322, W2325), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the terms and conditions of the registry and its API",
+    "the licence of the records and what may be kept or shown"
+   ],
+   "hosts": [],
+   "permits": [],
+   "permits_keeping": [],
+   "licence_named": "the registry's terms and conditions (not read in this round)",
+   "says": "NOT READ. Named for G33's held provider (agentic_core/science/providers/held.py): this platform never connects to it; it reads only a copy the Owner obtained outside the platform and recorded with the licence they read (owner_records science-held-source). Until this row is read and current, permits_keeping is empty, so of a held record only its metadata is kept: its abstract is shown to the person who asked and never stored (FU-2738).",
+   "used_by": [
+    "agentic_core/science/providers/held.py",
+    "agentic_core/science/providers/ctgov.py"
+   ]
+  },
+  {
+   "id": "bipm-si-brochure-9",
+   "names": [
+    "the SI Brochure (9th edition)",
+    "BIPM"
+   ],
+   "kind": "reference values",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G33 (W2322, W2325), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the SI Brochure, 9th edition: the defining constants and the units accepted for use with the SI"
+   ],
+   "licence_named": "CC BY 3.0 IGO, as the publisher is known to name it (not read in this round)",
+   "says": "NOT READ. Named for the Scale Navigator (CUS increment 1, docs/instruments/cus/scales.json): its values there were entered from the definitions as known when G33 was built. Until this row is read, current and names its licence, the navigator withholds every value read from it, and nothing of the instrument is shown before the Owner's Gate-4 clearance in any case (FU-2737).",
+   "used_by": [
+    "agentic_core/science/cus/scales.py"
+   ]
+  },
+  {
+   "id": "iau-2012-resolution-b2",
+   "names": [
+    "IAU 2012 Resolution B2"
+   ],
+   "kind": "reference values",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G33 (W2322, W2325), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the resolution re-defining the astronomical unit"
+   ],
+   "licence_named": "the IAU's terms for its resolutions (not read in this round)",
+   "says": "NOT READ. Named for the Scale Navigator (CUS increment 1, docs/instruments/cus/scales.json): its values there were entered from the definitions as known when G33 was built. Until this row is read, current and names its licence, the navigator withholds every value read from it, and nothing of the instrument is shown before the Owner's Gate-4 clearance in any case (FU-2737).",
+   "used_by": [
+    "agentic_core/science/cus/scales.py"
+   ]
+  },
+  {
+   "id": "iau-2015-resolution-b3",
+   "names": [
+    "IAU 2015 Resolution B3"
+   ],
+   "kind": "reference values",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round G33 (W2322, W2325), on 2026-12-12: named only; this round reads nothing outside the machine, so the page was NOT read; the Owner's reading, or a round given the publisher's host, enters what it says",
+   "to_read": [
+    "the resolution on nominal conversion constants for selected solar and planetary properties"
+   ],
+   "licence_named": "the IAU's terms for its resolutions (not read in this round)",
+   "says": "NOT READ. Named for the Scale Navigator (CUS increment 1, docs/instruments/cus/scales.json): its values there were entered from the definitions as known when G33 was built. Until this row is read, current and names its licence, the navigator withholds every value read from it, and nothing of the instrument is shown before the Owner's Gate-4 clearance in any case (FU-2737).",
+   "used_by": [
+    "agentic_core/science/cus/scales.py"
+   ]
   }
  ]
 }

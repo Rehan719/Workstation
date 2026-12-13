@@ -37,7 +37,7 @@ export const ValueView: React.FC<{ value: unknown; depth?: number }> = ({ value,
     <ul data-testid="value-list" className="pl-3 space-y-0.5 list-none">
       {entries.map(([k, x]) => (
         <li key={k}>
-          {!list && <span className="text-slate-500">{k}: </span>}
+          {!list && <span className="text-ink-muted">{k}: </span>}
           <ValueView value={x} depth={depth + 1} />
         </li>
       ))}

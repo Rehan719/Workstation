@@ -296,6 +296,14 @@ class Proposal(BaseModel):
     #  W678 (OWNER RULING 2026-10-12) - when the project this proposal is about was DELETED while it was pending.
     #  It stayed "pending" for ever with nothing to say why it could never be approved.
     project_deleted_at: Optional[float] = None
+    #  review 1 of G14 (W1798): who decided the proposal and when (the decision card says the vote is recorded as theirs)
+    decided_by: Optional[str] = None
+    decided_at: Optional[float] = None
+
+
+#  review 1 of G14 (W1798): what an AI acting is told when it tries to vote on a proposal
+AI_NEVER_VOTES = ("A proposal is decided only by a person: an AI (the loop's principals, an AI tester's account) never "
+                  "approves or rejects one. Nothing was recorded.")
 
 
 #  W678 (OWNER RULING 2026-10-12) - A GOVERNANCE PROPOSAL IS THE ONLY DOOR THAT MOVES A STAGE. The direct route
@@ -436,6 +444,14 @@ async def vote_proposal(proposal_id: str, approve: bool = True,
         raise HTTPException(status_code=404, detail="Proposal not found")   # F04 (W1974) - as an unknown id's, word for word
     if proposal.status != "pending":
         raise HTTPException(status_code=400, detail=f"Proposal already {proposal.status}.")
+    #  review 1 of G14 (W1798): a vote is a person's own; an AI acting never casts one, and nothing is recorded
+    from agentic_core.org.meetings import is_ai as _is_ai_g14r1
+    if _is_ai_g14r1(user):
+        raise HTTPException(status_code=403, detail=AI_NEVER_VOTES)
+    from agentic_core.auth.core import auth_enabled as _ae_g14r1
+    proposal.decided_by = (str(user.get("username")) if (_ae_g14r1() and isinstance(user, dict) and user.get("username"))
+                           else "not identified (single-user mode: sign-in is off)")
+    proposal.decided_at = time.time()
     # §5 (W495, FU-131, S10.1) — this approved first and applied blindly. The proposal RECORDS the
     # stage it was raised from, and nothing checked it, so approving a stale concept->prototype proposal
     # after the project had reached commercialise moved the stage BACKWARD while the page said "stage

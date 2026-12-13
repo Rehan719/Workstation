@@ -31,33 +31,33 @@ export default function ChecklistsPanel() {
   }, []);
   return (
     <section data-testid="law-checklists" aria-label="What to gather"
-      className="glass-card p-6 rounded-3xl border border-slate-800 space-y-3">
-      <h3 className="text-sm font-black uppercase tracking-widest text-white">What to gather</h3>
-      {note && <p data-testid="law-checklists-note" className="text-[11px] text-amber-400">{note}</p>}
+      className="glass-card p-6 rounded-3xl border border-subtle space-y-3">
+      <h3 className="text-sm font-semibold text-ink">What to gather</h3>
+      {note && <p data-testid="law-checklists-note" className="text-xs text-warn">{note}</p>}
       {lists && lists.checklists.length === 0 && (
-        <p data-testid="law-checklists-none" className="text-[11px] text-slate-400">The server lists no subject.</p>
+        <p data-testid="law-checklists-none" className="text-xs text-ink-muted">The server lists no subject.</p>
       )}
       {lists?.checklists.map(c => (
         <div key={c.id} data-testid="checklist" className="space-y-1">
-          <p data-testid="checklist-subject" className="text-xs font-bold text-white">{c.subject}</p>
-          <p data-testid="checklist-nations" className="text-[10px] text-slate-400">For {nationsSaid(c.nations)}.</p>
-          {c.elsewhere && <p data-testid="checklist-elsewhere" className="text-[10px] text-slate-400">{c.elsewhere}</p>}
+          <p data-testid="checklist-subject" className="text-xs font-bold text-ink">{c.subject}</p>
+          <p data-testid="checklist-nations" className="text-xs text-ink-muted">For {nationsSaid(c.nations)}.</p>
+          {c.elsewhere && <p data-testid="checklist-elsewhere" className="text-xs text-ink-muted">{c.elsewhere}</p>}
           {c.groups.map(g => (
             <div key={`${c.id}|${g.heading}`} data-testid="checklist-group" className="ml-2">
-              <p data-testid="checklist-heading" className="text-[10px] font-bold text-sky-300">
-                {g.heading} <span className="font-normal text-slate-500">(the page's part "{g.part}")</span>
+              <p data-testid="checklist-heading" className="text-xs font-bold text-info">
+                {g.heading} <span className="font-normal text-ink-muted">(the page's part "{g.part}")</span>
               </p>
-              {g.lead && <p data-testid="checklist-lead" className="text-[10px] text-slate-300">{g.lead}</p>}
-              <ul className="list-disc ml-5 text-[10px] text-slate-300 space-y-0.5">
+              {g.lead && <p data-testid="checklist-lead" className="text-xs text-ink-secondary">{g.lead}</p>}
+              <ul className="list-disc ml-5 text-xs text-ink-secondary space-y-0.5">
                 {g.items.map(i => <li key={i} data-testid="checklist-item">{i}</li>)}
               </ul>
             </div>
           ))}
-          {c.here && <p data-testid="checklist-here" className="text-[10px] text-slate-300">{c.here}</p>}
-          <p data-testid="checklist-read" className="text-[9px] text-slate-500">Read: {c.sources.map(urgentSourceSaid).join('; ')}.</p>
+          {c.here && <p data-testid="checklist-here" className="text-xs text-ink-secondary">{c.here}</p>}
+          <p data-testid="checklist-read" className="text-xs text-ink-muted">Read: {c.sources.map(urgentSourceSaid).join('; ')}.</p>
         </div>
       ))}
-      {lists && <p data-testid="law-checklists-basis" className="text-[9px] text-slate-500">{lists.basis}</p>}
+      {lists && <p data-testid="law-checklists-basis" className="text-xs text-ink-muted">{lists.basis}</p>}
     </section>
   );
 }

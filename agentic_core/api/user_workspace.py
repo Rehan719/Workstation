@@ -22,6 +22,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from agentic_core.api._strict_models import STRICT     # W1796 (G14)
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
 from agentic_core.config import (StoreUnavailable, atomic_write_json, data_path,
@@ -154,11 +155,23 @@ def _trim_record(rec: dict[str, Any]) -> dict[str, Any]:
 
 
 class WorkspacePut(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     """The client's whole workspace. `owner_id` is accepted for auth-off callers only — under auth
     the server always stamps the authenticated username, so it cannot be spoofed."""
     history: list[dict[str, Any]] = Field(default_factory=list)
     prefs: dict[str, Any] = Field(default_factory=dict)
     owner_id: str = "default"
+    #  the ids of the records this push removes, one by one, from My Work: removing the LAST record is an ordinary
+    #  single delete, so an empty history over a stored one of at most one record is taken when this names it
+    removed: list[str] = Field(default_factory=list)
+
+
+def _one_record_removed(kept: list[Any], removed: list[str]) -> bool:
+    """Whether emptying `kept` is the removal of its one record, named in `removed` (not a clear of a history)."""
+    if len(kept) != 1 or not isinstance(kept[0], dict):
+        return False
+    rid = kept[0].get("id")
+    return isinstance(rid, str) and rid in removed
 
 
 @router.get("/workspace")
@@ -187,9 +200,12 @@ async def get_workspace(owner_id: str = "default", user: dict | None = Depends(g
 
 
 @router.put("/workspace")
-async def put_workspace(req: WorkspacePut, user: dict | None = Depends(get_current_user)):
+async def put_workspace(req: WorkspacePut, user: dict | None = Depends(get_current_user),
+                        confirm: str | None = None):
     """Replace the caller's workspace. Serialised under a cross-process lock so two devices saving
-    at once cannot interleave into a corrupted file."""
+    at once cannot interleave into a corrupted file. G14 review 1: a replacement that EMPTIES a stored history is the
+    same act as DELETE /workspace (it cannot be undone), so it needs the same words typed back (`confirm`), unless it
+    removes the only record held and names it in `removed` (a single delete, not a clear)."""
     resolved = request_owner_id(user, req.owner_id)
     if not user_can_access(user, resolved):
         raise HTTPException(status_code=404, detail="No workspace found.")
@@ -200,6 +216,12 @@ async def put_workspace(req: WorkspacePut, user: dict | None = Depends(get_curre
         with store_lock(path):
             doc, _ = _load(resolved, strict=True)     # W577 (FU-395) — a writer refuses
             history = [_trim_record(r) for r in req.history if isinstance(r, dict)][:MAX_RECORDS]
+            if not history and doc.get("history") and not _one_record_removed(doc["history"], req.removed):
+                #  G14 review 1: an empty history over a kept one clears it; asked as DELETE /workspace asks, and
+                #  refused (409) before anything is written. Removing the one record a history holds, named in
+                #  `removed`, is a single delete (My Work's Remove on the last record), not a clear, and is taken
+                from agentic_core.api._irreversible import HISTORY_WORDS, typed_back as _tb1797
+                _tb1797(confirm, HISTORY_WORDS, f"'{HISTORY_WORDS}'")
             doc.update({
                 "owner_id": resolved,
                 "history": history,
@@ -220,11 +242,15 @@ async def put_workspace(req: WorkspacePut, user: dict | None = Depends(get_curre
 
 
 @router.delete("/workspace")
-async def clear_workspace(owner_id: str = "default", user: dict | None = Depends(get_current_user)):
-    """Clear the caller's own workspace (their 'Clear preferences & history' control)."""
+async def clear_workspace(owner_id: str = "default", user: dict | None = Depends(get_current_user),
+                          confirm: str | None = None):
+    """Clear the caller's own workspace (their 'Clear preferences & history' control). W1797 (G14): it cannot be
+    undone, so it needs the words typed back (`confirm`)."""
     resolved = request_owner_id(user, owner_id)
     if not user_can_access(user, resolved):
         raise HTTPException(status_code=404, detail="No workspace found.")
+    from agentic_core.api._irreversible import HISTORY_WORDS, typed_back as _tb1797
+    _tb1797(confirm, HISTORY_WORDS, f"'{HISTORY_WORDS}'")
     path = _path_for(resolved)
     try:
         with store_lock(path):                      # W371 — timeout is a retryable 503, not a 500
@@ -250,6 +276,7 @@ async def clear_workspace(owner_id: str = "default", user: dict | None = Depends
 
 
 class ProfilePut(BaseModel):
+    model_config = STRICT   # W1796 (G14): an edit refuses a field it does not take, by name - see _strict_models
     """The five §4.2 fields. Each capped server-side; the client cap is a courtesy, not the rule."""
     about_you: str = ""
     context: str = ""
@@ -315,7 +342,8 @@ async def put_profile(req: ProfilePut, user: dict | None = Depends(get_current_u
 
 
 @router.delete("/profile")
-async def clear_profile(owner_id: str = "default", user: dict | None = Depends(get_current_user)):
+async def clear_profile(owner_id: str = "default", user: dict | None = Depends(get_current_user),
+                        confirm: str | None = None):
     """Delete the caller's profile — the whole thing, not a soft flag.
 
     Clearing must genuinely stop it reaching prompts, which is why this empties the key rather than
@@ -325,6 +353,8 @@ async def clear_profile(owner_id: str = "default", user: dict | None = Depends(g
     resolved = request_owner_id(user, owner_id)
     if not user_can_access(user, resolved):
         raise HTTPException(status_code=404, detail="No profile found.")
+    from agentic_core.api._irreversible import PROFILE_WORDS, typed_back as _tb1797     # W1797 (G14)
+    _tb1797(confirm, PROFILE_WORDS, f"'{PROFILE_WORDS}'")
     path = _path_for(resolved)
     try:
         with store_lock(path):

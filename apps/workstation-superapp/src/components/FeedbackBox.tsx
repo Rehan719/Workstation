@@ -65,7 +65,7 @@ export const FeedbackBox: React.FC = () => {
     return (
       <div className="shrink-0 px-2 pt-2">
         <button type="button" onClick={() => { setOpen(true); setSaid(null); }}
-          className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-aura/70 hover:text-aura">
+          className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-accent hover:text-accent">
           <MessageSquare size={11} /> Leave feedback
         </button>
       </div>
@@ -73,31 +73,31 @@ export const FeedbackBox: React.FC = () => {
   }
   return (
     <div data-testid="feedback-box" className="shrink-0 px-2 pt-2 space-y-1.5">
-      <label htmlFor="ws-feedback-text" className="block text-[9px] font-black uppercase tracking-[0.15em] text-slate-500">
+      <label htmlFor="ws-feedback-text" className="block text-xs font-black uppercase tracking-[0.15em] text-ink-muted">
         Feedback on this page ({pathname})
       </label>
       <textarea id="ws-feedback-text" value={text} onChange={e => setText(e.target.value)} rows={3} maxLength={4000}
-        className="w-full rounded-lg bg-slate-900 border border-slate-800 p-2 text-[11px] text-slate-200" />
+        className="w-full rounded-lg bg-surface border border-subtle p-2 text-xs text-ink-secondary" />
       {form && (
         <div data-testid="feedback-form" className="space-y-1.5">
           {form.role_label && (
-            <p data-testid="feedback-form-role" className="text-[9px] text-slate-500">The {form.role_label} tester's form</p>
+            <p data-testid="feedback-form-role" className="text-xs text-ink-muted">The {form.role_label} tester's form</p>
           )}
           {form.ai_simulated && form.label && (
-            <p data-testid="feedback-form-label" className="text-[9px] text-amber-400">{form.label}</p>
+            <p data-testid="feedback-form-label" className="text-xs text-warn">{form.label}</p>
           )}
           {form.questions.map(q => (
             <div key={q.id}>
-              <label htmlFor={`ws-feedback-q-${q.id}`} className="block text-[9px] text-slate-400">{q.question}</label>
+              <label htmlFor={`ws-feedback-q-${q.id}`} className="block text-xs text-ink-muted">{q.question}</label>
               <textarea id={`ws-feedback-q-${q.id}`} data-testid={`feedback-question-${q.id}`} rows={2} maxLength={1000}
                 value={answers[q.id] || ''} onChange={e => setAnswers(a => ({ ...a, [q.id]: e.target.value }))}
-                className="w-full rounded-lg bg-slate-900 border border-slate-800 p-1.5 text-[10px] text-slate-200" />
+                className="w-full rounded-lg bg-surface border border-subtle p-1.5 text-xs text-ink-secondary" />
             </div>
           ))}
-          <label htmlFor="ws-feedback-how-much" className="block text-[9px] text-slate-400">How much did it matter?</label>
+          <label htmlFor="ws-feedback-how-much" className="block text-xs text-ink-muted">How much did it matter?</label>
           <select id="ws-feedback-how-much" data-testid="feedback-how-much" value={howMuch}
             onChange={e => setHowMuch(e.target.value)}
-            className="w-full rounded-lg bg-slate-900 border border-slate-800 p-1 text-[10px] text-slate-200">
+            className="w-full rounded-lg bg-surface border border-subtle p-1 text-xs text-ink-secondary">
             <option value="">(not said)</option>
             {form.how_much.map(h => <option key={h} value={h}>{h}</option>)}
           </select>
@@ -105,21 +105,21 @@ export const FeedbackBox: React.FC = () => {
       )}
       <div className="flex gap-2">
         <button type="button" onClick={send} disabled={sending || !text.trim()}
-          className="text-[9px] font-black uppercase tracking-[0.2em] text-aura disabled:opacity-40">
+          className="text-xs font-black uppercase tracking-[0.2em] text-accent disabled:opacity-40">
           {sending ? 'Sending…' : 'Send'}
         </button>
         <button type="button" onClick={() => setOpen(false)}
-          className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 hover:text-slate-300">
+          className="text-xs font-black uppercase tracking-[0.2em] text-ink-muted hover:text-ink-secondary">
           Close
         </button>
       </div>
       {said && (
-        <p data-testid="feedback-said" className={`text-[10px] break-words ${said.kept ? 'text-emerald-400' : 'text-amber-400'}`}>
+        <p data-testid="feedback-said" className={`text-xs break-words ${said.kept ? 'text-ok' : 'text-warn'}`}>
           {said.text}
         </p>
       )}
       {said?.label && (
-        <p data-testid="feedback-label" className="text-[10px] break-words text-amber-400">{said.label}</p>
+        <p data-testid="feedback-label" className="text-xs break-words text-warn">{said.label}</p>
       )}
     </div>
   );

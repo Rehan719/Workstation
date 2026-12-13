@@ -10,8 +10,22 @@ import { DomainTool } from '../../components/DomainTool';
 import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { apiJson, errorMessage } from '../../lib/api';   // W1004
+//  G15 (W2310, W2311; P10.11 clause 5) - the Hub's tabs: Discover, Review, Investigate, Explore, Manage and Verify
+import { ScienceDiscover } from '../../components/science/ScienceDiscover';
+import { ScienceExplore } from '../../components/science/ScienceExplore';
+//  G33 (W2322, W2323, W2325, W2326; P10.17, P10.22) - the Observatory in Manage; the instrument's increments in Explore
+import { ScienceIncrements } from '../../components/science/ScienceIncrements';
+import { ScienceObservatory } from '../../components/science/ScienceObservatory';
+import { ScienceReview } from '../../components/science/ScienceReview';
+import { ScienceRuns } from '../../components/science/ScienceRuns';
+import { ScienceVerify } from '../../components/science/ScienceVerify';
 
-const SCIENCE_TABS = ['research', 'hypothesis', 'design', 'literature'] as const;
+//  G15 (W2311) - the four tools are the Investigate tab (unchanged but for P10.1's labels); the five new tabs beside it
+//  are each a panel that reads its own route and, held, says so in the hold's words. The four keep their addresses.
+const INVESTIGATE = ['research', 'hypothesis', 'design', 'literature'] as const;
+const SCIENCE_TABS = [...INVESTIGATE, 'discover', 'review', 'explore', 'manage', 'verify'] as const;
+const TOP_TABS: Array<[string, string]> = [['discover', 'Discover'], ['review', 'Review'], ['research', 'Investigate'],
+  ['explore', 'Explore'], ['manage', 'Manage'], ['verify', 'Verify']];
 
 //  W2300 (SC01, P10.1) - beneath each answer's text, what the answer is, in the server's words (what_this_is), and how
 //  many sources were retrieved for it. One line for the four tools; an answer that says neither draws nothing.
@@ -30,6 +44,7 @@ export const ScienceHub: React.FC = () => {
   const navigate = useNavigate();
   const { layout, emotionalAdjustment } = useAdaptiveUI();
   const [activeTab, setActiveTab] = useTab(SCIENCE_TABS, 'research');
+  const investigating = (INVESTIGATE as readonly string[]).includes(activeTab);
   // W824 (FU-862) - the methodologies the API lists (GET /api/v1/science/methodologies had no caller: the design select
   // typed eight of its ten and the synthesis form offered none). Null = not read; a failed read is SAID.
   const [methods, setMethods] = useState<string[] | null>(null);
@@ -94,14 +109,25 @@ export const ScienceHub: React.FC = () => {
                <Layers size={24} className="text-highlight" />
                Scholarly Engines
             </h3>
-            <div className="flex gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+            <div role="tablist" aria-label="Science Hub" className="flex flex-wrap gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+               {TOP_TABS.map(([id, name]) => {
+                 const on = id === 'research' ? investigating : activeTab === id;
+                 return (
+                   <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setActiveTab(id)}
+                           className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${on ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>{name}</button>
+                 );
+               })}
+            </div>
+         </div>
+         {investigating && (
+            <div className="flex flex-wrap gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800 w-fit">
                <button type="button" onClick={() => setActiveTab('research')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'research' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Research</button>
                {/* P3.30 (ledger v16 R5.10) — POST /api/v1/science/hypothesis had no screen */}
                <button type="button" onClick={() => setActiveTab('hypothesis')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'hypothesis' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Hypotheses</button>
                <button type="button" onClick={() => setActiveTab('design')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'design' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Experiment Design</button>
                <button type="button" onClick={() => setActiveTab('literature')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'literature' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Literature</button>
             </div>
-         </div>
+         )}
 
          <div className="space-y-12">
             {methodsNote && <p className="text-[10px] text-amber-400" data-testid="science-methods-note">{methodsNote}</p>}
@@ -110,7 +136,19 @@ export const ScienceHub: React.FC = () => {
               Not on this page: the manufacturing-record (GMP) gate - a roster of named signatories, batch records, and
               their signing. Its routes exist (/api/v1/science/gmp/...) and no screen calls them.
             </p>
-            {activeTab === 'hypothesis' ? (
+            {activeTab === 'discover' ? <ScienceDiscover />
+            : activeTab === 'review' ? <ScienceReview />
+            : activeTab === 'explore' ? (<div className="space-y-6"><ScienceExplore /><ScienceIncrements /></div>)
+            : activeTab === 'verify' ? <ScienceVerify />
+            : activeTab === 'manage' ? (
+              <div className="space-y-6">
+                <p data-testid="science-manage" className="text-xs text-slate-500">
+                  Manage: your Science library (P10.15) is not built yet (merged round G25). Your sources, spans and claims
+                  are kept in your evidence store; each opens by its id in the Discover tab's evidence browser.
+                </p>
+                <ScienceObservatory />
+              </div>
+            ) : activeTab === 'hypothesis' ? (
               <DomainTool
                 title={T['hypothesis'].title}
                 description={<>Pose a research question — you get candidate hypotheses, each with a null and an alternative, a rationale and a suggested test. Any feasibility or novelty figure in the text is the composing model's own estimate: nothing here measures either. What served the answer is shown with it.</>}
@@ -128,7 +166,7 @@ export const ScienceHub: React.FC = () => {
             ) : activeTab === 'design' ? (
               <DomainTool
                 title={T['design'].title}
-                description={<>State a hypothesis — Workstation's <span className="text-aura">own</span> AI designs a rigorous study (variables, controls, sampling &amp; power, procedure, analysis plan, validity, ethics), grounded in your chosen methodology, in-house.</>}
+                description={<>State a hypothesis — you get a draft study design composed by the model (or the floor) from it (variables, controls, sampling &amp; power, procedure, analysis plan, validity, ethics), seen through the methodology you choose. No study is run or checked here.</>}
                 endpoint="/api/v1/science/experiment-design"
                 resultKey="design"
                 renderAfter={whatThisIs}
@@ -171,6 +209,7 @@ export const ScienceHub: React.FC = () => {
                 ]}
               />
             )}
+            {investigating && <ScienceRuns />}
          </div>
       </Card>
       {/* W1758 (M18; P4.2) - what is kept of your questions on this page, seen and deleted by you (signed in) */}

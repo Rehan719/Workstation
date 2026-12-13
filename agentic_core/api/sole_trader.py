@@ -68,6 +68,7 @@ import time
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.routing import APIRoute
 
+from agentic_core.statement_text import TEXT as _stx   # merged round G30 (BM-13): the shared reading helpers
 from agentic_core.api import sole_trader_pages as pages
 from agentic_core.auth import core
 from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
@@ -97,7 +98,7 @@ LABELS = {c["category"]: c["label"] for c in CATEGORIES}
 MAX_TEXT = 2_000_000
 MAX_ROWS = 20_000
 MAX_NOTE = 500
-MAX_POUND_DIGITS = 9
+MAX_POUND_DIGITS = _stx.MAX_POUND_DIGITS
 
 
 def pack_on() -> bool:
@@ -247,12 +248,11 @@ async def _body(request: Request) -> dict:
 
 # ── reading a bank's CSV export ─────────────────────────────────────────────────────────────────────────────────────
 
-DATE_HEADS = ("date", "transaction date", "posting date", "posted date", "date posted", "completed date", "value date")
-DESC_HEADS = ("description", "transaction description", "details", "transaction details", "narrative", "memo",
-              "reference", "name", "payee", "counter party", "counterparty", "merchant")
-AMOUNT_HEADS = ("amount", "transaction amount", "value", "net amount")
-IN_HEADS = ("paid in", "money in", "credit", "credit amount", "credits", "amount in", "in", "receipts", "deposits")
-OUT_HEADS = ("paid out", "money out", "debit", "debit amount", "debits", "amount out", "out", "payments", "withdrawals")
+DATE_HEADS = _stx.DATE_HEADS
+DESC_HEADS = _stx.DESC_HEADS
+AMOUNT_HEADS = _stx.AMOUNT_HEADS
+IN_HEADS = _stx.IN_HEADS
+OUT_HEADS = _stx.OUT_HEADS
 #  review 1 - A DEBIT/CREDIT COLUMN beside an unsigned amount gives the money's direction: read from it (DR paid out,
 #  CR paid in), never taken as paid in. Found by its name, or as the one column whose every mark is DR or CR.
 SIGN_HEADS = ("dr cr", "cr dr", "debit credit", "credit debit", "dr cr indicator", "cr dr indicator",
@@ -264,34 +264,29 @@ PAID_OUT_MARKS, PAID_IN_MARKS = ("dr", "d", "debit"), ("cr", "c", "credit")
 _SIGN_MARKS = {"dr", "cr", "debit", "credit"}
 #  review 1 - A TOTALS OR BALANCE ROW is not a bank line, and the ledger keeps every line it is given (append-only):
 #  a row whose date or description is one of these is refused, not imported as a line
-TOTAL_ROWS = ("total", "totals", "grand total", "sub total", "subtotal", "balance", "opening balance", "closing balance",
-              "balance brought forward", "balance carried forward", "brought forward", "carried forward", "balance b f",
-              "balance c f", "b f", "c f", "start balance", "end balance", "starting balance", "ending balance")
+TOTAL_ROWS = _stx.TOTAL_ROWS
 #  review 2 - A LINE NOT YET SETTLED (pending, declined, reverted) may post later with another date, description or
 #  amount, or never, and the ledger keeps every line it is given, so a file holding one is refused: a block's heading
 #  row, or a status column's mark
-PENDING_ROWS = ("pending", "pending transactions", "pending payments", "pending debits", "pending credits",
-                "pending card transactions", "transactions pending", "authorised transactions", "uncleared",
-                "uncleared transactions", "not yet cleared", "upcoming payments", "scheduled payments")
-STATUS_HEADS = ("status", "state", "transaction status", "transaction state", "payment status")
-UNSETTLED = ("pending", "declined", "reverted", "failed", "cancelled", "canceled", "rejected", "refused", "authorised",
-             "authorized", "on hold", "held", "uncleared", "not cleared", "processing", "in progress", "scheduled")
+PENDING_ROWS = _stx.PENDING_ROWS
+STATUS_HEADS = _stx.STATUS_HEADS
+UNSETTLED = _stx.UNSETTLED
 #  review 2 - A CURRENCY OR A FEE COLUMN: the pack reads pounds and pence, and an amount whose fee stands in a cell of
 #  its own is not all the money that moved, so a currency that is not GBP, or a fee that is not nought, is refused
-CURRENCY_HEADS = ("currency", "ccy", "currency code", "transaction currency")
-FEE_HEADS = ("fee", "fees", "fee amount", "charge", "charges", "commission")
+CURRENCY_HEADS = _stx.CURRENCY_HEADS
+FEE_HEADS = _stx.FEE_HEADS
 #  review 1 - a figure such as 1,234.56 written without quotes splits into "1" and "234.56"
 _SPLIT_HEAD = re.compile(r"^[+\-\u2212]?£?[+\-\u2212]?\(?\d{1,3}$")
 _SPLIT_TAIL = re.compile(r"^\d{3}(?:\.\d{1,2})?\)?$")
 _WHAT = {"amount": "amount", "paid_in": "paid in", "paid_out": "paid out"}
 #  review 2 - a sort code and an account number written together in a description (a transfer's, often a third
-#  party's), or a UK IBAN, are masked before a line is kept or a cell is quoted; the account's last four digits stay
-_SC = r"(?<!\d)(?:\d{2}-\d{2}-\d{2}|\d{2} \d{2} \d{2}|\d{6})(?!\d)"
-_AC = r"(?<!\d)\d{8}(?!\d)"
-_BANK_PAIR = re.compile(f"(?P<s1>{_SC})[^\\n\\d]{{0,40}}?(?P<a1>{_AC})|(?P<a2>{_AC})[^\\n\\d]{{0,40}}?(?P<s2>{_SC})")
-_IBAN = re.compile(r"(?<![A-Za-z0-9])GB ?\d{2} ?[A-Za-z]{4}(?: ?\d){10}(?P<last>(?: ?\d){4})(?![A-Za-z0-9])", re.I)
+#  party's), or a UK IBAN, are masked before a line is kept or a cell is quoted; the account's last four digits stay.
+#  merged round G30 (BM-13, W3114): the patterns, the masking, the header helpers and the pence reader live in
+#  agentic_core/statement_text.py, shared with the migration's bank statement reader; the names here are the same
+#  objects, so the pack reads and says exactly what it did
+_SC, _AC, _BANK_PAIR, _IBAN = _stx.SC, _stx.AC, _stx.BANK_PAIR, _stx.IBAN
 #  review 2 - a no-break, figure, thin or narrow space (a spreadsheet's) is a space
-_ODD_SPACES = re.compile("[\u00a0\u2007\u2009\u202f]")
+_ODD_SPACES = _stx.ODD_SPACES
 SHAPES = ("a date, a description and an amount (paid in above nought, paid out below)",
           "a date, a description, a paid-in and a paid-out column")
 NO_HEADER = ("No row near the top of this file names a date column, a description column and either an amount column "
@@ -302,39 +297,13 @@ _MONTHS = {m: i + 1 for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "j
                                            "dec"))}
 _MONTH_NAMES = set(_MONTHS) | {"january", "february", "march", "april", "june", "july", "august", "september",
                                 "sept", "october", "november", "december"}
-_MONEY = re.compile(r"^(?P<sign>[+-])?£?(?P<sign2>[+-])?(?P<pounds>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?P<pence>\d{1,2}))?$")
+_MONEY = _stx.MONEY
 
 
-def _masked(text: str) -> str:
-    """review 2 - a sort code and account number pair, or a UK IBAN, masked; the account's last four digits stay."""
-    def pair(m):
-        out = m.group(0)
-        for g in ("s1", "s2"):
-            if m.group(g):
-                out = out.replace(m.group(g), "**-**-**", 1)
-        for g in ("a1", "a2"):
-            if m.group(g):
-                out = out.replace(m.group(g), "****" + m.group(g)[-4:], 1)
-        return out
-    text = _IBAN.sub(lambda m: "GB** **** " + re.sub(r"\D", "", m.group("last")), text)
-    return _BANK_PAIR.sub(pair, text)
-
-
-def _quote(cell: str, n: int = 24) -> str:
-    """A cell quoted in a refusal: the Owner's own data to the Owner, cut short, and never a bank detail whole."""
-    return _masked(cell.strip())[:n]
-
-
-def _head(cell: str) -> str:
-    h = re.sub(r"[^a-z0-9]+", " ", cell.lower().replace("£", " ")).strip()
-    return re.sub(r"\s+(gbp|gbp amount)$", "", h).strip()
-
-
-def _pick(heads: list, names: tuple):
-    for name in names:
-        if name in heads:
-            return heads.index(name)
-    return None
+_masked = _stx.masked       # review 2 - a sort code and account number pair, or a UK IBAN, masked
+_quote = _stx.quote         # a cell quoted in a refusal: cut short, and never a bank detail whole
+_head = _stx.head
+_pick = _stx.pick
 
 
 def _columns(row: list):
@@ -353,33 +322,12 @@ def _columns(row: list):
 
 
 def pence(cell: str, *, row: int, what: str) -> int:
-    """A money cell as integer pence, read as text: never through a float."""
-    #  review 2 - a space is read only beside a sign, a pound sign or a bracket, or between groups of three digits
-    #  (1 234.56); any other space is refused, never dropped ("12 50" was read as £1,250.00), and a no-break space is a
-    #  space (it was refused)
-    raw = _ODD_SPACES.sub(" ", cell).strip()
-    raw = re.sub(r"(?<=[+\-\u2212£(]) +| +(?=[£)])", "", raw)
-    raw = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", ",", raw)
-    neg = False
-    if raw.startswith("(") and raw.endswith(")"):
-        neg, raw = True, raw[1:-1]
-    m = _MONEY.match(raw.replace("\u2212", "-"))
-    #  review 1 - a sign inside brackets, "(-12.00)" or "(+12.00)", says the money's direction twice: refused, not
-    #  guessed (both were read as paid out)
-    if not m or (m.group("sign") and m.group("sign2")) or (neg and (m.group("sign") or m.group("sign2"))):
-        raise _refused(422, f"Row {row}'s {what} '{_quote(cell)}' is not an amount in pounds and pence this reads "
-                            f"(for example 1,234.56 or -12.30), so nothing was imported.")
-    digits = m.group("pounds").replace(",", "")
-    if len(digits.lstrip("0")) > MAX_POUND_DIGITS:
-        #  review 1 - a bound, so every total stays exact where the page says it (a browser's number is exact to 2^53)
-        raise _refused(422, f"Row {row}'s {what} '{_quote(cell)}' is \u00a31,000,000,000 or more, which this does not "
-                            f"read, so nothing was imported.")
-    whole = int(digits)
-    part = int((m.group("pence") or "0").ljust(2, "0"))
-    value = whole * 100 + part
-    if neg or "-" in (m.group("sign") or "") + (m.group("sign2") or ""):
-        value = -value
-    return value
+    """A money cell as integer pence, read as text: never through a float. The reading is statement_text.pence's
+    (merged round G30); its refusal is answered here as before, 422 with the same sentence."""
+    try:
+        return _stx.pence(cell, row=row, what=what)
+    except _stx.TextRefused as e:
+        raise _refused(422, str(e)) from None
 
 
 def _year(text: str) -> int:

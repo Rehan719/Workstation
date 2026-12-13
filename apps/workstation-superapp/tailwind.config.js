@@ -46,6 +46,9 @@ for (const [name, spec] of Object.entries(tokens.semantic)) {
   for (const role of spec.roles) {
     semantic[ROLE[role]][role === 'border' ? name.replace(/^border-/, '') : name] = variable(name, spec.alpha);
   }
+  //  W2408 (merged round G12, D06) - a semantic text utility draws its name's text value (--ws-<name>-text, which
+  //  scripts/build_tokens.py points at the referenced name's text split), as text-<name> does
+  if (spec.roles.includes('text')) semantic.textColor[name] = variable(`${name}-text`, spec.alpha);
 }
 
 /** @type {import('tailwindcss').Config} */

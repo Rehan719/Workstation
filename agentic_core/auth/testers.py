@@ -845,6 +845,26 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
     },
 )
 
+
+#  W2412 (merged round G14; P11.21 clause 3) - THE APPEARANCE TASK LIST the AI tester passes carry: six tasks, each run by
+#  an AI tester as a made-up person and recorded as such. It is never called a study of people, and it is not part of a
+#  role's own task (TESTER_ROLES above, whose digests hold their calibrations). The rubric they serve is the final audit's
+#  design rubric (docs/AUDIT_SLICES.json `rubrics`; docs/DESIGN_SYSTEM.md section 6).
+APPEARANCE_TASKS: Tuple[Dict[str, str], ...] = (
+    {"id": "appearance-light", "task": "open the Command Center and the VSB Cockpit in the light theme and say every "
+                                       "state shown, in the words the page uses"},
+    {"id": "appearance-dark", "task": "do the same in the dark theme, and say any state whose colour or words differ"},
+    {"id": "appearance-narrow", "task": "at 375 pixels wide, reach the Genesis journey's first step and say anything "
+                                        "cut off or that needs a sideways scroll"},
+    {"id": "appearance-keyboard", "task": "with the keyboard alone, open a decision card and choose Not now, saying "
+                                          "where focus went at each step"},
+    {"id": "appearance-names", "task": "on a deep route (an entity's Board tab), list each control's spoken name and "
+                                       "any that does not say what it does"},
+    {"id": "appearance-entity", "task": "switch between two made-up entities in the Cockpit and say whether the identity "
+                                        "chip changed and whether any warning took the entity's colour"},
+)
+APPEARANCE_TASKS_SAID = "run by AI testers as made-up people; not a study of people"
+
 ROLE_IDS = tuple(r["id"] for r in TESTER_ROLES)
 
 

@@ -1,0 +1,213 @@
+{
+ "about": "G33 (merged round; W2326, P10.22 clause 3) - CUS increment 2's classical cases: each a declared model of the modelling engine (P10.19) run through runs.py's contained child at TWO STEP SIZES, each compared with its recorded benchmark (docs/SCIENCE_MODEL_BENCHMARKS.json, a closed-form solution derived there), with its convergence check, error, stability statement and limits. A classical case only: nothing here is a finding about the world. Nothing of it runs or is shown before the Owner's Gate-4 clearance of the instrument's design record.",
+ "cases": [
+  {
+   "id": "undamped-oscillator",
+   "title": "Undamped oscillator",
+   "relationship": "x'' = -omega**2 x (a mass on an ideal spring)",
+   "assumptions": [
+    "linear restoring force",
+    "no friction or driving",
+    "a point mass"
+   ],
+   "domain_of_validity": "small displacements of an ideal linear spring; no damping",
+   "boundary_conditions": "initial value problem: x(0) = 1 m, x'(0) = 0",
+   "references": [
+    "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+   ],
+   "steps": [
+    {
+     "label": "step at most 0.1 s",
+     "benchmark": "cus-undamped-oscillator",
+     "settings": {
+      "method": "RK23",
+      "rtol": 1.0,
+      "atol": 1.0,
+      "max_step": 0.1,
+      "points": 101
+     }
+    },
+    {
+     "label": "step at most 0.05 s",
+     "benchmark": "cus-undamped-oscillator",
+     "settings": {
+      "method": "RK23",
+      "rtol": 1.0,
+      "atol": 1.0,
+      "max_step": 0.05,
+      "points": 101
+     }
+    }
+   ],
+   "stability": "explicit RK23 (third order) with steps of at most 0.1 s: omega times the step is at most 0.2, inside the method's stability interval on the imaginary axis (|z| < sqrt(3)); the method is not symplectic, so the amplitude drifts slowly over long spans",
+   "limits": "a textbook case over 5 s; nothing about any real system is computed"
+  },
+  {
+   "id": "damped-oscillator",
+   "title": "Damped oscillator",
+   "relationship": "x'' + 2 zeta omega x' + omega**2 x = 0 (under-damped)",
+   "assumptions": [
+    "linear restoring force",
+    "damping proportional to velocity",
+    "zeta below 1 (under-damped)"
+   ],
+   "domain_of_validity": "linear spring and linear damping, under-damped (zeta = 0.1)",
+   "boundary_conditions": "initial value problem: x(0) = 1 m, x'(0) = 0",
+   "references": [
+    "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+   ],
+   "steps": [
+    {
+     "label": "step at most 0.1 s",
+     "benchmark": "cus-damped-oscillator",
+     "settings": {
+      "method": "RK23",
+      "rtol": 1.0,
+      "atol": 1.0,
+      "max_step": 0.1,
+      "points": 101
+     }
+    },
+    {
+     "label": "step at most 0.05 s",
+     "benchmark": "cus-damped-oscillator",
+     "settings": {
+      "method": "RK23",
+      "rtol": 1.0,
+      "atol": 1.0,
+      "max_step": 0.05,
+      "points": 101
+     }
+    }
+   ],
+   "stability": "explicit RK23 with steps of at most 0.1 s; the eigenvalues have modulus omega = 2 per second, so the step times the modulus is at most 0.2, inside the method's stability region",
+   "limits": "a textbook case over 10 s; nothing about any real system is computed"
+  },
+  {
+   "id": "kepler-orbit",
+   "title": "Kepler two-body orbit",
+   "relationship": "r'' = -mu r / |r|**3 (the relative motion of two point masses)",
+   "assumptions": [
+    "two point masses",
+    "Newtonian gravity only",
+    "the relative coordinate (the reduced problem)"
+   ],
+   "domain_of_validity": "the two-body problem with no other force; here the circular orbit of radius 1 m with mu = 1 m**3/s**2",
+   "boundary_conditions": "initial value problem: r(0) = (1, 0) m, r'(0) = (0, 1) m/s",
+   "references": [
+    "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+   ],
+   "steps": [
+    {
+     "label": "step at most 0.1 s",
+     "benchmark": "cus-kepler-circular-orbit",
+     "settings": {
+      "method": "RK23",
+      "rtol": 1.0,
+      "atol": 1.0,
+      "max_step": 0.1,
+      "points": 101
+     }
+    },
+    {
+     "label": "step at most 0.05 s",
+     "benchmark": "cus-kepler-circular-orbit",
+     "settings": {
+      "method": "RK23",
+      "rtol": 1.0,
+      "atol": 1.0,
+      "max_step": 0.05,
+      "points": 101
+     }
+    }
+   ],
+   "stability": "explicit RK23 over one period; the method does not conserve energy or angular momentum exactly, so over many periods the orbit drifts: only one period is run",
+   "limits": "one period of the circular case; no ephemeris, no real body"
+  },
+  {
+   "id": "heat-diffusion",
+   "title": "1D heat diffusion",
+   "relationship": "u_t = alpha u_xx on a rod with both ends held at zero",
+   "assumptions": [
+    "a uniform rod",
+    "constant diffusivity",
+    "no source"
+   ],
+   "domain_of_validity": "linear diffusion on 0 <= x <= 1 m with alpha = 0.1 m**2/s",
+   "boundary_conditions": "u(0, t) = u(1 m, t) = 0; u(x, 0) = sin(pi x)",
+   "references": [
+    "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+   ],
+   "steps": [
+    {
+     "label": "8 intervals (h = 0.125 m)",
+     "benchmark": "cus-heat-diffusion-n8",
+     "settings": {
+      "method": "Radau",
+      "rtol": 1e-10,
+      "atol": 1e-12,
+      "points": 51
+     }
+    },
+    {
+     "label": "16 intervals (h = 0.0625 m)",
+     "benchmark": "cus-heat-diffusion-n16",
+     "settings": {
+      "method": "Radau",
+      "rtol": 1e-10,
+      "atol": 1e-12,
+      "points": 51
+     }
+    }
+   ],
+   "stability": "the method-of-lines system is stiff (its fastest rate grows as 4 alpha / h**2), so an implicit, A-stable method (Radau) integrates it; an explicit method would need steps below h**2 / (2 alpha)",
+   "limits": "one sine mode on a uniform rod; the step size compared is the spatial one"
+  },
+  {
+   "id": "wave-1d",
+   "title": "1D wave",
+   "relationship": "u_tt = c**2 u_xx on a string with both ends fixed",
+   "assumptions": [
+    "a uniform string",
+    "small amplitude (linear)",
+    "no damping"
+   ],
+   "domain_of_validity": "the linear wave equation on 0 <= x <= 1 m with c = 1 m/s",
+   "boundary_conditions": "u(0, t) = u(1 m, t) = 0; u(x, 0) = sin(pi x), u_t(x, 0) = 0",
+   "references": [
+    "the modelling engine (agentic_core/science/model.py, P10.19) and its benchmarks (docs/SCIENCE_MODEL_BENCHMARKS.json)"
+   ],
+   "steps": [
+    {
+     "label": "8 intervals (h = 0.125 m)",
+     "benchmark": "cus-wave-n8",
+     "settings": {
+      "method": "DOP853",
+      "rtol": 1e-10,
+      "atol": 1e-12,
+      "points": 51
+     }
+    },
+    {
+     "label": "16 intervals (h = 0.0625 m)",
+     "benchmark": "cus-wave-n16",
+     "settings": {
+      "method": "DOP853",
+      "rtol": 1e-10,
+      "atol": 1e-12,
+      "points": 51
+     }
+    }
+   ],
+   "stability": "the method-of-lines system has purely imaginary rates up to about 2 c / h; DOP853 with tight tolerances follows them over one period; the spatial grid's phase error grows with time",
+   "limits": "one sine mode over one period; the step size compared is the spatial one"
+  }
+ ],
+ "later_increments_not_built": [
+  "comparative analytics with a null model and multiple-comparison control",
+  "anomaly flags against a stated null (never a discovery)",
+  "sonification with a recorded mapping and a text alternative",
+  "bounded small models of quantum systems solved classically",
+  "tensor networks (rejected for this programme on the machine's size)"
+ ]
+}

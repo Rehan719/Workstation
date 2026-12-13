@@ -25,6 +25,14 @@ holds (real_import_refusal): the record of P16.26, written only by the Owner's o
 Owner ruled it (C28), the signed controller-processor contract that UK GDPR Art 28 requires among them, and FU-2185 and
 FU-2088 and FU-2644 closed in the register. No round or AI writes that record, so before completion every real source is refused.
 
+AN EXITED BUSINESS (BM-19, P16.22; review 1 of G37). The owner's exit appends {"state": "exited"} to the entity's
+lifecycle_states (migration/bundle.exit_entity). From then on the business is closed to the migration: a second exit,
+a new entity bundle, a restore into it and new migration work (a mandate made for it, a plan, any step's check()) are
+refused with 409 (refuse_if_exited) until a person with authority under one of its mandates (the current
+representative of a mandate that is current: not revoked, not expired, not rewritten, made for this entity) reopens
+it (reopen): an appended {"state": "reopened"} with the mandate and the reason. Nothing is ever removed from the list:
+the latest of "exited" and "reopened" says what the business is now.
+
 Nothing here sets a switch, calls a model or deletes a file."""
 from __future__ import annotations
 
@@ -71,6 +79,13 @@ class Refused(ValueError):
     def __init__(self, why: str, status: int = 422):
         super().__init__(why)
         self.status = status
+
+
+class Exited(Refused):
+    """The business has exited (an appended "exited" state, not since reopened): every new piece of work is 409."""
+
+    def __init__(self, why: str):
+        super().__init__(why, 409)
 
 
 class VersionRewritten(Refused):
@@ -284,6 +299,77 @@ def _version(prev: Optional[Dict[str, Any]], n: int, doc: Dict[str, Any], rep: D
     return v
 
 
+# ── an exited business (BM-19; review 1 of G37) ───────────────────────────────────────────────────────────────────
+
+LIFECYCLE = ("exited", "reopened")
+EXITED = ("the business has exited (its owner's exit is recorded): no new exit, bundle, restore or migration work "
+          "until a person with authority under its mandate reopens it")
+
+
+def lifecycle(ent: Any) -> Optional[Dict[str, Any]]:
+    """The latest "exited" or "reopened" state an entity's record carries, or None."""
+    rows = ent.get("lifecycle_states") if isinstance(ent, dict) else None
+    last = None
+    for r in rows if isinstance(rows, list) else []:
+        if isinstance(r, dict) and r.get("state") in LIFECYCLE:
+            last = r
+    return last
+
+
+def exited(vid: Any) -> Optional[Dict[str, Any]]:
+    """The "exited" state when the entity has exited and is not since reopened; else None (an unknown id too)."""
+    from agentic_core.org.membership import entity_record
+    if not isinstance(vid, str) or not vid:
+        return None
+    st = lifecycle(entity_record(vid))
+    return st if st and st.get("state") == "exited" else None
+
+
+def refuse_if_exited(vid: Any) -> None:
+    """Raise Exited (409) when the business has exited and is not since reopened."""
+    if exited(vid):
+        raise Exited(EXITED)
+
+
+def reopen(vid: str, *, by: Any, mandate_id: Any, reason: Any) -> Dict[str, Any]:
+    """Reopen an exited business: only the current representative of a CURRENT mandate made for this entity (not
+    revoked, not expired, its chain whole), with a reason. Appends {"state": "reopened"}; nothing is removed. Refused:
+    a caller who is not that person or a mandate of another entity (404, as an unknown id), no reason (422), a
+    business that is not exited (409)."""
+    from agentic_core.api import vsb as V
+    from agentic_core.auth import owner_ids
+    from agentic_core.config import store_lock
+    rep = _representative(by)
+    why = str(reason or "").strip()[:TEXT_MOST]
+    try:
+        rec = current(mandate_id)
+    except VersionRewritten:
+        raise Refused("no such mandate", 404) from None
+    if rec is None or not is_representative(by, rec) or entity_of(rec) != vid:
+        raise Refused("no such mandate", 404)
+    if _revoked(rec):
+        raise Refused("the mandate is revoked; a revoked mandate reopens nothing", 409)
+    exp = _parse(rec["versions"][-1]["doc"].get("expires_at"))
+    if exp is None or _now() >= exp:
+        raise Refused("the mandate has expired; an expired mandate reopens nothing", 409)
+    if not why:
+        raise Refused("a reopening gives its reason")
+    p = owner_ids._store() / f"{vid}.json"
+    with store_lock(p):
+        from agentic_core.org.membership import entity_record
+        ent = entity_record(vid)
+        if ent is None:
+            raise Refused("no such entity", 404)
+        st = lifecycle(ent)
+        if not st or st.get("state") != "exited":
+            raise Refused("the business has not exited: there is nothing to reopen", 409)
+        state = {"state": "reopened", "at": _stamp(_now()), "by": rep.get("account_id") or rep.get("who"),
+                 "mandate_id": rec["mandate_id"], "mandate_version": rec["versions"][-1]["version"], "reason": why}
+        ent.setdefault("lifecycle_states", []).append(state)
+        V._save_vsb(ent)
+    return state
+
+
 def _representative(user: Any) -> Dict[str, Any]:
     from agentic_core.auth import owner_ids
     from agentic_core.auth.core import auth_enabled
@@ -327,6 +413,8 @@ def make(doc: Any, *, by: Any) -> Dict[str, Any]:
     rep = _representative(by)
     d = _checked_doc(doc, synthetic_only=not auth_enabled())
     d["entity_target"] = _target(d, by)
+    if d["entity_target"].get("kind") == "existing":
+        refuse_if_exited(d["entity_target"]["vsb_id"])          # review 1 of G37: no new work for an exited business
     mid = str(uuid.uuid4())
     rec = {"mandate_id": mid, "api": API, "versions": [_version(None, 1, d, rep)], "events": []}
     from agentic_core.config import store_lock
@@ -456,6 +544,9 @@ def check(mandate_id: Any, op: str, dataset: Optional[str] = None, version: Opti
     exp = _parse(last["doc"].get("expires_at"))
     if exp is None or _now() >= exp:
         return {"allowed": False, "why": "the mandate has expired"}
+    #  review 1 of G37: an exited business takes no new migration work (every step reads this at its check)
+    if exited(entity_of(rec)):
+        return {"allowed": False, "why": EXITED, "exited": True}
     if version is not None and version != last["version"]:
         return {"allowed": False, "why": f"the mandate is at version {last['version']}, not {version}"}
     if op not in (last["doc"].get("operations") or []):

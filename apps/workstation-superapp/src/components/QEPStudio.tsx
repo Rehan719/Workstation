@@ -168,7 +168,8 @@ export const QEPStudio: React.FC = () => {
     setAskingDelete(false);
     setRecordMsg('');
     try {
-      const out: any = await apiJson(`/api/v1/qep/learner/${encodeURIComponent(uid ?? LOCAL_UID)}`, { method: 'DELETE' });
+      //  W1797 (G14): the route asks for the words typed back too ('delete my record'); AskPerson held the act until they were
+      const out: any = await apiJson(`/api/v1/qep/learner/${encodeURIComponent(uid ?? LOCAL_UID)}?confirm=${encodeURIComponent('delete my record')}`, { method: 'DELETE' });
       setRecordMsg(`${out.basis}${(out.removed ?? []).length ? `: ${out.removed.join(', ')}` : ''}`);
       void forgetOwnRecord();   // W1776 (M29) - and the copy of it kept on this device, if any
       loadCore();

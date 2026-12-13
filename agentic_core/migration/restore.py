@@ -1,0 +1,425 @@
+"""RESTORE AND ROUND TRIP, WITH NO DELETE (W3120, merged round G37 BM-19; P16.22). Exit is migration/bundle.py's.
+
+A BUNDLE IS UNTRUSTED INPUT until it is proved this installation's own. open_bundle() reads one with BM-04's limits
+(migration/screens.py): the declared member count read before the archive is parsed, at most MEMBERS_MAX members,
+only MANIFEST.json and the partitions' own names (files/bundle/<partition>.jsonl), never a member whose path steps up
+(".."), is absolute, names a drive or holds a NUL, never a link or a folder, each member's declared size and its
+compression ratio bounded before a byte is read, and its bytes counted as they are read (a member that holds more
+than it declares is refused): no more than the cap plus one chunk is ever held or written. Nothing is extracted into
+the data root: a temporary folder outside it, removed whatever happens.
+
+THEN CHECKED WHOLE (check()): the manifest in A08's snapshot shape and format (bundle.check_manifest: the one format),
+every omission with its reason, the manifest's digest made again, every partition's bytes, sha256 and record count
+(A08's own check, snapshots._check_file), this installation's id and its local signature over the digest, and each
+mandate's seal under that mandate's secret key. A TAMPERED BUNDLE IS REFUSED. A BUNDLE THIS INSTALL DID NOT SIGN (no
+signature, another installation's, or a mandate whose key is gone with its erasure) IS NEVER RESTORED DIRECTLY
+(clause 2): it is a foreign bundle, imported only as a source under a mandate, through BM-04's screens and BM-05's
+quarantine (to_quarantine(): staging.new_upload and staging.land, the one way any customer file comes in).
+
+RESTORE (restore()): this installation's own signed bundle, into a FRESH data root only (clause 1: an empty or new
+folder outside the live data root; a folder that is not empty is refused, so nothing live is ever overwritten), into
+the SAME customer business only (the entity named must be the bundle's), by a PERSON WITH AUTHORITY UNDER THE MANDATE
+(the current representative of one of the bundle's mandates on this installation; for an entity with no mandate, its
+owner; a person's own bundle, that person only; never an administrator by role, a model, a loop principal, the biobus
+or an MCP client). Every store row is written back into its own store under its own path (store_lock, atomic writes,
+utf-8), the derived partitions kept as they came; then THE ERASURE JOURNAL IS REPLAYED: every data subject's erasure
+this installation journalled for the bundle's mandates runs on the rows before they are written (staging's and the
+crosswalk's own tombstone functions), a bundle made before an account's erasure journalled since is refused, and the
+journal's lines for those mandates are written into the fresh root with the replay's HOLD beside them, so a server
+started on that root replays them again before it serves anything (agentic_core/auth/erase_person.py). Last, the
+round trip (clause 3): the partitions read back from the fresh root equal the bundle's on their canonical forms.
+
+NO PATH DELETES AN ENTITY (clause 4): nothing here removes a record; the temporary folder is the only thing removed.
+Nothing here calls a model, sets a switch or reaches the network."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import pathlib
+import shutil
+import sqlite3
+import tempfile
+import zipfile
+from typing import Any, Dict, List, Optional, Tuple
+
+from agentic_core.migration import bundle as B
+from agentic_core.migration import mandate as M
+
+MEMBERS_MAX = len(B.PARTITIONS) + 1
+BUNDLE_BYTES_MAX = 1_000_000_000
+MANIFEST_MAX = 4 * 1024 * 1024
+CHUNK = 64 * 1024
+NOT_SIGNED = ("a bundle this installation did not sign is never restored directly: it is imported as a source under a "
+              "mandate, through the screens and quarantine (to_quarantine)")
+
+
+class Refused(ValueError):
+    def __init__(self, why: str, status: int = 422):
+        super().__init__(why)
+        self.status = status
+
+
+class NotSigned(Refused):
+    """Not this installation's own signed bundle: only ever imported through the screens and quarantine."""
+
+
+def _limits() -> Tuple[int, int]:
+    from agentic_core.migration import screens as SC
+    return SC.MIGRATION_UNCOMPRESSED_MAX, SC.ZIP_RATIO_MAX
+
+
+def _member_refusal(info: zipfile.ZipInfo) -> Optional[str]:
+    from agentic_core.migration import screens as SC
+    why = SC.unsafe_name(info.filename)
+    if why:
+        return why
+    if SC._is_symlink(info):
+        return "an archive member that is a link"
+    if info.is_dir():
+        return "an archive member that is a folder"
+    allowed = {"MANIFEST.json"} | {f"files/bundle/{p}.jsonl" for p in B.PARTITIONS}
+    if info.filename not in allowed:
+        return "an archive member that is not the manifest or one of the bundle's partitions"
+    return None
+
+
+def open_bundle(path: Any) -> Tuple[Dict[str, Any], pathlib.Path]:
+    """Read a bundle with bounds into a temporary folder outside the data root. Returns (manifest, folder); the
+    caller removes the folder (close()). Refused: anything outside the limits, before or while it is read."""
+    from agentic_core.migration import screens as SC
+    total_cap, ratio = _limits()
+    p = pathlib.Path(str(path))
+    if not p.is_file() or p.is_symlink():
+        raise Refused("no such bundle file (a link is never followed)", 404)
+    if p.stat().st_size > BUNDLE_BYTES_MAX:
+        raise Refused("the bundle is larger than a bundle may be")
+    with open(p, "rb") as f:
+        if f.read(4) not in SC.ZIP_MAGIC:
+            raise Refused("not a bundle: a bundle is one zip archive")
+    declared = SC._eocd_entries(p)
+    if declared is None or declared > MEMBERS_MAX:
+        raise Refused(f"a bundle holds at most {MEMBERS_MAX} members (its directory, read before it is parsed, "
+                      "declares more or cannot be read)")
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="ws-bundle-"))
+    try:
+        try:
+            _extract(p, tmp, total_cap, ratio)
+        except (zipfile.BadZipFile, OSError, EOFError, NotImplementedError) as exc:
+            raise Refused(f"the bundle cannot be read ({type(exc).__name__})") from None
+        try:
+            man = json.loads((tmp / "MANIFEST.json").read_bytes().decode("utf-8"))
+        except (OSError, ValueError):
+            raise Refused("the bundle's manifest cannot be read") from None
+        return man, tmp
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+
+
+def _extract(p: pathlib.Path, tmp: pathlib.Path, total_cap: int, ratio: int) -> None:
+    with zipfile.ZipFile(p) as z:
+        infos = z.infolist()
+        if len(infos) > MEMBERS_MAX or len({i.filename for i in infos}) != len(infos):
+            raise Refused("a bundle's members are its manifest and its partitions, each once")
+        if sum(i.file_size for i in infos) > total_cap:
+            raise Refused("the bundle declares more bytes than the decompression limit")
+        for info in infos:
+            why = _member_refusal(info)
+            if why:
+                raise Refused(f"{why}: the bundle is refused")
+            cap = MANIFEST_MAX if info.filename == "MANIFEST.json" else total_cap
+            if info.file_size > cap:
+                raise Refused("an archive member declares more bytes than the limit")
+            if info.file_size > CHUNK and info.file_size > ratio * max(1, info.compress_size):
+                raise Refused(f"an archive member compresses more than {ratio} to 1: a bomb is refused")
+            dst = tmp.joinpath(*info.filename.split("/"))
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            n = 0
+            with z.open(info) as src, open(dst, "wb") as out:
+                while True:
+                    chunk = src.read(CHUNK)
+                    if not chunk:
+                        break
+                    n += len(chunk)
+                    if n > info.file_size or n > cap:
+                        raise Refused("an archive member holds more bytes than it declares: refused")
+                    out.write(chunk)
+
+
+def close(tmp: pathlib.Path) -> None:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def check(man: Dict[str, Any], tmp: pathlib.Path) -> Dict[str, Any]:
+    """The manifest and every partition checked whole (A08's check per file), then this installation's signature
+    and each mandate's seal. Tampered: Refused. Not this installation's: NotSigned."""
+    from agentic_core.ops import snapshots as SN
+    try:
+        B.check_manifest(man)
+    except B.Refused as r:
+        raise Refused(str(r)) from None
+    d = B.manifest_digest(man)
+    b = man["bundle"]
+    if b.get("manifest_digest") != d:
+        raise Refused("the manifest is not the one its digest was made over: a tampered bundle is refused")
+    for row in man["files"]:
+        why = SN._check_file(tmp / "files" / row["path"], row)
+        if why:
+            raise Refused(f"{row['path']}: {why}: a tampered bundle is refused")
+    sig = b.get("signature")
+    if not isinstance(sig, str) or b.get("installation") != B.installation_id() \
+            or not hmac.compare_digest(sig, B.sign(d)):
+        raise NotSigned(NOT_SIGNED, 403)
+    from agentic_core.migration import fidelity as FD
+    for mid in b.get("mandates") or []:
+        seal = (b.get("mandate_seals") or {}).get(mid)
+        try:
+            want = FD.keyed(mid, "bundle|" + d, create=False)
+        except FD.Refused:
+            raise NotSigned("a mandate of this bundle has no key here (it was erased whole, or is another "
+                            "installation's): " + NOT_SIGNED, 403) from None
+        if not isinstance(seal, str) or not hmac.compare_digest(seal, want):
+            raise Refused("a mandate's seal does not hold: a tampered bundle is refused")
+    return man
+
+
+def _rows(tmp: pathlib.Path, name: str) -> List[Any]:
+    out = []
+    for ln in (tmp / "files" / "bundle" / f"{name}.jsonl").read_bytes().decode("utf-8").splitlines():
+        if ln.strip():
+            out.append(json.loads(ln))
+    return out
+
+
+def _authority(man: Dict[str, Any], by: Any, entity: Optional[str]) -> Dict[str, Any]:
+    from agentic_core.auth import owner_ids
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.migration.spec import person_refusal
+    why = person_refusal(by)
+    if why:
+        raise Refused(why, 403)
+    scope = man["bundle"]["scope"]
+    uid = owner_ids.account_id_of(by) if auth_enabled() else None
+    if "person" in scope:
+        if auth_enabled() and scope["person"] != uid:
+            raise Refused("a person's bundle is restored by that person only", 403)
+        return {"account_id": uid}
+    if entity != scope.get("entity"):
+        raise Refused("a bundle is restored into the same customer business only: the entity named is not the "
+                      "bundle's", 403)
+    mids = man["bundle"].get("mandates") or []
+    for mid in mids:
+        try:
+            rec = M.current(mid)
+        except M.VersionRewritten:
+            continue
+        if rec is not None and M.is_representative(by, rec) and not M._revoked(rec):
+            return {"account_id": uid, "mandate_id": mid}
+    if mids:
+        raise Refused("only a person with authority under the mandate (its current representative) restores its "
+                      "business's bundle", 403)
+    try:
+        ent = B._entity(entity)
+    except B.Refused:
+        raise Refused("no such entity", 404) from None
+    if not owner_ids.is_owner(by, ent):
+        raise Refused("only the entity's owner restores a bundle of an entity with no mandate", 403)
+    return {"account_id": uid}
+
+
+def _fresh(into: Any) -> pathlib.Path:
+    from agentic_core.config import data_path
+    #  review 1 of G37: the paths compared as the disk resolves them (links followed), as well as spelled: a folder
+    #  reached through a link (a parent that links into the live data root) is the live root's, and is refused
+    asked = pathlib.Path(os.path.abspath(str(into)))
+    t = pathlib.Path(os.path.realpath(str(into)))
+    live = pathlib.Path(os.path.realpath(str(data_path())))
+    spelled = pathlib.Path(os.path.abspath(str(data_path())))
+    for a, b in ((t, live), (asked, spelled)):
+        if a == b or b in a.parents or a in b.parents:
+            raise Refused("a bundle is restored into a fresh data root, never the live one, inside it or around it",
+                          409)
+    if os.path.lexists(asked) and (asked.is_symlink() or not asked.is_dir() or any(asked.iterdir())):
+        raise Refused("a restore into a folder that is not empty is refused: nothing is ever overwritten", 409)
+    return t
+
+
+def _journal_lines(mids: List[str]) -> List[Dict[str, Any]]:
+    from agentic_core.auth import erase_person as EP
+    return [e for e in EP.read_journal(strict=True)
+            if e.get("event") == "subject_erased" and e.get("mandate_id") in mids]
+
+
+def _replay_rows(parts: Dict[str, List[Any]], lines: List[Dict[str, Any]]) -> int:
+    """The journal's data-subject erasures, run on the bundle's rows before a byte is written (the same tombstone
+    functions the live rows use): a subject erased since the bundle was made is never restored."""
+    from agentic_core.auth import erase_person as EP
+    from agentic_core.migration import crosswalk as XW, staging as ST
+    n = 0
+    for e in lines:
+        mid = e["mandate_id"]
+        who = {"rule": "the erasure journal's replay", "journal_id": e.get("id")}
+        why = "replayed at a bundle's restore"
+        if e.get("extent") == "mandate":
+            before = len(parts["data"])
+            parts["data"] = [r for r in parts["data"] if not str(r.get("store", "")).startswith(f"migrations/{mid}/")]
+            n += before - len(parts["data"])
+            continue
+        cands = set()
+        for r in parts["mappings"]:
+            if r.get("store") == f"migrations/{mid}/crosswalk.json":
+                cands |= set(XW.source_ids(mid, r["record"]))
+        for r in parts["data"]:
+            if isinstance(r.get("record"), dict) and r["record"].get("source_ref"):
+                cands.add(r["record"]["source_ref"])
+        refs = EP.subject_refs(e, sorted(cands))
+        tomb = ST.tombstone(who, why)
+        for r in parts["data"]:
+            if str(r.get("store", "")).startswith(f"migrations/{mid}/"):
+                d = {r["key"]: r["record"]}
+                if ST.tombstone_rows(d, refs, tomb):
+                    r["record"] = d[r["key"]]
+                    n += 1
+        for r in parts["mappings"]:
+            if r.get("store") == f"migrations/{mid}/crosswalk.json":
+                n += XW.tombstone_doc(mid, r["record"], refs, who, why)
+    #  an erased record is never restored: its tombstone is dropped, as an export drops it
+    parts["data"] = [r for r in parts["data"] if not (isinstance(r.get("record"), dict) and r["record"].get("erased"))]
+    return n
+
+
+def _safe_rel(rel: Any) -> str:
+    from agentic_core.migration import screens as SC
+    from agentic_core.ops import snapshots as SN
+    if not isinstance(rel, str) or not rel or "\\" in rel or SC.unsafe_name(rel):
+        raise Refused("a store row names a path that leaves the data root: refused")
+    if rel in SN.NEVER_RESTORED or SN.CREDENTIAL.search(rel.rsplit("/", 1)[-1]) or rel.endswith(".key"):
+        raise Refused("a store row names a store no restore writes: refused")
+    return rel
+
+
+def _write_rows(into: pathlib.Path, rows: List[Dict[str, Any]]) -> int:
+    from agentic_core.config import atomic_write_json, store_lock
+    by_store: Dict[str, List[Dict[str, Any]]] = {}
+    for r in rows:
+        by_store.setdefault(_safe_rel(r.get("store")), []).append(r)
+    n = 0
+    for rel, rs in sorted(by_store.items()):
+        p = into.joinpath(*rel.split("/"))
+        if into.resolve() not in p.resolve().parents:
+            raise Refused("a store row names a path that leaves the data root: refused")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with store_lock(p):
+            if rel.endswith((".jsonl", ".log")):
+                with open(p, "a", encoding="utf-8", newline="\n") as f:
+                    for r in rs:                        # in the bundle's order, the store's own
+                        f.write(json.dumps(r["record"], ensure_ascii=False, sort_keys=True) + "\n")
+            elif rel.endswith((".db", ".sqlite")):
+                _write_sqlite(p, rs)
+            elif any(r.get("key") is None for r in rs):
+                atomic_write_json(p, rs[0]["record"])
+            elif all(r.get("key") == "item" for r in rs):
+                atomic_write_json(p, [r["record"] for r in rs])  # in the bundle's order, the store's own
+            else:
+                atomic_write_json(p, {str(r["key"]): r["record"] for r in rs})
+        n += len(rs)
+    return n
+
+
+def _write_sqlite(p: pathlib.Path, rows: List[Dict[str, Any]]) -> None:
+    con = sqlite3.connect(str(p))
+    try:
+        for r in rows:
+            _, table, rowid = str(r["key"]).split(":", 2)
+            if not B._IDENT.match(table) or not all(B._IDENT.match(str(c)) for c in r["record"]):
+                raise Refused("a SQLite row names a table or a column that is not a plain name: refused")
+            cols = list(r["record"])
+            con.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({", ".join(chr(34) + c + chr(34) for c in cols)})')
+            con.execute(f'INSERT INTO "{table}" (rowid, {", ".join(chr(34) + c + chr(34) for c in cols)}) '
+                        f'VALUES ({", ".join("?" for _ in range(len(cols) + 1))})',
+                        [int(rowid)] + [r["record"][c] for c in cols])
+        con.commit()
+    finally:
+        con.close()
+
+
+def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> Dict[str, Any]:
+    """This installation's own signed bundle into a fresh data root, by a person with authority under its mandate,
+    into the same business only; the journal replayed; the round trip checked. Returns counts and the round trip."""
+    from agentic_core.auth import erase_person as EP
+    from agentic_core.config import atomic_write_json
+    t = _fresh(into)
+    man, tmp = open_bundle(path)
+    try:
+        check(man, tmp)
+        who = _authority(man, by, entity)
+        #  review 1 of G37: an exited business takes no restore until a person with authority under its mandate
+        #  reopens it (mandate.reopen)
+        if "entity" in man["bundle"]["scope"] and M.exited(man["bundle"]["scope"]["entity"]):
+            raise Refused(M.EXITED, 409)
+        b = man["bundle"]
+        known = set(b.get("accounts_erased_before") or [])
+        if not isinstance(b.get("accounts_erased_before"), list) or \
+                any(e.get("event") == "erased" and str(e.get("id")) not in known for e in EP.read_journal(strict=True)):
+            raise Refused("an account's erasure was journalled after this bundle was made: its records could bring an "
+                          "erased person back, so it is never restored; make a new bundle", 409)
+        parts = {name: _rows(tmp, name) for name in B.PARTITIONS}
+        mids = list(b.get("mandates") or [])
+        subj = _journal_lines(mids)
+        replayed = _replay_rows(parts, subj)
+        t.mkdir(parents=True, exist_ok=True)
+        written = _write_rows(t, [r for name in B.STORE_PARTITIONS for r in parts[name]])
+        kept = t / "migration_bundle"
+        kept.mkdir(parents=True, exist_ok=True)
+        for name in B.PARTITIONS:
+            if name in B.STORE_PARTITIONS:
+                continue
+            with open(kept / f"{name}.jsonl", "w", encoding="utf-8", newline="\n") as f:
+                for r in parts[name]:
+                    f.write(B.canonical(r) + "\n")
+        #  the journal's lines for the bundle's mandates go with the fresh root, the HOLD beside them: a server started
+        #  on it replays them before it serves anything, and only a replay that finished whole takes the hold away
+        if subj:
+            with open(t / EP.JOURNAL_NAME, "w", encoding="utf-8", newline="\n") as f:
+                for e in subj:
+                    f.write(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n")
+            atomic_write_json(t / EP.HOLD_NAME, {"why": "a bundle was restored into this root and its erasure "
+                                                        "journal's replay has not run here yet",
+                                                 "at": B._now()})
+        back = B.rows_of(b["scope"], t)
+        want = {n: [json.loads(B.canonical(r)) for r in parts[n]] for n in B.PARTITIONS}
+        differ = [n for n in B.PARTITIONS if B.canonical(back[n]) != B.canonical(want[n])]
+        return {"restored_into": str(t), "bundle": b.get("bundle_id"), "scope": b["scope"], "rows": written,
+                "replayed": replayed, "journal_lines": len(subj), "by": who,
+                "round_trip": "equal on canonical forms" if not differ else {"differ": differ},
+                "said": "nothing live was touched: a fresh data root; point DATA_DIR at it to use it, and the server "
+                        "replays the erasure journal there before it serves"}
+    finally:
+        close(tmp)
+
+
+def to_quarantine(mandate_id: str, path: Any, *, by: Any) -> Dict[str, Any]:
+    """A foreign bundle (or any bundle this installation did not sign) as a source under a mandate: copied, bounded,
+    into the mandate's quarantine zone and screened like any customer file (staging.new_upload, staging.land: BM-04's
+    screens, BM-05's quarantine). Only the mandate's representative."""
+    from agentic_core.migration import staging as ST
+    rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
+    if rec is None or not M.is_representative(by, rec):
+        raise Refused("no such mandate", 404)
+    p = pathlib.Path(str(path))
+    if not p.is_file() or p.is_symlink():
+        raise Refused("no such bundle file (a link is never followed)", 404)
+    if p.stat().st_size > BUNDLE_BYTES_MAX:
+        raise Refused("the bundle is larger than a bundle may be")
+    try:
+        item_id, dst = ST.new_upload(mandate_id)
+    except ST.Refused as r:
+        raise Refused(str(r), r.status) from None
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(p, dst)
+    try:
+        return ST.land(mandate_id, item_id, "a foreign bundle.zip", by=by)
+    except ST.Refused as r:
+        raise Refused(str(r), r.status) from None

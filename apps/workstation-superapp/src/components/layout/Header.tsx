@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Zap, Sparkles, MessageCircle, Moon, Play, ShieldCheck } from 'lucide-react';
+import { Bell, Sparkles, MessageCircle, ShieldCheck, Search, Focus, UserRound } from 'lucide-react';
 import { useStore } from '@workstation/shared';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 import { TechnicalDetailsToggle } from '../TechnicalDetails';   // W1257 - the one "Show technical details" switch
 import { apiJson } from '../../lib/api';   // W2205 - the bell's count, from the notification centre
@@ -9,15 +9,33 @@ import { useIdentity } from '../../lib/useIdentity';   // W2205 - asked only for
 import { AppearanceToggle } from '../AppearanceToggle';   // W2402 (P11.5) - Light, Dark, Follow this device; held (its hold)
 import { Dialog } from '../ui/Dialog';   // W2405 (merged round D03, P11.9) - the assistant traps and returns focus
 import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - one conversation view
+//  W2406 (merged round G12, D04; P11.11) - the place (section and page) from the one navigation registry
+import { NAV, NAV_GROUPS, OPEN_PALETTE_EVENT, type NavEntry } from '../../lib/navRegistry';
+import { useT } from '../../lib/i18n';
 
 interface HeaderProps {
   avatar: UseAvatarSessionReturn;
   //  W2200 - the one-line seam W2205 fills from GET /api/v1/notifications/count; absent = no dot
   unread?: number;
+  //  W2406 (P11.12 clause 5) - focus mode, held with the light theme (H41): offered only when the shell passes onFocus
+  focus?: boolean;
+  onFocus?: () => void;
+}
+
+/** W2406 (P11.11 clause 3) - the registry's row for the page at this address: its own path, or the page a second
+ *  address shows, or else the longest registered path the address sits under (a detail of that page); a redirect, a
+ *  sign-in page or the not-found page is no place. */
+export function placeOf(pathname: string): NavEntry | null {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const exact = NAV.find(e => e.path === path && (e.kind === 'page' || e.kind === 'alias'));
+  if (exact) return exact.aliasOf ? (NAV.find(e => e.path === exact.aliasOf && e.kind === 'page') ?? null) : exact;
+  const under = NAV.filter(e => e.kind === 'page' && e.path !== '/' && !e.path.includes(':') && path.startsWith(`${e.path}/`))
+    .sort((a, b) => b.path.length - a.path.length);
+  return under[0] ?? null;
 }
 
 const IDBOIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
     {/* Outer field — organic irregular membrane, not a perfect circle */}
     <path d="M12 1 C16 0.5 20 4 21.5 8 C23 12 22 17 19.5 20 C17 23 13 24.5 9.5 23 C6 21.5 3 18 2 14 C1 10 2.5 5.5 5.5 3.5 C7.5 2 10 1.2 12 1 Z" strokeWidth="0.4" opacity="0.28" />
     {/* Dendrites — 6 organic C-bezier branches, asymmetric like real neurites */}
@@ -68,66 +86,79 @@ export function useUnreadCount(given?: number): number | undefined {
   return given !== undefined ? given : count;
 }
 
-export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
+export const Header: React.FC<HeaderProps> = ({ avatar, unread, focus = false, onFocus }) => {
   const counted = useUnreadCount(unread);
   const centre = typeof counted === 'number';
-  const { currentMode, setCurrentMode, setCurrentTab } = useStore();
+  const { setCurrentTab } = useStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { t } = useT();
+  const identity = useIdentity();
   const [showAssistant, setShowAssistant] = useState(false);
   const { input, setInput, sending, sendMessage } = avatar;
-
-  const modes = [
-    { id: 'ACTIVE' as const, label: 'Active', icon: Zap, color: 'text-aura' },
-    { id: 'REST' as const, label: 'Rest', icon: Moon, color: 'text-highlight' },
-    { id: 'EVOLUTION' as const, label: 'Evolution', icon: Play, color: 'text-vital' }
-  ];
+  //  W2406 (P11.11) - the Active/Rest/Evolution selector left the header (its only effect was a grey sidebar: MQ34,
+  //  ruled 4 Dec), and so did the decorative tagline; the place is said instead
+  const place = placeOf(location.pathname);
+  const section = place ? NAV_GROUPS.find(g => g.id === place.group) : undefined;
+  //  the account: who is signed in, and the page that holds their settings (sign-in off: this install's one person)
+  const account = identity?.mode === 'authenticated' ? (identity.username ?? 'Signed in')
+    : identity?.mode === 'auth-off' ? 'This install' : null;
 
   return (
-    <header className="h-20 shrink-0 border-b border-slate-800 px-4 flex items-center gap-3 bg-sovereign/50 backdrop-blur-md z-50">
+    <header className="h-14 shrink-0 border-b border-slate-800 px-3 sm:px-4 flex items-center gap-2 sm:gap-3 bg-sovereign/50 backdrop-blur-md z-50">
 
-      {/* Brand identity — always at the far left, spanning the full header */}
-      <div className="shrink-0 flex items-center gap-3 pr-4 border-r border-slate-800/60">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-aura to-highlight flex items-center justify-center text-sovereign shadow-[0_0_18px_rgba(100,255,218,0.22)]">
+      {/* Left: the mark and the name (the mark is the favicon too: public/favicon.svg) */}
+      <div className="shrink-0 flex items-center gap-2.5 pe-2 sm:pe-3 border-e border-slate-800/60" title="Workstation">
+        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-aura to-highlight flex items-center justify-center text-sovereign" aria-hidden="true">
           <IDBOIcon />
         </div>
-        <div className="flex flex-col items-start">
-          <h2 className="text-xl font-black tracking-tight text-white uppercase leading-none">Workstation</h2>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-aura font-black mt-1">v3.0 · IDBO</p>
-        </div>
+        {/* at phone width the name gives way so every control on the right stays on screen (no control clipped) */}
+        <span className="sr-only sm:not-sr-only text-base font-bold tracking-tight text-ink leading-none">Workstation</span>
       </div>
 
-      {/* Vision tagline — fills the space the legacy realm-selector occupied; the IDBO is one
-          living organism navigated via the eight vision sections in the sidebar. */}
-      <div className="flex-1 min-w-0 flex items-center px-3 overflow-hidden">
-        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-600 truncate hidden md:block">
-          {/* W2708 (an adviser demo) - plain words a visitor reads on every page, not an internal label */}
-          Workstation IDBO · from an idea to a working business
-        </p>
-      </div>
+      {/* Then the place: the section and the page, from the one navigation registry */}
+      <nav aria-label="Where you are" className="flex-1 min-w-0 overflow-hidden" data-testid="header-place">
+        {place && (
+          <ol className="flex items-center gap-1.5 min-w-0 text-sm">
+            {section && <li className="text-ink-muted truncate hidden md:block">{section.label}</li>}
+            {section && <li className="text-ink-muted hidden md:block" aria-hidden="true">›</li>}
+            <li className="text-ink font-semibold truncate" aria-current="page">{t(place.labelKey, place.label)}</li>
+          </ol>
+        )}
+      </nav>
 
-      {/* Mode selector — shrink-0, labels auto-hide when needed */}
-      <div className="shrink-0 flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 shadow-inner">
-        {modes.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => setCurrentMode(m.id)}
-            className={`flex items-center gap-1.5 py-2 px-2 rounded-lg transition-all ${currentMode === m.id ? 'bg-slate-800 shadow-lg' : 'opacity-40 hover:opacity-100'}`}
-            title={`${m.label} Mode`}
-          >
-            <m.icon size={14} className={`shrink-0 ${m.id === currentMode ? m.color : 'text-slate-400'}`} />
-            {currentMode === m.id && (
-              <span className={`text-[9px] font-black uppercase tracking-widest ${m.color} hidden sm:block`}>{m.label}</span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* Action buttons — shrink-0, grouped tightly on the right */}
-      <div className="shrink-0 flex items-center gap-1.5">
+      {/* Right: find a page, technical details and appearance (W2402's order: the switch beside the technical-details
+          one), focus (held), the assistant, the audit, notifications, the account. Each control does what it says; none
+          is drawn that would do nothing */}
+      <div className="shrink-0 flex items-center gap-1 sm:gap-1.5">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT))}
+          className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition-colors"
+          title="Find a page (Ctrl+K)"
+          aria-label="Find a page"
+          data-testid="header-find"
+        >
+          <Search size={16} />
+        </button>
         {/* W1257 - the plain-language view: technical labels are hidden on every page until this is turned on */}
         <TechnicalDetailsToggle />
+        {/* W2402 - the appearance switch beside it (held: drawn only where the light theme's hold opens) */}
         <AppearanceToggle />
+        {onFocus && (
+          <button
+            type="button"
+            onClick={onFocus}
+            aria-pressed={focus}
+            className={focus ? 'p-2.5 rounded-xl transition-colors bg-accent text-accent-ink'
+                             : 'p-2.5 rounded-xl transition-colors bg-surface-raised text-ink-secondary hover:text-ink'}
+            title={focus ? 'Leave focus mode' : 'Focus mode: hide the navigation and the dock'}
+            aria-label="Focus mode"
+            data-testid="header-focus"
+          >
+            <Focus size={16} />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setShowAssistant(!showAssistant)}
@@ -169,6 +200,22 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
             ></span>
           )}
         </button>
+
+        {/* the account: who is signed in; it opens their settings. Not drawn before the session is read, or for a
+            session not known (nobody is signed in to name) */}
+        {account && (
+          <button
+            type="button"
+            onClick={() => { setCurrentTab('settings'); navigate('/settings'); }}
+            className="flex items-center gap-1.5 max-w-[10rem] p-2 rounded-xl text-slate-300 hover:text-white transition-colors"
+            title={`Account: ${account} — your settings`}
+            aria-label={`Account: ${account}`}
+            data-testid="header-account"
+          >
+            <UserRound size={16} className="shrink-0" />
+            <span className="truncate text-sm hidden lg:inline">{account}</span>
+          </button>
+        )}
       </div>
 
       {/* W2405 (merged round D03, P11.9) - the assistant is the shared Dialog: an end-edge drawer below 1024px and a panel

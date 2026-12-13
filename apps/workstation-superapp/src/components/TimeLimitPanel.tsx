@@ -59,18 +59,18 @@ const TimeLimitPanel: React.FC = () => {
   const sourceSaid = (s: Source) => (s.read
     ? `${s.name}, ${s.checked}${s.read_by ? ` (${s.read_by.split(',')[0]})` : ''}`
     : `${s.id}: ${s.checked}`);
-  const field = 'bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-slate-200';
-  const link = 'underline text-sky-400';
+  const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink-secondary';
+  const link = 'underline text-info';
 
   return (
     <div data-testid="law-time-limit-panel" className="space-y-3">
-      <h4 className="text-sm font-black text-white uppercase tracking-tight">How long a time limit runs</h4>
-      <p className="text-[10px] text-slate-500 max-w-2xl leading-relaxed">
+      <h4 className="text-sm font-black text-ink uppercase tracking-tight">How long a time limit runs</h4>
+      <p className="text-xs text-ink-muted max-w-2xl leading-relaxed">
         Pick where the claim is, the claim and the date it runs from. The provision that sets the limit is read from its
         publisher when you ask, and a date is worked out only if the provision still has the words the rule was built
         from. If no rule here is for your claim, or for where it is, you are told where to ask today.
       </p>
-      {rulesNote && <p data-testid="law-time-limit-rules-note" className="text-[11px] text-amber-300/90">{rulesNote}</p>}
+      {rulesNote && <p data-testid="law-time-limit-rules-note" className="text-xs text-warn">{rulesNote}</p>}
       {listed && (
         <div className="flex flex-wrap gap-2 items-center">
           <select className={field} value={nation} onChange={e => setNation(e.target.value)} aria-label="Where the claim is">
@@ -83,46 +83,46 @@ const TimeLimitPanel: React.FC = () => {
           </select>
           <input className={field} type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="The date it runs from" />
           <button type="button" disabled={busy || !nation || !rule || (!unlisted && !date)} onClick={work}
-                  className="px-3 py-1 rounded-lg bg-aura text-sovereign text-[10px] font-black uppercase tracking-widest disabled:opacity-40">
+                  className="px-3 py-1 rounded-lg bg-accent text-accent-ink text-xs font-semibold disabled:opacity-40">
             {busy ? 'Reading the provision…' : 'Work it out'}
           </button>
         </div>
       )}
-      {refusal && <p data-testid="law-time-limit-refusal" className="text-[11px] text-amber-300/90">{refusal}</p>}
+      {refusal && <p data-testid="law-time-limit-refusal" className="text-xs text-warn">{refusal}</p>}
       {got && got.matched && (
-        <div data-testid="law-time-limit-result" className="p-3 rounded-xl bg-slate-950 border border-slate-900 text-[11px] text-slate-300 space-y-1">
+        <div data-testid="law-time-limit-result" className="p-3 rounded-xl bg-overlay border border-subtle text-xs text-ink-secondary space-y-1">
           {got.computed && got.last_day
-            ? <p className="font-bold text-white">The primary limit ends at the end of {got.last_day}{got.settled === false ? ', the earlier of the two days the provision leaves unsettled' : ''}.</p>
-            : <p className="font-bold text-amber-300">No date is worked out.</p>}
+            ? <p className="font-bold text-ink">The primary limit ends at the end of {got.last_day}{got.settled === false ? ', the earlier of the two days the provision leaves unsettled' : ''}.</p>
+            : <p className="font-bold text-warn">No date is worked out.</p>}
           <p>{got.basis}</p>
-          <p className="text-[10px] text-slate-400">It does not account for {got.does_not_account_for}.</p>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-xs text-ink-muted">It does not account for {got.does_not_account_for}.</p>
+          <p className="text-xs text-ink-muted">
             Ask <a href={got.route.link} target="_blank" rel="noreferrer" className={link}>{got.route.name}</a> - {got.route.for_what}.
           </p>
-          <p data-testid="law-time-limit-sources" className="text-[9px] text-slate-500">Read: {got.sources.map(sourceSaid).join('; ')}.</p>
-          <p className="text-[9px] text-slate-600">{got.act}, {got.part} {got.section}{got.provision_address ? ` - ${got.provision_address}` : ''}. {got.arithmetic}. {got.not_advice}</p>
+          <p data-testid="law-time-limit-sources" className="text-xs text-ink-muted">Read: {got.sources.map(sourceSaid).join('; ')}.</p>
+          <p className="text-xs text-ink-muted">{got.act}, {got.part} {got.section}{got.provision_address ? ` - ${got.provision_address}` : ''}. {got.arithmetic}. {got.not_advice}</p>
         </div>
       )}
       {got && !got.matched && (
-        <div data-testid="law-time-limit-no-rule" className="p-3 rounded-xl bg-slate-950 border border-slate-900 text-[11px] text-slate-300 space-y-1">
-          <p className="font-bold text-amber-300">No date is worked out.</p>
+        <div data-testid="law-time-limit-no-rule" className="p-3 rounded-xl bg-overlay border border-subtle text-xs text-ink-secondary space-y-1">
+          <p className="font-bold text-warn">No date is worked out.</p>
           <p>{got.basis}</p>
           {got.rules_for_this_nation.length > 0 && (
-            <p data-testid="law-time-limit-rules-here" className="text-[10px] text-slate-400">
+            <p data-testid="law-time-limit-rules-here" className="text-xs text-ink-muted">
               The rules here for a claim in {got.nation}: {got.rules_for_this_nation.map(r => r.name).join('; ')}.
             </p>
           )}
           {Object.entries(got.where_to_ask).map(([n, places]) => (
             <div key={n} data-testid="law-time-limit-where-to-ask">
-              <p className="text-[10px] text-slate-400">Where to ask today, for a claim in {n}:</p>
-              <ul className="list-disc pl-4 text-[10px] text-slate-400">
+              <p className="text-xs text-ink-muted">Where to ask today, for a claim in {n}:</p>
+              <ul className="list-disc pl-4 text-xs text-ink-muted">
                 {places.map(p => (
                   <li key={p.link}><a href={p.link} target="_blank" rel="noreferrer" className={link}>{p.name}</a> - {p.for_what}.</li>
                 ))}
               </ul>
             </div>
           ))}
-          <p data-testid="law-time-limit-named-on" className="text-[9px] text-slate-600">
+          <p data-testid="law-time-limit-named-on" className="text-xs text-ink-muted">
             Each place is named on {got.named_on.publisher}'s guide <a href={got.named_on.page} target="_blank" rel="noreferrer" className={link}>{got.named_on.name}</a>, {got.named_on.checked}. {got.named_on.own_sites} {got.not_advice}
           </p>
         </div>

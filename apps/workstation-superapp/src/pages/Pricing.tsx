@@ -32,23 +32,23 @@ const UsageView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     apiJson<Usage>(`/api/v1/pricing/usage/${encodeURIComponent(vsbId)}`).then(setUsage)
       .catch(e => setUnread(errorMessage(e)));
   }, [vsbId]);
-  if (unread) return <p data-testid="pricing-usage-unread" className="text-[10px] text-amber-300/80">{unread}</p>;
+  if (unread) return <p data-testid="pricing-usage-unread" className="text-xs text-warn">{unread}</p>;
   if (!usage) return null;
   return (
     <div data-testid="pricing-usage" className="mt-1">
-      <p data-testid="pricing-usage-said" className="text-[10px] text-slate-300">{usage.said}</p>
-      <p data-testid="pricing-usage-allowance" className="text-[10px] text-slate-500">{usage.allowance_says}</p>
-      <p data-testid="pricing-usage-tally" className="text-[10px] text-slate-500">{usage.tally_says}</p>
+      <p data-testid="pricing-usage-said" className="text-xs text-ink-secondary">{usage.said}</p>
+      <p data-testid="pricing-usage-allowance" className="text-xs text-ink-muted">{usage.allowance_says}</p>
+      <p data-testid="pricing-usage-tally" className="text-xs text-ink-muted">{usage.tally_says}</p>
     </div>
   );
 };
 
 const OfferView: React.FC<{ offer: Offer }> = ({ offer }) => (
-  <div data-testid="pricing-operating-offer" className="p-3 rounded-xl border border-amber-900/60 bg-slate-950/40">
-    <p data-testid="pricing-operating-shown-as" className="text-[10px] text-amber-300">{offer.shown_as}</p>
+  <div data-testid="pricing-operating-offer" className="p-3 rounded-xl border border-amber-900/60 bg-overlay/40">
+    <p data-testid="pricing-operating-shown-as" className="text-xs text-warn">{offer.shown_as}</p>
     <ul className="mt-1 space-y-0.5">
       {offer.offers.map(o => (
-        <li key={o.offer} data-testid="pricing-operating-quote" className="text-[11px] text-slate-300">{o.said.price}</li>
+        <li key={o.offer} data-testid="pricing-operating-quote" className="text-xs text-ink-secondary">{o.said.price}</li>
       ))}
     </ul>
   </div>
@@ -81,74 +81,74 @@ export const Pricing: React.FC = () => {
 
   return (
     <div data-testid="pricing-page" className="p-6 space-y-4 max-w-3xl">
-      <h1 className="text-xl font-black text-white">Pricing</h1>
-      {termsError && <p data-testid="pricing-terms-error" className="text-[11px] text-amber-300">{termsError}</p>}
+      <h1 className="text-xl font-black text-ink">Pricing</h1>
+      {termsError && <p data-testid="pricing-terms-error" className="text-xs text-warn">{termsError}</p>}
       {terms && (
         <>
           <section data-testid="pricing-free-always">
-            <h2 className="text-[10px] font-black uppercase tracking-widest text-slate-500">{terms.free_always.heading}</h2>
+            <h2 className="text-xs font-semibold text-ink-muted">{terms.free_always.heading}</h2>
             <ul className="mt-1 space-y-0.5">
               {[terms.free_always.qep, ...terms.free_always.domains].map(f => (
-                <li key={f.name} data-testid="pricing-free-item" className="text-[11px] text-slate-300">{f.name} · {f.said}</li>
+                <li key={f.name} data-testid="pricing-free-item" className="text-xs text-ink-secondary">{f.name} · {f.said}</li>
               ))}
             </ul>
           </section>
           <section data-testid="pricing-entities">
-            <p data-testid="pricing-entities-says" className="text-[11px] text-slate-400">{terms.entities_says}</p>
+            <p data-testid="pricing-entities-says" className="text-xs text-ink-muted">{terms.entities_says}</p>
             {terms.entities.map(e => (
               <div key={e.vsb_id} data-testid="pricing-entity" className="mt-1">
-                <p className="text-[11px] text-white">{e.name} · {e.says}</p>
-                <ul>{e.means.map(m => <li key={m} data-testid="pricing-entity-means" className="text-[10px] text-slate-500">{m}</li>)}</ul>
+                <p className="text-xs text-ink">{e.name} · {e.says}</p>
+                <ul>{e.means.map(m => <li key={m} data-testid="pricing-entity-means" className="text-xs text-ink-muted">{m}</li>)}</ul>
                 <UsageView vsbId={e.vsb_id} />
               </div>
             ))}
           </section>
-          <p data-testid="pricing-nothing-charged" className="text-[11px] text-amber-300/90">{terms.nothing_is_charged}</p>
+          <p data-testid="pricing-nothing-charged" className="text-xs text-warn">{terms.nothing_is_charged}</p>
           <ul>
             {terms.conditions_before_any_charge.map(g => (
-              <li key={g.gate} data-testid="pricing-gate" className="text-[10px] text-slate-500">{g.gate} — {g.basis}</li>
+              <li key={g.gate} data-testid="pricing-gate" className="text-xs text-ink-muted">{g.gate} — {g.basis}</li>
             ))}
           </ul>
           {terms.operating_offer
             ? <OfferView offer={terms.operating_offer} />
-            : <p data-testid="pricing-operating-withheld" className="text-[10px] text-slate-500">{terms.operating_offer_says}</p>}
+            : <p data-testid="pricing-operating-withheld" className="text-xs text-ink-muted">{terms.operating_offer_says}</p>}
         </>
       )}
-      <section data-testid="pricing-estimator" className="p-3 rounded-xl border border-slate-900">
-        <label className="mr-3 text-[11px] text-slate-300">
+      <section data-testid="pricing-estimator" className="p-3 rounded-xl border border-subtle">
+        <label className="mr-3 text-xs text-ink-secondary">
           <input data-testid="pricing-estimate-commercial" type="checkbox" checked={commercial}
                  onChange={e => setCommercial(e.target.checked)} /> Commercial
         </label>
-        <label className="text-[11px] text-slate-300">
+        <label className="text-xs text-ink-secondary">
           <input data-testid="pricing-estimate-distributing" type="checkbox" checked={distributing}
                  onChange={e => setDistributing(e.target.checked)} /> Distributes its profit
         </label>
         {estimate && (
           <div className="mt-2">
-            <p data-testid="pricing-estimate-price" className="text-[11px] text-white">{estimate.generation.said.price}</p>
+            <p data-testid="pricing-estimate-price" className="text-xs text-ink">{estimate.generation.said.price}</p>
             {estimate.generation.said.waived && (
-              <p data-testid="pricing-estimate-waived" className="text-[10px] text-slate-400">{estimate.generation.said.waived}</p>
+              <p data-testid="pricing-estimate-waived" className="text-xs text-ink-muted">{estimate.generation.said.waived}</p>
             )}
-            <p data-testid="pricing-estimate-not-charged" className="text-[10px] text-amber-300/90">{estimate.generation.said.not_charged}</p>
-            <ul>{estimate.means.map(m => <li key={m} data-testid="pricing-estimate-means" className="text-[10px] text-slate-500">{m}</li>)}</ul>
+            <p data-testid="pricing-estimate-not-charged" className="text-xs text-warn">{estimate.generation.said.not_charged}</p>
+            <ul>{estimate.means.map(m => <li key={m} data-testid="pricing-estimate-means" className="text-xs text-ink-muted">{m}</li>)}</ul>
           </div>
         )}
       </section>
       {wouldBill && (
         <section data-testid="pricing-would-bill" className="p-3 rounded-xl border border-amber-900/60">
-          <p data-testid="pricing-would-bill-label" className="text-[10px] font-black text-amber-300">{wouldBill.label}</p>
-          <p data-testid="pricing-would-bill-says" className="text-[10px] text-slate-400">{wouldBill.says}</p>
-          <p data-testid="pricing-would-bill-arithmetic" className="text-[10px] text-slate-400">{wouldBill.arithmetic}</p>
+          <p data-testid="pricing-would-bill-label" className="text-xs font-black text-warn">{wouldBill.label}</p>
+          <p data-testid="pricing-would-bill-says" className="text-xs text-ink-muted">{wouldBill.says}</p>
+          <p data-testid="pricing-would-bill-arithmetic" className="text-xs text-ink-muted">{wouldBill.arithmetic}</p>
           {/* the would-bill fix: the total counts every entity; a capped list says plainly that it is partial */}
           {wouldBill.truncated && (
-            <p data-testid="pricing-would-bill-partial" className="text-[10px] font-black text-amber-300">
+            <p data-testid="pricing-would-bill-partial" className="text-xs font-black text-warn">
               Partial list: {wouldBill.entities.length} of {wouldBill.entities_total} entities shown; the total counts
               all {wouldBill.entities_total}. {wouldBill.page_says}
             </p>
           )}
           <ul>
             {wouldBill.entities.map(r => (
-              <li key={r.vsb_id} data-testid="pricing-would-bill-row" className="text-[10px] text-slate-500">{r.label} · {r.name} · {r.why}</li>
+              <li key={r.vsb_id} data-testid="pricing-would-bill-row" className="text-xs text-ink-muted">{r.label} · {r.name} · {r.why}</li>
             ))}
           </ul>
         </section>

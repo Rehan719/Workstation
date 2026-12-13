@@ -20,6 +20,8 @@ other is refused 409 and writes nothing):
     "authorised" is a person's act with an approved Change Control record as evidence: the one the incident was
     proposed with, used once (review 1), decided by a person (agentic_core/ops/approvals.persons_decision:
     W3000's rule, only a person approves); "resolved" is a person's act after the "recovered" fact is recorded.
+  * G18 (W2112, P8.11): "resolved" also needs a closure verification of PASS by a person who neither proposed nor
+    ran the fix, written since the incident entered verifying (agentic_core/ops/verify.py closure_passes).
   * THE FOUR FACTS are kept apart, never folded into the state: responded (a person's first transition), acted (the
     transition to executing), recovered (recorded with its evidence, e.g. the probe that detected it read healthy
     again), confirmed (a person's confirmation, which "resolved" records). A resolved incident has all four.
@@ -399,6 +401,16 @@ def transition(incident_id: str, to: str, expected_version: Any, by: Dict[str, A
         if to == "resolved" and not inc["facts"].get("recovered"):
             raise Refused(409, "resolved needs the recovered fact recorded first (the failure condition seen absent); "
                                "nothing was written")
+        if to == "resolved":
+            #  G18 (W2112, P8.11 clause 1) - a closure needs a verification by ANOTHER person since the incident entered
+            #  verifying: no check FAILed and no critical check NOT_ASSESSED (agentic_core/ops/verify.py)
+            from agentic_core.ops import verify as _vrf2112
+            try:
+                _ok2112, _why2112 = _vrf2112.closure_passes(inc)
+            except _vrf2112.Refused as r:
+                raise Refused(r.status, r.detail) from None
+            if not _ok2112:
+                raise Refused(409, _vrf2112.NOT_PASSED.format(why=_why2112))
         who = str(by["id"])[:120]
         inc["transitions"].append({"from": inc["state"], "to": to, "by": who, "person": bool(by.get("person")),
                                    "evidence": ev, "at": C.now_iso(t)})
@@ -522,6 +534,18 @@ def get(incident_id: str) -> Optional[Dict[str, Any]]:
     return next((shown(i) for i in _read()["incidents"] if i["id"] == incident_id), None)
 
 
+def counts_of(rows: List[Dict[str, Any]]) -> Dict[str, int]:
+    """The incidents' counts by state, made-up ones counted apart. Review 1 of G18 - a platform view passes the
+    platform's incidents only (an entity's are federation's counts, small ones suppressed: a total over both would let
+    a suppressed count be worked out by difference)."""
+    real = [i for i in rows if not i.get("made_up")]
+    return {"open": sum(1 for i in real if i["state"] in OPEN_STATES and i["state"] != "parked_for_owner"),
+            "parked_for_owner": sum(1 for i in real if i["state"] == "parked_for_owner"),
+            "resolved": sum(1 for i in real if i["state"] == "resolved"),
+            "closed_unresolved": sum(1 for i in real if i["state"] == "closed_unresolved"),
+            "synthetic_apart": sum(1 for i in rows if i.get("made_up"))}
+
+
 def listing(incident_id: Optional[str] = None, limit: int = 100) -> Dict[str, Any]:
     """Open incidents and the most recent closed ones (or one, with its timeline), the problems, and the counts (made-up
     records counted apart). Reads; writes nothing."""
@@ -531,15 +555,10 @@ def listing(incident_id: Optional[str] = None, limit: int = 100) -> Dict[str, An
         rows = [i for i in rows if i["id"] == incident_id]
     else:
         rows = [i for i in rows if i["state"] in OPEN_STATES] + [i for i in rows if i["state"] in TERMINAL][-limit:]
-    real = [i for i in doc["incidents"] if not i.get("made_up")]
     hours, basis = _setting(TIMEBOX_SETTING, TIMEBOX_DEFAULT, 1, 24 * 90)
     out = {"incidents": [shown(i) for i in rows][::-1][:max(1, limit)],
            "problems": [dict(p) for p in doc["problems"]][::-1][:max(1, limit)],
-           "counts": {"open": sum(1 for i in real if i["state"] in OPEN_STATES and i["state"] != "parked_for_owner"),
-                      "parked_for_owner": sum(1 for i in real if i["state"] == "parked_for_owner"),
-                      "resolved": sum(1 for i in real if i["state"] == "resolved"),
-                      "closed_unresolved": sum(1 for i in real if i["state"] == "closed_unresolved"),
-                      "synthetic_apart": sum(1 for i in doc["incidents"] if i.get("made_up"))},
+           "counts": counts_of(doc["incidents"]),
            "timebox": {"hours": hours, "basis": basis}, "not_assessed": NOT_ASSESSED,
            "basis": ("one open incident per service and failure class; responded, acted, recovered and confirmed are "
                      "four facts kept apart; a parked incident is never counted resolved")}

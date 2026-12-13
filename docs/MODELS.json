@@ -1,0 +1,23 @@
+{
+  "about": "W2212 (merged round G28 (R07); P9.12; FU-2217, the Owner's decision E10 of 11 Dec: keep the labelled placeholder, a licensed model deferred) - THE ONLY 3D MODELS THE VIEWER LOADS (apps/workstation-superapp/src/components/immersive/ModelViewer.tsx, checked by modelGuard.ts). A model is loaded only when it is a row here: local to this platform (a path under /models/, served by the platform itself, never a host or a scheme), licensed (CC0-1.0 or CC-BY-4.0) or authored, with its own row of docs/SOURCES.json, and no larger than max_bytes. A model file is untrusted data: it must be a self-contained binary glTF 2.0 (.glb) whose buffers and images carry no URI, so reading it fetches nothing; it is parsed, never executed, and nothing in it is run. outside_hosts is empty: the viewer reaches no outside host. No model is supplied (FU-2217), so the one row is the placeholder authored in code, labelled as such. Adding a row is a round's act with the model's SOURCES.json row; the Owner supplies the model.",
+  "max_bytes": 5242880,
+  "outside_hosts": [],
+  "accepted": {
+    "format": "binary glTF 2.0 (.glb), self-contained: no buffer or image URI",
+    "licences": ["authored", "CC0-1.0", "CC-BY-4.0"],
+    "path_prefix": "/models/"
+  },
+  "rows": [
+    {
+      "id": "equipment-placeholder",
+      "kind": "placeholder",
+      "path": null,
+      "bytes": null,
+      "licence": "authored",
+      "sources_row": "equipment-placeholder-model",
+      "authored_in": "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx",
+      "label": "placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)",
+      "scene_label": "simulated, not training certification"
+    }
+  ]
+}

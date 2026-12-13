@@ -14,8 +14,8 @@ export interface NoticeRow {
 }
 interface ListAnswer { notices: NoticeRow[]; in_app_only: string }
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
 
 export const Notifications: React.FC = () => {
   const [answer, setAnswer] = useState<ListAnswer | null>(null);
@@ -37,8 +37,8 @@ export const Notifications: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-6">
-      <h1 className="text-xl font-black text-white">Notices</h1>
-      {refused && <p role="alert" className="text-xs text-vital">{refused}</p>}
+      <h1 className="text-xl font-black text-ink">Notices</h1>
+      {refused && <p role="alert" className="text-xs text-danger">{refused}</p>}
       {answer && (
         <>
           <p className={small}>{answer.in_app_only}</p>
@@ -47,8 +47,8 @@ export const Notifications: React.FC = () => {
             {answer.notices.length === 0 && <p className={small}>No notices. Kinds you switch on below are shown here.</p>}
             <ul className="mt-2 space-y-2">
               {answer.notices.map(n => (
-                <li key={n.notice_id} className="rounded-xl border border-slate-800 bg-slate-950 p-3">
-                  <p className={`text-xs ${n.state === 'read' || n.state === 'acknowledged' ? 'text-slate-400' : 'text-white font-bold'}`}>
+                <li key={n.notice_id} className="rounded-xl border border-subtle bg-overlay p-3">
+                  <p className={`text-xs ${n.state === 'read' || n.state === 'acknowledged' ? 'text-ink-muted' : 'text-ink font-bold'}`}>
                     {n.link ? <Link to={n.link} className="underline">{n.text}</Link> : n.text}
                   </p>
                   {n.items && n.items.length > 0 && (
@@ -58,15 +58,15 @@ export const Notifications: React.FC = () => {
                       ))}
                     </ul>
                   )}
-                  <p className="text-[10px] text-slate-500 mt-1">{n.generated_at} · {n.state}</p>
+                  <p className="text-xs text-ink-muted mt-1">{n.generated_at} · {n.state}</p>
                   <div className="flex gap-3 mt-1">
                     {(n.state === 'delivered' || n.state === 'stored') && (
-                      <button type="button" className="text-[10px] font-bold text-aura underline" onClick={() => act(n, 'read')}>
+                      <button type="button" className="text-xs font-bold text-accent underline" onClick={() => act(n, 'read')}>
                         Mark read
                       </button>
                     )}
                     {n.asks_ack && n.state !== 'acknowledged' && (
-                      <button type="button" className="text-[10px] font-bold text-aura underline" onClick={() => act(n, 'ack')}>
+                      <button type="button" className="text-xs font-bold text-accent underline" onClick={() => act(n, 'ack')}>
                         Acknowledge
                       </button>
                     )}
@@ -76,7 +76,7 @@ export const Notifications: React.FC = () => {
             </ul>
           </section>
           {said && <p role="status" className={small}>{said}</p>}
-          <section className="rounded-xl border border-slate-800 bg-slate-950 p-4">
+          <section className="rounded-xl border border-subtle bg-overlay p-4">
             <NotificationPreferencesForm />
           </section>
         </>

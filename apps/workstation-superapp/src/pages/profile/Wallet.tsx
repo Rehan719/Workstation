@@ -51,10 +51,10 @@ const ReverseAllocation: React.FC<{ id: string }> = ({ id }) => {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="wallet-allocation-reverse">
       <input value={reason} onChange={e => setReason(e.target.value)} placeholder="why this allocation is reversed…"
-        className="text-[10px] bg-slate-900 border border-slate-800 rounded p-1.5 text-slate-300 w-64" />
+        className="text-xs bg-surface border border-subtle rounded p-1.5 text-ink-secondary w-64" />
       <button type="button" onClick={ask} disabled={reason.trim().length < 12}
-        className="text-[9px] font-black uppercase px-2 py-1 rounded border border-slate-700 text-slate-300 disabled:opacity-40">request reversal</button>
-      {said && <span data-testid="wallet-allocation-reverse-said" className="text-[9px] text-amber-400/80 normal-case">{said}</span>}
+        className="text-xs font-black uppercase px-2 py-1 rounded border border-subtle text-ink-secondary disabled:opacity-40">request reversal</button>
+      {said && <span data-testid="wallet-allocation-reverse-said" className="text-xs text-warn normal-case">{said}</span>}
     </div>
   );
 };
@@ -98,7 +98,7 @@ const RequestAllocation: React.FC = () => {
     }
   };
   const ready = to.trim() !== '' && name.trim() !== '' && Number(amount) > 0 && purpose.trim() !== '';
-  const field = 'text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-300';
+  const field = 'text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary';
   return (
     <div className="mt-6 flex flex-wrap items-center gap-2" data-testid="wallet-allocation-request">
       <input aria-label="Recipient id" value={to} onChange={e => setTo(e.target.value)} placeholder="the entity's or project's id" className={`${field} w-56`} />
@@ -106,8 +106,8 @@ const RequestAllocation: React.FC = () => {
       <input aria-label="Amount (WST)" value={amount} onChange={e => setAmount(e.target.value)} placeholder="amount in WST" inputMode="decimal" className={`${field} w-32`} />
       <input aria-label="Purpose" value={purpose} onChange={e => setPurpose(e.target.value)} placeholder="what it is for" className={`${field} w-64`} />
       <button type="button" onClick={ask} disabled={!ready}
-        className="text-[10px] font-black uppercase px-3 py-2 rounded-lg border border-aura/40 text-aura disabled:opacity-40">request the allocation</button>
-      {said && <p data-testid="wallet-allocation-request-said" className="basis-full text-[11px] text-amber-400/80">{said}</p>}
+        className="text-xs font-black uppercase px-3 py-2 rounded-lg border border-aura/40 text-accent disabled:opacity-40">request the allocation</button>
+      {said && <p data-testid="wallet-allocation-request-said" className="basis-full text-xs text-warn">{said}</p>}
     </div>
   );
 };
@@ -177,89 +177,89 @@ export const Wallet: React.FC = () => {
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6 border-b border-white/5 pb-8">
         <div>
           <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-5xl font-black tracking-tight neon-text break-words">Sovereign Economy</h1>
-          <p className="text-slate-500 font-bold text-lg mt-2">Capital Fund — WST liquidity and virtual capital allocation.</p>
+          <p className="text-ink-muted font-bold text-lg mt-2">Capital Fund — WST liquidity and virtual capital allocation.</p>
         </div>
         <div className="text-right flex items-center gap-6">
            <div>
-             <p className="text-[10px] font-black text-slate-500 uppercase">Available WST</p>
-             {loading ? <div className="h-10 w-32 bg-slate-800 animate-pulse rounded" /> :
-               <p className="text-4xl font-black text-aura">{wst !== undefined ? wst.toLocaleString() : '—'}</p>}
+             <p className="text-xs font-black text-ink-muted uppercase">Available WST</p>
+             {loading ? <div className="h-10 w-32 bg-surface-raised animate-pulse rounded" /> :
+               <p className="text-4xl font-black text-accent">{wst !== undefined ? wst.toLocaleString() : '—'}</p>}
            </div>
            <div className="h-10 w-[1px] bg-white/10"></div>
            <div>
-             <p className="text-[10px] font-black text-slate-500 uppercase">Allocated</p>
-             {loading ? <div className="h-10 w-24 bg-slate-800 animate-pulse rounded" /> :
-               <p className="text-4xl font-black text-white" data-testid="wallet-allocated">{allocated !== undefined ? allocated.toLocaleString() : '—'}</p>}
+             <p className="text-xs font-black text-ink-muted uppercase">Allocated</p>
+             {loading ? <div className="h-10 w-24 bg-surface-raised animate-pulse rounded" /> :
+               <p className="text-4xl font-black text-ink" data-testid="wallet-allocated">{allocated !== undefined ? allocated.toLocaleString() : '—'}</p>}
            </div>
         </div>
       </header>
       {statusErr && (
-        <p data-testid="wallet-status-unread" className="text-[11px] font-bold px-2 py-1 rounded bg-amber-500/20 text-amber-400">{statusErr}</p>
+        <p data-testid="wallet-status-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">{statusErr}</p>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-        <BalanceCard label="Utilisation" value={fund ? `${fund.utilisation_pct}%` : '—'} icon={Activity} color="text-vital" />
-        <BalanceCard label="Fund Health" value={health} icon={ShieldCheck} color={health === 'HEALTHY' ? 'text-aura' : 'text-yellow-400'} />
+        <BalanceCard label="Utilisation" value={fund ? `${fund.utilisation_pct}%` : '—'} icon={Activity} color="text-danger" />
+        <BalanceCard label="Fund Health" value={health} icon={ShieldCheck} color={health === 'HEALTHY' ? 'text-accent' : 'text-warn'} />
         <BalanceCard label="Allocations" value={fund ? String(fund.allocation_count ?? '—') : '—'} icon={CreditCard} color="text-highlight" />
         {/* W981 (FU-399 part 14) - the pool as the fund states it: rounded to whole millions, 10,000 WST read "0M WST" */}
-        <BalanceCard label="Total Pool" value={fund ? `${fund.total_capital.toLocaleString()} WST` : '—'} icon={Star} color="text-aura" />
+        <BalanceCard label="Total Pool" value={fund ? `${fund.total_capital.toLocaleString()} WST` : '—'} icon={Star} color="text-accent" />
       </div>
 
-      <div className="p-12 glass-card bg-aura/5 border-aura/20 flex items-center justify-between">
+      <div className="p-12 glass-card bg-accent/5 border-aura/20 flex items-center justify-between">
          <div className="flex items-center gap-6">
-            <div className="p-4 bg-aura/20 rounded-2xl text-aura">
+            <div className="p-4 bg-accent/20 rounded-2xl text-accent">
                <Landmark size={32} />
             </div>
             <div>
                <h3 className="text-2xl font-black">Allocate Capital</h3>
-               <p className="text-slate-400 font-bold">Deploy sovereign capital to projects and VSB entities from the fund.</p>
-               <p className="text-slate-500 text-xs font-bold mt-1" data-testid="wallet-allocation-governed">An allocation is requested, held at Change Control for an explicit decision, and applied only after it is approved.</p>
+               <p className="text-ink-muted font-bold">Deploy sovereign capital to projects and VSB entities from the fund.</p>
+               <p className="text-ink-muted text-xs font-bold mt-1" data-testid="wallet-allocation-governed">An allocation is requested, held at Change Control for an explicit decision, and applied only after it is approved.</p>
             </div>
          </div>
-         <button type="button" onClick={() => setAllocOpen(o => !o)} aria-expanded={allocOpen} className="px-10 py-4 bg-aura text-sovereign font-black rounded-2xl hover:scale-105 transition-all">Allocate</button>
+         <button type="button" onClick={() => setAllocOpen(o => !o)} aria-expanded={allocOpen} className="px-10 py-4 bg-accent text-accent-ink font-black rounded-2xl hover:scale-105 transition-all">Allocate</button>
       </div>
       {allocOpen && <RequestAllocation />}
 
-      <div className="p-8 rounded-3xl bg-slate-900/40 border border-slate-800" data-testid="wallet-allocation-requests">
+      <div className="p-8 rounded-3xl bg-surface/40 border border-subtle" data-testid="wallet-allocation-requests">
         <h3 className="text-xl font-bold mb-2">Allocation Requests</h3>
-        <p className="text-[11px] text-slate-500 font-bold mb-6">A request moves nothing. It is held at Change Control until an explicit decision approves it, and it is applied when the same allocation is requested again.</p>
+        <p className="text-xs text-ink-muted font-bold mb-6">A request moves nothing. It is held at Change Control until an explicit decision approves it, and it is applied when the same allocation is requested again.</p>
         {portfolioErr && (
-          <p data-testid="wallet-portfolio-error" className="text-[11px] font-bold px-2 py-1 rounded bg-rose-500/20 text-rose-400 mb-3">{portfolioErr}</p>
+          <p data-testid="wallet-portfolio-error" className="text-xs font-bold px-2 py-1 rounded bg-rose-500/20 text-danger mb-3">{portfolioErr}</p>
         )}
         {requestsUnread !== null && (
-          <p data-testid="wallet-requests-unread" className="text-[11px] font-bold px-2 py-1 rounded bg-amber-500/20 text-amber-400 mb-3">{requestsUnread}</p>
+          <p data-testid="wallet-requests-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn mb-3">{requestsUnread}</p>
         )}
         {!portfolioErr && listed !== null && (
-          <p data-testid="wallet-requests-listed" className="text-[10px] text-slate-500 mb-3">Listed: {listed}</p>
+          <p data-testid="wallet-requests-listed" className="text-xs text-ink-muted mb-3">Listed: {listed}</p>
         )}
         {!loading && !portfolioErr && requestsUnread === null && requests.length === 0 && (
-          <p className="text-slate-600 text-sm">{listed !== null ? 'No allocation request is listed for you.' : 'No allocation has been requested.'}</p>
+          <p className="text-ink-muted text-sm">{listed !== null ? 'No allocation request is listed for you.' : 'No allocation has been requested.'}</p>
         )}
         <div className="space-y-3">
           {requests.map((req) => (
-            <div key={req.cca_id} data-testid="wallet-allocation-request" className="flex items-center justify-between p-4 rounded-2xl bg-slate-800/30 border border-slate-700/50">
+            <div key={req.cca_id} data-testid="wallet-allocation-request" className="flex items-center justify-between p-4 rounded-2xl bg-surface-raised/30 border border-slate-700/50">
               <div>
-                <p className="font-bold uppercase tracking-widest text-xs text-white">{String(req.project_name ?? req.project_id ?? 'recipient not recorded')}</p>
-                <p data-testid="wallet-allocation-request-state" className={`text-[10px] font-black mt-1 ${req.state === 'applied' ? 'text-emerald-400' : req.state === 'rejected' || req.state === 'withdrawn' ? 'text-rose-400' : 'text-amber-400'}`}>{req.state_label}</p>
-                <p className="text-[10px] text-slate-500 mt-1">
+                <p className="font-bold uppercase tracking-widest text-xs text-ink">{String(req.project_name ?? req.project_id ?? 'recipient not recorded')}</p>
+                <p data-testid="wallet-allocation-request-state" className={`text-xs font-black mt-1 ${req.state === 'applied' ? 'text-ok' : req.state === 'rejected' || req.state === 'withdrawn' ? 'text-danger' : 'text-warn'}`}>{req.state_label}</p>
+                <p className="text-xs text-ink-muted mt-1">
                   Change {req.cca_id}
                   {req.decided_by ? ` · decided by ${req.decided_by}${req.decided_by_verified ? '' : ' (a name the platform did not check)'}` : ' · not decided'}
                 </p>
               </div>
-              <div className="text-sm font-black text-slate-300">
+              <div className="text-sm font-black text-ink-secondary">
                 {typeof req.amount === 'number' ? req.amount.toLocaleString() : '—'} WST {req.state === 'applied' ? 'applied' : 'requested'}
               </div>
             </div>
           ))}
         </div>
         {reversals === null && (
-          <p data-testid="wallet-reversals-unread" className="text-[11px] font-bold px-2 py-1 rounded bg-amber-500/20 text-amber-400 mt-3">{reversalsBasis}</p>
+          <p data-testid="wallet-reversals-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn mt-3">{reversalsBasis}</p>
         )}
         {reversals && reversals.length > 0 && (
           <div className="mt-6 space-y-2" data-testid="wallet-reversal-requests">
-            <h4 className="text-xs font-black uppercase tracking-widest text-slate-400" title={reversalsBasis}>Reversal requests</h4>
+            <h4 className="text-xs font-semibold text-ink-muted" title={reversalsBasis}>Reversal requests</h4>
             {reversals.map((rv: any) => (
-              <p key={rv.cca_id} className="text-[10px] text-slate-400" data-testid="wallet-reversal-request">
+              <p key={rv.cca_id} className="text-xs text-ink-muted" data-testid="wallet-reversal-request">
                 {rv.allocation_id} · {typeof rv.amount === 'number' ? rv.amount.toLocaleString() : '—'} WST · {rv.status} · change {rv.cca_id}
                 {rv.reason ? ` · "${rv.reason}"` : ''}{rv.requested_by ? ` · asked by ${rv.requested_by}` : ''}{rv.requested_at ? ` at ${rv.requested_at}` : ''}
               </p>
@@ -268,19 +268,19 @@ export const Wallet: React.FC = () => {
         )}
       </div>
 
-      <div className="p-8 rounded-3xl bg-slate-900/40 border border-slate-800">
+      <div className="p-8 rounded-3xl bg-surface/40 border border-subtle">
         <h3 className="text-xl font-bold mb-8">Recent Capital Allocations</h3>
         {!portfolioErr && listed !== null && (
-          <p data-testid="wallet-allocations-listed" className="text-[10px] text-slate-500 -mt-6 mb-6">Listed: {listed}</p>
+          <p data-testid="wallet-allocations-listed" className="text-xs text-ink-muted -mt-6 mb-6">Listed: {listed}</p>
         )}
         {loading ? (
-          <div className="flex items-center gap-2 text-slate-500 text-sm"><Loader2 size={14} className="animate-spin" /> Loading allocations…</div>
+          <div className="flex items-center gap-2 text-ink-muted text-sm"><Loader2 size={14} className="animate-spin" /> Loading allocations…</div>
         ) : portfolioErr ? (
-          <p data-testid="wallet-allocations-unread" className="text-slate-500 text-sm">
+          <p data-testid="wallet-allocations-unread" className="text-ink-muted text-sm">
             The portfolio was not read, so whether any capital has been allocated is not known.
           </p>
         ) : allocations.length === 0 ? (
-          <p className="text-slate-600 text-sm" data-testid="wallet-allocations-none">
+          <p className="text-ink-muted text-sm" data-testid="wallet-allocations-none">
             {allocBasis !== null
               ? "The fund store could not be read whole, so whether any capital has been allocated is unknown — this is not an empty portfolio."
               : listed !== null ? 'No allocation is listed for you.' : "No capital has been allocated."}
@@ -289,33 +289,33 @@ export const Wallet: React.FC = () => {
           <div className="space-y-4">
             {allocBasis !== null && (
               <p data-testid="wallet-allocations-incomplete" title={allocBasis || undefined}
-                 className="text-[10px] font-bold px-2 py-1 rounded bg-amber-500/20 text-amber-400">
+                 className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">
                 allocations are missing from this portfolio — the fund store could not be read whole
               </p>
             )}
             {allocations.map((alloc) => (
-              <div key={alloc.allocation_id} className="flex items-center justify-between p-6 rounded-2xl bg-slate-800/30 border border-slate-700/50">
+              <div key={alloc.allocation_id} className="flex items-center justify-between p-6 rounded-2xl bg-surface-raised/30 border border-slate-700/50">
                  <div className="flex items-center gap-4">
-                   <div className="p-2 rounded-lg bg-vital/10 text-vital">
+                   <div className="p-2 rounded-lg bg-vital/10 text-danger">
                      <ArrowDownLeft size={20} />
                    </div>
                    <div>
-                     <p className="font-bold uppercase tracking-widest text-xs text-white">{alloc.project_name}</p>
-                     <p className="text-[10px] text-slate-500 mt-1">{alloc.purpose} · {alloc.domain} · {alloc.realm}</p>
+                     <p className="font-bold uppercase tracking-widest text-xs text-ink">{alloc.project_name}</p>
+                     <p className="text-xs text-ink-muted mt-1">{alloc.purpose} · {alloc.domain} · {alloc.realm}</p>
                      {alloc.governance?.basis && (
-                       <p data-testid="wallet-allocation-governance" className="text-[9px] text-amber-400/80 mt-1 normal-case">{alloc.governance.basis}</p>
+                       <p data-testid="wallet-allocation-governance" className="text-xs text-warn mt-1 normal-case">{alloc.governance.basis}</p>
                      )}
                      {alloc.record_state_label && (
-                       <p data-testid="wallet-allocation-state" className="text-[9px] text-slate-500 mt-1 normal-case">{alloc.record_state_label}{alloc.cca_id ? ` · change ${alloc.cca_id}` : ''}</p>
+                       <p data-testid="wallet-allocation-state" className="text-xs text-ink-muted mt-1 normal-case">{alloc.record_state_label}{alloc.cca_id ? ` · change ${alloc.cca_id}` : ''}</p>
                      )}
                      {alloc.status === 'reversed' && alloc.reversal ? (
-                       <p data-testid="wallet-allocation-reversed" className="text-[9px] text-slate-400 mt-1 normal-case">
+                       <p data-testid="wallet-allocation-reversed" className="text-xs text-ink-muted mt-1 normal-case">
                          REVERSED {alloc.reversal.reversed_at}: {alloc.reversal.reason}{alloc.reversal.cca_id ? ` · change ${alloc.reversal.cca_id}` : ''}{alloc.reversal.requested_by ? ` · asked by ${alloc.reversal.requested_by}` : ''}
                        </p>
                      ) : (alloc.status ?? 'active') === 'active' && <ReverseAllocation id={alloc.allocation_id} />}
                    </div>
                  </div>
-                 <div className="text-lg font-black text-vital">
+                 <div className="text-lg font-black text-danger">
                    +{alloc.amount.toLocaleString()} WST
                  </div>
               </div>
@@ -328,13 +328,13 @@ export const Wallet: React.FC = () => {
 };
 
 const BalanceCard = ({ label, value, icon: Icon, color }: any) => (
-  <div className="p-8 rounded-3xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
+  <div className="p-8 rounded-3xl bg-surface/40 border border-subtle backdrop-blur-sm">
     <div className="flex justify-between items-center mb-6">
-      <div className={`p-3 rounded-xl bg-slate-800/50 ${color}`}>
+      <div className={`p-3 rounded-xl bg-surface-raised/50 ${color}`}>
         <Icon size={24} />
       </div>
     </div>
     <div className="text-3xl font-black">{typeof value === 'number' ? value.toLocaleString() : value}</div>
-    <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest mt-1">{label}</p>
+    <p className="text-xs font-semibold text-ink-muted mt-1">{label}</p>
   </div>
 );

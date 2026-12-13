@@ -1,0 +1,5 @@
+Date,Transaction Type,Num,Name,Memo/Description,Account,Debit,Credit
+01/04/2026,Journal Entry,101,,made-up owner capital,Checking,"1,000.00",
+01/04/2026,Journal Entry,101,,made-up owner capital,Owner's Equity,,"1,000.00"
+12/04/2026,Expense,102,Made-up Supplier,made-up advert,Advertising,45.50,
+12/04/2026,Expense,102,Made-up Supplier,made-up advert,Checking,,45.50

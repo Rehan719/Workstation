@@ -15,12 +15,12 @@ type Gate = { scholar_review: Item[]; before_public_release: Item[]; open: numbe
 function List({ title, items }: { title: string; items: Item[] }) {
   return (
     <div className="space-y-1">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">{title} ({items.length})</h4>
-      <ul className="text-[10px] space-y-0.5">
+      <h4 className="text-xs font-semibold text-ink-muted">{title} ({items.length})</h4>
+      <ul className="text-xs space-y-0.5">
         {items.map(i => (
-          <li key={i.what} className="text-slate-300">
-            {i.what}: <span className="text-slate-400">{i.status}</span>
-            {(i.review || i.condition) && <span className="text-slate-500"> (before release: {i.review || i.condition})</span>}
+          <li key={i.what} className="text-ink-secondary">
+            {i.what}: <span className="text-ink-muted">{i.status}</span>
+            {(i.review || i.condition) && <span className="text-ink-muted"> (before release: {i.review || i.condition})</span>}
           </li>
         ))}
       </ul>
@@ -40,14 +40,14 @@ export const ReleaseLists: React.FC = () => {
   }, []);
   return (
     <Card className="p-5 space-y-3">
-      <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Before public release</h3>
-      {err && <p data-testid="release-lists-unread" className="text-[10px] text-slate-400">{err}</p>}
+      <h3 className="text-xs font-semibold text-ink-muted">Before public release</h3>
+      {err && <p data-testid="release-lists-unread" className="text-xs text-ink-muted">{err}</p>}
       {gate && (
         <>
-          <p data-testid="release-lists-said" className="text-[10px] text-slate-200">{gate.said}</p>
+          <p data-testid="release-lists-said" className="text-xs text-ink-secondary">{gate.said}</p>
           <div data-testid="release-lists-scholar"><List title="Scholar review list" items={gate.scholar_review} /></div>
           <div data-testid="release-lists-other"><List title="Every other hold's public condition" items={gate.before_public_release} /></div>
-          <p className="text-[9px] text-slate-500">{gate.basis}</p>
+          <p className="text-xs text-ink-muted">{gate.basis}</p>
         </>
       )}
     </Card>

@@ -444,6 +444,74 @@ def _shown(listing: "Listing") -> dict:
     return out
 
 
+#  FU-2088 (W1796, merged round G14; P5.1 isolation between people): a published listing named its maker's account to
+#  every reader - creator_id, and for a listing made from an entity an author set to the entity owner's account name.
+#  With sign-in on, a reader who is neither the listing's maker nor an administrator reads it without creator_id, and
+#  an author that is an account name is said as the seller's entity's name, or as "the seller". Sign-in off (one
+#  person on their own machine) answers every field as before.
+SELLER_SAID = "the seller"
+
+
+def _account_names() -> set | None:
+    """The account names, read whole (W1710's strict read); None when the store cannot be read, and then every author
+    is said as the seller (fail closed: an unreadable store cannot tell an account name from a pen name)."""
+    try:
+        from agentic_core.auth.core import _load_users_strict
+        return {str(k) for k in (_load_users_strict() or {})}
+    except Exception:
+        return None
+
+
+def _for_reader(out: dict, listing: "Listing", user: dict | None, names: set | None = None) -> dict:
+    """FU-2088 - a listing as a reader who may not reach its maker reads it: no creator_id, and no account name as
+    its author (the seller's entity's name, or 'the seller')."""
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled() or _oi2707.may_reach(user, listing, "creator_id"):
+        return out
+    names = _account_names() if names is None else names
+    out = {k: v for k, v in out.items() if k != "creator_id"}
+    author = str(out.get("author") or "")
+    if author and (names is None or author == str(listing.creator_id or "") or author in names or listing.origin == "vsb"):
+        said = SELLER_SAID
+        if listing.vsb_id:
+            try:
+                from agentic_core.api.vsb import _load_vsb
+                said = str((_load_vsb(listing.vsb_id) or {}).get("name") or "").strip() or SELLER_SAID
+            except Exception:
+                said = SELLER_SAID
+        out["author"] = said if (names is not None and said not in names) else SELLER_SAID
+    return out
+
+
+#  W1796 (G14; P5.14 clause 5): what an edit of a listing may name. A field the listing does not hold, or one an edit
+#  never changes (whose it is, what it was made from, its sales, its screen), is refused by name before the listing is
+#  read; nothing is dropped. EDIT_ROUTES in api/_strict_models.py is the census that holds this.
+_IMMUTABLE_BY_EDIT = ("id", "created_at", "updated_at", "certified", "creator_id", "sales_count",
+                      "compliance", "status", "origin", "route",
+                      #  W1787: what a listing was made from is provenance too: never re-pointed by a patch
+                      "source_deliverable_id",
+                      #  W2707: whose it is, by the account's id, is never re-pointed by a patch either
+                      "owner_account_id", "owner_account_basis", "owner_account_bound_at")
+
+
+def _edit_fields(patch) -> dict:
+    """W1796 - the edit read whole: refused (422) naming each field a listing does not hold or an edit never changes."""
+    if not isinstance(patch, dict):
+        raise HTTPException(status_code=422, detail="An edit of a listing is an object of the listing's own fields.")
+    unknown = sorted(str(k) for k in patch if k not in Listing.model_fields)
+    if unknown:
+        raise HTTPException(status_code=422, detail=(
+            f"Not changed: {', '.join(repr(k[:40]) for k in unknown)} {'is' if len(unknown) == 1 else 'are'} not a "
+            f"field of a listing, so nothing was kept."))
+    fixed = sorted(str(k) for k in patch if k in _IMMUTABLE_BY_EDIT)
+    if fixed:
+        raise HTTPException(status_code=422, detail=(
+            f"Not changed: {', '.join(repr(k) for k in fixed)} {'is' if len(fixed) == 1 else 'are'} never changed by "
+            f"an edit (whose a listing is, what it was made from, its sales and its screen are its record), so nothing "
+            f"was kept."))
+    return dict(patch)
+
+
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.get("/api/v1/marketplace/listings")
@@ -451,6 +519,7 @@ async def list_marketplace_listings(
     category: Optional[str] = None,
     search: Optional[str] = None,
     certified_only: bool = False,
+    user: dict | None = Depends(get_current_user),
 ) -> list[dict]:
     # §11 (W322) — held listings never surface on the public marketplace
     listings = [l for l in _all_listings() if l.status != "held"]
@@ -461,8 +530,13 @@ async def list_marketplace_listings(
     if search:
         q = search.lower()
         listings = [l for l in listings if q in l.name.lower() or q in l.description.lower() or any(q in t for t in l.tags)]
-    from agentic_core.auth.core import labelled as _lb1900       # W1900 (the tester-record key) - a tester's listing said as one
-    return _lb1900([_shown(l) for l in listings if l.status != "draft"])
+    from agentic_core.auth.core import labelled as _lb1900, tester_labels as _tl1900   # W1900 - a tester's listing said as one
+    if user is not None and not isinstance(user, dict):
+        user = None
+    shown = [l for l in listings if l.status != "draft"]
+    from agentic_core.auth.core import auth_enabled as _ae2088
+    names = _account_names() if _ae2088() else set()
+    return _lb1900([_for_reader(_shown(l), l, user, names) for l in shown], _tl1900(shown))    # FU-2088
 
 
 def _require_vsb_attribution(vsb_id: str, user: dict | None) -> None:
@@ -704,7 +778,7 @@ async def get_listing(listing_id: str, user: dict | None = Depends(get_current_u
     listing = _load(listing_id)
     if listing.status in _NOT_ADVERTISED and not _oi2707.may_reach(user, listing, "creator_id"):   # W2707
         raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
-    return _shown(listing)
+    return _for_reader(_shown(listing), listing, user)                    # FU-2088
 
 
 #  W1751 - the statuses the public list leaves out (draft, held), so a read by id answers them to their maker only
@@ -716,6 +790,7 @@ async def update_listing(listing_id: str, patch: dict,
                          user: dict | None = Depends(get_current_user)) -> dict:
     if user is not None and not isinstance(user, dict):
         user = None
+    patch = _edit_fields(patch)                     # W1796 (G14): an undeclared or fixed field is refused by name
     listing = _load(listing_id)
     # §14 (W311) — mutations are OWNER-SCOPED (404, never 403); attribution fields are immutable
     # by patch; re-pointing vsb_id requires ownership of the TARGET entity.
@@ -738,13 +813,8 @@ async def update_listing(listing_id: str, patch: dict,
     # climbed. The merged result must re-validate as a Listing before anything is saved.
     # W444 refuter catch: origin/route are PROVENANCE ('catalog' asserts derivation from a real
     # registered product) — an owner could forge them by patch; immutable now.
-    _immutable = ("id", "created_at", "certified", "creator_id", "sales_count",
-                  "compliance", "status", "origin", "route",
-                  #  W1787: what a listing was made from is provenance too: never re-pointed by a patch
-                  "source_deliverable_id",
-                  #  W2707: whose it is, by the account's id, is never re-pointed by a patch either
-                  "owner_account_id", "owner_account_basis", "owner_account_bound_at")
-    allowed = {k: v for k, v in patch.items() if k not in _immutable and hasattr(listing, k)}
+    allowed = dict(patch)                           # W1796: _edit_fields refused every other field, by name
+    allowed["updated_at"] = time.time()
     if "price_wst" in allowed:
         try:
             _p = float(allowed["price_wst"])
@@ -768,8 +838,8 @@ async def update_listing(listing_id: str, patch: dict,
 
 
 @router.delete("/api/v1/marketplace/listings/{listing_id}")
-async def delete_listing(listing_id: str,
-                         user: dict | None = Depends(get_current_user)) -> dict:
+async def delete_listing(listing_id: str, user: dict | None = Depends(get_current_user),
+                         confirm: Optional[str] = None) -> dict:
     if user is not None and not isinstance(user, dict):
         user = None
     p = _listing_path(listing_id)
@@ -778,6 +848,9 @@ async def delete_listing(listing_id: str,
     listing = _load(listing_id)
     if not _oi2707.may_reach(user, listing, "creator_id"):    # W311 — owner-scoped, 404-never-403; W2707 by id
         raise HTTPException(status_code=404, detail="Listing not found")
+    #  W1797 (G14): removing a listing cannot be undone, so it needs its name typed back, asked of its maker only
+    from agentic_core.api._irreversible import typed_back as _tb1797
+    _tb1797(confirm, listing.name, "the listing's name")
     # W444 — the module's own invariant: "a receipt must never point at a listing that
     # vanished". A SOLD listing is retired to draft (kept, not advertised), never unlinked.
     if getattr(listing, "sales_count", 0) > 0:
@@ -1048,7 +1121,7 @@ def _record_sale_1787(listing: "Listing", sale: dict, receipt: dict, quantity: i
 # ── Backward-compat alias (old frontend calls /api/v230/marketplace/products) ─
 
 @router.get("/api/v230/marketplace/products")
-async def marketplace_products_v230() -> list[dict]:
+async def marketplace_products_v230(user: dict | None = Depends(get_current_user)) -> list[dict]:
     """Backward-compat alias — returns active listings in the old product shape."""
     listings = [l for l in _all_listings() if l.status == "active"]
     #  W1900 review 2 (the tester-record key) - the old shape drops the owner, so a tester's listing is told apart from
@@ -1058,7 +1131,7 @@ async def marketplace_products_v230() -> list[dict]:
         {
             "id": l.id,
             "name": l.name,
-            "author": l.author,
+            "author": _for_reader({"author": l.author}, l, user if isinstance(user, dict) else None)["author"],
             "price": _shown(l)["price_wst"],
             "category": l.category,
             "certified": l.certified,

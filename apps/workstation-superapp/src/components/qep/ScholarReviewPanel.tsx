@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ChildrenApprovalPack } from './ChildrenApprovalPack';   // W739 (P5.21)
+import { DecisionCard } from '../DecisionCard';   // W1798 (G14) - the scholar's decision is put on a decision card
 
 // W669 (FU-693, Owner ruling 2026-10-11) - THE REVIEWING HALF OF THE SCHOLAR GATE, ON A SCREEN.
 // Religious teaching content is composed and WITHHELD until a named scholar approves it. Until this panel
@@ -94,6 +95,7 @@ const ScholarReviewPanel: React.FC = () => {
   const [items, setItems] = useState<Item[] | null>(null);
   const [queueErr, setQueueErr] = useState('');
   const [itemsBasis, setItemsBasis] = useState('');   // W1706 - whose items the queue lists, when it says (sign-in on)
+  const [deciding, setDeciding] = useState<string | null>(null);   // W1798 (G14; P5.14 clause 6)
   const [screens, setScreens] = useState<Record<string, Screen>>({});   // W1809 - the automated screen, when it opens
   const [screening, setScreening] = useState<Screening | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);                              // F02 (W1971) - held as the screen is
@@ -137,6 +139,7 @@ const ScholarReviewPanel: React.FC = () => {
   };
 
   const decide = async (content_key: string, approve: boolean, seen_hash?: string) => {
+    setDeciding(null);
     setBusy(true); setMsg('');
     try {
       const seen = (content_key.startsWith(TAJWID_KEY) || content_key.startsWith(WORDING_KEY)) && seen_hash
@@ -225,9 +228,16 @@ const ScholarReviewPanel: React.FC = () => {
               </p>
             )}
             <div className="flex gap-2 mt-2">
-              <Button type="button" disabled={busy || !chosen} onClick={() => decide(it.content_key, true, it.body_hash)} className="text-xs">Approve</Button>
-              <Button type="button" disabled={busy || !chosen} onClick={() => decide(it.content_key, false, it.body_hash)} className="text-xs">Reject</Button>
+              <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Approve</Button>
+              <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Reject</Button>
             </div>
+            {deciding === it.content_key && chosen && (
+              <DecisionCard question={`Decide this item as ${status?.roster?.[chosen]?.name || chosen}?`}
+                why="the decision is the scholar's own, on the text shown above; the platform neither approves nor leans either way"
+                options={[{ id: 'approve', label: 'Approve', differs: 'the text shown is recorded as approved by this scholar, on its fingerprint', undo: 'a later change to the text puts it to review again; the decision stays recorded' },
+                          { id: 'reject', label: 'Reject', differs: 'the text shown is recorded as rejected by this scholar and stays withheld', undo: 'it can be decided again; the decision stays recorded' }]}
+                onChoose={id => void decide(it.content_key, id === 'approve', it.body_hash)} onNotNow={() => setDeciding(null)} />
+            )}
           </div>
         ))}
         {msg && <p role="status" className="text-[11px] text-slate-300 mt-3">{msg}</p>}

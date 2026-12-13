@@ -149,16 +149,25 @@ def _incident_exists(rid: str) -> bool:
     return incidents.get(rid) is not None
 
 
+def _entity_counts_exist(rid: str) -> bool:
+    #  G18 (W2117) - an entities' count line is kept while an entity incident of that service kind is on record
+    from agentic_core.ops import federation, incidents
+    return any(federation.service_kind(i.get("service")) == rid for i in incidents.read_doc()["incidents"]
+               if i.get("vsb_id") or i.get("scope") == "entity")
+
+
 RESOLVERS: Dict[str, Callable[[str], Any]] = {
     "ops_alert": _alert_exists, "ops_observation": _observation, "ats_mode": _mode_exists,
     "ops_alert_day": _alert_day_exists, "support_ticket": _ticket_exists, "support_sla": _sla_exists,
     "ops_policy_day": _policy_day_exists, "ops_incident": _incident_exists,
+    "ops_entity_counts": _entity_counts_exist,
 }
 LINKS = {
     "ops_alert": "/api/v1/ops/alerts?alert_id={id}", "ops_observation": "/api/v1/ops/ready",
     "ats_mode": "/api/v1/ops/ats/mode", "ops_alert_day": "/api/v1/ops/alerts?day={id}",
     "support_ticket": None, "support_sla": "/api/v1/support/sla", "ops_policy_day": "/api/v1/ops/approvals",
     "ops_incident": "/api/v1/ops/incidents?incident_id={id}",
+    "ops_entity_counts": "/api/v1/ops/incidents",
 }
 
 
@@ -253,6 +262,18 @@ def _gather(day: str) -> Dict[str, Dict[str, Any]]:
     except _inc2106.Refused as exc:
         _incs = []
         s["what_broke"]["said"] = (s["what_broke"]["said"] or "") + f" Incidents could not be read: {exc.detail}"
+    #  G18 (W2117, P8.15 clause 3) - an entity's incidents are counts only here (service kind and failure class, small
+    #  counts said as "fewer than 5"): never its id, its service's name or its record
+    _ent2117 = [i for i in _incs if i.get("vsb_id") or i.get("scope") == "entity"]
+    _incs = [i for i in _incs if i not in _ent2117]
+    from agentic_core.ops import federation as _fed2117
+    #  review 1 of G18 - suppressed again where the group's records outside the window would give it by difference
+    for _row in _fed2117.window_counts([i for i in _ent2117 if _in(alerts.epoch(i.get("opened_at")), w)],
+                                       _ent2117)["rows"]:
+        s["what_broke"]["lines"].append(_line(
+            f"Entities' incidents: {_row['failure_class']} on {_row['service_kind']}, "
+            f"{_row['count'] if _row['count'] is not None else _row['said']} (counts only: an entity's support is its "
+            "own)", "ops_entity_counts", _row["service_kind"]))
     _sev = ("critical", "high", "medium", "low")
     for i in sorted([i for i in _incs if _in(alerts.epoch(i.get("opened_at")), w)],
                     key=lambda i: (_sev.index(i["severity"]) if i["severity"] in _sev else 9, i["opened_at"])):

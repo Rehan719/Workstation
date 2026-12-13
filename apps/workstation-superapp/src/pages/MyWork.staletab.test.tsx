@@ -69,7 +69,9 @@ function serve() {
     const token = localStorage.getItem('workstation_token');
     const who: Who | null = token === null ? null : ACCOUNT[token] ?? null;
     let a: Answer;
-    if (url !== WORKSPACE) {
+    //  CHANGED ON PURPOSE (W1797, merged round G14): the clear's DELETE carries the words typed back ('clear all'); a
+    //  DELETE without them is not served here, so a clear that sent none would read as not cleared
+    if (url.split('?')[0] !== WORKSPACE || (method === 'DELETE' && url !== `${WORKSPACE}?confirm=clear%20all`)) {
       a = { status: 404, body: { detail: `not served in this test: ${method} ${url}` } };
     } else if (calls.push({ method, token, ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) }) > CAP) {
       a = { status: 503, body: { detail: 'W1700 stand-in: the workspace was called again and again' } };

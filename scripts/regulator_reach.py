@@ -18,6 +18,7 @@ LATENT_HEADING; nothing is deleted. A reached class says what it computes in its
 from __future__ import annotations
 
 import ast
+import hashlib
 import pathlib
 import sys
 
@@ -52,13 +53,33 @@ def _mod_of(path: pathlib.Path, root: pathlib.Path) -> str:
     return ".".join(parts)
 
 
+#  fix481d - THE PARSE IS KEPT BY CONTENT. audit_calibration.native_floor_digest walks the floor's whole import closure
+#  (about 600 modules) at every seal and every check_run, and each walk parsed every file again: test_w2801_ made 44
+#  walks, about 100 s of one worker, and that worker died mid-test on CI (7d6208d0's second Linux run). A file's
+#  imports are a function of its bytes and its module name only, so they are kept under (module, is_pkg, sha256 of the
+#  bytes): an edited file has other bytes and is parsed again, so every change to a file is still read.
+_PARSED: dict = {}
+
+
 def _imports(path: pathlib.Path, mod: str, root: pathlib.Path):
     """Each import of one module: (target module, the names imported from it or None)."""
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (SyntaxError, UnicodeDecodeError, OSError):
-        return []
     is_pkg = path.name == "__init__.py"
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return []
+    key = (mod, is_pkg, hashlib.sha256(raw).hexdigest())
+    if key in _PARSED:
+        return list(_PARSED[key])
+    _PARSED[key] = out = _imports_of(raw, mod, is_pkg)
+    return list(out)
+
+
+def _imports_of(raw: bytes, mod: str, is_pkg: bool):
+    try:
+        tree = ast.parse(raw.decode("utf-8"))
+    except (SyntaxError, UnicodeDecodeError, ValueError):
+        return []
     out = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):

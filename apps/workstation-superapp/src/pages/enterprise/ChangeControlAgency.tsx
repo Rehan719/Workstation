@@ -121,18 +121,18 @@ const DECIDED_BY_WORDS: Record<string, string> = {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const TIER_COLORS: Record<Tier, string> = {
-  LOW:      'text-green-400 bg-green-500/10 border-green-500/20',
-  MEDIUM:   'text-yellow-400 bg-yellow-500/10 border-yellow-500/20',
+  LOW:      'text-ok bg-green-500/10 border-green-500/20',
+  MEDIUM:   'text-warn bg-yellow-500/10 border-yellow-500/20',
   HIGH:     'text-orange-400 bg-orange-500/10 border-orange-500/20',
   CRITICAL: 'text-red-400 bg-red-500/10 border-red-500/20',
 };
 
 const STATUS_COLORS: Record<Status, string> = {
-  submitted:    'text-yellow-400',
-  under_review: 'text-amber-400',
-  approved:     'text-green-400',
+  submitted:    'text-warn',
+  under_review: 'text-warn',
+  approved:     'text-ok',
   rejected:     'text-red-400',
-  implemented:  'text-blue-400',
+  implemented:  'text-info',
   withdrawn:    'text-slate-400',
 };
 
@@ -199,24 +199,24 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white/4 border border-white/10 rounded-xl overflow-hidden"
+      className="bg-white/4 border border-subtle rounded-xl overflow-hidden"
     >
       <div className="flex items-start gap-3 p-4 cursor-pointer hover:bg-white/3" onClick={toggle}>
-        <Icon size={16} className={`mt-0.5 shrink-0 ${STATUS_COLORS[entry.status] ?? 'text-white/40'}`} />
+        <Icon size={16} className={`mt-0.5 shrink-0 ${STATUS_COLORS[entry.status] ?? 'text-ink'}`} />
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-sm font-semibold text-white leading-tight">{entry.title}</p>
+            <p className="text-sm font-semibold text-ink leading-tight">{entry.title}</p>
             <div className="flex items-center gap-2 shrink-0">
               <span className={`text-xs px-2 py-0.5 rounded border font-mono ${TIER_COLORS[entry.impact_tier] ?? TIER_COLORS.MEDIUM}`}>{entry.impact_tier}</span>
               {/* W509 — a record whose automatic approval the method gate withheld says so on the card. A
                   reason shown only to whoever happened to be on the submit form is not recorded anywhere a
                   reviewer looks. */}
               {entry.auto_approval_withheld && (
-                <p className="text-[11px] text-amber-400/90 mt-2 leading-relaxed" data-testid="cca-method-withheld">
+                <p className="text-xs text-warn mt-2 leading-relaxed" data-testid="cca-method-withheld">
                   <span className="font-black uppercase tracking-widest">Automatic approval withheld · </span>
                   {entry.auto_approval_withheld}
                   {(entry.method_check?.requirements ?? []).some(r => r.state === 'UNMET') && (
-                    <span className="block text-white/40 mt-1">
+                    <span className="block text-ink mt-1">
                       Unmet: {(entry.method_check?.requirements ?? [])
                         .filter(r => r.state === 'UNMET').map(r => r.requirement).join(' · ')}
                     </span>
@@ -226,12 +226,12 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
               {/* P3.30 r5 (Owner ruling 2026-10-11) - the record states BOTH facts: what the method gate
                   withheld and why, and what then decided the change at review and why. */}
               {entry.decision_account && (
-                <p className="text-[11px] text-slate-300 mt-2 leading-relaxed" data-testid="cca-decision-account">
+                <p className="text-xs text-ink-secondary mt-2 leading-relaxed" data-testid="cca-decision-account">
                   {entry.decision_account.method_gate}. Then: {entry.decision_account.review}.
                 </p>
               )}
               {entry.decision === 'auto_approved' && (
-                <span className="text-xs px-2 py-0.5 rounded border text-green-400 bg-green-500/10 border-green-500/20">AUTO</span>
+                <span className="text-xs px-2 py-0.5 rounded border text-ok bg-green-500/10 border-green-500/20">AUTO</span>
               )}
               {/* W581 (FU-313) — the promise, and whether it was kept. A commitment with no outcome yet
                   shows the promise alone; once there is an outcome the variance shows beside it, and the
@@ -253,12 +253,12 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                                 : 'capacity was NOT measured at submit',
                               entry.commitment.capacity_basis,
                               entry.variance?.derivation].filter(Boolean).join(' — ')}
-                      className="text-[11px] px-2 py-0.5 rounded border font-mono text-sky-300 bg-sky-500/10 border-sky-500/20">
+                      className="text-xs px-2 py-0.5 rounded border font-mono text-info bg-sky-500/10 border-sky-500/20">
                   {entry.commitment.committed_rounds != null
                     ? `${entry.commitment.committed_rounds}r promised`
                     : 'promised'}
                   {entry.commitment.confidence != null && (
-                    <span className="text-white/50">
+                    <span className="text-ink">
                       {' · '}{Math.round(entry.commitment.confidence * 100)}%
                       {entry.commitment.confidence_is_declared ? ' declared' : ' measured'}
                     </span>
@@ -268,12 +268,12 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
               {entry.variance != null && (
                 <span data-testid="cca-variance"
                       title={entry.variance.derivation ?? entry.variance_basis ?? undefined}
-                      className={`text-[11px] px-2 py-0.5 rounded border font-mono ${
+                      className={`text-xs px-2 py-0.5 rounded border font-mono ${
                         entry.variance.within_commitment === true
-                          ? 'text-green-400 bg-green-500/10 border-green-500/20'
+                          ? 'text-ok bg-green-500/10 border-green-500/20'
                           : entry.variance.within_commitment === false
-                            ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
-                            : 'text-white/40 bg-white/5 border-white/10'}`}>
+                            ? 'text-warn bg-amber-500/10 border-amber-500/20'
+                            : 'text-ink bg-white/5 border-subtle'}`}>
                   {entry.variance.rounds_equivalent != null
                     ? `${entry.variance.rounds_equivalent}r actual`
                     : `${entry.variance.elapsed_hours ?? '—'}h actual`}
@@ -285,10 +285,10 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                   )}
                 </span>
               )}
-              <span className={`text-xs font-mono uppercase ${STATUS_COLORS[entry.status] ?? 'text-white/40'}`}>{entry.status.replace('_', ' ')}</span>
+              <span className={`text-xs font-mono uppercase ${STATUS_COLORS[entry.status] ?? 'text-ink'}`}>{entry.status.replace('_', ' ')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 mt-1 text-xs text-white/40">
+          <div className="flex items-center gap-3 mt-1 text-xs text-ink">
             <span className="font-mono">{entry.change_type}</span>
             <span>·</span>
             <span>{fmtDate(entry.submitted_at)}</span>
@@ -296,7 +296,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
               <>
                 <span>·</span>
                 {/* W463 — the amount a review of this economy hold decides (it is sent with the review) */}
-                <span className="font-mono text-amber-400/80" data-testid="cca-hold-amount">{entry.est_distributable_wst} WST (virtual)</span>
+                <span className="font-mono text-warn" data-testid="cca-hold-amount">{entry.est_distributable_wst} WST (virtual)</span>
               </>
             )}
             {entry.submitted_by && (
@@ -307,7 +307,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
             )}
           </div>
         </div>
-        {expanded ? <ChevronUp size={14} className="text-white/30 shrink-0 mt-1" /> : <ChevronDown size={14} className="text-white/30 shrink-0 mt-1" />}
+        {expanded ? <ChevronUp size={14} className="text-ink shrink-0 mt-1" /> : <ChevronDown size={14} className="text-ink shrink-0 mt-1" />}
       </div>
 
       <AnimatePresence>
@@ -319,15 +319,15 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
             <div className="p-4 space-y-3">
               <ReadFailures failures={readFailures} />
               {detail
-                ? <p className="text-sm text-white/60">{detail.description || 'No description recorded.'}</p>
+                ? <p className="text-sm text-ink">{detail.description || 'No description recorded.'}</p>
                 : !Object.keys(readFailures).length && <p className="text-sm text-white/30">Loading details…</p>}
 
               {detail?.review_result && (
                 <div className="bg-white/3 border border-white/8 rounded-lg p-3">
-                  <p className="text-xs text-white/40 mb-1 font-semibold uppercase tracking-wider">
+                  <p className="text-xs text-ink mb-1 font-semibold uppercase tracking-wider">
                     Review {detail.decision ? `— ${detail.decision.replace('_', ' ')}` : ''}
                   </p>
-                  <div className="text-xs text-white/60 leading-relaxed space-y-1"><RichText text={detail.review_result} /></div>
+                  <div className="text-xs text-ink leading-relaxed space-y-1"><RichText text={detail.review_result} /></div>
                 </div>
               )}
 
@@ -336,8 +336,8 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                   read IMPLEMENTED and counted in the Implemented stat. */}
               {detail?.implementation_effect && (
                 <div className="flex items-start gap-2 text-xs" data-testid="cca-implementation-effect">
-                  <Shield size={12} className="mt-0.5 shrink-0 text-white/40" />
-                  <span className={detail.implementation_effect === 'applied' ? 'text-green-400' : 'text-amber-400/80'}>
+                  <Shield size={12} className="mt-0.5 shrink-0 text-ink" />
+                  <span className={detail.implementation_effect === 'applied' ? 'text-ok' : 'text-warn'}>
                     {detail.implementation_effect === 'applied'
                       ? 'applied — platform behaviour changed'
                       : 'recorded only — nothing was applied to the platform'}
@@ -348,12 +348,12 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                 </div>
               )}
               {detail?.prevalidation_basis && (
-                <p className="text-xs font-mono text-white/40" data-testid="cca-prevalidation-basis">
+                <p className="text-xs font-mono text-ink" data-testid="cca-prevalidation-basis">
                   §17.5 pre-validation: {detail.prevalidation_basis}
                 </p>
               )}
               {detail?.twin_prevalidation?.verdict && (
-                <p className="text-xs font-mono text-white/40" data-testid="cca-twin-line">
+                <p className="text-xs font-mono text-ink" data-testid="cca-twin-line">
                   §17.5 pre-validation:{' '}
                   {/* W494 (FU-107 refutation) - the twin fallback returns 'not_assessable' when too
                       little of the composite is measured to decide. A two-colour ternary painted that
@@ -362,27 +362,27 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                       organism health gate is not a simulation result, and rendering it in the same green as
                       one read as a validated change. */}
                   <span className={detail.twin_prevalidation.verdict === 'pass'
-                      ? (detail.twin_prevalidation.source === 'twin_marker' ? 'text-green-400' : 'text-amber-400')
+                      ? (detail.twin_prevalidation.source === 'twin_marker' ? 'text-ok' : 'text-warn')
                     : detail.twin_prevalidation.verdict === 'fail' ? 'text-red-400' : 'text-slate-400'}
                         title={detail.twin_prevalidation.method} data-testid="cca-twin-verdict">
                     {detail.twin_prevalidation.verdict.replace(/_/g, ' ').toUpperCase()}
                   </span>{' '}
                   {/* W459 — the label, not the raw token: on the floor there is NO twin model and the
                       verdict is an organism health gate; the old line read as a simulation result */}
-                  <span className={detail.twin_prevalidation.source === 'twin_marker' ? 'text-white/40' : 'text-amber-400/80'}>
+                  <span className={detail.twin_prevalidation.source === 'twin_marker' ? 'text-white/40' : 'text-warn'}>
                     ({detail.twin_prevalidation.source_label ?? detail.twin_prevalidation.source})
                   </span>
                   {/* P3.30 r6 (ledger v16 R6.11) - HOW the verdict was reached, as text, whenever it was not a
                       twin's: the record's own `method`, which was in the tooltip only */}
                   {detail.twin_prevalidation.source !== 'twin_marker' && detail.twin_prevalidation.method && (
-                    <span className="block text-amber-400/80 mt-1" data-testid="cca-twin-method">{detail.twin_prevalidation.method}</span>
+                    <span className="block text-warn mt-1" data-testid="cca-twin-method">{detail.twin_prevalidation.method}</span>
                   )}
                 </p>
               )}
 
               {detail?.decision_source && (detail.decision_source === 'held_awaiting_admin' ? (
                 // W459 — a HELD record was decided by nothing; it must never read as "decided by"
-                <p className="text-xs font-mono text-amber-400/80" data-testid="cca-decision-source">
+                <p className="text-xs font-mono text-warn" data-testid="cca-decision-source">
                   held — awaiting an explicit admin decision
                   {detail.recommendation?.verdict
                     ? ` (recommendation: ${detail.recommendation.verdict}, from ${detail.recommendation.source === 'model_decision_marker' ? 'the reviewing model' : 'the organism-health rule'})`
@@ -398,9 +398,9 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     : ' — a review requested by an admin decides it'}
                 </p>
               ) : (
-                <p className="text-xs font-mono text-white/40" data-testid="cca-decision-source">
+                <p className="text-xs font-mono text-ink" data-testid="cca-decision-source">
                   decided by:{' '}
-                  <span className={detail.decision_source === 'health_threshold_rule' ? 'text-amber-400/80' : 'text-white/60'}>
+                  <span className={detail.decision_source === 'health_threshold_rule' ? 'text-warn' : 'text-ink'}>
                     {DECIDED_BY_WORDS[detail.decision_source] ?? detail.decision_source}
                   </span>
                   {/* W464 (FU-012) \u2014 a review's approval of a HIGH change is not final until the Board ratifies it */}
@@ -414,7 +414,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     one would only freeze the hold's amount; the Owner decides it in the Sanctum */}
                 {isPending(entry.status) && entry.change_type === 'economy_material' && (
                   <a href="/governance-hub" onClick={e => e.stopPropagation()} data-testid="cca-economy-sanctum-note"
-                     className="text-xs text-amber-400/80 underline">
+                     className="text-xs text-warn underline">
                     decided only by the Owner &mdash; in the Governance hub&rsquo;s Sovereign Sanctum
                   </a>
                 )}
@@ -422,7 +422,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                   <button
                     onClick={e => { e.stopPropagation(); onReview(entry.cca_id); }}
                     disabled={refreshing === entry.cca_id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/35 text-blue-300 border border-blue-500/25 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/35 text-info border border-blue-500/25 disabled:opacity-50"
                   >
                     {refreshing === entry.cca_id ? <Loader2 size={12} className="animate-spin" /> : <Shield size={12} />}
                     Request review
@@ -430,7 +430,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                 )}
                 {/* W463 — an economy hold is released by running its action; Implement would spend the approval on nothing */}
                 {entry.status === 'approved' && entry.change_type === 'economy_material' && entry.releasable !== false && (
-                  <span className="text-xs text-amber-400/80" data-testid="cca-economy-release-note">
+                  <span className="text-xs text-warn" data-testid="cca-economy-release-note">
                     approved — run the cycle or transfer it was filed for to release it
                   </span>
                 )}
@@ -440,7 +440,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     onClick={e => { e.stopPropagation(); onImplement(entry.cca_id); }}
                     disabled={refreshing === entry.cca_id}
                     data-testid="cca-economy-retire"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-600/20 hover:bg-slate-600/35 text-slate-300 border border-slate-500/25 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-600/20 hover:bg-slate-600/35 text-ink-secondary border border-slate-500/25 disabled:opacity-50"
                   >
                     Retire — no action can release it
                   </button>
@@ -455,13 +455,13 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                   <button
                     onClick={e => { e.stopPropagation(); onImplement(entry.cca_id); }}
                     disabled={refreshing === entry.cca_id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600/20 hover:bg-green-600/35 text-green-300 border border-green-500/25 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600/20 hover:bg-green-600/35 text-ok border border-green-500/25 disabled:opacity-50"
                   >
                     {refreshing === entry.cca_id ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} />}
                     Implement
                   </button>
                 )}
-                <span className="text-xs text-white/30 font-mono">{entry.cca_id}</span>
+                <span className="text-xs text-ink font-mono">{entry.cca_id}</span>
               </div>
 
               {actionError?.id === entry.cca_id && (
@@ -555,7 +555,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
     <div>
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 text-blue-300 border border-blue-500/25 font-semibold text-sm"
+        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 text-info border border-blue-500/25 font-semibold text-sm"
       >
         <Plus size={14} />
         Submit Change Request
@@ -568,25 +568,25 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
             className="overflow-hidden"
           >
             <div className="mt-3 bg-white/5 border border-white/12 rounded-2xl p-5 space-y-4">
-              <h3 className="text-sm font-bold text-white">New Change Request</h3>
+              <h3 className="text-sm font-bold text-ink">New Change Request</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-white/40 uppercase tracking-wider font-mono">Title</label>
+                  <label className="text-xs text-ink uppercase tracking-wider font-mono">Title</label>
                   <input
                     value={title} onChange={e => setTitle(e.target.value)}
                     placeholder="Brief change title"
-                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/30"
+                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-ink placeholder-white/30 focus:outline-none focus:border-white/30"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-white/40 uppercase tracking-wider font-mono">Change Type</label>
+                  <label className="text-xs text-ink uppercase tracking-wider font-mono">Change Type</label>
                   <select
                     value={type} onChange={e => setType(e.target.value)}
-                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30"
+                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-white/30"
                   >
                     {CHANGE_TYPES.map(ct => (
-                      <option key={ct.value} value={ct.value} className="bg-slate-900">
+                      <option key={ct.value} value={ct.value} className="bg-surface">
                         {ct.label} ({ct.tier})
                       </option>
                     ))}
@@ -595,12 +595,12 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs text-white/40 uppercase tracking-wider font-mono">Description</label>
+                <label className="text-xs text-ink uppercase tracking-wider font-mono">Description</label>
                 <textarea
                   value={desc} onChange={e => setDesc(e.target.value)}
                   placeholder="Describe the change and its expected impact..."
                   rows={3}
-                  className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/30 resize-none"
+                  className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-ink placeholder-white/30 focus:outline-none focus:border-white/30 resize-none"
                 />
               </div>
 
@@ -611,32 +611,32 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
                   filled with filler. */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-white/40 uppercase tracking-wider font-mono">
-                    Rationale <span className="text-amber-400/80 normal-case">— what it is FOR (20+ chars, checked)</span>
+                  <label className="text-xs text-ink uppercase tracking-wider font-mono">
+                    Rationale <span className="text-warn normal-case">— what it is FOR (20+ chars, checked)</span>
                   </label>
                   <textarea
                     value={rationale} onChange={e => setRationale(e.target.value)}
                     data-testid="cca-rationale"
                     placeholder="Why this change is being made..."
                     rows={2}
-                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/30 resize-none"
+                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-ink placeholder-white/30 focus:outline-none focus:border-white/30 resize-none"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-white/40 uppercase tracking-wider font-mono">
-                    Affected systems <span className="text-amber-400/80 normal-case">— comma separated, checked</span>
+                  <label className="text-xs text-ink uppercase tracking-wider font-mono">
+                    Affected systems <span className="text-warn normal-case">— comma separated, checked</span>
                   </label>
                   <input
                     value={systems} onChange={e => setSystems(e.target.value)}
                     data-testid="cca-systems"
                     placeholder="change_control, economy"
-                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/30"
+                    className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-ink placeholder-white/30 focus:outline-none focus:border-white/30"
                   />
                 </div>
               </div>
 
               {/* Tier indicator */}
-              <div className="flex items-center gap-2 text-xs text-white/40">
+              <div className="flex items-center gap-2 text-xs text-ink">
                 <Shield size={12} />
                 <span>Tier: <span className={`font-semibold ${TIER_COLORS[CHANGE_TYPES.find(c=>c.value===type)?.tier as Tier ?? 'LOW'].split(' ')[0]}`}>
                   {CHANGE_TYPES.find(c => c.value === type)?.tier}
@@ -651,29 +651,29 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
                 <span>— this is the type's tier; naming something constitutional or organism-wide in the
                   description raises it to CRITICAL. No change is approved automatically: a person decides
                   each one (W3000). A LOW change carries the rule's recommendation to approve when the measured
-                  part of the organism composite is ≥ 60%, immune threat is NOMINAL or ELEVATED, <span className="text-amber-400/90">and
+                  part of the organism composite is ≥ 60%, immune threat is NOMINAL or ELEVATED, <span className="text-warn">and
                   the delivery-method gate finds no checkable requirement unmet</span> — which is why the
                   rationale and affected systems above are asked for</span>
               </div>
 
               {msg && (
-                <p className={`text-sm ${msg.startsWith('Error') ? 'text-red-400' : 'text-green-400'}`}>{msg}</p>
+                <p className={`text-sm ${msg.startsWith('Error') ? 'text-red-400' : 'text-ok'}`}>{msg}</p>
               )}
               {ledger && (
                 <p role={ledger.startsWith('⚠') ? 'alert' : undefined} data-testid="cca-ledger"
-                  className={`text-sm ${ledger.startsWith('⚠') ? 'text-amber-400 font-bold' : 'text-white/50'}`}>{ledger}</p>
+                  className={`text-sm ${ledger.startsWith('⚠') ? 'text-warn font-bold' : 'text-ink'}`}>{ledger}</p>
               )}
 
               <div className="flex gap-2">
                 <button
                   onClick={submit}
                   disabled={loading || !title.trim() || !desc.trim()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 border border-blue-500/25 font-semibold text-sm disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-info border border-blue-500/25 font-semibold text-sm disabled:opacity-50"
                 >
                   {loading ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   Submit
                 </button>
-                <button onClick={() => { setOpen(false); setMsg(null); setLedger(''); }} className="px-4 py-2 rounded-xl text-sm text-white/40 hover:text-white/60 hover:bg-white/5">
+                <button onClick={() => { setOpen(false); setMsg(null); setLedger(''); }} className="px-4 py-2 rounded-xl text-sm text-ink hover:text-ink hover:bg-white/5">
                   Cancel
                 </button>
               </div>
@@ -768,38 +768,38 @@ export const ChangeControlAgency: React.FC = () => {
           : entries.filter(e => e.status === filter);
 
   const FILTER_TABS: { id: FilterTab; label: string; count: number; color: string }[] = [
-    { id: 'all',         label: 'All',         count: stats.total,       color: 'text-white/60'   },
-    { id: 'pending',     label: 'Pending',      count: stats.pending,     color: 'text-yellow-400' },
+    { id: 'all',         label: 'All',         count: stats.total,       color: 'text-ink'   },
+    { id: 'pending',     label: 'Pending',      count: stats.pending,     color: 'text-warn' },
     { id: 'awaiting',    label: 'Awaiting Board', count: stats.awaiting,  color: 'text-orange-300' },
-    { id: 'approved',    label: 'Approved',     count: stats.approved,    color: 'text-green-400'  },
+    { id: 'approved',    label: 'Approved',     count: stats.approved,    color: 'text-ok'  },
     { id: 'rejected',    label: 'Rejected',     count: stats.rejected,    color: 'text-red-400'    },
-    { id: 'implemented', label: 'Implemented',  count: stats.implemented, color: 'text-blue-400'   },
+    { id: 'implemented', label: 'Implemented',  count: stats.implemented, color: 'text-info'   },
   ];
 
   return (
     <div className="p-6 space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-3">
+        <h1 className="text-2xl font-black text-ink tracking-tight flex items-center gap-3">
           <GitBranch size={22} className="text-purple-400" />
           Change Control Agency
         </h1>
-        <p className="text-sm text-white/40 mt-1">Governance gateway — changes submitted here (organism configuration, code changes, economy holds, evolution proposals) are tier-gated, recorded and audit-trailed, and each record says what decided it. The heartbeat's autonomy levers are NOT governed here: they are set directly on the Heartbeat page and leave no Change Control record; each change to one is written to the audit log instead. A review decides MEDIUM and HIGH changes (a HIGH change a review approves waits for Board ratification); CRITICAL changes — every material economy action among them — are decided only by the Owner&rsquo;s explicit decision. Decisions made since W464 are also written to the constitutional ledger (each decision&rsquo;s response says whether its entry landed); earlier decisions are in this store only.</p>
+        <p className="text-sm text-ink mt-1">Governance gateway — changes submitted here (organism configuration, code changes, economy holds, evolution proposals) are tier-gated, recorded and audit-trailed, and each record says what decided it. The heartbeat's autonomy levers are NOT governed here: they are set directly on the Heartbeat page and leave no Change Control record; each change to one is written to the audit log instead. A review decides MEDIUM and HIGH changes (a HIGH change a review approves waits for Board ratification); CRITICAL changes — every material economy action among them — are decided only by the Owner&rsquo;s explicit decision. Decisions made since W464 are also written to the constitutional ledger (each decision&rsquo;s response says whether its entry landed); earlier decisions are in this store only.</p>
       </div>
 
       {/* Stats row */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
-          { label: 'Pending', value: stats.pending, color: 'text-yellow-400' },
+          { label: 'Pending', value: stats.pending, color: 'text-warn' },
           { label: 'Awaiting Board', value: stats.awaiting, color: 'text-orange-300' },
-          { label: 'Approved', value: stats.approved, color: 'text-green-400' },
+          { label: 'Approved', value: stats.approved, color: 'text-ok' },
           { label: 'Rejected', value: stats.rejected, color: 'text-red-400' },
-          { label: 'Implemented', value: stats.implemented, color: 'text-blue-400',
+          { label: 'Implemented', value: stats.implemented, color: 'text-info',
             sub: `${stats.implementedApplied} applied · ${stats.implementedRecordedOnly} recorded only — nothing applied`
               + (stats.implementedEffectNotRecorded ? ` · ${stats.implementedEffectNotRecorded} effect not recorded` : '') },
         ].map(s => (
-          <div key={s.label} className="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
+          <div key={s.label} className="bg-white/5 border border-subtle rounded-xl p-4 text-center">
             <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
-            <p className="text-xs text-white/40 mt-1">{s.label}</p>
+            <p className="text-xs text-ink mt-1">{s.label}</p>
             {s.sub && <p className="text-[10px] text-white/40 mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}
           </div>
         ))}
@@ -817,7 +817,7 @@ export const ChangeControlAgency: React.FC = () => {
       {/* Submit + Refresh */}
       <div className="flex items-center gap-3">
         <SubmitForm onSubmitted={load} />
-        <button onClick={load} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white/40 hover:text-white/70 hover:bg-white/5 border border-white/8">
+        <button onClick={load} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-ink hover:text-ink hover:bg-white/5 border border-white/8">
           <RefreshCw size={12} />
           Refresh
         </button>
@@ -831,8 +831,8 @@ export const ChangeControlAgency: React.FC = () => {
             onClick={() => setFilter(ft.id)}
             className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
               filter === ft.id
-                ? 'bg-white/10 border-white/20 text-white'
-                : 'bg-white/3 border-white/8 text-white/40 hover:text-white/60'
+                ? 'bg-white/10 border-white/20 text-ink'
+                : 'bg-white/3 border-white/8 text-ink hover:text-ink'
             }`}
           >
             {ft.label}
@@ -843,7 +843,7 @@ export const ChangeControlAgency: React.FC = () => {
 
       {/* Entry list */}
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-white/30">
+        <div className="flex items-center justify-center py-20 text-ink">
           <Loader2 size={20} className="animate-spin mr-2" />
           Loading change queue...
         </div>
@@ -852,7 +852,7 @@ export const ChangeControlAgency: React.FC = () => {
           <p className="text-sm text-red-400">{loadError}</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-16 text-white/25">
+        <div className="text-center py-16 text-ink">
           <GitBranch size={36} className="mx-auto mb-3 opacity-30" />
           <p className="text-sm">
             {filter === 'all' ? 'No change requests yet. Submit one above.' : `No ${filter} changes.`}
