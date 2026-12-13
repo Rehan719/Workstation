@@ -21424,8 +21424,13 @@ def test_w492_the_page_says_what_the_engine_said(client):
     assert "is installed and serves" in _sb492("real", None, "real", ["real"])
     # an ATTEMPT may still use the configured name; only the REPORT must say the floor
     from agentic_core.ai.gateway import gateway as _gw
+    #  CHANGED ON PURPOSE (G20, W2507): with no default name in code, the attempt uses the configured name even when it
+    #  is not installed; with none configured and none installed there is no name to attempt (never an invented one)
     with _mock492.patch.object(_mr, "active_local_models", lambda: []):
-        assert _gw._effective_ollama_model, "the attempt path lost its model name"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": "w492-configured"}):
+            assert _gw._effective_ollama_model == "w492-configured", "the attempt path lost its model name"
+        with _mock492.patch.dict(os.environ, {"OLLAMA_MODEL": ""}):
+            assert not _gw._effective_ollama_model, "an attempt invented a model name"
     nai = (app / "pages/developers/NativeAI.tsx").read_text(encoding="utf-8")
     assert nai.count('data-testid="serving-default"') == 2   # BOTH branches: installed, and the floor
     assert '<span data-testid="serving-default" title={lifecycle.serving_basis}>' in nai
@@ -111429,6 +111434,10 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
         for t in ("w1242 ", "local ", "answer."):
             yield t
     monkeypatch.setattr(_g.ModelGateway, "_stream_owned_model", _owned)
+    #  CHANGED ON PURPOSE (G20, W2507): no default model name is in code, so a runtime that answers is in-house reachable
+    #  only with a model to ask; the Owner's configured name stands in for one here (the switch and floor legs are
+    #  unchanged)
+    monkeypatch.setenv("OLLAMA_MODEL", "w1242-configured")
     assert _g.in_house_reachable() is True
     q5, s5 = query("person_entered"), stream(data_class="person_entered")
     assert q5["served_by"] == "ollama" and q5["resources_tried"][0] == "ollama", q5
