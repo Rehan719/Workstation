@@ -4,7 +4,10 @@ THE RULE (P13.11): a generated entity inherits the platform's CONTROLS - the sam
 (CONTROLS_INHERITED) - and NO certification, approval, scholar sign-off, professional review, outside document,
 release, calibration, or the platform's review-gate decisions (NOT_INHERITED). The MCP part (P14.4) is the same rule:
 the entity inherits the MCP controls (the exclusions, admission, the ceilings) and NO MCP capability: no grant, no
-admitted row, no delegation. Only a person widens it.
+admitted row, no delegation. Only a person widens it. The capability part (P15.10, OS-02b; merged round G29) is the
+same rule again: the key capability_profile inherits the platform's incumbents BY REFERENCE (their digest at birth),
+licence-scoped (commercial-use classes only: agentic_core/capability_scope.py), with no lead, search, promotion,
+retirement or credential; a child's is a fresh default naming its parent.
 
 ONE PROFILE, WRITTEN ONCE AT BIRTH (integration I9 of the merged plan, rounds_v2): an append-only history per entity in
 the runtime store data_path("vsb_assurance") (STORE), one file per entity named by its id, never tracked docs. An
@@ -83,10 +86,11 @@ NOT_INHERITED_KINDS = ("outside_document", "external_document", "external-docume
 RESERVED_KEYS: Dict[str, str] = {
     "mcp_profile": "MCP-A03 (W2903, P14.4; merged round G03)",
     "interop_genome": "AP-33 (W3332, P17.32; merged round G42)",
-    "capability_reference": "OS-02b (W3007; merged round G29)",
+    "capability_profile": "OS-02b (W3007, P15.10; merged round G29)",
     "design_tokens": "D09 (merged round G14)",
 }
-FILLED_HERE = ("mcp_profile", "design_tokens")     # design_tokens: D09 (W2411, merged round G14)
+FILLED_HERE = ("mcp_profile", "design_tokens",     # design_tokens: D09 (W2411, merged round G14)
+               "capability_profile")              # OS-02b (W3007, P15.10; merged round G29)
 V07_KEYS = ("profile_version", "vsb_id", "written", "at", "controls_inherited", "platform_commit",
             "inherited_evidence_class_cap", "not_inherited", "entity_review_gates", "entity_release", "parent_vsb")
 
@@ -193,7 +197,18 @@ def build_entry(entity: Dict[str, Any], written: str) -> Dict[str, Any]:
             "entity_release": ENTITY_RELEASE,
             "parent_vsb": parent_of(entity),
             "mcp_profile": mcp_default(),
-            "design_tokens": design_profile(entity)}
+            "design_tokens": design_profile(entity),
+            "capability_profile": capability_default(entity)}
+
+
+def capability_default(entity: Any) -> Dict[str, Any]:
+    """OS-02b (W3007, P15.10; merged round G29) - the reserved key capability_profile: the entity inherits the
+    platform's incumbents BY REFERENCE (the register's incumbents digest at birth), licence-scoped, with no lead, search,
+    promotion, retirement or credential of its own (agentic_core/capability_scope.py). A child gets a fresh default
+    naming its parent: nothing of the parent's profile is copied. Never rewritten: the digest in force at each run is
+    on the run's own record (capability_digest)."""
+    from agentic_core import capability_scope as _cs
+    return _cs.profile_default(parent_of(entity))
 
 
 def design_profile(entity: Any) -> Dict[str, Any]:
@@ -297,6 +312,16 @@ def on_write(entity: Any) -> Dict[str, Any]:
         if isinstance(last, dict) and "mcp_profile" not in last:
             e = {**copy.deepcopy(last), "written": "on its next write: the mcp_profile key added (MCP-A03, S11)",
                  "at": _now(), "mcp_profile": mcp_default(), "design_tokens": design_profile(entity)}
+            if "capability_profile" not in last:             # OS-02b (W3007): the same entry carries its default
+                e["capability_profile"] = capability_default(entity)
+            check_entry(e)
+            doc["profiles"].append(e)
+            return {"appended": True, "written": e["written"]}
+        #  OS-02b (W3007, P15.10; G29): a profile written before the key has it appended on the next write, once; the
+        #  key is never rewritten after (the incumbents digest it records is the one in force when it was added)
+        if isinstance(last, dict) and "capability_profile" not in last:
+            e = {**copy.deepcopy(last), "written": "on its next write: the capability_profile key added (OS-02b)",
+                 "at": _now(), "capability_profile": capability_default(entity)}
             check_entry(e)
             doc["profiles"].append(e)
             return {"appended": True, "written": e["written"]}
@@ -328,6 +353,9 @@ def current(entity: Dict[str, Any]) -> Dict[str, Any]:
     if "mcp_profile" not in e:
         e["mcp_profile"] = mcp_default()
         e["mcp_profile_defaulted"] = "read as the default: the key is appended on the entity's next write"
+    if "capability_profile" not in e:                            # OS-02b (W3007, G29)
+        e["capability_profile"] = capability_default(entity)
+        e["capability_profile_defaulted"] = "read as the default: the key is appended on the entity's next write"
     if "design_tokens" not in e:                                 # D09 (W2411, G14)
         e["design_tokens"] = design_profile(entity)
         e["design_tokens_computed"] = "computed at this read: the key is appended on the entity's next write"
@@ -336,6 +364,10 @@ def current(entity: Dict[str, Any]) -> Dict[str, Any]:
 
 def mcp_profile(entity: Dict[str, Any]) -> Dict[str, Any]:
     return current(entity)["mcp_profile"]
+
+
+def capability_profile(entity: Dict[str, Any]) -> Dict[str, Any]:
+    return current(entity)["capability_profile"]
 
 
 def append_evidence(vsb_id: str, entry: Dict[str, Any], by_account: Optional[str] = None) -> Dict[str, Any]:

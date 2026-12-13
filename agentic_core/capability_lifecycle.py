@@ -551,6 +551,7 @@ def model_facts(*, forms: set, tag: Any, read: bool, present_names: set, read_at
 ENGINE_RUN_FIELDS = ("assumptions", "units", "boundary_conditions", "solver", "limits")
 EVALUATIONS_STORE = "capability_evaluations.json"
 DECISIONS_STORE = "capability_decisions.json"
+PROPOSALS_STORE = "capability_proposals.json"      # W3007 (OS-02b, P15.11): the organisation chain's proposal rows
 TEXT_ONLY_KEYS = ("description", "narrative", "text", "summary", "said", "output")
 
 
@@ -631,6 +632,7 @@ def evaluate(lead: Dict[str, Any], lead_arm: Dict[str, Any], incumbent_arm: Dict
           "set_version": la["set_version"], "incumbent_set_version": ia["set_version"], "calibrated": True,
           "lead_run": la["run_id"], "incumbent_run": ia["run_id"],
           "evidence_digests": [_jdigest(la), _jdigest(ia)],
+          "data": "synthetic",          # review 1 (G29): both arms checked above; the training-data gate reads it
           "verdict": cmp_["verdict"], "non_dominated": cmp_["non_dominated"],
           "said": "evidence only: an evaluation promotes nothing; a person decides"}
     ev["digest"] = _jdigest(ev)
@@ -643,7 +645,9 @@ def _store(name: str):
         return data_path("capability_evaluations.json")
     if name == DECISIONS_STORE:
         return data_path("capability_decisions.json")
-    raise Refused(f"{name!r} is not one of this module's two stores")
+    if name == PROPOSALS_STORE:
+        return data_path("capability_proposals.json")
+    raise Refused(f"{name!r} is not one of this module's three stores")
 
 
 def _read_list(name: str) -> List[Dict[str, Any]]:
@@ -667,10 +671,18 @@ def _append(name: str, row: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def record_evaluation(ev: Dict[str, Any]) -> Dict[str, Any]:
-    """Keep an evaluation (append-only). Its digest is checked: a record changed after it was made is refused."""
+    """Keep an evaluation (append-only). Its digest is checked: a record changed after it was made is refused.
+    W3020 (OS-08a, P15.19; merged round G29): an evaluation is a USE of data to evaluate a model, so it passes the
+    training-data gate (agentic_core/training_gate.py: both arms' runs synthetic) and is recorded in the one lineage
+    record type before it is kept; a refusal there keeps nothing."""
     body = {k: v for k, v in ev.items() if k != "digest"}
     if ev.get("digest") != _jdigest(body):
         raise Refused("the evaluation's digest is not its own: it was changed after it was made")
+    from agentic_core import training_gate as _tg
+    try:
+        _tg.record_evaluation_use(ev)
+    except _tg.Refused as r:
+        raise Refused(str(r)) from None
     return _append(EVALUATIONS_STORE, dict(ev))
 
 
@@ -746,3 +758,49 @@ def reinstate(lead_id: str, *, by: str) -> Dict[str, Any]:
 
 def decisions(lead_id: Optional[str] = None) -> List[Dict[str, Any]]:
     return [d for d in _read_list(DECISIONS_STORE) if lead_id is None or d.get("lead_id") == lead_id]
+
+
+# ── W3007 (OS-02b, P15.11; merged round G29): THE ORGANISATION CHAIN PROPOSES; A PERSON DECIDES ───────────────────────
+#  A roadmap item of Sovereign Evolution (an AI role's directive) or a commission may NAME a lead and file a PROPOSAL
+#  ROW: state proposed, with its gap and the role that proposed it. A proposal is never a search, a screen passed, an
+#  evaluation, a promotion or a retirement: derive() reads a proposal row as "proposed" and nothing else, and no
+#  proposal is ever a decision (decisions count only when a person decided, _by_person). The rows are appended to
+#  data/capability_proposals.json (store_lock; nothing appended is ever removed); the leads block of the ONE register
+#  (docs/CAPABILITY_CENSUS.json) is written only by the Owner's search, and the register, this module, the worker locks
+#  and the product's lock files are protected paths, so a commission's change to any of them is CRITICAL (a person
+#  decides it).
+PROPOSER_ROLES = ("AI CEO", "CTO", "COO", "CFO", "CLO", "CoE", "BTO", "commission", "entity founder", "administrator")
+PROPOSAL_KEYS = ("lead_id", "kind", "function", "gap_ref", "proposed_by", "source", "disposition", "at", "said")
+#  what a proposal never carries: a state, a screen's result, an evaluation, a decision or a licence class it assumes
+PROPOSAL_REFUSED_KEYS = ("state", "screened", "screen", "passed", "evaluated", "evaluation", "promoted", "decision",
+                         "decisions", "decided_by", "decided_by_kind", "approval_id", "recorded_by",
+                         "code_licence_class", "weight_licence_class", "licence_as_read")
+
+
+def propose(*, lead_id: str, gap_ref: str, proposed_by: str, kind: str = "model", function: str = "",
+            source: Optional[Dict[str, Any]] = None, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Append one proposal row (state proposed) and return it; Refused (nothing written) without a lead id, a gap in
+    one of GAP_FORMS, a proposing role, a known kind, or with any key a proposal never carries."""
+    lid = str(lead_id or "")
+    if not LEAD_ID.match(lid):
+        raise Refused(f"a proposal names a lead (lead_...), not {lid[:40]!r}")
+    if not any(f.match(str(gap_ref or "")) for f in GAP_FORMS):
+        raise Refused("a proposal carries its gap (FU-<n>, OSEL-<id> or <kind>:<ref>): a lead without a gap is refused")
+    if str(proposed_by or "") not in PROPOSER_ROLES:
+        raise Refused(f"a proposal names the role that proposed it, one of {', '.join(PROPOSER_ROLES)}")
+    if kind not in KINDS:
+        raise Refused(f"the kind {kind!r} is not one of {', '.join(KINDS)}")
+    bad = sorted(set(extra or {}) & set(PROPOSAL_REFUSED_KEYS)) + _scored(extra or {})
+    if bad:
+        raise Refused(f"a proposal never carries {', '.join(bad[:4])}: it is a proposal, never a screen, an "
+                      "evaluation or a decision (a person decides)")
+    import datetime
+    row = {"lead_id": lid, "kind": kind, "function": str(function or "")[:80], "gap_ref": str(gap_ref),
+           "proposed_by": str(proposed_by), "source": dict(source or {}), "disposition": "proposed",
+           "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "said": "a proposal: never a search, a screen, an evaluation, a promotion or a retirement; a person decides"}
+    return _append(PROPOSALS_STORE, row)
+
+
+def proposals(lead_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    return [p for p in _read_list(PROPOSALS_STORE) if lead_id is None or p.get("lead_id") == lead_id]

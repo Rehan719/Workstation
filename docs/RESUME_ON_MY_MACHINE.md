@@ -642,6 +642,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
     agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
     approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
+  - The lab input's own thirty acceptance scenarios (FU-2756, G29 W2509): read them beside docs/OSEL_SCENARIOS.json
+    and say where they differ; the thirty there were taken from P12's clauses because the input is not in the tree.
   - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
     (FU-2687, G09 W3012). Their locks in locks/worker/ stay pending until then; no round fetches a package.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each

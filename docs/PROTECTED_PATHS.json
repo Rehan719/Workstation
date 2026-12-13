@@ -1,5 +1,5 @@
 {
- "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows. G20 (W2507, W2508, W3006) adds the model pool and the dated register's module. W3000 (F1) adds the supply chain (the lock and manifest files, the image and CI builds) and the sandbox's own block files; an extensionless file name with no wildcard (Dockerfile) is matched in a body by its bare name too.",
+ "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows. G20 (W2507, W2508, W3006) adds the model pool and the dated register's module. G29 (W3007, W3020, W2509, W2510) adds the licence scope, the training-data gate, the lab's scenario map and the hardware record. W3000 (F1) adds the supply chain (the lock and manifest files, the image and CI builds) and the sandbox's own block files; an extensionless file name with no wildcard (Dockerfile) is matched in a body by its bare name too.",
  "paths": [
   {
    "glob": "agentic_core/auth/**",
@@ -544,6 +544,22 @@
   {
    "glob": "docs/briefing/**",
    "why": "the Owner briefing's template and cost entries (W2821a, merged round G43; P13.15): a figure only with its dated source or the Owner's record"
+  },
+  {
+   "glob": "agentic_core/capability_scope.py",
+   "why": "an entity's licence scope and the incumbents digest it inherits by reference (OS-02b, W3007; merged round G29)"
+  },
+  {
+   "glob": "agentic_core/training_gate.py",
+   "why": "the training-data gate and the lineage records: what may train, tune or evaluate a model (OS-08a, W3020; merged round G29)"
+  },
+  {
+   "glob": "docs/OSEL_SCENARIOS.json",
+   "why": "the lab's acceptance scenarios, each with its owner (O05, W2509)"
+  },
+  {
+   "glob": "docs/ACCELERATION_OPTIONS.md",
+   "why": "the hardware decision on record: no accelerated option adopted (O05, W2510; MQ40)"
   }
  ],
  "settings": [

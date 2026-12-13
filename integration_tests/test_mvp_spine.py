@@ -111938,10 +111938,15 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     assert went.status_code == 200 and sent, ("a plain establishment did not reach the provider", sent)
     assert "carries beside its problem" not in went.json()["no_model"]["how"], went.json()["no_model"]
     sent.clear()
-    #    the cascade of that science entity is declared and goes out: the care entity's was kept in by its domain
+    #    the cascade of that science entity is declared: the care entity's was kept in by its domain
+    #    CHANGED ON PURPOSE (G29's landing, review 1's open gap; OS-02b, W3007, P15.10): it no longer goes out. An
+    #    entity's run reaches only a model its licence scope allows, whatever the caller prefers, and an outside model
+    #    is never in it (capability_scope.scoped_order), so the declared cascade is served on the platform and says the
+    #    outside model is skipped for the scope (test_w3007_an_entitys_cascade_...), not kept in by a domain or a screen
     _sci_cid = client.get(f"/api/v1/vsb/{went.json()['vsb_id']}").json()["native_swarm"]["cascade_id"]
     _sci_run = client.post("/api/v1/resources/swarm/run", json={"swarm_id": _sci_cid})
-    assert _sci_run.status_code == 200 and sent and "kept_in" not in _sci_run.json(), (sent, _sci_run.text[:300])
+    assert _sci_run.status_code == 200 and sent == [] and "kept_in" not in _sci_run.json(), (sent, _sci_run.text[:300])
+    assert _sci_run.json()["served_by_all"] == ["native"], _sci_run.text[:300]
     sent.clear()
     #    no call that can leave declares person_entered over text the screen has not read
     for rel in ("agentic_core/api/native_ai.py", "agentic_core/api/resource_fabric.py"):
@@ -137474,6 +137479,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                       "tester sandbox marker; no account's tester field is read",
         "agentic_core/runs_manifest.py": "G09 (W2500) - a run record's data must read \"synthetic\"; no account's "
                                          "tester field is read",
+        #  CHANGED ON PURPOSE (G29, W3020): the training-data gate reads a manifest item's provenance word "synthetic"
+        "agentic_core/training_gate.py": "G29 (W3020) - a data item's provenance \"synthetic\" (made by the platform or a "
+                                         "test) is the one that passes the training-data gate; no account is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -184276,7 +184284,13 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         owner = slot in _W3024_OWNER_ITEMS
         if owner != paras["WHEN"].startswith("WHEN: on the Owner's word"):
             out.append(f"{slot}: WHEN does not say {'the Owner' if owner else 'before the final audit'}")
-        if not owner and not (paras["WHEN"].startswith("WHEN: before the final audit") and re.search(
+        #  CHANGED ON PURPOSE (G29's landing, FU-2758): the merged plan (S/plan/rounds_v2_merged.md, section 4: after
+        #  launch) moved all of P15.15 (OS-04b, W3013) after launch, so its WHEN says after launch; a build item whose
+        #  briefs are all after launch (plan_followups.AFTER_LAUNCH_BRIEFS, none before the audit) is the one exception
+        later = slot in fu.AFTER_LAUNCH_BRIEFS and slot not in fu.AUDIT_GATE_PARTS
+        if later != paras["WHEN"].startswith("WHEN: after launch"):
+            out.append(f"{slot}: WHEN does not say {'after launch' if later else 'when it is built'}")
+        if not owner and not later and not (paras["WHEN"].startswith("WHEN: before the final audit") and re.search(
                 r"\((?:one|two) reviews?\)", paras["ROUNDS"])):
             out.append(f"{slot}: a build item without its place before the audit or its reviews")
     #  L3 - P5.22's dated line; the code gate is not widened and refuses nothing for P14-P16
@@ -184296,10 +184310,15 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         out.append("the code gate AUDIT_GATE_PHASES was changed")
     #  CHANGED ON PURPOSE (W2805, merged round G02): Phase 13's core is in the code gate (W2805's dated line); no item
     #  of Phases 14 to 16 is, until its own round adds its key to AUDIT_GATE_ITEMS
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[4-6]\.", r)]:
+    #  CHANGED ON PURPOSE (W3008, merged round G29): Phase 15's build items join the code gate (its key P15); no item of
+    #  Phases 14 and 16 does yet, and no P15 activation item (P15.20-P15.23) ever does
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[46]\.|P15\.2[0-3]\b", r)]:
         out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
-    build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS]
+    #  CHANGED ON PURPOSE (G29's landing, FU-2758): an item wholly after launch (P15.15; rounds v2 section 4) is listed
+    #  after the audit with the Owner's acts, never before it
+    build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS
+             and not (s in fu.AFTER_LAUNCH_BRIEFS and s not in fu.AUDIT_GATE_PARTS)]
     if set(build) - set(fu.ORDERED_AFTER_ITEMS.get("P5.22", ())):
         out.append("a P14-P16 build item is not in the renderer's order before P5.22")
     order = [it["slot"] for it in fu._open_items(items)]
@@ -184439,10 +184458,12 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     reg2 = json.loads(json.dumps(reg))
     #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8.
     #  CHANGED ON PURPOSE (G20, 2026-12-12): P15.8 and P15.9 are done (W3005, W3006): the next open item, P15.10
+    #  CHANGED ON PURPOSE (G29, 2026-12-13): P15.10-P15.12 are done (W3007, W3008) and P15.13 (W3012): the next open
+    #  item, P15.14
     for r in reg2["items"]:
-        if r.get("slot") == "P15.10" and r.get("status") == "open":
-            r["slot"] = "P15.11"
-    assert any("P15.10 is open and no open row rides it" in p
+        if r.get("slot") == "P15.14" and r.get("status") == "open":
+            r["slot"] = "P15.15"
+    assert any("P15.14 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named
@@ -191076,7 +191097,8 @@ def test_w2810_a_journey_established_entity_carries_its_profile_inheriting_contr
             ae.check_entry({**hist[0], **bad})
     for _c, f in ae.CONTROLS_INHERITED:
         assert (root / f).is_file(), f
-    assert set(ae.RESERVED_KEYS) == {"mcp_profile", "interop_genome", "capability_reference", "design_tokens"}
+    #  CHANGED ON PURPOSE (G29, W3007; P15.10): OS-02b fills its reserved key under P15.10's own name, capability_profile
+    assert set(ae.RESERVED_KEYS) == {"mcp_profile", "interop_genome", "capability_profile", "design_tokens"}
 
     #  L3. THE PLATFORM'S SIGN-OFFS ARE NOT THE ENTITY'S
     can = f"g03signoff{uuid.uuid4().hex[:8]}"
@@ -193468,7 +193490,12 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
     import pathlib
     from agentic_core import plan_followups as pf
     root = pathlib.Path(__file__).resolve().parents[1]
-    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")}
+    #  CHANGED ON PURPOSE (W3008, merged round G29): the one table gains Phase 15's key (P15.1-P15.19), never a second table
+    #  CHANGED ON PURPOSE (G29's landing, FU-2758): the merged plan (S/plan/rounds_v2_merged.md, section 4: after launch)
+    #  moved all of P15.15 (OS-04b) after launch, so the key P15 leaves it out; P15.18 and P15.19 stay in it, held by
+    #  their briefs before the audit (AUDIT_GATE_PARTS, beside the table, not a second one)
+    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+                                   "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
     assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
     src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
     assert "AUDIT_GATE_ITEMS_P1" not in src.replace("AUDIT_GATE_ITEMS_P14", ""), "a second gated-items table"

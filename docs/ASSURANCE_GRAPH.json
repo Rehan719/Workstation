@@ -1507,6 +1507,8 @@
     "test_w2600_",
     "test_w2805_",
     "test_w2822_",
+    "test_w3008_",
+    "test_w3020_",
     "test_w3024_"
    ],
    "open_rows": 2
@@ -2792,7 +2794,10 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
-    "test_w2600_"
+    "test_w2502_",
+    "test_w2509_",
+    "test_w2600_",
+    "test_w3002_"
    ],
    "open_rows": 0
   },
@@ -2801,9 +2806,11 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w1972_",
+    "test_w2510_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P13.1",
@@ -3305,29 +3312,32 @@
   {
    "id": "P15.10",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3007",
    "guards": [
+    "test_w3007_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.11",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3007",
    "guards": [
+    "test_w3007_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.12",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3008",
    "guards": [
+    "test_w3008_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.13",
@@ -3393,15 +3403,17 @@
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3020_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P15.20",
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3020_",
     "test_w3024_"
    ],
    "open_rows": 1
@@ -4272,7 +4284,7 @@
    "route": 1045,
    "route_group": 125,
    "step": 29,
-   "store": 234,
+   "store": 236,
    "volume": 1
   }
  },
@@ -4299,7 +4311,7 @@
   }
  },
  "retention": {
-  "rows": 234,
+  "rows": 236,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",

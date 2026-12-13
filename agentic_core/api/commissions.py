@@ -234,11 +234,16 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
             scope: str = "platform", cca_id: Optional[str] = None, effective_tier: Optional[str] = None,
             ic_spec_digest: Optional[str] = None, max_exposure: Optional[int] = None,
             by_principal: str = "system", principal_id: Optional[str] = None, kind: Optional[str] = None,
-            opened_by: Optional[str] = None) -> Dict[str, Any]:
+            opened_by: Optional[str] = None, lead_id: Optional[str] = None) -> Dict[str, Any]:
     """A new commission in proposed, written under the store's lock after the dedupe is read there. Raises Refused
-    (RESOLVED_ALREADY or OPEN_ALREADY) with nothing written. Called in-process by the actors; no route proposes."""
+    (RESOLVED_ALREADY or OPEN_ALREADY) with nothing written. Called in-process by the actors; no route proposes.
+    W3007 (OS-02b, P15.11; merged round G29): a commission may NAME a capability lead (lead_id); naming one is a
+    proposal and nothing more. It never writes the leads (the register), the lifecycle module or a lock: a change record
+    naming any of them is CRITICAL (docs/PROTECTED_PATHS.json), so a person decides it."""
     if source_kind not in SOURCE_KINDS:
         raise ValueError(f"source kind {source_kind!r} is not one of {SOURCE_KINDS}")
+    if lead_id is not None and not re.fullmatch(r"lead_[a-z0-9_\-]{1,72}", str(lead_id)):
+        raise ValueError("a commission names a lead by its lead id (lead_...), never a model's name")
     if max_exposure is not None and (isinstance(max_exposure, bool) or not isinstance(max_exposure, int)):
         raise ValueError("max_exposure is an integer")
     if kind is not None and (kind not in KINDS or not scope or scope == "platform"):
@@ -264,6 +269,10 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
                "holds": NO_PERSON,
                "history": [{"from": None, "to": "proposed", "by_principal": by_principal, "at": at,
                             "evidence": {"source": {"kind": source_kind, "ref": source_ref}, "cca_id": cca_id}}]}
+        if lead_id is not None:                          # W3007 (OS-02b) - the lead it names: a proposal, no more
+            rec["lead_id"] = str(lead_id)
+            rec["lead_said"] = ("names a capability lead: a proposal; it never searches, screens, evaluates, promotes "
+                                "or retires, and a person decides")
         if kind is not None:                             # W2208 (G17) - an organisation's commission says so
             rec["kind"] = kind
             rec["opened_by"] = opened_by

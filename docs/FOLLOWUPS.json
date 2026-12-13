@@ -39052,10 +39052,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3007",
       "note": "",
-      "slot_source": "W3024 charters P15.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.10 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: capability_profile in V07's profile; the licence scope (capability_scope.py, resource_fabric._stage_scope); a child's fresh default; test_w3007_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2343",
@@ -39069,10 +39074,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3007",
       "note": "",
-      "slot_source": "W3024 charters P15.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.11 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: proposal rows (capability_lifecycle.propose) from Sovereign Evolution's roadmap items and commissions; protected paths; test_w3007_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2344",
@@ -39086,10 +39096,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3008",
       "note": "",
-      "slot_source": "W3024 charters P15.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: CAPABILITY_ATTACKS partition (I1), AUDIT_GATE_ITEMS P15, the governance slice and kit plant KG03, P15's completion record; the panel is G41's (I11); test_w3008_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2345",
@@ -43213,11 +43228,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3020",
       "note": "",
       "slot_source": "OS-08a (P15.19 part, merged round G29) writes the training data's lineage",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: training_gate.admit writes fidelity.lineage_record (the one type); test_w3020_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2733",
@@ -43650,6 +43670,66 @@
       "note": "",
       "slot_source": "the final audit's code gate (P5.22) and Phase 13's charter",
       "tier": 3
+    },
+    {
+      "id": "FU-2756",
+      "title": "docs/OSEL_SCENARIOS.json is checked against the lab input's own thirty acceptance scenarios",
+      "why": "G29 (W2509, P12.9 clause 2) mapped thirty scenarios to their owners, but the lab input's own text is not in the tree and the round's notes held no copy of it, so the thirty were taken from P12's clauses, which W2600 wrote from that input. ACCEPT: the Owner, who holds the input, reads it beside docs/OSEL_SCENARIOS.json; each of the input's thirty is one row (a round rewords or adds rows to match, each still with an owner and its negative); P12.9 is then marked done.",
+      "source": "G29 (W2509, P12.9)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/OSEL_SCENARIOS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2757",
+      "title": "docs/ACCELERATION_OPTIONS.md: the 4 Dec NVIDIA readings and the first CI runs' install-step time",
+      "why": "G29 (W2510, P12.10 clauses 1 and 2) recorded each option the tree holds as not adopted, but the 4 Dec readings of the input's NVIDIA pages are outside the tree, G29 connected to nothing, and the first CI runs' install-step time is on the repository's Actions runs, which G29 did not read. Neither is data a person must supply: the pages are public and were read on 4 Dec by a design session, P12.10 clause 1 has them re-read by a round where reachable, and clause 2 says the CI fix is 'not registered as an Owner row' and has the record cite the measured time, which the coordinating session reads from the Actions API (docs/DEPLOYMENT.md: 'the session reads the first runs' job times'). Review 2 of G29 moved it from OWNER to P12.10: build work. ACCEPT: a round with read access to NVIDIA's documentation hosts re-reads each option's primary page and adds its page, date, reader and words to docs/SOURCES.json (no price unless the page states one); the coordinating session reads the install step's time from the first spine runs after F03 (W1972) through the Actions API and gives it to the round; the round completes section 1's rows and section 2's figure of docs/ACCELERATION_OPTIONS.md, nothing is adopted (MQ40), and P12.10 is then marked done.",
+      "source": "G29 (W2510, P12.10)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/ACCELERATION_OPTIONS.md",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G29 review 2: re-reading public pages and reading CI's own job times are a round's and the coordinator's work, not data the Owner supplies (P12.10 clause 2: not registered as an Owner row)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2758",
+      "title": "The code gate holds the audit on P15.15, P15.18 and P15.19 whole, but the merged plan moved part of each after launch",
+      "why": "G29 (W3008, P15.12) gave AUDIT_GATE_ITEMS the key P15 = P15.1-P15.19, as W3024's line at P5.22 names them, so the audit refuses in code while any of them is open. The merged plan (rounds v2, section 4: after launch) moved OS-04b (W3013, all of P15.15), OS-07b (W3017, part of P15.18) and OS-08b-d (W3021-W3023, the LoRA, merging and distillation parts of P15.19) after launch, keeping only OS-08a's training-data gate before the audit; G29's own record says P15.19 stays open until OS-08b-d. So these three items cannot close before the audit, and the code gate would refuse the audit until after launch. Found by G29's review 2. ACCEPT: a records round reconciles the plan with rounds v2 section 4: the after-launch work of P15.15, P15.18 and P15.19 becomes items (or parts) whose WHEN is after launch and which never hold the audit, P5.22's W3024 line and AUDIT_GATE_ITEMS's P15 key name only the build work placed before the audit, a guard holds the two the same, and nothing is loosened for any item the merged plan keeps before the audit.",
+      "source": "G29 review 2 (W3008, P15.12; rounds v2 section 4)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/plan_followups.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.19",
+      "status": "done",
+      "closed_by": "W3008",
+      "note": "",
+      "slot_source": "P15.19 is the open item whose after-launch parts (OS-08b-d) the gate holds; P15.15 and P15.18 are the same case",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29's landing: AUDIT_GATE_ITEMS's key P15 names P15.1-P15.14 and P15.16-P15.19; P15.15 (OS-04b, after launch) is listed after the audit; P15.18 and P15.19 hold it by their briefs before the audit (AUDIT_GATE_PARTS: W3016, W3018, W3019; W3020) until each has a BUILT record, their after-launch briefs (AFTER_LAUNCH_BRIEFS) never; P15.15/P15.18/P15.19's WHEN and P5.22's dated line say the same; held by test_w3008_ and test_w3024_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

@@ -198,7 +198,7 @@
   },
   {
    "id": "governance",
-   "holds": "Change Control, the Board, the constitution, attestation and the ledger, and the lists before public release (the scholar review list and every hold's condition)",
+   "holds": "Change Control, the Board, the constitution, attestation and the ledger, and the lists before public release (the scholar review list and every hold's condition), and Phase 15's capability lifecycle (W3008, P15.12: its routes are in the native-ai and method-and-plans slices, its files read in this slice: agentic_core/capability_lifecycle.py, capability_scope.py, training_gate.py, model_tag.py, scripts/capability_watch.py, scripts/capability_census.py, docs/CAPABILITY_CENSUS.json and the CAPABILITY_ATTACKS partition)",
    "modules": [
     "agentic_core.api.change_control",
     "agentic_core.api.board",

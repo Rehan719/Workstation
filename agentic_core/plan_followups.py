@@ -361,15 +361,17 @@ ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P
                         #  audit (P5.22's dated line of W3024). So the renderer lists P5.22 after those too. An order
                         #  only, as W2822's: the code gate (AUDIT_GATE_PHASES) reads none of them.
                         + tuple(f"P14.{n}" for n in (*range(1, 15), 16))
-                        + tuple(f"P15.{n}" for n in range(1, 20))
+                        #  G29's landing (FU-2758): P15.15 is after launch (rounds v2, section 4), so after the audit
+                        + tuple(f"P15.{n}" for n in range(1, 20) if n != 15)
                         + tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39)))}
 #  W3024 (2026-12-11) - the items after the audit, listed after P5.22: Phase 13's scripts and documents (W2822), and
 #  Phases 14 to 16's activation items, each the Owner's word or act. Moving P5.22 after Phase 16's build items would
-#  otherwise list these before the audit. An order only: no item here holds or releases anything.
+#  otherwise list these before the audit. An order only: no item here holds or releases anything. G29's landing (FU-2758):
+#  P15.15 joins them, after launch by the merged plan (rounds v2, section 4).
 ORDERED_AFTER_AUDIT = {"P5.22": ("P13.4", "P13.6", "P13.9", "P13.13", "P13.14", "P13.15", "P13.16", "P13.17",
                                  "P13.18", "P13.19", "P13.20", "P13.21", "P13.22", "P13.23", "P14.15", "P14.17",
-                                 "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28", "P16.29",
-                                 "P16.30", "P16.31")}
+                                 "P15.15", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
+                                 "P16.29", "P16.30", "P16.31")}
 
 
 def _phase_number(slot: str) -> int:
@@ -415,7 +417,28 @@ AUDIT_GATE_OWNER_ITEM = "P10.22"
 #  W2822: "W2805 (V05) adds these eight items to it") are its first key; later rounds add their phases' keys here (P14
 #  to P17, by their own rounds and their own dated lines), never a second table. The renderer's order
 #  (ORDERED_AFTER_ITEMS) is unchanged and already lists P5.22 after these eight.
-AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")}
+#  W3008 (OS-02b, P15.12; merged round G29) - the P15 list W3024's line names is this table's key P15: every build item of Phase 15
+#  (P15.1-P15.19, each "a build item, wholly delivered before" the audit); P15.20-P15.23 are the Owner's acts after
+#  completion and never hold it.
+#  G29's landing (FU-2758, 2026-12-13) - THE P15 KEY NAMES ONLY THE WORK PLACED BEFORE THE AUDIT. The merged plan (rounds
+#  v2, section 4: after launch) moved OS-04b (W3013: all of P15.15), OS-07b (W3017: part of P15.18) and OS-08b-d
+#  (W3021-W3023: part of P15.19) after launch, so the key held three items that could not close before the audit. P15.15
+#  leaves the key; P15.18 and P15.19 stay in it by their briefs before the audit (AUDIT_GATE_PARTS): such an item holds
+#  the audit while it is open and any of those briefs has no BUILT record in its block, and releases it once each has
+#  one, its after-launch briefs (AFTER_LAUNCH_BRIEFS) still open. Every other P15 build item holds it whole, as before.
+AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
+#  the briefs of a gated item that the merged plan keeps before the audit, where part of the item is after launch
+AUDIT_GATE_PARTS = {"P15.18": ("W3016", "W3018", "W3019"), "P15.19": ("W3020",)}
+#  the briefs the merged plan (rounds v2, section 4) moved after launch: they never hold the audit
+AFTER_LAUNCH_BRIEFS = {"P15.15": ("W3013",), "P15.18": ("W3017",), "P15.19": ("W3021", "W3022", "W3023")}
+_BUILT_HEAD = re.compile(r"^      BUILT \(([^)]*)\)", re.M)
+
+
+def built_briefs(block: str) -> Set[str]:
+    """The briefs an item's block records as built: the W ids in the head of each of its own BUILT lines
+    ('      BUILT (G29, W3020, 2026-12-13): ...'). A mention in prose records nothing."""
+    return {w for head in _BUILT_HEAD.findall(block or "") for w in re.findall(r"\bW\d{4}\b", head)}
 
 
 def owner_word(register: Any, item: str = AUDIT_GATE_OWNER_ITEM) -> Optional[Dict[str, Any]]:
@@ -450,10 +473,17 @@ def audit_gate_refusals(prompt_text: Optional[str] = None, register: Any = None)
         return ["the delivery plan could not be read, so whether Phases 6 to 12 are closed cannot be known"]
     out = []
     gated = {slot for slots in AUDIT_GATE_ITEMS.values() for slot in slots}
+    blocks = _item_blocks(delivery_plan_body(prompt_text) or "") if AUDIT_GATE_PARTS else {}
     for it in _open_items(items):
         if it["slot"].split(".")[0] not in AUDIT_GATE_PHASES and it["slot"] not in gated:
             continue
         if it["slot"] == AUDIT_GATE_OWNER_ITEM and owner_word(register) is not None:
+            continue
+        if it["slot"] in AUDIT_GATE_PARTS:              # FU-2758 - only its briefs before the audit hold it
+            unbuilt = [w for w in AUDIT_GATE_PARTS[it["slot"]] if w not in built_briefs(blocks.get(it["slot"], ""))]
+            if unbuilt:
+                out.append(f"{it['slot']} is open ({it['title'][:80]}); its work before the audit is not all built: "
+                           f"{', '.join(unbuilt)} has no BUILT record")
             continue
         out.append(f"{it['slot']} is open ({it['title'][:80]})" + (
             "; it holds the audit until it closes or the register holds the Owner's dated word to proceed without it"

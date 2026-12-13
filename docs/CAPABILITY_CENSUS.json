@@ -55266,6 +55266,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:capability_proposals.json",
+   "kind": "store",
+   "owner": "agentic_core/capability_lifecycle.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#capability_proposals.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/capability_lifecycle.py:_store"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:capital_fund.json",
    "kind": "store",
    "owner": "agentic_core/api/capital_fund.py",
@@ -61565,6 +61596,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:training_lineage.json",
+   "kind": "store",
+   "owner": "agentic_core/training_gate.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#training_lineage.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/training_gate.py:_store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:transformation_runs",
    "kind": "store",
    "owner": "agentic_core/api/transformation_orchestration.py",
@@ -64681,6 +64743,7 @@
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/capability_scope.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/lab/ext_runner.py",
@@ -64955,6 +65018,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/capability_lifecycle.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/organism/biobus.py",
@@ -67964,6 +68028,7 @@
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/ai/user_context.py",
+     "module:agentic_core/capability_scope.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/usage.py",
      "module:agentic_core/gaas/v5/policy_gate.py",
@@ -69210,6 +69275,7 @@
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/ai/user_context.py",
      "agentic_core/api/operational_excellence.py",
+     "agentic_core/capability_scope.py",
      "agentic_core/config.py",
      "agentic_core/economy/usage.py",
      "agentic_core/gaas/v5/policy_gate.py",
@@ -69336,6 +69402,7 @@
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/api/operational_excellence.py",
      "agentic_core/api/resource_fabric.py",
+     "agentic_core/capability_scope.py",
      "agentic_core/cognition/minimax_optimizer.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
@@ -70745,6 +70812,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_scope.py",
      "agentic_core/catalog/api.py",
      "agentic_core/catalog/bto.py",
      "agentic_core/config.py",
@@ -70882,6 +70950,7 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/commissions.py",
+     "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/organism/biobus.py",
@@ -71581,6 +71650,7 @@
     "file": "agentic_core/assurance/entity.py",
     "is": null,
     "imports": [
+     "agentic_core/capability_scope.py",
      "agentic_core/config.py",
      "agentic_core/design_tokens.py",
      "agentic_core/economy/living_vsbs.py"
@@ -71662,8 +71732,10 @@
     "file": "agentic_core/auth/erase_person.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/access_grants.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/names.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",
      "agentic_core/config.py",
      "agentic_core/migration/crosswalk.py",
@@ -72222,12 +72294,26 @@
      "agentic_core/config.py",
      "agentic_core/lab/record.py",
      "agentic_core/model_tag.py",
-     "agentic_core/ops/approvals.py"
+     "agentic_core/ops/approvals.py",
+     "agentic_core/training_gate.py"
     ],
     "stores": [
      "store:capability_decisions.json",
-     "store:capability_evaluations.json"
+     "store:capability_evaluations.json",
+     "store:capability_proposals.json"
     ]
+   },
+   {
+    "file": "agentic_core/capability_scope.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/native/pool.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/molecular/run_cost.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/care/__init__.py",
@@ -73601,7 +73687,8 @@
      "agentic_core/lab/record.py",
      "agentic_core/lab/verifiers.py",
      "agentic_core/runs_manifest.py",
-     "agentic_core/sandbox/runner.py"
+     "agentic_core/sandbox/runner.py",
+     "agentic_core/training_gate.py"
     ],
     "stores": [
      "store:lab/STOP"
@@ -77008,6 +77095,20 @@
      "agentic_core/ueg/logger.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/training_gate.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": [
+     "store:training_lineage.json"
+    ]
    },
    {
     "file": "agentic_core/transcendent_subsystems/__init__.py",

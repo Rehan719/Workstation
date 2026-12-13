@@ -1264,9 +1264,14 @@ class ModelGateway:
         from agentic_core.ai.native import model_resource as _mr1242
         _switch1242 = bool(_mr1242.external_allowed())          # the Owner's switch, read and never set
         _no_in_house1242 = _switch1242 and not prefer_external and not in_house_reachable()
+        #  G29 review 1 (W3007, P15.10) - A STREAM FOR AN ENTITY'S RUN REACHES ONLY WHAT ITS LICENCE SCOPE ALLOWS,
+        #  whatever the caller prefers: the local model only when its class is in scope, an outside model never; the
+        #  floor answers otherwise (capability_scope.scoped_order: an unread chain keeps the floor alone)
+        from agentic_core import capability_scope as _cs3007
+        _scoped3007 = _cs3007.scoped_order(["ollama", "anthropic", "openai"])[0]
 
         # 1 — the OWNED local model: genuine token-by-token streaming
-        if (os.getenv("AI_DISABLE_LOCAL", "").lower() not in ("1", "true", "yes")
+        if ("ollama" in _scoped3007 and os.getenv("AI_DISABLE_LOCAL", "").lower() not in ("1", "true", "yes")
                 and not self_healer.is_open("ollama")):
             _t0 = time.perf_counter()
             _rec1762 = False          # W1762 - whether this attempt's outcome is recorded already
@@ -1327,6 +1332,11 @@ class ModelGateway:
             for _prov2002 in _order2002["order"]:
                 _srv2002 = "claude" if _prov2002 == "anthropic" else "openai"     # the breaker's and the answer's name
                 _key2002 = self.anthropic_key if _prov2002 == "anthropic" else self.openai_key
+                if _prov2002 not in _scoped3007:                    # G29 review 1 - an entity's licence scope
+                    _outside2002.append({"role": "runtime_small", "provider": _prov2002,
+                                         "skipped_because": "the run is an entity's, and an outside model is not in "
+                                                            "its licence scope (OS-02b, W3007)"})
+                    continue
                 if not (_key2002 and not self_healer.is_open(_srv2002) and _may_send899(_prov2002)):
                     continue                                       # W899 (FU-610) - the class first
                 _adm2003 = _sl2003.admit_call(_prov2002, augmented, max_output=self.max_tokens,

@@ -25,6 +25,7 @@ VSB org cascade (api/swarm.py); it does not replace them.
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from pathlib import Path
@@ -231,8 +232,44 @@ def _parse_directives(raw: str) -> List[Dict[str, str]]:
             "priority": prio.upper() if prio.upper() in ("P1", "P2", "P3") else "P2",
             "title": title,
             "rationale": rationale,
+            **_lead_of(title, rationale),               # W3007 (OS-02b, P15.11) - a roadmap item may name a lead
         })
     return directives
+
+
+#  W3007 (OS-02b, P15.11; merged round G29) - THE ORGANISATION CHAIN PROPOSES; A PERSON DECIDES. A roadmap item may
+#  name a capability lead (lead_...) in its words; the cycle then files ONE PROPOSAL ROW for it (state proposed, its gap
+#  the directive itself, proposed_by the directive's C-Suite role) through capability_lifecycle.propose. A proposal is
+#  never a search, a screen passed, an evaluation, a promotion or a retirement: it moves no lead's state, and only a
+#  person decides (capability.promote, P15.9). Nothing here writes the register, the lifecycle module or a lock.
+_LEAD_IN_WORDS = re.compile(r"\b(lead_[a-z0-9_\-]{1,72})\b")
+
+
+def _lead_of(*words: str) -> Dict[str, str]:
+    for w in words:
+        m = _LEAD_IN_WORDS.search(str(w or ""))
+        if m:
+            return {"lead_id": m.group(1)}
+    return {}
+
+
+def file_lead_proposals(cycle_id: str, directives: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One proposal row per directive that names a lead (an AI role's proposal; never a decision). Each answer says
+    what was filed or why not; nothing else is written."""
+    from agentic_core import capability_lifecycle as _cl3007
+    out: List[Dict[str, Any]] = []
+    for d in directives:
+        if not d.get("lead_id"):
+            continue
+        try:
+            row = _cl3007.propose(lead_id=d["lead_id"], gap_ref=f"seo_directive:{cycle_id}#{d['id']}",
+                                  proposed_by=str(d.get("owner") or "CTO"),
+                                  source={"kind": "seo_directive", "cycle_id": cycle_id, "directive_id": d["id"]})
+            out.append({"directive_id": d["id"], "lead_id": d["lead_id"], "proposal": "filed",
+                        "state": "proposed", "said": row["said"]})
+        except _cl3007.Refused as r:
+            out.append({"directive_id": d["id"], "lead_id": d["lead_id"], "proposal": "refused", "why": str(r)})
+    return out
 
 
 #  W2004 (P7.5, merged round N03) - EACH DIRECTIVE THE CYCLE SUBMITS IS A COMMISSION (api/commissions.py), and a
@@ -473,6 +510,8 @@ async def run_cycle(req: CycleRequest):
                         f"directive is not a decision to proceed"),
         "resolved_already": resolved2004,                # W2004 - left out of this cycle: resolved before
         "commission_ids": [],
+        #  W3007 (OS-02b, P15.11) - an AI role's proposal row per directive naming a lead: proposed, never decided
+        "capability_proposals": file_lead_proposals(cycle_id, proceed + unevaluated),
     }
 
     # 5. Optional governance hand-off to the Change Control Agency (real integration)

@@ -253,6 +253,18 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
         raise Refused(f"no environment is in the set {set_name!r}")
     for e in chosen:
         record.check_functions({"drive": e.get("drive"), "verifier": e.get("verifier")})
+    #  review 1 (G29, W3020) - A RUN OF A MODEL SLOT EVALUATES A MODEL: it is a use of data, so it passes the
+    #  training-data gate and is one lineage record BEFORE any case runs; a refusal there (or a lineage store not read
+    #  whole) runs nothing. The floor is the platform's own code, not a model.
+    if model is not None:
+        from agentic_core import training_gate as _tg
+        try:
+            _tg.admit("evaluate", [{"digest": record.digest_of(chosen), "provenance": "synthetic",
+                                    "made_by": "test" if envs_given else "lab_fixture", "subject": [],
+                                    "about_a_person": False, "about_a_child": False}],
+                      model_ref=str(model), by="the lab's environment run (W2507)")
+        except _tg.Refused as x:
+            raise Refused(f"the training-data gate refused this run: {x}") from None
     if envs_given:
         set_version = {"version": None, "digest": record.digest_of(envs)}
     else:
