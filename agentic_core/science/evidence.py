@@ -492,6 +492,48 @@ def add_span(owner_id: Optional[str], vsb_id: Optional[str], source_id: str, whe
     return mutate(owner_id, change)
 
 
+def add_spans(owner_id: Optional[str], vsb_id: Optional[str], source_id: str, items, origin: str) -> list:
+    """G25 (W2314, P10.15 cl 2) - many cited spans of one of the caller's own sources in ONE hold of the file's lock (a
+    document's pages, each with its page number): each item {where, text} as add_span takes them, each text kept only
+    where the source's rights allow. Refused whole when any item is (nothing is written)."""
+    check_origin(origin, "a span")
+    items = list(items or [])
+    checked = []
+    for it in items:
+        if not isinstance(it, dict) or set(it) - {"where", "text"}:
+            raise Refused("bad_span", "each span is {where, text}")
+        where, text = it.get("where") or {}, it.get("text")
+        only_keys(where, WHERE_KEYS, "a span's where")
+        if where.get("kind") not in SPAN_KINDS:
+            raise Refused("bad_where", f"a span's where.kind is one of {', '.join(SPAN_KINDS)}")
+        for k in ("start", "end", "page"):
+            v = where.get(k)
+            if v is not None and (not isinstance(v, int) or isinstance(v, bool) or v < 0):
+                raise Refused("bad_where", f"a span's where.{k} is a whole number from 0")
+        if not isinstance(text, str) or not text:
+            raise Refused("no_text", "a span is some text of its source")
+        checked.append((where, text))
+    vsb_id = check_scope(owner_id, vsb_id)
+
+    def change(doc):
+        src = find(doc, "source", source_id, vsb_id)
+        out = []
+        for where, text in checked:
+            kept = text_may_be_kept(src, where["kind"])
+            sid = new_id("span")
+            doc["spans"][sid] = {
+                "id": sid, "source_id": src["id"], "vsb_id": vsb_id,
+                "where": {k: where.get(k) for k in ("kind", "section", "start", "end", "page")},
+                "text": text if kept else None, "text_kept": kept,
+                "text_basis": ("the source's rights allow its text to be kept" if kept
+                               else TEXT_NOT_KEPT.format(kind=where["kind"].replace("_", " "))),
+                "text_digest": hashlib.sha256(text.encode("utf-8")).hexdigest(), "length": len(text),
+                "origin": origin, "created_at": _now()}
+            out.append(copy.deepcopy(doc["spans"][sid]))
+        return out
+    return mutate(owner_id, change)
+
+
 # ── the readers ───────────────────────────────────────────────────────────────────────────────────────────────────
 def get(owner_id: Optional[str], vsb_id, kind: str, rid: str, admin: bool = False) -> Dict[str, Any]:
     """The record of KIND the caller may reach: their own in the scope given (ANY: any of theirs); an administrator
@@ -559,7 +601,7 @@ def erase_owner(owner_id: Optional[str]) -> int:
 
 # ── the census: no writer is fed a model's text ───────────────────────────────────────────────────────────────────
 #  the writers of retrieved or person-entered text (a claim drafted by a model is labelled so instead: claims.py)
-TEXT_WRITERS = ("add_source", "add_span", "add_interpretation")
+TEXT_WRITERS = ("add_source", "add_span", "add_spans", "add_interpretation")
 _STORE_MODULES = ("agentic_core.science.evidence", "agentic_core.science.claims")
 _GATEWAY_MODULES = ("agentic_core.ai.gateway", "agentic_core.api._ai_provenance", "agentic_core.ai.native.orchestrator")
 _GATEWAY_CALLS = {"query_meta", "query", "stream_meta", "stream", "ai_text", "complete", "orchestrate_tree", "swarm",

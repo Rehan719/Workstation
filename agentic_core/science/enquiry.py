@@ -48,7 +48,7 @@ MODES: Dict[str, Dict[str, Any]] = {
                      "cited sentences"},
 }
 ROUTED = {"review": "a review run (P10.12): the Review tab, /api/v1/science/reviews",
-          "dossier": "a dossier (P10.14): not built yet (merged round G25)",
+          "dossier": "a dossier (P10.14): the Review tab, /api/v1/science/dossier",
           "monitoring": "the Observatory (P10.17): a saved topic run by hand or on its schedule, "
                         "/api/v1/science/observatory/topics (merged round G33)",
           "computational": "a computation (P10.19): /api/v1/science/runs, with its manifest and envelope (P10.20)"}

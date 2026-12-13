@@ -103,7 +103,7 @@ describe('ScienceHub G33: the Observatory and the instrument increments', () => 
   it('Manage shows the Observatory\'s topics, the last run\'s new record and retraction, and the held providers', async () => {
     serve();
     mount('manage');
-    expect(screen.getByTestId('science-manage').textContent).toContain('is not built yet');
+    expect(screen.getByTestId('science-manage').textContent).toContain('private to you');   // CHANGED ON PURPOSE (G25)
     const topic = await screen.findByTestId('observatory-topic');
     expect(topic.textContent).toContain(g33.topics.topics[0].title);
     const last = g33.topics.topics[0].runs[g33.topics.topics[0].runs.length - 1];

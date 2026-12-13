@@ -150,10 +150,12 @@ describe('the Science Hub\'s tabs, rendered against the science routes\' own ans
     expect(screen.getByTestId('science-atlas').textContent).toBe(g15.explore.atlas);
   });
 
-  it('Manage says the library is not built', () => {
+  //  CHANGED ON PURPOSE (G25, W2314): the library is built; Manage says it is the person's own and draws its panel
+  it('Manage says the library is the person\'s own and draws its panel', async () => {
     serve();
     mount('manage');
-    expect(screen.getByTestId('science-manage').textContent).toContain('is not built yet');
+    expect(screen.getByTestId('science-manage').textContent).toContain('private to you');
+    expect(await screen.findByTestId('science-refused-library')).toBeTruthy();
   });
 
   it.each([['discover', MODES], ['verify', MODES], ['review', REVIEWS]])(

@@ -769,19 +769,19 @@
   },
   {
    "id": "H48",
-   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and, when built, dossiers",
-   "built_by": "P10.12 clauses 1-8 and P10.13 clauses 1-5 (HS-2); W2312, W2313 and W2319 (merged round G15); dossiers are P10.14's (merged round G25), which adds its routes to this row",
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and dossiers",
+   "built_by": "P10.12 clauses 1-8 and P10.13 clauses 1-5 (HS-2); W2312, W2313 and W2319 (merged round G15); dossiers are P10.14's: W2320 (merged round G25) adds their routes to this row",
    "built": true,
    "site": {
     "file": "agentic_core/api/science.py",
     "check": "holds.is_open(\"H48\", u)",
-    "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, and a deliverable read; through _g15_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx)"
+    "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, a deliverable read, and from G25 (FU-2729) the native model's screening suggestion; through _g15_hold and _g25_hold), and from G25 (W2320) every dossier route: GET /api/v1/science/dossier/types, POST /api/v1/science/dossier, GET /api/v1/science/dossiers, GET /api/v1/science/dossier/{dossier_id} and POST /api/v1/science/dossier/{dossier_id}/remake (_g25_hold), and a dossier's or a review's export, GET /api/v1/deliverables/science/{record_id}/export (agentic_core/api/deliverables.py), and the evidence atlas over a review or a dossier, GET /api/v1/science/atlas (with H50); read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx, components/science/ScienceDossier.tsx)"
    },
    "how": "gate",
    "opens_to_the_public_when": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "a review is its owner's and its named screeners' only, each screener blind to the others' decisions until both are recorded; no model screens, extracts or appraises; never a child's account",
+   "review_note": "a review or a dossier is its owner's (and a review its named screeners') only, each screener blind to the others' decisions until both are recorded; no model screens, extracts or appraises, and a model's suggestion is kept as one and applied only by a person; a dossier's translation part is never advice; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -799,6 +799,23 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a topic is its owner's only; run by hand by default; a schedule only while the Owner's switch auto_science_observe is on; notices in-app only; nothing is edited in place (an update proposal is accepted or dismissed by the person); never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H50",
+   "what": "the Science research library and the evidence atlas",
+   "built_by": "P10.15 clauses 1-6 and P10.16 clauses 1-3 (HS-3); W2314 and W2315 (merged round G25)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/science.py",
+    "check": "holds.is_open(\"H50\", u)",
+    "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/library: the library read, a collection made, changed and deleted, an import, a source entered by its DOI or PMID, a PDF read through the one ingestion path, a note made and edited, a source deleted and everything deleted; and GET /api/v1/science/atlas; through _g25_hold), and a collection's export, GET /api/v1/deliverables/science/{record_id}/export (agentic_core/api/deliverables.py); read by pages/domains/ScienceHub.tsx's Manage tab (components/science/ScienceLibrary.tsx) and Explore tab (components/science/ScienceAtlas.tsx)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a library is its owner's only (and their entity's, when made in its scope): an uploaded PDF and its text are never shared, sent outside the platform or given to a model outside the machine; a PDF that is too large, has too many pages, is an archive, is encrypted or carries a script or an embedded file is refused with its reason; an import makes no lookup; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

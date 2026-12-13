@@ -19,7 +19,9 @@
     "model_draft",
     "hypothesis",
     "experiment_design",
-    "model_request"
+    "model_request",
+    "dossier",
+    "export"
   ],
   "pattern_file": {
     "location": "the data root: science/hazard_screen/patterns.json",

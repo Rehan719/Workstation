@@ -39191,10 +39191,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3015",
       "note": "",
-      "slot_source": "W3024 charters P15.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W3015): ACCEPT 1 (no download at first use) and ACCEPT 2 (the existing ingestion path stays the incumbent until a person promotes) are held by test_w3015_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Docling itself is not installed (its lock pending; the Owner's act at Sitting 1, FU-2763). Learned: nothing new was learned"
     },
     {
       "id": "FU-2350",
@@ -43165,8 +43168,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2320",
       "note": "",
       "slot_source": "the next open item on the reviews-and-dossiers surface (HS-2, hold H48): P10.14's round (G25) opens api/science.py's review routes again",
       "tier": 3,
@@ -43175,7 +43178,10 @@
         "file": "agentic_core/api/science.py",
         "by": "W2312",
         "on": "2026-12-12"
-      }
+      },
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2320): POST /api/v1/science/reviews/{review_id}/records/{source_id}/suggestion (hold H48) asks the native model, kept on the platform, with the protocol's criteria and the record's held words; its include / exclude / unsure and reason code are kept by review.suggest as the model's suggestion (never a screening, applied only by a person); from the floor or an outside model none is made and it says so; held by test_w2320_the_native_models_screening_suggestion_. Learned: nothing new was learned"
     },
     {
       "id": "FU-2730",
@@ -43730,6 +43736,175 @@
       "close_note": "G29's landing: AUDIT_GATE_ITEMS's key P15 names P15.1-P15.14 and P15.16-P15.19; P15.15 (OS-04b, after launch) is listed after the audit; P15.18 and P15.19 hold it by their briefs before the audit (AUDIT_GATE_PARTS: W3016, W3018, W3019; W3020) until each has a BUILT record, their after-launch briefs (AFTER_LAUNCH_BRIEFS) never; P15.15/P15.18/P15.19's WHEN and P5.22's dated line say the same; held by test_w3008_ and test_w3024_ Learned: nothing new was learned",
       "closed_on": "2026-12-13",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2759",
+      "title": "The research library has no collections, imports, PDF reading within limits, notes or deletion that says what remains",
+      "why": "P10.15 clauses 1-6 (W2314's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2314_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/library.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.15",
+      "status": "done",
+      "closed_by": "W2314",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2314); held by test_w2314_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2760",
+      "title": "The evidence atlas is not built: no graph over the records with provenance on every edge",
+      "why": "P10.16 clauses 1-3 (W2315's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2315_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/atlas.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.16",
+      "status": "done",
+      "closed_by": "W2315",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2315); held by test_w2315_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2761",
+      "title": "No dossier is assembled from records in eight parts with a translation part that is never advice",
+      "why": "P10.14 clauses 1-4 (W2320's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2320_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/dossier.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.14",
+      "status": "done",
+      "closed_by": "W2320",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2320); held by test_w2320_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2762",
+      "title": "Science outputs do not leave as files the person takes, each read back and claiming no peer review",
+      "why": "P10.23 clauses 1-5 (W2321's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2321_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/exports.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.23",
+      "status": "done",
+      "closed_by": "W2321",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2321); held by test_w2321_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2763",
+      "title": "Docling is not installed: its worker environment, its layout files and a run of the round's guard on the real library wait for Sitting 1",
+      "why": "W3015 (merged round G25, P15.17): the one ingestion path's Docling adapter (agentic_core/lab/workers/docling_worker.py) runs only through ext_runner in its own worker environment, with the offline flags set before the library is imported, no OCR, its layout files read only from WS_WORKER_ENVS/docling/data and a disk pre-flight. The lock locks/worker/docling.txt is PENDING (nothing is fetched here), so asking for Docling is refused 'the Docling adapter is not installed' and the plain reader stays the incumbent. The guard drove the adapter with a made-up stand-in package only. ACCEPT: at Sitting 1 the Owner installs Docling into its own worker site (never the product's lock or image), places its layout files in the worker's data folder, rewrites the lock with scripts/worker_lock.py (pinned), runs test_w3015_ and the comparison route on made-up PDFs with the real library and the network none; whether to promote it over the incumbent stays a person's act.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "locks/worker/docling.txt",
+        "agentic_core/lab/workers/docling_worker.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "the Owner's act at Sitting 1 (ruling of 12 Dec: Docling approved for install then; FU-2687's rule: a worker library is installed by the Owner, never fetched by a round)"
+    },
+    {
+      "id": "FU-2764",
+      "title": "The thirteen dossier types stand as built; the Owner may rename them later: the item cites the input's thirteen without listing them",
+      "why": "W2320 (merged round G25, P10.14 clause 1): POST /api/v1/science/dossier takes a type from a declared list, 'the input's 13 as variants of one structure'; the plan's text does not list the thirteen, so docs/SCIENCE_DOSSIER_TYPES.json names thirteen focuses of one eight-part structure (none changes what a part may say, none is advice). The names stand as built (docs/SCIENCE_DOSSIER_TYPES.json is what the product serves) and the Owner may rename them later. ACCEPT: the Owner reads the list against the input's thirteen and renames or replaces any row (the structure stays one); or keeps it, and this row closes on that word, dated.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "docs/SCIENCE_DOSSIER_TYPES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "Recorded at landing (G25 on int-base, 2026-12-13): the thirteen names stand as built and the Owner may rename them later; the row stays the Owner's because only the Owner holds the input's original thirteen.",
+      "tier": 3,
+      "slot_source": "the item text cites the input's thirteen dossier types without listing them; only the Owner holds the original thirteen, so the names stand as built until the Owner renames them"
+    },
+    {
+      "id": "FU-2765",
+      "title": "A dossier is not watched by the Observatory: a run makes no update proposal for one",
+      "why": "W2320 (merged round G25): P10.17 clause 4 names a living review or dossier; a dossier is assembled from records at one time and versioned by a remake, so observatory.create_topic refuses watch {dossier} with DOSSIER_NOT_WATCHED and the person watches the review it draws on. ACCEPT: a topic may watch a dossier; a run proposes a new version drawn from the same inputs as they are then, which the person accepts (dossier.remake) or dismisses; nothing is edited in place; the guard drives it.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/observatory.py",
+        "agentic_core/science/dossier.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+    },
+    {
+      "id": "FU-2766",
+      "title": "The library's import by DOI or PMID makes no lookup even when retrieval is on",
+      "why": "W2314 (merged round G25, P10.15 clause 1): a DOI or PMID is recorded as entered by the person with level A not checked; no lookup is made on import, so nothing is sent from the library (the person checks a reference in the Verify tab, which uses the one egress gate). The clause says the import goes through P10.6 when retrieval is on. ACCEPT: with the Owner's retrieval setting on and the provider admitted, an import by DOI or PMID asks the provider through the one egress gate (P10.6), records the provider's record as a re-retrieval and its level A; with it off, nothing is sent (the guard's socket check).",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/library.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+    },
+    {
+      "id": "FU-2767",
+      "title": "No provider citation relation is kept in the evidence store, so the atlas draws none",
+      "why": "W2315 (merged round G25, P10.16 clause 1): the atlas draws provider citation relations where one is recorded (a 'citations' map of the store, each with its sayer and date); the deep enquiry's one hop keeps the cited works as sources but not the relation between them, so none is drawn and the atlas says so. ACCEPT: the citation hop keeps each relation (citing source, cited source, the provider that said it, when) in the person's store, and the atlas draws it with made_by and date; the guard drives one.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/atlas.py",
+        "agentic_core/science/enquiry.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
     }
   ],
   "routes": [

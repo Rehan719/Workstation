@@ -1,0 +1,21 @@
+{
+ "about": "W2321 (merged round G25, SC11; P10.23 clause 3): the declared citation styles a Science export renders its references in, from the records only (agentic_core/science/exports.py cite). A small set written here, not an outside style file: author-date and numeric. A field a record does not hold is left out, never filled; a reference names only a source held in the person's own store.",
+ "styles": [
+  {
+   "id": "author-date",
+   "name": "Author-date",
+   "in_text": "({first_author_family}{et_al}, {year})",
+   "reference": "{authors} ({year}). {title}. {venue}. {doi_or_pmid}",
+   "authors": "up to 6 names as recorded, then 'et al.'; 'no author recorded' when none",
+   "order": "by first author, then year"
+  },
+  {
+   "id": "numeric",
+   "name": "Numeric",
+   "in_text": "[{n}]",
+   "reference": "[{n}] {authors}. {title}. {venue}; {year}. {doi_or_pmid}",
+   "authors": "up to 6 names as recorded, then 'et al.'; 'no author recorded' when none",
+   "order": "in order of first citation"
+  }
+ ]
+}

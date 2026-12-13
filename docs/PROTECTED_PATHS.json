@@ -506,6 +506,46 @@
    "why": "the Science instrument's increments 1-2 (W2325, W2326, merged round G33; P10.22): nothing of them runs or is shown before the Owner's Gate-4 clearance; a loop that could edit them could show a figure of an uncleared instrument"
   },
   {
+   "glob": "agentic_core/science/library.py",
+   "why": "the research library (W2314, merged round G25; P10.15): a person's collections, imports and notes in their own store, a PDF only through the one ingestion path, delete saying what remains; a loop that could edit it could share a person's document or keep what they deleted"
+  },
+  {
+   "glob": "agentic_core/science/bib.py",
+   "why": "the BibTeX and RIS parser and writer (W2314, merged round G25): bounded, no network, every field kept as given; a loop that could edit it could expand a macro, fetch what a field names or drop a person's field"
+  },
+  {
+   "glob": "agentic_core/science/atlas.py",
+   "why": "the evidence atlas (W2315, merged round G25; P10.16): every edge a recorded link with made_by and date, a planted edge refused, co-citation only on request and labelled; a loop that could edit it could draw an edge no record holds"
+  },
+  {
+   "glob": "agentic_core/science/dossier.py",
+   "why": "dossiers (W2320, merged round G25; P10.14): eight parts from records, every sentence citing a held span or withheld, the translation part never advice; a loop that could edit it could draw an unheld citation or give advice"
+  },
+  {
+   "glob": "agentic_core/science/exports.py",
+   "why": "the Science exports (W2321, merged round G25; P10.23): each file read back, the cutoff, version and what_this_is in each, no claim of peer review, publication, authorship or an experiment; a loop that could edit it could let such a claim leave"
+  },
+  {
+   "glob": "agentic_core/ingestion/_doc_child.py",
+   "why": "the document reader's contained process (W2314, merged round G25): the block asserted first, scripts, embedded files and actions refused, nesting and pages bounded; a loop that could edit it could run what a planted document carries"
+  },
+  {
+   "glob": "agentic_core/ingestion/api.py",
+   "why": "the one ingestion path (W2314, W3015, merged round G25): the caps, the archive and encryption refusals, the contained reader, the incumbent adapter and its promotion by a person only; a loop that could edit it could read an unbounded document in the server's own process or promote an adapter by itself"
+  },
+  {
+   "glob": "agentic_core/lab/workers/docling_worker.py",
+   "why": "the Docling adapter (W3015, merged round G25; P15.17): the offline flags set before the library is imported, the layout files read only from the Owner's folder, no OCR; a loop that could edit it could let the library download at first use"
+  },
+  {
+   "glob": "docs/SCIENCE_DOSSIER_TYPES.json",
+   "why": "the declared dossier types (W2320, merged round G25): one structure, eight parts"
+  },
+  {
+   "glob": "docs/SCIENCE_CITATION_STYLES.json",
+   "why": "the declared citation styles (W2321, merged round G25): rendered from records only"
+  },
+  {
    "glob": "agentic_core/economy/ledger.py",
    "why": "the virtual WST ledger's one posting function (P5.9; merged round G30, W3113): its runtime refusal of a migration's posting and of real money; a loop that could edit it could post an imported record or a real-money figure as WST"
   },

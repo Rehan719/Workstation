@@ -64,7 +64,8 @@ NOT_SYSTEMATIC = "structured review (not systematic)"
 PRISMA_FLOW = ("the PRISMA 2020 flow diagram's structure (identification, screening, included), drawn from this run's "
                "records: a mapping, not an endorsement")
 PRISMA_S_SAID = "a mapping of PRISMA-S items to this search manifest's fields, not an endorsement"
-EXPORT_SAID = ("export goes through the Science exports (P10.23), which are not built yet (merged round G25); the "
+EXPORT_SAID = ("export goes through the Science exports (P10.23, merged round G25): GET "
+               "/api/v1/deliverables/science/{review_id}/export, each file read back before it is answered; the "
                "deliverable is kept here as a versioned record")
 #  the 22 items of the PRISMA-ScR checklist, as the deliverable's sections (a mapping, not an endorsement)
 SECTIONS = ("Title", "Structured summary", "Rationale", "Objectives", "Protocol and registration",

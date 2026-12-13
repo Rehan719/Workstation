@@ -1,0 +1,596 @@
+{
+ "held": {
+  "detail": "built, held from the public, ON for review-access accounts"
+ },
+ "upload_refused": {
+  "detail": "the document was not read: it carries JavaScript"
+ },
+ "upload": {
+  "document": {
+   "id": "doc-44a8b96219454830",
+   "vsb_id": null,
+   "source_id": "src-d7e3353b0ded4718",
+   "filename": "made-up.pdf",
+   "sha256": "18eafd026335beba8a56832681beab94ff6465ac1f92a40c716abb79c5a6ee02",
+   "bytes": 1409,
+   "page_count": 2,
+   "pages_with_text": 2,
+   "adapter": "plain",
+   "read_at": "2026-12-13T04:49:02Z",
+   "limits": "POSIX: CPU 30 s, address space 1024 MB, nice 19, its own session",
+   "said": "the file's bytes are not kept: its text is kept page by page as this source's spans, with its sha256, and only you (and your entity, when made in its scope) can read it",
+   "rights": "private to you (and to your entity when made in its scope): never shared, never sent outside the platform, never given to a model outside this machine"
+  },
+  "source": {
+   "id": "src-d7e3353b0ded4718",
+   "vsb_id": null,
+   "ids": {
+    "doi": null,
+    "pmid": null,
+    "pmcid": null,
+    "arxiv": null,
+    "provider_ids": {}
+   },
+   "title": {
+    "value": "made-up.pdf",
+    "said_by": "the uploaded file"
+   },
+   "venue": null,
+   "publisher": null,
+   "type": null,
+   "language": null,
+   "authors": null,
+   "dates": {},
+   "rights": {
+    "abstract_available": null,
+    "full_text_available": null,
+    "oa_status": null,
+    "licence_url": null,
+    "abstract_may_be_stored": false,
+    "full_text_may_be_stored": true,
+    "said_by": "the person who uploaded it (kept in their own library, private to them)"
+   },
+   "status": {
+    "state": "not_checked",
+    "notice_id": null,
+    "said_by": null,
+    "checked_at": null
+   },
+   "origin": "upload",
+   "provider": null,
+   "raw_digest": {
+    "sha256": "5fc8a4c718a33b6962af9b330f63160e7b99a134bbb787c46ac193da19a9b2d6",
+    "of": "no response bytes were received: the record as given, re-serialised with sorted keys"
+   },
+   "versions": [],
+   "versions_kept": 50,
+   "provenance": {
+    "record_kind": "source",
+    "posture": "a record, never composed",
+    "served_by": "the uploaded file",
+    "is_external": false,
+    "evidence_level": null,
+    "evidence_basis": "A record of what was received or entered, each part with who said it (its ids put in one form: a DOI in lower case, without its address); this platform has not checked what it says."
+   },
+   "created_at": "2026-12-13T04:49:02Z",
+   "updated_at": "2026-12-13T04:49:02Z"
+  },
+  "span_ids": [
+   "spn-66edc5cc198446a1",
+   "spn-8d5a2a387387434f"
+  ]
+ },
+ "import": {
+  "imported": 2,
+  "source_ids": [
+   "src-75e30479a0774c5f",
+   "src-69a17c0e5cb84071"
+  ],
+  "of": 2,
+  "said": [],
+  "level_a": "identity not checked: entered by the person; no lookup was made on import, so nothing was sent",
+  "network": "nothing was sent: the text was read by the parser written here"
+ },
+ "library": {
+  "collections": [
+   {
+    "id": "col-1763c8bd5f6f4389",
+    "vsb_id": null,
+    "name": "made-up shelf",
+    "source_ids": [
+     "src-75e30479a0774c5f",
+     "src-69a17c0e5cb84071",
+     "src-d7e3353b0ded4718"
+    ],
+    "versions": [
+     {
+      "at": "2026-12-13T04:49:02Z",
+      "before": {
+       "source_ids": []
+      }
+     },
+     {
+      "at": "2026-12-13T04:49:02Z",
+      "before": {
+       "source_ids": [
+        "src-75e30479a0774c5f",
+        "src-69a17c0e5cb84071"
+       ]
+      }
+     }
+    ],
+    "created_at": "2026-12-13T04:49:02Z",
+    "updated_at": "2026-12-13T04:49:02Z"
+   }
+  ],
+  "items": [
+   {
+    "source_id": "src-69a17c0e5cb84071",
+    "title": "Another made-up paper",
+    "ids": {},
+    "origin": "entered_by_person",
+    "level_a": "identity not checked: entered by the person; no lookup was made on import, so nothing was sent",
+    "entry_format": "bibtex",
+    "fields_kept": 4,
+    "added_at": "2026-12-13T04:49:02Z",
+    "status": "not_checked"
+   },
+   {
+    "source_id": "src-75e30479a0774c5f",
+    "title": "A Made-Up Study of Made-Up Rates",
+    "ids": {
+     "doi": "10.5555/made-up.g25.1"
+    },
+    "origin": "entered_by_person",
+    "level_a": "identity not checked: entered by the person; no lookup was made on import, so nothing was sent",
+    "entry_format": "bibtex",
+    "fields_kept": 6,
+    "added_at": "2026-12-13T04:49:02Z",
+    "status": "not_checked"
+   },
+   {
+    "source_id": "src-d7e3353b0ded4718",
+    "title": "made-up.pdf",
+    "ids": {},
+    "origin": "upload",
+    "level_a": null,
+    "entry_format": "bibtex",
+    "fields_kept": 1,
+    "added_at": "2026-12-13T04:49:02Z",
+    "status": "not_checked"
+   }
+  ],
+  "documents": [
+   {
+    "id": "doc-44a8b96219454830",
+    "vsb_id": null,
+    "source_id": "src-d7e3353b0ded4718",
+    "filename": "made-up.pdf",
+    "sha256": "18eafd026335beba8a56832681beab94ff6465ac1f92a40c716abb79c5a6ee02",
+    "bytes": 1409,
+    "page_count": 2,
+    "pages_with_text": 2,
+    "adapter": "plain",
+    "read_at": "2026-12-13T04:49:02Z",
+    "limits": "POSIX: CPU 30 s, address space 1024 MB, nice 19, its own session",
+    "said": "the file's bytes are not kept: its text is kept page by page as this source's spans, with its sha256, and only you (and your entity, when made in its scope) can read it",
+    "rights": "private to you (and to your entity when made in its scope): never shared, never sent outside the platform, never given to a model outside this machine"
+   }
+  ],
+  "notes": [
+   {
+    "id": "nte-faf78502d30c4286",
+    "vsb_id": null,
+    "span_id": "spn-66edc5cc198446a1",
+    "source_id": "src-d7e3353b0ded4718",
+    "text": "my made-up note",
+    "by": null,
+    "versions": [],
+    "created_at": "2026-12-13T04:49:02Z",
+    "updated_at": "2026-12-13T04:49:02Z"
+   }
+  ],
+  "limits": {
+   "import_entries": 500,
+   "bib": {
+    "characters": 2000000,
+    "entries": 5000,
+    "fields_per_entry": 200,
+    "characters_per_value": 100000,
+    "brace_depth": 32
+   }
+  },
+  "rights": "private to you (and to your entity when made in its scope): never shared, never sent outside the platform, never given to a model outside this machine",
+  "level_a": "identity not checked: entered by the person; no lookup was made on import, so nothing was sent",
+  "document_limits": {
+   "bytes": 20971520,
+   "pages": 500,
+   "parse_seconds": 30
+  },
+  "adapter": "the plain adapter is the incumbent; no person has promoted another"
+ },
+ "atlas": {
+  "scope": "collection",
+  "id": "col-1763c8bd5f6f4389",
+  "nodes": [
+   {
+    "id": "src-75e30479a0774c5f",
+    "kind": "source",
+    "label": "A Made-Up Study of Made-Up Rates"
+   },
+   {
+    "id": "src-69a17c0e5cb84071",
+    "kind": "source",
+    "label": "Another made-up paper"
+   },
+   {
+    "id": "src-d7e3353b0ded4718",
+    "kind": "source",
+    "label": "made-up.pdf"
+   },
+   {
+    "id": "clm-44419919e8e6405a",
+    "kind": "claim",
+    "label": "The made-up rate rose."
+   }
+  ],
+  "edges": [
+   {
+    "id": "lnk-147523d605094056",
+    "from": "clm-44419919e8e6405a",
+    "to": "src-d7e3353b0ded4718",
+    "kind": "link",
+    "relation": "context",
+    "made_by": "a person (the one person, sign-in off)",
+    "at": "2026-12-13T04:49:02Z",
+    "record": "link lnk-147523d605094056"
+   },
+   {
+    "id": "lnk-d4029543bee24a3b",
+    "from": "clm-44419919e8e6405a",
+    "to": "src-d7e3353b0ded4718",
+    "kind": "link",
+    "relation": "supports",
+    "made_by": "a person (the one person, sign-in off)",
+    "at": "2026-12-13T04:49:02Z",
+    "record": "link lnk-d4029543bee24a3b"
+   },
+   {
+    "id": "lnk-c67ead6fd9ce4809",
+    "from": "clm-44419919e8e6405a",
+    "to": "src-75e30479a0774c5f",
+    "kind": "link",
+    "relation": "supports",
+    "made_by": "a check (made-up check)",
+    "at": "2026-12-13T04:49:02Z",
+    "record": "link lnk-c67ead6fd9ce4809"
+   },
+   {
+    "id": "co:src-75e30479a0774c5f:src-d7e3353b0ded4718",
+    "from": "src-75e30479a0774c5f",
+    "to": "src-d7e3353b0ded4718",
+    "kind": "computed",
+    "relation": "co-citation",
+    "made_by": "this atlas, on request",
+    "at": "2026-12-13T04:49:02Z",
+    "record": null,
+    "label": "computed: co-citation, not a stated relation",
+    "via_claims": [
+     "clm-44419919e8e6405a"
+    ]
+   }
+  ],
+  "table": [
+   {
+    "from": "clm-44419919e8e6405a",
+    "to": "src-d7e3353b0ded4718",
+    "kind": "link",
+    "relation": "context",
+    "made_by": "a person (the one person, sign-in off)",
+    "at": "2026-12-13T04:49:02Z",
+    "record": "link lnk-147523d605094056",
+    "label": null
+   },
+   {
+    "from": "clm-44419919e8e6405a",
+    "to": "src-d7e3353b0ded4718",
+    "kind": "link",
+    "relation": "supports",
+    "made_by": "a person (the one person, sign-in off)",
+    "at": "2026-12-13T04:49:02Z",
+    "record": "link lnk-d4029543bee24a3b",
+    "label": null
+   },
+   {
+    "from": "clm-44419919e8e6405a",
+    "to": "src-75e30479a0774c5f",
+    "kind": "link",
+    "relation": "supports",
+    "made_by": "a check (made-up check)",
+    "at": "2026-12-13T04:49:02Z",
+    "record": "link lnk-c67ead6fd9ce4809",
+    "label": null
+   },
+   {
+    "from": "src-75e30479a0774c5f",
+    "to": "src-d7e3353b0ded4718",
+    "kind": "computed",
+    "relation": "co-citation",
+    "made_by": "this atlas, on request",
+    "at": "2026-12-13T04:49:02Z",
+    "record": null,
+    "label": "computed: co-citation, not a stated relation"
+   }
+  ],
+  "refused": [],
+  "computed_on_request": true,
+  "citations": "no provider citation relation is recorded in this store, so none is drawn (a provider's citations are drawn only where one is recorded)",
+  "what_this_is": "a graph over your own records, computed when you asked: each edge is a recorded link with who or what made it and when; it is not a knowledge graph and says nothing of cause",
+  "stored": false
+ },
+ "dossier_types": {
+  "types": [
+   {
+    "id": "state_of_the_evidence",
+    "name": "State of the evidence",
+    "focus": "what the records hold on one question"
+   },
+   {
+    "id": "technology_landscape",
+    "name": "Technology landscape",
+    "focus": "the records on a technology, by year and venue"
+   },
+   {
+    "id": "method",
+    "name": "Method",
+    "focus": "the records on a method and how it has been used"
+   },
+   {
+    "id": "mechanism",
+    "name": "Mechanism",
+    "focus": "the records on a proposed mechanism"
+   },
+   {
+    "id": "intervention",
+    "name": "Intervention",
+    "focus": "the records on an intervention and its outcomes"
+   },
+   {
+    "id": "material",
+    "name": "Material",
+    "focus": "the records on a material and its properties"
+   },
+   {
+    "id": "process",
+    "name": "Process",
+    "focus": "the records on a process and its conditions"
+   },
+   {
+    "id": "instrument_or_device",
+    "name": "Instrument or device",
+    "focus": "the records on an instrument or a device"
+   },
+   {
+    "id": "dataset_and_measurement",
+    "name": "Dataset and measurement",
+    "focus": "the records on a dataset or a measurement and its limits"
+   },
+   {
+    "id": "standards_landscape",
+    "name": "Standards landscape",
+    "focus": "the records that name standards (no compliance is assessed)"
+   },
+   {
+    "id": "research_gaps",
+    "name": "Research gaps",
+    "focus": "where the records are thin, as their counts show"
+   },
+   {
+    "id": "proposal_background",
+    "name": "Proposal background",
+    "focus": "the records a research proposal's background would cite"
+   },
+   {
+    "id": "replication_readiness",
+    "name": "Replication readiness",
+    "focus": "what the records say of methods and data needed to repeat a study (no experiment is run)"
+   }
+  ],
+  "parts": [
+   "executive_summary",
+   "foundations",
+   "landscape",
+   "evidence",
+   "mathematics_and_computation",
+   "rd_opportunities",
+   "translation",
+   "records"
+  ],
+  "translation_said": "not legal, regulatory or investment advice; no search of patents or regulations was made"
+ },
+ "dossier": {
+  "id": "dos-d86f4d12d3ca4d4e",
+  "vsb_id": null,
+  "kind": "science_dossier",
+  "type": "state_of_the_evidence",
+  "type_name": "State of the evidence",
+  "title": "State of the evidence dossier",
+  "inputs": {
+   "collection_ids": [
+    "col-1763c8bd5f6f4389"
+   ],
+   "enquiry_ids": [],
+   "review_ids": [],
+   "run_ids": [],
+   "source_ids": []
+  },
+  "versions": [
+   {
+    "version": 1,
+    "made_at": "2026-12-13T04:49:02Z",
+    "parts": {
+     "executive_summary": {
+      "sentences": [],
+      "withheld": [],
+      "said": "no sentence: the inputs hold no synthesis or statement"
+     },
+     "foundations": [
+      {
+       "source_id": "src-75e30479a0774c5f",
+       "title": "A Made-Up Study of Made-Up Rates",
+       "venue": "Journal of Made-Up Results",
+       "year": "2021",
+       "authors": [
+        "Smith, Jane",
+        "Doe, Alex"
+       ],
+       "ids": {
+        "doi": "10.5555/made-up.g25.1"
+       },
+       "origin": "entered_by_person",
+       "said_by": "the person who entered it",
+       "status": "not_checked"
+      },
+      {
+       "source_id": "src-69a17c0e5cb84071",
+       "title": "Another made-up paper",
+       "venue": "Proceedings of Made-Up Things",
+       "year": "2022",
+       "authors": [
+        "Roe, Sam"
+       ],
+       "ids": {},
+       "origin": "entered_by_person",
+       "said_by": "the person who entered it",
+       "status": "not_checked"
+      },
+      {
+       "source_id": "src-d7e3353b0ded4718",
+       "title": "made-up.pdf",
+       "venue": null,
+       "year": null,
+       "authors": null,
+       "ids": {},
+       "origin": "upload",
+       "said_by": "the uploaded file",
+       "status": "not_checked"
+      }
+     ],
+     "landscape": {
+      "by_year": {
+       "2021": 1,
+       "2022": 1,
+       "no year recorded": 1
+      },
+      "by_venue": {
+       "Journal of Made-Up Results": 1,
+       "Proceedings of Made-Up Things": 1,
+       "no venue recorded": 1
+      },
+      "sources": 3,
+      "said": "counts from these records"
+     },
+     "evidence": {
+      "claims": [
+       {
+        "claim_id": "clm-44419919e8e6405a",
+        "text": "The made-up rate rose.",
+        "kind": "finding",
+        "evidence_type": "not_assessed",
+        "verification": {
+         "A": "not_assessed",
+         "B": "not_assessed",
+         "C": "not_assessed",
+         "D": "not_assessed",
+         "E": "not_assessed",
+         "F": "not_assessed",
+         "G": "not_assessed"
+        },
+        "links": [
+         {
+          "span_id": "spn-66edc5cc198446a1",
+          "relation": "supports",
+          "source_id": "src-d7e3353b0ded4718"
+         },
+         {
+          "span_id": "spn-8d5a2a387387434f",
+          "relation": "context",
+          "source_id": "src-d7e3353b0ded4718"
+         },
+         {
+          "span_id": "spn-d3e299d5ba5445b5",
+          "relation": "supports",
+          "source_id": "src-75e30479a0774c5f"
+         }
+        ]
+       }
+      ],
+      "source_levels": [],
+      "said": "each claim with its verification levels as recorded (not assessed where none was made)"
+     },
+     "mathematics_and_computation": {
+      "run_ids": [],
+      "said": "the computations' run ids only"
+     },
+     "rd_opportunities": {
+      "state": "floor",
+      "said": "no suggestions composed on this machine",
+      "suggestions": []
+     },
+     "translation": [
+      {
+       "section": "regulatory",
+       "said": "not legal, regulatory or investment advice; no search of patents or regulations was made",
+       "assessment": "none made: no provider for it is admitted"
+      },
+      {
+       "section": "intellectual_property",
+       "said": "not legal, regulatory or investment advice; no search of patents or regulations was made",
+       "assessment": "none made: no provider for it is admitted"
+      },
+      {
+       "section": "commercial",
+       "said": "not legal, regulatory or investment advice; no search of patents or regulations was made",
+       "assessment": "none made: no provider for it is admitted"
+      }
+     ],
+     "records": {
+      "enquiries": [],
+      "reviews": [],
+      "collections": [
+       {
+        "id": "col-1763c8bd5f6f4389",
+        "name": "made-up shelf",
+        "versions": 2
+       }
+      ],
+      "run_ids": [],
+      "scope": null
+     }
+    },
+    "source_ids": [
+     "src-75e30479a0774c5f",
+     "src-69a17c0e5cb84071",
+     "src-d7e3353b0ded4718"
+    ],
+    "evidence_cutoff": "no retrieval: the records were entered or uploaded by the person",
+    "what_this_is": "A dossier assembled from your own records (3 sources): each sentence cites a span held in your store or is withheld; nothing was searched, run or checked to make it; it is not advice and claims no review by anyone",
+    "screen": "screened by hazardous_research vtest-0, nothing refused, within this limit: a pattern screen over the words given, read in their folded forms; it matches only the patterns of the installed file, which a qualified outside source supplied. A non-match means those patterns found nothing, never that the request was understood and found safe",
+    "digest": "49d66d7d51de3629ffeeb45898c8bc37b93a6f71a65ae04ffdca8544e68f7057"
+   }
+  ],
+  "created_at": "2026-12-13T04:49:02Z",
+  "updated_at": "2026-12-13T04:49:02Z"
+ },
+ "dossiers": {
+  "dossiers": [
+   {
+    "id": "dos-d86f4d12d3ca4d4e",
+    "title": "State of the evidence dossier",
+    "type": "state_of_the_evidence",
+    "versions": 1,
+    "updated_at": "2026-12-13T04:49:02Z"
+   }
+  ]
+ }
+}

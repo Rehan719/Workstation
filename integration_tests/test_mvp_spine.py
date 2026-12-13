@@ -118879,6 +118879,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/organism/config/ai-suggest"): "asks for a suggestion and applies nothing",
         ("POST", "/api/v1/auth/api-key"): "the caller's own platform key, refused with the account at a revocation",
         ("DELETE", "/api/v1/auth/api-key/{key_id}"): "revokes one of the caller's own keys",
+        #  CHANGED ON PURPOSE (2026-12-13, W2314, merged round G25): the caller's own Science library, emptied by them
+        ("POST", "/api/v1/science/library/delete-everything"): "deletes the caller's own library records only, once "
+                                                               "they type the sentence; moves nothing, ends no account",
         ("POST", "/api/v1/child-mode/guardian/{child}/withdraw"): "a guardian withdraws consent for its own made-up child (W1958); it ends that child's access, not the caller's",
         #  CHANGED ON PURPOSE (W1729, merged round M14, review 2, 2026-11-29; FU-1930)
         ("POST", "/api/v1/qep/consent/withdraw"): "withdraws the caller's own religious-data opt-in (W1729); it moves no money and ends nothing but that opt-in",
@@ -138226,7 +138229,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-12, W2323, merged round G33): H49, the Science Observatory (P10.17's HS-4), built and
     #  held as a gate (found by its id in test_g33_registers_); and H47 (CUS) is built now, its increments held behind it
     #  and the Owner's Gate-4 clearance (W2325, W2326)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 50)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-13, W2314, W2315, merged round G25): H50, the Science research library and the evidence
+    #  atlas (P10.15-P10.16's HS-3), built and held as a gate (found by its id in test_g25_registers_); H48 names the
+    #  dossier routes (P10.14, W2320)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 51)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -147004,8 +147010,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     #  review 2 (G15): the Science holds H46 (enquiry) and H48 (reviews) open for A and B only, as H16 above
     _was_g15 = _h1905.is_open
     #  CHANGED ON PURPOSE (2026-12-12, merged round G33): the Observatory's hold H49 opens for A and B only too
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G25): and the library's and atlas's hold H50
     monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
-        full["a"], full["b"])) if hid in ("H46", "H48", "H49") else _was_g15(hid, user))
+        full["a"], full["b"])) if hid in ("H46", "H48", "H49", "H50") else _was_g15(hid, user))
 
     def _g15_w1719_enquiry():
         eid = f"enq-{uuid.uuid4().hex[:16]}"
@@ -147036,6 +147043,30 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         from agentic_core.science import observatory as _ob_g33
         return _ob_g33.create_topic(full["a"] + "-id", None, question=f"w1719 a made-up topic {can}",
                                     terms=["w1719 made up"], providers=["crossref"])["id"]
+
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G25: W2314, W2320, W2321): A's library collection and a note on A's
+    #  span (made through the library module as A), A's dossier (assembled from A's own source as A), and A's record's
+    #  export through the deliverables route (A's collection), each read, changed or taken as B; A's file's bytes held
+    def _g25_w1719_collection():
+        from agentic_core.science import library as _lb_g25
+        return _lb_g25.create_collection(full["a"] + "-id", None, f"w1719 a made-up shelf {can}")["id"]
+
+    def _g25_w1719_note():
+        from agentic_core.science import library as _lb_g25
+        a = full["a"] + "-id"
+        sid = _ev2302w1719().add_source(a, None, {"title": f"w1719 a made-up source {can}"}, "entered_by_person")["id"]
+        spn = _ev2302w1719().add_span(a, None, sid, {"kind": "full_text"}, f"w1719 words {can}", "entered_by_person")
+        return _lb_g25.add_note(a, None, spn["id"], f"w1719 a made-up note {can}")["id"]
+
+    def _g25_w1719_dossier():
+        from agentic_core.science import dossier as _ds_g25
+        a = full["a"] + "-id"
+        sid = _ev2302w1719().add_source(a, None, {"title": f"w1719 a made-up source {can}"}, "entered_by_person")["id"]
+        return _ds_g25.make(a, None, "method", {"source_ids": [sid]})["id"]
+
+    PATHS_G25 = {"{source_id}": "src-0123456789abcdef"}
+    BODIES["/api/v1/science/library/collections/{collection_id}"] = {"name": "w1719 renamed"}
+    BODIES["/api/v1/science/library/notes/{note_id}"] = {"text": "w1719 made up"}
 
     BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
     BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
@@ -147257,6 +147288,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "review_id": (_g15_w1719_review, lambda i: f"/api/v1/science/reviews/{i}", lambda i: _ev2302w1719_file()),
         "topic_id": (_g33_w1719_topic, lambda i: f"/api/v1/science/observatory/topics/{i}",
                      lambda i: _ev2302w1719_file()),
+        "collection_id": (_g25_w1719_collection, lambda i: "/api/v1/science/library", lambda i: _ev2302w1719_file()),
+        "library_note_id": (_g25_w1719_note, lambda i: "/api/v1/science/library", lambda i: _ev2302w1719_file()),
+        "dossier_id": (_g25_w1719_dossier, lambda i: f"/api/v1/science/dossier/{i}", lambda i: _ev2302w1719_file()),
+        "science_record_id": (_g25_w1719_collection, lambda i: f"/api/v1/deliverables/science/{i}/export",
+                              lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -147290,7 +147326,7 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                              "review_gates": ["w1719-no-such-stage"]},
     })
     #  W1974 - a path's other parameter, filled (a domain page's name, a child mode feature)
-    PATHS = {"{page}": "care", "{feature}": _ca1974.FEATURE_IDS[0]}
+    PATHS = {"{page}": "care", "{feature}": _ca1974.FEATURE_IDS[0], **PATHS_G25}
     #  W1974 - the second person a kind is driven as, where it is not B (T: a review account in no circle)
     B_OF = {"event_id": "t"}
 

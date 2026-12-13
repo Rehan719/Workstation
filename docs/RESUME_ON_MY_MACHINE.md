@@ -618,6 +618,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
     (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
     you say nothing: none is admitted, and a held abstract is never stored.
+  - FU-2763 (G25, W3015): install Docling at Sitting 1 into its own worker site, place its layout files in the
+    worker's data folder, re-pin locks/worker/docling.txt and run test_w3015_ on made-up PDFs. Default if you say
+    nothing: Docling is refused as not installed and the plain reader stays the incumbent.
+  - FU-2764 (G25, W2320): the thirteen dossier types stand as built; you may rename them later (only you hold the
+    original thirteen). Default if you say nothing: they stay.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

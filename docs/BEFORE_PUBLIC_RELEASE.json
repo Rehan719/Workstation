@@ -205,8 +205,8 @@
    "status": "open"
   },
   {
-   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and, when built, dossiers",
-   "where": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, and a deliverable read; through _g15_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx)",
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and dossiers",
+   "where": "agentic_core/api/science.py (every route under /api/v1/science/reviews and /api/v1/science/dossier: the list, a review made, read and acted on, a deliverable read, a dossier made, read and made again; through _g15_hold and _g25_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx, components/science/ScienceDossier.tsx)",
    "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
    "built": true,
    "status": "open"
@@ -215,6 +215,13 @@
    "what": "the Science Observatory: a person's saved topics, run by hand or on the Owner's schedule switch",
    "where": "agentic_core/science/observatory.py and agentic_core/api/science.py /api/v1/science/observatory (hold H49); the second provider set answers only from the Owner's held copies (agentic_core/science/providers/held.py)",
    "condition": "the providers' terms rows read whole and current (or the Owner's held copies recorded with the licence they read), the notification kind's wording read by the Owner, and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the Science research library and the evidence atlas",
+   "where": "agentic_core/science/library.py, agentic_core/science/atlas.py and agentic_core/api/science.py /api/v1/science/library and /api/v1/science/atlas (hold H50); a PDF is read only through the one ingestion path (agentic_core/ingestion/api.py read_document)",
+   "condition": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, and the Owner's dated release",
    "built": true,
    "status": "open"
   },

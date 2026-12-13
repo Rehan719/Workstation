@@ -2362,17 +2362,19 @@
   {
    "id": "P10.14",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2320",
    "guards": [
+    "test_w2320_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.15",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2314",
    "guards": [
+    "test_w2314_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2380,8 +2382,9 @@
   {
    "id": "P10.16",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2315",
    "guards": [
+    "test_w2315_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2456,8 +2459,9 @@
   {
    "id": "P10.23",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2321",
    "guards": [
+    "test_w2321_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2469,7 +2473,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 3
   },
   {
    "id": "P10.25",
@@ -3383,11 +3387,12 @@
   {
    "id": "P15.17",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3015",
    "guards": [
+    "test_w3015_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.18",
@@ -4109,10 +4114,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H50",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 53,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 54,
   "docs/SCHOLAR_REVIEW_LIST.json": 20
  },
  "slices": [
@@ -4148,7 +4159,7 @@
   },
   {
    "id": "deliverables-and-specialists",
-   "routes": 13,
+   "routes": 14,
    "pages": 0
   },
   {
@@ -4243,7 +4254,7 @@
   },
   {
    "id": "science",
-   "routes": 39,
+   "routes": 57,
    "pages": 0
   },
   {
@@ -4253,7 +4264,7 @@
   },
   {
    "id": "synthesis-and-ingestion",
-   "routes": 10,
+   "routes": 13,
    "pages": 0
   },
   {
@@ -4263,7 +4274,7 @@
   }
  ],
  "census": {
-  "routes": 1045,
+  "routes": 1067,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4271,7 +4282,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 49,
+   "hold": 50,
    "layer": 7,
    "library": 591,
    "mcp_projection": 7,
@@ -4281,10 +4292,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 77,
-   "route": 1045,
+   "route": 1067,
    "route_group": 125,
    "step": 29,
-   "store": 236,
+   "store": 237,
    "volume": 1
   }
  },
@@ -4311,11 +4322,12 @@
   }
  },
  "retention": {
-  "rows": 236,
+  "rows": 237,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",
    "economy_obligations",
+   "ingestion_adapter",
    "mcp",
    "migration_bundles",
    "ops_diagnoses.json",
@@ -4818,7 +4830,10 @@
   },
   {
    "slice": "synthesis-and-ingestion",
-   "requirements": [],
+   "requirements": [
+    "P10.15",
+    "P15.17"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"

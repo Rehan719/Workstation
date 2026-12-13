@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 13,
-  "platform_op": 113
+  "platform_op": 115
  },
  "unclassified": 0,
  "sites": [
@@ -462,7 +462,7 @@
    "function": "_readable",
    "kind": "admin_reach",
    "n": 1,
-   "line": 72,
+   "line": 76,
    "class": "entity_record",
    "why": "a mandate is reached as its customer entity's records are"
   },
@@ -480,7 +480,7 @@
    "function": "promote_model",
    "kind": "admin_route",
    "n": 1,
-   "line": 1393,
+   "line": 1403,
    "class": "platform_op",
    "why": "a person's promotion of a local model to the platform's serving default (W2508, W3006): the platform's own models"
   },
@@ -489,7 +489,7 @@
    "function": "retire_model",
    "kind": "admin_route",
    "n": 1,
-   "line": 1535,
+   "line": 1545,
    "class": "platform_op",
    "why": "retiring a local model from the platform's estate (W3006: the promoted default needs capability.retire): the platform's own models"
   },
@@ -498,7 +498,7 @@
    "function": "_rigor_series",
    "kind": "everyone",
    "n": 1,
-   "line": 2181,
+   "line": 2191,
    "class": "platform_op",
    "why": "the administrator's own rigor monitor (values posted under no account); no business record"
   },
@@ -750,7 +750,7 @@
    "function": "gmp_add_signatory",
    "kind": "admin_route",
    "n": 1,
-   "line": 463,
+   "line": 481,
    "class": "platform_op",
    "why": "the GMP signatories' roster: the platform's administration"
   },
@@ -759,7 +759,7 @@
    "function": "_gmp_whose",
    "kind": "role_test",
    "n": 1,
-   "line": 505,
+   "line": 523,
    "class": "own_record",
    "why": "a person's own GMP science records, which belong to no entity"
   },
@@ -768,7 +768,7 @@
    "function": "_evidence_caller",
    "kind": "role_test",
    "n": 1,
-   "line": 574,
+   "line": 592,
    "class": "own_record",
    "why": "a person's own science evidence, which belongs to no entity"
   },
@@ -777,7 +777,7 @@
    "function": "pack_owner",
    "kind": "role_test",
    "n": 1,
-   "line": 155,
+   "line": 156,
    "class": "own_record",
    "why": "the Owner's own sole-trader pack on their own install"
   },
@@ -1103,7 +1103,7 @@
    "function": "_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 171,
+   "line": 198,
    "class": "platform_op",
    "why": "who may ask for a grant: an administrator, a person"
   },
@@ -1112,7 +1112,7 @@
    "function": "_other_board",
    "kind": "role_test",
    "n": 1,
-   "line": 276,
+   "line": 303,
    "class": "platform_op",
    "why": "whether another Board person exists to review an emergency access"
   },
@@ -1371,6 +1371,24 @@
    "why": "whether a held feature opens for an account: the platform's holds"
   },
   {
+   "file": "agentic_core/ingestion/api.py",
+   "function": "ingestion_adapter_compare",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 719,
+   "class": "platform_op",
+   "why": "compares the two document adapters on the administrator's own uploaded document (W3015): the platform's ingestion configuration, no business record is read"
+  },
+  {
+   "file": "agentic_core/ingestion/api.py",
+   "function": "ingestion_adapter_promote",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 735,
+   "class": "platform_op",
+   "why": "a person's promotion of the document adapter the platform reads with (W3015): the platform's own configuration, no business record is read"
+  },
+  {
    "file": "agentic_core/lab/record.py",
    "function": "may_read",
    "kind": "role_test",
@@ -1402,7 +1420,7 @@
    "function": "authorise",
    "kind": "admin_reach",
    "n": 1,
-   "line": 588,
+   "line": 602,
    "class": "entity_record",
    "why": "a customer business's bundle is an export of its records: an administrator who is not its owner has it only under a current grant, logged to the customer (G37, BM-18)"
   },
@@ -1420,7 +1438,7 @@
    "function": "_standing",
    "kind": "role_test",
    "n": 1,
-   "line": 223,
+   "line": 227,
    "class": "platform_op",
    "why": "whether a ratifier is still on the Board"
   },
@@ -1501,7 +1519,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1425,
+   "line": 1428,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1510,7 +1528,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1425,
+   "line": 1428,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }

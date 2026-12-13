@@ -135,6 +135,11 @@ HOOKS = {
     "science_reviews": ("a review run another person owns: the screener's account id taken out of each decision, "
                         "resolution, value, appraisal and GRADE row they entered (\"an erased account\"); every record "
                         "is kept with its owner (G15)", "the account's id", "agentic_core.science.review:erase_hook"),
+    #  G25 (W3015; P15.17): who promoted a document-ingestion adapter (the person's library, dossiers and notes go with
+    #  their evidence file, erased whole before the hooks)
+    "ingestion_adapter": ("the record of the ingestion adapter in use (ingestion/adapter.json): the account id of the "
+                          "person who promoted an adapter taken out (\"an erased account\"); the promotion is kept "
+                          "(G25)", "the account's id", "agentic_core.ingestion.api:erase_hook"),
     #  G37 (W3119, BM-18; P16.21): a bundle held on the server until it is fetched (an entity's or a person's) may hold
     #  the person's records, so every one held is removed; the person who asked for one makes it again
     "migration_bundles": ("the bundles held on the server until fetched (data/migration_bundles/, made or part made): "

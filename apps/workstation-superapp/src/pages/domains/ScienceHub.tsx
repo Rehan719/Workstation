@@ -19,6 +19,10 @@ import { ScienceObservatory } from '../../components/science/ScienceObservatory'
 import { ScienceReview } from '../../components/science/ScienceReview';
 import { ScienceRuns } from '../../components/science/ScienceRuns';
 import { ScienceVerify } from '../../components/science/ScienceVerify';
+//  G25 (W2314, W2315, W2320, W2321; P10.14-P10.16, P10.23) - the library in Manage, the atlas in Explore, dossiers in Review
+import { ScienceAtlas } from '../../components/science/ScienceAtlas';
+import { ScienceDossier } from '../../components/science/ScienceDossier';
+import { ScienceLibrary } from '../../components/science/ScienceLibrary';
 
 //  G15 (W2311) - the four tools are the Investigate tab (unchanged but for P10.1's labels); the five new tabs beside it
 //  are each a panel that reads its own route and, held, says so in the hold's words. The four keep their addresses.
@@ -137,15 +141,16 @@ export const ScienceHub: React.FC = () => {
               their signing. Its routes exist (/api/v1/science/gmp/...) and no screen calls them.
             </p>
             {activeTab === 'discover' ? <ScienceDiscover />
-            : activeTab === 'review' ? <ScienceReview />
-            : activeTab === 'explore' ? (<div className="space-y-6"><ScienceExplore /><ScienceIncrements /></div>)
+            : activeTab === 'review' ? (<div className="space-y-6"><ScienceReview /><ScienceDossier /></div>)
+            : activeTab === 'explore' ? (<div className="space-y-6"><ScienceExplore /><ScienceAtlas /><ScienceIncrements /></div>)
             : activeTab === 'verify' ? <ScienceVerify />
             : activeTab === 'manage' ? (
               <div className="space-y-6">
-                <p data-testid="science-manage" className="text-xs text-slate-500">
-                  Manage: your Science library (P10.15) is not built yet (merged round G25). Your sources, spans and claims
-                  are kept in your evidence store; each opens by its id in the Discover tab's evidence browser.
+                <p data-testid="science-manage" className="text-xs text-ink-muted">
+                  Manage: your Science library, private to you. Your sources, spans and claims are kept in your
+                  evidence store; each opens by its id in the Discover tab's evidence browser.
                 </p>
+                <ScienceLibrary />
                 <ScienceObservatory />
               </div>
             ) : activeTab === 'hypothesis' ? (
