@@ -154,6 +154,11 @@ HOOKS = {
     "economy_funding": ("an entity's funding records: the account id of who recorded a state or a certificate taken out "
                         "(\"an erased account\"); every record is kept with its entity (W1805, merged round G30)",
                         "the account's id", "agentic_core.economy.funding:erase_hook"),
+    #  merged round G50 (W1912, W1913; P6.6 clauses 3-5; FU-1935): an adult's private reflection and worship records
+    "reflection_private": ("an adult's private writing, their words on the Fitrah aid and their deeds log "
+                           "(data/reflection_private/, one file per account): the file removed whole, being theirs "
+                           "alone; no entity is touched (G50)", "the account's id",
+                           "agentic_core.religious_domain.reflection.writing:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

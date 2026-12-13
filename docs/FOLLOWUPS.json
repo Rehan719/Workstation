@@ -29491,8 +29491,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1912",
       "note": "",
       "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): adult private reflection is admitted as a plan item after FU-1838; until it is chartered this row on P5.17, the Quran platform's item, holds it",
       "tier": 3,
@@ -29501,7 +29501,12 @@
         "file": "agentic_core/religious_domain/api.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G50 (W1912): an adult's private writing (GET and POST /api/v1/qep/reflection/writing) is kept only after sign-in and the opt-in, in one private file per account read only by that account, exportable whole (GET /api/v1/qep/reflection/mine/export) and deletable (one entry, or everything: DELETE /api/v1/qep/reflection/mine), erased with the account through the one erasure journal's hook row reflection_private; held by test_w1912_ in integration_tests/test_g50_worship.py, blinds red (S/plan/g50.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1936",
@@ -45019,10 +45024,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1913",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.6)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.6)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G50 (W1912: P6.6 clauses 3-4; W1913: clauses 5-6), each with its row, guard (test_w1912_, test_w1913_ and test_g50_ in integration_tests/test_g50_worship.py) and blinds seen red (S/plan/g50.blinds.md); H13 sited and H51-H54 added and sited in docs/HOLDS_REGISTER.json. The content each part shows waits on outside parties and fails closed meanwhile: FU-2855 (a licensed source of duas), FU-2856 (the sources and the named scholar's records), FU-2857 (the methods' numbers checked), FU-2858 (the vision's form) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2827",
@@ -45527,6 +45537,98 @@
       "note": "",
       "tier": 2,
       "slot_source": "G26 places it on P17.33 (the Collaboration Centre), where the reviewers read the protocol states"
+    },
+    {
+      "id": "FU-2855",
+      "title": "No licensed source of duas is recorded, so the duas of P6.6 clause 5 fail closed",
+      "why": "Found in G50 (W1913): duas come only from a licensed source of duas recorded in docs/SOURCES.json (row duas-licensed-source) with its file pinned by sha256, and none exists; religious_domain/worship/duas.py shows no dua and says so (NO_SOURCE), and no dua is written or bundled. ACCEPT: the Owner names and licenses a source of duas, a person reads its terms and records the row current with the file's pin and its format, a reader of that format is built (duas.py source_state answers NO_READER until then) and a scholar on the roster confirms it; until then none is shown.",
+      "source": "G50",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/religious_domain/worship/duas.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G50's own find: content only the Owner (and a named scholar or licensor) can supply"
+    },
+    {
+      "id": "FU-2856",
+      "title": "The reflection prompts, the Fitrah aid's aspect list, the topics of ayat and the rights and relationships guidance are empty until a named source and scholar supply them",
+      "why": "Found in G50 (W1912, W1913): prompts.PROMPTS, fitrah.ASPECTS, duas.TOPICS and guidance.GUIDANCE are empty (no source has been named and read, and no scholar has supplied the Fitrah aid's aspect list), so each part says its list is empty; each record is shown only in the exact words a scholar on the roster approved at its versioned key, and the roster is empty (H09). ACCEPT: the Owner names the sources and the scholar who supplies the aspect list; a person enters each record word for word with where it is taken from; a rostered scholar approves each; test_g50's legs then see an approved record shown and a changed one withheld on the real store.",
+      "source": "G50",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/religious_domain/reflection/prompts.py",
+        "agentic_core/religious_domain/reflection/fitrah.py",
+        "agentic_core/religious_domain/worship/duas.py",
+        "agentic_core/religious_domain/worship/guidance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G50's own find: content only the Owner (and a named scholar or licensor) can supply"
+    },
+    {
+      "id": "FU-2857",
+      "title": "The prayer-time methods' numbers are entered as they are commonly given for each body, and no person has checked each against its body's own publication",
+      "why": "Found in G50 (W1913): religious_domain/worship/prayer_times.py METHODS names five calculation methods (Muslim World League, ISNA, the Egyptian General Authority of Survey, Umm al-Qura, Karachi) with their Fajr and Isha angles or minutes, and two Asr rules; the device's arithmetic (lib/prayerTimes.ts) is held to the reference by test_g50, but the numbers were not read from each body's page (nothing connects outward). Until then the route's answer says so (prayer_times.CONFIRMED: not yet checked against each body's own publication; G50 review 2 corrected a sentence that said they were entered as the bodies publish them). ACCEPT: a person reads each body's published parameters and records the source rows in docs/SOURCES.json; a scholar confirms the list (H52's release condition); the methods name their rows.",
+      "source": "G50",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/religious_domain/worship/prayer_times.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G50's own find (W1913; P6.6 clause 5)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2858",
+      "title": "The Fitrah aid's vision's form is built from P6.6 clause 4's words alone: the vision's own text of the form is not in the tree",
+      "why": "Found in G50 (W1912): P6.6 clause 4 asks for the aid in its self-report form and the vision's form; the vision names the form but does not lay it out: docs/WORKSTATION_IDBO_WHOLE_VISION.md feature 10 describes a 99-aspect Fitrah Spectrum mapped to the Divine Attributes, and ruling A.9.5 allows it only as a self-reported reflection aid in the learner's own words, with the Ayah -> Attribute chain offered as material for reflection, never a diagnosis (G50 review 2 corrected this row's first text, which said no tracked document describes it). religious_domain/reflection/fitrah.py builds the form as looking back over the learner's own words on each aspect, side by side in the order written, exactly as written, with nothing compared, measured or summarised (X7); it does not map aspects to the Divine Attributes or offer the Ayah -> Attribute chain, which would be the named scholar's records. ACCEPT: the Owner confirms this reading of the vision's form, or the form gains the Attribute mapping and the Ayah -> Attribute material as the named scholar's approved records; fitrah.FORMS is checked against it.",
+      "source": "G50",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/religious_domain/reflection/fitrah.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G50's own find (W1912; P6.6 clause 4)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2859",
+      "title": "A self-service delete of everything is not journalled, so a restore of the data disk brings the deleted records back",
+      "why": "Found in G50 review 1 (W1912): DELETE /api/v1/qep/reflection/mine removes an adult's private reflection file whole, but only a person's whole erasure (auth/erase_person.py) appends to the one erasure journal that a restore replays before serving (P8.13 clause 3, MQ10); a restore of the data disk, or of a verified snapshot, made before the delete brings the file back. The same is true of every store's self-service delete (a person deleting their own kept rows, notes or writing in any other store), so this is platform-wide, not G50's. Owning round: none. A08 (merged round G06, W2114, P8.13) journals only a person's erasure and is done, and no round in the merged plan journals a self-service delete; whether such a delete must survive a restore widens MQ10 (ruled 4 Dec for erasures only), which is the Owner's to rule before a round is chartered. ACCEPT: the Owner rules whether self-service deletes survive a restore; if yes, a chartered round has each self-service delete-everything (and each delete the Owner names) append a journal line that the restore replay removes again before serving, with a guard driving a made-up adult's delete-everything after a snapshot staying deleted after the restore; if no, the ruling is recorded and the privacy notice says a restore can bring back deleted records.",
+      "source": "G50 review 1",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/auth/erase_person.py",
+        "agentic_core/religious_domain/reflection/writing.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "no round owns it: A08 (G06, P8.13) journals only a person's erasure and is done, and no round in the merged plan journals a self-service delete; it waits on the Owner widening MQ10 before a round is chartered"
     }
   ],
   "routes": [

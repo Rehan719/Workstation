@@ -20,6 +20,7 @@ from fastapi import HTTPException
 PROFILE_WORDS = "delete my profile"
 HISTORY_WORDS = "clear all"
 RECORD_WORDS = "delete my record"
+REFLECTION_WORDS = "delete my records"        # G50 review 2: an adult's private reflection and worship records
 
 #  "METHOD path" -> the parameter, what is typed back, the page that asks (through AskPerson, unless `asks` names the
 #  page's own type-back control), and who entered the row and when
@@ -57,6 +58,11 @@ IRREVERSIBLE_ACTS = {
         "param": "confirm", "typed": "the source's name as the library draws it (its title, else its first identifier)",
         "page": "components/science/ScienceLibrary.tsx",
         "by": "W2314 (merged round G25; entered in this list by the fix of PR 482's CI)", "on": "2026-12-13"},
+    #  G50 (W1912): every private record of an adult's (writing, the Fitrah aid's words, the deeds log), the file removed
+    #  whole and nothing kept to restore it
+    "DELETE /api/v1/qep/reflection/mine": {
+        "param": "confirm", "typed": REFLECTION_WORDS, "page": "components/qep/Reflection.tsx",
+        "by": "G50 (W1912; entered in this list by G50 review 2)", "on": "2026-12-13"},
 }
 
 #  every other mounted DELETE: why it is not asked by name here (an undoable act, or a row that carries it)
@@ -79,6 +85,9 @@ NOT_YET_ASKED = {
     "DELETE /api/v1/qep/circle/word-notes/{word_note_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": "a placement cleared is placed again (ids only)",
     "DELETE /api/v1/qep/notes/{note_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
+    "DELETE /api/v1/qep/reflection/fitrah/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
+    "DELETE /api/v1/qep/reflection/writing/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
+    "DELETE /api/v1/qep/worship/deeds/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/wellbeing/entries/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/wellbeing/entries/{entry_id}/share": "a share ended is shared again by its owner",
 }

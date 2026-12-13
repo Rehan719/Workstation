@@ -5277,6 +5277,29 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "reflection_private",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/reflection/writing.py:_dir"
+   ],
+   "lives": [
+    "reflection_private/*"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the holds \"reflection prompts and an adult's private writing\", \"the Fitrah reflection aid\" and \"prayer times calculated on the device and the private deeds log\"; H51, H13, H52): nothing is kept with sign-in off (FU-1935: stored only after sign-in) or before the learner's opt-in, so the retention drive's made-up person writes nothing here; G50's guard opens it in its own process and drives the erasure's hook row \"reflection_private\"",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"reflection_private\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/religious_domain/reflection/writing.py erase_hook): the adult's file removed whole (it is theirs alone); the adult's own DELETE /api/v1/qep/reflection/mine removes it too",
+    "key": "the account's id (the file is named by a digest of it)"
+   },
+   "holds": "per adult account, one file named by a digest of its account id: their private writing (their own words, with an approved prompt's id when it answers one), their own words on the Fitrah aid's aspects (an aspect's id and version) and their deeds log (a day and their own words), each with when it was written; the review mark for a review account; no score, count, rank or anything inferred",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

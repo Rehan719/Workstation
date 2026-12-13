@@ -397,6 +397,83 @@
    "nature": "not classified"
   },
   {
+   "id": "route:DELETE /api/v1/qep/reflection/fitrah/{entry_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#DELETE /api/v1/qep/reflection/fitrah/{entry_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census entry_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "DELETE /api/v1/qep/reflection/fitrah/{entry_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:DELETE /api/v1/qep/reflection/mine",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#DELETE /api/v1/qep/reflection/mine",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "DELETE /api/v1/qep/reflection/mine",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:DELETE /api/v1/qep/reflection/writing/{entry_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#DELETE /api/v1/qep/reflection/writing/{entry_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census entry_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "DELETE /api/v1/qep/reflection/writing/{entry_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:DELETE /api/v1/qep/worship/deeds/{entry_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#DELETE /api/v1/qep/worship/deeds/{entry_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census entry_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "DELETE /api/v1/qep/worship/deeds/{entry_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:DELETE /api/v1/resources/compositions/{cid}",
    "kind": "route",
    "owner": "agentic_core.api.resource_fabric",
@@ -7111,6 +7188,82 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/qep/reflection/fitrah",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/reflection/fitrah",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/reflection/fitrah",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/reflection/mine/export",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/reflection/mine/export",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/reflection/mine/export",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/reflection/prompts",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/reflection/prompts",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/reflection/prompts",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/reflection/writing",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/reflection/writing",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/reflection/writing",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/qep/status",
    "kind": "route",
    "owner": "agentic_core.religious_domain.api",
@@ -7273,6 +7426,85 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/translation/{surah_number}/{ayah_number}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/worship/deeds",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/worship/deeds",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/worship/deeds",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/worship/duas",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/worship/duas",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census topic_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/worship/duas",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/worship/guidance",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/worship/guidance",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/worship/guidance",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/worship/prayer-times",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#GET /api/v1/qep/worship/prayer-times",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/worship/prayer-times",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -17487,6 +17719,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/qep/reflection/fitrah",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#POST /api/v1/qep/reflection/fitrah",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/reflection/fitrah",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/reflection/writing",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#POST /api/v1/qep/reflection/writing",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/reflection/writing",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/qep/sourced-search",
    "kind": "route",
    "owner": "agentic_core.religious_domain.sourced_search",
@@ -17571,6 +17837,23 @@
    "effective": "not measured",
    "native": "fully native",
    "native_basis": "NEEDS_NO_CLASS: religion: kept by ruling (the Owner's ruling 4 of 2026-11-27): religious content is not sent outside the platform",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/worship/deeds",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#POST /api/v1/qep/worship/deeds",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/worship/deeds",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
    "nature": "not classified"
   },
   {
@@ -28225,13 +28508,14 @@
   {
    "id": "hold:H13",
    "kind": "hold",
-   "owner": "docs/HOLDS_REGISTER.json",
+   "owner": "agentic_core/religious_domain/reflection/__init__.py",
    "what": "the Fitrah reflection aid",
    "sources": [
-    "docs/HOLDS_REGISTER.json#H13"
+    "docs/HOLDS_REGISTER.json#H13",
+    "agentic_core/religious_domain/reflection/__init__.py#_holds.is_open(\"H13\", u)"
    ],
-   "exists": false,
-   "reached": "not reached",
+   "exists": true,
+   "reached": "agentic_core/religious_domain/reflection/routes.py (GET and POST /api/v1/qep/reflection/fitrah, DELETE /api/v1/qep/reflection/fitrah/{entry_id}), read by components/qep/Reflection.tsx, mounted once in components/QEPStudio.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -28855,6 +29139,74 @@
    ],
    "exists": true,
    "reached": "agentic_core/api/science.py (every route under /api/v1/science/library: the library read, a collection made, changed and deleted, an import, a source entered by its DOI or PMID, a PDF read through the one ingestion path, a note made and edited, a source deleted and everything deleted; and GET /api/v1/science/atlas; through _g25_hold), and a collection's export, GET /api/v1/deliverables/science/{record_id}/export (agentic_core/api/deliverables.py); read by pages/domains/ScienceHub.tsx's Manage tab (components/science/ScienceLibrary.tsx) and Explore tab (components/science/ScienceAtlas.tsx)",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H51",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/reflection/__init__.py",
+   "what": "reflection prompts and an adult's private writing",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H51",
+    "agentic_core/religious_domain/reflection/__init__.py#_holds.is_open(\"H51\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/reflection/prompts, GET and POST /api/v1/qep/reflection/writing, DELETE /api/v1/qep/reflection/writing/{entry_id}), read by components/qep/Reflection.tsx, mounted once in components/QEPStudio.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H52",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/reflection/__init__.py",
+   "what": "prayer times calculated on the device and the private deeds log",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H52",
+    "agentic_core/religious_domain/reflection/__init__.py#_holds.is_open(\"H52\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/prayer-times: the named methods only; GET and POST /api/v1/qep/worship/deeds, DELETE /api/v1/qep/worship/deeds/{entry_id}), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H53",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/reflection/__init__.py",
+   "what": "duas and ayat by a topic the learner chooses, from a licensed source",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H53",
+    "agentic_core/religious_domain/reflection/__init__.py#_holds.is_open(\"H53\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/duas), its ayat drawn by components/qep/QuotedText.tsx through GET /api/v1/quran/quotes (W1956's renderer, H34), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H54",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/reflection/__init__.py",
+   "what": "rights and relationships guidance as scholar-approved texts",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H54",
+    "agentic_core/religious_domain/reflection/__init__.py#_holds.is_open(\"H54\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/guidance), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -36442,7 +36794,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 367 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 369 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -36599,6 +36951,7 @@
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
@@ -36606,6 +36959,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
@@ -45381,7 +45735,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 632 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 636 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45677,6 +46031,8 @@
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx",
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx",
     "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReviewMap.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
@@ -45688,6 +46044,8 @@
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx",
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Worship.tsx",
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx",
@@ -49057,7 +49415,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 381 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 384 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49221,6 +49579,7 @@
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
@@ -49228,6 +49587,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
@@ -49244,6 +49604,7 @@
     "apps/workstation-superapp/src/lib/navRegistry.test.ts",
     "apps/workstation-superapp/src/lib/onDeviceSpeech.test.ts",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
+    "apps/workstation-superapp/src/lib/prayerTimes.test.ts",
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
     "apps/workstation-superapp/src/lib/session.test.ts",
@@ -51088,7 +51449,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 142 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 150 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51249,10 +51610,18 @@
     "agentic_core/religious_domain/immersive/palace.py",
     "agentic_core/religious_domain/memorisation_extras/__init__.py",
     "agentic_core/religious_domain/recitation_scoring/__init__.py",
+    "agentic_core/religious_domain/reflection/__init__.py",
+    "agentic_core/religious_domain/reflection/fitrah.py",
+    "agentic_core/religious_domain/reflection/prompts.py",
+    "agentic_core/religious_domain/reflection/routes.py",
+    "agentic_core/religious_domain/reflection/writing.py",
     "agentic_core/religious_domain/roles.py",
     "agentic_core/religious_domain/sourced_search.py",
     "agentic_core/religious_domain/study_companion/api.py",
     "agentic_core/religious_domain/subject_screen.py",
+    "agentic_core/religious_domain/worship/deeds.py",
+    "agentic_core/religious_domain/worship/duas.py",
+    "agentic_core/religious_domain/worship/guidance.py",
     "agentic_core/route_inventory.py",
     "agentic_core/sandbox/reviewer.py",
     "agentic_core/science/hazard.py",
@@ -61703,6 +62072,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:reflection_private",
+   "kind": "store",
+   "owner": "agentic_core/religious_domain/reflection/writing.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#reflection_private"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/religious_domain/reflection/writing.py:_dir"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:request_log.jsonl",
    "kind": "store",
    "owner": "agentic_core/sandbox_request_log.py",
@@ -68035,6 +68435,7 @@
      "route_group:agentic_core/religious_domain/immersive/palace.py",
      "route_group:agentic_core/religious_domain/memorisation_extras/__init__.py",
      "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py",
+     "route_group:agentic_core/religious_domain/reflection/routes.py",
      "route_group:agentic_core/religious_domain/sourced_search.py",
      "store:hifz_progress",
      "store:qep_gamification",
@@ -68341,6 +68742,46 @@
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/religious_domain/recitation_scoring/__init__.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/religious_domain/reflection/routes.py",
+   "kind": "route_group",
+   "owner": "agentic_core.religious_domain.reflection.routes",
+   "what": "12 route path(s) whose handlers are written in agentic_core/religious_domain/reflection/routes.py",
+   "sources": [
+    "agentic_core/religious_domain/reflection/routes.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/religious_domain/reflection/__init__.py",
+     "module:agentic_core/religious_domain/reflection/fitrah.py",
+     "module:agentic_core/religious_domain/reflection/prompts.py",
+     "module:agentic_core/religious_domain/reflection/writing.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "module:agentic_core/religious_domain/worship/deeds.py",
+     "module:agentic_core/religious_domain/worship/duas.py",
+     "module:agentic_core/religious_domain/worship/guidance.py",
+     "module:agentic_core/religious_domain/worship/prayer_times.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/religious_domain/reflection/routes.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -77463,6 +77904,7 @@
      "agentic_core/religious_domain/passages.py",
      "agentic_core/religious_domain/quran_foundation.py",
      "agentic_core/religious_domain/recitation_scoring/__init__.py",
+     "agentic_core/religious_domain/reflection/routes.py",
      "agentic_core/religious_domain/roles.py",
      "agentic_core/religious_domain/sourced_search.py",
      "agentic_core/religious_domain/study_companion/__init__.py",
@@ -77972,6 +78414,67 @@
     "stores": []
    },
    {
+    "file": "agentic_core/religious_domain/reflection/__init__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/study_companion/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/reflection/fitrah.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/reflection/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/reflection/prompts.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/reflection/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/reflection/routes.py",
+    "is": "route_group:agentic_core/religious_domain/reflection/routes.py",
+    "imports": [
+     "agentic_core/api/_irreversible.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/reflection/fitrah.py",
+     "agentic_core/religious_domain/reflection/prompts.py",
+     "agentic_core/religious_domain/reflection/writing.py",
+     "agentic_core/religious_domain/roles.py",
+     "agentic_core/religious_domain/worship/deeds.py",
+     "agentic_core/religious_domain/worship/duas.py",
+     "agentic_core/religious_domain/worship/guidance.py",
+     "agentic_core/religious_domain/worship/prayer_times.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/reflection/writing.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/immersive/palace.py",
+     "agentic_core/religious_domain/reflection/prompts.py"
+    ],
+    "stores": [
+     "store:reflection_private"
+    ]
+   },
+   {
     "file": "agentic_core/religious_domain/rendering_fetch.py",
     "is": null,
     "imports": [
@@ -78079,6 +78582,41 @@
    },
    {
     "file": "agentic_core/religious_domain/tajwid/coach.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/worship/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/worship/deeds.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/worship/duas.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/religious_domain/reflection/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/worship/guidance.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/reflection/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/worship/prayer_times.py",
     "is": null,
     "imports": [],
     "stores": []

@@ -1417,7 +1417,7 @@
     "test_w1829_",
     "test_w1951_"
    ],
-   "open_rows": 7
+   "open_rows": 6
   },
   {
    "id": "P5.18",
@@ -1579,9 +1579,12 @@
    "guards": [
     "test_w1826_",
     "test_w1911_",
-    "test_w1949_"
+    "test_w1912_",
+    "test_w1913_",
+    "test_w1949_",
+    "test_w1956_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.7",
@@ -4353,7 +4356,7 @@
   },
   {
    "id": "H13",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4578,11 +4581,35 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H51",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H52",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H53",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H54",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
   "docs/BEFORE_PUBLIC_RELEASE.json": 54,
-  "docs/SCHOLAR_REVIEW_LIST.json": 20
+  "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
   {
@@ -4707,7 +4734,7 @@
   },
   {
    "id": "religion",
-   "routes": 108,
+   "routes": 123,
    "pages": 0
   },
   {
@@ -4732,7 +4759,7 @@
   }
  ],
  "census": {
-  "routes": 1073,
+  "routes": 1088,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4740,7 +4767,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 50,
+   "hold": 54,
    "layer": 7,
    "library": 591,
    "mcp_projection": 7,
@@ -4752,10 +4779,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1073,
-   "route_group": 126,
+   "route": 1088,
+   "route_group": 127,
    "step": 29,
-   "store": 241,
+   "store": 242,
    "volume": 1
   }
  },
@@ -4782,7 +4809,7 @@
   }
  },
  "retention": {
-  "rows": 241,
+  "rows": 242,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",
@@ -4798,6 +4825,7 @@
    "ops_verifications.json",
    "org_g17",
    "org_g28",
+   "reflection_private",
    "science_reviews",
    "vsb_assurance"
   ]

@@ -652,6 +652,18 @@
   {
    "glob": "integration_tests/fixtures/migration/make.py",
    "why": "merged round G39 (W3117, W3016): the fixture maker, the one writer of the named products' fixtures and the separate services' recordings from invented records; a loop that could edit it could put a real-looking person in a fixture"
+  },
+  {
+   "glob": "agentic_core/religious_domain/reflection/__init__.py",
+   "why": "the gate of reflection and worship for adults (G50; P6.6 clauses 3-6): each hold found by its `what`, never a child, the fixed records shown only as a scholar on the roster approved them; a loop that could edit it could open a held religious feature or show an unapproved prompt"
+  },
+  {
+   "glob": "agentic_core/religious_domain/reflection/writing.py",
+   "why": "an adult's private writing, Fitrah words and deeds log (G50; FU-1935): kept only after sign-in and the opt-in, read only by their own account, removed whole by the erasure's hook row; a loop that could edit it could let another account read them"
+  },
+  {
+   "glob": "agentic_core/religious_domain/reflection/fitrah.py",
+   "why": "the Fitrah reflection aid (G50; P6.6 clause 4; H13): a named scholar's approved aspects only, the learner's own words, never a score (X7); a loop that could edit it could add a measure of a person"
   }
  ],
  "settings": [

@@ -138393,7 +138393,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-13, W2314, W2315, merged round G25): H50, the Science research library and the evidence
     #  atlas (P10.15-P10.16's HS-3), built and held as a gate (found by its id in test_g25_registers_); H48 names the
     #  dossier routes (P10.14, W2320)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 51)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-14, merged round G50: W1912, W1913; P6.6 clauses 3-6): H51 (reflection prompts and an
+    #  adult's private writing), H52 (prayer times on the device and the deeds log), H53 (duas and ayat by topic) and H54
+    #  (rights and relationships guidance), built and held as gates (found by their `what` in test_g50_registers_); H13
+    #  (the Fitrah aid) is sited by the same round
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 55)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -138423,6 +138427,15 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items() if r_.get("what") in (
                         "the search of the sourced text", "the companion on the Quran pages and spoken navigation"))
                 == [True, True]) or (
+                #  CHANGED ON PURPOSE (2026-12-14, merged round G50: W1912, W1913; P6.6 clauses 3-6): reflection and
+                #  worship's gate, its five holds found by `what` (ids shift at integration)
+                p.as_posix().endswith("religious_domain/reflection/__init__.py") and sorted(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items() if r_.get("what") in (
+                        "reflection prompts and an adult's private writing", "the Fitrah reflection aid",
+                        "prayer times calculated on the device and the private deeds log",
+                        "duas and ayat by a topic the learner chooses, from a licensed source",
+                        "rights and relationships guidance as scholar-approved texts"))
+                == [True] * 5) or (
                 #  CHANGED ON PURPOSE (2026-12-05, W2204): the channels' gate (merged round R03, P9.4), its
                 #  hold found by `what` (ids shift at integration)
                 p.as_posix().endswith("agentic_core/api/comms.py") and any(
@@ -156807,7 +156820,11 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
              #  found showing sourced Arabic (the religion hub's research results, the children's memorisation practice
              #  and teaching aids), each node aria-hidden with its label just before it
              "pages/domains/ReligionHub.tsx": 1, "pages/children/MemorisationPractice.tsx": 1,
-             "pages/children/TeachingAids.tsx": 1}
+             "pages/children/TeachingAids.tsx": 1,
+             #  CHANGED ON PURPOSE (2026-12-14, merged round G50: W1912, W1913; P6.6 clauses 3-6, "W1826's voicing guard
+             #  (extended)"): reflection draws no Arabic node of its own; worship draws one, a dua's Arabic from its
+             #  licensed source (none yet), aria-hidden with its label before it (a topic's ayat go through QuotedText)
+             "components/qep/Reflection.tsx": 0, "components/qep/Worship.tsx": 1}
     for rel, n in pages.items():
         t = (app / rel).read_text(encoding="utf-8")
         nodes = [m for m in tag_re.finditer(t) if "font-arabic" in m.group(0) or 'lang="ar"' in m.group(0)]
@@ -176503,7 +176520,8 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     by_what = {r["what"]: r for r in reg}
     assert len(by_what) == len(reg)
     rel = [r for r in reg if r.get("delivery") == H.DELIVERY_RELIGIOUS]
-    assert len(rel) == 18 and all(H.religious_delivery(r) for r in rel), [r["what"][:40] for r in rel]
+    #  CHANGED ON PURPOSE (2026-12-14, merged round G50: W1912, W1913): four more religious deliveries (H51-H54)
+    assert len(rel) == 22 and all(H.religious_delivery(r) for r in rel), [r["what"][:40] for r in rel]
     #  review 1: the quoting gate (its site decides for a signed-in account only) says its floor with sign-in off
     assert all(r["held_text"] == H.held_text_for(r) for r in rel)
     signed_only = [r["what"] for r in rel if r["held_text"] == H.DELIVERED_TEXT_SIGNED_IN]
@@ -181600,7 +181618,9 @@ _D03_STATES = ("Loading", "Refreshing", "Empty", "Unavailable", "Denied", "Simul
                "Blocked", "ErrorState")
 #  the Qur'anic text's own font and line-height classes, and its lang attributes, in QEP's files (read at the base of
 #  D03, 6 Dec 2026): this round touches none of them (W2405 L3)
-_D03_QEP_DIGEST = "2ed583f993c480bd0b3067e7605e35f8560578be1e8827e00fb92c7dcc1ef307"
+#  CHANGED ON PURPOSE (2026-12-14, merged round G50: W1913): components/qep/Worship.tsx's one Arabic node (a dua's
+#  Arabic from its licensed source, none yet): lang="ar" dir="rtl" font-arabic, the same classes as the studio's
+_D03_QEP_DIGEST = "d12261923a7cd3e414095695d0a050a11fd71952176480177f5dc31f390998ba"
 
 
 def _d03_tags(text, name):
@@ -189218,6 +189238,8 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/religious_domain/authored_lessons/tracks.py": 1,
     "agentic_core/religious_domain/circle.py": 1,
     "agentic_core/religious_domain/circle_extras/gate.py": 1,
+    #  G50 (W1912, W1913): reflection and worship's one gate (each hold by its `what`), the Owner's dated release first
+    "agentic_core/religious_domain/reflection/__init__.py": 1,
     "agentic_core/religious_domain/immersive/articulation.py": 1,
     "agentic_core/religious_domain/immersive/palace.py": 1,
     "agentic_core/religious_domain/screening.py": 1,

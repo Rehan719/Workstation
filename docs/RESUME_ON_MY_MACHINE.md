@@ -631,6 +631,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
     Default if you say nothing: both stay off and their adapters run on recordings only.
+  - FU-2855 (G50, W1913): no licensed source of duas exists; name and license one and have its docs/SOURCES.json
+    row entered with its file's pin. Default if you say nothing: no dua is shown, and the page says why.
+  - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
+    topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
+    each list says it is empty.
+  - FU-2859 (G50 review 1; platform-wide): a person's own delete of everything is not journalled, so a disk restore
+    brings it back (only a whole erasure is replayed); rule whether self-service deletes survive a restore. Default
+    if you say nothing: a restore can bring back what a person deleted themselves.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
