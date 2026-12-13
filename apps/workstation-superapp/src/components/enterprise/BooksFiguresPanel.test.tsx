@@ -47,7 +47,7 @@ describe("BooksFiguresPanel, rendered against the books route's own answers", ()
   it('a failed read is said, never drawn as empty books', async () => {
     serve({ detail: 'VSB x not found.' }, 404);
     render(<BooksFiguresPanel vsbId={captured.vsb_id} />);
-    expect((await screen.findByTestId('books-unread')).textContent).toContain('HTTP 404');
+    await waitFor(() => expect(screen.getByTestId('books-unread').textContent).toContain('HTTP 404'));
     expect(screen.queryByTestId('books-figures')).toBeNull();
   });
 });

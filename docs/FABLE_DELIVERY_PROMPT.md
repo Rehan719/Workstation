@@ -8405,7 +8405,7 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       forecast, none added across labels, what could not be read said as not read), with their routes in
       api/economy.py and EntityBooksView.tsx with three panels on the entity's page. Guards test_w1805_ and
       test_w1806_ (integration_tests/test_g30_books.py), the ACCEPT's drive among them; blinds in the round's notes.
-      The item stays open for its row FU-2039 (the 2026 to 2027 pages, once GOV.UK publishes them).
+      The item stays open for its row FU-2039 (the government's 2026 to 2027 pages, once published).
  P5.10 [chartered W676 · the OWNER supplied eight external documents on 2026-10-12 asking for an integrated
       quality, R&D and production capability; they are assessed in docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md
       section 22; their vocabulary, modes, risk classes and control states are NOT adopted; CHARTERED on the

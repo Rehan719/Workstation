@@ -26,7 +26,7 @@ A business's finance history arrives as RECORDS of its past, kept under the mand
 
 NEVER economy/ledger.py, NEVER WST: no module under migration/ imports agentic_core.economy or the people pay run
 (a static guard over every module of the folder), and the ledger's one posting function refuses any posting whose
-source is a migration's (economy/ledger.py posting_refusal: the runtime guard). REAL_MONEY_ENABLED is never read
+source is a migration's (economy/ledger.py posting_refusal: the runtime guard). The real-money switch is never read
 here, as permission or otherwise. Every finance view says NOT_REVIEWED until a person records a professional's
 review (reconcile.py). Only the mandate's representative (a person) imports; a reader reaches the records as the
 crosswalk's reach allows (the representative, or an administrator under a current grant). Nothing here pays,
