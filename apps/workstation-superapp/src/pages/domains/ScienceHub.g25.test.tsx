@@ -98,7 +98,7 @@ describe('ScienceHub G25: the library, the atlas and dossiers', () => {
     fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: col.name } });
     expect(choose.disabled).toBe(false);
     fireEvent.click(choose);
-    expect((await screen.findByTestId('library-said')).textContent).toBe('Deleted. the collection only.');
+    await waitFor(() => expect(screen.getByTestId('library-said').textContent).toBe('Deleted. the collection only.'));
     expect(fn.mock.calls.some(([u, init]) => u === colUrl && (init as RequestInit)?.method === 'DELETE')).toBe(true);
     fireEvent.click(screen.getAllByTestId('library-item-delete')[0]);
     fireEvent.click(screen.getByTestId('ask-choose-keep'));
