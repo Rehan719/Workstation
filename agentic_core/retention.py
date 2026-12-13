@@ -1392,6 +1392,9 @@ KEPT = {
                         "asker's name on an allocation or a request is replaced, W3102 review 2)"),
     "the UEG chain": "a hash chain: an entry removed breaks it (verify_chain still verifies; its count does not fall)",
     "the native AI log": "ueg_native_ai.log is a hash chain too: a line removed breaks it",
+    "the access grant log": ("access_grant_log.jsonl is a hash chain: the account's opaque id stays on its lines as a "
+                             "pseudonymous id and the chain is not re-sealed (the Owner's ruling of 2026-12-13, "
+                             "FU-2643); it holds no name, email or words of the person"),
     "change control": ("a change request is the platform's record of what was decided, sealed in the UEG chain (its "
                        "submitter's name is replaced, W3102 review 2; who reviewed and decided it is kept)"),
     "GMP records": ("a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); with them "

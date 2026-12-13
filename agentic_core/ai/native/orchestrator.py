@@ -581,9 +581,20 @@ class NativeOrchestrator:
             #  W1507 - the recorded health sorts what stands ahead of the floor by its record, which could put an
             #  external a caller asked for ahead of an in-house model that is up; it never stands ahead of one
             order = _in_house_first(order)
+        #  G29 review 1 (W3007, P15.10) - AN ENTITY'S WORK REACHES ONLY A MODEL ITS LICENCE SCOPE ALLOWS, whatever the
+        #  caller prefers: for a run carrying an entity (the run's chain, server-side) every resource outside the scope
+        #  is taken out of the order before anything is tried - an outside model always, a local one whose class is not
+        #  commercial-use - and the floor stays. An unread chain keeps the floor alone (capability_scope.scoped_order)
+        from agentic_core import capability_scope as _cs3007
+        order, _out_of_scope3007 = _cs3007.scoped_order(order)
         if _order_note is not None and prefer_external:    # W1507 - read before anything in the order is tried
             _order_note.update(_external_ask(prefer, order))
-        tried: List[str] = []
+            if _out_of_scope3007:
+                _order_note["licence_scope"] = {
+                    "taken_out": list(_out_of_scope3007), "scope": _cs3007.LICENCE_SCOPE,
+                    "basis": "the run is an entity's: a resource outside its licence scope is never tried, whatever "
+                             "the call asks (OS-02b, W3007, P15.10)"}
+        tried: List[str] = [f"{n} (outside the entity's licence scope, skipped)" for n in _out_of_scope3007]
         _fire("cognitive", f"native.{agent}", f"orchestrate: {prompt[:60]}", 0.5)
         for name in order:
             if name != "native" and _breaker_open(name):

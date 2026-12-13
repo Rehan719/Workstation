@@ -45,7 +45,7 @@ ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/l
 #  in a header line, and a lock can come from a folder a caller hands run(), so the name alone decides nothing: it must
 #  be one of these, and its resolved real path must be that same file inside the repo (no link out, nothing planted
 #  beside it). _ext_child.py keeps the same list (it imports nothing of the tree); the guard holds the two equal.
-ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py",)
+ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py", "agentic_core/lab/workers/docling_worker.py")
 HEADER = re.compile(r"^#\s*([a-z_]+):\s*(.*)$")
 STATUSES = ("pinned", "pending")
 EXIT_NO_BLOCK = 3            # _ext_child.py's exits
@@ -148,6 +148,16 @@ def loaded(folder: Optional[pathlib.Path] = None) -> List[str]:
     return sorted(m for m in sys.modules if m.split(".")[0] in names)
 
 
+def env_data(lib: str) -> Optional[pathlib.Path]:
+    """G25 (W3015) - the environment's own data folder (WS_WORKER_ENVS/<lib>/data: Docling's layout files, placed by the
+    Owner at a sitting, never downloaded here), admitted to be read by its process alone; None where there is none."""
+    base = os.environ.get("WS_WORKER_ENVS")
+    if not base:
+        return None
+    p = pathlib.Path(base) / lib / "data"
+    return p if p.is_dir() else None
+
+
 def env_site(lib: str) -> Optional[pathlib.Path]:
     """The environment's own site folder, where the Owner's worker made one (never made here: nothing is fetched)."""
     base = os.environ.get("WS_WORKER_ENVS")
@@ -171,17 +181,28 @@ def launch_spec(head: Dict[str, Any], work: pathlib.Path, folder: Optional[pathl
     site = env_site(head["lib"])
     if site is not None:
         reads.append(os.path.realpath(str(site)))
+    data = env_data(head["lib"])                    # G25 (W3015): the Owner's placed files, read-only to its process
+    if data is not None:
+        reads.append(os.path.realpath(str(data)))
     benv.update({"WS_SANDBOX_READ": os.pathsep.join(reads), "WS_SANDBOX_NET": "none", "WS_EXT_LIB": head["lib"],
                  "WS_EXT_ADAPTER": head["adapter"], "WS_EXT_SITE": str(site or ""),
+                 "WS_EXT_DATA": os.path.realpath(str(data)) if data is not None else "",
                  "WS_EXT_LOCKS": os.path.realpath(str(folder))})
     env = contain.scrubbed_env(str(work), benv)
     return {"argv": [contain.python(), "-s", "-B", str(CHILD), head["lib"]], "env": env, "cwd": str(cwd)}
 
 
+INPUT_NAME = re.compile(r"^[a-z][a-z0-9_]{0,40}\.[a-z]{1,8}$")
+INPUTS_MOST = 64 * 1024 * 1024
+
+
 def run(lib: str, request: Dict[str, Any], *, seconds: float = 30.0, cap: int = 256 * 1024,
-        folder: Optional[pathlib.Path] = None, allow_pending: bool = False) -> Dict[str, Any]:
+        folder: Optional[pathlib.Path] = None, allow_pending: bool = False,
+        inputs: Optional[Dict[str, bytes]] = None) -> Dict[str, Any]:
     """One request to a worker environment's library, in its own contained process. Returns {outcome: answered |
-    failed | outcome_unknown, result, why, exit, seconds, network, limits, lib, lock_status}."""
+    failed | outcome_unknown, result, why, exit, seconds, network, limits, lib, lock_status}. G25 (W3015): INPUTS,
+    {plain file name: bytes}, are written into the process's own work folder before it starts (a document to read),
+    each named by a plain name, together at most INPUTS_MOST bytes; the request names them."""
     from agentic_core.sandbox import contain
     head = lock(lib, folder)
     if head["status"] != "pinned" and not allow_pending:
@@ -194,6 +215,10 @@ def run(lib: str, request: Dict[str, Any], *, seconds: float = 30.0, cap: int = 
     body = json.dumps(request, ensure_ascii=True, separators=(",", ":"))
     if len(body) > cap:
         raise Refused("the request is past the call's ceiling")
+    given = dict(inputs or {})
+    if any(not isinstance(k, str) or not INPUT_NAME.match(k) or not isinstance(v, (bytes, bytearray))
+           for k, v in given.items()) or sum(len(v) for v in given.values()) > INPUTS_MOST:
+        raise Refused("an input is a plain file name with its bytes, together within the call's ceiling")
     work = pathlib.Path(tempfile.mkdtemp(prefix="ext-call-"))
     out: Dict[str, Any] = {"outcome": "failed", "result": None, "why": None, "exit": None, "network": NETWORK_SAID,
                            "limits": None, "lib": lib, "lock_status": head["status"], "sent": False}
@@ -201,6 +226,8 @@ def run(lib: str, request: Dict[str, Any], *, seconds: float = 30.0, cap: int = 
     t0 = time.monotonic()
     try:
         spec = launch_spec(head, work, folder)
+        for name, data in given.items():
+            (pathlib.Path(spec["cwd"]) / name).write_bytes(bytes(data))
         pipes = contain.spawn_pipes(spec["argv"], spec["cwd"], spec["env"], cap=cap + 4096,
                                     cpu_seconds=max(5, int(seconds) + 5))
         out["limits"] = pipes.limits

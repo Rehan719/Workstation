@@ -1,0 +1,80 @@
+# Acceleration options: the hardware decision on record
+
+O05 (W2510, P12.10; merged round G29), written 2026-12-13. Phase 12's standing (MQ40, answered as recommended and
+ruled 4 Dec 2026): no GPU is bought or rented, no NVIDIA library is adopted, and the default extra spend is zero. The
+ruling of 6 Nov 2026 stands: no model is downloaded. Nothing here is a recommendation to adopt anything, and no price
+is stated, because no page read states one.
+
+## 1. The options, each not adopted
+
+Where the record comes from. The lab input's NVIDIA pages were read on 4 Dec 2026. Those reading notes are outside
+this repository, and no copy was found in the round's notes. The round connects to nothing, so it did not read the
+pages again. Each row below therefore says only what the tree records. A page's own words appear only where
+docs/SOURCES.json holds the reading. A URL is never typed here: the sources row holds the page. What is left is in
+section 5.
+
+| Option the tree names | What its primary page said | Where the page is held, and when it was read | Hardware it needs | Licence | Decision |
+|---|---|---|---|---|---|
+| NVIDIA NIM and the NVIDIA API catalog (hosted endpoints, and self-hosted inference containers) | "Models can be tried in the API catalog; the Developer Program gives access to hosted endpoints and a licence to self-host for research, application development and experimentation; production needs an enterprise licence, with a free 90-day evaluation." Not read: any free-credit figure or rate limit, or what is kept of a request. | docs/SOURCES.json row `nvidia-nim-faq`, read 2026-10-12 by round W679 | Hosted: none here, but it is an outside service. Self-hosted: an NVIDIA GPU. | Research and development only. Production needs an enterprise licence, which is `hosted_proprietary` / `source_available` in V11's table and held. | **Not adopted.** It is an outside model service, and the Owner's switch for outside models stays off (AI_ALLOW_EXTERNAL). Self-hosting needs a GPU (MQ40) and an enterprise licence for production. |
+| NeMo (NVIDIA's framework for training and customising models) | Not recorded in the tree: the 4 Dec reading is outside it. | Not held in docs/SOURCES.json | An NVIDIA GPU for training (the tree's standing, P12's own words: "no NVIDIA, NeMo or other new dependency") | Not recorded in the tree | **Not adopted.** Phase 12 names it as a dependency that is never added, and any training waits on MQ41 and OS-08b-d after launch. The training-data gate (agentic_core/training_gate.py) is built. |
+| The CUDA libraries (nvidia-*, triton), which torch's lock carries | Not a page: these are the lock's own rows (docs/CAPABILITY_CENSUS.json, `library:pypi:nvidia-*`) | poetry.lock and requirements.txt, as locked | An NVIDIA GPU with its driver | As each package declares (the census's library rows) | **Not installed** by the image or by CI. The Dockerfile's filter and the three CI install steps drop torch, torchsde, triton, nvidia-* and cuda-*. This was fixed in F03 (W1972, MQ28), not raised as an Owner row; section 2 has the detail. |
+| Any other NVIDIA option the input named (the input's list is not in the tree) | Not recorded in the tree | Not held | Not recorded | Not recorded | **Not adopted** (MQ40: no NVIDIA library is adopted). The step in section 5 completes this row. |
+
+The machines this project runs on have no GPU (docs/NATIVE_AI_FABRIC_ROADMAP.md records the development machine's
+integrated graphics). The instrument cell answers "unavailable: no CUDA device visible to this process" for a resource
+that needs a GPU (P12.1 clause 2, test_w2500_). No NVIDIA resource is registered on the Resource Fabric (P12.1 clause
+4).
+
+## 2. CI installs the image's floor (clause 2)
+
+F03 (W1972, MQ28) fixed this; it was not raised as an Owner row. Each of the three install steps in
+.github/workflows/spine.yml takes the Dockerfile's own filter, word for word: torch, torchsde, triton, nvidia-* and
+cuda-* are left out, and the rest is installed with --no-deps, as the image installs it. F03's guard is
+`test_w1972_ci_installs_the_images_floor_with_the_dockerfiles_own_filter`. G29's guard (test_w2509_) checks that the
+image and CI still install no accelerator library.
+
+The first runs' measured install-step time is **not recorded in the tree**. The CI runs are GitHub's, and this round
+read none of them. The step in section 5 records it.
+
+## 3. Phase 12's completion record (clause 3)
+
+Each item is recorded under five headings:
+
+- **Implemented**: the code is in the tree.
+- **Executed**: it has run outside a test.
+- **Verified**: its guard drives each clause, with a blind driven red.
+- **Approved**: a person's decision is recorded.
+- **Production-activated**: it is switched on for the public.
+
+No item is production-activated.
+
+| Item | Implemented | Executed | Verified | Approved | Production-activated |
+|---|---|---|---|---|---|
+| P12.1 | yes (G09, G20) | no live run: the lab is the Owner's command | yes: test_w2500_ | not required | no |
+| P12.2 | yes (G09) | yes: every composition and swarm run records its cost | yes: test_w2501_ | not required | no (the work-budget throttle stays off) |
+| P12.3 | yes (F03, W2502) | yes: the twin routes | yes: test_w2502_ | not required | no (held as the twin surfaces are) |
+| P12.4 | yes (G09) | no: E1 is the Owner's run (FU-2683) | yes: test_w2503_ | not required | no |
+| P12.5 | yes (G09) | no: no candidate run is recorded | yes: test_w2504_ | not required | no |
+| P12.6 | yes (G09) | no: the clean reference runs are the Owner's (FU-2684) | yes: test_w2505_, test_w2506_ | not required | no |
+| P12.7 | yes (G20) | yes: the pool read | yes: test_w2507_ | not required | no |
+| P12.8 | yes (G20) | no: the slot runs and E2 are the Owner's (FU-2747) | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |
+| P12.9 | yes (G29: the LAB_ATTACKS partition, docs/OSEL_SCENARIOS.json) | not applicable (records) | yes: test_w2509_ | not required | no |
+| P12.10 | yes (G29: this record) | not applicable (a record) | yes: test_w2510_ | not required | no |
+
+## 4. O06, an optional accelerated worker: unplaced and Owner-gated (clause 4)
+
+O06 is recorded as **unplaced**. It is no item and no round. MQ40 holds it until after completion. It opens only on
+the Owner's dated word, recorded through a round, that names three things: a use the CPU floor and the local model
+pool cannot serve, as measured by a lab experiment on the environment set; a measurable test of that use; and the
+spend, inside the Owner's caps. Until then no GPU is bought or rented, no NVIDIA library is adopted and no model is
+downloaded.
+
+## 5. What is left (build work, not the Owner's)
+
+1. A round with read access to NVIDIA's documentation hosts reads each option's primary page again and adds its
+   page, date, reader and words to docs/SOURCES.json, then completes the rows in section 1.
+2. The coordinating session reads the install step's time from the first spine runs after F03 through the Actions
+   API, and a round records it in section 2.
+
+Both are the FOLLOWUPS row FU-2757 ("docs/ACCELERATION_OPTIONS.md: the 4 Dec NVIDIA readings and the first CI runs'
+install-step time"), which rides P12.10. Neither is data the Owner supplies, and nothing is adopted either way (MQ40).

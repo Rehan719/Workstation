@@ -1,7 +1,11 @@
 # locks/worker/docling.txt - a worker environment of the one set (integration I4), written alone by
 # scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
 # status: pending
-# modules: docling
-# for: OS-06 (W3015; P15.17), G25: the one ingestion path's adapter
-# why: docling not present on the machine that wrote this; a pin is written only for what is present, and nothing is fetched
+# modules: docling,docling_core,docling_parse,docling_ibm_models
+# for: OS-06 (W3015; P15.17), G25: the one ingestion path's adapter (CPU only, the layout model only, no OCR; the Owner installs it and places its layout files at Sitting 1)
+# adapter: agentic_core/lab/workers/docling_worker.py
+# why: docling, docling-core, docling-parse, docling-ibm-models not present on the machine that wrote this; a pin is written only for what is present, and nothing is fetched
 # pending: docling
+# pending: docling-core
+# pending: docling-parse
+# pending: docling-ibm-models

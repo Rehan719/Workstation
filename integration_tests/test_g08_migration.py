@@ -1159,3 +1159,128 @@ def test_w3104_every_listing_count_and_aggregate_holds_a_customer_business_only_
         r = client.post(f"/api/v1/board/ratifications/access/{bid}", headers=H["adm2"],
                         json={"decision": "refuse", "on_owner_direction": True})
         assert r.status_code == 200 and r.json()["revoked_at"], "the Board still decides an overdue, revoked access"
+
+
+# ══ FU-2643 (the Owner's ruling of 2026-12-13, verbatim "go wth recommendation") ══════════════════════════════════════
+
+def test_fu2643_an_erase_leaves_the_access_grant_log_chain_whole_with_only_the_opaque_id_and_no_name_or_email(
+        g08_client, monkeypatch, tmp_path, request):
+    """FU-2643 (the Owner's ruling of 2026-12-13): an erased account's id stays on the hash-chained access grant log as
+    a pseudonymous id, and the chain is not re-sealed. ACCEPT:
+    L1 after the grantee's erasure (retention.erase) the log is byte for byte as it was and log_check() still verifies;
+    L2 the erased person's lines carry only the platform's opaque account id: no name, no email, in the log or in the
+       customer's view of it; a line holds the nine id fields and nothing else;
+    L3 the erasure journal's line says the access log keeps the pseudonymous id by the Owner's ruling of 2026-12-13,
+       the chain not re-sealed;
+    L4 going forward no name reaches a line: an account keyed by its name asks for no grant and no line is written for
+       it; a name-keyed grantee on an older line is withheld wherever the log is shown, the line left as it is."""
+    from agentic_core import retention
+    from agentic_core.auth import access_grants as AG, core, erase_person as EP, owner_ids as OI
+    from agentic_core.mcp import grants as G
+    client = g08_client
+    monkeypatch.setattr(G, "ledger_path", lambda: tmp_path / "fu2643_grants.json")
+    monkeypatch.setattr(AG, "log_path", lambda: tmp_path / "fu2643_log.jsonl")
+    full, sign_in = _people(client, monkeypatch, tmp_path, "fu2643", users=("a",), admins=("adm",))
+    #  the platform's own opaque ids (a uuid4, as auth/core.py makes them) and made-up emails, so a name or an email
+    #  found on the log could only have been written there
+    store = core._USER_STORE
+    users = json.loads(store.read_text(encoding="utf-8"))
+    ids = {k: str(uuid.uuid4()) for k in full}
+    for k, n in full.items():
+        users[n]["user_id"] = ids[k]
+        users[n]["email"] = f"{n}@example.com"
+    store.write_text(json.dumps(users), encoding="utf-8")
+    H = {k: sign_in(k) for k in ("a", "adm")}
+    vid = _entity(full["a"], ids["a"])
+    assert client.post("/api/v1/migrations", headers=H["a"], json=_doc(vid)).status_code == 200
+    body = {"entity": vid, "record_kinds": ["entity", "record"], "op": "read", "purpose": AG.PURPOSES[0],
+            "reason": "the customer asked for help with a stuck import", "days": 2}
+    r = client.post("/api/v1/access-grants/requests", headers=H["adm"], json=body)
+    assert r.status_code == 200, r.text[:300]
+    gid = r.json()["id"]
+    assert client.post(f"/api/v1/access-grants/{gid}/consent", headers=H["a"], json={"consent": "yes"}).status_code == 200
+    assert client.get(f"/api/v1/vsb/{vid}", headers=H["adm"]).status_code == 200
+    assert client.post(f"/api/v1/access-grants/{gid}/revoke", headers=H["a"]).status_code == 200
+    assert client.get(f"/api/v1/vsb/{vid}", headers=H["adm"]).status_code == 404       # a denied line too
+    log = AG.log_path()
+    before = log.read_bytes()
+    lines = AG.log_lines()
+    assert len(lines) >= 2 and {d["outcome"] for d in lines} == {"allowed", "denied"}, lines
+    assert AG.log_check()["whole"] is True
+
+    #  an administrator's account is never erased (retention._account): the role is taken away first, and the accounts
+    #  move into the data root's users store, the one the erasure reads
+    from agentic_core.config import data_path
+    live = pathlib.Path(data_path("users.json"))
+    #  the data root is shared by the serial run: its users store, the names' history and the erasure journal are put
+    #  back as they were when the test ends, so no later replay erases this test's person again (test_w2114_)
+    shared = [live, live.parent / "names_history.json", *EP.journal_paths()]
+    kept = {p: (p.read_bytes() if p.exists() else None) for p in shared}
+
+    def _put_back():
+        for p, b in kept.items():
+            if b is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.write_bytes(b)
+    request.addfinalizer(_put_back)
+    monkeypatch.setattr(core, "_USER_STORE", live)
+    users[full["adm"]]["role"] = "user"
+    them = core._load_users()
+    them.update({n: users[n] for n in full.values()})
+    core._save_users(them)
+    rep = retention.erase(full["adm"])
+    assert not rep.get("stopped"), rep.get("stopped")
+    assert full["adm"] not in core._load_users()
+
+    #  L1
+    assert log.read_bytes() == before, "the erasure wrote to the access log (re-sealed or changed it)"
+    chk = AG.log_check()
+    assert chk == {"whole": True, "lines": len(lines), "broken_at": None}, chk
+    assert any(r0.get("account_id") == G.ERASED for r0 in G.read()), "the ledger's own grantee id is erased"
+    #  L2
+    raw = log.read_text(encoding="utf-8")
+    for d in AG.log_lines():
+        assert set(d) == set(AG.LINE_FIELDS), d
+        assert d["grantee"] == ids["adm"] and AG.opaque_id(d["grantee"]), d
+    view = client.get(f"/api/v1/access-grants/entity/{vid}", headers=sign_in("a"))
+    assert view.status_code == 200 and view.json()["log"]["whole"] is True, view.text[:300]
+    assert [x["grantee"] for x in view.json()["accesses"]] == [ids["adm"]] * len(lines)
+    for shown in (raw, view.text):
+        for n in full.values():
+            assert n not in shown and f"{n}@example.com" not in shown, n
+    for shown in (raw, json.dumps(view.json()["accesses"])):       # the log and its display: no email, no words typed
+        assert "@" not in shown and body["reason"] not in shown
+    #  L3
+    mine = [e for e in EP.read_journal() if e.get("event") == "erased" and e.get("user_id") == ids["adm"]]
+    assert mine, "the erasure was not journalled"
+    note = mine[-1]["access_log"]
+    assert note["resealed"] is False and note["lines_with_pseudonymous_id"] == len(lines), note
+    assert "pseudonymous id" in note["kept"] and "2026-12-13" in note["kept"] and "FU-2643" in note["kept"], note
+    assert "the access grant log" in {k["what"] for k in rep["kept"]}
+
+    #  L4 - going forward: no grant and no line for an account keyed by its name
+    legacy = {"username": "fu2643-legacy", "role": "admin"}
+    assert OI.account_id_of({"username": "fu2643-legacy", "user_id": OI.NAME_KEYED + "fu2643-legacy"}).startswith(
+        OI.NAME_KEYED)
+    monkeypatch.setattr(OI, "account_id_of", lambda u: OI.NAME_KEYED + "fu2643-legacy")
+    monkeypatch.setattr(OI, "person_refusal", lambda u: None)
+    with pytest.raises(AG.Refused) as e:
+        AG.request(legacy, vid, ["entity"], "read", AG.PURPOSES[0], "a legacy account asks", 1)
+    assert e.value.args[0] == AG.NOT_OPAQUE
+    with pytest.raises(ValueError):
+        AG._log({"id": "access-0000000000000000"}, vid, OI.NAME_KEYED + "fu2643-legacy", "entity", "read")
+    assert log.read_bytes() == before
+    #    an older line keyed by a name: left as it is, withheld when shown, and the journal says so
+    old = tmp_path / "fu2643_old_log.jsonl"
+    monkeypatch.setattr(AG, "log_path", lambda: old)
+    line = {"at": "2026-12-01T00:00:00Z", "grant": gid, "basis": "customer_consent", "entity": vid,
+            "grantee": OI.NAME_KEYED + "fu2643-legacy", "kind": "entity", "op": "read", "outcome": "allowed",
+            "prev": AG.GENESIS}
+    old.write_text(json.dumps(line, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    keep_old = old.read_bytes()
+    assert AG.log_check()["whole"] is True
+    assert AG.shown_line(AG.log_lines()[0])["grantee"] == AG.WITHHELD
+    note = EP.access_log_note("fu2643-legacy", {"username": "fu2643-legacy"})
+    assert note["resealed"] is False and "withheld" in note["withheld_when_shown"], note
+    assert old.read_bytes() == keep_old and AG.log_check()["whole"] is True

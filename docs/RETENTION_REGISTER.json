@@ -193,6 +193,42 @@
    }
   },
   {
+   "store": "capability_proposals.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/capability_lifecycle.py:_store"
+   ],
+   "lives": [
+    "capability_proposals.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "training_lineage.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/training_gate.py:_store_path"
+   ],
+   "lives": [
+    "training_lineage.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "board_directives.json",
    "kind": "data_path",
    "writer": [
@@ -640,11 +676,23 @@
     "$.observatory.topics.*.question",
     "$.observatory.topics.*.terms[*]",
     "$.observatory.topics.*.runs[*].new[*].title",
-    "$.observatory.topics.*.runs[*].status_changes[*].title"
+    "$.observatory.topics.*.runs[*].status_changes[*].title",
+    "$.library.collections.*.name",
+    "$.library.collections.*.versions[*].before.name",
+    "$.library.items.*.entry.fields[*][*]",
+    "$.library.documents.*.filename",
+    "$.library.notes.*.text",
+    "$.library.notes.*.by",
+    "$.library.notes.*.versions[*].before.text",
+    "$.dossiers.*.title",
+    "$.dossiers.*.versions[*].parts.executive_summary.sentences[*].sentence",
+    "$.dossiers.*.versions[*].parts.foundations[*].title",
+    "$.dossiers.*.versions[*].parts.evidence.claims[*].text",
+    "$.dossiers.*.versions[*].parts.rd_opportunities.suggestions[*]"
    ],
-   "holds": "per owner, one file per account named by the first 32 hex characters of the sha256 of its account id (\"_single\" with sign-in off), holding that account id (W2302, W2303): the sources recorded for the person (ids, title, venue, publisher, type, language, the provider's author list as given, dates by kind, rights, status, a raw digest and versions), retrievals (the question), cited spans (where, and their text only where the source's rights allow it to be kept, else its digest and length), claims (text, origin with the account id, kind and the four dimensions, the person's own interpretations with their account id, each later change with the account id that made it) and links (with who or what made each); each record also names the entity it was made in the scope of, when it was; and, from G15 (W2310, W2312, W2313, W2318, W2319), the person's enquiries (the question, the stage records and the answer's record ids), review runs (the title, the protocol, the screeners' account ids, each screening decision with its account id, extracted values with their quoted words, synthesis statements, the person's own section words, appraisals and GRADE rows each with who entered them, and the deliverables made) and computations (the question, the request, its manifest and outputs); a screener's decisions on another person's review are kept in that review's owner's file, with the screener's account id; and, from G33 (W2323), the person's Observatory topics (the title, the question and the terms they saved, the providers, the cadence, a watched review's id, each run's report with the titles of the records it found, and the comparison table of the works seen)",
+   "holds": "per owner, one file per account named by the first 32 hex characters of the sha256 of its account id (\"_single\" with sign-in off), holding that account id (W2302, W2303): the sources recorded for the person (ids, title, venue, publisher, type, language, the provider's author list as given, dates by kind, rights, status, a raw digest and versions), retrievals (the question), cited spans (where, and their text only where the source's rights allow it to be kept, else its digest and length), claims (text, origin with the account id, kind and the four dimensions, the person's own interpretations with their account id, each later change with the account id that made it) and links (with who or what made each); each record also names the entity it was made in the scope of, when it was; and, from G15 (W2310, W2312, W2313, W2318, W2319), the person's enquiries (the question, the stage records and the answer's record ids), review runs (the title, the protocol, the screeners' account ids, each screening decision with its account id, extracted values with their quoted words, synthesis statements, the person's own section words, appraisals and GRADE rows each with who entered them, and the deliverables made) and computations (the question, the request, its manifest and outputs); a screener's decisions on another person's review are kept in that review's owner's file, with the screener's account id; and, from G33 (W2323), the person's Observatory topics (the title, the question and the terms they saved, the providers, the cadence, a watched review's id, each run's report with the titles of the records it found, and the comparison table of the works seen); and, from G25 (W2314, W2320), the person's library (collections with their names and versions, each imported BibTeX or RIS entry whole as the person gave it, the uploaded PDFs' records: the file's display name, its sha256, its page count and the adapter that read it, never the file's bytes, whose text is kept as the source's spans by page, and the person's notes bound to spans with their account id and earlier versions) and dossiers (the title, the inputs' record ids and each version's eight parts drawn from the person's own records, with the native model's suggestions where one composed them)",
    "erasure": {
-    "method": "agentic_core.retention.erase: the person's evidence file whole (W2302, W2303): every source, retrieval, span and the text kept of it, claim and link, including those made in the scope of one of their entities (the file is the person's, not the entity record's); the single-user file (sign-in off) names no account and is kept, the administrator's only once sign-in is on; from G15 the enquiries, review runs and computations in the same file go with it (a screener's account id on a review that another person owns is taken out there by the hook table's row \"science_reviews\", every record kept); from G33 the Observatory's topics in the same file go with it",
+    "method": "agentic_core.retention.erase: the person's evidence file whole (W2302, W2303): every source, retrieval, span and the text kept of it, claim and link, including those made in the scope of one of their entities (the file is the person's, not the entity record's); the single-user file (sign-in off) names no account and is kept, the administrator's only once sign-in is on; from G15 the enquiries, review runs and computations in the same file go with it (a screener's account id on a review that another person owns is taken out there by the hook table's row \"science_reviews\", every record kept); from G33 the Observatory's topics in the same file go with it; from G25 the library (collections, imported entries, uploaded documents' records and their text as spans, notes) and the dossiers in the same file go with it, and a person's own deletion of a source, a collection or everything in the library takes it out of this file under its lock, saying what remains",
     "key": "the account's id (the file is named by its digest)"
    },
    "period": {
@@ -3742,11 +3790,12 @@
     "spend/ledger.jsonl",
     "spend/balance_record.json",
     "spend/ledger.lock",
-    "spend/ledger.torn-*.jsonl"
+    "spend/ledger.torn-*.jsonl",
+    "spend/reconciliations.jsonl"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the ledger is written only for an outside call admitted in money (the switch off in the drive, and no record entered), and the record only by the Owner's command on the machine; no route writes either",
-   "kept": "kept by rule as the platform's money record (W2003): no person's data; it holds principals' role names and amounts only - each outside call's role, provider, use class, price row, token bounds, amounts in micro-units and instants and the reserving process's id, and the Owner's attested balance, expiry, ceiling, attestations and bindings (the role's model name as the Owner set it); a torn last line the Owner's repair moved aside; never a prompt, an answer, or a card or account detail",
+   "kept": "kept by rule as the platform's money record (W2003): no person's data; it holds principals' role names and amounts only - each outside call's role, provider, use class, price row, token bounds, amounts in micro-units and instants and the reserving process's id, and the Owner's attested balance, expiry, ceiling, attestations and bindings (the role's model name as the Owner set it); a torn last line the Owner's repair moved aside; the Owner's window reconciliations after a live run (W2015: the Console's figure, the ledger's and their difference); never a prompt, an answer, or a card or account detail",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -4086,6 +4135,29 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ingestion/adapter.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ingestion/api.py:_adapter_path"
+   ],
+   "lives": [
+    "ingestion/adapter.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); only an administrator's promotion of an ingestion adapter writes it",
+   "holds": "the ingestion adapter a person promoted over the incumbent (W3015, P15.17; merged round G25): the adapter's name, the account id of the person who promoted it, when, and the digest and differing pages of the comparison it rests on; the account id is taken out by the one erasure journal's row ingestion_adapter (\"an erased account\"); the promotion is kept",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, through the hook table's row \"ingestion_adapter\" (agentic_core/auth/erase_person.py HOOKS: agentic_core.ingestion.api:erase_hook): the account id of the person who promoted an adapter becomes \"an erased account\"; the promotion is kept",
+    "key": "the account's id"
    }
   },
   {
@@ -4627,7 +4699,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept by rule: the customer's own record of who reached their business's records and when, shown to them (the Owner's ruling of 6 Dec 2026, about 23:00: every access is logged and shown to the customer); it is the mandate's and the entity's record (decision 19), never deleted; a data subject's erasure in a migration's records is BM-17's retention.erase_subject (merged round G37)"
+   "kept": "kept by rule: the customer's own record of who reached their business's records and when, shown to them (the Owner's ruling of 6 Dec 2026, about 23:00: every access is logged and shown to the customer); it is the mandate's and the entity's record (decision 19), never deleted; on an account's erasure its opaque account id stays on the log's lines as a pseudonymous id and the hash chain is not re-sealed, so the log stays tamper-evident (the Owner's ruling of 2026-12-13, FU-2643; the erasure journal's line says so); a data subject's erasure in a migration's records is BM-17's retention.erase_subject (merged round G37)"
   },
   {
    "store": "migration_customer_import_release.json",

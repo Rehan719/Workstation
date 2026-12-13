@@ -679,6 +679,13 @@ def test_w3012_every_added_library_in_its_own_environment_behind_a_subprocess_bo
     refused = set(X.refused_modules())
     for base in ("agentic_core", "scripts"):
         for f in (ROOT / base).rglob("*.py"):
+            #  CHANGED ON PURPOSE (G25, W3015): a lock's own adapter file (one of ext_runner.ADAPTERS, loaded by file
+            #  path only by the worker's child) imports its library there; no module of the product imports it
+            if f.relative_to(ROOT).as_posix() in X.ADAPTERS:
+                src = f.relative_to(ROOT).with_suffix("").as_posix().replace("/", ".")
+                assert not [g for g in (ROOT / "agentic_core").rglob("*.py") if src in g.read_text(encoding="utf-8")
+                            and g != f], f"{src} is imported by a module of the product"
+                continue
             try:
                 tree = ast.parse(f.read_bytes().decode("utf-8", "replace"))
             except SyntaxError:

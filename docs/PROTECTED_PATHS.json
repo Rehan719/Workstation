@@ -1,5 +1,5 @@
 {
- "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows. G20 (W2507, W2508, W3006) adds the model pool and the dated register's module. W3000 (F1) adds the supply chain (the lock and manifest files, the image and CI builds) and the sandbox's own block files; an extensionless file name with no wildcard (Dockerfile) is matched in a body by its bare name too.",
+ "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows. G20 (W2507, W2508, W3006) adds the model pool and the dated register's module. G29 (W3007, W3020, W2509, W2510) adds the licence scope, the training-data gate, the lab's scenario map and the hardware record. W3000 (F1) adds the supply chain (the lock and manifest files, the image and CI builds) and the sandbox's own block files; an extensionless file name with no wildcard (Dockerfile) is matched in a body by its bare name too.",
  "paths": [
   {
    "glob": "agentic_core/auth/**",
@@ -506,12 +506,100 @@
    "why": "the Science instrument's increments 1-2 (W2325, W2326, merged round G33; P10.22): nothing of them runs or is shown before the Owner's Gate-4 clearance; a loop that could edit them could show a figure of an uncleared instrument"
   },
   {
+   "glob": "agentic_core/science/library.py",
+   "why": "the research library (W2314, merged round G25; P10.15): a person's collections, imports and notes in their own store, a PDF only through the one ingestion path, delete saying what remains; a loop that could edit it could share a person's document or keep what they deleted"
+  },
+  {
+   "glob": "agentic_core/science/bib.py",
+   "why": "the BibTeX and RIS parser and writer (W2314, merged round G25): bounded, no network, every field kept as given; a loop that could edit it could expand a macro, fetch what a field names or drop a person's field"
+  },
+  {
+   "glob": "agentic_core/science/atlas.py",
+   "why": "the evidence atlas (W2315, merged round G25; P10.16): every edge a recorded link with made_by and date, a planted edge refused, co-citation only on request and labelled; a loop that could edit it could draw an edge no record holds"
+  },
+  {
+   "glob": "agentic_core/science/dossier.py",
+   "why": "dossiers (W2320, merged round G25; P10.14): eight parts from records, every sentence citing a held span or withheld, the translation part never advice; a loop that could edit it could draw an unheld citation or give advice"
+  },
+  {
+   "glob": "agentic_core/science/exports.py",
+   "why": "the Science exports (W2321, merged round G25; P10.23): each file read back, the cutoff, version and what_this_is in each, no claim of peer review, publication, authorship or an experiment; a loop that could edit it could let such a claim leave"
+  },
+  {
+   "glob": "agentic_core/ingestion/_doc_child.py",
+   "why": "the document reader's contained process (W2314, merged round G25): the block asserted first, scripts, embedded files and actions refused, nesting and pages bounded; a loop that could edit it could run what a planted document carries"
+  },
+  {
+   "glob": "agentic_core/ingestion/api.py",
+   "why": "the one ingestion path (W2314, W3015, merged round G25): the caps, the archive and encryption refusals, the contained reader, the incumbent adapter and its promotion by a person only; a loop that could edit it could read an unbounded document in the server's own process or promote an adapter by itself"
+  },
+  {
+   "glob": "agentic_core/lab/workers/docling_worker.py",
+   "why": "the Docling adapter (W3015, merged round G25; P15.17): the offline flags set before the library is imported, the layout files read only from the Owner's folder, no OCR; a loop that could edit it could let the library download at first use"
+  },
+  {
+   "glob": "docs/SCIENCE_DOSSIER_TYPES.json",
+   "why": "the declared dossier types (W2320, merged round G25): one structure, eight parts"
+  },
+  {
+   "glob": "docs/SCIENCE_CITATION_STYLES.json",
+   "why": "the declared citation styles (W2321, merged round G25): rendered from records only"
+  },
+  {
    "glob": "agentic_core/economy/ledger.py",
    "why": "the virtual WST ledger's one posting function (P5.9; merged round G30, W3113): its runtime refusal of a migration's posting and of real money; a loop that could edit it could post an imported record or a real-money figure as WST"
   },
   {
    "glob": "agentic_core/statement_text.py",
    "why": "the sole-trader pack's and the migration's bank-reading helpers (merged round G30, W3114): integer pence read from text, header-finding and the masking of a sort code and account number; a loop that could edit it could read money through a float or keep a bank detail unmasked"
+  },
+  {
+   "glob": "scripts/organism_preflight.py",
+   "why": "the Owner's pre-flight before the outside model is used (W2015, merged round G43; P7.15): it reads the key by presence and shape only and sets nothing, and the first live run is refused while it is red; a loop that could edit it could print a secret or pass a red check"
+  },
+  {
+   "glob": "scripts/regulatory_register.py",
+   "why": "the regulatory applicability register's check (W2809, merged round G43; P13.16): no row is not required from absence, and every unresolved row keeps its release item open; a loop that could edit it could drop a release row for children, money or religious content"
+  },
+  {
+   "glob": "docs/REGULATORY_APPLICABILITY.json",
+   "why": "the regulatory applicability register (W2809, merged round G43; P13.16): a status moves only on the Owner's dated record of a professional's answer; a loop that could edit it could resolve a row and lift its release item"
+  },
+  {
+   "glob": "scripts/assurance_stale.py",
+   "why": "the staleness marks after any product change (W2814, merged round G43; P13.14): gate D reads them; a loop that could edit it could map a fix to no slice"
+  },
+  {
+   "glob": "docs/AUDIT_STALENESS.json",
+   "why": "the staleness table (W2814, merged round G43; P13.14): which slices a changed file makes stale; a loop that could edit it could leave a fixed slice's old evidence standing"
+  },
+  {
+   "glob": "scripts/audit_calibration.py",
+   "why": "the audit's calibration and the instruments' self-check (W1790; W2823, merged round G43; P13.23): the meta-plants are made only in a copy; a loop that could edit it could weaken a guard of the instruments that judge it"
+  },
+  {
+   "glob": "scripts/owner_briefing.py",
+   "why": "the Owner briefing's maker (W2821a, merged round G43; P13.15): no figure without a dated source or the Owner's record, no organisation named, no claim; a loop that could edit it could put an unsourced figure before the Owner"
+  },
+  {
+   "glob": "docs/briefing/**",
+   "why": "the Owner briefing's template and cost entries (W2821a, merged round G43; P13.15): a figure only with its dated source or the Owner's record"
+  },
+  {
+   "glob": "agentic_core/capability_scope.py",
+   "why": "an entity's licence scope and the incumbents digest it inherits by reference (OS-02b, W3007; merged round G29)"
+  },
+  {
+   "glob": "agentic_core/training_gate.py",
+   "why": "the training-data gate and the lineage records: what may train, tune or evaluate a model (OS-08a, W3020; merged round G29)"
+  },
+  {
+   "glob": "docs/OSEL_SCENARIOS.json",
+   "why": "the lab's acceptance scenarios, each with its owner (O05, W2509)"
+  },
+  {
+   "glob": "docs/ACCELERATION_OPTIONS.md",
+   "why": "the hardware decision on record: no accelerated option adopted (O05, W2510; MQ40)"
   }
  ],
  "settings": [

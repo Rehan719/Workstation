@@ -1,0 +1,288 @@
+{
+ "about": "W2809 (V12, P13.16; merged round G43): the regulatory applicability register, one row per activity and jurisdiction. It is information for the Owner, not advice, and it claims nothing: a row states what may apply, the primary sources read so far (ids of docs/SOURCES.json, each with the date it was read), the professional who would answer it, and its status. Every row starts unresolved; a row is resolved only by a professional's answer recorded by the Owner's dated record; absence of a source never makes a row not required. No rule engine decides a legal question. Each row that is not resolved keeps an item of kind regulatory open in docs/BEFORE_PUBLIC_RELEASE.json (the one activation and release list). Checked by scripts/regulatory_register.py --check.",
+ "statuses": {
+  "unresolved": "not yet answered by a professional: the default for every row",
+  "resolved-by-professional": "a professional's answer, recorded by the Owner's dated record (owner_record), with a dated primary source",
+  "not-identified": "a professional found no obligation for this activity, recorded by the Owner's dated record, with a dated primary source"
+ },
+ "changed_by": "a round, for a row's text and sources; the status only on the Owner's dated record",
+ "rows": [
+  {
+   "id": "uk-osa-user-to-user",
+   "activity": "features where people share content with each other (circles, organisation channels, Ask a Scholar by people, forums)",
+   "jurisdiction": "UK",
+   "obligation_class": "online safety: an illegal-content risk assessment and a children's access assessment before such a feature opens",
+   "sources": [
+    "ofcom-ai-chatbots"
+   ],
+   "professional": "the regulator's free guidance worked through in-house first, then a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "children:online-safety"
+   ],
+   "touches": "H11, H12, H14, H28, H32, H44: held at launch (decision B2)",
+   "note": "Read so far: the regulator's page on chatbots (a chatbot only one person talks to is not covered). Whether the sharing features are user-to-user services is not decided here.",
+   "release_item": "the applicability row uk-osa-user-to-user resolved by a professional's answer"
+  },
+  {
+   "id": "uk-childrens-code",
+   "activity": "any part of the service a child is likely to use, and the children's tools",
+   "jurisdiction": "UK",
+   "obligation_class": "data protection: the age appropriate design code's standards, or an age check with a certainty fit for the risk",
+   "sources": [
+    "ico-childrens-code-3"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages, and a safeguarding review before children's features open (FU-2076)",
+   "status": "unresolved",
+   "covers": [
+    "children:online-safety",
+    "data-protection"
+   ],
+   "touches": "H01, H02, H03, H17, H24: held at launch (decision E1); the adults-only launch applies the code's defaults to everyone (decision E2)",
+   "note": "Read so far: standard 3 only (age-appropriate application); the other fourteen standards are not read.",
+   "release_item": "the applicability row uk-childrens-code resolved by a professional's answer"
+  },
+  {
+   "id": "uk-dp-fee",
+   "activity": "processing personal data of people other than the Owner",
+   "jurisdiction": "UK",
+   "obligation_class": "data protection: the fee to the data protection regulator before the first outside person",
+   "sources": [],
+   "professional": "no professional: whether it is due, and at which tier, is the Owner's to read (FU-1999)",
+   "status": "unresolved",
+   "covers": [
+    "data-protection"
+   ],
+   "touches": "every hold: any outside account",
+   "note": "No primary source for the fee is read in the tree yet (docs/SOURCES.json has no row for it).",
+   "release_item": "the applicability row uk-dp-fee resolved by a professional's answer"
+  },
+  {
+   "id": "uk-dp-dpia",
+   "activity": "high-risk processing: religious belief, health, and children's data",
+   "jurisdiction": "UK",
+   "obligation_class": "data protection: a data protection impact assessment completed before the processing",
+   "sources": [
+    "uk-gdpr-article-35",
+    "ico-dpia-when",
+    "ico-dpia-how"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages (a short look at the DPIA)",
+   "status": "unresolved",
+   "covers": [
+    "data-protection"
+   ],
+   "touches": "H07 and every hold that keeps religious, health or children's data",
+   "note": "The wellbeing DPIA is a draft; completed assessments for the other high-risk processing are not written.",
+   "release_item": "the applicability row uk-dp-dpia resolved by a professional's answer"
+  },
+  {
+   "id": "uk-dp-complaints",
+   "activity": "handling a person's data protection complaint",
+   "jurisdiction": "UK",
+   "obligation_class": "data protection: a complaints process stated in the privacy notice",
+   "sources": [
+    "ico-duaa-2025"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages (the privacy notice)",
+   "status": "unresolved",
+   "covers": [
+    "data-protection"
+   ],
+   "touches": "every hold: any outside account",
+   "note": "Read so far: the regulator's page on the 2025 Act's commencement; the complaints provisions themselves are not read.",
+   "release_item": "the applicability row uk-dp-complaints resolved by a professional's answer"
+  },
+  {
+   "id": "uk-care-intended-purpose",
+   "activity": "Care's tools and any clinical score",
+   "jurisdiction": "UK",
+   "obligation_class": "medical devices: whether software has a medical purpose (software as a medical device)",
+   "sources": [],
+   "professional": "a medical device regulatory professional, engaged only when a Care tool with a possible medical purpose is to go public",
+   "status": "unresolved",
+   "covers": [
+    "care:medical-purpose"
+   ],
+   "touches": "H07 and every clinical score: held at launch (decision E11)",
+   "note": "No primary source on medical device software is read in the tree yet. General care information stays on the in-house model.",
+   "release_item": "the applicability row uk-care-intended-purpose resolved by a professional's answer"
+  },
+  {
+   "id": "uk-law-reserved",
+   "activity": "Law's tools: legal information, guided steps and documents",
+   "jurisdiction": "England and Wales",
+   "obligation_class": "legal services: the six reserved legal activities",
+   "sources": [
+    "lsa-2007-s12",
+    "lsa-2007-sch2"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages (the Law pages)",
+   "status": "unresolved",
+   "covers": [
+    "law:reserved-activities"
+   ],
+   "touches": "the Law pages",
+   "note": "Read so far: section 12 and Schedule 2. Legal advice or assistance is a legal activity and is not among the six; whether any Law tool carries on a reserved activity is the solicitor's question.",
+   "release_item": "the applicability row uk-law-reserved resolved by a professional's answer"
+  },
+  {
+   "id": "uk-money-simulated-wst",
+   "activity": "virtual WST: the platform's simulated currency, with no real value",
+   "jurisdiction": "UK",
+   "obligation_class": "payment services: whether a virtual unit with no real value is a payment or e-money service",
+   "sources": [],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "money:simulated-wst"
+   ],
+   "touches": "H18, H26, H31, H36, H38 (virtual WST only at launch, decision D1)",
+   "note": "No primary source on payment or e-money services is read in the tree yet; WST is also a real currency's code (decision D5).",
+   "release_item": "the applicability row uk-money-simulated-wst resolved by a professional's answer"
+  },
+  {
+   "id": "uk-money-subscription",
+   "activity": "a subscription taken through an established payment provider",
+   "jurisdiction": "UK",
+   "obligation_class": "payment services: what the provider's terms and the platform's role require before any real charge",
+   "sources": [],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "money:subscription"
+   ],
+   "touches": "H25: real-money operation, off at launch (decision D1)",
+   "note": "No primary source is read in the tree yet; the provider's identity checks and terms come before any real charge.",
+   "release_item": "the applicability row uk-money-subscription resolved by a professional's answer"
+  },
+  {
+   "id": "uk-money-marketplace",
+   "activity": "the marketplace: one person's listing bought by another",
+   "jurisdiction": "UK",
+   "obligation_class": "payment services: whether taking money for another seller is a payment service",
+   "sources": [],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "money:marketplace"
+   ],
+   "touches": "H38 and H25",
+   "note": "No primary source is read in the tree yet; at launch every sale is in virtual WST.",
+   "release_item": "the applicability row uk-money-marketplace resolved by a professional's answer"
+  },
+  {
+   "id": "uk-money-custody",
+   "activity": "holding money for another person or entity",
+   "jurisdiction": "UK",
+   "obligation_class": "payment services and client money: safeguarding another's funds",
+   "sources": [],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "money:custody"
+   ],
+   "touches": "H25: never at launch",
+   "note": "No primary source is read in the tree yet; nothing holds real money for anyone.",
+   "release_item": "the applicability row uk-money-custody resolved by a professional's answer"
+  },
+  {
+   "id": "uk-money-investment",
+   "activity": "an entity's capital, funds and returns described as investment",
+   "jurisdiction": "UK",
+   "obligation_class": "financial services: whether any feature is a regulated investment activity or a financial promotion",
+   "sources": [
+    "fca-handbook-perg-2-credit-broking"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "money:investment"
+   ],
+   "touches": "H20, H25, and the economy's capital fund (virtual)",
+   "note": "Read so far: one chapter on authorisation and regulated activities (read for credit broking); investment activities are not read.",
+   "release_item": "the applicability row uk-money-investment resolved by a professional's answer"
+  },
+  {
+   "id": "uk-money-tokenisation",
+   "activity": "units or shares of an entity recorded as tokens",
+   "jurisdiction": "UK",
+   "obligation_class": "financial services: whether a token is a security, e-money or a cryptoasset",
+   "sources": [],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "money:tokenisation"
+   ],
+   "touches": "H25: never at launch",
+   "note": "No primary source is read in the tree yet.",
+   "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer"
+  },
+  {
+   "id": "uk-money-swf",
+   "activity": "a sovereign wealth fund for the platform's entities (proposed in the plans; not built)",
+   "jurisdiction": "UK",
+   "obligation_class": "financial services: whether a pooled fund is a collective investment scheme",
+   "sources": [],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "money:swf"
+   ],
+   "touches": "H25: never at launch",
+   "note": "No primary source is read in the tree yet; nothing of the fund is built.",
+   "release_item": "the applicability row uk-money-swf resolved by a professional's answer"
+  },
+  {
+   "id": "uk-incorporation-trigger-1",
+   "activity": "trading as a sole trader until the first trigger, then a company",
+   "jurisdiction": "UK",
+   "obligation_class": "company law: incorporation and its filings at trigger 1 (an entity's operating milestone, decision D1)",
+   "sources": [
+    "companies-act-2006-business-names"
+   ],
+   "professional": "a solicitor, when the trigger is reached",
+   "status": "unresolved",
+   "covers": [
+    "incorporation"
+   ],
+   "touches": "H25 and every paid feature",
+   "note": "Read so far: the business names chapter (sole trader); incorporation itself is not read.",
+   "release_item": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer"
+  },
+  {
+   "id": "eu-ai-act",
+   "activity": "any EU audience for the platform's AI features",
+   "jurisdiction": "EU",
+   "obligation_class": "AI regulation: the EU AI Act's obligations for the platform's AI uses",
+   "sources": [
+    "ec-ai-omnibus-2026"
+   ],
+   "professional": "an EU regulatory professional, before any EU audience",
+   "status": "unresolved",
+   "covers": [
+    "eu:ai-act"
+   ],
+   "touches": "every hold, for an EU audience only",
+   "note": "Read so far: the Commission's announcement of the AI Omnibus; the Act's text is not read.",
+   "trigger": "review before any EU audience",
+   "release_item": "the applicability row eu-ai-act resolved by a professional's answer"
+  },
+  {
+   "id": "eu-cyber-resilience",
+   "activity": "any EU audience for the platform as a product with digital elements",
+   "jurisdiction": "EU",
+   "obligation_class": "product security: the EU Cyber Resilience Act's obligations",
+   "sources": [],
+   "professional": "an EU regulatory professional, before any EU audience",
+   "status": "unresolved",
+   "covers": [
+    "eu:cyber-resilience"
+   ],
+   "touches": "every hold, for an EU audience only",
+   "note": "No primary source is read in the tree yet.",
+   "trigger": "review before any EU audience",
+   "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer"
+  }
+ ]
+}

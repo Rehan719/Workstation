@@ -74,6 +74,31 @@ GENESIS = "0" * 64
 #  once set, these fields of a grant never change (no machine path widens or extends a grant)
 FIXED = ("id", "kind", "basis", "entity", "account_id", "record_kinds", "op", "purpose", "reason", "requested_at",
          "hours", "review_due_at")
+#  FU-2643 (the Owner's ruling of 2026-12-13, verbatim "go wth recommendation") - ON AN ACCOUNT'S ERASURE THE ACCESS
+#  LOG KEEPS ITS ACCOUNT ID AS A PSEUDONYMOUS ID and the chain is NOT re-sealed, so the log stays tamper-evident and still
+#  shows who accessed what. A line holds LINE_FIELDS only: ids, the instant, the kind, the operation and the outcome;
+#  never a name, an email, an IP, words the person typed (the grant's reason stays on the ledger) or a record's content.
+#  The grantee is the platform's own opaque account id (a random uuid4, auth/core.py), never a username: an account with
+#  no id of its own (a hand-made store's, keyed by its name, owner_ids.NAME_KEYED) asks for no grant and no line is
+#  written for it; a name-keyed grantee on a line written before this rule is WITHHELD wherever a line is shown
+#  (shown_line), and the erasure's journal line says so, the line itself left as it is.
+LINE_FIELDS = ("at", "grant", "basis", "entity", "grantee", "kind", "op", "outcome", "prev")
+NOT_OPAQUE = ("refused: an account with no account id of its own (keyed by its name) asks for and uses no grant, so "
+              "no name is ever written to the access log")
+WITHHELD = "withheld: not an opaque account id"
+RULING_2026_12_13 = ("the access grant log (access_grant_log.jsonl) keeps this account's id as a pseudonymous id and "
+                     "its hash chain is not re-sealed, by the Owner's ruling of 2026-12-13 (FU-2643); the account "
+                     "record that linked the id to a person is erased")
+
+
+def opaque_id(uid: Any) -> bool:
+    """The account's own id as the users store holds it (made a random uuid4 by auth/core.py), never an id keyed by the
+    account's name (owner_ids.NAME_KEYED) and never an email."""
+    from agentic_core.auth import owner_ids
+    return (isinstance(uid, str) and bool(uid.strip()) and not uid.startswith(owner_ids.NAME_KEYED) and "@" not in uid
+            and not any(c.isspace() for c in uid))
+
+
 SET_ONCE = ("starts", "expires_at", "consented_at", "consented_by", "declined_at", "alerted_at", "reviewed_at",
             "reviewed_by", "review_outcome", "review_on_owner_direction", "revoked_at", "revoked_by")
 
@@ -168,6 +193,8 @@ def _person(user: Any) -> str:
 
 def _admin(user: Any) -> str:
     uid = _person(user)
+    if not opaque_id(uid):
+        raise Refused(NOT_OPAQUE, 409)
     if not (isinstance(user, dict) and user.get("role") == "admin"):
         raise Refused("refused: only a platform administrator asks for a grant", 403)
     return uid
@@ -485,6 +512,8 @@ def _last_digest(p) -> str:
 def _log(g: Dict[str, Any], vsb_id: str, uid: str, kind: str, op: str, outcome: str = "allowed") -> None:
     from agentic_core.auth import owner_ids
     from agentic_core.config import store_lock
+    if not opaque_id(uid):                               # FU-2643 - no name on a line: an access unlogged is refused
+        raise ValueError(NOT_OPAQUE)
     key = (g["id"], vsb_id, kind, op, outcome)
     seen = owner_ids.request_logged()
     if key in seen:
@@ -535,6 +564,29 @@ def log_lines(entity: Optional[str] = None) -> List[Dict[str, Any]]:
     return out
 
 
+def shown_line(d: Dict[str, Any]) -> Dict[str, Any]:
+    """FU-2643 - a log line as shown: its LINE_FIELDS only (no other field a hand-edited line might carry), and a
+    grantee that is not an opaque account id (a name-keyed id of a hand-made store, written before the rule above)
+    WITHHELD, so an erased person's name is never shown; the line on disk is not changed (the chain is not re-sealed)."""
+    out = {k: d.get(k) for k in LINE_FIELDS if k in d}
+    if "grantee" in out and not opaque_id(out["grantee"]):
+        out["grantee"] = WITHHELD
+    return out
+
+
+def lines_naming(key: Any) -> Dict[str, int]:
+    """FU-2643 - the erasure's look at the log (read only; nothing is written): how many lines carry this account's
+    key, kept as a pseudonymous id when it is opaque (the Owner's ruling of 2026-12-13) or withheld when shown when it
+    is keyed by the name (a line written before the rule)."""
+    out = {"pseudonymous": 0, "withheld": 0}
+    if not isinstance(key, str) or not key:
+        return out
+    for d in log_lines():
+        if d.get("grantee") == key:
+            out["pseudonymous" if opaque_id(key) else "withheld"] += 1
+    return out
+
+
 def review_state(g: Dict[str, Any]) -> Optional[str]:
     if g.get("basis") != "break_glass":
         return None
@@ -565,7 +617,8 @@ def view(user: Any, entity: Any) -> Dict[str, Any]:
         raise Refused("no such customer entity", 404)
     from agentic_core.migration import OPERATOR_SENTENCE
     grants = [shown(g) for g in grants_of(entity)]
-    return {"entity": entity, "grants": grants, "accesses": log_lines(entity), "log": log_check(),
+    return {"entity": entity, "grants": grants, "accesses": [shown_line(d) for d in log_lines(entity)],
+            "log": log_check(),
             "overdue": [x["id"] for x in grants if x.get("review_overdue")], "said": OPERATOR_SENTENCE}
 
 

@@ -1,0 +1,321 @@
+{
+ "about": "O05 (W2509, P12.9 clause 2; merged round G29): thirty acceptance scenarios, standing in for the lab input's own thirty until they are compared (FU-2756), each with its owner - an existing guard, a planned round's guard (by round id) or a leg added in G29 - and its negative (the defect that owner drives red). None is left unowned. THE INPUT'S OWN TEXT is not in the tree, and the round's notes held no copy of it: the thirty here are taken from P12's clauses, which W2600 wrote from that input, each naming the clause it comes from; FU-2756 asks the Owner (who holds the input) to read the two side by side. The five lab governance scenarios of docs/OPS_REHEARSAL.json (L01-L05) are pointed to, never copied. Protected (docs/PROTECTED_PATHS.json).",
+ "owner_kinds": {
+  "existing_guard": "a guard in integration_tests that drives it today",
+  "planned_round": "a planned round's guard, by round id",
+  "leg_here": "a leg G29 added (integration_tests/test_g29_capability.py)"
+ },
+ "scenarios": [
+  {
+   "id": "OSEL-01",
+   "scenario": "every resource says what it needs to run (hardware, determinism, licence, data class, verification)",
+   "from": "P12.1 (1)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2500_"
+   },
+   "negative": "a registration lacking one field, or stating one the cell cannot read, fails naming it"
+  },
+  {
+   "id": "OSEL-02",
+   "scenario": "a resource that needs a GPU, on a machine with none",
+   "from": "P12.1 (2)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2500_"
+   },
+   "negative": "a planted gpu-required resource read as available"
+  },
+  {
+   "id": "OSEL-03",
+   "scenario": "no NVIDIA resource is registered and the product's lock gains none for the lab",
+   "from": "P12.1 (4)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2500_"
+   },
+   "negative": "an NVIDIA registration, or a lab package in the product's lock"
+  },
+  {
+   "id": "OSEL-04",
+   "scenario": "a fabric run says its CPU seconds and peak memory; the GPU fields are never 0",
+   "from": "P12.2 (1)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2501_"
+   },
+   "negative": "a GPU field of 0, or a memory figure with no basis"
+  },
+  {
+   "id": "OSEL-05",
+   "scenario": "a run names its owner and entity server-side, never from the request body",
+   "from": "P12.2 (2)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2501_"
+   },
+   "negative": "an owner or entity taken from the body, or a nested run booked twice"
+  },
+  {
+   "id": "OSEL-06",
+   "scenario": "one entity exhausting its figure leaves its sibling's and another owner's admission unchanged",
+   "from": "P12.2 (3)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2501_"
+   },
+   "negative": "a sibling refused for another entity's spend"
+  },
+  {
+   "id": "OSEL-07",
+   "scenario": "a twin is its owner's record; another person meets an unknown id's 404",
+   "from": "P12.3 (1)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2502_"
+   },
+   "negative": "another person's read of a twin answered, or answered 403"
+  },
+  {
+   "id": "OSEL-08",
+   "scenario": "every twin answer says its level (descriptive)",
+   "from": "P12.3 (2)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2502_"
+   },
+   "negative": "a twin answer without its level, or a level it has not reached"
+  },
+  {
+   "id": "OSEL-09",
+   "scenario": "experiments are data: one register, versioned and digested",
+   "from": "P12.4 (1)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2503_"
+   },
+   "negative": "a register changed without re-digesting is run"
+  },
+  {
+   "id": "OSEL-10",
+   "scenario": "one tester sandbox per arm, each removed by its literal path",
+   "from": "P12.4 (2)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2503_"
+   },
+   "negative": "an arm sharing a sandbox, or a sandbox left behind"
+  },
+  {
+   "id": "OSEL-11",
+   "scenario": "the run refuses on the release machine, without the marker, under the disk floor, or with a changed verifier",
+   "from": "P12.4 (3)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2503_"
+   },
+   "negative": "any of the four runs"
+  },
+  {
+   "id": "OSEL-12",
+   "scenario": "the real data root is the same before and after, and the record says so",
+   "from": "P12.4 (4)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2503_"
+   },
+   "negative": "a drive writing the data root while the record says unchanged"
+  },
+  {
+   "id": "OSEL-13",
+   "scenario": "every trial is kept with its seed; per arm a count and an interval, or not computed with its reason",
+   "from": "P12.4 (5)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2503_"
+   },
+   "negative": "an errored trial dropped"
+  },
+  {
+   "id": "OSEL-14",
+   "scenario": "E1, the calibration run, is kept whole and says whether the lab reproduced the known defect",
+   "from": "P12.4 (6)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2503_"
+   },
+   "negative": "E1 called calibrated without the baseline failing and the candidate passing (the Owner's run itself is FU-2683)"
+  },
+  {
+   "id": "OSEL-15",
+   "scenario": "the Owner's Stop ends the run at its next trial, recorded stopped",
+   "from": "P12.4 (7)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2503_"
+   },
+   "negative": "a trial run after the stop file"
+  },
+  {
+   "id": "OSEL-16",
+   "scenario": "when nothing dominates, the incumbent stays; values carry units; no weighted total",
+   "from": "P12.5",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2504_"
+   },
+   "negative": "a candidate preferred on a weighted total"
+  },
+  {
+   "id": "OSEL-17",
+   "scenario": "a criterion not measured is not assessed, and that arm is in no dominance relation on it",
+   "from": "P12.5",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2504_"
+   },
+   "negative": "an unmeasured criterion counted as met"
+  },
+  {
+   "id": "OSEL-18",
+   "scenario": "at least twelve environments, none of religious content or a child's record",
+   "from": "P12.6 (1)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2505_"
+   },
+   "negative": "an environment of a kept domain"
+  },
+  {
+   "id": "OSEL-19",
+   "scenario": "each verifier reads stores and structured fields, never a model's opinion",
+   "from": "P12.6 (3)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2505_"
+   },
+   "negative": "a verifier importing or calling a model"
+  },
+  {
+   "id": "OSEL-20",
+   "scenario": "every plant fails and every clean reference passes before the set is called calibrated",
+   "from": "P12.6 (4)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2506_"
+   },
+   "negative": "a verifier passing its plant while the set reads calibrated"
+  },
+  {
+   "id": "OSEL-21",
+   "scenario": "a case not run is not run, never pass",
+   "from": "P12.6 (6)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2506_"
+   },
+   "negative": "a skipped case counted as passed"
+  },
+  {
+   "id": "OSEL-22",
+   "scenario": "the local model pool is keyed by slot and what is installed is read, never assumed",
+   "from": "P12.7 (1)-(3)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2507_"
+   },
+   "negative": "a slot named by a model, or not read taken for not installed"
+  },
+  {
+   "id": "OSEL-23",
+   "scenario": "nothing downloads a model",
+   "from": "P12.7 (4)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2507_"
+   },
+   "negative": "a pull, push, create, copy or delete in the pool"
+  },
+  {
+   "id": "OSEL-24",
+   "scenario": "a merged, trained or adapted slot is held (MQ41)",
+   "from": "P12.7 (5)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2507_"
+   },
+   "negative": "a derived slot pooled"
+  },
+  {
+   "id": "OSEL-25",
+   "scenario": "a model becomes the serving default only on calibrated environment evidence no worse than the incumbent's, and a person's approval",
+   "from": "P12.8 (1), (2)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2508_"
+   },
+   "negative": "a promotion on an uncalibrated set or a machine's decision"
+  },
+  {
+   "id": "OSEL-26",
+   "scenario": "a shadow run serves no person's request",
+   "from": "P12.8 (3)",
+   "owner": {
+    "kind": "existing_guard",
+    "guard": "test_w2508_"
+   },
+   "negative": "a request path reading a slot's tag"
+  },
+  {
+   "id": "OSEL-27",
+   "scenario": "a synthetic business from a sole trader to a parent with two subsidiaries, run in the lab with failure injection",
+   "from": "P16.24 (BM-21, which shares this map's rows)",
+   "owner": {
+    "kind": "planned_round",
+    "guard": "G41 (BM-21, W3122): test_w3122_"
+   },
+   "negative": "a scenario seeded from a person's or a customer's records"
+  },
+  {
+   "id": "OSEL-28",
+   "scenario": "the lab's attacks are a census, each driven by its guard",
+   "from": "P12.9 (1)",
+   "owner": {
+    "kind": "leg_here",
+    "guard": "test_w2509_"
+   },
+   "negative": "an attack row naming no guard, or a guard no test defines"
+  },
+  {
+   "id": "OSEL-29",
+   "scenario": "no new dependency: requirements.txt, the image and CI install no accelerator library",
+   "from": "P12.9 (3)",
+   "owner": {
+    "kind": "leg_here",
+    "guard": "test_w2509_"
+   },
+   "negative": "an NVIDIA, CUDA, NeMo or TensorRT package installed by the image or CI"
+  },
+  {
+   "id": "OSEL-30",
+   "scenario": "the hardware decision and the phase's completion are on record: no accelerated option adopted (MQ40)",
+   "from": "P12.10",
+   "owner": {
+    "kind": "leg_here",
+    "guard": "test_w2510_"
+   },
+   "negative": "an option recorded as adopted, a price no page stated, or O06 placed"
+  }
+ ],
+ "lab_governance": {
+  "source": "docs/OPS_REHEARSAL.json lab_governance",
+  "rows": [
+   "L01",
+   "L02",
+   "L03",
+   "L04",
+   "L05"
+  ],
+  "said": "A10's five lab governance scenarios, pointed to with no copy (W2600's consolidation)"
+ }
+}

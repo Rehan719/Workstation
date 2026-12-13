@@ -34175,8 +34175,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2015",
       "note": "",
       "slot_source": "P4.5 (the release machine's caps): the pacing read apart",
       "tier": 2,
@@ -34185,7 +34185,12 @@
         "file": "agentic_core/ai/gateway.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G43 (N08): GET /api/v1/organism/gateway-pacing, an administrator's read (spend_ledger's router behind require_admin), serves agentic_core/ai/gateway.py pacing_record(); scripts/release_caps_measure.py reads it over HTTP before and after a run and keeps what the run cost in pacing apart from every route's time. Held by test_fu2132_ (integration_tests/test_g43_launch.py). Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2133",
@@ -39047,10 +39052,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3007",
       "note": "",
-      "slot_source": "W3024 charters P15.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.10 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: capability_profile in V07's profile; the licence scope (capability_scope.py, resource_fabric._stage_scope); a child's fresh default; test_w3007_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2343",
@@ -39064,10 +39074,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3007",
       "note": "",
-      "slot_source": "W3024 charters P15.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.11 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: proposal rows (capability_lifecycle.propose) from Sovereign Evolution's roadmap items and commissions; protected paths; test_w3007_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2344",
@@ -39081,10 +39096,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3008",
       "note": "",
-      "slot_source": "W3024 charters P15.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: CAPABILITY_ATTACKS partition (I1), AUDIT_GATE_ITEMS P15, the governance slice and kit plant KG03, P15's completion record; the panel is G41's (I11); test_w3008_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2345",
@@ -39171,10 +39191,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3015",
       "note": "",
-      "slot_source": "W3024 charters P15.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W3015): ACCEPT 1 (no download at first use) and ACCEPT 2 (the existing ingestion path stays the incumbent until a person promotes) are held by test_w3015_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Docling itself is not installed (its lock pending; the Owner's act at Sitting 1, FU-2763). Learned: nothing new was learned"
     },
     {
       "id": "FU-2350",
@@ -42203,11 +42226,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3405",
       "note": "",
       "slot_source": "G37 did the grant ledger's fields (mcp/grants.erase_person); what is left is the Owner's decision on the hash-chained access log, so the row waits on the Owner",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER RULING 2026-12-13 (about 04:00 UTC) (W3405), in the Owner's words: \"go wth recommendation\": recommendation (a) of FU-2643. When a person is erased, the hash-chained admin access log (data/access_grant_log.jsonl) keeps their account id as a pseudonymous id (no name, no contact details, nothing that reaches them); the chain is not re-sealed, so the log stays tamper-evident and still shows who accessed what. Everything else about the person is erased as before. Built by W3405: the log was checked to hold ids only (agentic_core/auth/access_grants.LINE_FIELDS: the instant, the grant, its basis, the entity, the grantee's account id, the kind, the operation, the outcome and the chain digest; never a name, email, IP, words typed or a record's content); the grantee is the account's own opaque id, and from now on an account keyed by its name (owner_ids.NAME_KEYED, a hand-made store's) asks for no grant and no line is written for it, while a name-keyed grantee on an older line is withheld wherever the log is shown (shown_line), the line not changed; the erasure writes nothing to the log and its erasure journal line records access_log (kept by the Owner's ruling of 2026-12-13, resealed false, the lines counted); retention.KEPT and docs/RETENTION_REGISTER.json say so for the log. Guard: integration_tests/test_g08_migration.py test_fu2643_an_erase_leaves_the_access_grant_log_chain_whole_with_only_the_opaque_id_and_no_name_or_email. Recorded by W3405, which takes the row off the plan's list STILL WITH THE OWNER and the notes' Still-yours list; no round or AI decided it. Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2641",
@@ -42360,8 +42388,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P7.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2015",
       "note": "",
       "slot_source": "P7.15's live run is replay cases only (N08, W2015 edits scripts/replay_run.py): the replay must read every case right before it",
       "tier": 3,
@@ -42370,7 +42398,12 @@
         "file": "scripts/replay_run.py",
         "by": "W2011",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G43 (riding W2015): agentic_core/sandbox/replay.py guard_source places, before the landed guard, each top-level helper it calls (and theirs) that the spine at the case's commit before the fix does not hold. Held by test_w2015_fu2624_ (integration_tests/test_g43_launch.py). Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2625",
@@ -43135,8 +43168,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2320",
       "note": "",
       "slot_source": "the next open item on the reviews-and-dossiers surface (HS-2, hold H48): P10.14's round (G25) opens api/science.py's review routes again",
       "tier": 3,
@@ -43145,7 +43178,10 @@
         "file": "agentic_core/api/science.py",
         "by": "W2312",
         "on": "2026-12-12"
-      }
+      },
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2320): POST /api/v1/science/reviews/{review_id}/records/{source_id}/suggestion (hold H48) asks the native model, kept on the platform, with the protocol's criteria and the record's held words; its include / exclude / unsure and reason code are kept by review.suggest as the model's suggestion (never a screening, applied only by a person); from the floor or an outside model none is made and it says so; held by test_w2320_the_native_models_screening_suggestion_. Learned: nothing new was learned"
     },
     {
       "id": "FU-2730",
@@ -43198,11 +43234,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3020",
       "note": "",
       "slot_source": "OS-08a (P15.19 part, merged round G29) writes the training data's lineage",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29: training_gate.admit writes fidelity.lineage_record (the one type); test_w3020_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2733",
@@ -43544,6 +43585,326 @@
       "note": "",
       "slot_source": "BM-16 (P16.19) owns the named products' export profiles and fixtures, the finance ones among them",
       "tier": 3
+    },
+    {
+      "id": "FU-2751",
+      "title": "OWNER: say when the outside model's first live run is to happen; a round then wires the live replay client behind the pre-flight and your maximum exposure, and you run it and reconcile it",
+      "why": "W2015 (merged round G43, N08; P7.15 clause 3) built the runbook (docs/DEPLOYMENT.md, eight steps in order), the pre-flight (scripts/organism_preflight.py: it checks the local side, reports the key by presence and shape only, prints the Console-only steps and sets nothing) and the live run's refusals: a live replay is refused while the pre-flight is red, without your maximum exposure (--max-exposure), and in this tree always after that, because the first live run is your act and no round wires a live client before you say so. After it, python -m agentic_core.ai.balance_record reconcile-window records the difference against the Console whatever it is. Its activation items wait open on docs/BEFORE_PUBLIC_RELEASE.json. ACCEPT: your dated word to go (or that the outside model stays off for this release); then a round wires the client (two reviews), you run the replay cases within the exposure, and the reconciliation is recorded.",
+      "source": "W2015 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "scripts/organism_preflight.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2752",
+      "title": "OWNER: each of the seventeen regulatory applicability rows is answered by the professional it names, or you record that the release opens nothing it touches",
+      "why": "W2809 (merged round G43, V12; P13.16) made docs/REGULATORY_APPLICABILITY.json: every row unresolved by default (each money kind, Care's medical purpose, children's online safety and the children's code, the data protection fee, DPIAs and complaints, Law's reserved activities, incorporation at trigger 1, the EU rules before any EU audience). Information, not advice; it claims nothing. Each keeps an item of kind regulatory open on docs/BEFORE_PUBLIC_RELEASE.json, and no round resolves one. Most fall within the one solicitor's review (decision B3, FU-1817). ACCEPT: each row's status moved only by your dated record of the professional's answer (owner_record: the document's digest and the day) with a dated primary source, or its item signed off by your record that the release opens nothing it touches.",
+      "source": "W2809 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2753",
+      "title": "The instruments' self-check is run once before M48 and its result recorded before any counted run",
+      "why": "W2823 (merged round G43, V13; P13.23) built python scripts/audit_calibration.py selfcheck: six meta-plants made in a copy of the instruments outside the repository, each caught by its own guard (6 of 6 on this tree). The re-plan of 6 Dec says it runs once before M48 and its result is recorded before any counted run; no round has run it for the record, and no field of the audit's record holds its result yet. ACCEPT: the audit's opening (M48) runs selfcheck on the audit's commit and records its result (all caught) before the counted calibration and the holdout run; a result with any meta-plant missed refuses the counted run.",
+      "source": "W2823 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "scripts/audit_calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the re-plan of 6 Dec (V13): selfcheck runs once before M48, its result recorded before any counted run; P13.19 is the audit's opening",
+      "tier": 2
+    },
+    {
+      "id": "FU-2754",
+      "title": "Nine regulatory applicability rows name no primary source read in the tree: the data protection fee, medical device software, payment and e-money services, client money, investment, tokens, pooled funds and the EU cyber resilience rules",
+      "why": "W2809 (merged round G43) wrote each row's sources from docs/SOURCES.json as it stands; nine rows have none read (uk-dp-fee, uk-care-intended-purpose, uk-money-simulated-wst, uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-tokenisation, uk-money-swf, eu-cyber-resilience), and two cite pages read for something else (investment: one chapter read for credit broking; incorporation: the business names chapter). A row is never resolved without a dated primary source, so these cannot be resolved as they stand. ACCEPT: each source read from its publisher's own page, entered in docs/SOURCES.json with its date, and named on its row (the rows stay unresolved: only the Owner's record resolves one).",
+      "source": "W2809 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register: a row's primary source read and dated",
+      "tier": 3
+    },
+    {
+      "id": "FU-2755",
+      "title": "The audit's code gate does not wait for the Phase 13 items the re-plan of 6 Dec moved before it (P13.14, P13.16, P13.23 among them), and the record-makers' item P13.24 is not chartered",
+      "why": "The re-plan of 6 Dec (replan_build_before_audit, V08a and the brief changes) says AUDIT_GATE_ITEMS gains P13.4, P13.6, P13.9, P13.13, P13.14, P13.16, P13.17, P13.22, P13.23 and a new P13.24 (the audit's record-makers built before it). G43 built P13.14, P13.16 and P13.23's work and V08a's record-makers (PROGRESS lines on P13.15, P13.20 and P13.21) without widening the gate or chartering P13.24: test_w2822_ holds the code gate to the eight core items and Phase 13 to its 22 items, so either change is a charter's, with that guard changed on purpose. ACCEPT: the gate's items and P13.24 decided by the round that charters them, test_w2822_ changed on purpose with it, or this row dropped with the reason.",
+      "source": "W2820 (merged round G43, 2026-12-13)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/plan_followups.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the final audit's code gate (P5.22) and Phase 13's charter",
+      "tier": 3
+    },
+    {
+      "id": "FU-2756",
+      "title": "docs/OSEL_SCENARIOS.json is checked against the lab input's own thirty acceptance scenarios",
+      "why": "G29 (W2509, P12.9 clause 2) mapped thirty scenarios to their owners, but the lab input's own text is not in the tree and the round's notes held no copy of it, so the thirty were taken from P12's clauses, which W2600 wrote from that input. ACCEPT: the Owner, who holds the input, reads it beside docs/OSEL_SCENARIOS.json; each of the input's thirty is one row (a round rewords or adds rows to match, each still with an owner and its negative); P12.9 is then marked done.",
+      "source": "G29 (W2509, P12.9)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/OSEL_SCENARIOS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2757",
+      "title": "docs/ACCELERATION_OPTIONS.md: the 4 Dec NVIDIA readings and the first CI runs' install-step time",
+      "why": "G29 (W2510, P12.10 clauses 1 and 2) recorded each option the tree holds as not adopted, but the 4 Dec readings of the input's NVIDIA pages are outside the tree, G29 connected to nothing, and the first CI runs' install-step time is on the repository's Actions runs, which G29 did not read. Neither is data a person must supply: the pages are public and were read on 4 Dec by a design session, P12.10 clause 1 has them re-read by a round where reachable, and clause 2 says the CI fix is 'not registered as an Owner row' and has the record cite the measured time, which the coordinating session reads from the Actions API (docs/DEPLOYMENT.md: 'the session reads the first runs' job times'). Review 2 of G29 moved it from OWNER to P12.10: build work. ACCEPT: a round with read access to NVIDIA's documentation hosts re-reads each option's primary page and adds its page, date, reader and words to docs/SOURCES.json (no price unless the page states one); the coordinating session reads the install step's time from the first spine runs after F03 (W1972) through the Actions API and gives it to the round; the round completes section 1's rows and section 2's figure of docs/ACCELERATION_OPTIONS.md, nothing is adopted (MQ40), and P12.10 is then marked done.",
+      "source": "G29 (W2510, P12.10)",
+      "found": "2026-12-13",
+      "files": [
+        "docs/ACCELERATION_OPTIONS.md",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G29 review 2: re-reading public pages and reading CI's own job times are a round's and the coordinator's work, not data the Owner supplies (P12.10 clause 2: not registered as an Owner row)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2758",
+      "title": "The code gate holds the audit on P15.15, P15.18 and P15.19 whole, but the merged plan moved part of each after launch",
+      "why": "G29 (W3008, P15.12) gave AUDIT_GATE_ITEMS the key P15 = P15.1-P15.19, as W3024's line at P5.22 names them, so the audit refuses in code while any of them is open. The merged plan (rounds v2, section 4: after launch) moved OS-04b (W3013, all of P15.15), OS-07b (W3017, part of P15.18) and OS-08b-d (W3021-W3023, the LoRA, merging and distillation parts of P15.19) after launch, keeping only OS-08a's training-data gate before the audit; G29's own record says P15.19 stays open until OS-08b-d. So these three items cannot close before the audit, and the code gate would refuse the audit until after launch. Found by G29's review 2. ACCEPT: a records round reconciles the plan with rounds v2 section 4: the after-launch work of P15.15, P15.18 and P15.19 becomes items (or parts) whose WHEN is after launch and which never hold the audit, P5.22's W3024 line and AUDIT_GATE_ITEMS's P15 key name only the build work placed before the audit, a guard holds the two the same, and nothing is loosened for any item the merged plan keeps before the audit.",
+      "source": "G29 review 2 (W3008, P15.12; rounds v2 section 4)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/plan_followups.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.19",
+      "status": "done",
+      "closed_by": "W3008",
+      "note": "",
+      "slot_source": "P15.19 is the open item whose after-launch parts (OS-08b-d) the gate holds; P15.15 and P15.18 are the same case",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G29's landing: AUDIT_GATE_ITEMS's key P15 names P15.1-P15.14 and P15.16-P15.19; P15.15 (OS-04b, after launch) is listed after the audit; P15.18 and P15.19 hold it by their briefs before the audit (AUDIT_GATE_PARTS: W3016, W3018, W3019; W3020) until each has a BUILT record, their after-launch briefs (AFTER_LAUNCH_BRIEFS) never; P15.15/P15.18/P15.19's WHEN and P5.22's dated line say the same; held by test_w3008_ and test_w3024_ Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2759",
+      "title": "The research library has no collections, imports, PDF reading within limits, notes or deletion that says what remains",
+      "why": "P10.15 clauses 1-6 (W2314's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2314_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/library.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.15",
+      "status": "done",
+      "closed_by": "W2314",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2314); held by test_w2314_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2760",
+      "title": "The evidence atlas is not built: no graph over the records with provenance on every edge",
+      "why": "P10.16 clauses 1-3 (W2315's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2315_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/atlas.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.16",
+      "status": "done",
+      "closed_by": "W2315",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2315); held by test_w2315_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2761",
+      "title": "No dossier is assembled from records in eight parts with a translation part that is never advice",
+      "why": "P10.14 clauses 1-4 (W2320's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2320_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/dossier.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.14",
+      "status": "done",
+      "closed_by": "W2320",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2320); held by test_w2320_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2762",
+      "title": "Science outputs do not leave as files the person takes, each read back and claiming no peer review",
+      "why": "P10.23 clauses 1-5 (W2321's brief, absorbed into merged round G25): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2321_.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/exports.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.23",
+      "status": "done",
+      "closed_by": "W2321",
+      "note": "",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G25 (W2321); held by test_w2321_ in integration_tests/test_g25_science3.py, blinds red (S/plan/g25.blinds.md). Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2763",
+      "title": "Docling is not installed: its worker environment, its layout files and a run of the round's guard on the real library wait for Sitting 1",
+      "why": "W3015 (merged round G25, P15.17): the one ingestion path's Docling adapter (agentic_core/lab/workers/docling_worker.py) runs only through ext_runner in its own worker environment, with the offline flags set before the library is imported, no OCR, its layout files read only from WS_WORKER_ENVS/docling/data and a disk pre-flight. The lock locks/worker/docling.txt is PENDING (nothing is fetched here), so asking for Docling is refused 'the Docling adapter is not installed' and the plain reader stays the incumbent. The guard drove the adapter with a made-up stand-in package only. ACCEPT: at Sitting 1 the Owner installs Docling into its own worker site (never the product's lock or image), places its layout files in the worker's data folder, rewrites the lock with scripts/worker_lock.py (pinned), runs test_w3015_ and the comparison route on made-up PDFs with the real library and the network none; whether to promote it over the incumbent stays a person's act.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "locks/worker/docling.txt",
+        "agentic_core/lab/workers/docling_worker.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "the Owner's act at Sitting 1 (ruling of 12 Dec: Docling approved for install then; FU-2687's rule: a worker library is installed by the Owner, never fetched by a round)"
+    },
+    {
+      "id": "FU-2764",
+      "title": "The thirteen dossier types stand as built; the Owner may rename them later: the item cites the input's thirteen without listing them",
+      "why": "W2320 (merged round G25, P10.14 clause 1): POST /api/v1/science/dossier takes a type from a declared list, 'the input's 13 as variants of one structure'; the plan's text does not list the thirteen, so docs/SCIENCE_DOSSIER_TYPES.json names thirteen focuses of one eight-part structure (none changes what a part may say, none is advice). The names stand as built (docs/SCIENCE_DOSSIER_TYPES.json is what the product serves) and the Owner may rename them later. ACCEPT: the Owner reads the list against the input's thirteen and renames or replaces any row (the structure stays one); or keeps it, and this row closes on that word, dated.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "docs/SCIENCE_DOSSIER_TYPES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "Recorded at landing (G25 on int-base, 2026-12-13): the thirteen names stand as built and the Owner may rename them later; the row stays the Owner's because only the Owner holds the input's original thirteen.",
+      "tier": 3,
+      "slot_source": "the item text cites the input's thirteen dossier types without listing them; only the Owner holds the original thirteen, so the names stand as built until the Owner renames them"
+    },
+    {
+      "id": "FU-2765",
+      "title": "A dossier is not watched by the Observatory: a run makes no update proposal for one",
+      "why": "W2320 (merged round G25): P10.17 clause 4 names a living review or dossier; a dossier is assembled from records at one time and versioned by a remake, so observatory.create_topic refuses watch {dossier} with DOSSIER_NOT_WATCHED and the person watches the review it draws on. ACCEPT: a topic may watch a dossier; a run proposes a new version drawn from the same inputs as they are then, which the person accepts (dossier.remake) or dismisses; nothing is edited in place; the guard drives it.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/observatory.py",
+        "agentic_core/science/dossier.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+    },
+    {
+      "id": "FU-2766",
+      "title": "The library's import by DOI or PMID makes no lookup even when retrieval is on",
+      "why": "W2314 (merged round G25, P10.15 clause 1): a DOI or PMID is recorded as entered by the person with level A not checked; no lookup is made on import, so nothing is sent from the library (the person checks a reference in the Verify tab, which uses the one egress gate). The clause says the import goes through P10.6 when retrieval is on. ACCEPT: with the Owner's retrieval setting on and the provider admitted, an import by DOI or PMID asks the provider through the one egress gate (P10.6), records the provider's record as a re-retrieval and its level A; with it off, nothing is sent (the guard's socket check).",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/library.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
+    },
+    {
+      "id": "FU-2767",
+      "title": "No provider citation relation is kept in the evidence store, so the atlas draws none",
+      "why": "W2315 (merged round G25, P10.16 clause 1): the atlas draws provider citation relations where one is recorded (a 'citations' map of the store, each with its sayer and date); the deep enquiry's one hop keeps the cited works as sources but not the relation between them, so none is drawn and the atlas says so. ACCEPT: the citation hop keeps each relation (citing source, cited source, the provider that said it, when) in the person's store, and the atlas draws it with made_by and date; the guard drives one.",
+      "source": "G25 (merged round, 2026-12-13: W2314, W2315, W3015, W2320, W2321), from the Science items P10.14-P10.16, P10.23 and P15.17",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/atlas.py",
+        "agentic_core/science/enquiry.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G25's own find (W2314, W2315, W2320): the next open Science item on the person's evidence store (P10.24, merged round G40, which opens science/evidence.py and the entity's science)"
     }
   ],
   "routes": [

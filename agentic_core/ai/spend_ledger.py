@@ -870,6 +870,54 @@ async def spend_ledger_state():
         return {"state": "refused", "why": f"the ledger could not be read whole ({exc.__class__.__name__})"}
 
 
+@router.get("/gateway-pacing")
+async def gateway_pacing():
+    """W2015 (N08; FU-2132) - the AI gateway's wait record, for an administrator (mounted behind require_admin): read
+    only, so scripts/release_caps_measure.py over HTTP keeps the gateway's pacing apart from a route's time."""
+    from agentic_core.ai import gateway as _gw2015
+    return _gw2015.pacing_record()
+
+
+#  W2015 (N08, P7.15 clause 3) - THE RECONCILIATION OF A LIVE RUN, THE OWNER'S: the ledger's figures over a window
+#  against the figure the Owner reads in the provider's Console and types, the difference RECORDED WHATEVER IT IS (a
+#  zero difference too, a negative one too). Appended to data/spend/reconciliations.jsonl, never edited; nothing is
+#  admitted or refused differently by it, and nothing reads the Console (no API gives it).
+RECONCILIATIONS = "reconciliations.jsonl"
+
+
+def reconciliations_path() -> pathlib.Path:
+    return ledger_dir().joinpath(RECONCILIATIONS)
+
+
+def reconcile_window(console: int, start: datetime.datetime, end: datetime.datetime, note: str = "") -> Dict[str, Any]:
+    """The ledger's settled and uncertain figures in [start, end), the Owner's Console figure, and the difference
+    (console - counted), recorded whatever it is. Refused only when a figure is not a whole number of micro-units or
+    the window is empty."""
+    if not _int(console):
+        return {"ok": False, "why": "the Console figure is not a whole number of micro-units"}
+    if not start < end:
+        return {"ok": False, "why": "the window is empty: its start is not before its end"}
+    got = read_record()
+    with locked():
+        rows = _read_lines()
+        t = totals(fold(rows), start, end)
+        counted = t["settled"] + t["uncertain"]
+        rec = {"kind": "window-reconciliation", "at": iso(utc_now()), "from": iso(start), "to": iso(end),
+               "console": console, "ledger_settled": t["settled"], "ledger_uncertain": t["uncertain"],
+               "ledger_reserved_open": t["reserved"], "difference": console - counted,
+               "currency": (got.get("record") or {}).get("currency") if got.get("ok") else None,
+               "note": str(note or "")[:200],
+               "said": ("the difference is the Console's figure less the ledger's settled and uncertain figures in the "
+                        "window, in micro-units; it is recorded whatever it is, and changes no admission")}
+        d = reconciliations_path()
+        d.parent.mkdir(parents=True, exist_ok=True)
+        with open(d, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(rec, sort_keys=True, ensure_ascii=True) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+    return {"ok": True, **rec}
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """python -m agentic_core.ai.spend_ledger repair: the Owner's, on the machine (no route runs it)."""
     import sys

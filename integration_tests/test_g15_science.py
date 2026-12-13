@@ -586,7 +586,8 @@ def test_w2313_extraction_carries_spans_or_not_reported_flow_counts_equal_the_re
                                                           "sections": ["A"]})
     assert r.status_code == 409
     t = client.get("/api/v1/deliverables/types").json()
-    assert [x["id"] for x in t["assembled_from_records"]] == ["science_review"]
+    #  CHANGED ON PURPOSE (2026-12-13, W2320, merged round G25): a dossier is the second type assembled from records
+    assert [x["id"] for x in t["assembled_from_records"]] == ["science_review", "science_dossier"]
     assert "science_review" not in [x["id"] for x in t["types"]]
     #  M-CORR-07 (fix of int-base, 2026-12-12): over the whole answer, the review is named once, as assembled from
     #  records, and nowhere offered as a type to compose

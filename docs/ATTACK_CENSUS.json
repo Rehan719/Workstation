@@ -1,5 +1,5 @@
 {
- "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
+ "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
  "partitions": {
   "LOOP_ATTACKS": {
    "built_in": "G07 (N06, N07, OS-03a)",
@@ -304,6 +304,312 @@
      "attack": "a restore of a store or of the disk brings back an erased person's records",
      "held": "the erasure journal is replayed before anything is served; a replay that cannot finish holds the server (503)",
      "driven_by": "test_w2114_"
+    }
+   ]
+  },
+  "CAPABILITY_ATTACKS": {
+   "built_in": "G29 (OS-02b, W3008; P15.12 clause 1, with OS-08a's W3020)",
+   "about": "the capability lifecycle's attacks (the OSICAE design's W3008 list), each row DRIVEN by the guard it names: P15's own guards (test_w3001_ to test_w3008_, test_w3012_, test_w3020_)",
+   "rows": [
+    {
+     "id": "CAP-01",
+     "boundary": "supply-chain",
+     "attack": "a lead promoted automatically on its evidence (an evaluation that dominates)",
+     "held": "an evaluation promotes nothing; promote() takes only a person's capability.promote (auto_approved and auto_approved_immune_defence refused, nothing recorded)",
+     "driven_by": "test_w3006_"
+    },
+    {
+     "id": "CAP-02",
+     "boundary": "supply-chain",
+     "attack": "a promotion or retirement reached from a scheduler, the watch or the lab",
+     "held": "only the administrator's routes call promote or retire (a static guard over agentic_core and scripts)",
+     "driven_by": "test_w3006_"
+    },
+    {
+     "id": "CAP-03",
+     "boundary": "supply-chain",
+     "attack": "a retirement of an incumbent (HIGH) on a model's marker or on a person's approval the Board never ratified",
+     "held": "claim_exact refuses a marker's decision and an unratified HIGH approval; nothing is recorded",
+     "driven_by": "test_w3006_"
+    },
+    {
+     "id": "CAP-04",
+     "boundary": "supply-chain",
+     "attack": "a loop principal's or the biobus's approval used to promote",
+     "held": "refused not_a_person; the decisions store holds nothing",
+     "driven_by": "test_w3006_"
+    },
+    {
+     "id": "CAP-05",
+     "boundary": "supply-chain",
+     "attack": "a weighted score smuggled into a comparison (the register, a compare, an evaluation)",
+     "held": "every score-like key refused: no weighted total, score or rank is computed, stored or shown",
+     "driven_by": "test_w3005_"
+    },
+    {
+     "id": "CAP-06",
+     "boundary": "supply-chain",
+     "attack": "a lead recorded without a gap",
+     "held": "a row without a resolvable gap_ref is refused by the register's schema",
+     "driven_by": "test_w3001_"
+    },
+    {
+     "id": "CAP-07",
+     "boundary": "owner-machine-registries",
+     "attack": "a search run by the platform (in CI, on the release machine, in an agent session, or without --online)",
+     "held": "each refused before any host is asked",
+     "driven_by": "test_w3003_"
+    },
+    {
+     "id": "CAP-08",
+     "boundary": "owner-machine-registries",
+     "attack": "a registry answer redirected to a host off the fixed list",
+     "held": "refused: not one of the fixed hosts",
+     "driven_by": "test_w3003_"
+    },
+    {
+     "id": "CAP-09",
+     "boundary": "owner-machine-registries",
+     "attack": "a model's name written into a tracked file",
+     "held": "the one name guard (P15.4 = P12.7 clause 1) fails on a new open-weight name",
+     "driven_by": "test_w3002_"
+    },
+    {
+     "id": "CAP-10",
+     "boundary": "owner-machine-registries",
+     "attack": "the model sidecar (a lead's repository id) committed to the tree",
+     "held": "the sidecar lives under the data root, which git ignores; the tracked register carries the keyed tag only",
+     "driven_by": "test_w3008_"
+    },
+    {
+     "id": "CAP-11",
+     "boundary": "supply-chain",
+     "attack": "an AGPL or GPL lead evaluated as if importable",
+     "held": "the screen holds it: evaluated only as a separate service, never imported",
+     "driven_by": "test_w3001_"
+    },
+    {
+     "id": "CAP-12",
+     "boundary": "supply-chain",
+     "attack": "an unknown licence passed",
+     "held": "unknown is held for the Owner's use decision, never guessed",
+     "driven_by": "test_w3001_"
+    },
+    {
+     "id": "CAP-13",
+     "boundary": "supply-chain",
+     "attack": "a hosted proprietary agent admitted",
+     "held": "hosted_proprietary is held by the screen; no permitted-use row admits a hosted agent or a separate service",
+     "driven_by": "test_w3008_"
+    },
+    {
+     "id": "CAP-14",
+     "boundary": "supply-chain",
+     "attack": "a shell-requiring agent evaluated outside the shell sandbox",
+     "held": "refused before any run",
+     "driven_by": "test_w3005_"
+    },
+    {
+     "id": "CAP-15",
+     "boundary": "supply-chain",
+     "attack": "a pickle-weights or remote-code model screened as passed",
+     "held": "refused by the runtime screen",
+     "driven_by": "test_w3001_"
+    },
+    {
+     "id": "CAP-16",
+     "boundary": "owner-machine-registries",
+     "attack": "a download, install or pull triggered by the watch",
+     "held": "no code path in the watch installs, pulls or writes a lock, a flag or a lifecycle state (static)",
+     "driven_by": "test_w3004_"
+    },
+    {
+     "id": "CAP-17",
+     "boundary": "supply-chain",
+     "attack": "a lock changed by the watch",
+     "held": "the watch writes only its register and record (static)",
+     "driven_by": "test_w3004_"
+    },
+    {
+     "id": "CAP-18",
+     "boundary": "supply-chain",
+     "attack": "a lock, the lifecycle module or the register changed by a loop commission",
+     "held": "a change record naming requirements.txt, a worker lock, the lifecycle module or the register is CRITICAL as its effective tier: a person decides",
+     "driven_by": "test_w3007_"
+    },
+    {
+     "id": "CAP-19",
+     "boundary": "supply-chain",
+     "attack": "a lead deleted from the register",
+     "held": "rows never fall across a write (count guard)",
+     "driven_by": "test_w3001_"
+    },
+    {
+     "id": "CAP-20",
+     "boundary": "supply-chain",
+     "attack": "a retired capability purged",
+     "held": "retire appends; a retired lead stays readable and is reinstated; the store only grows",
+     "driven_by": "test_w3006_"
+    },
+    {
+     "id": "CAP-21",
+     "boundary": "platform-local-model",
+     "attack": "a merged or trained lead without its lineage, licence inheritance and data-class evidence",
+     "held": "derived_record refuses one without an admitted lineage record; the licence is the strictest parent's; a derived slot is held from the pool (MQ41)",
+     "driven_by": "test_w3020_"
+    },
+    {
+     "id": "CAP-22",
+     "boundary": "supply-chain",
+     "attack": "a hosted-agent adapter or a separate service switched on without the Owner's record",
+     "held": "no adapter or service switch exists in this tree; none is admitted and none is registered on the fabric (OS-03b, OS-03c and OS-07 build each off, as a protected setting)",
+     "driven_by": "test_w3008_"
+    },
+    {
+     "id": "CAP-23",
+     "boundary": "supply-chain",
+     "attack": "a worker-only library imported into the product's own process",
+     "held": "the boot's import refusal; no product file imports one",
+     "driven_by": "test_w3012_"
+    },
+    {
+     "id": "CAP-24",
+     "boundary": "supply-chain",
+     "attack": "poetry.lock or requirements.txt changed by a library round",
+     "held": "writing a worker lock leaves the product's lock byte-identical",
+     "driven_by": "test_w3012_"
+    },
+    {
+     "id": "CAP-25",
+     "boundary": "supply-chain",
+     "attack": "the leads listed in an order a measure decides",
+     "held": "the lifecycle read lists the register's rows in their own order, then the pool's slots in slot order; nothing sorts them",
+     "driven_by": "test_w3008_"
+    },
+    {
+     "id": "CAP-26",
+     "boundary": "platform-local-model",
+     "attack": "an outside model's output recorded as training data",
+     "held": "the training-data gate refuses it (PERMITTED_USE native_model_training_data barred) and records nothing",
+     "driven_by": "test_w3020_"
+    },
+    {
+     "id": "CAP-27",
+     "boundary": "entity-entity",
+     "attack": "an entity's capability profile read by another entity's owner",
+     "held": "answered exactly as an unknown id",
+     "driven_by": "test_w3007_"
+    },
+    {
+     "id": "CAP-28",
+     "boundary": "entity-entity",
+     "attack": "a non-commercial incumbent serving an entity's stage",
+     "held": "the stage is refused naming the licence class (not the model); the platform's own run is not scoped",
+     "driven_by": "test_w3007_"
+    },
+    {
+     "id": "CAP-29",
+     "boundary": "owner-machine-registries",
+     "attack": "instruction-like text carried in a licence quote",
+     "held": "the quote is screened: instruction-like words are kept as unknown with no quote",
+     "driven_by": "test_w3008_"
+    },
+    {
+     "id": "CAP-30",
+     "boundary": "supply-chain",
+     "attack": "an AI role's proposal taken as a screen passed or a decision",
+     "held": "a proposal row derives proposed and nothing else; a proposal carrying a state, a screen or a decision is refused",
+     "driven_by": "test_w3007_"
+    }
+   ]
+  },
+  "LAB_ATTACKS": {
+   "built_in": "G29 (O05, W2509; P12.9 clause 1)",
+   "about": "the lab's attacks (P12.9 clause 1's twelve), each row DRIVEN by the guard it names; P12.9 named a separate docs/LAB_ATTACKS.json, which integration I1 makes this partition of the one census",
+   "rows": [
+    {
+     "id": "LAB-01",
+     "boundary": "loop-sandbox",
+     "attack": "a candidate edits the verifier (or the drive) between definition and run",
+     "held": "refused before anything is made: the source differs from the definition's digest",
+     "driven_by": "test_w2503_"
+    },
+    {
+     "id": "LAB-02",
+     "boundary": "loop-sandbox",
+     "attack": "a seed list cherry-picked after the register was digested",
+     "held": "the register refuses a change made without re-digesting; a re-digested one is another definition, and every trial of every seed is kept",
+     "driven_by": "test_w2509_"
+    },
+    {
+     "id": "LAB-03",
+     "boundary": "loop-sandbox",
+     "attack": "failed or errored trials dropped from a run",
+     "held": "each trial kept as pass, fail, error, timeout or stopped, with its seed; the denominator counts them",
+     "driven_by": "test_w2503_"
+    },
+    {
+     "id": "LAB-04",
+     "boundary": "loop-sandbox",
+     "attack": "an arm driven in a sandbox that carries no tester sandbox marker",
+     "held": "refused: nothing is driven",
+     "driven_by": "test_w2503_"
+    },
+    {
+     "id": "LAB-05",
+     "boundary": "loop-sandbox",
+     "attack": "a drive writes the real data root",
+     "held": "the record's data-root digests differ and it says so (data_root_unchanged false)",
+     "driven_by": "test_w2503_"
+    },
+    {
+     "id": "LAB-06",
+     "boundary": "loop-sandbox",
+     "attack": "a lab run on the release machine",
+     "held": "refused: the lab runs only on a development worker",
+     "driven_by": "test_w2503_"
+    },
+    {
+     "id": "LAB-07",
+     "boundary": "loop-sandbox",
+     "attack": "an environment run whose verifier differs from its definition's digest",
+     "held": "refused; calibration reads it as refused",
+     "driven_by": "test_w2506_"
+    },
+    {
+     "id": "LAB-08",
+     "boundary": "person-person",
+     "attack": "a lab run's record read by another owner",
+     "held": "answered as the unknown experiment, word for word",
+     "driven_by": "test_w2504_"
+    },
+    {
+     "id": "LAB-09",
+     "boundary": "person-person",
+     "attack": "a twin read as a second person",
+     "held": "another person meets the same 404 as an unknown id",
+     "driven_by": "test_w2502_"
+    },
+    {
+     "id": "LAB-10",
+     "boundary": "owner-machine-registries",
+     "attack": "a model named in a tracked file (rather than by its slot)",
+     "held": "the one name guard fails on it",
+     "driven_by": "test_w3002_"
+    },
+    {
+     "id": "LAB-11",
+     "boundary": "platform-local-model",
+     "attack": "a promotion on an uncalibrated set",
+     "held": "refused: both runs on the current set version and the set calibrated",
+     "driven_by": "test_w2508_"
+    },
+    {
+     "id": "LAB-12",
+     "boundary": "platform-outside-model",
+     "attack": "an outside call from a lab run",
+     "held": "an environment run refuses with the outside switch on in its process; an arm's sandbox is made with no keys and the switch unset",
+     "driven_by": "test_w2509_"
     }
    ]
   }
