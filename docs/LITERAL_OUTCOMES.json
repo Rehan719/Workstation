@@ -418,6 +418,22 @@
    "reason": "said after the plan binding's review is written and saved, with the target's status read back beside it"
   },
   {
+   "file": "agentic_core/api/science.py",
+   "function": "science_review_suggestion",
+   "key": "state",
+   "literal": "not_made",
+   "occurrences": 3,
+   "reason": "said when nothing was kept: the native model did not compose it (the floor, an outside model or no reply), or its answer named no decision or no reason code of the protocol; no suggestion is written on this path"
+  },
+  {
+   "file": "agentic_core/api/science.py",
+   "function": "science_review_suggestion",
+   "key": "state",
+   "literal": "suggested",
+   "occurrences": 1,
+   "reason": "said only after review.suggest has written the native model's suggestion into the review, labelled as the model's and never a screening; a refused write raises before this"
+  },
+  {
    "file": "agentic_core/api/sole_trader.py",
    "function": "summary",
    "key": "status",

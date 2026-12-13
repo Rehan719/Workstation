@@ -1,0 +1,4 @@
+{
+ "about": "W2814 (V13, P13.14): the stale marks, appended by scripts/assurance_stale.py mark and never edited or removed: each names the commit whose evidence it makes stale (evidence_commit), the commit that changed the file, the file, the slices and the sha256 of the mark before it (a chain from 00000000...). Gate D reads them: a run measured on an evidence_commit a mark names is not qualified for those slices.",
+ "marks": []
+}

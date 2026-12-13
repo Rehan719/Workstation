@@ -8,9 +8,10 @@ Run by the Owner over SSH on the release machine (or against any running contain
 platform's read routes, each a few times: the time per route; the container's memory after each request, read from
 `docker stats` (the peak is the largest); and the point where it refuses work, by asking the heaviest of them with more
 callers at once (1, 2, 4, 8, 16) until a request is refused (429 or 503), fails or times out. The AI gateway's pacing is
-reported apart from a run's time: it is read from the gateway's own wait record where the script runs in the
-platform's process, and said as not read where it does not (the record lives in the server's process, and no route
-serves it).
+reported apart from a run's time: it is read from the gateway's own wait record, over HTTP from the administrator's
+read route GET /api/v1/organism/gateway-pacing (W2015, FU-2132) before and after the run, and the record keeps the
+difference (what the run cost in pacing) apart from every route's time; where that route does not answer 2xx (an older
+server, or sign-in on with no token) it is said as not read.
 
 IT CHANGES NOTHING: only GET routes are asked, nothing is posted, no setting is changed, no container is started,
 stopped or restarted, and the one file written is the dated record named by --out. The Owner pastes that record into
@@ -43,8 +44,10 @@ ROUTES: Tuple[str, ...] = ("/health", "/api/v1/care/tools", "/api/v1/law/tools",
 CALLERS = (1, 2, 4, 8, 16)
 REFUSED = (429, 503)
 ROUNDS = 5
-PACING_NOT_READ = ("not read: the gateway's wait record is kept in the server's own process, and no route serves it, "
-                   "so a run over HTTP cannot read it")
+PACING_NOT_READ = ("not read: the gateway's wait record is kept in the server's own process, and its read route "
+                   "(GET /api/v1/organism/gateway-pacing, an administrator's) did not answer 2xx")
+PACING_ROUTE = "/api/v1/organism/gateway-pacing"          # W2015 (FU-2132): the administrator's read route
+PACING_FIGURES = ("calls", "waited", "slept_s", "in_limiter_s")
 
 NOT_MEASURED = ("a route that answered no 2xx (with sign-in on, 401: the script signs no one in) is not measured: its "
                 "times are not the route's, and it is never the heaviest")
@@ -177,6 +180,42 @@ def _http_get(base: str, token: Optional[str] = None) -> Get:
 _MEM = re.compile(r"^\s*([0-9.]+)\s*([KMG]i?B)", re.I)
 
 
+def _http_pacing(base: str, token: Optional[str] = None) -> Callable[[], Optional[Dict[str, Any]]]:
+    """W2015 (FU-2132) - the gateway's wait record read over HTTP from its administrator's read route: the figures,
+    or None when the route does not answer 2xx with them (said as not read, never as no pacing)."""
+    import urllib.error
+    import urllib.request
+
+    def read() -> Optional[Dict[str, Any]]:
+        req = urllib.request.Request(base.rstrip("/") + PACING_ROUTE)
+        if token:
+            req.add_unredirected_header("Authorization", "Bearer " + token)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                body = json.loads(r.read().decode("utf-8"))
+        except Exception:                                   # noqa: BLE001 - not read
+            return None
+        pace = body.get("pacing") if isinstance(body, dict) else None
+        if not isinstance(pace, dict) or not all(isinstance(pace.get(k), (int, float)) for k in PACING_FIGURES):
+            return None
+        return pace
+    return read
+
+
+def pacing_between(read: Callable[[], Optional[Dict[str, Any]]]) -> Callable[[], Optional[Dict[str, Any]]]:
+    """W2015 (FU-2132) - read the wait record before the run; the callable measure() asks after it gives what the run
+    cost in pacing (after less before, each figure), with the limit; None when either reading was not read."""
+    before = read()
+
+    def after() -> Optional[Dict[str, Any]]:
+        now = read()
+        if before is None or now is None:
+            return None
+        return {"rpm": now.get("rpm"), "read_from": PACING_ROUTE, "during_the_run": {
+            k: round(now[k] - before[k], 3) for k in PACING_FIGURES}}
+    return after
+
+
 def _docker_stats(container: str) -> Stats:
     factor = {"kib": 1 / 1024, "kb": 1 / 1024, "mib": 1.0, "mb": 1.0, "gib": 1024.0, "gb": 1024.0}
 
@@ -201,7 +240,8 @@ def main(argv=None) -> int:
                     help=f"a file outside this repository holding the Owner's sign-in token (or set {TOKEN_ENV})")
     a = ap.parse_args(argv)
     token = read_token(a.token_file)
-    record = measure(_http_get(a.base_url, token), _docker_stats(a.container), None, rounds=a.rounds)
+    pacing = pacing_between(_http_pacing(a.base_url, token))
+    record = measure(_http_get(a.base_url, token), _docker_stats(a.container), pacing, rounds=a.rounds)
     record["signed_in"] = token is not None
     #  integration (M21, test_w749): a run where no route answered examined nothing - a wrong address or a server not
     #  running - and is refused, with nothing written, never recorded as a measurement of the platform. Review 1 (M21):

@@ -11,6 +11,8 @@ Owner reads in the Console and attests here:
   python -m agentic_core.ai.balance_record show
   python -m agentic_core.ai.balance_record clear
   python -m agentic_core.ai.balance_record reconcile <reservation id> <amount> --from-console
+  python -m agentic_core.ai.balance_record reconcile-window <amount> --from 2027-01-04T10:00:00Z \\
+      --to 2027-01-04T12:00:00Z --from-console [--note TEXT]
 
 Amounts are given in the currency's units with at most six places (ASCII digits only) and kept as integers of
 micro-units; nothing is a float and nothing converts a currency. --ceiling is the most the platform may spend in one
@@ -19,7 +21,11 @@ zero (auto-reload watches the purchased balance only, 3h) and auto-reload is off
 as set at the provider ("calendar month": spend caps reset on the first of the month, credits on the billing cycle,
 3i). --bind ROLE=VERSION/ROW binds the role's model on the row's provider, as the Owner's setting names it in this shell
 (or ROLE=VERSION/ROW@MODEL), to a price row: a changed model with no bound row admits nothing. entered_at is the UTC instant of the command; the
-record goes stale after --staleness-days (default 7) and then admits nothing until it is entered again."""
+record goes stale after --staleness-days (default 7) and then admits nothing until it is entered again.
+
+W2015 (N08, P7.15 clause 3): after the first live run, reconcile-window records the ledger's figures over the run's
+window against the figure the Owner reads in the Console, and the difference, whatever it is
+(data/spend/reconciliations.jsonl, appended); it admits and refuses nothing differently."""
 from __future__ import annotations
 
 import argparse
@@ -127,6 +133,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     r.add_argument("reservation")
     r.add_argument("amount")
     r.add_argument("--from-console", action="store_true", required=True)
+    rw = sub.add_parser("reconcile-window")
+    rw.add_argument("amount")
+    rw.add_argument("--from", dest="start", required=True)
+    rw.add_argument("--to", dest="end", required=True)
+    rw.add_argument("--from-console", action="store_true", required=True)
+    rw.add_argument("--note", default="")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "set":
@@ -148,6 +160,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("cleared: with no record, nothing is admitted")
         elif a.cmd == "reconcile":
             out = _sl.reconcile(a.reservation, micro(a.amount), "console")
+            print(json.dumps(out, sort_keys=True))
+            return 0 if out["ok"] else 1
+        elif a.cmd == "reconcile-window":
+            try:
+                start, end = _sl.instant(a.start), _sl.instant(a.end)
+            except (ValueError, TypeError):
+                raise ValueError("--from and --to are UTC instants (YYYY-MM-DDTHH:MM:SSZ)") from None
+            out = _sl.reconcile_window(micro(a.amount), start, end, a.note)
             print(json.dumps(out, sort_keys=True))
             return 0 if out["ok"] else 1
     except ValueError as exc:

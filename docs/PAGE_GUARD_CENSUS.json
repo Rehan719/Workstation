@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 253,
-  "rendered_test_files": 366,
-  "testids_declared": 2385,
-  "testids_exercised": 1755,
-  "testids_not_exercised": 630,
+  "pages": 256,
+  "rendered_test_files": 367,
+  "testids_declared": 2415,
+  "testids_exercised": 1774,
+  "testids_not_exercised": 641,
   "testid_templates": 133,
-  "testid_templates_exercised": 80
+  "testid_templates_exercised": 81
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -5828,7 +5828,7 @@
    "source": 1,
    "unclassified": 3,
    "driving_a_route": 2,
-   "rendered_tests": 20,
+   "rendered_tests": 21,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -7132,6 +7132,16 @@
    "testids": 12,
    "testids_exercised": 8
   },
+  "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 8,
+   "testids_exercised": 4
+  },
   "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx": {
    "tests": 0,
    "seen": 0,
@@ -7140,6 +7150,16 @@
    "driving_a_route": 0,
    "rendered_tests": 0,
    "testids": 12,
+   "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/science/ScienceDossier.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 11,
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/science/ScienceExplore.tsx": {
@@ -7161,6 +7181,16 @@
    "rendered_tests": 0,
    "testids": 6,
    "testids_exercised": 4
+  },
+  "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 11,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/science/ScienceObservatory.tsx": {
    "tests": 0,
@@ -7748,7 +7778,7 @@
    "source": 0,
    "unclassified": 2,
    "driving_a_route": 6,
-   "rendered_tests": 3,
+   "rendered_tests": 4,
    "testids": 4,
    "testids_exercised": 4
   },
@@ -8550,6 +8580,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -9709,6 +9740,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -12775,6 +12807,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
@@ -13100,6 +13133,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -14140,6 +14174,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -14278,6 +14313,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -14309,6 +14345,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
@@ -14411,6 +14448,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -14455,6 +14493,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -17333,6 +17372,7 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -20275,6 +20315,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
@@ -22840,7 +22881,8 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
-    "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx"
+    "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
    ]
   },
   "ask-question": {
@@ -22866,6 +22908,7 @@
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
    ]
@@ -23119,6 +23162,63 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx"
    ]
+  },
+  "atlas-edge": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "atlas-node": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "atlas-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "atlas-row": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "atlas-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "atlas-svg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "atlas-table": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "attach-not-read": {
    "pages": [
@@ -27601,6 +27701,86 @@
   "domain-served-processor": {
    "pages": [
     "apps/workstation-superapp/src/components/DomainTool.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "dossier": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "dossier-export": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "dossier-landscape": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "dossier-listed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "dossier-rd": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "dossier-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "dossier-sentence": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "dossier-translation": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "dossier-what": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "dossier-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -32884,6 +33064,94 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "library-collection": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "library-collection-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-document": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-export": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-item": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-item-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-limits": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-rights": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
+   ]
+  },
+  "library-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
    ]
   },
   "lifecycle-action-error": {
@@ -39654,9 +39922,23 @@
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx"
    ]
   },
+  "science-atlas-panel": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "science-discover": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "science-dossier": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDossier.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -39751,6 +40033,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx"
+   ]
+  },
+  "science-library": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx"
    ]
   },
   "science-manage": {
@@ -43167,7 +43458,7 @@
    "pages": [
     "apps/workstation-superapp/src/components/science/scienceRead.tsx"
    ],
-   "exercised": false
+   "exercised": true
   },
   "screen-row-": {
    "pages": [

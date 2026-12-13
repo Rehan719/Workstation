@@ -57,6 +57,10 @@ UPLOAD_CAPS = (
      "a child's recording, read here and not kept (its own cap)"),
     ("POST", "/api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
      ("agentic_core.religious_domain.recitation_scoring", "MOST_BODY"), "a recitation take as base64 WAV (its own cap)"),
+    ("POST", "/api/v1/science/library/documents", ("agentic_core.ingestion.documents", "DOC_MAX_BYTES"),
+     "a PDF for the person's Science library, read through the one ingestion path (its own cap; G25)"),
+    ("POST", "/api/v1/ingest/adapter/compare", ("agentic_core.ingestion.documents", "DOC_MAX_BYTES"),
+     "one document the administrator compares the two ingestion adapters on (its own cap; G25)"),
 )
 
 #  W3129 (merged round G08, BM-01; P16.1 clause 6; critique S2) - THE TICKETED ROW. A body above the default reaches the

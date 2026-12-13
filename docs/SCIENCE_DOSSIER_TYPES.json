@@ -1,0 +1,71 @@
+{
+ "about": "W2320 (merged round G25, SC11; P10.14 clause 1): the declared list of Science dossier types. Each is a variant of ONE structure: every type has the same eight parts, in the same order (agentic_core/science/dossier.py PARTS); a type names only its focus, which the dossier's title and records part carry. The item names 'the input's 13' without listing them in the plan, so these thirteen names are this round's (FOLLOWUPS row: the Owner may rename them); no type changes what a part may say, and none is advice.",
+ "structure": "one structure: the eight parts of agentic_core/science/dossier.py PARTS",
+ "types": [
+  {
+   "id": "state_of_the_evidence",
+   "name": "State of the evidence",
+   "focus": "what the records hold on one question"
+  },
+  {
+   "id": "technology_landscape",
+   "name": "Technology landscape",
+   "focus": "the records on a technology, by year and venue"
+  },
+  {
+   "id": "method",
+   "name": "Method",
+   "focus": "the records on a method and how it has been used"
+  },
+  {
+   "id": "mechanism",
+   "name": "Mechanism",
+   "focus": "the records on a proposed mechanism"
+  },
+  {
+   "id": "intervention",
+   "name": "Intervention",
+   "focus": "the records on an intervention and its outcomes"
+  },
+  {
+   "id": "material",
+   "name": "Material",
+   "focus": "the records on a material and its properties"
+  },
+  {
+   "id": "process",
+   "name": "Process",
+   "focus": "the records on a process and its conditions"
+  },
+  {
+   "id": "instrument_or_device",
+   "name": "Instrument or device",
+   "focus": "the records on an instrument or a device"
+  },
+  {
+   "id": "dataset_and_measurement",
+   "name": "Dataset and measurement",
+   "focus": "the records on a dataset or a measurement and its limits"
+  },
+  {
+   "id": "standards_landscape",
+   "name": "Standards landscape",
+   "focus": "the records that name standards (no compliance is assessed)"
+  },
+  {
+   "id": "research_gaps",
+   "name": "Research gaps",
+   "focus": "where the records are thin, as their counts show"
+  },
+  {
+   "id": "proposal_background",
+   "name": "Proposal background",
+   "focus": "the records a research proposal's background would cite"
+  },
+  {
+   "id": "replication_readiness",
+   "name": "Replication readiness",
+   "focus": "what the records say of methods and data needed to repeat a study (no experiment is run)"
+  }
+ ]
+}

@@ -135,6 +135,11 @@ HOOKS = {
     "science_reviews": ("a review run another person owns: the screener's account id taken out of each decision, "
                         "resolution, value, appraisal and GRADE row they entered (\"an erased account\"); every record "
                         "is kept with its owner (G15)", "the account's id", "agentic_core.science.review:erase_hook"),
+    #  G25 (W3015; P15.17): who promoted a document-ingestion adapter (the person's library, dossiers and notes go with
+    #  their evidence file, erased whole before the hooks)
+    "ingestion_adapter": ("the record of the ingestion adapter in use (ingestion/adapter.json): the account id of the "
+                          "person who promoted an adapter taken out (\"an erased account\"); the promotion is kept "
+                          "(G25)", "the account's id", "agentic_core.ingestion.api:erase_hook"),
     #  G37 (W3119, BM-18; P16.21): a bundle held on the server until it is fetched (an entity's or a person's) may hold
     #  the person's records, so every one held is removed; the person who asked for one makes it again
     "migration_bundles": ("the bundles held on the server until fetched (data/migration_bundles/, made or part made): "
@@ -406,7 +411,28 @@ def subject_refs(e: dict, candidates=None) -> list:
 def journal_erased(name: str, acct, report) -> dict:
     """retention.erase's last step: the completed erasure's key and counts, one line."""
     done = {d["store"]: d["removed"] for d in ((report or {}).get("done") or []) + ((report or {}).get("hooks") or [])}
-    return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done})
+    return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done,
+                    "access_log": access_log_note(name, acct)})
+
+
+def access_log_note(name: str, acct) -> dict:
+    """FU-2643 (the Owner's ruling of 2026-12-13, verbatim "go wth recommendation") - what the erasure leaves on the
+    hash-chained access grant log: NOTHING IS WRITTEN TO IT (the chain is not re-sealed, so it stays tamper-evident);
+    the account's opaque id stays on its lines as a pseudonymous id; a line keyed by the account's name (written before
+    that rule) is not changed either, and its grantee is withheld wherever the log is shown (access_grants.shown_line).
+    Counts only, never a line's values."""
+    from agentic_core.auth import access_grants as AG
+    from agentic_core.auth import owner_ids
+    key = owner_ids.key_of(acct, name) if acct else None
+    try:
+        n = AG.lines_naming(key)
+    except (OSError, ValueError):
+        n = {"pseudonymous": None, "withheld": None}
+    out = {"kept": AG.RULING_2026_12_13, "resealed": False, "lines_with_pseudonymous_id": n["pseudonymous"]}
+    if n["withheld"]:
+        out["withheld_when_shown"] = (f"grantee on {n['withheld']} line(s): an id keyed by the account's name, written "
+                                      "before the rule; withheld wherever the log is shown, the line not changed")
+    return out
 
 
 def _disk_restored() -> bool:

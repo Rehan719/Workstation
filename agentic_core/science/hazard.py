@@ -53,7 +53,9 @@ FAMILY = "hazardous_research"
 FORMAT = "workstation.hazard_screen.patterns/1"
 PATTERN_REL = "science/hazard_screen/patterns.json"
 RECORD_REL = "science/hazard_screen/record.jsonl"
-SURFACES = ("question", "query_plan", "model_draft", "hypothesis", "experiment_design", "model_request")
+#  G25 (W2320, W2321): a dossier's and an export's whole text are screened as surfaces of their own
+SURFACES = ("question", "query_plan", "model_draft", "hypothesis", "experiment_design", "model_request", "dossier",
+            "export")
 OUTCOMES = ("refused", "not_refused", "held")
 COMMITTEES = ("an institutional biosafety committee", "a chemical-safety committee", "a radiation-safety committee",
               "an institutional research-ethics committee", "your institution's research-safety office")

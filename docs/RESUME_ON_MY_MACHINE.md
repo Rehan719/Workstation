@@ -579,6 +579,17 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - After public release, five assurance proposals to say yes or no to (merged round G11, W2812): the status vector
     (FU-2661), entity manifests and dossiers (FU-2662), a cost register file (FU-2663), formal methods (FU-2664), and
     standards crosswalks beyond headings (FU-2665). Not asked before then; nothing is built until you say.
+  - Switching the outside model on, when you choose (FU-2751, merged round G43, W2015): follow the eight steps of
+    "The Owner's activation runbook" in docs/DEPLOYMENT.md in order, then run `python scripts/organism_preflight.py`
+    on the machine that will make the calls. It checks and sets nothing, never prints the key, and lists the steps
+    only the provider's Console shows. The first live run (replay cases only, within a maximum exposure you set) is
+    refused until you say go: a round then wires it, you run it, and `python -m agentic_core.ai.balance_record
+    reconcile-window` records the difference against the Console. Or say the outside model stays off for the release.
+  - The regulatory applicability register (FU-2752, merged round G43, W2809): seventeen questions in
+    docs/REGULATORY_APPLICABILITY.json, every one unresolved; most fall within the one solicitor's review. It is
+    information, not advice. A row moves only by your dated record of the professional's answer, and each open row
+    keeps an item open on the list before public release. `python scripts/owner_briefing.py render --out FILE` makes
+    a plain briefing of what is open, from the registers.
   - Renting a low-cost UK street (virtual office) address before public launch (FU-2475, W3401), as you ruled on 11
     December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
     your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in
@@ -607,10 +618,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
     (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
     you say nothing: none is admitted, and a held abstract is never stored.
-  - FU-2643 (G08, G37): on an account's erasure, does its id stay on the hash-chained access log
-    (data/access_grant_log.jsonl) as a pseudonymous id, or is it replaced and the chain re-sealed? Recommended: keep
-    it as a pseudonymous id and do not re-seal the chain (the grant ledger's own ids are already erased). Default if
-    you say nothing: the id stays and the chain is left whole.
+  - FU-2763 (G25, W3015): install Docling at Sitting 1 into its own worker site, place its layout files in the
+    worker's data folder, re-pin locks/worker/docling.txt and run test_w3015_ on made-up PDFs. Default if you say
+    nothing: Docling is refused as not installed and the plain reader stays the incumbent.
+  - FU-2764 (G25, W2320): the thirteen dossier types stand as built; you may rename them later (only you hold the
+    original thirteen). Default if you say nothing: they stay.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
@@ -635,6 +647,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
     agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
     approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
+  - The lab input's own thirty acceptance scenarios (FU-2756, G29 W2509): read them beside docs/OSEL_SCENARIOS.json
+    and say where they differ; the thirty there were taken from P12's clauses because the input is not in the tree.
   - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
     (FU-2687, G09 W3012). Their locks in locks/worker/ stay pending until then; no round fetches a package.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each

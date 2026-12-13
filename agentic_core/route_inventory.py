@@ -427,6 +427,22 @@ KINDS["case_id"] = (CATALOGUE, "one of the five fixed classical cases of docs/in
 ROUTE_CLASS[("POST", "/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}")] = (
     DRIVEN, "a proposal a run of the person's own Observatory topic made, decided in the caller's own file only (W2323)",
     "topic_id")
+#  G25 (merged round; W2314, W2320, W2321): a person's library collection and their note on a span, a dossier, and a
+#  Science record's export through the deliverables route: each read, changed or taken in the caller's own file only
+#  (test_w1719_'s recipes drive each as a second person); a library note and a Science record have kinds of their own,
+#  since note_id and record_id already name a learner's note and a GMP record
+KINDS["collection_id"] = (DRIVEN, "a person's library collection, in their evidence store (W2314)")
+KINDS["dossier_id"] = (DRIVEN, "a person's dossier, in their evidence store (W2320)")
+KINDS["library_note_id"] = (DRIVEN, "a person's note on a span of their library, in their evidence store (W2314)")
+KINDS["science_record_id"] = (DRIVEN, "a person's Science record taken as a file (a dossier, a review's deliverable, an "
+                                      "enquiry, a computation or a collection), read in their evidence store (W2321)")
+PARAM_OF.update({"library_note_id": "note_id", "science_record_id": "record_id"})
+ROUTE_CLASS[("DELETE", "/api/v1/science/library/sources/{source_id}")] = (
+    DRIVEN, "a person's library source deleted in the caller's own file only (W2314)", "source_id")
+ROUTE_CLASS[("POST", "/api/v1/science/library/notes/{note_id}")] = (
+    DRIVEN, "a person's note on a span of their library, edited in the caller's own file only (W2314)", "library_note_id")
+ROUTE_CLASS[("GET", "/api/v1/deliverables/science/{record_id}/export")] = (
+    DRIVEN, "a person's Science record taken as a file, read in the caller's own file only (W2321)", "science_record_id")
 #  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:

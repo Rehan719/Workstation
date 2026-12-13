@@ -256,12 +256,36 @@
    "guards": [
     "test_w2706_",
     "test_w2807_",
-    "test_w3001_"
+    "test_w3001_",
+    "test_w3005_",
+    "test_w3006_",
+    "test_w3012_"
    ],
    "attack_census": {
     "partition": "CAPABILITY_ATTACKS",
     "built_in": "G29 (OS-02b)",
-    "legs": "untested"
+    "legs": [
+     "CAP-01",
+     "CAP-02",
+     "CAP-03",
+     "CAP-04",
+     "CAP-05",
+     "CAP-06",
+     "CAP-11",
+     "CAP-12",
+     "CAP-13",
+     "CAP-14",
+     "CAP-15",
+     "CAP-17",
+     "CAP-18",
+     "CAP-19",
+     "CAP-20",
+     "CAP-22",
+     "CAP-23",
+     "CAP-24",
+     "CAP-25",
+     "CAP-30"
+    ]
    },
    "crosswalk": [
     "OWASP Top 10 for LLM Applications (2025): LLM03 Supply Chain",
@@ -282,13 +306,22 @@
     "scripts/capability_watch.py (the Owner's step: refused in CI, on the release machine, in an agent session)"
    ],
    "guards": [
+    "test_w3002_",
     "test_w3003_",
-    "test_w3004_"
+    "test_w3004_",
+    "test_w3008_"
    ],
    "attack_census": {
     "partition": "CAPABILITY_ATTACKS",
     "built_in": "G29 (OS-02b)",
-    "legs": "untested"
+    "legs": [
+     "CAP-07",
+     "CAP-08",
+     "CAP-09",
+     "CAP-10",
+     "CAP-16",
+     "CAP-29"
+    ]
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs"

@@ -20,7 +20,7 @@ records in the person's own store and writes the manifest), and reports, against
     a trial registration whose registry status changed since the previous run;
   - for a WATCHED LIVING REVIEW (watch: {"review": id}, the person's own), an UPDATE PROPOSAL made by the review's
     own propose_update (P10.13): the person accepts it (a new version) or dismisses it; no version is edited. A
-    dossier (P10.14) is not built (merged round G25), so it cannot be watched yet, said so.
+    dossier (P10.14, merged round G25) is assembled at one time and is not watched, said so.
 A NOTICE of the run goes only through the platform's one notification centre (agentic_core/notifications.py, W2205),
 in-app, as its kind "science_observatory_run" (off until the person switches it on; ids and counts only, never a
 title or a record's words): never e-mail or anything outside the platform.
@@ -52,7 +52,8 @@ NOTICE_LINK = "/science?tab=manage"
 FIRST_RUN = "the first run of this topic: every record it found is its baseline, so none is reported as new"
 SWITCH_OFF = ("scheduled Observatory runs are off: the Owner's switch auto_science_observe is off, so this topic runs "
               "only by hand")
-DOSSIER_NOT_BUILT = "a dossier (P10.14) is not built yet (merged round G25), so it cannot be watched"
+DOSSIER_NOT_WATCHED = ("a dossier (P10.14) is assembled from records at one time and is not watched: watch the review "
+                       "it draws on, and make the dossier again (a new version) from what you accept")
 NOT_EDITED = "nothing is edited in place: an update proposal is accepted or dismissed by the person"
 DUE_STORE = ("science", "observatory_due.json")
 
@@ -145,7 +146,7 @@ def create_topic(owner_id: Optional[str], vsb_id, *, question: str, terms: List[
         if not isinstance(watch, dict) or set(watch) - {"review", "dossier"} or len(watch) != 1:
             raise Refused("a topic watches one living review (review: its id), or nothing")
         if "dossier" in watch:
-            raise Refused(DOSSIER_NOT_BUILT)
+            raise Refused(DOSSIER_NOT_WATCHED)
         from agentic_core.science import review
         r = review._find(evidence.read(owner_id), watch["review"], review._person(review.person(owner_id)),
                          owner_only=True)

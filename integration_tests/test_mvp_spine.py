@@ -70785,7 +70785,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  instrument records' check a folder with no record, and the evidence index's check an index with no
                     #  entry ("examined nothing", exit 2)
                     "scripts/admin_census.py", "scripts/assurance_graph.py", "scripts/instrument_record.py",
-                    "scripts/evidence_index.py"]
+                    "scripts/evidence_index.py",
+                    #  CHANGED ON PURPOSE (merged round G43, W2809, W2814 and W2821a): the regulatory register's check and
+                    #  the Owner briefing refuse a register with no row, and the staleness map a call naming no file
+                    #  ("examined nothing", exit 2)
+                    "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -70817,6 +70821,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  which reads the register and records one exercise's transitions
         "scripts/replay_run.py": "runs the loop's replay through agentic_core/sandbox/replay.py (refuses an empty set)",
         "scripts/organism_exercise.py": "chooses the exercise's row by its stated rule and records the exercise's path",
+        #  CHANGED ON PURPOSE (merged round G43, W2015): the Owner's pre-flight checks one machine's settings and records,
+        #  each met or unmet, and refuses (exit 1) with any unmet; it reports on no set
+        "scripts/organism_preflight.py": "checks one machine before the outside model is used (refuses with any check "
+                                         "unmet; sets nothing)",
         #  CHANGED ON PURPOSE (the fix of PR 479's CI, after G11 W2813): one run's reproduction tool, not a census
         "scripts/audit_reproduce.py": "checks one audit run's roles, writes its reproducer's packet and its reproduction "
                                       "record (refuses a run whose roles share a context)",
@@ -82688,7 +82696,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     users = [f for f in files if "bodyOrNull(" in _code_only(f.read_text(encoding="utf-8")) and f.name != "api.ts"]
     #  moved on purpose 2026-12-05: W1824 - + Deliverables (the price's refusal, read after its status is checked)
     #  CHANGED ON PURPOSE (2026-12-05, after W2204): + Messages (the stream's refusal, read after res.ok is checked)
-    assert len(users) == 21, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (2026-12-13, the fix of PR 482's CI): + ScienceLibrary (G25's upload: its refusal read after
+    #  res.ok is checked, said through bodyDetail; it had ended in a catch that returned nothing)
+    assert len(users) == 22, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -92086,7 +92096,15 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
             ("GET", "/api/v1/science/enquiry/{enquiry_id}"): "test_w1097",
             #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G33's run of an instrument case (W2326) takes the
             #  entity in its query too; driven below the same way, with the Owner's Gate-4 clearance stood in for
-            ("POST", "/api/v1/science/instruments/patterns/{case_id}/run"): "test_w1097"}
+            ("POST", "/api/v1/science/instruments/patterns/{case_id}/run"): "test_w1097",
+            #  CHANGED ON PURPOSE (2026-12-13, the fix of PR 482's CI): G25's library (W2314) and its exports (W2321)
+            #  take the entity in their query or body (vsb_id); each driven below as a second person naming the first
+            #  person's entity, answered as one that names nothing
+            ("POST", "/api/v1/science/library/collections/{collection_id}"): "test_w1097",
+            ("DELETE", "/api/v1/science/library/collections/{collection_id}"): "test_w1097",
+            ("DELETE", "/api/v1/science/library/sources/{source_id}"): "test_w1097",
+            ("POST", "/api/v1/science/library/notes/{note_id}"): "test_w1097",
+            ("GET", "/api/v1/deliverables/science/{record_id}/export"): "test_w1097"}
     assert passed == set(HELD), ("a route W1075's walk passes over names an entity, and no test is named for it",
                                  sorted(passed ^ set(HELD)))
     src = Path(__file__).read_text(encoding="utf-8")
@@ -92158,6 +92176,23 @@ def test_w1097_fu1274_every_route_the_entity_walk_passes_over_is_named_and_held(
         assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
             theirs.status_code, theirs.text[:200], none.text[:200])
         assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
+        #  G25's library and its exports (H50, open to the review account): the same second person naming the first
+        #  person's entity, in the query or the body, is answered byte for byte as naming none, and nothing is written
+        lib = "/api/v1/science/library"
+        for method, path, extra in (
+                ("post", f"{lib}/collections/col-0000000000000000", {"json": {"name": "w1097 made up"}}),
+                ("delete", f"{lib}/collections/col-0000000000000000", {"params": {"confirm": "w1097 made up"}}),
+                ("delete", f"{lib}/sources/src-0000000000000000", {"params": {"confirm": "w1097 made up"}}),
+                ("post", f"{lib}/notes/nte-0000000000000000", {"json": {"text": "w1097 made up"}}),
+                ("get", "/api/v1/deliverables/science/col-0000000000000000/export", {"params": {"format": "md"}})):
+            def at(v, method=method, path=path, extra=extra):
+                if "json" in extra:
+                    return getattr(client, method)(path, headers=hr, json={**extra["json"], "vsb_id": v})
+                return getattr(client, method)(path, headers=hr, params={**extra["params"], "vsb_id": v})
+            theirs, none = at(vid), at(missing)
+            assert theirs.status_code == none.status_code == 404 and theirs.json() == none.json(), (
+                method, path, theirs.status_code, theirs.text[:200], none.text[:200])
+            assert who["one"] not in theirs.text and f"made-up entity {tag}" not in theirs.text, theirs.text[:200]
 
         #  the composition run: another person's run bound to the objective writes nothing; the owner's does
         _real = _rf.assure_delivery
@@ -111930,10 +111965,15 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     assert went.status_code == 200 and sent, ("a plain establishment did not reach the provider", sent)
     assert "carries beside its problem" not in went.json()["no_model"]["how"], went.json()["no_model"]
     sent.clear()
-    #    the cascade of that science entity is declared and goes out: the care entity's was kept in by its domain
+    #    the cascade of that science entity is declared: the care entity's was kept in by its domain
+    #    CHANGED ON PURPOSE (G29's landing, review 1's open gap; OS-02b, W3007, P15.10): it no longer goes out. An
+    #    entity's run reaches only a model its licence scope allows, whatever the caller prefers, and an outside model
+    #    is never in it (capability_scope.scoped_order), so the declared cascade is served on the platform and says the
+    #    outside model is skipped for the scope (test_w3007_an_entitys_cascade_...), not kept in by a domain or a screen
     _sci_cid = client.get(f"/api/v1/vsb/{went.json()['vsb_id']}").json()["native_swarm"]["cascade_id"]
     _sci_run = client.post("/api/v1/resources/swarm/run", json={"swarm_id": _sci_cid})
-    assert _sci_run.status_code == 200 and sent and "kept_in" not in _sci_run.json(), (sent, _sci_run.text[:300])
+    assert _sci_run.status_code == 200 and sent == [] and "kept_in" not in _sci_run.json(), (sent, _sci_run.text[:300])
+    assert _sci_run.json()["served_by_all"] == ["native"], _sci_run.text[:300]
     sent.clear()
     #    no call that can leave declares person_entered over text the screen has not read
     for rel in ("agentic_core/api/native_ai.py", "agentic_core/api/resource_fabric.py"):
@@ -116008,7 +116048,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  sends from) and the read-only test tool (a guard file under the root, refused when it is not a tracked
         #  test). The image runs no loop (the sandbox refuses on the release machine first), so nothing they read need
         #  be held
-        "agentic_core/sandbox/replay.py::guard_source": [], "agentic_core/sandbox/replay.py::loop_version": [],
+        #  CHANGED ON PURPOSE (G43, FU-2624 riding W2015): the landed guard's git show moved into _spine_at, which also
+        #  reads the spine at the commit before the fix (to place only the helpers it does not hold); the same reach
+        "agentic_core/sandbox/replay.py::_spine_at": [], "agentic_core/sandbox/replay.py::loop_version": [],
         "agentic_core/ai/loop_tools.py::_read_test": [], "agentic_core/ai/context_manifest.py::_store_roots": [],
         "agentic_core/ai/context_manifest.py::_git": [],
         #  CHANGED ON PURPOSE (G10, W2904/W2905, 2026-12-12): the composition handler's one MCP branch reaches the
@@ -118864,6 +118906,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/organism/config/ai-suggest"): "asks for a suggestion and applies nothing",
         ("POST", "/api/v1/auth/api-key"): "the caller's own platform key, refused with the account at a revocation",
         ("DELETE", "/api/v1/auth/api-key/{key_id}"): "revokes one of the caller's own keys",
+        #  CHANGED ON PURPOSE (2026-12-13, W2314, merged round G25): the caller's own Science library, emptied by them
+        ("POST", "/api/v1/science/library/delete-everything"): "deletes the caller's own library records only, once "
+                                                               "they type the sentence; moves nothing, ends no account",
         ("POST", "/api/v1/child-mode/guardian/{child}/withdraw"): "a guardian withdraws consent for its own made-up child (W1958); it ends that child's access, not the caller's",
         #  CHANGED ON PURPOSE (W1729, merged round M14, review 2, 2026-11-29; FU-1930)
         ("POST", "/api/v1/qep/consent/withdraw"): "withdraws the caller's own religious-data opt-in (W1729); it moves no money and ends nothing but that opt-in",
@@ -137464,6 +137509,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                       "tester sandbox marker; no account's tester field is read",
         "agentic_core/runs_manifest.py": "G09 (W2500) - a run record's data must read \"synthetic\"; no account's "
                                          "tester field is read",
+        #  CHANGED ON PURPOSE (G29, W3020): the training-data gate reads a manifest item's provenance word "synthetic"
+        "agentic_core/training_gate.py": "G29 (W3020) - a data item's provenance \"synthetic\" (made by the platform or a "
+                                         "test) is the one that passes the training-data gate; no account is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -138208,7 +138256,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-12, W2323, merged round G33): H49, the Science Observatory (P10.17's HS-4), built and
     #  held as a gate (found by its id in test_g33_registers_); and H47 (CUS) is built now, its increments held behind it
     #  and the Owner's Gate-4 clearance (W2325, W2326)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 50)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-13, W2314, W2315, merged round G25): H50, the Science research library and the evidence
+    #  atlas (P10.15-P10.16's HS-3), built and held as a gate (found by its id in test_g25_registers_); H48 names the
+    #  dossier routes (P10.14, W2320)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 51)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -146986,8 +147037,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     #  review 2 (G15): the Science holds H46 (enquiry) and H48 (reviews) open for A and B only, as H16 above
     _was_g15 = _h1905.is_open
     #  CHANGED ON PURPOSE (2026-12-12, merged round G33): the Observatory's hold H49 opens for A and B only too
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G25): and the library's and atlas's hold H50
     monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
-        full["a"], full["b"])) if hid in ("H46", "H48", "H49") else _was_g15(hid, user))
+        full["a"], full["b"])) if hid in ("H46", "H48", "H49", "H50") else _was_g15(hid, user))
 
     def _g15_w1719_enquiry():
         eid = f"enq-{uuid.uuid4().hex[:16]}"
@@ -147018,6 +147070,30 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         from agentic_core.science import observatory as _ob_g33
         return _ob_g33.create_topic(full["a"] + "-id", None, question=f"w1719 a made-up topic {can}",
                                     terms=["w1719 made up"], providers=["crossref"])["id"]
+
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G25: W2314, W2320, W2321): A's library collection and a note on A's
+    #  span (made through the library module as A), A's dossier (assembled from A's own source as A), and A's record's
+    #  export through the deliverables route (A's collection), each read, changed or taken as B; A's file's bytes held
+    def _g25_w1719_collection():
+        from agentic_core.science import library as _lb_g25
+        return _lb_g25.create_collection(full["a"] + "-id", None, f"w1719 a made-up shelf {can}")["id"]
+
+    def _g25_w1719_note():
+        from agentic_core.science import library as _lb_g25
+        a = full["a"] + "-id"
+        sid = _ev2302w1719().add_source(a, None, {"title": f"w1719 a made-up source {can}"}, "entered_by_person")["id"]
+        spn = _ev2302w1719().add_span(a, None, sid, {"kind": "full_text"}, f"w1719 words {can}", "entered_by_person")
+        return _lb_g25.add_note(a, None, spn["id"], f"w1719 a made-up note {can}")["id"]
+
+    def _g25_w1719_dossier():
+        from agentic_core.science import dossier as _ds_g25
+        a = full["a"] + "-id"
+        sid = _ev2302w1719().add_source(a, None, {"title": f"w1719 a made-up source {can}"}, "entered_by_person")["id"]
+        return _ds_g25.make(a, None, "method", {"source_ids": [sid]})["id"]
+
+    PATHS_G25 = {"{source_id}": "src-0123456789abcdef"}
+    BODIES["/api/v1/science/library/collections/{collection_id}"] = {"name": "w1719 renamed"}
+    BODIES["/api/v1/science/library/notes/{note_id}"] = {"text": "w1719 made up"}
 
     BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
     BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
@@ -147239,6 +147315,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "review_id": (_g15_w1719_review, lambda i: f"/api/v1/science/reviews/{i}", lambda i: _ev2302w1719_file()),
         "topic_id": (_g33_w1719_topic, lambda i: f"/api/v1/science/observatory/topics/{i}",
                      lambda i: _ev2302w1719_file()),
+        "collection_id": (_g25_w1719_collection, lambda i: "/api/v1/science/library", lambda i: _ev2302w1719_file()),
+        "library_note_id": (_g25_w1719_note, lambda i: "/api/v1/science/library", lambda i: _ev2302w1719_file()),
+        "dossier_id": (_g25_w1719_dossier, lambda i: f"/api/v1/science/dossier/{i}", lambda i: _ev2302w1719_file()),
+        "science_record_id": (_g25_w1719_collection, lambda i: f"/api/v1/deliverables/science/{i}/export",
+                              lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -147272,7 +147353,7 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                              "review_gates": ["w1719-no-such-stage"]},
     })
     #  W1974 - a path's other parameter, filled (a domain page's name, a child mode feature)
-    PATHS = {"{page}": "care", "{feature}": _ca1974.FEATURE_IDS[0]}
+    PATHS = {"{page}": "care", "{feature}": _ca1974.FEATURE_IDS[0], **PATHS_G25}
     #  W1974 - the second person a kind is driven as, where it is not B (T: a review account in no circle)
     B_OF = {"event_id": "t"}
 
@@ -152591,6 +152672,9 @@ def test_w1755_each_machine_reads_the_settings_its_documents_say_and_the_own_ins
     #  base fix 2026-12-04 (test_w1133o, FU-1802): no port is read from a socket's name; port 9 (discard), below
     #  the range a connect's own port is chosen from, is the address nobody listens at, as elsewhere in this file
     monkeypatch.setattr(rcm, "_docker_stats", lambda _c: (lambda: None))
+    #  CHANGED ON PURPOSE (W2015, merged round G43; FU-2132): main also reads the gateway's wait record over HTTP from its
+    #  administrator's read route, before and after the run; here it stands in, so no run in this test reads a network
+    monkeypatch.setattr(rcm, "_http_pacing", lambda _b, _t=None: (lambda: None))
     gone = out_dir / "release_caps_nothing.json"
     assert rcm.main(["--base-url", "http://127.0.0.1:9", "--out", str(gone), "--rounds", "1"]) == 2
     assert not gone.exists() and sorted(p.name for p in out_dir.iterdir()) == ["release_caps_2026-11-29.json"], (
@@ -176259,8 +176343,12 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (G04, V11 W2807, P13.22 ACCEPT 2): the list also holds one supply-chain item per open critical
     #  advisory the Owner has not accepted (kind supply_chain, test_w2807_); it names no hold, and the gate counts it
-    supply = [i for i in oth["items"] if i.get("kind") == "supply_chain"]
-    oth = {**oth, "items": [i for i in oth["items"] if i.get("kind") != "supply_chain"]}
+    #  CHANGED ON PURPOSE (G43, W2809 and W2015; integration I20, one activation and release list): the list also holds
+    #  one regulatory item per unresolved row of docs/REGULATORY_APPLICABILITY.json (kind regulatory, test_w2809_) and
+    #  the Owner's activation items (kind activation, test_w2015_); like the supply-chain items they name no hold, and
+    #  the gate counts them
+    supply = [i for i in oth["items"] if i.get("kind") in ("supply_chain", "regulatory", "activation")]
+    oth = {**oth, "items": [i for i in oth["items"] if i.get("kind") not in ("supply_chain", "regulatory", "activation")]}
     #  review 2: a row that stays held but whose own public condition names a scholar is on the scholar list too
     held_sch = [r for r in reg if r not in rel and "scholar" in r["opens_to_the_public_when"].lower()]
     assert [i["what"] for i in sch["items"]] == [r["what"] for r in rel + held_sch]
@@ -184259,7 +184347,13 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         owner = slot in _W3024_OWNER_ITEMS
         if owner != paras["WHEN"].startswith("WHEN: on the Owner's word"):
             out.append(f"{slot}: WHEN does not say {'the Owner' if owner else 'before the final audit'}")
-        if not owner and not (paras["WHEN"].startswith("WHEN: before the final audit") and re.search(
+        #  CHANGED ON PURPOSE (G29's landing, FU-2758): the merged plan (S/plan/rounds_v2_merged.md, section 4: after
+        #  launch) moved all of P15.15 (OS-04b, W3013) after launch, so its WHEN says after launch; a build item whose
+        #  briefs are all after launch (plan_followups.AFTER_LAUNCH_BRIEFS, none before the audit) is the one exception
+        later = slot in fu.AFTER_LAUNCH_BRIEFS and slot not in fu.AUDIT_GATE_PARTS
+        if later != paras["WHEN"].startswith("WHEN: after launch"):
+            out.append(f"{slot}: WHEN does not say {'after launch' if later else 'when it is built'}")
+        if not owner and not later and not (paras["WHEN"].startswith("WHEN: before the final audit") and re.search(
                 r"\((?:one|two) reviews?\)", paras["ROUNDS"])):
             out.append(f"{slot}: a build item without its place before the audit or its reviews")
     #  L3 - P5.22's dated line; the code gate is not widened and refuses nothing for P14-P16
@@ -184279,10 +184373,15 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         out.append("the code gate AUDIT_GATE_PHASES was changed")
     #  CHANGED ON PURPOSE (W2805, merged round G02): Phase 13's core is in the code gate (W2805's dated line); no item
     #  of Phases 14 to 16 is, until its own round adds its key to AUDIT_GATE_ITEMS
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[4-6]\.", r)]:
+    #  CHANGED ON PURPOSE (W3008, merged round G29): Phase 15's build items join the code gate (its key P15); no item of
+    #  Phases 14 and 16 does yet, and no P15 activation item (P15.20-P15.23) ever does
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[46]\.|P15\.2[0-3]\b", r)]:
         out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
-    build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS]
+    #  CHANGED ON PURPOSE (G29's landing, FU-2758): an item wholly after launch (P15.15; rounds v2 section 4) is listed
+    #  after the audit with the Owner's acts, never before it
+    build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS
+             and not (s in fu.AFTER_LAUNCH_BRIEFS and s not in fu.AUDIT_GATE_PARTS)]
     if set(build) - set(fu.ORDERED_AFTER_ITEMS.get("P5.22", ())):
         out.append("a P14-P16 build item is not in the renderer's order before P5.22")
     order = [it["slot"] for it in fu._open_items(items)]
@@ -184422,10 +184521,12 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     reg2 = json.loads(json.dumps(reg))
     #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8.
     #  CHANGED ON PURPOSE (G20, 2026-12-12): P15.8 and P15.9 are done (W3005, W3006): the next open item, P15.10
+    #  CHANGED ON PURPOSE (G29, 2026-12-13): P15.10-P15.12 are done (W3007, W3008) and P15.13 (W3012): the next open
+    #  item, P15.14
     for r in reg2["items"]:
-        if r.get("slot") == "P15.10" and r.get("status") == "open":
-            r["slot"] = "P15.11"
-    assert any("P15.10 is open and no open row rides it" in p
+        if r.get("slot") == "P15.14" and r.get("status") == "open":
+            r["slot"] = "P15.15"
+    assert any("P15.14 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named
@@ -191059,7 +191160,8 @@ def test_w2810_a_journey_established_entity_carries_its_profile_inheriting_contr
             ae.check_entry({**hist[0], **bad})
     for _c, f in ae.CONTROLS_INHERITED:
         assert (root / f).is_file(), f
-    assert set(ae.RESERVED_KEYS) == {"mcp_profile", "interop_genome", "capability_reference", "design_tokens"}
+    #  CHANGED ON PURPOSE (G29, W3007; P15.10): OS-02b fills its reserved key under P15.10's own name, capability_profile
+    assert set(ae.RESERVED_KEYS) == {"mcp_profile", "interop_genome", "capability_profile", "design_tokens"}
 
     #  L3. THE PLATFORM'S SIGN-OFFS ARE NOT THE ENTITY'S
     can = f"g03signoff{uuid.uuid4().hex[:8]}"
@@ -193451,7 +193553,12 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
     import pathlib
     from agentic_core import plan_followups as pf
     root = pathlib.Path(__file__).resolve().parents[1]
-    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")}
+    #  CHANGED ON PURPOSE (W3008, merged round G29): the one table gains Phase 15's key (P15.1-P15.19), never a second table
+    #  CHANGED ON PURPOSE (G29's landing, FU-2758): the merged plan (S/plan/rounds_v2_merged.md, section 4: after launch)
+    #  moved all of P15.15 (OS-04b) after launch, so the key P15 leaves it out; P15.18 and P15.19 stay in it, held by
+    #  their briefs before the audit (AUDIT_GATE_PARTS, beside the table, not a second one)
+    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+                                   "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
     assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
     src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
     assert "AUDIT_GATE_ITEMS_P1" not in src.replace("AUDIT_GATE_ITEMS_P14", ""), "a second gated-items table"

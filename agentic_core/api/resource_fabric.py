@@ -2111,8 +2111,19 @@ def _stage_pre_gate(rid: str, agent: str) -> Optional[Dict[str, Any]]:
     """W651 (FU-683) - a stage that reaches the orchestrator directly runs the gate a gateway call would.
     None when allowed. When refused: the stage's result, carrying the halt record - an `error`, so the fabric
     reports the stage as not run rather than as a stage that produced an empty output.
-    W2909 - a stage that runs the orchestrator takes _stage_admit's ticket instead; this answers the question alone."""
-    return _stage_admit(rid, agent)[0]
+    W2909 - a stage that runs the orchestrator takes _stage_admit's ticket instead; this answers the question alone.
+    W3007 (OS-02b, P15.10; merged round G29) - its first question is the entity's licence scope (_stage_scope)."""
+    return _stage_scope(rid, {}) or _stage_admit(rid, agent)[0]
+
+
+def _stage_scope(rid: str, cfg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """W3007 (OS-02b, P15.10; merged round G29) - THE ENTITY'S LICENCE SCOPE, the stage's first question. A model stage
+    of a run carrying an entity (the run's chain, server-side: run_cost.chain) is refused when what would serve it -
+    the model the stage asks for, else the floor or the local model serving now - is not of a commercial-use licence
+    class; the refusal names the class, never the model (agentic_core/capability_scope.py). The platform's own runs are
+    not scoped. None when the stage may run."""
+    from agentic_core import capability_scope as _cs3007
+    return _cs3007.entity_stage_refusal(rid, _cs3007.run_vsb(), (cfg or {}).get("model"))
 
 
 def _withhold_trace(res: Dict[str, Any]) -> Dict[str, Any]:
@@ -2278,6 +2289,9 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
     # here — the one choke point every real run passes through.
     _declared = (_BY_ID.get(rid) or {}).get("reconfigurable_params") or {}
     cfg = {k: v for k, v in (config or {}).items() if v != _declared.get(k)}
+    _scope3007 = _stage_scope(rid, cfg)       # W3007 (OS-02b, P15.10) - an entity's model stage, licence-scoped first
+    if _scope3007:
+        return _scope3007
     try:
         if rid.startswith(MCP_TOOL_PREFIX):  # W2904 - the one MCP branch: the perimeter decides everything
             return await _mcp_stage(rid, cfg)
@@ -3597,6 +3611,16 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     #  forward during the run neither stores a negative duration nor books the jump as work. Stamps stay on the
     #  wall clock: created_at is still time.strftime over time.gmtime().
     _t0 = time.perf_counter()
+    #  W3007 (OS-02b, P15.10; merged round G29) - AN ENTITY'S COMPOSITION IS LICENCE-SCOPED before anything runs: the
+    #  run's own cascade reaches a model, so what would serve it now must be of a commercial-use licence class (the
+    #  class is named, never the model); each model stage is scoped again where it runs (_stage_scope)
+    if comp.get("vsb_id"):
+        from agentic_core import capability_scope as _cs3007
+        _ref3007 = _cs3007.entity_stage_refusal("native_swarm", comp.get("vsb_id"))
+        if _ref3007:
+            return {"composition_id": cid, "refused": True, "vsb_id": comp.get("vsb_id"),
+                    "final": f"[LICENCE SCOPE] {_ref3007['licence_scope']['basis']}",
+                    "licence_scope": _ref3007["licence_scope"], "capability_digest": _capability_digest3007()}
     #  W627 (FU-531) - a composition run passes the same constitutional pre-gate and checkpoint as /swarm
     from agentic_core.ai.gateway import admit, console_post_gate, withhold_unchecked
     _halt, _tk2909 = admit("composition-run")
@@ -3644,6 +3668,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
         "run_id": run_id, "composition_id": cid, "name": comp["name"], "owner_id": comp.get("owner_id"),
         **_oi2707.carried_keys(comp),                                         # W2707 - the design's account
         "version": comp.get("version", 1), "objective": objective[:200], "state": RUN_STARTED,
+        "capability_digest": _capability_digest3007(),          # W3007 (OS-02b) - the capability set in force
         "started_at": _now1762, "created_at": _now1762, "started_s": round(time.time(), 3),
         "bound_s": _run_bound_s(req.timeout, len(stages), len(comp.get("resources") or [])),
         "bound_basis": ("twice each stage's timeout (the owned model's outer bound where it may serve) times the "
@@ -4098,6 +4123,15 @@ def _template_fields(c: dict) -> dict:
                                "its stages differ from the platform's standard four, so somebody set them")}
 
 
+def _capability_digest3007() -> Optional[str]:
+    """W3007 (OS-02b) - the incumbents digest in force now (agentic_core/capability_scope.py), None when not read."""
+    try:
+        from agentic_core import capability_scope as _cs3007
+        return _cs3007.capability_digest()
+    except Exception:                                       # noqa: BLE001 - a digest not read is said as None
+        return None
+
+
 def register_swarm(name: str, stages: List[Dict[str, str]], context: str = "",
                    usage_area: str = "synthesis", vsb_id: str | None = None,
                    org: List[str] | None = None,
@@ -4123,6 +4157,10 @@ def register_swarm(name: str, stages: List[Dict[str, str]], context: str = "",
         "reusable": True,
         "rerunnable": True,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        #  W3007 (OS-02b, P15.10; merged round G29) - the capability set in force when the cascade was made (the
+        #  register's incumbents digest): an entity's stage records cite it, so its history says which capability set
+        #  produced it after any later promotion or retirement. Each run carries the digest in force at its own run.
+        "capability_digest": _capability_digest3007(),
     }
     if vsb_id:
         cascade["vsb_id"] = vsb_id
@@ -4420,6 +4458,18 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
     # W509 (FU-009) — the run's own identity, minted BEFORE the run so the outcome row, the ledger entry
     # and the response all cite the same one. Without it a cascade run could not be referred to at all.
     swarm_run_id = f"sr-{uuid.uuid4().hex[:8]}"
+    #  W3007 (OS-02b, P15.10; merged round G29) - AN ENTITY'S CASCADE IS LICENCE-SCOPED: what would serve it now, and
+    #  each model a stage asks for, must be of a commercial-use licence class, else nothing runs (the class is named,
+    #  never the model). The platform's own cascades (no entity) are not scoped.
+    _cap3007 = _capability_digest3007()
+    if run_vsb_id:
+        from agentic_core import capability_scope as _cs3007
+        for _st3007 in ([{}] + [s for s in stages if isinstance(s, dict) and s.get("model")]):
+            _ref3007 = _cs3007.entity_stage_refusal("native_swarm", run_vsb_id, _st3007.get("model"))
+            if _ref3007:
+                return {"run_id": swarm_run_id, "swarm_id": req.swarm_id, "vsb_id": run_vsb_id, "refused": True,
+                        "trace": [], "final": f"[LICENCE SCOPE] {_ref3007['licence_scope']['basis']}",
+                        "licence_scope": _ref3007["licence_scope"], "capability_digest": _cap3007}
     #  W627 (FU-531) - a saved cascade passes the same constitutional pre-gate and checkpoint as /swarm
     from agentic_core.ai.gateway import admit, console_post_gate, withhold_unchecked
     _halt, _tk2909 = admit(req.agent)
@@ -4505,7 +4555,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
                               "swarm_id": req.swarm_id, "name": name, "vsb_id": run_vsb_id,
                               "stages": len(stages), "served_by": sorted(set(_servers)),
                               "any_external": bool(res.get("any_external")), "duration_ms": _ms,
-                              "cost": _cost2501})
+                              "cost": _cost2501, "capability_digest": _cap3007})
         # UEGLogger.log returns the new root HASH (a string), not an event dict
         ledger = {"logged": True, "ueg_hash": _e if isinstance(_e, str) else None}
     except Exception as e:                                   # noqa: BLE001 — said, never implied
@@ -4514,7 +4564,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
             "grounded_in_live_vsb": grounded_live, "posture": "in-house-first",
             "served_by_all": sorted(set(_servers)) or None,
             "requests_not_honoured": _unhonoured,
-            "duration_ms": _ms, "audit": ledger, "cost": _cost2501, **res}
+            "duration_ms": _ms, "audit": ledger, "cost": _cost2501, "capability_digest": _cap3007, **res}
 
 
 @router.get("/{resource_id}")

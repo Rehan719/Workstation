@@ -1143,7 +1143,7 @@
     "test_w1263_",
     "test_w1501_"
    ],
-   "open_rows": 5
+   "open_rows": 4
   },
   {
    "id": "P4.6",
@@ -1507,9 +1507,11 @@
     "test_w2600_",
     "test_w2805_",
     "test_w2822_",
+    "test_w3008_",
+    "test_w3020_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.1",
@@ -1878,11 +1880,12 @@
   {
    "id": "P7.15",
    "phase": "P7",
-   "done_by": null,
+   "done_by": "W2015",
    "guards": [
+    "test_w2015_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P8.1",
@@ -2359,17 +2362,19 @@
   {
    "id": "P10.14",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2320",
    "guards": [
+    "test_w2320_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.15",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2314",
    "guards": [
+    "test_w2314_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2377,8 +2382,9 @@
   {
    "id": "P10.16",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2315",
    "guards": [
+    "test_w2315_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2453,8 +2459,9 @@
   {
    "id": "P10.23",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W2321",
    "guards": [
+    "test_w2321_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2466,7 +2473,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 3
   },
   {
    "id": "P10.25",
@@ -2791,7 +2798,10 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
-    "test_w2600_"
+    "test_w2502_",
+    "test_w2509_",
+    "test_w2600_",
+    "test_w3002_"
    ],
    "open_rows": 0
   },
@@ -2800,9 +2810,11 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w1972_",
+    "test_w2510_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P13.1",
@@ -2928,6 +2940,7 @@
    "done_by": "W2812",
    "guards": [
     "test_w2812_",
+    "test_w2814_",
     "test_w2822_"
    ],
    "open_rows": 0
@@ -2937,6 +2950,7 @@
    "phase": "P13",
    "done_by": null,
    "guards": [
+    "test_w2814_",
     "test_w2822_"
    ],
    "open_rows": 1
@@ -2946,7 +2960,8 @@
    "phase": "P13",
    "done_by": null,
    "guards": [
-    "test_w2822_"
+    "test_w2822_",
+    "test_w2821a_"
    ],
    "open_rows": 0
   },
@@ -2956,9 +2971,10 @@
    "done_by": null,
    "guards": [
     "test_w2702_",
+    "test_w2809_",
     "test_w2822_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P13.17",
@@ -2987,14 +3003,15 @@
    "guards": [
     "test_w2822_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P13.20",
    "phase": "P13",
    "done_by": null,
    "guards": [
-    "test_w2822_"
+    "test_w2822_",
+    "test_w2820a_"
    ],
    "open_rows": 0
   },
@@ -3003,7 +3020,8 @@
    "phase": "P13",
    "done_by": null,
    "guards": [
-    "test_w2822_"
+    "test_w2822_",
+    "test_w2820a_"
    ],
    "open_rows": 0
   },
@@ -3022,9 +3040,10 @@
   {
    "id": "P13.23",
    "phase": "P13",
-   "done_by": null,
+   "done_by": "W2823",
    "guards": [
-    "test_w2822_"
+    "test_w2822_",
+    "test_w2823_"
    ],
    "open_rows": 0
   },
@@ -3297,29 +3316,32 @@
   {
    "id": "P15.10",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3007",
    "guards": [
+    "test_w3007_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.11",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3007",
    "guards": [
+    "test_w3007_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.12",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3008",
    "guards": [
+    "test_w3008_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.13",
@@ -3365,11 +3387,12 @@
   {
    "id": "P15.17",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3015",
    "guards": [
+    "test_w3015_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.18",
@@ -3385,15 +3408,17 @@
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3020_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P15.20",
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3020_",
     "test_w3024_"
    ],
    "open_rows": 1
@@ -4089,10 +4114,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H50",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 34,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 54,
   "docs/SCHOLAR_REVIEW_LIST.json": 20
  },
  "slices": [
@@ -4128,7 +4159,7 @@
   },
   {
    "id": "deliverables-and-specialists",
-   "routes": 13,
+   "routes": 14,
    "pages": 0
   },
   {
@@ -4198,7 +4229,7 @@
   },
   {
    "id": "organism",
-   "routes": 36,
+   "routes": 37,
    "pages": 1
   },
   {
@@ -4223,7 +4254,7 @@
   },
   {
    "id": "science",
-   "routes": 39,
+   "routes": 57,
    "pages": 0
   },
   {
@@ -4233,7 +4264,7 @@
   },
   {
    "id": "synthesis-and-ingestion",
-   "routes": 10,
+   "routes": 13,
    "pages": 0
   },
   {
@@ -4243,7 +4274,7 @@
   }
  ],
  "census": {
-  "routes": 1044,
+  "routes": 1067,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4251,7 +4282,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 49,
+   "hold": 50,
    "layer": 7,
    "library": 591,
    "mcp_projection": 7,
@@ -4261,10 +4292,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 77,
-   "route": 1044,
+   "route": 1067,
    "route_group": 125,
    "step": 29,
-   "store": 234,
+   "store": 237,
    "volume": 1
   }
  },
@@ -4284,14 +4315,19 @@
    "crosswalk_basis": "a value",
    "partitions_planned": 8
   },
-  "docs/REGULATORY_APPLICABILITY.json": "not in the tree (G43 builds the regulatory applicability register)"
+  "docs/REGULATORY_APPLICABILITY.json": {
+   "changed_by": "a value",
+   "rows": 17,
+   "statuses": 3
+  }
  },
  "retention": {
-  "rows": 234,
+  "rows": 237,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",
    "economy_obligations",
+   "ingestion_adapter",
    "mcp",
    "migration_bundles",
    "ops_diagnoses.json",
@@ -4675,9 +4711,7 @@
   {
    "n": 18,
    "owner": [
-    "briefs",
-    "guards",
-    "round"
+    "guards"
    ]
   },
   {
@@ -4796,7 +4830,10 @@
   },
   {
    "slice": "synthesis-and-ingestion",
-   "requirements": [],
+   "requirements": [
+    "P10.15",
+    "P15.17"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"

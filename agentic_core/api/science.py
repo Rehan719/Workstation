@@ -28,13 +28,24 @@ Science Domain API — Research synthesis and scholarly tools.
        Observatory (hold H49)
   GET  /api/v1/science/instruments/navigator, GET /instruments/patterns, POST /instruments/patterns/{case_id}/run —
        the Science instrument's increments 1-2 (hold H47), 423 until the Owner's Gate-4 clearance
+  G25 (merged round: W2314, W2315, W3015, W2320, W2321; P10.14-P10.16, P10.23, P15.17):
+  GET  /api/v1/science/library, POST /library/collections, POST and DELETE /library/collections/{collection_id},
+       POST /library/import, POST /library/sources, POST /library/documents, POST /library/notes,
+       POST /library/notes/{note_id}, DELETE /library/sources/{source_id}, POST /library/delete-everything — the
+       research library (Manage; hold H50)
+  GET  /api/v1/science/atlas — the evidence atlas over a collection, a review or a dossier (Explore; hold H50)
+  GET  /api/v1/science/dossier/types, POST /dossier, GET /dossiers, GET /dossier/{dossier_id},
+       POST /dossier/{dossier_id}/remake — dossiers (Review; hold H48); their exports leave through
+       GET /api/v1/deliverables/science/{record_id}/export
+  POST /api/v1/science/reviews/{review_id}/records/{source_id}/suggestion — the native model's screening suggestion
+       (FU-2729; hold H48), kept as the model's, applied only by a person
 """
 from __future__ import annotations
 
 import time
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from agentic_core.auth.core import get_current_user, require_admin
 from pydantic import BaseModel
@@ -853,7 +864,8 @@ async def science_instruments_explore():
         except Exception:                               # noqa: BLE001 - a record not read is said, never guessed
             out.append({"instrument": name, "status": f"the design record of {name} could not be read",
                         "cleared": False, "rejected_and_refused": []})
-    return {"instruments": out, "atlas": "the evidence atlas (P10.16) is not built yet (merged round G25)"}
+    return {"instruments": out, "atlas": ("the evidence atlas (P10.16, merged round G25) is drawn below from GET "
+                                          "/api/v1/science/atlas (hold H50)")}
 
 
 # ── W2312, W2313, W2319 (P10.12, P10.13): review runs, behind H48 ───────────────────────────────────────────────────
@@ -1209,3 +1221,387 @@ async def science_instrument_pattern_run(case_id: str, vsb_id: _Opt15[str] = Non
     owner = _g15_owner(user)
     from agentic_core.science.cus import patterns as _pt33
     return await _aio33.to_thread(lambda: _g33_call(lambda: _pt33.run_case(owner, vsb_id, case_id), "entity"))
+
+
+# ══ G25 (merged round: SC08 W2314 + W2315, OS-06 W3015, SC11 W2320 + W2321; P10.14-P10.16, P10.23, P15.17) ══════════
+#  The research library (Manage) and the evidence atlas (Explore) behind the new hold H50 (HS-3); dossiers behind H48
+#  (HS-2, with the reviews); the exports leave through the deliverables route (api/deliverables.py). Every route refuses
+#  a child's account (the router's dependency); each record is the caller's own (their account id, in the scope they
+#  name), another's id answered as an id that names nothing. A PDF is read only through the one ingestion path
+#  (agentic_core/ingestion/documents.py read_document: capped, refused with its reason, parsed in a contained process with
+#  the network none). Every text a dossier draws passes the hazard screen, which FAILS CLOSED (503 with its sentence).
+#  Nothing here connects outward; a model is asked only on the platform (kept_here), only for a dossier's suggestions
+#  and a review's screening suggestion, and what it says is labelled as its own and never decides anything.
+def _g25_hold(hold_id: str, user) -> None:
+    """H50 (HS-3: the library and the atlas) or H48 (HS-2: reviews and dossiers), asked of the account on this call."""
+    from agentic_core import holds
+    u = user if isinstance(user, dict) else None
+    opened = (holds.is_open("H50", u) if hold_id == "H50" else holds.is_open("H48", u) if hold_id == "H48"
+              else False)
+    if not opened:
+        raise HTTPException(status_code=423, detail=holds.HELD_TEXT)
+
+
+def export_hold(record_id: str, user) -> None:
+    """W2321 - the hold a Science record's export asks (the deliverables route, api/deliverables.py): dossiers and
+    reviews H48, enquiries H46, library collections H50; a computation's has none (P10.20 names none)."""
+    from agentic_core import holds
+    u = user if isinstance(user, dict) else None
+    k = str(record_id)[:3]
+    opened = (holds.is_open("H48", u) if k in ("dos", "rev") else holds.is_open("H46", u) if k == "enq"
+              else holds.is_open("H50", u) if k == "col" else True)
+    if not opened:
+        raise HTTPException(status_code=423, detail=holds.HELD_TEXT)
+
+
+def _g25_doc_call(fn):
+    from agentic_core.ingestion import documents as _ing25
+    try:
+        return fn()
+    except _ing25.DocRefused as d:
+        raise HTTPException(status_code=422, detail=f"the document was not read: {d.reason}") from None
+
+
+G25_KEPT = ("a dossier's suggestions and a review's screening suggestion are shown only when the native model composes "
+            "them, so the person's records are never sent to an outside model")
+
+
+def _g25_native(loop, owner, prompt: str, material: str, said: str, kind: str):
+    """One native call kept on the platform: (text, served_by, floor, is_external)."""
+    import asyncio as _aio25
+
+    async def _go():
+        from agentic_core.ai import data_class as _dc25
+        with _dc25.by_rule(["science"], prompt, material), _dc25.kept_here(G25_KEPT):
+            return await ai_text(prompt, kind, owner_id=owner, user_text=person_said(said), material=material,
+                                 material_label="RESEARCHER", material_limit=SCIENCE_MATERIAL_LIMIT)
+    text, prov = _aio25.run_coroutine_threadsafe(_go(), loop).result(timeout=120)
+    sb = str((prov or {}).get("served_by") or "")
+    return {"text": text, "served_by": sb, "floor": bool(is_floor_served(sb)) if sb else True,
+            "is_external": bool((prov or {}).get("is_external"))}
+
+
+# ── W2314 (P10.15): the research library, behind H50 ───────────────────────────────────────────────────────────────
+class LibraryCollection(BaseModel):
+    name: _Opt15[str] = None
+    add: _List15[str] = []
+    remove: _List15[str] = []
+    vsb_id: _Opt15[str] = None
+
+
+class LibraryImport(BaseModel):
+    format: str
+    text: str
+    collection_id: _Opt15[str] = None
+    vsb_id: _Opt15[str] = None
+
+
+class LibraryById(BaseModel):
+    doi: _Opt15[str] = None
+    pmid: _Opt15[str] = None
+    collection_id: _Opt15[str] = None
+    vsb_id: _Opt15[str] = None
+
+
+class LibraryNote(BaseModel):
+    text: str
+    span_id: _Opt15[str] = None
+    vsb_id: _Opt15[str] = None
+
+
+class LibraryEverything(BaseModel):
+    confirm: str
+    vsb_id: _Opt15[str] = None
+
+
+G25_EVERYTHING = "delete everything in my library"
+
+
+@router.get("/library")
+async def science_library(vsb_id: _Opt15[str] = None, user: dict | None = Depends(get_current_user)):
+    """W2314 (P10.15) - the caller's library in a scope: collections, items, documents (their bytes never kept) and
+    notes. Behind H50."""
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.ingestion import documents as _ing25
+    from agentic_core.science import evidence as _ev25, library as _lb25
+    got = _g15_call(lambda: _lb25.view(owner, vsb_id if vsb_id else _ev25.ANY), "entity")
+    got["document_limits"] = {k: _ing25.DOC_LIMITS[k] for k in ("bytes", "pages", "parse_seconds")}
+    got["adapter"] = _ing25.current_adapter()["said"]
+    return got
+
+
+@router.post("/library/collections")
+async def science_library_collection_new(req: LibraryCollection, user: dict | None = Depends(get_current_user)):
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import library as _lb25
+    return _g15_call(lambda: _lb25.create_collection(owner, req.vsb_id, req.name or ""), "entity")
+
+
+@router.post("/library/collections/{collection_id}")
+async def science_library_collection(collection_id: str, req: LibraryCollection,
+                                     user: dict | None = Depends(get_current_user)):
+    """A collection renamed, or sources added to or taken out of it; what changed is kept as a version."""
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev25, library as _lb25
+    return _g15_call(lambda: _lb25.change_collection(owner, req.vsb_id if req.vsb_id else _ev25.ANY, collection_id,
+                                                     name=req.name, add=req.add, remove=req.remove), "collection")
+
+
+@router.delete("/library/collections/{collection_id}")
+async def science_library_collection_delete(collection_id: str, vsb_id: _Opt15[str] = None,
+                                            confirm: _Opt15[str] = None,
+                                            user: dict | None = Depends(get_current_user)):
+    """A collection deleted (its sources stay). It cannot be undone, so it needs its name typed back (W1797's list):
+    asked only once the collection is known to be the caller's; a refusal (409) changes nothing."""
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.api._irreversible import typed_back as _tb25
+    from agentic_core.science import evidence as _ev25, library as _lb25
+    return _g15_call(lambda: _lb25.delete_collection(
+        owner, vsb_id if vsb_id else _ev25.ANY, collection_id,
+        ask=lambda name: _tb25(confirm, name, "the collection's name")), "collection")
+
+
+@router.post("/library/import")
+async def science_library_import(req: LibraryImport, user: dict | None = Depends(get_current_user)):
+    """BibTeX or RIS read by the parser written here (no network); each entry entered by the person, level A not
+    checked; every field kept as given."""
+    import asyncio as _aio25
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import library as _lb25
+    return await _aio25.to_thread(lambda: _g15_call(lambda: _lb25.import_text(
+        owner, req.vsb_id, req.text, req.format, req.collection_id), "collection"))
+
+
+@router.post("/library/sources")
+async def science_library_by_id(req: LibraryById, user: dict | None = Depends(get_current_user)):
+    """A DOI or PMID entered by the person: recorded as entered, level A not checked; no lookup is made."""
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import library as _lb25
+    return _g15_call(lambda: _lb25.add_by_id(owner, req.vsb_id, doi=req.doi, pmid=req.pmid,
+                                             collection_id=req.collection_id), "collection")
+
+
+@router.post("/library/documents")
+async def science_library_upload(file: UploadFile = File(...), title: str = Form(""),
+                                 collection_id: _Opt15[str] = Form(None), vsb_id: _Opt15[str] = Form(None),
+                                 user: dict | None = Depends(get_current_user)):
+    """W2314 (P10.15 cl 2) - a PDF through the one ingestion path: capped, an archive, an encrypted file, a script or an
+    embedded file refused with its reason (422), read in its own contained process with the network none; its pages
+    kept as spans with their page numbers, its bytes not kept. Behind H50."""
+    import asyncio as _aio25
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.ingestion import documents as _ing25
+    from agentic_core.science import library as _lb25
+    data = await file.read(_ing25.DOC_MAX_BYTES + 1)
+    if len(data) > _ing25.DOC_MAX_BYTES:
+        raise HTTPException(status_code=413, detail=f"the document was not read: it is larger than "
+                                                    f"{_ing25.DOC_MAX_BYTES:,} bytes")
+    return await _aio25.to_thread(lambda: _g15_call(lambda: _g25_doc_call(lambda: _lb25.upload(
+        owner, vsb_id or None, data, file.filename or "", title=title, collection_id=collection_id or None)),
+        "collection"))
+
+
+@router.post("/library/notes")
+async def science_library_note(req: LibraryNote, user: dict | None = Depends(get_current_user)):
+    """A note or annotation bound to one of the caller's spans."""
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev25, library as _lb25
+    return _g15_call(lambda: _lb25.add_note(owner, req.vsb_id if req.vsb_id else _ev25.ANY, req.span_id or "",
+                                            req.text), "span")
+
+
+@router.post("/library/notes/{note_id}")
+async def science_library_note_edit(note_id: str, req: LibraryNote, user: dict | None = Depends(get_current_user)):
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import evidence as _ev25, library as _lb25
+    return _g15_call(lambda: _lb25.edit_note(owner, req.vsb_id if req.vsb_id else _ev25.ANY, note_id, req.text),
+                     "note")
+
+
+@router.delete("/library/sources/{source_id}")
+async def science_library_source_delete(source_id: str, vsb_id: _Opt15[str] = None, confirm: _Opt15[str] = None,
+                                        user: dict | None = Depends(get_current_user)):
+    """A source deleted with its spans, documents and notes; the answer says what remains. It cannot be undone, so it
+    needs the source's name as the library shows it typed back (W1797's list), asked only once the source is known to
+    be the caller's; a refusal (409) changes nothing."""
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    from agentic_core.api._irreversible import typed_back as _tb25
+    from agentic_core.science import evidence as _ev25, library as _lb25
+    return _g15_call(lambda: _lb25.delete_source(
+        owner, vsb_id if vsb_id else _ev25.ANY, source_id,
+        ask=lambda name: _tb25(confirm, name, "the source's name")), "source")
+
+
+@router.post("/library/delete-everything")
+async def science_library_everything(req: LibraryEverything, user: dict | None = Depends(get_current_user)):
+    """Everything in the caller's library in a scope, once they type the sentence; the answer says what remains."""
+    _g25_hold("H50", user)
+    owner = _g15_owner(user)
+    if req.confirm != G25_EVERYTHING:
+        raise HTTPException(status_code=400, detail=f"type '{G25_EVERYTHING}' to confirm")
+    from agentic_core.science import evidence as _ev25, library as _lb25
+    return _g15_call(lambda: _lb25.delete_everything(owner, req.vsb_id if req.vsb_id else _ev25.ANY), "entity")
+
+
+# ── W2315 (P10.16): the evidence atlas, behind H50 ─────────────────────────────────────────────────────────────────
+@router.get("/atlas")
+async def science_atlas(scope: str, id: str, cocitation: bool = False, vsb_id: _Opt15[str] = None,
+                        user: dict | None = Depends(get_current_user)):
+    """W2315 (P10.16) - one graph over the caller's records in a scope (collection, review or dossier), computed now:
+    each edge a recorded link with made_by and date; a planted edge with no record refused; co-citation only when
+    asked, labelled computed. Checked before it is answered (every edge resolves; the table equals the graph)."""
+    _g25_hold("H50", user)
+    if scope in ("review", "dossier"):       # review 1 (G25): a review's or a dossier's records are H48's as well
+        _g25_hold("H48", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import atlas as _at25
+
+    def make():
+        a = _at25.graph(owner, vsb_id or None, scope, id, cocitation=cocitation)
+        bad = _at25.check(a, owner)
+        if bad:
+            raise _at25.evidence.Refused("atlas", "the atlas did not check: " + "; ".join(bad[:3]))
+        return a
+    return _g15_call(make, scope if scope in _at25.SCOPES else "record")
+
+
+# ── W2320 (P10.14): dossiers, behind H48 ─────────────────────────────────────────────────────────────────────────
+class DossierRequest(BaseModel):
+    type: str
+    inputs: _Dict15[str, _Any15]
+    title: str = ""
+    vsb_id: _Opt15[str] = None
+
+
+def _g25_suggester(loop, owner):
+    """The R&D opportunities' drafter: the native model's suggestions from the sources' titles and the claims, each a
+    line, labelled its own; never shown from the floor or an outside model (dossier._suggest)."""
+    def draft(titles, claims):
+        prompt = ("Claim no professional role. From the TITLES and CLAIMS only, write at most six short lines, each a "
+                  "possible research or development direction. Each line is a suggestion, not a finding. Name no "
+                  "study, figure or reference that is not in the material. Give no legal, regulatory or investment "
+                  "advice.\n\n" + _block_said("The titles and claims are", {"material": "x"}))
+        material = "TITLES:\n" + "\n".join(f"- {t}" for t in titles) + "\n\nCLAIMS:\n" + "\n".join(
+            f"- {c}" for c in claims)
+        return _g25_native(loop, owner, prompt, material, "a dossier's suggestions", "science_dossier")
+    return draft
+
+
+@router.get("/dossier/types")
+async def science_dossier_types(user: dict | None = Depends(get_current_user)):
+    """W2320 (P10.14 cl 1) - the declared dossier types (one structure, eight parts)."""
+    _g25_hold("H48", user)
+    from agentic_core.science import dossier as _ds25
+    return {"types": _ds25.types(), "parts": list(_ds25.PARTS), "translation_said": _ds25.TRANSLATION_SAID}
+
+
+@router.post("/dossier")
+async def science_dossier(req: DossierRequest, user: dict | None = Depends(get_current_user)):
+    """W2320 (P10.14) - a dossier assembled from the caller's own enquiries, reviews, library sources and computations:
+    eight parts, each from records; every sentence cites a held span or is withheld; the translation part says it is
+    not advice. Screened first (fails closed). Behind H48."""
+    import asyncio as _aio25
+    _g25_hold("H48", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import dossier as _ds25
+    loop = _aio25.get_running_loop()
+    return await _aio25.to_thread(lambda: _g15_call(lambda: _ds25.make(
+        owner, req.vsb_id, req.type, req.inputs, title=req.title, drafter=_g25_suggester(loop, owner)), "record"))
+
+
+@router.get("/dossiers")
+async def science_dossiers(vsb_id: _Opt15[str] = None, user: dict | None = Depends(get_current_user)):
+    _g25_hold("H48", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import dossier as _ds25, evidence as _ev25
+    return {"dossiers": _g15_call(lambda: _ds25.list_dossiers(owner, vsb_id if vsb_id else _ev25.ANY), "entity")}
+
+
+@router.get("/dossier/{dossier_id}")
+async def science_dossier_read(dossier_id: str, user: dict | None = Depends(get_current_user)):
+    """One of the caller's dossiers with its versions; another account's answered 404 exactly as an unknown id."""
+    _g25_hold("H48", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import dossier as _ds25, evidence as _ev25
+    return _g15_call(lambda: _ds25.get(owner, _ev25.ANY, dossier_id), "dossier")
+
+
+@router.post("/dossier/{dossier_id}/remake")
+async def science_dossier_remake(dossier_id: str, user: dict | None = Depends(get_current_user)):
+    """A new version from the same inputs' records as they are now; the versions before stay as they were."""
+    import asyncio as _aio25
+    _g25_hold("H48", user)
+    owner = _g15_owner(user)
+    from agentic_core.science import dossier as _ds25
+    loop = _aio25.get_running_loop()
+    return await _aio25.to_thread(lambda: _g15_call(lambda: _ds25.remake(
+        owner, None, dossier_id, drafter=_g25_suggester(loop, owner)), "dossier"))
+
+
+# ── FU-2729 (batched into W2320): a review's screening suggestion from the native model, behind H48 ───────────────────
+G25_NO_SUGGESTION = "no suggestion was made: the native model did not compose one on this machine"
+_G25_SUGGESTED = __import__("re").compile(r"\b(include|exclude|unsure)\b(?:\s*[;:,-]\s*([a-z0-9_]{1,40}))?", __import__(
+    "re").I)
+
+
+@router.post("/reviews/{review_id}/records/{source_id}/suggestion")
+async def science_review_suggestion(review_id: str, source_id: str, user: dict | None = Depends(get_current_user)):
+    """FU-2729 (P10.12 cl 3) - the native model asked, with the protocol's criteria and the record's held words, for
+    an include / exclude / unsure suggestion with its reason code: kept by review.suggest as the model's (never a
+    screening, applied only by a person); from the floor or an outside model none is made, and it says so."""
+    import asyncio as _aio25
+    _g25_hold("H48", user)
+    actor = _g15_owner(user)
+    from agentic_core.science import hazard as _hz25, review as _rv25
+    loop = _aio25.get_running_loop()
+
+    def go():
+        owner = _rv25.locate(actor, review_id)
+        if owner != actor:
+            raise _rv25.Refused("only the review's owner asks for a model's suggestion")
+        doc = _rv25.evidence.read(owner)
+        r = _rv25._find(doc, review_id, actor, owner_only=True)
+        v = _rv25._latest(r)
+        if source_id not in (v.get("records") or {}):
+            raise _rv25.evidence.Unknown("record")
+        src = doc["sources"].get(source_id) or {}
+        held = [s.get("text") for s in (doc.get("spans") or {}).values()
+                if isinstance(s, dict) and s.get("source_id") == source_id and s.get("text")]
+        p = v["protocol"]
+        prompt = ("Claim no professional role. Read the CRITERIA and the RECORD. Answer with one line only: include, "
+                  "exclude or unsure, then a semicolon and one reason code from the REASON CODES when you say "
+                  "exclude. Nothing else.\n\n" + _block_said("The criteria and the record are", {"material": "x"}))
+        material = (f"CRITERIA: {p.get('criteria')}\nREASON CODES: {', '.join(p.get('reason_codes') or [])}\n"
+                    f"RECORD TITLE: {(src.get('title') or {}).get('value')}\nRECORD TEXT: {' '.join(held)[:6000]}")
+        got = _g25_native(loop, owner, prompt, material, "a screening suggestion", "science_review")
+        if not got["served_by"] or got["floor"] is not False or got["is_external"]:
+            #  W727: the answer names what served, so it states the level of that statement: a resource that replied
+            #  (from the floor or outside, its words not shown) is behaviour; a call that gave nothing has none
+            from agentic_core.api._ai_provenance import call_evidence as _call_evidence25
+            return {"state": "not_made", "said": G25_NO_SUGGESTION, "served_by": got["served_by"] or None,
+                    **_call_evidence25(got["served_by"] or None, failed=not got["served_by"])}
+        s = _hz25.screen([got["text"]], "model_draft")
+        if s["outcome"] != "not_refused":
+            return {"state": s["outcome"], "said": s["said"]}
+        m = _G25_SUGGESTED.search(str(got["text"] or ""))
+        if not m:
+            return {"state": "not_made", "said": "the model's answer named no decision, so nothing was kept"}
+        decision, code = m.group(1).lower(), (m.group(2) or "").lower() or None
+        if decision != "exclude":
+            code = None
+        elif code not in (p.get("reason_codes") or []):
+            return {"state": "not_made", "said": "the model's exclusion named no reason code of the protocol, so "
+                                                 "nothing was kept"}
+        kept = _rv25.suggest(owner, review_id, source_id, decision, _rv25.model(got["served_by"]), code)
+        return {"state": "suggested", "suggestion": kept}
+    return await _aio25.to_thread(lambda: _g15_call(go, "review"))

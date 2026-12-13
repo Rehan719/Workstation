@@ -20,7 +20,7 @@ ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/l
 #  The allow-list, as ext_runner.ADAPTERS (this file imports nothing of the tree; the guard holds the two equal): the
 #  path the parent hands over (WS_EXT_ADAPTER, the lock in WS_EXT_LOCKS) is run only when it is one of these and its
 #  resolved real path is that same repo-tracked file inside the repo.
-ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py",)
+ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py", "agentic_core/lab/workers/docling_worker.py")
 EXIT_NO_BLOCK = 3
 EXIT_REFUSED = 4
 

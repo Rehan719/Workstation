@@ -4,6 +4,7 @@ import logging
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access   # W885 (FU-1061)
+from agentic_core.auth.core import require_admin   # G25 (W3015): the adapter's comparison and promotion
 from pydantic import BaseModel
 import datetime
 import uuid
@@ -176,19 +177,22 @@ class IngestionManager:
                                     f"environment (pypdf / python-docx), so nothing in this document has "
                                     f"been read. It is stored as an attachment only.")
             else:
+                #  G25 (W2314, W3015) - THE ONE INGESTION PATH: read_document (below) caps the document, refuses an
+                #  archive, an encrypted file, a script or an embedded file, and reads it in its own contained process
+                #  with the network none; the adapter in use is the incumbent until a person promotes another
                 try:
-                    if _ext == ".pdf":
-                        extracted_text = "\n".join((pg.extract_text() or "")
-                                                   for pg in _reader(str(file_path)).pages)
-                    else:
-                        extracted_text = "\n".join(p.text for p in _reader(str(file_path)).paragraphs)
-                    extracted_text = extracted_text.strip()
+                    _got = read_document(file_path.read_bytes(), shown)
+                    extracted_text = "\n".join(p["text"] for p in _got["pages"]).strip()
                     if extracted_text:
-                        status, extraction_method = "EXTRACTED", _name
+                        status = "EXTRACTED"
+                        extraction_method = f"{_name} ({_got['adapter']} adapter, in a contained process)"
                         extraction_basis = f"text extracted by {_name}"
                     else:
                         extraction_basis = (f"NOT EXTRACTED — {_name} read the file and found no text "
                                             f"(it may be a scan or an image-only document)")
+                except DocRefused as e:
+                    extraction_basis = (f"NOT EXTRACTED — refused before or while reading: {e.reason}. It is stored "
+                                        f"as an attachment only.")
                 except Exception as e:
                     extraction_basis = (f"NOT EXTRACTED — {_name} failed on this file: "
                                         f"{type(e).__name__}")
@@ -379,3 +383,60 @@ async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_
                         "generation kept of this file in the interaction log or the AI's recall memory is "
                         "not touched; calling that a deletion would overstate it"),
     }
+
+
+# ══ G25 (merged round: SC08 W2314, OS-06 W3015; P10.15 clause 2, P15.17) - THE ONE INGESTION PATH ══════════════════
+#  read_document() is the one way a document's text is read on this platform: the upload route above (a .pdf or a
+#  .docx) and the Science library both call it. It, its caps, its contained reader and its adapters (the incumbent,
+#  and Docling promoted only by a person) live in agentic_core/ingestion/documents.py, which docs/PROTECTED_PATHS.json
+#  protects; every name is imported here so the routes below and the callers of this module read the same objects.
+from agentic_core.ingestion.documents import (  # noqa: E402,F401 - read through this module too
+    DOC_MAX_BYTES, DOC_MAX_PAGES, DOC_MAX_DEPTH, DOC_MAX_OBJECTS, DOC_MAX_CHARS,  # noqa: F401
+    DOC_PAGE_CHARS, DOC_PARSE_SECONDS, DOC_PARSE_CPU, DOC_PARSE_MB, ZIP_MAX_MEMBERS,  # noqa: F401
+    ZIP_MAX_TOTAL, ZIP_MAX_RATIO, DOC_LIMITS, DOC_CHILD, ADAPTERS, INCUMBENT,  # noqa: F401
+    ADAPTER_SAID, DOCLING_NOT_INSTALLED, ARCHIVE_REFUSED, DocRefused, sniff,  # noqa: F401
+    screen_bytes, docling_state, read_document, current_adapter, compare,  # noqa: F401
+    promote, erase_hook)  # noqa: F401
+
+
+# ── the routes of the adapter in use (P15.17): read by anyone signed in; compared and promoted by the administrator ──
+class PromoteRequest(BaseModel):
+    adapter: str
+    comparison: Dict[str, Any]
+
+
+@router.get("/adapter")
+async def ingestion_adapter(user: dict | None = Depends(get_current_user)):
+    """W3015 (P15.17) - which adapter reads documents (the incumbent unless a person promoted another), whether Docling
+    is installed (its worker lock pinned; a pending lock is never counted), and the caps every document meets."""
+    cur = current_adapter()
+    return {**cur, "docling": docling_state(), "adapters": {k: ADAPTER_SAID[k] for k in ADAPTERS},
+            "limits": DOC_LIMITS, "nothing_fetched": True}
+
+
+@router.post("/adapter/compare")
+async def ingestion_adapter_compare(file: UploadFile = File(...), user: dict = Depends(require_admin)):
+    """W3015 - both adapters on one document (the administrator's), each page's words compared. Refused (409) while
+    Docling is not installed: nothing is compared with an adapter that did not run."""
+    import asyncio
+    data = await file.read(DOC_MAX_BYTES + 1)
+    if len(data) > DOC_MAX_BYTES:
+        raise HTTPException(status_code=413, detail=f"the document was not read: it is larger than {DOC_MAX_BYTES:,} "
+                                                    "bytes")
+    try:
+        return await asyncio.to_thread(compare, data, file.filename or "")
+    except DocRefused as e:
+        raise HTTPException(status_code=409 if e.code == "docling_not_installed" else 422,
+                            detail=f"the document was not read: {e.reason}") from None
+
+
+@router.post("/adapter/promote")
+async def ingestion_adapter_promote(req: PromoteRequest, user: dict = Depends(require_admin)):
+    """W3015 (P15.17 ACCEPT 2) - a PERSON (the administrator, by their account) promotes Docling over the incumbent,
+    naming the comparison it rests on; refused while Docling is not installed. Nothing promotes it by itself."""
+    from agentic_core.auth import owner_ids
+    by = owner_ids.account_id_of(user if isinstance(user, dict) else None) or (user or {}).get("username")
+    try:
+        return promote(req.adapter, by, req.comparison)
+    except DocRefused as e:
+        raise HTTPException(status_code=409, detail=e.reason) from None

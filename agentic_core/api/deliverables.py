@@ -73,6 +73,11 @@ _ASSEMBLED_TYPES: Dict[str, Dict[str, str]] = {
     "science_review": {"assembled_by": "POST /api/v1/science/reviews/{review_id}/actions (make_deliverable)",
                        "said": "a Science review's deliverable is assembled from its run's own records, never "
                                "composed here"},
+    #  W2320 (merged round G25; P10.14 cl 3) - a dossier is a deliverable of kind science_dossier: assembled from the
+    #  person's own records (agentic_core/science/dossier.py), never composed here; it leaves as a file through
+    #  GET /api/v1/deliverables/science/{record_id}/export below, to its owner alone
+    "science_dossier": {"assembled_by": "POST /api/v1/science/dossier (agentic_core/science/dossier.py make)",
+                        "said": "a Science dossier is assembled from the person's own records, never composed here"},
 }
 
 
@@ -1704,6 +1709,51 @@ def ask_now_refused(d: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         said = (det.get("message") or json.dumps(det, default=str)[:600]) if isinstance(det, dict) else str(det)
         return {"would_refuse": True, "status": e.status_code, "said": said, "basis": ASK_NOW_BASIS}
     return None
+
+
+#  ══ W2321 (merged round G25, SC11; P10.23) - A SCIENCE RECORD LEAVES AS A FILE THROUGH THE DELIVERABLES ROUTE ══════════
+#  A dossier, a review's deliverable, an enquiry, a computation or a library collection of the CALLER's own (their
+#  account id; another's answered 404 exactly as an id that names nothing), as md, txt, html, json, csv, bibtex, ris,
+#  pdf, docx, pptx or xlsx (agentic_core/science/exports.py): each carrying what it is, its evidence cutoff and its
+#  version, read back by its own library and refused if it claims peer review, publication, authorship or an
+#  experiment. The record's own hold is asked (api/science.py export_hold: dossiers and reviews H48, enquiries H46,
+#  collections H50); a child's
+#  account is refused as every Science route refuses it. Nothing of the file is kept, and nothing is sent anywhere.
+
+@router.get("/science/{record_id}/export")
+async def export_science_record(record_id: str, format: str = "md", style: str = "author-date",
+                                table: Optional[str] = None, vsb_id: Optional[str] = None,
+                                user: dict | None = Depends(get_current_user)):
+    import asyncio as _aio2321
+    from agentic_core.api import science as _sci2321
+    from agentic_core.auth import core as _c2321
+    from agentic_core.config import StoreUnavailable as _SU2321
+    from agentic_core.science import evidence as _ev2321, exports as _ex2321, hazard as _hz2321
+    u = user if isinstance(user, dict) else None
+    if u is not None and _c2321.is_child_account(u):
+        raise HTTPException(status_code=403, detail="a child's account cannot use the Science tools")
+    _sci2321.export_hold(record_id, u)          # the record's own hold (api/science.py): H48, H46 or H50
+    owner = None
+    if _c2321.auth_enabled():
+        owner = _oi2707.account_id_of(u)
+        if not owner:
+            raise HTTPException(status_code=401, detail="sign in to take your Science records")
+    try:
+        got = await _aio2321.to_thread(_ex2321.export, owner, vsb_id or None, record_id, format, style=style,
+                                       table=table)
+    except _ev2321.Unknown:
+        raise HTTPException(status_code=404, detail="no record of that id") from None
+    except _SU2321:
+        raise HTTPException(status_code=503, detail="the Science store could not be read whole, so nothing was "
+                                                    "exported") from None
+    except (_ev2321.Refused, ValueError) as e:
+        said = e.detail if isinstance(e, _ev2321.Refused) else str(e)
+        raise HTTPException(status_code=503 if said == _hz2321.NOT_CONFIGURED else 409, detail=said) from None
+    return Response(content=got["bytes"], media_type=got["media_type"],
+                    headers={"Content-Disposition": f'attachment; filename="{got["filename"]}"',
+                             "X-Evidence-Cutoff": _ex2321._latin1(str(got["cutoff"]))[:200],
+                             "X-Record-Version": _ex2321._latin1(str(got["version"]))[:200],
+                             "Cache-Control": "no-store"})
 
 
 @router.get("/{deliverable_id}")
