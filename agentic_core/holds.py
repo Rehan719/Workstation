@@ -62,8 +62,11 @@ PRODUCTION = ("production", "prod")
 #  (staging, live, prd, a typo, or set but blank) is read as production with sign-in off: it opens nothing (fail closed).
 #  Unset is development, as agentic_core/config.py reads it (the Owner's own machine, the tests).
 NOT_PRODUCTION = ("development", "dev", "local", "test", "testing")
-GATE_REFUSED = ("Public release is refused: {n} item(s) of the lists before public release are not signed off, and "
-                "{m} hold(s) have no item on either list.")
+#  B1 review 2 (the Owner's ruling of 11 Dec 2026, OD-V11): the list-wide answer says what is open, and that it refuses
+#  hold by hold (hold_release_refusals, the rule released() and gate E ask), never every hold for one item
+GATE_REFUSED = ("{n} item(s) of the lists before public release are not signed off, and {m} hold(s) have no item on "
+                "either list. Public release is refused hold by hold (B1): each hold an open item gates, every hold while "
+                "an open item names no hold, and each hold with no item of its own.")
 GATE_UNREAD = "Public release is refused: the holds register or a list before public release could not be read whole."
 GATE_CLEAR = "Every item of the lists before public release is signed off; each hold still waits for the Owner's dated release."
 GATE_BASIS = ("agentic_core/holds.py release_gate over docs/SCHOLAR_REVIEW_LIST.json, docs/BEFORE_PUBLIC_RELEASE.json and "
@@ -238,8 +241,10 @@ def hold_release_refusals(hold_ids) -> list:
 
 
 def release_gate() -> dict:
-    """W2702 - the lists before public release and whether public release is refused: refused while any item is not
-    signed off, while a hold has no item on either list, and whenever a list or the register cannot be read whole."""
+    """W2702 - the lists before public release and whether they refuse any hold: refused while any item is not signed
+    off, while a hold has no item on either list, and whenever a list or the register cannot be read whole. B1 (the
+    Owner's ruling of 11 Dec 2026, OD-V11): which holds that refuses is hold_release_refusals' answer, hold by hold
+    (the one rule released() and gate E ask); `refused` here is True while the lists refuse at least one hold."""
     out = {"scholar_review": [], "before_public_release": [], "open": None, "not_listed": [], "refused": True,
            "said": GATE_UNREAD, "basis": GATE_BASIS}
     try:

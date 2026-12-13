@@ -189292,6 +189292,10 @@ def test_w2808_b1_release_per_hold_truth_table(monkeypatch, tmp_path):
             assert got is want, (target, d_k, own_k, oth_k, nh_k, un_k, unread, got)
             if want and oth_k == "open":
                 assert H.release_gate()["refused"] is True      # the list-wide answer still says refused
+                #  B1 review 2: and what it says is the per-hold rule, never that public release is refused whole
+                #  while this hold is released
+                said = H.release_gate()["said"]
+                assert "hold by hold" in said and not said.startswith("Public release is refused"), said
             seen += 1
     assert seen == 4 * 2 * 2 * 2 * 3 * 2 * 2
     #  an item with no hold_ids at all, its `what` no hold's, gates every hold too; and an item cannot narrow itself
