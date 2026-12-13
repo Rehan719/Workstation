@@ -3150,7 +3150,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P14.9",
@@ -3873,32 +3873,35 @@
   {
    "id": "P17.4",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3303",
    "guards": [
     "test_w2111_",
     "test_w3000_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3303_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.5",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3304",
    "guards": [
     "test_w2900_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3304_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.6",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3305",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3305_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.7",
@@ -3917,7 +3920,7 @@
     "test_w2909_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.9",
@@ -3926,7 +3929,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.10",
@@ -3935,7 +3938,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.11",
@@ -4142,7 +4145,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.34",
@@ -4187,7 +4190,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.39",
@@ -4739,7 +4742,7 @@
    "route": 1072,
    "route_group": 125,
    "step": 29,
-   "store": 239,
+   "store": 240,
    "volume": 1
   }
  },
@@ -4754,7 +4757,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 22,
+   "boundaries": 24,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 8
@@ -4766,7 +4769,7 @@
   }
  },
  "retention": {
-  "rows": 239,
+  "rows": 240,
   "erasure_hooks": [
    "commissions.json",
    "economy_funding",

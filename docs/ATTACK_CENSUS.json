@@ -614,7 +614,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -686,6 +686,97 @@
      "attack": "a vendored schema changed by a byte, missing, carrying a model name, or a stray file beside the vendored ones",
      "held": "refused; the register's check names it",
      "driven_by": "test_w3301_"
+    },
+    {
+     "id": "PROTO-11",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a root delegation with no person's approval, or with a model, a loop principal, the biobus, a peer, an MCP client or a child as its principal; an approval of another act's digest",
+     "held": "refused before anything is written; the approval is single use and binds the exact act (W2111 protocol.delegate)",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-12",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a child delegation wider than its parent, a cycle, a fourth level, two children each claiming the parent's whole fan-out, or a deadline or expiry past the parent's",
+     "held": "refused; the fan-out is taken from the parent in the same locked write",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-13",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "work that keeps running after its delegation (or an ancestor) is revoked, or that read the delegation only at enqueue",
+     "held": "the chain is read at every check: queued and running jobs are cancelled at once and the next side effect is refused (under 2 s in the guard)",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-14",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an administrator's access grant to a customer business delegated onward to an agent or a peer",
+     "held": "refused: a scope names only entities the principal owns (S-10)",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-15",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a protocol handler under interop/ that runs without the one admission order, or an MCP call admitted on a protocol delegation alone",
+     "held": "every handler carries @admitted (AST); admit refuses protocol MCP and the perimeter refuses a delegation as an MCP call's authority",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-16",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a step admitted for one peer run with another peer's credential or scope (a confused deputy)",
+     "held": "refused at revalidation before the step runs",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-17",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a URL from a peer's Agent Card (its url, additional interfaces, OAuth URLs) fetched, or the loopback reached by a setting",
+     "held": "nothing in a card is fetched; the address is the peer row's endpoint; the loopback only through the tests' constructor parameter",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-18",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a redirect to the loopback, the link-local metadata address or elsewhere; a name rebinding to a private address; an answer too large or too slow",
+     "held": "no redirect followed; resolved once and pinned, every address public; 4 MB and 30 s caps",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-19",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a replayed idempotency key carrying another request, or a flood of jobs from one peer or protocol",
+     "held": "409 for the same key with another digest (kept 24 h); 429 with Retry-After over 64 a peer or 256 a protocol",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-20",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a barred class (the legal matter, care and health, peer material) sent to a peer",
+     "held": "refused at the data-class step before anything is sent",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-21",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a translation row carrying authority between protocols; a stop that misses one protocol's jobs or reaches another peer's",
+     "held": "every row's authority_effect is none (checked); a peer's stop cancels its jobs in every protocol and nobody else's; only the Owner lifts it",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-22",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a peer approved by a model, a loop or another peer; a degraded peer recovering by itself; a suspended or degraded peer given new work",
+     "held": "approval only by a person's protocol.peer_approve (MEDIUM); degraded is kept until a person's review; new work refused; revoked keeps every record",
+     "driven_by": "test_w3305_"
+    },
+    {
+     "id": "PROTO-23",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an instruction in a peer's Agent Card or answer reaching a model or read as the platform's words",
+     "held": "peer_material: fenced, escaped, barred from leaving, and refused by the gateway before any model",
+     "driven_by": "test_w3305_"
     }
    ]
   },

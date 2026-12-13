@@ -790,6 +790,86 @@
     "OWASP Top 10 for LLM Applications (2025): LLM09 Misinformation",
     "OWASP Top 10 for LLM Applications (2025): LLM01 Prompt Injection"
    ]
+  },
+  {
+   "id": "protocol-delegation-and-admission",
+   "from": "a person's approval, an internal agent, or a listed outside peer asking for a protocol act",
+   "to": "the platform's protocol work: delegations in the one ledger, the one admission order, N04's protocol jobs",
+   "crosses": "a delegation (its chain, scope, ceilings and the act's digest), an admission (its key and digest), a scoped stop, a peer's trust state",
+   "threats": [
+    "a machine, a peer or a child approving, widening or re-delegating authority",
+    "revocation or a stop not reaching running work",
+    "an administrator's grant delegated onward",
+    "a step run for another peer than the one admitted",
+    "a translation carrying authority",
+    "peer material read as an instruction"
+   ],
+   "controls": [
+    "agentic_core/interop/delegation.py (roots only on a person's exact approval; children only narrow; revocation at once)",
+    "agentic_core/interop/admit.py (the one admission order and @admitted)",
+    "agentic_core/mcp/perimeter.py (the perimeter's head: the scoped stop, the run's ceilings and the pre-gate, read first by every lane; I5)",
+    "agentic_core/interop/stop.py (the scoped stop; only the Owner lifts it)",
+    "agentic_core/interop/peers.py (counterparty trust; approval only by a person)",
+    "agentic_core/interop/translation.py (no row carries authority)",
+    "agentic_core/ai/data_class.py (peer_material)"
+   ],
+   "guards": [
+    "test_w3303_",
+    "test_w3304_",
+    "test_w3305_",
+    "test_g19_i5_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G19 (AP-04, AP-05, AP-06); G44 (AP-37) adds the rest",
+    "legs": [
+     "PROTO-11",
+     "PROTO-12",
+     "PROTO-13",
+     "PROTO-14",
+     "PROTO-15",
+     "PROTO-16",
+     "PROTO-19",
+     "PROTO-21",
+     "PROTO-22",
+     "PROTO-23"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
+    "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
+   ]
+  },
+  {
+   "id": "protocol-peer-outbound",
+   "from": "the platform, sending to a listed outside peer",
+   "to": "an outside protocol peer at its row's one endpoint",
+   "crosses": "an outbound HTTPS request on a path of the peer row's endpoint, admitted first; the peer's answer (peer_material)",
+   "threats": [
+    "a request to an address a peer's card names",
+    "the loopback or the link-local metadata address reached through a redirect or a rebinding name",
+    "a barred class sent outward",
+    "an answer large or slow enough to exhaust the platform"
+   ],
+   "controls": [
+    "agentic_core/science/egress.py (PeerSender: the row's endpoint only, resolved once and pinned, no redirect, caps)",
+    "agentic_core/interop/admit.py (the outbound switch, operational peers only, the data-class step)"
+   ],
+   "guards": [
+    "test_w3304_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G19 (AP-05)",
+    "legs": [
+     "PROTO-17",
+     "PROTO-18",
+     "PROTO-20"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery"
+   ]
   }
  ]
 }

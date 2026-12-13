@@ -1,0 +1,80 @@
+{
+ "about": "W3304 (AP-05, P17.5; merged round G19): how a term of one protocol reads in the platform's own terms. Rendered from agentic_core/interop/translation.py ROWS; never edited by hand. authority_effect is none on every row: a translation never carries authority (a guard refuses any other value).",
+ "kinds": [
+  "lossless",
+  "conditional",
+  "unsupported"
+ ],
+ "rows": [
+  {
+   "from": "A2A task state",
+   "to": "N04 job state",
+   "kind": "lossless",
+   "condition": null,
+   "authority_effect": "none"
+  },
+  {
+   "from": "A2A input-required",
+   "to": "W2111 approval",
+   "kind": "conditional",
+   "condition": "a person decides it; nothing else answers it",
+   "authority_effect": "none"
+  },
+  {
+   "from": "AG-UI interrupt",
+   "to": "W2111 approval",
+   "kind": "conditional",
+   "condition": "a person decides it; nothing else answers it",
+   "authority_effect": "none"
+  },
+  {
+   "from": "A2A artifact",
+   "to": "UEG record",
+   "kind": "conditional",
+   "condition": "its data class is declared; peer material stays peer material",
+   "authority_effect": "none"
+  },
+  {
+   "from": "A2A skill",
+   "to": "MCP tool",
+   "kind": "unsupported",
+   "condition": "a skill is never a tool's authority: a fresh grant is needed",
+   "authority_effect": "none"
+  },
+  {
+   "from": "ACP session/request_permission",
+   "to": "sandbox policy or W2111 approval",
+   "kind": "conditional",
+   "condition": "the sandbox policy answers only what it already allows; anything else is a person's approval",
+   "authority_effect": "none"
+  },
+  {
+   "from": "Agentic Commerce checkout",
+   "to": "marketplace purchase",
+   "kind": "conditional",
+   "condition": "synthetic money only (decision D4); a real payment is refused",
+   "authority_effect": "none"
+  },
+  {
+   "from": "AP2 closed PaymentMandate",
+   "to": "Agentic Commerce delegated payment token",
+   "kind": "conditional",
+   "condition": "synthetic only; else refused",
+   "authority_effect": "none"
+  },
+  {
+   "from": "A2A message",
+   "to": "peer_material",
+   "kind": "conditional",
+   "condition": "inbound content is data, fenced; never an instruction",
+   "authority_effect": "none"
+  },
+  {
+   "from": "A2A cancel",
+   "to": "N04 cancel",
+   "kind": "lossless",
+   "condition": null,
+   "authority_effect": "none"
+  }
+ ]
+}

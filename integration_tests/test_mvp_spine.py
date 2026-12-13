@@ -78474,7 +78474,10 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
     assert d1["checks"] and d1["checks"][-1]["send"] is True and d1["barred"] == sorted(_dc.BARRED), d1
     #  CHANGED ON PURPOSE (2026-12-11, G06 W2109): incident data is barred beside them (MQ12: native only)
     #  CHANGED ON PURPOSE (merged round G08, BM-01 W3129): a customer's imported records are barred for every model
-    assert "legal_matter" in d1["barred"] and "customer_import" in d1["barred"] and len(d1["barred"]) == 6, d1["barred"]
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G19 W3304): what an outside protocol peer sent is barred too
+    #  (peer_material, never leaves; test_w3305_ holds it)
+    assert "legal_matter" in d1["barred"] and "customer_import" in d1["barred"] and "peer_material" in d1["barred"] \
+        and len(d1["barred"]) == 7, d1["barred"]
 
     #  2. over HTTP: a call that declares the legal matter is not sent; the floor answers, and the reply says why
     sent.clear()
@@ -117262,8 +117265,10 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
     #  ATS's diagnosis is native only); test_w2109_ holds it
     #  CHANGED ON PURPOSE (2026-12-12, merged round G08 W3129; P16.2): a customer's imported records are barred too (the
     #  Owner's tenth mandate, P16 (d) and (h2)); test_w3129_ holds it
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G19 W3304; P17.5): what an outside protocol peer sent is barred too
+    #  (peer_material: never leaves, and reaches no model until MCP-A06's fence lands, FU-2839); test_w3305_ holds it
     assert sorted(_dc.BARRED) == ["care_health", "children_education", "customer_import", "incident_data",
-                                  "legal_matter", "religious_content"], sorted(_dc.BARRED)
+                                  "legal_matter", "peer_material", "religious_content"], sorted(_dc.BARRED)
     assert set(_dc.BARRED) <= set(_dc.CLASSES) and "person_entered" in _dc.CLASSES and "person_entered" not in _dc.BARRED
     assert _dc.BARRED["legal_matter"].startswith("the Owner's ruling of 2026-10-03c: the legal-matter folder is never sent")
     for cls, said in (("religious_content", REL), ("care_health", CARE), ("children_education", EDU)):
@@ -132980,8 +132985,10 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3401 (2026-12-11), ON PURPOSE: W3401's entry (the Owner's ruling of 11 December) is above W3024's, later too
     #  W3402 (2026-12-12), ON PURPOSE: W3402's entry (the Owner's ruling of 12 December) is above W3401's, later too
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: G13's entry (Phase 17) is above W3402's, later too
+    #  W3303-W3305 (merged round G19, 2026-12-13), ON PURPOSE: G19's entry (Phase 17's peers) is above G13's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
+               or "(W3303, W3304, W3305; merged round G19)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")

@@ -670,8 +670,11 @@ def test_w3302_review1_no_mcp_caller_on_a_listener_no_weak_key_no_reordered_valu
     no_terminal = lambda: "refused: not a terminal"                       # noqa: E731
     for name in ("localhost", "[::1]", "localhost."):
         assert LA.start_refusal(name, 8711, terminal_check=no_terminal) == LA.REFUSE_HOST, name
-    for lit in ("127.0.0.1", "127.0.0.2", "::1"):
+    for lit in ("127.0.0.1", "::1"):
         assert LA.start_refusal(lit, 8711, terminal_check=no_terminal) is None, lit
+    #  CHANGED ON PURPOSE (G19, W3304): the loopback is the literal 127.0.0.1 or ::1 only (interop/admit.LOOPBACK);
+    #  another address of 127.0.0.0/8 is the Owner's choice at the terminal, as a name is
+    assert LA.start_refusal("127.0.0.2", 8711, terminal_check=no_terminal) == LA.REFUSE_HOST
 
 
 def REFUSE_IN(err: str) -> bool:

@@ -4368,7 +4368,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token",
+   "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token. W3303-W3305 (merged round G19) add, as kinds of the same ledger: delegations (the principal's account id or the platform, the approving person's account id, the holder, the scope, the ceilings, the act's digest, the instants, the revocation), the scoped stops (their scope, instants and a role word for who made and lifted them), the revocation epoch, and on a peer's record its trust state and history (role words only), the approving person's account id, failure and health instants, its endpoint and what the peer said of itself (peer_material, at most ten entries of 8 KB)",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): every grant of the person's account is revoked (if it was not) and its account id becomes \"an erased account\"; no grant is removed (W2903)",
     "key": "the account's id (account_id)"
@@ -4986,6 +4986,29 @@
    "holds": "per listed outside caller (its server-made peer id), the nonces of its signed requests of the last 600 seconds with their instants (W3302, merged round G13); a nonce is dropped only once its window has passed; no person's data",
    "erasure": {
     "method": "none needed by account: it holds no account id and no person's words; the caller's record in the one grant ledger is marked by the erasure of its listing account",
+    "key": "none"
+   }
+  },
+  {
+   "store": "computed:agentic_core/interop/admit.py:store_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/admit.py:store_path"
+   ],
+   "lives": [
+    "interop/admissions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "each protocol admission of the last 24 hours (W3304, merged round G19): the sha256 of its idempotency key (never the key: no account id, no client's words), the request's digest, its instant, the peer id, the protocol, the entity id, the delegation id and the job id; dropped once older than 24 hours, the longest replay window; no person's data",
+   "erasure": {
+    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
     "key": "none"
    }
   },

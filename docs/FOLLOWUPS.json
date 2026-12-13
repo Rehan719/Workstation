@@ -44040,10 +44040,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3303",
       "note": "",
-      "slot_source": "W3301 charters P17.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "close_note": "Built in G19 (W3303); held by test_w3303_ in integration_tests/test_g19_peers.py, blinds red (S/plan/g19.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2773",
@@ -44057,10 +44060,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3304",
       "note": "",
-      "slot_source": "W3301 charters P17.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "close_note": "Built in G19 (W3304); held by test_w3304_ in integration_tests/test_g19_peers.py, blinds red (S/plan/g19.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2774",
@@ -44074,10 +44080,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3305",
       "note": "",
-      "slot_source": "W3301 charters P17.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "close_note": "Built in G19 (W3305); held by test_w3305_ in integration_tests/test_g19_peers.py, blinds red (S/plan/g19.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-13",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2775",
@@ -45210,6 +45219,114 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the item whose unbuilt clauses this row names (P6.19)"
+    },
+    {
+      "id": "FU-2839",
+      "title": "Peer material reaches no model at all until MCP-A06's fence lands; then only fenced, and never an outside model",
+      "why": "G19 (W3304, W3305) made peer_material a barred class and, stricter than the design, refuses any model call carrying it (data_class.peer_material_refusal, read by the gateway beside customer_import_refusal), because MCP-A06's fence for outside material is not built. ACCEPT: when the fence lands, a local model may be given peer material only inside that fence (its random marker), an outside model never (the class stays barred), and the guard test_w3305_ is changed on purpose with a dated line.",
+      "source": "G19 (merged round, 2026-12-13: W3303-W3305)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/ai/data_class.py",
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G19 places it on P14.8, the item that builds MCP-A06's fence for outside material, which this row waits for"
+    },
+    {
+      "id": "FU-2841",
+      "title": "With sign-in on, a peer's trust moves need an administrator's page; the terminal's moves serve sign-in off only",
+      "why": "G19 (W3305) made a peer's assess, review, suspend and retire a person's act: with sign-in off the Owner at the terminal (python -m agentic_core.interop peers assess|review|suspend|retire), with sign-in on an administrator's own account (peers.person_refusal), which no page offers yet, so with sign-in on only protocol.peer_approve and the stop move a peer. ACCEPT: the Collaboration Centre (AP-34) offers the moves to an administrator, each a verified person's decision (never a model, loop or peer), with a rendered test that waits for its words in light and dark.",
+      "source": "G19 (merged round, 2026-12-13: W3303-W3305)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/interop/peers.py",
+        "agentic_core/interop/__main__.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G19 places it on P17.33, the Collaboration Centre (AP-34), the page that offers an administrator the peers' trust moves"
+    },
+    {
+      "id": "FU-2840",
+      "title": "The admission order's clearance, capability and appraisal steps and the ceilings' spend attribution are filled by the rounds that serve the acts",
+      "why": "G19 (W3304) built the one admission order with every step in its place, but no operation is served yet: CLEARANCE (the W2111 kinds an operation needs besides its delegation, such as a2a.input and agui.interrupt) is empty, no capability is named (so the capability and appraisal steps pass with nothing to read), and a delegation's ceilings are checked against an op's declared cost but do not yet flow into the N04 job's limits or the gateway's spend accounting (W3303's budget attribution). ACCEPT: AP-08 (A2A server), AP-14 (AG-UI) and AP-23 (ACP) each add their operations' CLEARANCE rows, name the fabric registration they run, carry the chain's ceilings into the job's limits and the spend ledger (the 20 pound cap untouched), each driven red by its guard.",
+      "source": "G19 (merged round, 2026-12-13: W3303-W3305)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/interop/admit.py",
+        "agentic_core/interop/delegation.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G19 places it on P17.8, the A2A server, the first round that serves an act through the admission order (AP-14 and AP-23 add theirs)"
+    },
+    {
+      "id": "FU-2842",
+      "title": "Every redirect from a peer is refused, stricter than the design's \"no redirect off the row\"; the A2A client decides whether an on-row redirect is ever followed",
+      "why": "G19 (W3304) departed from the design on purpose: science/egress.py PeerSender refuses every 3xx answer (the peer's failure is recorded), where the design allowed a redirect that stays on the peer row's own endpoint. The departure was only in the round's notes (note 14). ACCEPT: the A2A client (AP-09) either keeps every redirect refused and says so in its contract and in docs/PROTOCOL_COMPATIBILITY, or follows only a redirect to the same scheme, host and port of the row, resolved again through the gate and pinned, with the same caps and the admission revalidated, each case driven red by its guard; a redirect off the row stays refused.",
+      "source": "G19 (merged round, 2026-12-13: W3303-W3305)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/science/egress.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G19 places it on P17.9, the A2A client (AP-09, round G32), the first round that sends to a peer through PeerSender for its own acts"
+    },
+    {
+      "id": "FU-2843",
+      "title": "The loopback is the two literals 127.0.0.1 and ::1 only, reached only through the tests' constructor parameter; push to the loopback must keep that",
+      "why": "G19 (W3304) departed from the design on purpose: admit.LOOPBACK is the literal 127.0.0.1 or ::1 only (never a name such as localhost, never another 127/8 address), listener_app._loopback reads the same tuple (test_g13's clause 4 changed with a dated line: 127.0.0.2 is not the loopback), and PeerSender reaches the loopback only through PeerSender(loopback_for_tests=True), which only the tests pass. The departure was only in the round's notes (note 15). ACCEPT: A2A streaming and push to the loopback (AP-10) is built on the same tuple and the same constructor parameter, with no setting or environment variable that widens it, an AST guard holding that, and 127.0.0.2, localhost and an IPv4-mapped loopback driven red.",
+      "source": "G19 (merged round, 2026-12-13: W3303-W3305)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/interop/admit.py",
+        "agentic_core/interop/listener_app.py",
+        "agentic_core/science/egress.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G19 places it on P17.10, A2A streaming and push to the loopback (AP-10, round G32), the round that next reaches the loopback"
+    },
+    {
+      "id": "FU-2844",
+      "title": "No protocol peer can be operational before P17.38: the use register has no type for a protocol peer, so peers.permitted_use_admitted is always False",
+      "why": "G19 (W3305) computes operational from approved, PEER_OUTBOUND exactly \"true\", a PERMITTED_USE row admitted and health within 10 minutes, but ai/use_register.py has no type for a protocol peer, so peers.permitted_use_admitted returns False and no peer is ever operational in this tree (the guards monkeypatch it). The departure was only in the round's notes (note 21). ACCEPT: when the Owner's outside engagement (P17.38) records a peer's terms, a PERMITTED_USE row of a protocol-peer type is defined with the Owner's dated admission, permitted_use_admitted reads that row (one peer at a time, as OD-M7), and a guard drives a peer without the row, with the row not admitted and with the row admitted for another peer red; until then nothing is switched on.",
+      "source": "G19 (merged round, 2026-12-13: W3303-W3305)",
+      "found": "2026-12-13",
+      "files": [
+        "agentic_core/interop/peers.py",
+        "agentic_core/ai/use_register.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.38",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G19 places it on P17.38, any outbound A2A, push or live peer only as an outside engagement: the Owner's act that alone makes a peer operational"
     }
   ],
   "routes": [

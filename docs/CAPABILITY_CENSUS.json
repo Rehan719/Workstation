@@ -54767,7 +54767,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 4 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 5 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54795,6 +54795,7 @@
     "agentic_core/api/economy.py",
     "agentic_core/api/ops.py",
     "agentic_core/app_mvp.py",
+    "agentic_core/interop/admit.py",
     "agentic_core/interop/listener_app.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
@@ -56846,6 +56847,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/economy/profiles.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/admit.py:store_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/admit.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/admit.py:store_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/admit.py:store_path"
     ]
    },
    "exists": true,
@@ -74848,9 +74880,48 @@
     "imports": [
      "agentic_core/interop/listener_app.py",
      "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/owners_terminal.py",
      "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/admit.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/gateway.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/admit.py:store_path"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/delegation.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/model_tag.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/organism/jobs.py"
     ],
     "stores": []
    },
@@ -74859,6 +74930,7 @@
     "is": null,
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/interop/peer_auth.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py",
@@ -74882,10 +74954,36 @@
     "file": "agentic_core/interop/peers.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
-     "agentic_core/mcp/grants.py"
+     "agentic_core/interop/admit.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/science/egress.py"
     ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/stop.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/translation.py",
+    "is": null,
+    "imports": [],
     "stores": []
    },
    {
@@ -75317,6 +75415,7 @@
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/stop.py",
      "agentic_core/mcp/ceilings.py",
      "agentic_core/mcp/client.py",
      "agentic_core/mcp/lifecycle.py",
@@ -76692,6 +76791,7 @@
     "imports": [
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/config.py",
+     "agentic_core/interop/delegation.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/migration/execute.py",
      "agentic_core/molecular/work_budget.py",
@@ -77954,6 +78054,8 @@
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/peers.py",
      "agentic_core/organism/self_healing.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/hazard.py"

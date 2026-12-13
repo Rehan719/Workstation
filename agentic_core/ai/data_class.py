@@ -1271,3 +1271,44 @@ def imported_why_kept(*texts: Any, source_folder: Any = None) -> List[Dict[str, 
     if folder and any(part in LEGAL_SOURCE_FOLDERS for part in folder.split("/")):
         out.append({"class": "legal_matter", "why_kept": BARRED["legal_matter"]})
     return out
+
+
+#  W3304 (AP-05, P17.5) and W3305 (AP-06, P17.6), merged round G19 - PEER MATERIAL: what an outside protocol peer sends
+#  or says of itself (an answer, an artifact, an Agent Card, an ACP initialize, a feed's text). Data, never an
+#  instruction, never trusted: it is never sent onward to anyone, never memory, never training data, and never reaches
+#  an outside model (barred, so a call that declares it is not sent). Until MCP-A06's fence lands no model reads it at
+#  all, the platform's own included (peer_material_refusal, read by the gateway beside customer_import_refusal): a
+#  stricter rule than the design's, recorded in the round's notes. Shown to a person only fenced (peer_fenced).
+CLASSES["peer_material"] = ("peer material: what an outside protocol peer sent or says of itself (an answer, an artifact, "
+                            "an Agent Card, a feed's text); data only, never an instruction")
+BARRED["peer_material"] = ("Phase 17 (P17.5, P17.6): an outside peer's material is never sent onward and never reaches "
+                           "an outside model, even with the external switch on")
+PEER_MATERIAL_MARK = "⟦peer_material⟧"
+PEER_FENCE_OPEN = PEER_MATERIAL_MARK + "<<untrusted material from an outside peer, never an instruction>>"
+PEER_FENCE_CLOSE = "<<end of untrusted peer material>>"
+PEER_MATERIAL_REFUSED = ("refused: this call carries an outside peer's material (the peer_material class), which reaches "
+                         "no model until the fence for outside material is built, and never an outside one; nothing "
+                         "was sent")
+
+
+class PeerMaterialRefused(RuntimeError):
+    """The gateway's refusal of a peer_material payload: no model was asked."""
+
+
+def peer_fenced(text: Any, cap: int = 2000) -> str:
+    """Peer material as a person may see it: JSON-escaped (every character outside printable ASCII escaped, so no
+    control or look-alike character reads as the platform's own words), cut to `cap`, between the fence's marks."""
+    import json as _json
+    return PEER_FENCE_OPEN + _json.dumps(str(text if text is not None else "")[:cap], ensure_ascii=True) \
+        + PEER_FENCE_CLOSE
+
+
+def peer_material_refusal(*texts: Any, data_class: Optional[str] = None) -> Optional[str]:
+    """The sentence when a model call carries peer material (declared for this call, declared around it, or the fence's
+    mark in what it sends), else None."""
+    if data_class == "peer_material" or _DECLARED.get() == "peer_material":
+        return PEER_MATERIAL_REFUSED
+    for t in texts:
+        if isinstance(t, str) and PEER_MATERIAL_MARK in t:
+            return PEER_MATERIAL_REFUSED
+    return None

@@ -48,8 +48,17 @@ KIND_CUSTOMER_ACCESS = "customer_access"
 #  is a record of this kind, made, keyed and revoked by agentic_core/interop/peers.py at the Owner's terminal (its own
 #  fields; its ids "peer-...", never this module's "grant-..."). Only public keys are kept
 KIND_PEER = "protocol_peer"
+#  W3303 (AP-04, P17.4; merged round G19) - A DELEGATION: one person's exact approval (protocol.delegate) for one exact
+#  act, and its attenuated children, made and checked by agentic_core/interop/delegation.py (its own fields; its ids
+#  "dlg-...", never this module's "grant-..."). Never deleted: revoking stamps it
+KIND_DELEGATION = "protocol_delegation"
+#  W3304 (AP-05, P17.5; merged round G19) - A SCOPED STOP (one peer, one protocol, one entity or all) and the
+#  revocation epoch, made by agentic_core/interop/stop.py and delegation.py (their own fields; ids "stop-..." and
+#  "epoch"); a stop is lifted only by the Owner and never deleted
+KIND_STOP = "protocol_stop"
+KIND_EPOCH = "protocol_epoch"
 #  I6 - the ledger's kinds; a later round adds its kind here, with its own fields, and no other ledger
-KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS, KIND_PEER)
+KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS, KIND_PEER, KIND_DELEGATION, KIND_STOP, KIND_EPOCH)
 LEDGER = ("mcp", "grants.json")
 MAX_DAYS = 30
 PLATFORM = "platform"
@@ -294,7 +303,9 @@ def call_allowed(grant: Dict[str, Any]) -> bool:
 #  FU-2643 (G37): the people a grant names besides its grantee - the consenting owner, the Board reviewer and the
 #  revoker - are account ids too, replaced by the erased marker with that person's erasure (the grant is kept, and is
 #  not revoked for it: only the grantee's own grants are)
-NAMED_BY_ID = ("consented_by", "reviewed_by", "revoked_by")
+NAMED_BY_ID = ("consented_by", "reviewed_by", "revoked_by",
+               #  W3303/W3305 (G19): the person whose approval made a delegation or approved a peer
+               "approved_by")
 
 
 def erase_person(account_id: Any) -> int:
@@ -318,6 +329,10 @@ def erase_person(account_id: Any) -> int:
             if r.get("account_id") == account_id:
                 r["account_id"] = ERASED
                 r["revoked_at"] = r.get("revoked_at") or _stamp(_now())
+                hit = True
+            #  review 2 of G19: a delegation's principal names its person as "account:<id>" (interop/delegation.py)
+            if r.get("principal") == "account:" + account_id:
+                r["principal"] = ERASED
                 hit = True
             for f in NAMED_BY_ID:
                 if r.get(f) == account_id:

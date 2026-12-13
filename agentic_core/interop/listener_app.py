@@ -18,13 +18,14 @@ by default. It REFUSES TO START, in this order:
      Owner. Both are protected settings and among contain.SWITCHES, so no contained process ever receives one;
   4. a bind host that is not a loopback address, unless the start is the Owner's own, at one terminal (G03's check);
   5. a port outside 1024..65535, or the main app's own port;
-  6. a router with a route that lacks the peer check (build_app).
+  6. a router with a route that lacks the peer check or @admitted (build_app; review 1 of G19).
 Only then is a uvicorn server made. Nothing here connects outward. The access log is off."""
 from __future__ import annotations
 
-import ipaddress
 import os
 from typing import Any, Callable, Dict, Iterable, List, Optional
+
+from agentic_core.interop.admit import INTEROP, admitted
 
 PREFIX = "/interop/v1"
 SWITCHES = ("A2A_LISTEN", "AGUI_LISTEN")
@@ -47,7 +48,7 @@ REFUSE_OFF = ("listener: refused: every listener switch (A2A_LISTEN, AGUI_LISTEN
 REFUSE_HOST = ("listener: refused: a bind host other than a loopback address is the Owner's own choice, made at one "
                "terminal")
 REFUSE_PORT = "listener: refused: the listener's port is 1024 to 65535 and never the main app's own port"
-REFUSE_ROUTES = "listener: refused: a route lacks the peer check, so the listener does not start"
+REFUSE_ROUTES = "listener: refused: a route lacks the peer check or @admitted, so the listener does not start"
 
 
 class Refused(ValueError):
@@ -75,12 +76,17 @@ def peer_checked(handler: Callable[..., Any]) -> Callable[..., Any]:
         return await handler(request, identity, body)
 
     setattr(checked, PEER_CHECK, True)
+    #  review 1 of G19: the mark of the one admission order carried through, so build_app can refuse a route whose
+    #  handler is not @admitted (a later round's route is checked at build time, not only by the AST guard)
+    checked.__admitted__ = getattr(handler, "__admitted__", False) is True
     checked.__name__ = getattr(handler, "__name__", "checked")
     return checked
 
 
-async def _peer(request, identity, body):
-    """interop.peer: the caller's own id, label and listed scope (read-only; the one method served in this round)."""
+@admitted(INTEROP, "interop.peer")
+async def _peer(request, identity, body, admission=None):
+    """interop.peer: the caller's own id, label and listed scope (read-only; the one method served in this round).
+    W3304 (G19): admitted by the one admission order before its body runs (@admitted)."""
     from starlette.responses import JSONResponse
     from agentic_core.interop import peer_auth, peers
     why = peer_auth.authorize_peer(identity, "interop.peer")
@@ -102,14 +108,14 @@ def routes_refusal(routes: Iterable[Any]) -> Optional[str]:
     for r in rs:
         if type(r) is not Route or not str(getattr(r, "path", "")).startswith(PREFIX + "/"):
             return REFUSE_ROUTES
-        if not getattr(r.endpoint, PEER_CHECK, False):
+        if not getattr(r.endpoint, PEER_CHECK, False) or getattr(r.endpoint, "__admitted__", False) is not True:
             return REFUSE_ROUTES
     return None
 
 
 def build_app(extra_routes: Iterable[Any] = ()):
     """The listener's own app: the built-in read-only route and a later round's protocol routes, each checked.
-    Refused (nothing built) when any route lacks the peer check."""
+    Refused (nothing built) when any route lacks the peer check or @admitted."""
     from starlette.applications import Starlette
     from starlette.routing import Route
     routes = [Route(PREFIX + "/peer", peer_checked(_peer), methods=["POST"])] + list(extra_routes)
@@ -121,13 +127,11 @@ def build_app(extra_routes: Iterable[Any] = ()):
 
 def _loopback(host: Any) -> bool:
     #  review 1 of G13: an address literal only. A name ("localhost") is resolved by the machine's resolver when the
-    #  server binds, and a hosts file can point it anywhere, so a name is not a loopback address here
-    if not isinstance(host, str) or not host:
-        return False
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+    #  server binds, and a hosts file can point it anywhere, so a name is not a loopback address here.
+    #  CHANGED ON PURPOSE (G19, W3304): the loopback is the literal 127.0.0.1 or ::1 only (admit.LOOPBACK), the one rule
+    #  every protocol path reads; another address of 127.0.0.0/8 is the Owner's choice at the terminal
+    from agentic_core.interop.admit import LOOPBACK
+    return isinstance(host, str) and host in LOOPBACK
 
 
 def start_refusal(host: Optional[str] = None, port: Optional[int] = None, main_host: Optional[str] = None,

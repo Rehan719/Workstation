@@ -761,6 +761,9 @@ class ModelGateway:
         _ci3103 = _dc899.customer_import_refusal(prompt, user_text)
         if _ci3103:
             raise _dc899.CustomerImportRefused(_ci3103)
+        _pm3304 = _dc899.peer_material_refusal(prompt, user_text)          # W3304 (G19) - peer material: no model
+        if _pm3304:
+            raise _dc899.PeerMaterialRefused(_pm3304)
         self._sync_reconfig()
         await self._rate_limiter.acquire()
         #  W741 (S18.1) - the token bases are the orchestrator's own sentences, imported rather than retyped
@@ -1096,6 +1099,9 @@ class ModelGateway:
         _ci3103 = _dc899.customer_import_refusal(prompt, user_text, data_class=data_class)   # W3103 - never to a model
         if _ci3103:
             raise _dc899.CustomerImportRefused(_ci3103)
+        _pm3304 = _dc899.peer_material_refusal(prompt, user_text, data_class=data_class)   # W3304 (G19) - no model
+        if _pm3304:
+            raise _dc899.PeerMaterialRefused(_pm3304)
         self._sync_reconfig()          # W764 (FU-1127) - the governed rpm_limit reaches the stream as it does query_meta
         await self._rate_limiter.acquire()
         from agentic_core.ai.native.orchestrator import FLOOR_TOKENS_BASIS, REFUSED_TOKENS_BASIS   # W741 (S18.1)

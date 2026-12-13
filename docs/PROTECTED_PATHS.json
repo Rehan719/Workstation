@@ -636,6 +636,10 @@
   {
    "glob": "agentic_core/science/qms_checks.py",
    "why": "the QMS's Science checks (W2328, merged round G40; P10.25 cl 1): met, unmet or not assessed, never a pass by default, never an approval; a loop that could edit it could pass a deliverable with an invented reference"
+  },
+  {
+   "glob": "docs/PROTOCOL_TRANSLATION.json",
+   "why": "the translation matrix between the protocols, rendered from agentic_core/interop/translation.py; no row carries authority (W3304; merged round G19)"
   }
  ],
  "settings": [
@@ -670,6 +674,10 @@
   {
    "name": "AGUI_LISTEN",
    "why": "whether a remote AG-UI listener may start (off at launch, OD-P3; never with sign-in off, OD-P2a)"
+  },
+  {
+   "name": "PEER_OUTBOUND",
+   "why": "whether anything is sent to an agent-protocol peer (off at launch, OD-P3; and only to an operational peer, W3305)"
   }
  ]
 }

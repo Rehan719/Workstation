@@ -1,0 +1,453 @@
+"""W3304 (AP-05, P17.5; merged round G19) - THE ONE ADMISSION ORDER for every protocol call, inbound and outbound.
+
+Integration I5 of the merged plan: ONE outbound perimeter and ONE admission order, `@admitted` over agentic_core/mcp/
+perimeter.py. admit() goes through the perimeter FIRST: perimeter.head_refusal() (the scoped stop, the run's stage and
+depth ceilings, the policy pre-gate; the single place that decides them, for MCP and every protocol alike), then this
+lane's own steps (LANE_STEPS); STEPS is perimeter.order("protocol"), one composed order. Its decorator `@admitted`
+(below) is the same mechanism as perimeter's: the wrapped handler runs only after the order admits it, and carries the
+mark __admitted__. revalidate() reads the HEAD again before every side effect. No second perimeter exists: an MCP call
+goes through perimeter.call() with its own grant and admission row (admit() refuses protocol MCP, and perimeter.call
+refuses a call whose only authority is a delegation: the MCP-A05 rider), and every outbound peer request leaves through
+agentic_core/science/egress.py's PeerSender, which takes only an Admitted from here (and revalidates it, the HEAD
+included, before it sends).
+
+admit(op) -> Admitted | Refused. op: {protocol, operation, ingress (listener | stdio | internal | outbound), principal,
+peer_id, entity, delegation_id, data_class, payload_digest, cost {budget_pence, work_units}, client_key, job_kind,
+capability}. THE ORDER (STEPS), the first failure answering:
+  stop          \
+  ceiling        > the perimeter's HEAD (mcp/perimeter.py head_refusal): the scoped stop (one peer, one protocol, one
+  pre_gate      /  entity, or all), the run's stage and depth ceilings, the policy pre-gate (fail-closed after W2900)
+  ingress       listener (its switch exactly "true"), stdio, internal, or outbound (PEER_OUTBOUND exactly "true")
+  principal     a person's account or the platform (delegation.principal_of: never a model, loop, biobus, peer or MCP
+                client); a peer's ingress names a current peer on the one list
+  peer_trust    the peer's state and its scoped trust (peers.trust_refusal): degraded, suspended or revoked take no new
+                work, and an approval names the protocols and operations it covers
+  entity        the peer's listed entities; the principal's own (is_owner; never through an administrator's grant)
+  capability    a named capability is a fabric registration (none is named in this round)
+  delegation    delegation.check at admission (and again at execution): the chain, the digest, the scope, the holder
+  data_class    declared; outward, ai/data_class.preflight (a barred class, peer_material among them, is refused);
+                inward, peer_material only
+  clearance     W2111 where the operation's kind needs one (CLEARANCE: no operation in this round)
+  budget        the cost within the delegation's ceilings (budget_pence, work_units)
+  appraisal     the Instrument Cell's contract for a named capability (none named in this round)
+  backpressure  at most PER_PEER (64) live jobs a peer and PER_PROTOCOL (256) a protocol: over -> 429, Retry-After
+  idempotency   the key (protocol, the peer or the principal, entity, client key) with the request's digest: the same
+                key with another digest -> 409; the same key and digest is the same admission (a replay); kept at
+                least KEEP (24 hours, the longest replay window)
+  durable       the single-use delegation taken for this key; the N04 job enqueued (its switch off; commission id the
+                delegation id)
+then at EXECUTION: revalidate() (the perimeter's HEAD, the peer, the delegation and the approval read again; the peer presenting
+must be the peer admitted: a step admitted for peer A never runs with peer B's credential or scope), the step, and
+evidence() (one UEG fact: ids and digests only).
+
+Nothing here listens, connects, launches or reaches a model; nothing here approves anything."""
+from __future__ import annotations
+
+import datetime
+import functools
+import hashlib
+import json
+import os
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from agentic_core.mcp import perimeter as _perimeter
+
+#  I5 - this lane's own steps, after the perimeter's HEAD; STEPS is the one composed order (perimeter.order("protocol"))
+LANE_STEPS = ("ingress", "principal", "peer_trust", "entity", "capability", "delegation", "data_class", "clearance",
+              "budget", "appraisal", "backpressure", "idempotency", "durable")
+STEPS = _perimeter.HEAD + LANE_STEPS
+INGRESS = ("listener", "stdio", "internal", "outbound")
+#  the loopback: these two address literals and nothing else (never a name such as "localhost", which a resolver or a
+#  hosts file can point anywhere, and no other address of 127.0.0.0/8)
+LOOPBACK = ("127.0.0.1", "::1")
+LISTENER_SWITCH = {"A2A": "A2A_LISTEN", "AG_UI": "AGUI_LISTEN"}
+OUTBOUND_SWITCH = "PEER_OUTBOUND"
+#  the read-only operations a current peer may have answered without a delegation (its own listed scope)
+READ_ONLY = ("interop.peer",)
+#  the namespace the read-only operation is admitted under (it is no protocol's act)
+INTEROP = "INTEROP"
+#  W2111 kinds an operation needs besides its delegation (later rounds add rows: a2a.input, agui.interrupt, ...)
+CLEARANCE: Tuple[Tuple[str, str], ...] = ()          # (operation, W2111 action id) pairs
+PER_PEER = 64
+PER_PROTOCOL = 256
+RETRY_AFTER = 30
+KEEP = datetime.timedelta(hours=24)
+STORE = ("interop", "admissions.json")
+AGENT = "interop.admit"
+
+
+@dataclass
+class Refused(Exception):
+    """admit()'s refusal: `step` names the rule; `status` is what a listener answers (403, 409, 429 ...)."""
+    step: str
+    why: str
+    status: int = 403
+    retry_after: Optional[int] = None
+
+    def __str__(self) -> str:
+        return f"{self.step}: {self.why}"
+
+
+@dataclass
+class Admitted:
+    """What admit() hands to execution: the op as admitted, its key and digest, its job, the epoch read."""
+    op: Dict[str, Any]
+    key: str
+    digest: Optional[str]
+    job: Optional[str] = None
+    epoch: int = 0
+    replay: bool = False
+    steps: List[str] = field(default_factory=list)
+
+    @property
+    def peer_id(self) -> Optional[str]:
+        return self.op.get("peer_id")
+
+    @property
+    def delegation_id(self) -> Optional[str]:
+        return self.op.get("delegation_id")
+
+
+def _now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+
+
+def _stamp(t: datetime.datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def body_digest(body: Any) -> str:
+    """sha256 of a request body's bytes (or of RFC 8785 JSON for an object: W2111's digest)."""
+    if isinstance(body, (bytes, bytearray)):
+        return hashlib.sha256(bytes(body)).hexdigest()
+    from agentic_core.ops import approvals
+    return approvals.digest(body)
+
+
+def store_path():
+    from agentic_core.config import data_path
+    return data_path(*STORE)
+
+
+def _read_store() -> List[Dict[str, Any]]:
+    from agentic_core.config import read_json_strict
+    return read_json_strict(store_path(), list, expect=list)
+
+
+def idempotency_key(op: Dict[str, Any], who: str) -> str:
+    """(protocol, the ingress peer or principal, entity, client key) as canonical JSON (S-8), kept as its sha256 only:
+    the admissions store holds no account id and no client's words."""
+    raw = json.dumps([op.get("protocol"), who, op.get("entity"), op.get("client_key")], separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def live_counts(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, int]]:
+    """Live (queued or leased) admitted jobs per peer and per protocol, read from N04 now."""
+    from agentic_core.organism import jobs
+    try:
+        live = {j["id"] for j in jobs.listing(100000)["jobs"] if j["state"] in ("queued", "leased")}
+    except ValueError:
+        live = None
+    peers: Dict[str, int] = {}
+    protos: Dict[str, int] = {}
+    for r in rows:
+        if not r.get("job") or (live is not None and r["job"] not in live):
+            continue
+        if r.get("peer"):
+            peers[r["peer"]] = peers.get(r["peer"], 0) + 1
+        protos[r.get("protocol")] = protos.get(r.get("protocol"), 0) + 1
+    return {"peer": peers, "protocol": protos}
+
+
+def _who(op: Dict[str, Any]) -> str:
+    if op.get("peer_id"):
+        return str(op["peer_id"])
+    pr = op.get("principal")
+    if pr == "platform":
+        return "platform"
+    from agentic_core.auth import owner_ids
+    return "account:" + str(owner_ids.account_id_of(pr) if isinstance(pr, dict) else pr)
+
+
+def admit(op: Dict[str, Any]) -> Any:
+    """Admitted, or Refused naming the first step that refused. Read fresh at every call; caches nothing."""
+    from agentic_core.interop import delegation, peers
+    op = dict(op or {})
+    proto, operation, ingress = op.get("protocol"), op.get("operation"), op.get("ingress")
+    read_only = operation in READ_ONLY
+    peer_rec = None
+    done: List[str] = []
+
+    def no(step: str, why: str, status: int = 403, retry_after: Optional[int] = None) -> Refused:
+        return Refused(step, why, status, retry_after)
+    # the perimeter's HEAD (I5): the one place that decides the stop, the ceilings and the pre-gate, read FIRST
+    head = _perimeter.head_refusal(agent=AGENT, protocol=None if proto == INTEROP else proto, peer=op.get("peer_id"),
+                                   entity=op.get("entity"))
+    if head is not None:
+        return no(head.step, head.why)
+    done += list(_perimeter.HEAD)
+    # ingress
+    if ingress not in INGRESS:
+        return no("ingress", "an op names its ingress: listener, stdio, internal or outbound")
+    if proto == "MCP":
+        return no("ingress", "an MCP call is admitted by mcp/perimeter.py with its own grant and admission row; a "
+                             "protocol delegation is never an MCP call's authority")
+    if proto not in delegation.PROTOCOLS and not (read_only and proto == INTEROP):
+        return no("ingress", "not a protocol this platform names")
+    if read_only and ingress != "listener":
+        return no("ingress", "the read-only peer operation is answered on the listener only")
+    #  a protocol's act on the listener needs that protocol's own switch; the read-only peer operation is answered by a
+    #  listener that runs at all (listener_app.start_refusal: never with every switch off, never with sign-in off)
+    if ingress == "listener" and not read_only:
+        if proto not in LISTENER_SWITCH or os.environ.get(LISTENER_SWITCH[proto]) != "true":
+            return no("ingress", f"the listener switch for {proto} is not \"true\"; the Owner sets it")
+    if ingress == "outbound" and os.environ.get(OUTBOUND_SWITCH) != "true":
+        return no("ingress", f"the outbound switch {OUTBOUND_SWITCH} is not \"true\"; the Owner sets it")
+    done.append("ingress")
+    # principal
+    acct = None
+    label = None
+    if ingress in ("listener", "outbound"):
+        peer_rec = peers.peer(op.get("peer_id"))
+        if peer_rec is None:
+            return no("principal", "no current peer by that id on the one list", 401)
+        if ingress == "listener" and not peers.listener_caller(peer_rec):
+            return no("principal", "that caller is not a listener's caller", 401)
+    if op.get("principal") is not None or ingress in ("internal", "stdio"):
+        try:
+            label, acct = delegation.principal_of(op.get("principal"))
+        except delegation.Refused as r:
+            return no("principal", str(r))
+    done.append("principal")
+    # peer_trust
+    if peer_rec is not None:
+        why = peers.trust_refusal(peer_rec, proto, operation, outbound=ingress == "outbound", read_only=read_only)
+        if why:
+            return no("peer_trust", why)
+    done.append("peer_trust")
+    # entity
+    ent = op.get("entity")
+    if ent is not None:
+        if peer_rec is not None and ent not in (peer_rec.get("entities") or []):
+            return no("entity", "that entity is not in the peer's listed scope")
+        if acct is not None or op.get("principal") == "platform":
+            why = delegation.entity_refusal(ent, acct)
+            if why:
+                return no("entity", why)
+    done.append("entity")
+    # capability
+    if op.get("capability") is not None:
+        from agentic_core.api import resource_fabric as RF
+        if not any(r.get("id") == op["capability"] for r in RF._REGISTRY):
+            return no("capability", "no fabric registration by that id")
+    done.append("capability")
+    if read_only:
+        return Admitted(op=op, key=idempotency_key(op, _who(op)), digest=op.get("payload_digest"), steps=done)
+    #  idempotency's CONFLICT is answered at its first reading (S-8): a key admitted before with another request
+    #  digest is 409 whatever else holds, so a replayed key never reaches another act's delegation check
+    try:
+        prior = [r for r in _read_store() if isinstance(r, dict) and r.get("key") == idempotency_key(op, _who(op))]
+    except Exception:                                    # noqa: BLE001 - a store not read whole admits nothing
+        return no("idempotency", "the admissions could not be read whole, so nothing is admitted", 503)
+    if prior and prior[-1].get("digest") != op.get("payload_digest"):
+        return no("idempotency", "this key was admitted with another request digest", 409)
+    # delegation
+    did = op.get("delegation_id")
+    if not did:
+        return no("delegation", "every protocol act carries a person's delegation (decision C6: no standing "
+                                "permission); none was named")
+    #  review 1 of G19: the act's digest is named, always: a missing digest would skip the delegation's exact-act check
+    if not isinstance(op.get("payload_digest"), str) or not delegation.DIGEST.match(op["payload_digest"]):
+        return no("delegation", "every protocol act names the sha256 of its exact payload; none was named")
+    why = delegation.check(did, payload_digest=op.get("payload_digest"), protocol=proto, operation=operation,
+                           entity=ent, data_class=op.get("data_class"),
+                           holder=op.get("peer_id") if peer_rec is not None else None)
+    if why:
+        return no("delegation", why)
+    #  review 1 of G19: a delegation is its principal's authority only. An op that names a principal (an internal or
+    #  stdio caller, or an outbound op made for a person) is admitted only on a delegation whose root names that very
+    #  principal: another owner's delegation id is never this owner's authority, whoever learned it
+    if label is not None:
+        try:
+            owner = next((d.get("principal") for d in delegation.rows() if d.get("id") == did), None)
+        except Exception:                                # noqa: BLE001 - a ledger not read whole authorises nothing
+            owner = None
+        if label != owner:
+            return no("delegation", "the delegation is another principal's; a delegation never crosses owners")
+    done.append("delegation")
+    # data_class
+    from agentic_core.ai import data_class as dc
+    cls = op.get("data_class")
+    if cls is None:
+        return no("data_class", "an op declares the data class of what it carries")
+    if ingress in ("listener", "stdio"):
+        if cls != "peer_material":
+            return no("data_class", "what a peer sends in is peer_material, and is declared so")
+    elif ingress == "outbound":
+        pf = dc.preflight(f"peer:{op.get('peer_id')}", cls)
+        if not pf.get("send"):
+            return no("data_class", pf.get("why") or "not sent")
+    elif cls not in dc.CLASSES:
+        return no("data_class", "not a data class this platform names")
+    done.append("data_class")
+    # clearance
+    clear = dict(CLEARANCE)
+    if operation in clear:
+        from agentic_core.ops import approvals
+        args = {"delegation_id": did, "payload_digest": op.get("payload_digest")}
+        env = approvals.machine_environment()[0]
+        try:
+            approvals.claim_exact({"action_id": clear[operation], "targets": [did], "args": args,
+                                   "approval_id": op.get("approval_id"),
+                                   "digest": approvals.execution_digest(clear[operation], [did], args, env),
+                                   "executor": AGENT})
+        except approvals.Refused as r:
+            return no("clearance", f"{r.code}: {r.reason}")
+    done.append("clearance")
+    # budget
+    rec = next((d for d in delegation.rows() if d.get("id") == did), {})
+    cost = op.get("cost") or {}
+    cl = rec.get("ceilings") or {}
+    for k in ("budget_pence", "work_units"):
+        v = cost.get(k, 0)
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0 or v > int(cl.get(k) or 0):
+            return no("budget", f"the op's {k} is over the delegation's ceiling")
+    done.append("budget")
+    done.append("appraisal")                             # no capability is named in this round (see the module)
+    # backpressure, idempotency and durable admission: one locked read-then-write of the admissions store
+    from agentic_core.config import atomic_write_json, store_lock
+    key = idempotency_key(op, _who(op))
+    digest = op.get("payload_digest")
+    p = store_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        rows = _read_store()
+        now = _now()
+        rows = [r for r in rows if isinstance(r, dict) and (_parse(r.get("at")) or now) > now - KEEP]
+        same = [r for r in rows if isinstance(r, dict) and r.get("key") == key]
+        if same:
+            if same[-1].get("digest") != digest:
+                return no("idempotency", "this key was admitted with another request digest", 409)
+            return Admitted(op=op, key=key, digest=digest, job=same[-1].get("job"), epoch=delegation.epoch(),
+                            replay=True, steps=done + ["backpressure", "idempotency", "durable"])
+        counts = live_counts([r for r in rows if isinstance(r, dict)])
+        if op.get("peer_id") and counts["peer"].get(op["peer_id"], 0) >= PER_PEER:
+            return no("backpressure", f"this peer has {PER_PEER} jobs waiting", 429, RETRY_AFTER)
+        if counts["protocol"].get(proto, 0) >= PER_PROTOCOL:
+            return no("backpressure", f"this protocol has {PER_PROTOCOL} jobs waiting", 429, RETRY_AFTER)
+        done += ["backpressure", "idempotency"]
+        kind = op.get("job_kind")
+        from agentic_core.organism import jobs
+        #  review 2 of G19: the job kind is read BEFORE the single-use delegation is taken, so a refused admission never
+        #  spends a person's one-shot approval
+        if kind is not None and jobs.PROTOCOL_KINDS.get(kind) != proto:
+            return no("durable", "that job kind is not this protocol's")
+        try:
+            delegation.consume(did, key)
+        except delegation.Refused as r:
+            return no("durable", str(r))
+        job = None
+        if kind is not None:
+            job = jobs.enqueue(kind, commission_id=did)["id"]
+        rows.append({"key": key, "digest": digest, "at": _stamp(now), "peer": op.get("peer_id"), "protocol": proto,
+                     "entity": ent, "delegation": did, "job": job})
+        atomic_write_json(p, rows)
+    done.append("durable")
+    return Admitted(op=op, key=key, digest=digest, job=job, epoch=delegation.epoch(), steps=done)
+
+
+def outbound_refusal() -> Optional[str]:
+    """For every outbound path that is not a protocol peer's (the scholarly gate, science/egress.py request): the
+    Owner's stop of everything (scope "all") refuses it too. None when nothing stops it. Read through the perimeter's
+    HEAD's stop step (I5: one place decides it)."""
+    return _perimeter.stop_refusal()
+
+
+def _parse(s: Any) -> Optional[datetime.datetime]:
+    try:
+        return datetime.datetime.strptime(str(s), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
+def revalidate(adm: Any, *, presented_peer: Any = None, payload_digest: Any = None) -> Optional[Refused]:
+    """At execution, and before EVERY side effect: the perimeter's HEAD (the stop, the ceilings, the pre-gate), the
+    peer, the delegation (and so its approval) read again. A step admitted for one peer never runs for another: the
+    presenting peer must be the admitted peer."""
+    from agentic_core.interop import delegation, peers
+    if not isinstance(adm, Admitted):
+        return Refused("revalidation", "nothing runs without an admission")
+    op = adm.op
+    if op.get("peer_id") is not None or presented_peer is not None:
+        if presented_peer != op.get("peer_id"):
+            return Refused("revalidation", "the peer presenting is not the peer admitted (a confused deputy)", 403)
+    if payload_digest is not None and payload_digest != adm.digest:
+        return Refused("revalidation", "the act is not the act admitted (another digest)", 409)
+    #  I5: the perimeter's HEAD read again, the same single place admit() read it first
+    if not tuple(adm.steps[:len(_perimeter.HEAD)]) == _perimeter.HEAD:
+        return Refused("revalidation", "an admission that did not pass the perimeter's head is no admission")
+    head = _perimeter.head_refusal(agent=AGENT, protocol=None if op.get("protocol") == INTEROP else op.get("protocol"),
+                                   peer=op.get("peer_id"), entity=op.get("entity"))
+    if head is not None:
+        return Refused("revalidation", f"{head.step}: {head.why}")
+    if op.get("peer_id") is not None:
+        why = peers.trust_refusal(peers.peer(op.get("peer_id")), op.get("protocol"), op.get("operation"),
+                                  outbound=op.get("ingress") == "outbound", read_only=op.get("operation") in READ_ONLY)
+        if why:
+            return Refused("revalidation", why)
+    if op.get("operation") not in READ_ONLY:
+        why = delegation.check(op.get("delegation_id"), payload_digest=adm.digest, protocol=op.get("protocol"),
+                               operation=op.get("operation"), entity=op.get("entity"),
+                               data_class=op.get("data_class"),
+                               holder=op.get("peer_id") if op.get("peer_id") is not None else None)
+        if why:
+            return Refused("revalidation", why)
+    return None
+
+
+def run(adm: Any, step: Callable[[], Any], *, presented_peer: Any = None) -> Any:
+    """One side-effecting step of an admitted op: revalidated FIRST, then run, then its evidence. Refused raises."""
+    r = revalidate(adm, presented_peer=presented_peer)
+    if r is not None:
+        evidence(adm, "refused:" + r.step)
+        raise r
+    out = step()
+    evidence(adm, "ran")
+    return out
+
+
+def evidence(adm: Any, outcome: str) -> None:
+    """One UEG fact: ids and digests only (never a payload, a key or an address)."""
+    try:
+        op = adm.op if isinstance(adm, Admitted) else {}
+        from agentic_core.gaas.v5 import UEGLogger
+        UEGLogger().log({"type": "interop.admit", "protocol": op.get("protocol"), "operation": op.get("operation"),
+                         "ingress": op.get("ingress"), "peer": op.get("peer_id"), "delegation": op.get("delegation_id"),
+                         "payload_sha256": getattr(adm, "digest", None), "job": getattr(adm, "job", None),
+                         "outcome": str(outcome)[:60]})
+    except Exception:                                   # noqa: BLE001 - a fact not written never stops or sends
+        pass
+
+
+def admitted(protocol: str, operation: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """I5 - `@admitted` for a protocol handler under agentic_core/interop/: a listener route (request, identity, body)
+    is admitted by admit() BEFORE its body runs (refused: the step's status and words, nothing run); the handler is
+    given the Admitted as `admission`. Marked __admitted__ (the AST guard reads the decorator itself)."""
+    def wrap(fn: Callable[..., Any]) -> Callable[..., Any]:
+        @functools.wraps(fn)
+        async def route(request, identity, body):
+            from starlette.responses import JSONResponse
+            op = {"protocol": protocol, "operation": operation, "ingress": "listener",
+                  "peer_id": (identity or {}).get("peer_id"), "data_class": "peer_material",
+                  "payload_digest": body_digest(body or b""),
+                  "delegation_id": request.headers.get("x-ws-delegation"),
+                  "client_key": request.headers.get("idempotency-key")}
+            adm = admit(op)
+            if isinstance(adm, Refused):
+                headers = {"Retry-After": str(adm.retry_after)} if adm.retry_after else None
+                return JSONResponse({"detail": f"refused at {adm.step}"}, status_code=adm.status, headers=headers)
+            return await fn(request, identity, body, admission=adm)
+        route.__admitted__ = True
+        return route
+    return wrap
