@@ -8,7 +8,7 @@
   "CAPABILITY_ATTACKS": "G29 (OS-02b)",
   "LAB_ATTACKS": "G29 (O05)",
   "SCIENCE_ATTACKS": "G40 (SC16)",
-  "PROTOCOL_ATTACKS": "G44 (AP-37)",
+  "PROTOCOL_ATTACKS": "G13 (AP-02, AP-03) first; G44 (AP-37)",
   "MIGRATION_ATTACKS": "G44 (BM-22)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
@@ -692,6 +692,50 @@
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V8.3 Sensitive Private Data"
+   ]
+  },
+  {
+   "id": "protocol-peer-listener",
+   "from": "an outside caller (a peer agent or a remote MCP client) on the network",
+   "to": "the platform's separate protocol listener and the one list of approved outside callers",
+   "crosses": "a signed request (method, path, query, host, body digest, time, nonce) on the listener's own port; a caller's listed scope",
+   "threats": [
+    "an unauthenticated or replayed request accepted while sign-in is off",
+    "a caller reaching the platform's own routes through the listener",
+    "a listener started while sign-in is off or on at launch",
+    "a caller's listing read as a standing permission",
+    "a private key kept, logged or answered by the server",
+    "a downgrade to an older protocol version"
+   ],
+   "controls": [
+    "agentic_core/interop/peer_auth.py (Ed25519 request signatures, nonces fail closed, the rate)",
+    "agentic_core/interop/listener_app.py (a separate app, every route checked; never with sign-in off; switches off)",
+    "agentic_core/interop/peers.py (the one list, in the one grant ledger; public keys only; the Owner's terminal)",
+    "agentic_core/interop/versions.py (no downgrade; vendored schemas by sha256)"
+   ],
+   "guards": [
+    "test_w3301_",
+    "test_w3302_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G13 (AP-02, AP-03); G44 (AP-37) adds the rest",
+    "legs": [
+     "PROTO-01",
+     "PROTO-02",
+     "PROTO-03",
+     "PROTO-04",
+     "PROTO-05",
+     "PROTO-06",
+     "PROTO-07",
+     "PROTO-08",
+     "PROTO-09",
+     "PROTO-10"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API2 Broken Authentication",
+    "OWASP API Security Top 10 (2023): API8 Security Misconfiguration"
    ]
   }
  ]

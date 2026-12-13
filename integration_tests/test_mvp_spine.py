@@ -70902,7 +70902,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (G09, W3012, 2026-12-12): a generator of one worker lock from what is present (nothing
         #  fetched); its check reads every lock whole and exits 1 naming one that is not
         "scripts/worker_lock.py": "writes one locks/worker/<lib>.txt from what is present, pending otherwise "
-                                  "(check exits 1 on a lock not read whole)"}
+                                  "(check exits 1 on a lock not read whole)",
+        #  CHANGED ON PURPOSE (merged round G13, W3301, 2026-12-13): the compatibility register's check and the Owner's
+        #  vendoring at sitting (1); check exits 1 on a register not read whole and names every pending schema
+        "scripts/protocol_register.py": "checks docs/PROTOCOL_REGISTER.json and vendors one schema at the Owner's "
+                                        "terminal (check exits 1 on a register not read whole)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -93991,7 +93995,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
+                     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -94079,7 +94084,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
+                     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -132895,8 +132901,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
     #  W3401 (2026-12-11), ON PURPOSE: W3401's entry (the Owner's ruling of 11 December) is above W3024's, later too
     #  W3402 (2026-12-12), ON PURPOSE: W3402's entry (the Owner's ruling of 12 December) is above W3401's, later too
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: G13's entry (Phase 17) is above W3402's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
-               or "(W3402)" in h
+               or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -132984,7 +132991,9 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 (W3024)
-                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")]
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 (W3301)
+                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16",
+                                         "P17")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -142651,7 +142660,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     assert _slots[_at:_at + 21] == want + ["P6.21"], "an earlier item is read inside Phase 6"
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 follow Phase 13 (W3024)
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17")
                for i in items[_at + 21:]), (
         "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     for it, title in zip(p6, _W1949_TITLES):
@@ -161597,7 +161607,8 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     _a2600 = _s2600.index("P7.1")
     assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
     #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024)
-    assert all(i["phase"] in ("P13", "P14", "P15", "P16") for i in items[_a2600 + len(want):]), (
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
+    assert all(i["phase"] in ("P13", "P14", "P15", "P16", "P17") for i in items[_a2600 + len(want):]), (
         "an item after Phases 7-12 is not in Phase 13 (W2822) or Phases 14-16 (W3024)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
@@ -164153,7 +164164,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "mcp_server_row", "mcp_tool", "mcp_projection",
              #  CHANGED ON PURPOSE (G04, V11 W2807 and OS-01a W3002, integration I3): every locked package and each lead
              #  the Owner's search recorded are rows of the ONE capability register (test_w2807_, test_w3002_)
-             "library", "lead")
+             "library", "lead",
+             #  CHANGED ON PURPOSE (merged round G13, W3301, integration I3): each row of the compatibility register
+             #  (docs/PROTOCOL_REGISTER.json) is a row of the ONE capability register (test_w3301_)
+             "protocol")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -168412,7 +168426,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
         _core = pf.ORDERED_AFTER_ITEMS["P5.22"]
         #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13; their build items join the order's list
         #  (ORDERED_AFTER_ITEMS) and the items after the audit are listed after P5.22 (ORDERED_AFTER_AUDIT)
-        assert all(pf._phase_number(s) <= 16 for s in slots) and slots.index("P5.22") == max(
+        #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: Phase 17 follows Phase 16 (W3301), its build items before
+        #  launch in the order's list as well
+        assert all(pf._phase_number(s) <= 17 for s in slots) and slots.index("P5.22") == max(
             i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
@@ -182618,8 +182634,9 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     _s2822 = [i["slot"] for i in items]
     _a2822 = _s2822.index("P13.1")
     assert _s2822[_a2822:_a2822 + len(want)] == want, "an earlier item is read inside Phase 13"
-    assert all(i["phase"] in ("P14", "P15", "P16") for i in items[_a2822 + len(want):]), (
-        "an item after Phase 13 is not in Phases 14-16 (W3024)")
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 after Phase 16 (W3301)
+    assert all(i["phase"] in ("P14", "P15", "P16", "P17") for i in items[_a2822 + len(want):]), (
+        "an item after Phase 13 is not in Phases 14-17 (W3024, W3301)")
     for it in items[_a2822:_a2822 + len(want)]:
         assert it["phase"] == "P13" and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
@@ -182694,8 +182711,9 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     assert p13 <= set(_W2822_CORE) and _fu.AUDIT_GATE_ITEMS["P13"] == tuple(_W2822_CORE), (p13, "a P13 item refuses")
     #  W3024 (2026-12-11), ON PURPOSE: the order also names the build items of Phases 14 to 16 (W3024), and no other
     #  item of Phase 13
+    #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17's build items before launch (W3301)
     assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE) and all(
-        _fu._phase_number(s) in (13, 14, 15, 16) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
+        _fu._phase_number(s) in (13, 14, 15, 16, 17) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
         "the renderer's order names other items")
     slots = [it["slot"] for it in _fu._open_items(items)]
     if "P5.22" in slots:
@@ -183720,7 +183738,10 @@ def test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh(
     named = subprocess.run(["git", "grep", "-l", "-E", r"a2a_v3|acp_v3"], cwd=root, capture_output=True,
                            text=True).stdout.split()
     allowed = {"docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md",
-               "integration_tests/test_mvp_spine.py"}
+               "integration_tests/test_mvp_spine.py",
+               #  CHANGED ON PURPOSE (merged round G13, W3301): the compatibility register names the two files as its
+               #  legacy_internal rows (hashed in place, never spoken), so it may name them
+               "docs/PROTOCOL_REGISTER.json"}
     stray = [p for p in named if not p.startswith(("docs/knowledge/", "packages/shared/schemas/")) and p not in allowed]
     assert stray == [], ("a tracked file names the legacy schemas by their old path", stray)
     scraper = (root / "products/scraping_suite/sdk/dual_mode_scraper.py").read_text(encoding="utf-8")
@@ -193151,7 +193172,10 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
     #  CHANGED ON PURPOSE (G04 review 1, 2026-12-12): W3400's preview launcher (agentic_core/preview/__main__.py) imports
     #  uvicorn too; the Dockerfile's load is still read from its site
-    assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/preview/__main__.py"]
+    #  CHANGED ON PURPOSE (merged round G13, W3302): the separate protocol listener (agentic_core/interop/listener_app.py)
+    #  starts its own uvicorn server, only after every refusal (never with sign-in off; its switches off)
+    assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/interop/listener_app.py",
+                                                          "agentic_core/preview/__main__.py"]
     assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True

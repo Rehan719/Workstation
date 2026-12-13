@@ -1,0 +1,9 @@
+# locks/worker/mcp_types.txt - a worker environment of the one set (integration I4), written alone by
+# scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
+# status: pending
+# modules: mcp_types
+# for: MCP-F01 (W2915; P14.14), the oracle of the MCP revision P14.14 moves to
+# why: written by hand as pending (merged round G13): the 2026-12-15 MCP revision is not yet published, so no package
+# version carries it, and nothing is fetched. The dev group's mcp-types 2.3.0 (pyproject.toml, W2902; pinned with its
+# hashes in poetry.lock) stays the 2026-07-28 revision's oracle until then (ext_runner.DEV_ORACLES)
+# pending: mcp-types

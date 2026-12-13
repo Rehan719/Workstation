@@ -50064,7 +50064,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/interop/peer_auth.py and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50089,7 +50089,9 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/auth/second_factor.py",
-    "agentic_core/commercial/token_ledger.py"
+    "agentic_core/commercial/token_ledger.py",
+    "agentic_core/interop/peer_auth.py",
+    "agentic_core/interop/peers.py"
    ],
    "function": "supply chain",
    "lifecycle": "incumbent",
@@ -54359,7 +54361,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 3 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 4 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54387,6 +54389,7 @@
     "agentic_core/api/economy.py",
     "agentic_core/api/ops.py",
     "agentic_core/app_mvp.py",
+    "agentic_core/interop/listener_app.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
    ],
@@ -55039,7 +55042,7 @@
     "poetry.lock#uvicorn"
    ],
    "exists": true,
-   "reached": "Dockerfile (loads it), agentic_core/preview/__main__.py",
+   "reached": "Dockerfile (loads it), agentic_core/interop/listener_app.py, agentic_core/preview/__main__.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55064,6 +55067,7 @@
    "advisories": [],
    "imported_by": [
     "Dockerfile (loads it)",
+    "agentic_core/interop/listener_app.py",
     "agentic_core/preview/__main__.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -55182,6 +55186,176 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
+   "id": "protocol:A2A",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent2Agent, pinned 1.0.1",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#A2A"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:A2UI",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent-to-User Interface, pinned 1.0",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#A2UI"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:ACP_CLIENT",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent Client Protocol, pinned 1",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#ACP_CLIENT"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:ACP_COMMERCE",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agentic Commerce Protocol, pinned 2026-04-17",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#ACP_COMMERCE"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:ACP_COMMUNICATION_LEGACY",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent Communication Protocol (retired)",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#ACP_COMMUNICATION_LEGACY"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status retired_upstream: retired by its maintainers; not built; 0 schema file(s), 0 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:AG_UI",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent-User Interaction, pinned 1.0",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#AG_UI"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:AP2",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Agent Payments Protocol, pinned 0.2.0",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#AP2"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 0 schema file(s), 0 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:MCP",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "Model Context Protocol, pinned 2026-07-28",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#MCP"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:WORKSTATION_LEGACY_A2A_V3",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "a 2026-03 internal sketch (not A2A)",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#WORKSTATION_LEGACY_A2A_V3"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status legacy_internal: an internal record named after a protocol; not spoken; 1 schema file(s), 0 pending the Owner's sitting (1)"
+  },
+  {
+   "id": "protocol:WORKSTATION_LEGACY_ACP_V3",
+   "kind": "protocol",
+   "owner": "agentic_core.interop.versions",
+   "what": "a 2026-03 internal sketch (not ACP)",
+   "sources": [
+    "docs/PROTOCOL_REGISTER.json#WORKSTATION_LEGACY_ACP_V3"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "the register's status legacy_internal: an internal record named after a protocol; not spoken; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "volume:data",
@@ -56266,6 +56440,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/economy/profiles.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/peer_auth.py:nonce_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/peer_auth.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/peer_auth.py:nonce_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/peer_auth.py:nonce_path"
     ]
    },
    "exists": true,
@@ -66329,6 +66534,7 @@
     "depends_on": [
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/interop/versions.py",
      "module:agentic_core/vbs/backbone.py",
      "module:agentic_core/vbs/dcms.py",
      "module:agentic_core/vbs/qms.py",
@@ -71867,6 +72073,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/versions.py",
      "agentic_core/vbs/backbone.py",
      "agentic_core/vbs/dcms.py",
      "agentic_core/vbs/qms.py",
@@ -74150,6 +74357,66 @@
     "file": "agentic_core/integrity.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/__main__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/listener_app.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/owners_terminal.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/listener_app.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/peer_auth.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/peer_auth.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/peer_auth.py:nonce_path"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/peers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/versions.py",
+    "is": null,
+    "imports": [
+     "agentic_core/model_tag.py"
+    ],
     "stores": []
    },
    {
@@ -77817,7 +78084,9 @@
    {
     "file": "agentic_core/vbs/backbone.py",
     "is": null,
-    "imports": [],
+    "imports": [
+     "agentic_core/interop/versions.py"
+    ],
     "stores": []
    },
    {

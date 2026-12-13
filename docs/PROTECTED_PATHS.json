@@ -600,6 +600,18 @@
   {
    "glob": "docs/ACCELERATION_OPTIONS.md",
    "why": "the hardware decision on record: no accelerated option adopted (O05, W2510; MQ40)"
+  },
+  {
+   "glob": "agentic_core/interop/**",
+   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13)"
+  },
+  {
+   "glob": "docs/PROTOCOL_REGISTER.json",
+   "why": "the compatibility register: each protocol's pinned version, floor and vendored schemas by sha256 (W3301; merged round G13)"
+  },
+  {
+   "glob": "scripts/protocol_register.py",
+   "why": "the register's check and the Owner's schema vendoring at sitting (1) (W3301; merged round G13)"
   }
  ],
  "settings": [
@@ -626,6 +638,14 @@
   {
    "name": "SOLE_TRADER_PACK_ENABLED",
    "why": "the sole trader pack"
+  },
+  {
+   "name": "A2A_LISTEN",
+   "why": "whether an A2A protocol listener may start (off at launch, OD-P3; never with sign-in off, OD-P2a)"
+  },
+  {
+   "name": "AGUI_LISTEN",
+   "why": "whether a remote AG-UI listener may start (off at launch, OD-P3; never with sign-in off, OD-P2a)"
   }
  ]
 }

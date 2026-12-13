@@ -16,13 +16,20 @@ class ProtocolType(Enum):
     ACP = "Agent Communication Protocol"
     ANP = "Agent Network Protocol"
 
-def protocol_answer() -> Dict[str, Any]:
+def protocol_answer(implemented: Optional[List[str]] = None) -> Dict[str, Any]:
     """W3300 (AP-01) - the protocols an answer may name, as they are: none implemented, the four names marked not
     built. (Was a bare list of the four names, which implied support for protocols the platform does not speak.)
-    AP-02 will compute `implemented` from the compatibility register (only its `built` rows)."""
-    return {"implemented": [],
-            "named_not_implemented": [p.name for p in ProtocolType],
-            "status": {p.name: "not built" for p in ProtocolType},
+    W3301 (AP-02; merged round G13) - `implemented` is computed from the compatibility register
+    (docs/PROTOCOL_REGISTER.json, agentic_core/interop/versions.implemented: only its `built` rows, which serve; a
+    `built_off` row is not implemented for this answer). None are built in this tree, so it is empty. The backbone
+    registry itself speaks none of these whatever the register says."""
+    if implemented is None:
+        from agentic_core.interop import versions as _versions
+        implemented = _versions.implemented()
+    built = sorted(str(n) for n in implemented)
+    return {"implemented": built,
+            "named_not_implemented": [p.name for p in ProtocolType if p.name not in built],
+            "status": {p.name: ("built" if p.name in built else "not built") for p in ProtocolType},
             "note": "the backbone registry speaks none of these"}
 
 

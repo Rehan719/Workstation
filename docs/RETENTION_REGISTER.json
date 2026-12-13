@@ -4943,6 +4943,29 @@
    }
   },
   {
+   "store": "computed:agentic_core/interop/peer_auth.py:nonce_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/peer_auth.py:nonce_path"
+   ],
+   "lives": [
+    "interop/nonces/peer-<32 hex>.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "per listed outside caller (its server-made peer id), the nonces of its signed requests of the last 600 seconds with their instants (W3302, merged round G13); a nonce is dropped only once its window has passed; no person's data",
+   "erasure": {
+    "method": "none needed by account: it holds no account id and no person's words; the caller's record in the one grant ledger is marked by the erasure of its listing account",
+    "key": "none"
+   }
+  },
+  {
    "store": "computed:agentic_core/mcp/ceilings.py:store_path",
    "kind": "computed",
    "writer": [

@@ -1,0 +1,14 @@
+# Vendored protocol schemas (W3301, AP-02; merged round G13)
+
+This folder holds the protocol schemas the compatibility register (`docs/PROTOCOL_REGISTER.json`) names, one folder
+per namespace and version: `<namespace>/<version>/<file>.json`. It is empty in this tree: every schema is pending.
+
+Only the Owner's sitting (1) fills it, with `python scripts/protocol_register.py vendor` at the Owner's own terminal,
+from a file the Owner copied out of the project's own repository at a pinned commit, with the sha256 the Owner read
+there. The script refuses a file whose sha256 is not that one, a file that is not JSON, and a file that carries a
+model-name shape, and it writes the sha256 (the file's bytes, CRLF read as LF), the commit and the date into the
+register. Nothing is fetched by the platform.
+
+Until a schema is here and its sha256 is the register's, everything that needs it refuses
+(`agentic_core/interop/versions.py`, `schema()`), and `python scripts/protocol_register.py check` names it as pending.
+A file here that the register does not name fails the check.
