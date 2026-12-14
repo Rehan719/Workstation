@@ -434,21 +434,28 @@ def test_w3008_the_capability_attacks_are_a_census_p15_holds_the_audit_and_its_c
     assert para("P15.15", "WHEN").startswith("after launch")
     assert "P15.15" not in got and "P15.15" in pf.ORDERED_AFTER_AUDIT["P5.22"]
     assert "P15.15" not in pf.ORDERED_AFTER_ITEMS["P5.22"]
-    assert {"P15.18"} <= got and "P15.19" not in got, got               # W3020 is built; W3016-W3019 are not yet
+    #  CHANGED ON PURPOSE (merged round G46's landing): G39 built W3016, W3018 and W3019, each with its own BUILT
+    #  record under P15.18, so P15.18 no longer holds the audit; the gate is now shown on a copy with those three
+    #  records' W ids taken out (as W3020's is below), which must hold P15.18 again
+    assert "P15.18" not in got and "P15.19" not in got, got             # W3016, W3018, W3019 and W3020 are built
+    unbuilt18, n18 = re.subn(r"(\n      BUILT \(G39, OS-07[acd]), (W3016|W3018|W3019)(, 2026-12-13\))", r"\1\3", fable)
+    assert n18 == 3, n18
+    r18 = [x for x in pf.audit_gate_refusals(unbuilt18, {"items": []}) if x.startswith("P15.")]
+    assert any(x.startswith("P15.18 ") for x in r18) and not any(x.startswith("P15.19 ") for x in r18), r18
     unbuilt = fable.replace("      BUILT (G29, OS-08a, W3020, 2026-12-13)", "      BUILT (G29, OS-08a, 2026-12-13)")
     assert unbuilt != fable
     got2 = [x for x in pf.audit_gate_refusals(unbuilt, {"items": []}) if x.startswith("P15.19 ")]
     assert got2 and "W3020" in got2[0], got2
     for w in ("W3016", "W3018", "W3019"):                # each brief before the audit holds P15.18 alone
         others = ", ".join(x for x in ("W3016", "W3018", "W3019") if x != w)
-        part = fable.replace("\n P15.19 MERGING", f"\n      BUILT (G39, {others}, 2026-12-20): a stand-in.\n P15.19 MERGING")
+        part = unbuilt18.replace("\n P15.19 MERGING", f"\n      BUILT (G39, {others}, 2026-12-20): a stand-in.\n P15.19 MERGING")
         r18 = [x for x in pf.audit_gate_refusals(part, {"items": []}) if x.startswith("P15.18 ")]
         assert r18 and r18[0].endswith(f"{w} has no BUILT record"), (w, r18)
-    done18 = fable.replace("\n P15.19 MERGING", "\n      BUILT (G39, W3016, W3018, W3019, 2026-12-20): a stand-in."
+    done18 = unbuilt18.replace("\n P15.19 MERGING", "\n      BUILT (G39, W3016, W3018, W3019, 2026-12-20): a stand-in."
                                                 "\n P15.19 MERGING")
     assert not [x for x in pf.audit_gate_refusals(done18, {"items": []}) if x.startswith("P15.18 ")]
     #  a mention in prose records nothing
-    prose = fable.replace("\n P15.19 MERGING", "\n      the BUILT (W3016, W3018, W3019) words in prose.\n P15.19 MERGING")
+    prose = unbuilt18.replace("\n P15.19 MERGING", "\n      the BUILT (W3016, W3018, W3019) words in prose.\n P15.19 MERGING")
     assert [x for x in pf.audit_gate_refusals(prose, {"items": []}) if x.startswith("P15.18 ")]
     items = pf.plan_items(fable)
     order = [it["slot"] for it in pf._open_items(items)]
