@@ -60,11 +60,27 @@ def g19(monkeypatch, tmp_path):
     monkeypatch.setattr(G, "terminal_refusal", lambda *a, **k: None)
     spy = []
 
+    _real_connect, _real_connect_ex, _real_pair = socket.socket.connect, socket.socket.connect_ex, socket.socketpair
+    _in_pair = threading.local()
+
+    def _pair(*a, **k):
+        # Windows asyncio builds its self-pipe with socket.socketpair(), whose fallback connects a
+        # loopback pair it has just created itself. That is not an outward connection; every other
+        # connect still fails the test.
+        _in_pair.on = True
+        try:
+            return _real_pair(*a, **k)
+        finally:
+            _in_pair.on = False
+
     def no_connect(self, *a, **k):
+        if getattr(_in_pair, "on", False):
+            return (_real_connect_ex if k.pop("_ex", False) else _real_connect)(self, *a, **k)
         spy.append(a)
         raise AssertionError("a real connection was attempted")
     monkeypatch.setattr(socket.socket, "connect", no_connect)
-    monkeypatch.setattr(socket.socket, "connect_ex", no_connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", lambda self, *a, **k: no_connect(self, *a, _ex=True, **k))
+    monkeypatch.setattr(socket, "socketpair", _pair)
     vdir = tmp_path / "data" / "vsb_entities"
     vdir.mkdir(parents=True)
     for v in (ENT, ENT2):
