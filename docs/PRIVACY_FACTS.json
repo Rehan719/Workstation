@@ -46,7 +46,7 @@
   },
   "loaded_from_another_party": {
    "what": "a script, stylesheet or font a page loads from another host",
-   "files_examined": 305,
+   "files_examined": 308,
    "pages_that_load_from_another_host": [],
    "stale_demonstration_page_present": false,
    "fonts": "no stylesheet of the page code loads a font from another host",
@@ -236,7 +236,9 @@
    ],
    "device_stores_basis": "each cache, database and worker is read from the call that opens or registers it in page code and public/ (tests left out); a new one is a difference --check reports",
    "cookies": {
-    "set_by_the_server": [],
+    "set_by_the_server": [
+     "agentic_core/auth/outside_signin.py"
+    ],
     "written_by_a_page": []
    },
    "keys_basis": "each key is read from the setItem call that writes it in page code (tests left out); a key ending in * is a prefix the page completes; a new key is a difference --check reports",

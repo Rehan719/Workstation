@@ -12,10 +12,19 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 13,
-  "platform_op": 117
+  "platform_op": 120
  },
  "unclassified": 0,
  "sites": [
+  {
+   "file": "agentic_core/api/agent_card.py",
+   "function": "a2a_card",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 18,
+   "class": "platform_op",
+   "why": "answers the platform's own A2A Agent Card (registrations' ids and labels, the signature scheme, paths): no business or person's record is read"
+  },
   {
    "file": "agentic_core/api/agent_hub.py",
    "function": "_told",
@@ -426,7 +435,7 @@
    "function": "cell_lifecycle",
    "kind": "admin_route",
    "n": 1,
-   "line": 1252,
+   "line": 1272,
    "class": "platform_op",
    "why": "every capability lead's derived state, its gap and evidence ids (W3005): the platform's own leads and the pool's slots; no person's record"
   },
@@ -588,7 +597,7 @@
    "function": "console_set_role",
    "kind": "admin_route",
    "n": 1,
-   "line": 322,
+   "line": 342,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -597,7 +606,7 @@
    "function": "console_set_role.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 331,
+   "line": 351,
    "class": "platform_op",
    "why": "an account's role, set by the console"
   },
@@ -606,7 +615,7 @@
    "function": "console_suspend",
    "kind": "admin_route",
    "n": 1,
-   "line": 348,
+   "line": 368,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -615,7 +624,7 @@
    "function": "console_suspend.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 355,
+   "line": 375,
    "class": "platform_op",
    "why": "an account's suspension, set by the console"
   },
@@ -624,7 +633,7 @@
    "function": "console_unsuspend",
    "kind": "admin_route",
    "n": 1,
-   "line": 375,
+   "line": 395,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -633,7 +642,7 @@
    "function": "console_reset_second_factor",
    "kind": "admin_route",
    "n": 1,
-   "line": 392,
+   "line": 412,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -642,7 +651,7 @@
    "function": "console_reset_second_factor.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 399,
+   "line": 419,
    "class": "platform_op",
    "why": "an account's second factor, reset by the console"
   },
@@ -651,7 +660,7 @@
    "function": "console_set_setting",
    "kind": "admin_route",
    "n": 1,
-   "line": 422,
+   "line": 442,
    "class": "platform_op",
    "why": "the platform's settings"
   },
@@ -994,7 +1003,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 1,
-   "line": 546,
+   "line": 556,
    "class": "listing_filtered",
    "why": "the genome router: a genome from a customer business's project or entity only under a grant (genome._reached, list_genomes)",
    "filtered_in": "agentic_core/organism/genome.py::list_genomes"
@@ -1004,7 +1013,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 2,
-   "line": 550,
+   "line": 560,
    "class": "platform_op",
    "why": "organism status: anonymous platform-wide aggregates naming no business; the per-entity routes (/selection/{vsb_id}) pass admin_reach"
   },
@@ -1013,7 +1022,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 3,
-   "line": 553,
+   "line": 563,
    "class": "platform_op",
    "why": "the permitted-use registers: the platform's own"
   },
@@ -1022,7 +1031,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 4,
-   "line": 556,
+   "line": 566,
    "class": "platform_op",
    "why": "the AI money ledger: the platform's own spend"
   },
@@ -1031,7 +1040,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 5,
-   "line": 602,
+   "line": 612,
    "class": "platform_op",
    "why": "sovereign evolution: proposals to change the platform itself"
   },
@@ -1040,7 +1049,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 6,
-   "line": 620,
+   "line": 630,
    "class": "platform_op",
    "why": "the review cell: reviews of the platform's own tools"
   },
@@ -1049,7 +1058,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 7,
-   "line": 647,
+   "line": 657,
    "class": "platform_op",
    "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
   },
@@ -1058,7 +1067,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 8,
-   "line": 663,
+   "line": 673,
    "class": "platform_op",
    "why": "the heartbeat: the platform's rhythm"
   },
@@ -1067,7 +1076,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 9,
-   "line": 664,
+   "line": 674,
    "class": "platform_op",
    "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
   },
@@ -1076,7 +1085,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 706,
+   "line": 716,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1085,7 +1094,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 708,
+   "line": 718,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1094,7 +1103,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1200,
+   "line": 1215,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },
@@ -1241,6 +1250,15 @@
    "line": 333,
    "class": "platform_op",
    "why": "the tester roles: account administration"
+  },
+  {
+   "file": "agentic_core/auth/outside_signin.py",
+   "function": "_adult_refusal",
+   "kind": "role_test",
+   "n": 1,
+   "line": 250,
+   "class": "platform_op",
+   "why": "outside sign-in (G46, P6.1 clause 2) refuses an administrator's account: sign-in itself, never an entity's record"
   },
   {
    "file": "agentic_core/auth/owner_ids.py",
@@ -1393,7 +1411,7 @@
    "function": "add",
    "kind": "role_test",
    "n": 1,
-   "line": 130,
+   "line": 152,
    "class": "platform_op",
    "why": "listing an outside caller (interop peers) is the operator's act at the terminal, metadata only; an entity enters its scope only through scope_allowed (the listing account owns it), never the role"
   },
@@ -1402,9 +1420,18 @@
    "function": "_current",
    "kind": "role_test",
    "n": 1,
-   "line": 235,
+   "line": 257,
    "class": "platform_op",
    "why": "a listed outside caller stays current only while its listing account is still an administrator: the platform's own peer list, metadata only, no entity's record"
+  },
+  {
+   "file": "agentic_core/interop/peers.py",
+   "function": "person_refusal",
+   "kind": "role_test",
+   "n": 1,
+   "line": 372,
+   "class": "platform_op",
+   "why": "a protocol peer's trust decided by a person (G19, W3305): with sign-in on an administrator's own account; the platform's list of callers, never an entity's record"
   },
   {
    "file": "agentic_core/lab/record.py",
@@ -1420,7 +1447,7 @@
    "function": "scope_allowed",
    "kind": "role_test",
    "n": 1,
-   "line": 165,
+   "line": 174,
    "class": "platform_op",
    "why": "a platform-scope MCP grant: the platform's metadata only"
   },
@@ -1429,7 +1456,7 @@
    "function": "call_allowed",
    "kind": "role_test",
    "n": 1,
-   "line": 291,
+   "line": 300,
    "class": "platform_op",
    "why": "a platform-scope MCP grant re-checked: the platform's metadata only"
   },

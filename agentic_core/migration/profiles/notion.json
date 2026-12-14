@@ -1,0 +1,64 @@
+{
+ "profile": "notion",
+ "product": "Notion (database export CSV)",
+ "kind": "knowledge",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "tasks",
+   "file": "notion/tasks.csv",
+   "object_type": "task",
+   "person_fields": [
+    "Assignee"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "notion-tasks",
+    "version": 1,
+    "dataset": "tasks",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Name",
+      "to": "title"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "Status",
+      "to": "status"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "Assignee",
+      "to": "assignee"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Created time",
+      "to": "created_as_stated"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Tags",
+      "to": "tags"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "title"
+     }
+    ],
+    "digest": "sha256:2d81e99b94db8af333c945942edfad6487ad93e8ad3e06793418d92acb29ef94"
+   }
+  }
+ ]
+}

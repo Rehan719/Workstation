@@ -133,7 +133,7 @@
   {
    "id": "H09",
    "what": "learner-facing lessons, explanations, prompts, duas, method tips and the letters' articulation texts while no scholar is rostered",
-   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905; the lesson player's reviewer view: W1906; the letters' articulation texts and figures: W1918",
+   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905; the lesson player's reviewer view: W1906; the letters' articulation texts and figures: W1918; reflection prompts, duas and guidance: G50 (W1912, W1913)",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/lessons.py",
@@ -146,33 +146,41 @@
    "opens_for_review_accounts": true,
    "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold The letters' articulation texts and figures (W1918, P6.9): GET /api/v1/qep/immersive/articulation shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, so none is shown; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the view itself is held from the public by its own hold (H16).",
+   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built (as written for M24; prompts and duas: G50, at the end of this row). Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold The letters' articulation texts and figures (W1918, P6.9): GET /api/v1/qep/immersive/articulation shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, so none is shown; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the view itself is held from the public by its own hold (H16). Reflection prompts, duas and rights and relationships guidance (G50: W1912 and W1913, P6.6): GET /api/v1/qep/reflection/prompts, GET /api/v1/qep/worship/duas and GET /api/v1/qep/worship/guidance show a prompt, a topic of ayat (references only) or a guidance text only in the exact form a rostered scholar approved at its versioned key (reflection-prompt, ayat-topic, guidance-text :<id>:v<n>), so none is shown and none is entered; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; no dua is shown until a licensed source of duas is recorded in docs/SOURCES.json; each is held from the public by its own hold (H51, H53, H54).",
    "delivery": "religious"
   },
   {
    "id": "H10",
    "what": "sign-in with an outside identity provider",
-   "built_by": "P6.1 clause 2",
-   "built": false,
-   "site": null,
+   "built_by": "P6.1 clause 2; merged round G46 (W1900's unbuilt half)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/auth/outside_signin.py",
+    "check": "holds.is_open(\"H10\", user)",
+    "asked_by": "agentic_core/auth/outside_signin.py (every route under /api/v1/auth/outside but its status: the start, the link, the unlink and the callback, through opens and _gate)"
+   },
    "how": "gate",
-   "opens_to_the_public_when": "its switch, a provider and the solicitor",
+   "opens_to_the_public_when": "its switch (OUTSIDE_SIGNIN_ENABLED, off), a configured provider, the solicitor's reading and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": false,
-   "review_note": "never opened here: sign-in happens before an account is known; shown in a test process with a stand-in provider",
-   "held_text": "built or to be built, held from the public and from review accounts"
+   "review_note": "never opened here: sign-in happens before an account is known; shown in the tests' own process with a stand-in provider (test_g46_); adults only, the provider receives sign-in alone, an account is found by a link its holder made and never by an email address",
+   "held_text": "built, held from the public and from review accounts"
   },
   {
    "id": "H11",
    "what": "a second educator, more circles",
-   "built_by": "P6.1 clause 3, P6.5 clause 2",
+   "built_by": "P6.1 clause 3 (G46: the held answer sited), P6.5 clause 2 (G49: more circles)",
    "built": false,
-   "site": null,
+   "site": {
+    "file": "agentic_core/religious_domain/teachers.py",
+    "check": "holds.is_open(\"H11\", user)",
+    "asked_by": "agentic_core/religious_domain/teachers.py second_educator, answered by GET /api/v1/qep/teacher and GET /api/v1/qep/admin/identity"
+   },
    "how": "gate",
    "opens_to_the_public_when": "the first stage's review",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "as built",
+   "review_note": "the held answer is sited (G46): a second educator is named by no one, the cap of one educator and one circle being the Owner's ruling of 2026-11-22 (decision 18); a review account is shown the held state only; more circles are G49's (P6.5 clause 2)",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -191,14 +199,18 @@
   {
    "id": "H13",
    "what": "the Fitrah reflection aid",
-   "built_by": "P6.6 clause 4",
-   "built": false,
-   "site": null,
+   "built_by": "P6.6 clause 4; W1912 (merged round G50)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/reflection/__init__.py",
+    "check": "_holds.is_open(\"H13\", u)",
+    "asked_by": "agentic_core/religious_domain/reflection/routes.py (GET and POST /api/v1/qep/reflection/fitrah, DELETE /api/v1/qep/reflection/fitrah/{entry_id}), read by components/qep/Reflection.tsx, mounted once in components/QEPStudio.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "a scholar supplies and approves the aspect list",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "an empty list said as empty",
+   "review_note": "an empty list said as empty: no scholar has supplied the aspect list (religious_domain/reflection/fitrah.py ASPECTS is empty), so the aid offers no aspect and says so; an aspect is offered only when it names the scholar who supplied it and a scholar on the roster approved its exact words (fitrah-aspect:<id>:v<n>); the learner's own words only, private to them, exportable, deletable and erased with the account; never a score, a number, a rank, a trait stored or a comparison (X7); never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious"
   },
@@ -280,14 +292,18 @@
   {
    "id": "H19",
    "what": "launch from an institution's learning platform",
-   "built_by": "P6.12",
-   "built": false,
-   "site": null,
+   "built_by": "P6.12; W1922 (merged round G46)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/integrations/lti_launch.py",
+    "check": "holds.is_open(\"H19\", user)",
+    "asked_by": "agentic_core/integrations/lti_launch.py (POST /api/v1/qep/launch, after its switch QEP_LAUNCH_ENABLED, off)"
+   },
    "how": "gate",
-   "opens_to_the_public_when": "per institution",
+   "opens_to_the_public_when": "per institution: its switch (QEP_LAUNCH_ENABLED, off), the institution's launch registration by the Owner's command, and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "a made-up institution",
+   "review_note": "a made-up institution only; launch only: no grade passback, no learner data returned, nothing in the launch message about a person kept; adults only; a signed launch message verified with the registration's key and a replay refused",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -816,6 +832,95 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a library is its owner's only (and their entity's, when made in its scope): an uploaded PDF and its text are never shared, sent outside the platform or given to a model outside the machine; a PDF that is too large, has too many pages, is an archive, is encrypted or carries a script or an embedded file is refused with its reason; an import makes no lookup; never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H51",
+   "what": "reflection prompts and an adult's private writing",
+   "built_by": "P6.6 clause 3; W1912 (merged round G50), with FU-1935's close",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/reflection/__init__.py",
+    "check": "_holds.is_open(\"H51\", u)",
+    "asked_by": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/reflection/prompts, GET and POST /api/v1/qep/reflection/writing, DELETE /api/v1/qep/reflection/writing/{entry_id}), read by components/qep/Reflection.tsx, mounted once in components/QEPStudio.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a named source of reflection prompts read and its prompts entered word for word, a scholar on the roster approving each, the privacy review of the private store, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account reads the prompts a scholar on the roster approved (none is entered, said as empty; drafts banded 'draft, not approved by a scholar' in a reviewer view) and keeps its own private writing after sign-in and its opt-in: read only by its own account, never scored, exportable (GET /api/v1/qep/reflection/mine/export) and deletable (one entry, or everything with DELETE /api/v1/qep/reflection/mine), erased with the account; never a child's account",
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
+  },
+  {
+   "id": "H52",
+   "what": "prayer times calculated on the device and the private deeds log",
+   "built_by": "P6.6 clause 5; W1913 (merged round G50)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/reflection/__init__.py",
+    "check": "_holds.is_open(\"H52\", u)",
+    "asked_by": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/prayer-times: the named methods only; GET and POST /api/v1/qep/worship/deeds, DELETE /api/v1/qep/worship/deeds/{entry_id}), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a scholar confirms the named calculation methods and Asr rules, the privacy review of the deeds log, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account chooses a named method and types its place (latitude, longitude, its clock's offset): the times are calculated on its device (lib/prayerTimes.ts), no location is read and nothing about the place is sent; reminders show on the page while it is open, only when turned on; the deeds log is its own words, private, never counted, scored or watched; never a child's account",
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
+  },
+  {
+   "id": "H53",
+   "what": "duas and ayat by a topic the learner chooses, from a licensed source",
+   "built_by": "P6.6 clause 5; W1913 (merged round G50)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/reflection/__init__.py",
+    "check": "_holds.is_open(\"H53\", u)",
+    "asked_by": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/duas), its ayat drawn by components/qep/QuotedText.tsx through GET /api/v1/quran/quotes (W1956's renderer, H34), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a named scholar supplies each topic's ayat and a scholar on the roster approves it, the licensed Qur'an dataset pinned (FU-2164), a licensed source of duas recorded in docs/SOURCES.json, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account sees the topics a named scholar supplied and a roster scholar approved (none: said as empty; drafts banded in a reviewer view); a topic's ayat are references only, their Arabic the licensed dataset's bytes through W1956's renderer, withheld while no dataset is pinned; no dua is shown until a licensed source of duas is recorded; nothing is composed or voiced; never a child's account",
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
+  },
+  {
+   "id": "H54",
+   "what": "rights and relationships guidance as scholar-approved texts",
+   "built_by": "P6.6 clause 6; W1913 (merged round G50)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/reflection/__init__.py",
+    "check": "_holds.is_open(\"H54\", u)",
+    "asked_by": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/guidance), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a named source of guidance read and its texts entered word for word, a scholar on the roster approving each, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account chooses a topic among the approved texts' topics (none is entered: said as empty; drafts banded in a reviewer view); no ruling is given and no text is composed or summarised; never a child's account",
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
+  },
+  {
+   "id": "H55",
+   "what": "an institution's own space: its administrator, members and circles, adults only and free",
+   "built_by": "P6.1 clause 4; W1901 (merged round G46)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/institutions.py",
+    "check": "holds.is_open(\"H55\", u)",
+    "asked_by": "agentic_core/api/qep_identity.py (every route under /api/v1/qep/institutions, through institutions.caller)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "institutions are made only by the Owner's command; a made-up institution for review; one institution's people read nothing of another's (the same 404 as for no institution); never a child's or a reviewer's account; nothing is deleted",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

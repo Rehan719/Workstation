@@ -343,7 +343,7 @@
   },
   {
    "glob": "agentic_core/migration/**",
-   "why": "Phase 16's migration package (W3129, W3103; merged round G08; P16.1-P16.3; and merged round G16, W3105-W3107, P16.5-P16.9): the customer's mandate, the synthetic-only rule and the real-import gate, the upload ticket, execution under authority, the source contract, the screens and limits every untrusted file passes, the staging zones and quarantine, the mapping specification and the identity crosswalk; and merged round G24 (W3108-W3110, W3115 in part; P16.10-P16.12, P16.17 in part): the authority register and its cutovers, the fidelity ledger with the per-mandate key, the capability equivalence matrix and the read-only SQLite source; and merged round G30 (W3113, W3114; P16.15, P16.16): the finance import as records, the bank statement reader and reconciliation to the penny, where only a person decides a match; a loop that could edit it could import a real customer's records, run a step without a person's approval, release a quarantined file, open a file with no limit, cut authority over without a person, keep a digest that could be recomputed, decide a REPLACE without evidence, run a customer's stored SQL, absorb a difference, convert a currency or post an imported figure as money; and merged round G37 (W3118-W3120; P16.32, P16.21, P16.22): one data subject's erasure through the one journal with tombstones and the crosswalk's seals, the bundle (A08's snapshot format, this installation's signing key) and the restore that reads an untrusted bundle with bounds; a loop that could edit it could export a secret or another business's records, restore a foreign bundle or bring an erased person back; and merged round G38 (W3111, W3112; P16.13, P16.14): the blueprint whose digest binds its approvals and assimilation through the organisation's stores; a loop that could edit it could keep an approval across a change, write a customer's records beside a store, import a password or a pay field, or skip the authority register"
+   "why": "Phase 16's migration package (W3129, W3103; merged round G08; P16.1-P16.3; and merged round G16, W3105-W3107, P16.5-P16.9): the customer's mandate, the synthetic-only rule and the real-import gate, the upload ticket, execution under authority, the source contract, the screens and limits every untrusted file passes, the staging zones and quarantine, the mapping specification and the identity crosswalk; and merged round G24 (W3108-W3110, W3115 in part; P16.10-P16.12, P16.17 in part): the authority register and its cutovers, the fidelity ledger with the per-mandate key, the capability equivalence matrix and the read-only SQLite source; and merged round G30 (W3113, W3114; P16.15, P16.16): the finance import as records, the bank statement reader and reconciliation to the penny, where only a person decides a match; a loop that could edit it could import a real customer's records, run a step without a person's approval, release a quarantined file, open a file with no limit, cut authority over without a person, keep a digest that could be recomputed, decide a REPLACE without evidence, run a customer's stored SQL, absorb a difference, convert a currency or post an imported figure as money; and merged round G37 (W3118-W3120; P16.32, P16.21, P16.22): one data subject's erasure through the one journal with tombstones and the crosswalk's seals, the bundle (A08's snapshot format, this installation's signing key) and the restore that reads an untrusted bundle with bounds; a loop that could edit it could export a secret or another business's records, restore a foreign bundle or bring an erased person back; and merged round G38 (W3111, W3112; P16.13, P16.14): the blueprint whose digest binds its approvals and assimilation through the organisation's stores; a loop that could edit it could keep an approval across a change, write a customer's records beside a store, import a password or a pay field, or skip the authority register; and merged round G39 (W3117; P16.19, P16.20): the named products' mapping profiles (migration/profiles/*.json, each saying its basis and that it was not verified against the live service), their runs that account every record and refuse a credential, pay, performance or religious field, and the round trips with the separate ERP and CRM; a loop that could edit it could claim a profile verified, map a refused field or pass a round trip with an unexplained difference"
   },
   {
    "glob": "agentic_core/api/migrations.py",
@@ -603,7 +603,11 @@
   },
   {
    "glob": "agentic_core/interop/**",
-   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13)"
+   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13); the A2A core types, bindings, card, server and tasks, the server off (W3306, W3307; merged round G26)"
+  },
+  {
+   "glob": "agentic_core/api/agent_card.py",
+   "why": "the A2A Agent Card's internal read, an administrator's route (W3306, merged round G26); publishing a card is the Owner's (P17.43)"
   },
   {
    "glob": "docs/PROTOCOL_REGISTER.json",
@@ -636,6 +640,42 @@
   {
    "glob": "agentic_core/science/qms_checks.py",
    "why": "the QMS's Science checks (W2328, merged round G40; P10.25 cl 1): met, unmet or not assessed, never a pass by default, never an approval; a loop that could edit it could pass a deliverable with an invented reference"
+  },
+  {
+   "glob": "docs/PROTOCOL_TRANSLATION.json",
+   "why": "the translation matrix between the protocols, rendered from agentic_core/interop/translation.py; no row carries authority (W3304; merged round G19)"
+  },
+  {
+   "glob": "agentic_core/adapters/**",
+   "why": "merged round G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019; P15.18; I12): the one recorded-fixture adapter kit and the separate-service kit, with the CRM and ERP adapters: a separate AGPL or GPL service reached only over HTTP on a loopback address behind its switch, off; the made-up-data screen; the endpoints each adapter may call and the Enterprise paths it never calls; a loop that could edit it could reach a service off the loopback address or with its switch off, take a person's record, or call a path under another licence"
+  },
+  {
+   "glob": "integration_tests/fixtures/migration/make.py",
+   "why": "merged round G39 (W3117, W3016): the fixture maker, the one writer of the named products' fixtures and the separate services' recordings from invented records; a loop that could edit it could put a real-looking person in a fixture"
+  },
+  {
+   "glob": "agentic_core/religious_domain/reflection/__init__.py",
+   "why": "the gate of reflection and worship for adults (G50; P6.6 clauses 3-6): each hold found by its `what`, never a child, the fixed records shown only as a scholar on the roster approved them; a loop that could edit it could open a held religious feature or show an unapproved prompt"
+  },
+  {
+   "glob": "agentic_core/religious_domain/reflection/writing.py",
+   "why": "an adult's private writing, Fitrah words and deeds log (G50; FU-1935): kept only after sign-in and the opt-in, read only by their own account, removed whole by the erasure's hook row; a loop that could edit it could let another account read them"
+  },
+  {
+   "glob": "agentic_core/religious_domain/reflection/fitrah.py",
+   "why": "the Fitrah reflection aid (G50; P6.6 clause 4; H13): a named scholar's approved aspects only, the learner's own words, never a score (X7); a loop that could edit it could add a measure of a person"
+  },
+  {
+   "glob": "agentic_core/integrations/**",
+   "why": "an institution's learning platform launch (G46, P6.12, hold H19): launch only, nothing sent back"
+  },
+  {
+   "glob": "agentic_core/religious_domain/institutions.py",
+   "why": "an institution's own adults-only space and its launch registration (G46, P6.1 clause 4, hold H55)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/teachers.py",
+   "why": "the teacher role, scoped to the teacher's own circles, and the second educator held (G46, P6.1 clause 3, hold H11)"
   }
  ],
  "settings": [
@@ -670,6 +710,26 @@
   {
    "name": "AGUI_LISTEN",
    "why": "whether a remote AG-UI listener may start (off at launch, OD-P3; never with sign-in off, OD-P2a)"
+  },
+  {
+   "name": "PEER_OUTBOUND",
+   "why": "whether anything is sent to an agent-protocol peer (off at launch, OD-P3; and only to an operational peer, W3305)"
+  },
+  {
+   "name": "SERVICE_TWENTY",
+   "why": "whether the CRM (Twenty), a separate AGPL or GPL service, is reached live at a loopback address (off; starting it is the Owner's act at Sitting 1, and its production use waits on the Owner's licence choice at release, OD-O4)"
+  },
+  {
+   "name": "SERVICE_ERPNEXT",
+   "why": "whether the ERP (ERPNext), a separate AGPL or GPL service, is reached live at a loopback address (off; starting it is the Owner's act at Sitting 1, and its production use waits on the Owner's licence choice at release, OD-O4)"
+  },
+  {
+   "name": "OUTSIDE_SIGNIN_ENABLED",
+   "why": "whether an outside identity provider signs anyone in (off; G46, P6.1 clause 2, hold H10, never opened for a review account)"
+  },
+  {
+   "name": "QEP_LAUNCH_ENABLED",
+   "why": "whether an institution's learning platform may launch into the platform (off; G46, P6.12, hold H19; launch only)"
   }
  ]
 }

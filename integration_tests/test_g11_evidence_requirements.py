@@ -452,6 +452,15 @@ def test_w2804_the_index_is_append_only_refuses_a_persons_detail_and_takes_e4_an
     ent.append_evidence(two, {"kind": "own_check", "class": "E1", "what": "g11 two"})
     got = ei.entries("entity", vsb_id=one)
     assert [(e["kind"], e["class"], e["id"]) for e in got] == [("entity", "E2", f"{one}#0")]
+    #  G46 review 2: the sign-in-off owner's science file is read in a data root of this test's own. In the shared
+    #  root it held the sources the spine's science tests add with sign-in off, so the test failed after the spine in
+    #  one process (an order dependence on the base, 93808d1d); the claim is unchanged: a fresh owner's file reads empty
+    import dataclasses
+    from agentic_core import config as _config
+    own = tmp_path / "own-data-root"
+    own.mkdir()
+    monkeypatch.setattr(_config, "settings", dataclasses.replace(_config.settings, data_dir=str(own)))
+    monkeypatch.setenv("DATA_DIR", str(own))
     assert ei.entries("science", owner_id=None) == [] and set(ei.KINDS) == {"platform", "entity", "science"}
     with pytest.raises(ei.Refused):
         ei.entries("another")

@@ -2012,6 +2012,8 @@ from agentic_core.religious_domain.immersive import articulation as _m1918a; rou
 from agentic_core.religious_domain.immersive import palace as _m1918p; router.include_router(_m1918p.router, prefix="/immersive")  # noqa: E402,E702,E501
 #  W1911 (P6.6 clauses 1-2) - the search of the sourced text and the companion on the Quran pages (held, each under its own hold found by its `what`)
 from agentic_core.religious_domain import sourced_search as _m1911; router.include_router(_m1911.router)  # noqa: E402,E702
+#  G50 (W1912, W1913; P6.6 clauses 3-6) - reflection prompts, private writing, the Fitrah aid, prayer times on the device, the deeds log, duas and ayat by topic, guidance (held, each under its own hold found by its `what`)
+from agentic_core.religious_domain.reflection import routes as _g50; router.include_router(_g50.router)  # noqa: E402,E702
 
 
 def reference_audio_row() -> str:

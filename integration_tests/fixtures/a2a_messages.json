@@ -1,0 +1,152 @@
+{
+ "about": "A2A 1.0 example messages for merged round G26's guard (integration_tests/test_g26_a2a.py): written by hand from the published shapes; reserved .example names only; no person, host, address or model id.",
+ "valid": [
+  {
+   "messageId": "m-text-1",
+   "role": "ROLE_USER",
+   "parts": [
+    {
+     "text": "Please summarise the attached figures."
+    }
+   ]
+  },
+  {
+   "messageId": "m-data-1",
+   "role": "ROLE_USER",
+   "parts": [
+    {
+     "data": {
+      "rows": [
+       1,
+       2,
+       3
+      ]
+     },
+     "mediaType": "application/json"
+    }
+   ],
+   "contextId": "ctx-a"
+  },
+  {
+   "messageId": "m-raw-1",
+   "role": "ROLE_USER",
+   "parts": [
+    {
+     "raw": "aGVsbG8=",
+     "filename": "note.txt",
+     "mediaType": "text/plain"
+    }
+   ]
+  },
+  {
+   "messageId": "m-url-1",
+   "role": "ROLE_USER",
+   "parts": [
+    {
+     "url": "https://peer-a.example/files/1",
+     "mediaType": "application/pdf"
+    }
+   ]
+  },
+  {
+   "messageId": "m-meta-1",
+   "role": "ROLE_USER",
+   "parts": [
+    {
+     "text": "x"
+    }
+   ],
+   "metadata": {
+    "ws_trace": {
+     "origin": "origin-elsewhere",
+     "hops": 1
+    }
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "why": "an unknown part kind",
+   "message": {
+    "messageId": "m-b1",
+    "role": "ROLE_USER",
+    "parts": [
+     {
+      "kind": "video",
+      "video": {
+       "src": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "two content members in one part",
+   "message": {
+    "messageId": "m-b2",
+    "role": "ROLE_USER",
+    "parts": [
+     {
+      "text": "a",
+      "data": {}
+     }
+    ]
+   }
+  },
+  {
+   "why": "a role that is not the caller's",
+   "message": {
+    "messageId": "m-b3",
+    "role": "ROLE_AGENT",
+    "parts": [
+     {
+      "text": "a"
+     }
+    ]
+   }
+  },
+  {
+   "why": "a 0.3 role name",
+   "message": {
+    "messageId": "m-b4",
+    "role": "user",
+    "parts": [
+     {
+      "text": "a"
+     }
+    ]
+   }
+  },
+  {
+   "why": "no parts",
+   "message": {
+    "messageId": "m-b5",
+    "role": "ROLE_USER",
+    "parts": []
+   }
+  },
+  {
+   "why": "no message id",
+   "message": {
+    "role": "ROLE_USER",
+    "parts": [
+     {
+      "text": "a"
+     }
+    ]
+   }
+  },
+  {
+   "why": "raw that is not base64",
+   "message": {
+    "messageId": "m-b7",
+    "role": "ROLE_USER",
+    "parts": [
+     {
+      "raw": "***"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -73,7 +73,8 @@ STORE_CAP = 32 * 1024 * 1024          # a store larger than this is not read who
 ROLL_AT = 2 * 1024 * 1024             # N04's review: a store past this rolls (see the module's note)
 PER_BEAT_SETTING = "WS_JOBS_PER_BEAT"
 PER_BEAT_DEFAULT, PER_BEAT_MOST = 1, 8
-ROWS = ("enqueue", "claim", "renew", "finish", "fail", "expire", "held", "repair", "roll")
+ROWS = ("enqueue", "claim", "renew", "finish", "fail", "expire", "held", "repair", "roll", "cancel")
+CANCELLED = "cancelled: "
 NO_RUNNER = "no runner registered"
 STOPPED = "stopped by the Owner"
 
@@ -143,7 +144,26 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  dispatches an intent twice); no model (tokens None); its switch the Owner's, off: a person starts it
     "mcp_call": _kind("auto_mcp_call", "one outbound MCP call a person approved, dispatched at most once (W2905)",
                       dict(_limits(120, None, 1, 16), retries=0), phases=ALL_PHASES),
+    #  W3304 (AP-05, merged round G19; P17.5) - the agent protocols' work, each admitted by agentic_core/interop/admit.py
+    #  (the one admission order) and carrying its delegation id as its commission id. Every switch OFF, with no runner
+    #  in this round (each fails "no runner registered"); attempts capped at 3 (retries 2); no exactly-once claim: a
+    #  protocol's effects are keyed upserts. A revocation or a scoped stop cancels them (cancel(), below)
+    "a2a.task": _kind("auto_a2a_task", "an A2A task a person's root delegation admits (W3307)",
+                      dict(_limits(600, None, 20, 64), retries=2), phases=ALL_PHASES),
+    "a2a.push": _kind("auto_a2a_push", "an A2A push notification to a loopback peer (W3309)",
+                      dict(_limits(60, None, 1, 4), retries=2), phases=ALL_PHASES),
+    "agui.run": _kind("auto_agui_run", "an AG-UI run (W3313)", dict(_limits(600, None, 20, 64), retries=2),
+                      phases=ALL_PHASES),
+    "acp.turn": _kind("auto_acp_turn", "an ACP session's turn (W3322)", dict(_limits(600, None, 20, 64), retries=2),
+                      phases=ALL_PHASES),
+    "commerce.op": _kind("auto_commerce_op", "an Agentic Commerce operation, synthetic money only (W3325)",
+                         dict(_limits(120, None, 5, 16), retries=2), phases=ALL_PHASES),
+    "ap2.flow": _kind("auto_ap2_flow", "an AP2 mandate flow on test trust roots (W3328)",
+                      dict(_limits(120, None, 5, 16), retries=2), phases=ALL_PHASES),
 }
+#  W3304 - each protocol job kind's namespace in docs/PROTOCOL_REGISTER.json (the scoped stop reads it)
+PROTOCOL_KINDS = {"a2a.task": "A2A", "a2a.push": "A2A", "agui.run": "AG_UI", "acp.turn": "ACP_CLIENT",
+                  "commerce.op": "ACP_COMMERCE", "ap2.flow": "AP2"}
 SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
 
@@ -371,6 +391,10 @@ def fold(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
                      **({"ended_at": r.get("at")} if r.get("to") == "abandoned" else {}))
         elif kind == "held" and j["state"] == "queued":
             j["held"] = r.get("reason")
+        elif kind == "cancel" and j["state"] in ("queued", "leased"):
+            #  W3304 - a revocation or a scoped stop: the job ends failed, whoever holds its lease (the holder's next
+            #  renew or finish is refused: it no longer holds a lease)
+            j.update(state="failed", reason=r.get("reason"), ended_at=r.get("at"), lease=None, held=None)
     return jobs
 
 
@@ -667,6 +691,25 @@ def fail(job: Dict[str, Any], reason: str, holder: Optional[Dict[str, Any]] = No
                         {"row": "fail", "reason": str(reason or "no reason given")[:300]}, now)
 
 
+def cancel(job_ids: Iterable[str], reason: str, now: Optional[datetime.datetime] = None) -> List[str]:
+    """W3304 (AP-05) - end these jobs at once, queued or leased (a revoked delegation or a scoped stop): one "cancel" row
+    each, under the lock, the job then failed with CANCELLED + the reason. A job already ended is left as it is.
+    Returns the ids cancelled."""
+    want = {str(j) for j in job_ids}
+    if not want:
+        return []
+    at = instant(now or utc_now())
+    out: List[str] = []
+    with locked():
+        rows = read_rows()
+        for j in fold(rows).values():
+            if j["id"] in want and j["state"] in ("queued", "leased"):
+                _append({"row": "cancel", "job": j["id"], "at": iso(at),
+                         "reason": (CANCELLED + str(reason or "no reason given"))[:300]})
+                out.append(j["id"])
+    return out
+
+
 def listing(limit: int = 200) -> Dict[str, Any]:
     """The jobs and their leases, newest first, with a count by state. ValueError for a store not read whole."""
     with locked():
@@ -749,6 +792,12 @@ class Checkpoint:
             raise JobStopped("tokens")
         if lim.get("tool_calls") is not None and self.tool_calls > lim["tool_calls"]:
             raise JobStopped("tool_calls")
+        if self.job.get("kind") in PROTOCOL_KINDS:
+            #  W3303 (AP-04) - a protocol job's delegation chain and its stop read at EVERY checkpoint, never cached
+            from agentic_core.interop import delegation as _d3303
+            why = _d3303.job_refusal(self.job)
+            if why:
+                raise JobStopped(why)
         lease = self.job.get("lease") or {}
         left = instant(lease.get("expires_at")) - utc_now() if lease.get("expires_at") else None
         if left is not None and left.total_seconds() < LEASE_MARGIN_SECONDS:

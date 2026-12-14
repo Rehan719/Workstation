@@ -1,0 +1,27 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Jorvelle Notrealton
+N:Notrealton;Jorvelle;;;
+EMAIL;TYPE=INTERNET:jorvelle.notrealton@example.com
+TEL;TYPE=CELL:07700 900183
+ORG:Placeholt Prints Ltd (made up)
+NOTE:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Kestra Testerton
+N:Testerton;Kestra;;;
+EMAIL;TYPE=INTERNET:kestra.testerton@example.org
+TEL;TYPE=CELL:07700 900190
+ORG:Exampleson Logistics Ltd (made up)
+NOTE:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Lunetta Inventley
+N:Inventley;Lunetta;;;
+EMAIL;TYPE=INTERNET:lunetta.inventley@example.net
+TEL;TYPE=CELL:07700 900197
+ORG:Notrealton Gardens Ltd (made up)
+NOTE:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+END:VCARD

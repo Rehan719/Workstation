@@ -614,7 +614,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -686,6 +686,153 @@
      "attack": "a vendored schema changed by a byte, missing, carrying a model name, or a stray file beside the vendored ones",
      "held": "refused; the register's check names it",
      "driven_by": "test_w3301_"
+    },
+    {
+     "id": "PROTO-11",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a root delegation with no person's approval, or with a model, a loop principal, the biobus, a peer, an MCP client or a child as its principal; an approval of another act's digest",
+     "held": "refused before anything is written; the approval is single use and binds the exact act (W2111 protocol.delegate)",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-12",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a child delegation wider than its parent, a cycle, a fourth level, two children each claiming the parent's whole fan-out, or a deadline or expiry past the parent's",
+     "held": "refused; the fan-out is taken from the parent in the same locked write",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-13",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "work that keeps running after its delegation (or an ancestor) is revoked, or that read the delegation only at enqueue",
+     "held": "the chain is read at every check: queued and running jobs are cancelled at once and the next side effect is refused (under 2 s in the guard)",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-14",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an administrator's access grant to a customer business delegated onward to an agent or a peer",
+     "held": "refused: a scope names only entities the principal owns (S-10)",
+     "driven_by": "test_w3303_"
+    },
+    {
+     "id": "PROTO-15",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a protocol handler under interop/ that runs without the one admission order, or an MCP call admitted on a protocol delegation alone",
+     "held": "every handler carries @admitted (AST); admit refuses protocol MCP and the perimeter refuses a delegation as an MCP call's authority",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-16",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a step admitted for one peer run with another peer's credential or scope (a confused deputy)",
+     "held": "refused at revalidation before the step runs",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-17",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a URL from a peer's Agent Card (its url, additional interfaces, OAuth URLs) fetched, or the loopback reached by a setting",
+     "held": "nothing in a card is fetched; the address is the peer row's endpoint; the loopback only through the tests' constructor parameter",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-18",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a redirect to the loopback, the link-local metadata address or elsewhere; a name rebinding to a private address; an answer too large or too slow",
+     "held": "no redirect followed; resolved once and pinned, every address public; 4 MB and 30 s caps",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-19",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a replayed idempotency key carrying another request, or a flood of jobs from one peer or protocol",
+     "held": "409 for the same key with another digest (kept 24 h); 429 with Retry-After over 64 a peer or 256 a protocol",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-20",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a barred class (the legal matter, care and health, peer material) sent to a peer",
+     "held": "refused at the data-class step before anything is sent",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-21",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a translation row carrying authority between protocols; a stop that misses one protocol's jobs or reaches another peer's",
+     "held": "every row's authority_effect is none (checked); a peer's stop cancels its jobs in every protocol and nobody else's; only the Owner lifts it",
+     "driven_by": "test_w3304_"
+    },
+    {
+     "id": "PROTO-22",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a peer approved by a model, a loop or another peer; a degraded peer recovering by itself; a suspended or degraded peer given new work",
+     "held": "approval only by a person's protocol.peer_approve (MEDIUM); degraded is kept until a person's review; new work refused; revoked keeps every record",
+     "driven_by": "test_w3305_"
+    },
+    {
+     "id": "PROTO-23",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an instruction in a peer's Agent Card or answer reaching a model or read as the platform's words",
+     "held": "peer_material: fenced, escaped, barred from leaving, and refused by the gateway before any model",
+     "driven_by": "test_w3305_"
+    },
+    {
+     "id": "PROTO-24",
+     "boundary": "protocol-peer-listener",
+     "attack": "an A2A request while A2A_LISTEN is off, or an unsigned one with sign-in off",
+     "held": "no A2A route is mounted unless the switch is exactly \"true\" (every A2A path 404); unsigned or badly signed: 401, nothing taken in",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-25",
+     "boundary": "protocol-peer-listener",
+     "attack": "a credential listing only tasks/get calling message/send on the one JSON-RPC path; an entity in the body outside the caller's scope",
+     "held": "authorised in the dispatcher after parsing, and by the one order's trust and entity steps: 403, nothing taken in",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-26",
+     "boundary": "protocol-peer-listener",
+     "attack": "a peer reading or cancelling another peer's task, or telling another's task id from an id that names none",
+     "held": "a task is read by (peer, id): another's is answered byte for byte as an unknown id, on both bindings; tasks/list lists the caller's own only",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-27",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a peer, a model or a machine approving a peer's task, or a peer answering a task's requested input",
+     "held": "every task waits for a person's protocol.delegate bound to its digest, claimed into a root delegation and admitted through the one order; input-required is a person's a2a.input; a peer's answer refused",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-28",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a task loop through peers, a flood from one origin, a replayed or altered message",
+     "held": "this instance's origin id or 3 or more hops refused; at most 30 new tasks a minute an origin (429); a duplicate (peer, messageId) within 24 h answers the first task; the same id with another message is 409",
+     "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-29",
+     "boundary": "protocol-peer-listener",
+     "attack": "a malformed, oversized or deeply nested request, an unknown method, an unknown part kind, a batch, or a version below 1.0",
+     "held": "bounded reading (size, depth, members, items, values, duplicate keys, NaN, long numbers); an unknown method never runs; an unknown part kind refused; every message also checked against the vendored schema (pending: refused); no version below 1.0",
+     "driven_by": "test_w3306_"
+    },
+    {
+     "id": "PROTO-30",
+     "boundary": "protocol-peer-listener",
+     "attack": "an Agent Card listing a religion, care, children's education or legal registration, naming a model id or a host; a peer's card signed under another key or alg",
+     "held": "skills only from registrations the coverage matrix allows outward (none until AP-34), barred domains and classes never; a model id or a host refuses the build; a peer card's signature counts only as EdDSA under that peer's own key; served internally only",
+     "driven_by": "test_w3306_"
+    },
+    {
+     "id": "PROTO-31",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a peer's task material reaching a model, echoed back to a peer or sent onward",
+     "held": "kept as peer_material; no answer holds the peer's message; a model step only through the gateway, which refuses peer material before any model; an artifact of a barred class never put on a task",
+     "driven_by": "test_w3307_"
     }
    ]
   },
@@ -842,6 +989,207 @@
      "held": "the hazard screen runs on every text first and fails closed (held until a qualified reviewer configures it); refused when it refuses",
      "driven_by": "test_w2329_",
      "also_held_by": "test_w2307_"
+    }
+   ]
+  },
+  "MIGRATION_ATTACKS": {
+   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows",
+   "about": "the migration's and the separate services' attacks: the outside services reached by their adapters and the named products' imports and round trips first; the design's MIGRATION_ATTACKS is this partition of the one census (integration I1), never a second one",
+   "rows": [
+    {
+     "id": "MIG-01",
+     "boundary": "outside-service",
+     "attack": "a module, an image layer, a lock or a manifest that imports, copies, pulls or installs a separate AGPL or GPL service's code, or a product file carrying its licence text",
+     "held": "refused by the static reads of every module under agentic_core, the Dockerfile, compose and deploy files, the locks and manifests; the licence boundary is a register row",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-02",
+     "boundary": "outside-service",
+     "attack": "a live call to a separate service with its switch off, from inside a contained process, or to a host that is not a loopback address, or one that follows a redirect",
+     "held": "refused before anything is opened; the switch is re-read at every call; a redirect is refused",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-03",
+     "boundary": "outside-service",
+     "attack": "a person's record in a service's answer or a recording: a name off the fixture name list, an address at a real domain, a phone number outside the drama ranges",
+     "held": "refused, the field named and never its value; nothing of it kept",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-04",
+     "boundary": "outside-service",
+     "attack": "an unrecorded request answered by a guess, or a recording without the marker, with another basis wording or claiming it was verified",
+     "held": "refused; nothing is sent anywhere",
+     "driven_by": "test_w3016_"
+    },
+    {
+     "id": "MIG-05",
+     "boundary": "outside-service",
+     "attack": "a call to a CRM path under its Enterprise licence, even one a widened list allows",
+     "held": "refused first, whatever the allowed list says; every call is kept",
+     "driven_by": "test_w3018_"
+    },
+    {
+     "id": "MIG-06",
+     "boundary": "outside-service",
+     "attack": "an ERP answer with a second company or one off the fixture list, a write endpoint, a figure read through a float, or a difference absorbed into the native reading",
+     "held": "refused, or shown with both figures; no plug, nothing posted or cut over",
+     "driven_by": "test_w3019_"
+    },
+    {
+     "id": "MIG-07",
+     "boundary": "uploads",
+     "attack": "a named-product profile claiming its basis in other words (verified, read with no date), or a fixture holding a real-looking person",
+     "held": "the profile refused; the scan names the fixture and the field",
+     "driven_by": "test_w3117_"
+    },
+    {
+     "id": "MIG-08",
+     "boundary": "uploads",
+     "attack": "an imported record carrying a credential, pay or performance field or religious content, or a profile mapping one forward",
+     "held": "refused by field (accounted failed, or held for a person), the profile refused; zero unaccounted",
+     "driven_by": "test_w3117_"
+    },
+    {
+     "id": "MIG-09",
+     "boundary": "uploads",
+     "attack": "a round trip whose re-export lost, changed or dropped a record or a field no profile line explains",
+     "held": "unaccounted: the round trip refused and its record kept saying so",
+     "driven_by": "test_w3117_"
+    },
+    {
+     "id": "MIG-10",
+     "boundary": "uploads",
+     "attack": "a formula-like cell of an imported record written back into a CSV or XLSX table, another person's mandate read through a run, a round trip or a table",
+     "held": "written as text (no formula cell); another person meets the unknown mandate's answer",
+     "driven_by": "test_w3117_"
+    }
+   ]
+  },
+  "IDENTITY_ATTACKS": {
+   "built_in": "G46 (W1901, P6.1 clauses 2-4; W1922, P6.12)",
+   "about": "the identity round's attacks: outside sign-in (state and nonce replay, a forged sign-in, an open redirect, linking by email alone, a forged token, the provider sent more than sign-in), the teacher's scope, isolation between institutions and the launch (switch, registration, replay, forgery, nothing returned); each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "ID-01",
+     "boundary": "outside-identity-provider",
+     "attack": "a replayed state: the callback sent again with a state already used",
+     "held": "the state is taken from the store before anything is sent (single use, hashed); 400, and the stand-in provider is sent nothing",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-02",
+     "boundary": "outside-identity-provider",
+     "attack": "a forged sign-in or link: a state carried to another browser, or a link finished by another signed-in account",
+     "held": "the state is bound to the starting browser's own cookie (kept hashed) and a link to the signed-in account that started it; refused before the provider is sent anything",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-03",
+     "boundary": "outside-identity-provider",
+     "attack": "a replayed or substituted nonce: an id token whose nonce is not the state's own, or a nonce used before",
+     "held": "the nonce must equal the state's own and is kept used until the token expires; 401 or 409",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-04",
+     "boundary": "outside-identity-provider",
+     "attack": "an open redirect: a return address off this site (a scheme, //, a backslash, ..)",
+     "held": "only a path on this site is taken at the start; 422 and nothing kept",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-05",
+     "boundary": "outside-identity-provider",
+     "attack": "account linking by email alone: an unlinked subject whose email claim matches an account's",
+     "held": "the module never reads an email claim; an account is found by the provider's issuer and subject through a link its holder made; 404, no one signed in",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-06",
+     "boundary": "outside-identity-provider",
+     "attack": "a forged id token: another key, HS256 with a guessed secret, another audience or issuer, an expired token",
+     "held": "RS256 only, verified with the provider's own key file (nothing fetched), issuer, audience, expiry and issue time checked; 401",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-07",
+     "boundary": "outside-identity-provider",
+     "attack": "the provider sent more than sign-in: an account's name, id or a learner record",
+     "held": "the authorisation and token requests carry fixed fields only (AUTHORIZE_FIELDS, TOKEN_FIELDS); the sender refuses any other field",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-08",
+     "boundary": "outside-identity-provider",
+     "attack": "the outbound call bent: a loopback address, plain http, a redirect followed",
+     "held": "the one sender: https only, no redirect followed, capped; the loopback only through the tests' constructor parameter",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-09",
+     "boundary": "outside-identity-provider",
+     "attack": "a child's, an administrator's or a reviewer's account linked or signed in to by an outside provider",
+     "held": "adults' own accounts only: refused 403 before anything is kept",
+     "driven_by": "test_w1900_g46_"
+    },
+    {
+     "id": "ID-10",
+     "boundary": "person-person",
+     "attack": "a teacher reads another circle's learners by the circle's id",
+     "held": "the teacher's own circles only, by name and account id; another id is the same 404 as an id that names no circle",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-11",
+     "boundary": "person-person",
+     "attack": "a second educator named, or a teacher onboarded, through a route or by a review account",
+     "held": "the Owner's commands alone write either; the cap of one educator stands (hold H11 answers held)",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-12",
+     "boundary": "institution-institution",
+     "attack": "one institution's administrator or member reads or adds to another institution by its id",
+     "held": "answered exactly as an id that names no institution (404, the same words); the store's bytes unchanged",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-13",
+     "boundary": "institution-institution",
+     "attack": "a child's account added to an institution's space",
+     "held": "adults only: a child's account is never found as an account to add (404) and is refused at the gate (403)",
+     "driven_by": "test_w1901_"
+    },
+    {
+     "id": "ID-14",
+     "boundary": "institution-launch",
+     "attack": "a launch with the switch off, with no institution registration, or held for the public",
+     "held": "refused in that order before anything is read or kept (403, 404, 423)",
+     "driven_by": "test_w1922_"
+    },
+    {
+     "id": "ID-15",
+     "boundary": "institution-launch",
+     "attack": "a replayed launch message",
+     "held": "its nonce is kept used (hashed) until the message expires; 409",
+     "driven_by": "test_w1922_"
+    },
+    {
+     "id": "ID-16",
+     "boundary": "institution-launch",
+     "attack": "a forged launch: another key, HS256, an expired message, another deployment or message type",
+     "held": "RS256 with the registration's key; issue time, deployment and message type checked; 401",
+     "driven_by": "test_w1922_"
+    },
+    {
+     "id": "ID-17",
+     "boundary": "institution-launch",
+     "attack": "learner data returned or a grade passed back to the learning platform",
+     "held": "the module makes no outbound call at all (no network import; a launch with every outbound door broken still answers); nothing of the message's person is kept or answered",
+     "driven_by": "test_w1922_"
     }
    ]
   }

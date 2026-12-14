@@ -8,6 +8,10 @@
                                                                            public key is kept
   python -m agentic_core.interop key revoke PEER_ID KEY_ID
   python -m agentic_core.interop listen --main-host H [--host H] [--port P] [--main-port P]
+  python -m agentic_core.interop peers assess|review|suspend|retire PEER_ID      W3305 (G19): a person's trust move
+  python -m agentic_core.interop peers endpoint PEER_ID https HOST PORT        the one endpoint a peer is reached at
+  python -m agentic_core.interop stop all|peer:ID|protocol:NAME|entity:ID      W3304 (G19): the scoped stop
+  python -m agentic_core.interop lift STOP_ID                                  the Owner lifts a stop
 
 Every command refuses inside a contained process (contain.contained), inside an agent session, and unless stdin,
 stdout and stderr are one terminal (G03's grants.terminal_refusal, reused); every command that changes the list
@@ -24,7 +28,8 @@ from typing import Callable, List, Optional
 USAGE = ("usage: python -m agentic_core.interop peers add --label L --kind protocol_peer|mcp_client --protocols P[,P] "
          "[--entities E[,E]] [--methods M[,M]] [--account NAME] | peers list | peers revoke PEER_ID | key issue "
          "PEER_ID [--days N] [--rotate] | key revoke PEER_ID KEY_ID | listen --main-host H [--host H] [--port P] "
-         "[--main-port P]")
+         "[--main-port P] | peers assess|review|suspend|retire PEER_ID | peers endpoint PEER_ID https HOST PORT | "
+         "stop SCOPE | lift STOP_ID")
 REFUSE_CONTAINED = "interop: refused: the Owner's commands never run inside a contained process"
 REFUSE_PHRASE = "interop: refused: the confirmation phrase was not typed as shown; nothing was changed"
 
@@ -98,8 +103,67 @@ def _peers(args: List[str]) -> int:
             return 2
         print("revoked: its next request is refused; nothing was deleted")
         return 0
+    if sub in TRUST_MOVES and len(rest) == 1:
+        if not _confirm(f"{sub} {rest[0]}"):
+            print(REFUSE_PHRASE, file=sys.stderr)
+            return 2
+        by = {"decided_by_kind": "person", "decided_by": peers.MADE_BY}
+        try:
+            rec = peers.transition(rest[0], TRUST_MOVES[sub], by=by, why=f"the Owner's {sub} at the terminal")
+        except peers.Refused as r:
+            print("interop: " + str(r), file=sys.stderr)
+            return 2
+        print(f"{rec['id']} is {peers.state_of(rec)}; nothing was deleted")
+        return 0
+    if sub == "endpoint" and len(rest) == 4:
+        if not _confirm(f"endpoint {rest[0]}"):
+            print(REFUSE_PHRASE, file=sys.stderr)
+            return 2
+        try:
+            peers.set_endpoint(rest[0], rest[1], rest[2], int(rest[3]) if rest[3].isdigit() else 0)
+        except peers.Refused as r:
+            print("interop: " + str(r), file=sys.stderr)
+            return 2
+        print("endpoint recorded: the peer is reached there only, never at an address its card names")
+        return 0
     print(USAGE, file=sys.stderr)
     return 2
+
+
+TRUST_MOVES = {"assess": "assessed", "review": "approved", "suspend": "suspended", "retire": "revoked"}
+
+
+def _stop(args: List[str]) -> int:
+    from agentic_core.interop import stop
+    if len(args) != 1:
+        print(USAGE, file=sys.stderr)
+        return 2
+    try:
+        stop.parse(args[0])
+    except stop.Refused as r:
+        print("interop: " + str(r), file=sys.stderr)
+        return 2
+    out = stop.stop(args[0], by="the Owner at the terminal")
+    print(f"stopped {args[0]} ({out['stop']['id']}): {len(out['revoked'])} delegation(s) revoked, "
+          f"{len(out['cancelled'])} job(s) cancelled; only the Owner lifts it")
+    return 0
+
+
+def _lift(args: List[str]) -> int:
+    from agentic_core.interop import stop
+    if len(args) != 1:
+        print(USAGE, file=sys.stderr)
+        return 2
+    if not _confirm(f"lift {args[0]}"):
+        print(REFUSE_PHRASE, file=sys.stderr)
+        return 2
+    try:
+        stop.lift(args[0], by="the Owner at the terminal")
+    except stop.Refused as r:
+        print("interop: " + str(r), file=sys.stderr)
+        return 2
+    print("lifted: what the stop revoked stays revoked; a person approves again")
+    return 0
 
 
 def _key(args: List[str]) -> int:
@@ -167,6 +231,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _key(rest)
     if cmd == "listen":
         return _listen(rest)
+    if cmd == "stop":
+        return _stop(rest)
+    if cmd == "lift":
+        return _lift(rest)
     print(USAGE, file=sys.stderr)
     return 2
 

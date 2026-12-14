@@ -1,0 +1,84 @@
+{
+ "profile": "confluence",
+ "product": "Confluence (space export)",
+ "kind": "knowledge",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "pages",
+   "file": "confluence/entities.xml",
+   "object_type": "page",
+   "person_fields": [
+    "creator"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "confluence-pages",
+    "version": 1,
+    "dataset": "pages",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "@id",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "title",
+      "to": "title"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "creator",
+      "to": "author"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "created",
+      "to": "created_as_stated"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "space",
+      "to": "space"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "body",
+      "to": "body"
+     },
+     {
+      "line_id": "l7",
+      "op": "drop",
+      "field": "tag",
+      "reason": "the element's name in the export"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "required",
+      "field": "title"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:de0fb8a5ce7e1e67214cc4e92ae9af2eb6c975a0ff626aff712099ddc458f117"
+   }
+  }
+ ]
+}

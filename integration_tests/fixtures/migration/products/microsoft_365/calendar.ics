@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//m365 made up by the fixture maker//EN
+X-WS-SYNTHETIC:synthetic: made up by the fixture maker from invented records, no real person, business, address or account
+BEGIN:VEVENT
+UID:m365-event-1@fixtures.example
+DTSTART:20261110T090000Z
+DTEND:20261110T093000Z
+SUMMARY:Planning call 1
+ORGANIZER;CN=Isomir Exampleson:mailto:isomir.exampleson@example.net
+LOCATION:Fixton
+END:VEVENT
+BEGIN:VEVENT
+UID:m365-event-2@fixtures.example
+DTSTART:20261111T090000Z
+DTEND:20261111T093000Z
+SUMMARY:Planning call 2
+ORGANIZER;CN=Jorvelle Notrealton:mailto:jorvelle.notrealton@example.com
+LOCATION:Placeham
+END:VEVENT
+BEGIN:VEVENT
+UID:m365-event-3@fixtures.example
+DTSTART:20261112T090000Z
+DTEND:20261112T093000Z
+SUMMARY:Planning call 3
+ORGANIZER;CN=Kestra Testerton:mailto:kestra.testerton@example.org
+LOCATION:Exampletown
+END:VEVENT
+END:VCALENDAR

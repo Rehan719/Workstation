@@ -1,0 +1,85 @@
+{
+ "profile": "quickbooks_online",
+ "product": "QuickBooks Online",
+ "kind": "accounting",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "customers",
+   "file": "quickbooks_online/customers.csv",
+   "object_type": "contact",
+   "person_fields": [
+    "Customer"
+   ],
+   "company_fields": [
+    "Company"
+   ],
+   "spec": {
+    "spec_id": "qbo-customers",
+    "version": 1,
+    "dataset": "customers",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Customer",
+      "to": "full_name"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "Company",
+      "to": "company"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "Email",
+      "to": "email"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Phone",
+      "to": "phone"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Billing City",
+      "to": "town"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "Open Balance",
+      "to": "open_balance"
+     },
+     {
+      "line_id": "l7",
+      "op": "money",
+      "field": "open_balance",
+      "currency": "GBP",
+      "to": "open_balance_minor"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "full_name"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:ff5dc44a8df7f5c02072581b960d84f1b0d7ac45ce5d4d81e4edd84f4b345ddc"
+   }
+  }
+ ],
+ "note": "the finance exports are migration/finance.py's (BM-12, G30)"
+}

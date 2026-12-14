@@ -1,0 +1,89 @@
+{
+ "profile": "sage",
+ "product": "Sage",
+ "kind": "accounting",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "customers",
+   "file": "sage/customers.csv",
+   "object_type": "contact",
+   "person_fields": [
+    "Contact Name"
+   ],
+   "company_fields": [
+    "Account Name"
+   ],
+   "spec": {
+    "spec_id": "sage-customers",
+    "version": 1,
+    "dataset": "customers",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Account Reference",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "Account Name",
+      "to": "company"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "Contact Name",
+      "to": "full_name"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Telephone",
+      "to": "phone"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Email",
+      "to": "email"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "Balance",
+      "to": "balance"
+     },
+     {
+      "line_id": "l7",
+      "op": "money",
+      "field": "balance",
+      "currency": "GBP",
+      "to": "balance_minor"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:5e72731a2a11a6b1b9fe35664fdfc730812ab51f13937c583a5cd9b152dc3ffc"
+   }
+  }
+ ],
+ "note": "with BM-13: the finance exports and the reconciliation are migration/finance.py's and reconcile.py's (G30)"
+}

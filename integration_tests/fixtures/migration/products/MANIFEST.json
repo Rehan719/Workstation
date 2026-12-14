@@ -1,0 +1,29 @@
+{
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "made_by": "integration_tests/fixtures/migration/make.py",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "files": {
+  "confluence/entities.xml": "sha256:987eedebac562b2f838e84d0707fe25768c0edca64965005e407ea2de2abe0dc",
+  "github/issues.json": "sha256:b35a5df8c9b75d7713524117a1a54ca40ce698552bc04cc96abf8ea2831624e1",
+  "google_workspace/calendar.ics": "sha256:fa55791a78234eece80d186146075a5426e6d9b35bb1fd5197503f1a6e86b227",
+  "google_workspace/contacts.vcf": "sha256:e1869caad780309d4d45b16b3ba0df24dc4917fc679f0a7214d33a79176ae136",
+  "google_workspace/mail.mbox": "sha256:e5e26ae56cc460e83caa10d3c8a1b09556d333f17802c8b12191c8d61aae9836",
+  "hubspot/contacts.csv": "sha256:04639f07a0027ac9333fbd0730a5231decbae2dbb64767d6d9600a432f71ac40",
+  "jira/issues.csv": "sha256:b8a0f79a89b625c92de6a60762f9ae21b66b21fa1eb11aea20e8b69dbd45c154",
+  "microsoft_365/calendar.ics": "sha256:77b1091f7416ea182c6f319789d3b87bd23700b8fdb4952788cc3262ef1e1f5e",
+  "microsoft_365/contacts.csv": "sha256:6a774df91c56e5101ab405eeb93b6d55dd3ff1db177c72e40a6c10c7932588bd",
+  "microsoft_365/contacts.vcf": "sha256:7c6628a7b73e3c333e1799faf11b454e41ae973c40815d37e1eeb4a210d3db90",
+  "microsoft_365/message.eml": "sha256:5c99e2fb2271ef188e4d7c6f3feb114d5d1af4858e134925ea4cdbd1c30da03f",
+  "notion/tasks.csv": "sha256:49fe924d9c7330efef72ca2c785c72da2868af49e4e88c4ed48f4acd070b783c",
+  "quickbooks_online/customers.csv": "sha256:961efce905a75c800d2adb910bc3c0e3ad58e238a75de44be19fe5dbb890343e",
+  "sage/customers.csv": "sha256:8e2f86df84ebafaa7b64f2ee1a03858bb44fa132e91519913b5b2aca554ee762",
+  "salesforce/Contact.csv": "sha256:995fd574a5cab55b69d0897be0afd67435f0af8bbaa6ad7650cc83eb59c11a9c",
+  "shopify/customers_export.csv": "sha256:a9a96eee33966242238e7219a29a51e1c8f9ff32b01f70cdf2af2bce57429bd8",
+  "slack/channels.json": "sha256:a9263b7bb8084078b964d62fb5a4445b3afd55f6717d5cfe48177a72f8342b72",
+  "slack/general/2026-11-02.json": "sha256:398434d18e88a59f4e9b5d7f59bfc28f260dc70e28845c9c8a651966f6581c8b",
+  "slack/users.json": "sha256:c79aa40230d470c1051320654b06d2b96ac05cc48225d7aa2ca6a91b00fea6a4",
+  "woocommerce/orders.csv": "sha256:ad79d8f0c0ed998ae84ecea510b315f257c065220bc6b14574b05460478c9d75",
+  "xero/contacts.csv": "sha256:1542cf4c64d87290f553fd903c287d54f419058cfe27b2567e6c2e26b47377e0"
+ }
+}

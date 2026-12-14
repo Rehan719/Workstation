@@ -62,7 +62,10 @@ KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domai
          #  G04 (V11 W2807, OS-01a W3002; I3): every locked package, and each lead the Owner's search recorded
          "library", "lead",
          #  merged round G13 (W3301, AP-02; I3): each row of the compatibility register, docs/PROTOCOL_REGISTER.json
-         "protocol")
+         "protocol",
+         #  merged round G39 (OS-07a W3016; P15.18; I3): each separate AGPL or GPL service, its licence class and the
+         #  licence boundary, read from agentic_core/adapters/service.py SERVICES
+         "outside_service")
 #  W2102 (P8.3; merged round A02) - the services ATS watches are rows of this census too, each with an operations block
 SERVICE_KINDS = ("volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 NOT_REACHED = "not reached"
@@ -642,6 +645,26 @@ def _build() -> Dict[str, Any]:
                                          f"{(proto_reg.get('statuses') or {}).get(row['status'], row['status'])}; "
                                          f"{len(row['schema_files'])} schema file(s), {pend} pending the Owner's "
                                          "sitting (1)")))
+
+    #  merged round G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019; P15.18; I3) - EACH SEPARATE SERVICE IS A ROW OF THIS
+    #  ONE REGISTER, kind outside_service: its licence as its own project states it and V11's class for those words, the
+    #  licence boundary (a separate process at a loopback address; nothing of it in this tree, the image or a lock), its
+    #  switch (off) and the endpoints its adapter may call. exists is the adapter's module; the service itself is never
+    #  here, and its live use is the Owner's
+    from agentic_core.adapters import service as outside
+    for name, svc in sorted(outside.SERVICES.items()):
+        mod = f"agentic_core/adapters/{name}.py"
+        e = _entry(f"outside_service:{name}", "outside_service", f"agentic_core.adapters.{name}",
+                   ["agentic_core/adapters/service.py#SERVICES " + name, mod],
+                   what=f"{svc.product}: a separate service reached by its adapter", exists=(ROOT / mod).is_file(),
+                   nature=NOT_CLASSIFIED,
+                   nature_basis=(f"built, off: {svc.switch} is off and the adapter runs on recorded fixtures only; "
+                                 "the live run is the Owner's (Sitting 1)"))
+        lic = cl.classify_licence(svc.licence)
+        e.update({"licence_declared": svc.licence, "licence_class": lic["class"],
+                  "licence_boundary": outside.LICENCE_BOUNDARY, "switch": svc.switch, "switch_default": "off",
+                  "endpoints": [f"{m} {p}" for m, p in svc.allowed]})
+        caps.append(e)
 
     services = _services(caps, route_rows, unread)
     #  G04 (I3) - the ONE capability register: library rows (the SBOM), lead rows (carried, validated), incumbents

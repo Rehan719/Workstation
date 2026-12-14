@@ -141,7 +141,7 @@
   },
   {
    "id": "religion",
-   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion, and the study companion over the Qur'an's text (passages selected by the platform's own model, quoted by reference, the named rendering, explanations only from approved texts), and immersive learning (the articulation view of each letter and the learner's memory palace, W1918), and the search of the sourced text and the companion on the Quran pages (a string match over the fetched text, verbatim passages with their source; the companion that points to approved material and refuses rulings, W1911)",
+   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion, and the study companion over the Qur'an's text (passages selected by the platform's own model, quoted by reference, the named rendering, explanations only from approved texts), and immersive learning (the articulation view of each letter and the learner's memory palace, W1918), and the search of the sourced text and the companion on the Quran pages (a string match over the fetched text, verbatim passages with their source; the companion that points to approved material and refuses rulings, W1911), and reflection and worship for adults (scholar-approved prompts, an adult's private writing, the Fitrah aid in the learner's own words, prayer times calculated on the device, the private deeds log, duas and ayat by topic from a licensed source, rights and relationships guidance as approved texts; G50)",
    "modules": [
     "agentic_core.api.religion",
     "agentic_core.religious_domain.api",
@@ -155,7 +155,10 @@
     "agentic_core.religious_domain.immersive",
     "agentic_core.religious_domain.immersive.articulation",
     "agentic_core.religious_domain.immersive.palace",
-    "agentic_core.religious_domain.sourced_search"
+    "agentic_core.religious_domain.sourced_search",
+    "agentic_core.religious_domain.reflection.routes",
+    "agentic_core.api.qep_identity",
+    "agentic_core.integrations.lti_launch"
    ],
    "pages": []
   },
@@ -292,13 +295,14 @@
   },
   {
    "id": "fabric-and-operations",
-   "holds": "the resource fabric, operations, management systems and digital twins",
+   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26)",
    "modules": [
     "agentic_core.api.resource_fabric",
     "agentic_core.api.operational_excellence",
     "agentic_core.api.management_systems",
     "agentic_core.api.digital_twin",
-    "agentic_core.api.mesh"
+    "agentic_core.api.mesh",
+    "agentic_core.api.agent_card"
    ],
    "pages": []
   },
@@ -352,7 +356,8 @@
     "agentic_core.auth.invite",
     "agentic_core.auth.second_factor",
     "agentic_core.api.qep_admin",
-    "agentic_core.api.appearance"
+    "agentic_core.api.appearance",
+    "agentic_core.auth.outside_signin"
    ],
    "pages": [
     "./pages",

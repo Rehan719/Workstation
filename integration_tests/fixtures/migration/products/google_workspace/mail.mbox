@@ -1,0 +1,36 @@
+From hollan.samplewood@example.org Mon Nov  2 09:00:00 2026
+From: Hollan Samplewood <hollan.samplewood@example.org>
+To: Isomir Exampleson <isomir.exampleson@example.net>
+Subject: Delivery schedule 1
+Date: Mon, 02 Nov 2026 09:00:00 +0000
+Message-ID: <gw-1@fixtures.example>
+X-WS-Synthetic: synthetic: made up by the fixture maker from invented records; no real person, business, address or account
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello Isomir, the order for Mockridge Cycles Ltd (made up) is ready on day 2.
+
+From isomir.exampleson@example.net Mon Nov  3 09:00:00 2026
+From: Isomir Exampleson <isomir.exampleson@example.net>
+To: Jorvelle Notrealton <jorvelle.notrealton@example.com>
+Subject: Delivery schedule 2
+Date: Mon, 03 Nov 2026 09:00:00 +0000
+Message-ID: <gw-2@fixtures.example>
+X-WS-Synthetic: synthetic: made up by the fixture maker from invented records; no real person, business, address or account
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello Jorvelle, the order for Fixtureby Foods Ltd (made up) is ready on day 3.
+
+From jorvelle.notrealton@example.com Mon Nov  4 09:00:00 2026
+From: Jorvelle Notrealton <jorvelle.notrealton@example.com>
+To: Kestra Testerton <kestra.testerton@example.org>
+Subject: Delivery schedule 3
+Date: Mon, 04 Nov 2026 09:00:00 +0000
+Message-ID: <gw-3@fixtures.example>
+X-WS-Synthetic: synthetic: made up by the fixture maker from invented records; no real person, business, address or account
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello Kestra, the order for Placeholt Prints Ltd (made up) is ready on day 4.
+

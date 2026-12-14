@@ -36,7 +36,14 @@ POSIX = os.name == "posix"
 SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
             "SOLE_TRADER_PACK_ENABLED", "MCP_CLIENT",
             #  W3302 (AP-03; merged round G13): the protocol listeners' switches, off at launch (OD-P3, decision C13)
-            "A2A_LISTEN", "AGUI_LISTEN")
+            "A2A_LISTEN", "AGUI_LISTEN",
+            #  W3304 (AP-05; merged round G19): the one switch for anything sent to an agent-protocol peer, off
+            "PEER_OUTBOUND",
+            #  merged round G39 (OS-07a W3016, P15.18): each separate service's switch, off (agentic_core/adapters/
+            #  service.py SERVICES; starting a service is the Owner's act at Sitting 1)
+            "SERVICE_TWENTY", "SERVICE_ERPNEXT",
+            #  G46 (P6.1 clause 2, P6.12): outside sign-in and an institution's launch, each off by default
+            "OUTSIDE_SIGNIN_ENABLED", "QEP_LAUNCH_ENABLED")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 

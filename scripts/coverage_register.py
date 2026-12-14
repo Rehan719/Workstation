@@ -41,7 +41,10 @@ def load(path=None):
 
 
 def tests_in_suite(suite=None):
-    return set(re.findall(r"(?m)^def (test_\w+)\(", (suite or SUITE).read_text(encoding="utf-8")))
+    """The tests a row may name: the spine's, and (G46, 2026-12-13) a merged round's own test file's (test_g*.py), so a
+    round's journey names the guard it lands with. A suite passed in is read alone."""
+    files = [suite] if suite else [SUITE, *sorted(SUITE.parent.glob("test_g*.py"))]
+    return set(t for f in files for t in re.findall(r"(?m)^def (test_\w+)\(", f.read_text(encoding="utf-8")))
 
 
 def check(d, suite_tests=None):
