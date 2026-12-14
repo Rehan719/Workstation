@@ -269,6 +269,26 @@ async def console_actions(user: dict | None = Depends(require_console_admin)) ->
                       "a line.")}
 
 
+@router.get("/identity")
+async def console_identity(user: dict | None = Depends(require_console_admin)) -> Dict[str, Any]:
+    """G46 (W1901, P6.1 clauses 3-4) - each teacher's onboarding record (who named them and on what basis, in the
+    Owner's words) and each institution's name, administrator and counts (no member's name). Reads only: a teacher is
+    onboarded and an institution made by the Owner's own commands on the machine, never here."""
+    from agentic_core.religious_domain import institutions as _in46, teachers as _te46
+    if user is None:
+        return {"auth_enabled": False, "teachers": [], "institutions": [], "said": SIGN_IN_OFF}
+    if not isinstance(user, dict):
+        raise HTTPException(status_code=403, detail=NOT_AN_ADMIN)
+    try:
+        teachers, insts = _te46.admin_list(), _in46.admin_list()
+    except (_te46.Refusal, _in46.Refusal) as r:
+        raise HTTPException(status_code=r.status, detail=r.detail)
+    return {**_console_said(user), "teachers": teachers, "institutions": insts,
+            "second_educator": _te46.second_educator(user),
+            "basis": ("Reads only: a teacher's onboarding is recorded, and an institution made, by the Owner's own "
+                      "commands on the machine; nothing here names, makes or removes either.")}
+
+
 @router.get("/settings")
 async def console_settings(user: dict | None = Depends(require_console_admin)) -> Dict[str, Any]:
     """The platform's settings: a fixed list of keys, each with its value (None when not set)."""

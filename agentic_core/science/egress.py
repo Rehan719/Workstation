@@ -706,6 +706,12 @@ def request(provider: str, operation: str, params: Dict[str, Any], priority: str
             raise Refusal("refused", "a request is interactive or scheduled")
         if not retrieval_on():
             raise Refusal("refused", OFF)
+        #  W3304 (G19, integration I5) - the one admission order's outbound rule: the Owner's stop of all outward
+        #  protocol work (interop/stop.py, scope "all") stops this gate too
+        from agentic_core.interop import admit as _admit3304
+        _why3304 = _admit3304.outbound_refusal()
+        if _why3304:
+            raise Refusal("refused", _why3304)
         who = _who(user, principal, priority)
         from agentic_core.auth import core as _core
         if isinstance(who, dict) and _core.is_child_account(who):
@@ -931,3 +937,148 @@ def status() -> Dict[str, Any]:
                      "from AI_ALLOW_" + "EXTERNAL; each provider also needs the Owner's dated decision and a current "
                      "terms row"),
             "providers": providers, "memory": STATUS_ON_RESTART}
+
+
+# ── W3304 (AP-05, P17.5; merged round G19): THE OUTBOUND PEER SENDER, through this one gate ─────────────────────────
+#  Integration I5: every outbound HTTP to an agent-protocol peer leaves here, after agentic_core/interop/admit.py's one
+#  admission order, and nowhere else. PeerSender.send takes ONLY an Admitted (outbound) and revalidates it immediately
+#  BEFORE anything is sent (the stop, the peer's trust, the delegation and its approval read again). The address is the
+#  peer row's endpoint (scheme, host, port) EXACTLY: a caller passes a path, never a URL, so a URL a peer's Agent Card
+#  declares (its url, additional interfaces, OAuth token and authorization URLs, icon and documentation URLs) is never
+#  fetched (card_refusal refuses a card naming another endpoint; nothing follows it). The host is a DNS name resolved
+#  ONCE here (public_addresses: every address public; a private, loopback, link-local or metadata address refused, so a
+#  rebinding name is refused) and the connection pinned to the first address with TLS checked against the name; no
+#  redirect is ever followed (a 3xx is refused, so nothing leaves the row); the answer is capped at PEER_CAP (4 MB) and
+#  PEER_SECONDS (30 s), read raw (identity encoding only), and is peer_material (agentic_core/ai/data_class.py).
+#  THE LOOPBACK (the literal 127.0.0.1 or ::1 only, interop/admit.LOOPBACK) is allowed ONLY through the constructor's
+#  loopback_for_tests, which only the tests pass (an AST guard: no environment variable or setting enables it), so
+#  production never reaches a local unauthenticated service. Nothing here is called in this tree outside the tests: no
+#  peer is operational (its PERMITTED_USE row waits for P17.38) and PEER_OUTBOUND is off.
+PEER_CAP = 4 * 1024 * 1024
+PEER_SECONDS = 30.0
+_PEER_PATH = re.compile(r"/(?!/)[A-Za-z0-9._~!$&'()*+,;=:%/-]{0,511}")
+CARD_URL_KEYS = ("url", "tokenUrl", "authorizationUrl", "refreshUrl", "iconUrl", "documentationUrl",
+                 "openIdConnectUrl")
+
+
+def _endpoint_of(row: Any) -> Optional[Tuple[str, str, int]]:
+    ep = (row or {}).get("endpoint") if isinstance(row, dict) else None
+    if not isinstance(ep, dict):
+        return None
+    s, h, p = ep.get("scheme"), ep.get("host"), ep.get("port")
+    if s not in ("https", "http") or not isinstance(h, str) or isinstance(p, bool) or not isinstance(p, int) \
+            or not 1 <= p <= 65535:
+        return None
+    return s, h.lower(), p
+
+
+def _card_urls(v: Any, key: str = "") -> list:
+    if isinstance(v, dict):
+        return [u for k, x in v.items() for u in _card_urls(x, str(k))]
+    if isinstance(v, list):
+        return [u for x in v for u in _card_urls(x, key)]
+    return [v] if isinstance(v, str) and (key in CARD_URL_KEYS or "://" in v) else []
+
+
+def card_refusal(card: Any, row: Any) -> Optional[str]:
+    """S-6: a peer's Agent Card naming any endpoint other than its row's (scheme, host, port) is refused, never
+    followed; nothing in a card is ever fetched, the row's own endpoint included."""
+    ep = _endpoint_of(row)
+    if ep is None:
+        return "refused: the peer row names no endpoint"
+    for u in _card_urls(card):
+        try:
+            x = httpx.URL(u)
+            port = x.port or (443 if x.scheme == "https" else 80)
+            if (x.scheme, x.host.lower(), port) != ep:
+                return "refused: the card names an endpoint other than the peer row's; it is not followed"
+        except Exception:                               # noqa: BLE001 - a URL httpx cannot read is not followed
+            return "refused: the card names an address this gate cannot read; it is not followed"
+    return None
+
+
+class PeerSender:
+    """The one sender to a protocol peer. transport: a test's httpx transport (None: httpx's own). loopback_for_tests:
+    the ONLY way the loopback is allowed, and only the tests pass it."""
+
+    def __init__(self, transport: Optional[httpx.BaseTransport] = None, *, loopback_for_tests: bool = False):
+        self._transport = transport
+        self._loopback = loopback_for_tests is True
+
+    def send(self, adm: Any, method: str, path: str, body: bytes = b"",
+             headers: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+        from agentic_core.ai import data_class as _dc
+        from agentic_core.interop import admit as _admit, peers as _peers
+        if not isinstance(adm, _admit.Admitted) or adm.op.get("ingress") != "outbound":
+            return _answer(False, "refused", "refused: nothing is sent to a peer without an outbound admission")
+        if method not in ("GET", "POST") or not isinstance(path, str) or not _PEER_PATH.fullmatch(path):
+            return _answer(False, "refused", "refused: a peer is sent a path on its own row's endpoint, never a URL")
+        if not isinstance(body, (bytes, bytearray)):
+            return _answer(False, "refused", "refused: a peer is sent the exact bytes admitted")
+        #  review 1 of G19: the bytes sent ARE the act admitted. The admission's digest (the delegation's payload
+        #  digest) is the sha256 of exactly these bytes, so an admission for one act never carries another body (a
+        #  one-byte change is refused, as at the listener); peer material, fenced or marked, never leaves
+        r = _admit.revalidate(adm, presented_peer=adm.peer_id, payload_digest=_admit.body_digest(bytes(body)))
+        if r is not None:
+            return _answer(False, "refused", f"refused: {r.step}: {r.why}")
+        if _dc.peer_material_refusal(bytes(body).decode("utf-8", "replace")):
+            return _answer(False, "refused", "refused: peer material is never sent onward; nothing was sent")
+        row = _peers.peer(adm.peer_id)
+        ep = _endpoint_of(row)
+        if ep is None:
+            return _answer(False, "refused", "refused: the peer row names no endpoint")
+        scheme, host, port = ep
+        hdrs = {k: v for k, v in (headers or {}).items() if isinstance(k, str) and isinstance(v, str)}
+        ext: Dict[str, Any] = {}
+        if host in _admit.LOOPBACK:
+            if not self._loopback:
+                return _answer(False, "refused", "refused: the loopback is never a peer outside the tests")
+            target = f"{scheme}://{'[' + host + ']' if ':' in host else host}:{port}{path}"
+        else:
+            if scheme != "https" or not dns_name(host):
+                return _answer(False, "refused", "refused: a peer is reached over https at a DNS name")
+            try:
+                ip = public_addresses(host)[0]                    # resolved ONCE, pinned
+            except Refusal as x:
+                _peers.record_failure(adm.peer_id)
+                return _answer(False, "refused", x.said)
+            target = f"https://{'[' + ip + ']' if ':' in ip else ip}:{port}{path}"
+            ext["sni_hostname"] = host
+            hdrs["Host"] = host if port == 443 else f"{host}:{port}"
+        started = _clock()
+        _SENDING.on = True
+        try:
+            with httpx.Client(transport=self._transport, follow_redirects=False, trust_env=False, verify=True,
+                              timeout=httpx.Timeout(PEER_SECONDS)) as client:
+                req = client.build_request(method, target, headers=hdrs, content=body or None, extensions=ext)
+                with _closing(client.send(req, stream=True)) as resp:
+                    if 300 <= resp.status_code < 400:
+                        _peers.record_failure(adm.peer_id)
+                        return _answer(False, "refused", "refused: a peer's redirect is never followed",
+                                       status=resp.status_code)
+                    enc = str(resp.headers.get("content-encoding") or "").strip().lower()
+                    if enc not in ("", "identity"):
+                        _peers.record_failure(adm.peer_id)
+                        return _answer(False, "refused", ENCODING, status=resp.status_code)
+                    got = bytearray()
+                    for chunk in resp.stream:
+                        got += chunk
+                        if len(got) > PEER_CAP:
+                            _peers.record_failure(adm.peer_id)
+                            return _answer(False, "refused", CUT, status=resp.status_code, bytes=len(got))
+                        if _clock() - started > PEER_SECONDS:
+                            _peers.record_failure(adm.peer_id)
+                            return _answer(False, "unavailable", TOO_SLOW, status=resp.status_code)
+                    status = resp.status_code
+        except httpx.HTTPError as exc:
+            _peers.record_failure(adm.peer_id)
+            return _answer(False, "unavailable", UNAVAILABLE.format(what=exc.__class__.__name__))
+        finally:
+            _SENDING.on = False
+        if status >= 400:
+            _peers.record_failure(adm.peer_id)
+        _admit.evidence(adm, f"sent:{status}")
+        raw = bytes(got)
+        return _answer(status < 400, "answered" if status < 400 else "unavailable", "answered", status=status,
+                       bytes=len(raw), data_class="peer_material", peer_material=raw,
+                       fenced=_dc.peer_fenced(raw.decode("utf-8", "replace")))

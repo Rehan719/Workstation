@@ -1,0 +1,6 @@
+Order ID,Order Date,Order Status,Billing First Name,Billing Last Name,Billing Email,Billing Phone,Order Total,Currency
+3001,2026-11-03 14:05:00,completed,Gwenmar,Madeupson,gwenmar.madeupson@example.com,07700 900162,19.99,GBP
+3002,2026-11-04 14:05:00,processing,Hollan,Samplewood,hollan.samplewood@example.org,07700 900169,23.99,GBP
+3003,2026-11-05 14:05:00,completed,Isomir,Exampleson,isomir.exampleson@example.net,07700 900176,27.99,GBP
+3004,2026-11-06 14:05:00,processing,Jorvelle,Notrealton,jorvelle.notrealton@example.com,07700 900183,31.99,GBP
+3005,2026-11-07 14:05:00,completed,Kestra,Testerton,kestra.testerton@example.org,07700 900190,35.99,GBP

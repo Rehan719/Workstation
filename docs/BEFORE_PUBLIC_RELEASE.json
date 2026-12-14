@@ -77,9 +77,9 @@
   },
   {
    "what": "sign-in with an outside identity provider",
-   "where": "not built yet: nothing shows",
-   "condition": "its switch, a provider and the solicitor",
-   "built": false,
+   "where": "agentic_core/auth/outside_signin.py (every route under /api/v1/auth/outside; no page; shown only in the tests' process)",
+   "condition": "its switch (OUTSIDE_SIGNIN_ENABLED, off), a configured provider, the solicitor's reading and the Owner's dated release",
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H10"
@@ -142,9 +142,9 @@
   },
   {
    "what": "launch from an institution's learning platform",
-   "where": "not built yet: nothing shows",
-   "condition": "per institution",
-   "built": false,
+   "where": "POST /api/v1/qep/launch (agentic_core/integrations/lti_launch.py; no page)",
+   "condition": "per institution: its switch (QEP_LAUNCH_ENABLED, off), the institution's launch registration by the Owner's command, and the Owner's dated release",
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H19"
@@ -349,6 +349,16 @@
    "status": "open",
    "hold_ids": [
     "H50"
+   ]
+  },
+  {
+   "what": "an institution's own space: its administrator, members and circles, adults only and free",
+   "where": "GET and POST /api/v1/qep/institutions (agentic_core/api/qep_identity.py; no page)",
+   "condition": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H55"
    ]
   },
   {

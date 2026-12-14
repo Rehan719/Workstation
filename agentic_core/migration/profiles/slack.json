@@ -1,0 +1,178 @@
+{
+ "profile": "slack",
+ "product": "Slack (workspace export)",
+ "kind": "messaging",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "users",
+   "file": "slack/users.json",
+   "object_type": "person",
+   "person_fields": [
+    "name",
+    "real_name",
+    "profile.display_name"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "slack-users",
+    "version": 1,
+    "dataset": "people",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "id",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "name",
+      "to": "handle"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "real_name",
+      "to": "full_name"
+     },
+     {
+      "line_id": "l4",
+      "op": "drop",
+      "field": "is_bot",
+      "reason": "only people are imported"
+     },
+     {
+      "line_id": "l5",
+      "op": "drop",
+      "field": "deleted",
+      "reason": "the account's state in the product"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:b9050b5e1015bceae5c15fad441819de401f07897d1042449a97e6e6220fe2ae"
+   }
+  },
+  {
+   "export": "channels",
+   "file": "slack/channels.json",
+   "object_type": "channel",
+   "person_fields": [],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "slack-channels",
+    "version": 1,
+    "dataset": "channels",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "id",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "name",
+      "to": "channel"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "creator",
+      "to": "creator_ref"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "members",
+      "to": "member_refs"
+     },
+     {
+      "line_id": "l5",
+      "op": "drop",
+      "field": "created",
+      "reason": "the product's own timestamp; the platform records when it imported the record"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     }
+    ],
+    "digest": "sha256:f1a67430397b03f2fbde8d3541cca8d1157efaa90fa66da0ecefc1f37dc00aba"
+   }
+  },
+  {
+   "export": "messages",
+   "file": "slack/general/2026-11-02.json",
+   "object_type": "message",
+   "person_fields": [],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "slack-messages",
+    "version": 1,
+    "dataset": "messages",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "user",
+      "to": "author_ref"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "text",
+      "to": "body"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "ts",
+      "to": "sent_ts"
+     },
+     {
+      "line_id": "l4",
+      "op": "constant",
+      "to": "channel",
+      "value": "general"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "author_ref"
+     },
+     {
+      "rule": "required",
+      "field": "sent_ts"
+     },
+     {
+      "rule": "unique",
+      "field": "sent_ts"
+     }
+    ],
+    "digest": "sha256:4dae6d76f74f8f3fdd1280bbe5d8db51550cb81669669143262c350b8a2b1a8b"
+   }
+  }
+ ]
+}

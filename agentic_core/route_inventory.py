@@ -464,6 +464,13 @@ for _p in ("/api/v1/qep/admin/accounts/{username}/role", "/api/v1/qep/admin/acco
            "/api/v1/qep/admin/accounts/{username}/unsuspend",
            "/api/v1/qep/admin/accounts/{username}/second-factor/reset"):
     ROUTE_CLASS[("POST", _p)] = (DRIVEN, _ADMIN_CONSOLE_WHY, "username")
+#  G46 (W1901, P6.1 clauses 3-4) - a teacher's own circle and an institution's own space: each answers a second person
+#  (and another institution's people) as an id that names no record, driven by test_w1719_'s recipes and test_g46_
+KINDS["circle_id"] = (DRIVEN, "a teacher's own circle (G46, W1901): another teacher's, a learner's or any other account's "
+                              "token reads none of it, answered as an id that names no circle")
+KINDS["institution_id"] = (DRIVEN, "an institution's own space (G46, W1901): a person who is neither its administrator "
+                                   "nor its member, another institution's administrator among them, reads and changes "
+                                   "none of it, answered as an id that names no institution")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

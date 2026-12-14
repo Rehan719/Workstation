@@ -1,0 +1,365 @@
+{
+ "kit": "recorded-fixture/1",
+ "service": "erpnext",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "licence_boundary": "the service's code and licence are not in this tree; this file holds only invented answers in the shape its adapter reads",
+ "exchanges": [
+  {
+   "method": "GET",
+   "path": "/api/resource/Company",
+   "query": [
+    [
+     "fields",
+     "[\"name\", \"company_name\", \"default_currency\", \"country\"]"
+    ],
+    [
+     "limit_page_length",
+     "100"
+    ],
+    [
+     "limit_start",
+     "0"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "name": "Fixtureby Foods Ltd (made up)",
+      "company_name": "Fixtureby Foods Ltd (made up)",
+      "default_currency": "GBP",
+      "country": "United Kingdom"
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/resource/Account",
+   "query": [
+    [
+     "fields",
+     "[\"name\", \"account_name\", \"root_type\", \"account_type\", \"is_group\", \"company\"]"
+    ],
+    [
+     "limit_page_length",
+     "100"
+    ],
+    [
+     "limit_start",
+     "0"
+    ],
+    [
+     "filters",
+     "[[\"company\", \"=\", \"Fixtureby Foods Ltd (made up)\"]]"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "name": "Application of Funds (Assets) - FFL",
+      "account_name": "Application of Funds (Assets)",
+      "root_type": "Asset",
+      "account_type": "",
+      "is_group": 1,
+      "company": "Fixtureby Foods Ltd (made up)"
+     },
+     {
+      "name": "Bank - FFL",
+      "account_name": "Bank",
+      "root_type": "Asset",
+      "account_type": "Bank",
+      "is_group": 0,
+      "company": "Fixtureby Foods Ltd (made up)"
+     },
+     {
+      "name": "Debtors - FFL",
+      "account_name": "Debtors",
+      "root_type": "Asset",
+      "account_type": "Receivable",
+      "is_group": 0,
+      "company": "Fixtureby Foods Ltd (made up)"
+     },
+     {
+      "name": "Creditors - FFL",
+      "account_name": "Creditors",
+      "root_type": "Liability",
+      "account_type": "Payable",
+      "is_group": 0,
+      "company": "Fixtureby Foods Ltd (made up)"
+     },
+     {
+      "name": "Capital Stock - FFL",
+      "account_name": "Capital Stock",
+      "root_type": "Equity",
+      "account_type": "Equity",
+      "is_group": 0,
+      "company": "Fixtureby Foods Ltd (made up)"
+     },
+     {
+      "name": "Sales - FFL",
+      "account_name": "Sales",
+      "root_type": "Income",
+      "account_type": "Income Account",
+      "is_group": 0,
+      "company": "Fixtureby Foods Ltd (made up)"
+     },
+     {
+      "name": "Cost of Goods Sold - FFL",
+      "account_name": "Cost of Goods Sold",
+      "root_type": "Expense",
+      "account_type": "Cost of Goods Sold",
+      "is_group": 0,
+      "company": "Fixtureby Foods Ltd (made up)"
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/resource/Customer",
+   "query": [
+    [
+     "fields",
+     "[\"name\", \"customer_name\", \"customer_type\", \"email_id\", \"mobile_no\", \"territory\"]"
+    ],
+    [
+     "limit_page_length",
+     "100"
+    ],
+    [
+     "limit_start",
+     "0"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "name": "Samplewood Joinery Ltd (made up)",
+      "customer_name": "Samplewood Joinery Ltd (made up)",
+      "customer_type": "Company",
+      "email_id": "accounts@samplewood.example",
+      "mobile_no": "07700 900120",
+      "territory": "United Kingdom"
+     },
+     {
+      "name": "Mockridge Cycles Ltd (made up)",
+      "customer_name": "Mockridge Cycles Ltd (made up)",
+      "customer_type": "Company",
+      "email_id": "accounts@mockridge.example",
+      "mobile_no": "07700 900127",
+      "territory": "United Kingdom"
+     },
+     {
+      "name": "Placeholt Prints Ltd (made up)",
+      "customer_name": "Placeholt Prints Ltd (made up)",
+      "customer_type": "Company",
+      "email_id": "accounts@placeholt.example",
+      "mobile_no": "07700 900141",
+      "territory": "United Kingdom"
+     },
+     {
+      "name": "Exampleson Logistics Ltd (made up)",
+      "customer_name": "Exampleson Logistics Ltd (made up)",
+      "customer_type": "Company",
+      "email_id": "accounts@exampleson.example",
+      "mobile_no": "07700 900148",
+      "territory": "United Kingdom"
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/resource/GL Entry",
+   "query": [
+    [
+     "fields",
+     "[\"name\", \"posting_date\", \"account\", \"debit\", \"credit\", \"voucher_type\", \"voucher_no\", \"company\", \"is_cancelled\"]"
+    ],
+    [
+     "limit_page_length",
+     "100"
+    ],
+    [
+     "limit_start",
+     "0"
+    ],
+    [
+     "filters",
+     "[[\"company\", \"=\", \"Fixtureby Foods Ltd (made up)\"]]"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "name": "GLE-JV-0001-1",
+      "posting_date": "2026-10-01",
+      "account": "Bank - FFL",
+      "debit": 5000.0,
+      "credit": 0.0,
+      "voucher_type": "Journal Entry",
+      "voucher_no": "JV-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-JV-0001-2",
+      "posting_date": "2026-10-01",
+      "account": "Capital Stock - FFL",
+      "debit": 0.0,
+      "credit": 5000.0,
+      "voucher_type": "Journal Entry",
+      "voucher_no": "JV-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-SINV-0001-1",
+      "posting_date": "2026-10-05",
+      "account": "Debtors - FFL",
+      "debit": 1250.0,
+      "credit": 0.0,
+      "voucher_type": "Sales Invoice",
+      "voucher_no": "SINV-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-SINV-0001-2",
+      "posting_date": "2026-10-05",
+      "account": "Sales - FFL",
+      "debit": 0.0,
+      "credit": 1250.0,
+      "voucher_type": "Sales Invoice",
+      "voucher_no": "SINV-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-PINV-0001-1",
+      "posting_date": "2026-10-08",
+      "account": "Cost of Goods Sold - FFL",
+      "debit": 400.5,
+      "credit": 0.0,
+      "voucher_type": "Purchase Invoice",
+      "voucher_no": "PINV-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-PINV-0001-2",
+      "posting_date": "2026-10-08",
+      "account": "Creditors - FFL",
+      "debit": 0.0,
+      "credit": 400.5,
+      "voucher_type": "Purchase Invoice",
+      "voucher_no": "PINV-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-PE-0001-1",
+      "posting_date": "2026-10-20",
+      "account": "Bank - FFL",
+      "debit": 1250.0,
+      "credit": 0.0,
+      "voucher_type": "Payment Entry",
+      "voucher_no": "PE-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-PE-0001-2",
+      "posting_date": "2026-10-20",
+      "account": "Debtors - FFL",
+      "debit": 0.0,
+      "credit": 1250.0,
+      "voucher_type": "Payment Entry",
+      "voucher_no": "PE-0001",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 0
+     },
+     {
+      "name": "GLE-SINV-0002-1",
+      "posting_date": "2026-10-22",
+      "account": "Debtors - FFL",
+      "debit": 99.0,
+      "credit": 0.0,
+      "voucher_type": "Sales Invoice",
+      "voucher_no": "SINV-0002",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 1
+     },
+     {
+      "name": "GLE-SINV-0002-2",
+      "posting_date": "2026-10-22",
+      "account": "Sales - FFL",
+      "debit": 0.0,
+      "credit": 99.0,
+      "voucher_type": "Sales Invoice",
+      "voucher_no": "SINV-0002",
+      "company": "Fixtureby Foods Ltd (made up)",
+      "is_cancelled": 1
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/method/frappe.desk.query_report.run",
+   "query": [
+    [
+     "report_name",
+     "Trial Balance"
+    ],
+    [
+     "filters",
+     "{\"company\": \"Fixtureby Foods Ltd (made up)\"}"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "message": {
+     "result": [
+      {
+       "account": "Bank - FFL",
+       "debit": 6250.0,
+       "credit": 0.0
+      },
+      {
+       "account": "Capital Stock - FFL",
+       "debit": 0.0,
+       "credit": 5000.0
+      },
+      {
+       "account": "Cost of Goods Sold - FFL",
+       "debit": 400.5,
+       "credit": 0.0
+      },
+      {
+       "account": "Creditors - FFL",
+       "debit": 0.0,
+       "credit": 400.5
+      },
+      {
+       "account": "Debtors - FFL",
+       "debit": 1250.0,
+       "credit": 1250.0
+      },
+      {
+       "account": "Sales - FFL",
+       "debit": 0.0,
+       "credit": 1250.0
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

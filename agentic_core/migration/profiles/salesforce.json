@@ -1,0 +1,92 @@
+{
+ "profile": "salesforce",
+ "product": "Salesforce (Data Export CSV)",
+ "kind": "crm",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "contacts",
+   "file": "salesforce/Contact.csv",
+   "object_type": "contact",
+   "person_fields": [
+    "FirstName",
+    "LastName"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "salesforce-contacts",
+    "version": 1,
+    "dataset": "contacts",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Id",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "AccountId",
+      "to": "account_ref"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "FirstName",
+      "to": "given_name"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "LastName",
+      "to": "family_name"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Email",
+      "to": "email"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "Phone",
+      "to": "phone"
+     },
+     {
+      "line_id": "l7",
+      "op": "rename",
+      "from": "Title",
+      "to": "role_as_stated"
+     },
+     {
+      "line_id": "l8",
+      "op": "drop",
+      "field": "CreatedDate",
+      "reason": "the product's own timestamp; the platform records when it imported the record"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     }
+    ],
+    "digest": "sha256:ab2325c01ffa0a21ef41f615f7a8634d3d0fad35271f113c732d05cca51e04ac"
+   }
+  }
+ ]
+}

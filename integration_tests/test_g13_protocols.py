@@ -287,7 +287,10 @@ def test_w3301_the_register_is_rows_of_the_one_capability_register_and_the_backb
     proto = {e["id"]: e for e in cen["capabilities"] if e["kind"] == "protocol"}
     assert set(proto) == {f"protocol:{ns}" for ns in V.rows()}
     assert all(e["sources"] == [f"docs/PROTOCOL_REGISTER.json#{e['id'].split(':', 1)[1]}"] for e in proto.values())
-    assert proto["protocol:MCP"]["exists"] is True and proto["protocol:A2A"]["exists"] is False
+    #  CHANGED ON PURPOSE (2026-12-13, merged round G26 W3306-W3307): A2A is built and off (built_off), so its row
+    #  exists; a namespace still not built (AG-UI) does not, and nothing is implemented (switched on) below
+    assert proto["protocol:MCP"]["exists"] is True and proto["protocol:A2A"]["exists"] is True
+    assert proto["protocol:AG_UI"]["exists"] is False
     assert not (ROOT / "docs" / "PROTOCOL_COMPATIBILITY.json").exists()                # no second register
     # /backbone/register and /backbone/health compute `implemented` from the register: none built here
     assert V.implemented() == []
@@ -670,8 +673,11 @@ def test_w3302_review1_no_mcp_caller_on_a_listener_no_weak_key_no_reordered_valu
     no_terminal = lambda: "refused: not a terminal"                       # noqa: E731
     for name in ("localhost", "[::1]", "localhost."):
         assert LA.start_refusal(name, 8711, terminal_check=no_terminal) == LA.REFUSE_HOST, name
-    for lit in ("127.0.0.1", "127.0.0.2", "::1"):
+    for lit in ("127.0.0.1", "::1"):
         assert LA.start_refusal(lit, 8711, terminal_check=no_terminal) is None, lit
+    #  CHANGED ON PURPOSE (G19, W3304): the loopback is the literal 127.0.0.1 or ::1 only (interop/admit.LOOPBACK);
+    #  another address of 127.0.0.0/8 is the Owner's choice at the terminal, as a name is
+    assert LA.start_refusal("127.0.0.2", 8711, terminal_check=no_terminal) == LA.REFUSE_HOST
 
 
 def REFUSE_IN(err: str) -> bool:

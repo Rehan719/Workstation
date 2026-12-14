@@ -396,6 +396,21 @@ def _by_person(d: Dict[str, Any]) -> bool:
     return d.get("decided_by_kind") == PERSON and str(d.get("decided_by") or "").strip() != ""
 
 
+def decided_by_a_person(d: Any) -> bool:
+    """W3305 (AP-06, merged round G19) - the one test of "a person decided" that the counterparty trust lifecycle calls
+    (agentic_core/interop/peers.py): decided_by_kind "person", named, and the name none of NOT_A_PERSON's."""
+    return (isinstance(d, dict) and _by_person(d)
+            and str(d.get("decided_by") or "").strip().lower() not in NOT_A_PERSON)
+
+
+#  W3305 (AP-06, P17.6; merged round G19) - a protocol peer's states read onto this lifecycle (the design's mapping):
+#  discovered and assessed are a lead with its record and screens; approved is a person's decision (promoted, here
+#  protocol.peer_approve); operational is computed, as incumbent is (approved AND present); degraded and suspended are
+#  quarantined (back only by a person); revoked is retired (nothing deleted)
+PEER_LIFECYCLE = {"discovered": "lead", "assessed": "screened", "approved": "promoted", "operational": "incumbent",
+                  "degraded": "quarantined", "suspended": "quarantined", "revoked": "retired"}
+
+
 def derive(lead: Dict[str, Any], *, present: Optional[bool] = None, present_basis: str = "",
            evaluations: Optional[List[Dict[str, Any]]] = None, decisions: Optional[List[Dict[str, Any]]] = None,
            watch_rows: Optional[List[Dict[str, Any]]] = None, tier: Optional[Dict[str, Any]] = None,

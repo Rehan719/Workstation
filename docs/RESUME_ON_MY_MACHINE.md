@@ -627,6 +627,22 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     FILE --sha256 HEX --commit COMMIT --source-path PATH`, then `check`) and install the four SDK environments into
     their own worker sites, re-pinning each lock with `scripts/worker_lock.py`. Default if you say nothing: every
     schema stays pending and everything that needs one refuses.
+  - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
+    (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
+    switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
+    Default if you say nothing: both stay off and their adapters run on recordings only.
+  - FU-2855 (G50, W1913): no licensed source of duas exists; name and license one and have its docs/SOURCES.json
+    row entered with its file's pin. Default if you say nothing: no dua is shown, and the page says why.
+  - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
+    topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
+    each list says it is empty.
+  - FU-2859 (G50 review 1; platform-wide): a person's own delete of everything is not journalled, so a disk restore
+    brings it back (only a whole erasure is replayed); rule whether self-service deletes survive a restore. Default
+    if you say nothing: a restore can bring back what a person deleted themselves.
+  - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
+    link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
+  - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
+    they become one. Default if you say nothing: two commands.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

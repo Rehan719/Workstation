@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 256,
-  "rendered_test_files": 368,
-  "testids_declared": 2420,
-  "testids_exercised": 1779,
-  "testids_not_exercised": 641,
-  "testid_templates": 133,
-  "testid_templates_exercised": 81
+  "pages": 258,
+  "rendered_test_files": 370,
+  "testids_declared": 2481,
+  "testids_exercised": 1803,
+  "testids_not_exercised": 678,
+  "testid_templates": 134,
+  "testid_templates_exercised": 82
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7092,6 +7092,16 @@
    "testids": 14,
    "testids_exercised": 13
   },
+  "apps/workstation-superapp/src/components/qep/Reflection.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 27,
+   "testids_exercised": 11
+  },
   "apps/workstation-superapp/src/components/qep/ReviewMap.tsx": {
    "tests": 1,
    "seen": 0,
@@ -7131,6 +7141,16 @@
    "rendered_tests": 2,
    "testids": 12,
    "testids_exercised": 8
+  },
+  "apps/workstation-superapp/src/components/qep/Worship.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 35,
+   "testids_exercised": 14
   },
   "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx": {
    "tests": 0,
@@ -13564,6 +13584,8 @@
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx",
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx",
+    "apps/workstation-superapp/src/components/qep/Worship.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
@@ -13587,6 +13609,8 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -27306,6 +27330,42 @@
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.test.tsx"
    ]
   },
+  "deed-day": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "deed-entry": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "deed-keep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "deed-words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
   "defect-class": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.tsx"
@@ -29275,6 +29335,43 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx"
+   ]
+  },
+  "fitrah-aspect": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "fitrah-entry": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "fitrah-keep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "fitrah-looking-back": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "fitrah-words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
    ]
   },
   "floor-fold-text": {
@@ -38081,6 +38178,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-reflection": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
   "qep-review-error": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -38288,6 +38394,13 @@
   "qep-word-notes-pinned": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-worship": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -39034,6 +39147,95 @@
    "exercised": false,
    "queried_by": []
   },
+  "reflection-delete-all": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-delivered": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-drafts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-entry": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-export": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-fitrah": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-fitrah-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-fitrah-never": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-fitrah-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-keep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "reflection-none": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/PrivateReflection.tsx"
@@ -39041,14 +39243,83 @@
    "exercised": false,
    "queried_by": []
   },
+  "reflection-private": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "reflection-prompt": {
    "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.test.tsx"
    ]
+  },
+  "reflection-prompts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-prompts-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-prompts-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-sign-in": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
+   ]
+  },
+  "reflection-theme": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-writing": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "reflection-writing-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "regenerate-blueprint": {
    "pages": [
@@ -42868,6 +43139,236 @@
     "apps/workstation-superapp/src/components/EntityWorkReview.test.tsx"
    ]
   },
+  "worship-asr": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-calculate": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-deeds": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-deeds-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-deeds-never": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-delivered": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-dua": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-duas": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-duas-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-duas-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-duas-source": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-guidance": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-guidance-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-guidance-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-guidance-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-guidance-topic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-lat": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-lng": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-method": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-offset": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-on-device": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-place-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-prayer-times": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-remind": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-reminder": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-sign-in": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "worship-times": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-times-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-topic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "xai-explanations": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx"
@@ -43668,6 +44169,12 @@
   "work-review-": {
    "pages": [
     "apps/workstation-superapp/src/components/EntityWorkReview.tsx"
+   ],
+   "exercised": true
+  },
+  "worship-time-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
    ],
    "exercised": true
   },

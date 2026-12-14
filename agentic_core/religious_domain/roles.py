@@ -162,6 +162,24 @@ ROUTE_ROLES: Dict[str, Any] = {
     #  W1911 (P6.6 clauses 1-2): the search of the sourced text (held) - each passage's Arabic is the source's text
     #  at its id, its English the named translation's; the companion (held) answers only the platform's sentences
     f"POST {_Q}/sourced-search": ("platform", {"text_arabic": "scripture", "translation_text": "translation"}),
+    #  G50 (W1912, W1913; P6.6 clauses 3-6): reflection and worship for adults (held: H51, H13, H52, H53, H54) - prompts,
+    #  aspects and guidance only as a scholar on the roster approved them; the adult's own records are theirs; ayat are
+    #  named by reference only (the renderer draws the dataset's bytes)
+    f"GET {_Q}/reflection/prompts": ("platform", {"prompts": "scholar_approved"}),
+    f"GET {_Q}/reflection/writing": "learner_record",
+    f"POST {_Q}/reflection/writing": "learner_record",
+    f"DELETE {_Q}/reflection/writing/{{entry_id}}": "learner_record",
+    f"GET {_Q}/reflection/fitrah": ("learner_record", {"aspects": "scholar_approved"}),
+    f"POST {_Q}/reflection/fitrah": "learner_record",
+    f"DELETE {_Q}/reflection/fitrah/{{entry_id}}": "learner_record",
+    f"GET {_Q}/reflection/mine/export": "learner_record",
+    f"DELETE {_Q}/reflection/mine": "learner_record",
+    f"GET {_Q}/worship/prayer-times": "platform",
+    f"GET {_Q}/worship/deeds": "learner_record",
+    f"POST {_Q}/worship/deeds": "learner_record",
+    f"DELETE {_Q}/worship/deeds/{{entry_id}}": "learner_record",
+    f"GET {_Q}/worship/duas": "platform",
+    f"GET {_Q}/worship/guidance": ("platform", {"texts": "scholar_approved"}),
     f"GET {_Q}/quran-companion": "platform",
     f"POST {_Q}/quran-companion": "platform",
     f"GET {_Q}/learning-goals": "platform",
@@ -217,6 +235,19 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/admin/accounts/{{username}}/suspend": "platform",
     f"POST {_Q}/admin/accounts/{{username}}/unsuspend": "platform",
     f"POST {_Q}/admin/accounts/{{username}}/second-factor/reset": "platform",
+    #  G46 (W1901, P6.1 clauses 3-4) - api/qep_identity.py: the teacher's own view (the onboarding record is the
+    #  Owner's words about the teacher, the platform's record; a circle's facts are its learners' records and an
+    #  instruction the educator's own words) and an institution's own space (the platform's record of who is in it)
+    f"GET {_Q}/teacher": "platform",
+    f"GET {_Q}/teacher/circles/{{circle_id}}": ("learner_record", {"facts": "learner_record",
+                                                                  "instruction": "educator_words"}),
+    f"GET {_Q}/institutions": "platform",
+    f"GET {_Q}/institutions/{{institution_id}}": "platform",
+    f"POST {_Q}/institutions/{{institution_id}}/members": "platform",
+    f"POST {_Q}/institutions/{{institution_id}}/circles": "platform",
+    f"GET {_Q}/admin/identity": "platform",
+    #  G46 (W1922, P6.12) - integrations/lti_launch.py: a launch's answer is where the person lands, the platform's own
+    f"POST {_Q}/launch": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
 }

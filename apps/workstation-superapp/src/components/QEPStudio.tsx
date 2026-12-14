@@ -25,6 +25,8 @@ import { StudyCompanion } from './qep/StudyCompanion';   // W1957 (P6.18 clause 
 import { Articulation } from './immersive/Articulation';   // W1918 (P6.9) - where each letter is said (held: H16)
 import { MemoryPalace } from './immersive/MemoryPalace';   // W1918 (P6.9) - the learner's memory palace (held: H16)
 import { QuranCompanion } from './QuranCompanion';   // W1911 (P6.6 cl 1-2) - the companion and the search (held, each under its own hold)
+import { Reflection } from './qep/Reflection';   // G50 (W1912, P6.6 cl 3-4) - prompts, private writing, the Fitrah aid (held, H51, H13)
+import { Worship } from './qep/Worship';   // G50 (W1913, P6.6 cl 5-6) - prayer times on the device, the deeds log, duas and ayat, guidance (held)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
 
@@ -313,6 +315,8 @@ export const QEPStudio: React.FC = () => {
       <TrackPage signedIn={signedIn || authOff} />
       <StudyCompanion signedIn={signedIn || authOff} />
       <QuranCompanion signedIn={signedIn || authOff} onOpenSurah={n => { setSurahNo(n); void loadSurah(n); }} />{/* W1911 (P6.6) - the companion, held */}
+      <Reflection signedIn={signedIn || authOff} />{/* G50 (P6.6 cl 3-4) - reflection for adults, held */}
+      <Worship signedIn={signedIn || authOff} />{/* G50 (P6.6 cl 5-6) - worship tools and guidance, held */}
       <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn || authOff} /></div>{/* W1918 (P6.9) - immersive learning, held */}
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
       {device.open && (

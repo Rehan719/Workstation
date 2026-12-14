@@ -1,0 +1,114 @@
+{
+ "profile": "woocommerce",
+ "product": "WooCommerce",
+ "kind": "commerce",
+ "source": "file",
+ "fixture_basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
+ "exports": [
+  {
+   "export": "orders",
+   "file": "woocommerce/orders.csv",
+   "object_type": "order",
+   "person_fields": [
+    "Billing First Name",
+    "Billing Last Name"
+   ],
+   "company_fields": [],
+   "spec": {
+    "spec_id": "woocommerce-orders",
+    "version": 1,
+    "dataset": "orders",
+    "lines": [
+     {
+      "line_id": "l1",
+      "op": "rename",
+      "from": "Order ID",
+      "to": "external_id"
+     },
+     {
+      "line_id": "l2",
+      "op": "rename",
+      "from": "Order Date",
+      "to": "ordered_at"
+     },
+     {
+      "line_id": "l3",
+      "op": "rename",
+      "from": "Order Status",
+      "to": "status"
+     },
+     {
+      "line_id": "l4",
+      "op": "rename",
+      "from": "Billing First Name",
+      "to": "given_name"
+     },
+     {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "Billing Last Name",
+      "to": "family_name"
+     },
+     {
+      "line_id": "l6",
+      "op": "rename",
+      "from": "Billing Email",
+      "to": "email"
+     },
+     {
+      "line_id": "l7",
+      "op": "rename",
+      "from": "Billing Phone",
+      "to": "phone"
+     },
+     {
+      "line_id": "l8",
+      "op": "rename",
+      "from": "Order Total",
+      "to": "total"
+     },
+     {
+      "line_id": "l9",
+      "op": "rename",
+      "from": "Currency",
+      "to": "currency"
+     },
+     {
+      "line_id": "l10",
+      "op": "money",
+      "field": "total",
+      "currency": "GBP",
+      "to": "total_minor"
+     }
+    ],
+    "rules": [
+     {
+      "rule": "required",
+      "field": "external_id"
+     },
+     {
+      "rule": "required",
+      "field": "currency"
+     },
+     {
+      "rule": "unique",
+      "field": "external_id"
+     },
+     {
+      "rule": "pattern",
+      "field": "email",
+      "pattern": "email"
+     },
+     {
+      "rule": "pattern",
+      "field": "currency",
+      "pattern": "currency_code"
+     }
+    ],
+    "digest": "sha256:dd4a83613ab46b051f0986fcf553d4442d3a26734430052284336c2fbedfac2a"
+   }
+  }
+ ]
+}

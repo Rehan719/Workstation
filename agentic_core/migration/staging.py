@@ -374,8 +374,9 @@ def normalise(mandate_id: str, spec_doc: Dict[str, Any], *, object_name: Optiona
     return {"moved": moved, "held": held, "rule": rule}
 
 
-def validate(mandate_id: str, spec_doc: Dict[str, Any]) -> Dict[str, Any]:
-    """normalised -> validated for every record that passes the spec's rules; a failing record stays normalised with
+def validate(mandate_id: str, spec_doc: Dict[str, Any], *, object_name: Optional[str] = None) -> Dict[str, Any]:
+    """normalised -> validated for every record (of one object, when named: merged round G39, so a named product's
+    export is validated by its own spec only) that passes the spec's rules; a failing record stays normalised with
     its failures (an exception for a person)."""
     from agentic_core.migration import spec as S
     _allowed(mandate_id, "stage")
@@ -386,7 +387,8 @@ def validate(mandate_id: str, spec_doc: Dict[str, Any]) -> Dict[str, Any]:
         doc = _read(mandate_id)
         nor = _zone_read(mandate_id, "normalised")
         val = _zone_read(mandate_id, "validated")
-        refs = [r for r, rec in doc["records"].items() if rec.get("zone") == "normalised" and not rec.get("erased")]
+        refs = [r for r, rec in doc["records"].items() if rec.get("zone") == "normalised" and not rec.get("erased")
+                and (not object_name or rec.get("object") == object_name)]
         fails = S.validate(spec_doc, [(nor.get(r) or {}).get("values") or {} for r in refs])
         moved = 0
         for ref, why in zip(refs, fails):

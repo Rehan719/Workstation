@@ -22,7 +22,18 @@ ADMISSION, in this order, the first failure answering (admission()):
                       outside row passes (the Owner's C15: no named connector before launch)
 A suggestion that a server be admitted, by a model or anyone, is never admission: only the Owner's dated row is.
 
-A CALL (call()), after admission: the tool is one the row pins -> its SIDE-EFFECT CLASS, mapped by W2111's tiers:
+THE ONE ORDER (I5; G19's landing): every crossing, an MCP call or an agent protocol's act (inbound on the listener or
+stdio, internal, or outbound to a peer), passes the perimeter's HEAD here FIRST (head_refusal(); the single place that
+decides it), then its lane's own steps: an MCP row's admission() above, or agentic_core/interop/admit.py's protocol
+steps (admit.LANE_STEPS). order(lane) is the composed order; admit.STEPS is order("protocol"). The HEAD:
+  stop       the scoped stop (agentic_core/interop/stop.py): one peer, one protocol (MCP among them), one entity, or all
+  ceiling    the run's stage and depth ceilings (ceilings.py): a crossing made inside too many stages or too deep a call
+  pre_gate   the policy pre-gate (gateway.console_pre_gate: fail-closed after W2900); a gate that cannot answer refuses
+Each lane's admission, its execution (run_intent; admit.revalidate before every side effect) and both decorators
+`@admitted` read the HEAD again; no path admits without it.
+
+A CALL (call()), after the HEAD (the scoped stop, the run's stage and depth ceilings and the policy pre-gate: THE ONE
+ORDER below) and admission: the tool is one the row pins -> its SIDE-EFFECT CLASS, mapped by W2111's tiers:
   S0  observation     no approval (the admission is the Owner's); runs now, inline
   S1  medium          W2111's exact kind mcp.call (filed as config_major, MEDIUM), a person's explicit decision only,
   S2  medium          single use, at most 24 hours, bound to approval_args(): {principal, entity, row, tool,
@@ -31,8 +42,7 @@ A CALL (call()), after admission: the tool is one the row pins -> its SIDE-EFFEC
   S4  owner_reserved  refused with W2111's Owner's-act sentence (money, a contract, a filing, an outward send)
   S5  not served
 -> the arguments' PREFLIGHT (validated against the PINNED schema, never the server's live one; screened by
-   data_class.why_kept over kept_text_form; a URL, a host, an address or a path refused) -> the policy PRE-GATE
-   (gateway.console_pre_gate: fail-closed after W2900) -> the APPROVAL (S1-S3: ops/approvals.py claim_exact; this module
+   data_class.why_kept over kept_text_form; a URL, a host, an address or a path refused) -> the APPROVAL (S1-S3: ops/approvals.py claim_exact; this module
    adds no approval store) -> the CEILINGS (ceilings.py, non-optional) -> DURABLE INTENT (S1-S3) -> EXECUTE -> VALIDATE
    -> EVIDENCE.
 
@@ -59,6 +69,8 @@ import uuid
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 SWITCH = "MCP_CLIENT"
+#  I5 - the perimeter's HEAD, read first by every lane (head_refusal); then the lane's own steps (order)
+HEAD = ("stop", "ceiling", "pre_gate")
 STEPS = ("switch", "permitted_use", "owner_decision", "row_admitted", "lifecycle", "circuit", "daily_cap", "hold")
 REFERENCE_USE = "mcp_reference_synthetic"
 HOLD_WHAT = "MCP connectors"
@@ -149,11 +161,54 @@ def admission(row_id: Any) -> Dict[str, Any]:
     return {"admitted": True, "step": None, "why": "admitted: every step of the order passed", "row": row}
 
 
+def stop_refusal(*, protocol: Any = None, peer: Any = None, entity: Any = None) -> Optional[str]:
+    """The HEAD's first step: the scoped stop (interop/stop.py), read now. Also every outbound path that is not a lane
+    of its own (the scholarly gate, through admit.outbound_refusal): the Owner's stop of everything stops it too."""
+    from agentic_core.interop import stop
+    return stop.refusal(peer=peer, protocol=protocol, entity=entity)
+
+
+def head_refusal(*, agent: str, protocol: Any = None, peer: Any = None, entity: Any = None) -> Optional[Refused]:
+    """I5 - THE PERIMETER'S HEAD, the single place that decides it, read FIRST by every lane: the scoped stop, the run's
+    stage and depth ceilings, the policy pre-gate. Refused (naming the step), or None. Read fresh; caches nothing."""
+    from agentic_core.mcp import ceilings
+    why = stop_refusal(protocol=protocol, peer=peer, entity=entity)
+    if why:
+        return Refused("stop", why)
+    why = ceilings.stages_refusal() or ceilings.depth_refusal()
+    if why:
+        return Refused("ceiling", why)
+    try:
+        from agentic_core.ai import gateway
+        halt = gateway.console_pre_gate(agent)
+    except Exception as e:                               # noqa: BLE001 - a gate that cannot answer refuses
+        halt = {"refused_reason": e.__class__.__name__}
+    if halt:
+        return Refused("pre_gate", f"the policy gate refused ({str(halt.get('refused_reason') or '')[:160]})")
+    return None
+
+
+def order(lane: str) -> Tuple[str, ...]:
+    """The one composed order: the HEAD, then the lane's own steps ("mcp": admission()'s STEPS; "protocol":
+    interop/admit.py's LANE_STEPS)."""
+    if lane == "mcp":
+        return HEAD + STEPS
+    if lane == "protocol":
+        from agentic_core.interop import admit
+        return HEAD + admit.LANE_STEPS
+    raise ValueError("a lane is mcp or protocol")
+
+
 def admitted(fn: Callable[..., Any]) -> Callable[..., Any]:
     """I5 - `@admitted`: the wrapped function's first argument is a row id, and it runs only when admission() admits
-    that row now (else Refused, naming the step). The one decorator every outbound path adopts."""
+    that row now (else Refused, naming the step). The one decorator every outbound path adopts: the agent protocols'
+    handlers carry agentic_core/interop/admit.py's `@admitted`, the same mechanism over the same order's protocol half
+    (W3304, merged round G19), marked __admitted__ alike; admit() refuses protocol MCP, which is admitted here only."""
     @functools.wraps(fn)
     def run(row_id: Any, *a: Any, **k: Any) -> Any:
+        head = head_refusal(agent="mcp_client", protocol="MCP")
+        if head is not None:
+            raise head
         adm = admission(row_id)
         if not adm["admitted"]:
             raise Refused(adm["step"], adm["why"])
@@ -344,12 +399,22 @@ def _shape(row: Dict[str, Any], tool: Dict[str, Any], cls: str, got: Dict[str, A
 
 def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str] = None,
          entity: Optional[str] = None, approval_id: Optional[str] = None, executor: Any = None,
-         agent: str = "mcp_client") -> Dict[str, Any]:
+         agent: str = "mcp_client", delegation_id: Optional[str] = None) -> Dict[str, Any]:
     """One outbound call through the whole perimeter. Refused raises (nothing started). An S0 call runs now and
     returns its result; an S1-S3 call returns its queued intent (a person starts the mcp_call job)."""
-    from agentic_core.ai import gateway
     from agentic_core.mcp import ceilings
     from agentic_core.ops import approvals
+    #  W3304 (AP-05, merged round G19) - THE MCP-A05 RIDER: a call whose only authority is a delegation from
+    #  agentic_core/interop/ (an A2A, AG-UI or ACP delegation) is refused: an MCP call needs its own grant and admission
+    #  row (and, for S1-S3, its own mcp.call approval); a delegation id is never an approval
+    if delegation_id is not None or (isinstance(approval_id, str) and approval_id.startswith("dlg-")):
+        raise Refused("delegation", "a protocol delegation is never an MCP call's authority: the call needs its own "
+                                    "grant, admission row and approval")
+    #  I5 - THE HEAD first (the scoped stop: one protocol, MCP, one entity, or all; the run's stage and depth ceilings;
+    #  the policy pre-gate), then the row's admission: one composed order (order("mcp"))
+    head = head_refusal(agent=agent, protocol="MCP", entity=entity)
+    if head is not None:
+        raise head
     adm = admission(row_id)
     if not adm["admitted"]:
         raise Refused(adm["step"], adm["why"])
@@ -368,15 +433,10 @@ def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str
         raise Refused("owner_reserved", approvals.OWNER_SENTENCE.format(action=f"{ACTION} ({row['id']}."
                                                                                f"{tool['name']}, {cls})",
                                                                         act="money"))
-    #  G10 review 1 - the run's stage and depth ceilings hold for EVERY class: an S1-S3 stage is refused here, before its
-    #  approval is spent and its intent queued (take() alone, reached only by S0 and the job, never saw a run's stages)
-    why = ceilings.stages_refusal() or ceilings.depth_refusal()
-    if why:
-        raise Refused("ceiling", why)
+    #  G10 review 1 - the run's stage and depth ceilings hold for EVERY class: an S1-S3 stage is refused before its
+    #  approval is spent and its intent queued (take() alone, reached only by S0 and the job, never saw a run's stages).
+    #  I5: they, and the policy pre-gate, are the HEAD's, read above before the row's admission
     preflight(row, tool, arguments)
-    halt = gateway.console_pre_gate(agent)
-    if halt:
-        raise Refused("pre_gate", f"the policy gate refused the call ({str(halt.get('refused_reason') or '')[:160]})")
     arg_sha = argument_digest(arguments)
     if tier == "observation":
         try:
@@ -493,6 +553,11 @@ def run_intent(intent_id: Any) -> Dict[str, Any]:
                                                                                  "dispatched again"))
     if rec.get("state") != "intent":
         return dict(rec)                               # ended already: never run again
+    #  review 1 of G19 - the scoped stop reaches a queued MCP call too: an intent recorded before the Owner's stop of
+    #  everything (or of MCP) is refused when its job runs, never dispatched. I5: the whole HEAD is read again here
+    head = head_refusal(agent="mcp_client", protocol="MCP")
+    if head is not None:
+        return _move_from_intent(intent_id, "refused", f"{head.step}: {head.why}") or _current(intent_id)
     adm = admission(rec["row"])
     if not adm["admitted"]:
         return (_move_from_intent(intent_id, "refused", f"admission: {adm['step']}: {adm['why']}")
