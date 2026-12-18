@@ -3336,6 +3336,42 @@
    "used_by": [
     "agentic_core/interop/schemas/acp_client/1/schema.json"
    ]
+  },
+  {
+   "id": "sunnah-com-hisn-al-muslim",
+   "names": [
+    "Hisn al-Muslim",
+    "Sunnah.com"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://sunnah.com/about",
+   "read_on": "2026-12-18",
+   "read_by": "the Owner, from the sunnah.com API maintainer's answer by email of 2026-12-18 to the Owner's four questions of 2026-12-14; the publisher's about page was read by the Owner on 2026-12-13; recorded in round G65",
+   "says": "THE ANSWER (the sunnah.com API maintainer, by email, 2026-12-18): (1) Hisn al-Muslim is available through the API as the collection hisn, in Arabic and English; (2) a selection of its entries may be stored in this platform's own database and shown word for word, crediting Sunnah.com with a link to each entry; (3) NOT ANSWERED: who translated the English text and who holds its rights; (4) the answers do not change if the platform later charges for some services. THE ABOUT PAGE (read 2026-12-13): no scraping, and no mass reproduction of whole books or collections; selections for teaching are permitted; the English is by various translators, whose list is not yet published. The collection has 132 topics and 268 entries. Access to the API is by a key issued to the Owner on request; the key is never in the tree.",
+   "not_read": "who translated the English text of Hisn al-Muslim and who holds its rights (question 3, not answered): asked before the duas' public release, and no further questions go to sunnah.com until then (the Owner's ruling of 2026-12-18, FU-2883); meanwhile the English is stored and shown to review accounts only (the selection record's english.review_accounts gate), and the public's gate (english.public) stays closed until it is answered or the Owner rules",
+   "used_by": [
+    "agentic_core/religious_domain/worship/hisn.py",
+    "agentic_core/religious_domain/worship/hisn_fetch.py",
+    "agentic_core/religious_domain/worship/duas.py"
+   ],
+   "hosts": [
+    "api.sunnah.com",
+    "sunnah.com"
+   ],
+   "permits": [
+    "store a selection of Hisn al-Muslim's entries in this platform's own database and show each word for word, crediting Sunnah.com with a link to each entry",
+    "the same if the platform later charges for some services (paid use does not change it)"
+   ],
+   "not_permitted": [
+    "copying the whole collection (no mass reproduction of whole books or collections, and no scraping)"
+   ],
+   "permits_keeping": [
+    "a selection of entries, by reference, each with its link and the time it was fetched"
+   ]
   }
  ]
 }

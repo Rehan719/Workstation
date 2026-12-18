@@ -5501,6 +5501,26 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "kept": "no person's record is in it: each used launch nonce, hashed, kept only until the launch message's expiry so a replay is refused, then forgotten at the next launch (G46, W1922); nothing to erase of a person"
+  },
+  {
+   "store": "duas_hisn/entries.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/worship/hisn.py:store_path"
+   ],
+   "lives": [
+    "duas_hisn/entries.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive, and it holds no person's data: the text of the kept selection of Hisn al-Muslim, written only by the fetch command on the development worker or the server, and by scripts/hisn_select.py through it (G65; off: SOURCE_FETCH unset and the source's admission false), never by a learner's request",
+   "holds": "for each entry of the kept selection (docs/HISN_SELECTION.json): its reference, its link, the credit, the time it was fetched, the Arabic and the English each exactly as the source answered with its sha256 (the Owner's ruling of 2026-12-18: the English is included; who sees it is decided at display); entries no longer in the selection are dropped at the next fetch; never an account, a key or a request",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "the platform's kept copy of a published source's selected entries (Hisn al-Muslim, G65), not any person's record: no account, request or person's words is in it, so a person's erasure has nothing to take from it; entries leave it when they leave the selection"
   }
  ],
  "pending": [

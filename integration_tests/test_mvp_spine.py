@@ -43269,11 +43269,16 @@ def test_w594_the_owners_rulings_of_2026_10_05b_hold_in_code_and_in_canon(client
               if r.get("owner_gated") or str(r.get("slot") or "") == "OWNER"]
     _open_gated = [r["id"] for r in _gated if r.get("status") == "open"]
     _closed_gated = [r["id"] for r in _gated if r.get("status") != "open"]
-    _missing594 = [i for i in _open_gated if i not in _still]
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): a row is on the list by its whole id, not as text inside another id - the
+    #  open FU-2883 held the closed FU-288 as a substring and read it as still asked (and an open row could have been
+    #  "listed" inside a longer id)
+    import re as _re594
+    _on594 = lambda i, text: _re594.search(_re594.escape(i) + r"(?!\d)", text) is not None      # noqa: E731
+    _missing594 = [i for i in _open_gated if not _on594(i, _still)]
     assert _missing594 == [], (
         "an owner-gated row is OPEN in the register and absent from the plan's open-decisions list, so the "
         "Owner is never asked for a decision the register is waiting on", _missing594)
-    _stale594 = [i for i in _closed_gated if i in _still]
+    _stale594 = [i for i in _closed_gated if _on594(i, _still)]
     assert _stale594 == [], (
         "the list still asks the Owner about a row that has been RULED and closed - which is how a ruling "
         "gets quietly undone, and is exactly what W594 found this list doing for thirty-odd rounds",
@@ -70991,7 +70996,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  check exits 1 on a file that is not its record or a case with no result, and run records nothing while the
         #  SDK's environment is pending
         "scripts/a2a_conformance.py": "renders and checks docs/A2A_CONFORMANCE.json (check exits 1 on a file that is "
-                                      "not its record or a case with no result or reason)"}
+                                      "not its record or a case with no result or reason)",
+        #  CHANGED ON PURPOSE (G65 rider, 2026-12-18): the Owner's one-off selector, not a census; it refuses (exit 2,
+        #  nothing written) a list of topics that does not name all 132, and prints counts only
+        "scripts/hisn_select.py": "chooses the kept selection of Hisn al-Muslim by the Owner's criteria on the "
+                                  "development worker (exits 2, writing nothing, on a topic list it cannot read whole)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -120985,9 +120994,12 @@ def test_w1683_the_owners_words_of_27_and_28_november_are_recorded_where_the_wor
         assert not re.search(r"\bFU-\d+\b", p), (k, "the paragraph names a row")
     written += [l70, l43] + list(paras.values())
     gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
-    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row is " \
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): by the whole id (FU-2883 is not FU-288), both ways
+    import re as _re1683
+    _on1683 = lambda i: _re1683.search(_re1683.escape(i) + r"(?!\d)", raw_still) is not None      # noqa: E731
+    assert [r["id"] for r in gated if r["status"] == "open" and not _on1683(r["id"])] == [], "an open owner row is " \
         "not on the list"
-    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+    assert [r["id"] for r in gated if r["status"] != "open" and _on1683(r["id"])] == [], "a closed owner row is " \
         "still on the list"
 
     #  3. FU-1942 in either state: before the chain's close step, or after it and its after-close step
@@ -128293,9 +128305,12 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
     assert still.index("(The consolidated report of your local session of 28 November") < at["07:30"] < at["10:55"] < (
         still.index("(Six that stood here were RULED on 2026-11-19")), "the paragraphs' order"
     gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
-    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row is " \
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): by the whole id (FU-2883 is not FU-288), both ways
+    import re as _re1696
+    _on1696 = lambda i: _re1696.search(_re1696.escape(i) + r"(?!\d)", raw_still) is not None      # noqa: E731
+    assert [r["id"] for r in gated if r["status"] == "open" and not _on1696(r["id"])] == [], "an open owner row is " \
         "not on the list"
-    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+    assert [r["id"] for r in gated if r["status"] != "open" and _on1696(r["id"])] == [], "a closed owner row is " \
         "still on the list"
 
     #  4. the local notes
@@ -133014,9 +133029,12 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
         assert still.count(says[0]) == 1, (head, "a dated line is under another entry too")
         written.append(e[first - 60:])
     gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
-    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row " \
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): by the whole id (FU-2883 is not FU-288), both ways
+    import re as _re1740
+    _on1740 = lambda i: _re1740.search(_re1740.escape(i) + r"(?!\d)", raw_still) is not None      # noqa: E731
+    assert [r["id"] for r in gated if r["status"] == "open" and not _on1740(r["id"])] == [], "an open owner row " \
         "is not on the list"
-    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+    assert [r["id"] for r in gated if r["status"] != "open" and _on1740(r["id"])] == [], "a closed owner row is " \
         "still on the list"
 
     #  4. the local notes

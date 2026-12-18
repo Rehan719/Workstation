@@ -1,0 +1,198 @@
+{
+ "about": "G65 (P6.6 clause 5; FU-2884): THE SELECTION of Hisn al-Muslim this platform keeps. It lists entry REFERENCES ONLY (hisn:<number>), never text: the text of each entry is fetched by reference on the development worker or the server (agentic_core/religious_domain/worship/hisn_fetch.py) and kept in the data store, never in the tree. The entries are chosen by the criteria below, the Owner's ruling of 2026-12-18 (~17:10), by scripts/hisn_select.py on the development worker at the Owner's next laptop sitting (FU-2884), and adopted by that ruling through a reviewed commit; a scholar on the roster confirms each entry before the public release (H09). Until that run it is EMPTY and no dua is shown. Read whole and strictly by agentic_core/religious_domain/worship/hisn.py, which refuses more entries than the cap, more than core_topic_cap entries under a core topic or other_topic_cap under any other, an entry named twice, the whole collection, a topic named twice, and any reference that is not one entry (a range, a chapter, a wildcard or the collection: a topic is never added wholesale).",
+ "collection": "hisn",
+ "source_row": "sunnah-com-hisn-al-muslim",
+ "provider": "retrieval_sunnah_hisn",
+ "collection_size": {
+  "topics": 132,
+  "entries": 268
+ },
+ "cap": 150,
+ "cap_reasoning": "The Owner ruled on 2026-12-18 to utilise the collection as appropriate. The source permits storing a SELECTION and forbids mass reproduction of whole books or collections, so the kept copy stays a selection: at most 150 of the collection's 268 entries (about 56 per cent), never the whole collection. That covers every one of the 132 topics with its single most commonly used entry, and the daily-essentials topics with up to 3 each. If the source answers, when asked before the public release (FU-2883), that the whole collection may be stored, the cap is lifted to all 268 through a round. Every entry is approved word for word by a scholar (H09) before the public sees it.",
+ "core_topic_cap": 3,
+ "other_topic_cap": 1,
+ "per_topic_reasoning": "A core topic (a topic of the source matched to a daily-essentials topic of the criteria) holds at most 3 entries, every other topic exactly its one most commonly used entry; entries are added one reference at a time, so no topic of the source is copied across wholesale.",
+ "criteria": {
+  "ruling": {
+   "by": "the Owner",
+   "on": "2026-12-18",
+   "words": "include the English translation and choose the most appropriate selection; delay the scholar's inputs and further requests to sunnah.com until before the public release; why capped at 60 of the 268 entries, utilise all as appropriate"
+  },
+  "reasoning": "the source permits a selection, not the whole collection; this covers every topic. 150 is about 56% of the 268 entries; if the source answers before the public release that the whole collection may be stored (FU-2883), the cap is lifted to all 268",
+  "coverage": "every one of the source's 132 topics gets at least its single most commonly used entry",
+  "order": "coverage first (one entry for every topic of the source); then the daily-essentials topics below, in this order, up to 3 entries each, until the cap of 150",
+  "topics": [
+   {
+    "id": "waking-sleeping",
+    "label": "Waking and sleeping",
+    "match": [
+     "waking",
+     "wake",
+     "wakes",
+     "sleep",
+     "sleeping",
+     "bed"
+    ]
+   },
+   {
+    "id": "morning-evening",
+    "label": "Morning and evening",
+    "match": [
+     "morning",
+     "evening"
+    ]
+   },
+   {
+    "id": "home",
+    "label": "Entering and leaving the home",
+    "match": [
+     "home",
+     "house"
+    ]
+   },
+   {
+    "id": "mosque-call",
+    "label": "The mosque and the call to prayer",
+    "match": [
+     "mosque",
+     "call to prayer",
+     "adhan",
+     "athan"
+    ]
+   },
+   {
+    "id": "after-prayer",
+    "label": "After prayer",
+    "match": [
+     "after the prayer",
+     "after prayer",
+     "after the salam",
+     "after salam",
+     "end of the prayer"
+    ]
+   },
+   {
+    "id": "eating-drinking",
+    "label": "Eating and drinking",
+    "match": [
+     "eat",
+     "eating",
+     "food",
+     "meal",
+     "drink",
+     "drinking"
+    ]
+   },
+   {
+    "id": "dressing",
+    "label": "Dressing",
+    "match": [
+     "clothes",
+     "clothing",
+     "garment",
+     "dress",
+     "dressing",
+     "wearing"
+    ]
+   },
+   {
+    "id": "toilet",
+    "label": "The toilet",
+    "match": [
+     "toilet",
+     "lavatory",
+     "restroom",
+     "bathroom"
+    ]
+   },
+   {
+    "id": "travel",
+    "label": "Travel",
+    "match": [
+     "travel",
+     "traveller",
+     "traveler",
+     "travelling",
+     "traveling",
+     "journey",
+     "riding"
+    ]
+   },
+   {
+    "id": "distress",
+    "label": "Distress and anxiety",
+    "match": [
+     "distress",
+     "anxiety",
+     "anguish",
+     "grief",
+     "sorrow",
+     "worry",
+     "hardship"
+    ]
+   },
+   {
+    "id": "illness",
+    "label": "Illness and visiting the sick",
+    "match": [
+     "sick",
+     "illness",
+     "ill",
+     "pain",
+     "visiting the sick"
+    ]
+   },
+   {
+    "id": "forgiveness",
+    "label": "Seeking forgiveness",
+    "match": [
+     "forgiveness",
+     "repentance",
+     "seeking forgiveness"
+    ]
+   },
+   {
+    "id": "family",
+    "label": "Parents and family",
+    "match": [
+     "parents",
+     "parent",
+     "family",
+     "children",
+     "child",
+     "newborn"
+    ]
+   },
+   {
+    "id": "istikhara",
+    "label": "Guidance (istikhara)",
+    "match": [
+     "istikhara",
+     "istikharah",
+     "guidance"
+    ]
+   }
+  ],
+  "max_entries": 150,
+  "max_per_core_topic": 3,
+  "max_per_other_topic": 1,
+  "source_topics": 132,
+  "prefer": "the shorter, commonly used entries: in a daily-essentials topic, read once, the shortest Arabic first, then the source's own order; in any other topic, its first entry in the source's own order (the collection puts a topic's principal dua first), so its text is not read to choose it",
+  "how_matched": "a topic of the source is a daily-essentials (core) topic when its English title in the source's list of topics holds, as whole words, the words of a topic below (the first that matches); at most 3 topics of the source for one topic below; only core topics are read, one request each; the full text of the whole book is never read",
+  "scholar_confirms": "a scholar on the roster confirms the selection, and approves each entry's exact text at its digest-bound key (H09), before the public release; until then the public is shown nothing",
+  "adopted_by": "the Owner's ruling of 2026-12-18 (~17:10): the selection scripts/hisn_select.py makes by these criteria is adopted by it, through a reviewed commit of this file"
+ },
+ "english": {
+  "review_accounts": true,
+  "review_ruling": {
+   "by": "the Owner",
+   "on": "2026-12-18"
+  },
+  "public": false,
+  "public_ruling": null,
+  "why": "Gate 1 OPEN: the Owner ruled on 2026-12-18 that the English is included: a review account sees it beside the Arabic now. Gate 2 CLOSED: who translated the English text and who holds its rights was not answered (the source row's question 3); it is asked before the duas' public release (FU-2883). The public sees the English only once public is true with public_ruling {by: the Owner, on: a date, basis: the answer to FU-2883 as recorded, or the Owner's ruling on it}. The Arabic and the English are each shown word for word as stored, never altered or generated."
+ },
+ "topics": [],
+ "entries": [],
+ "changed_by": "the Owner's ruling of 2026-12-18 through scripts/hisn_select.py and a reviewed commit, or the Owner through a round or `python -m agentic_core.religious_domain.worship.hisn add`"
+}

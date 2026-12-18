@@ -5,7 +5,7 @@ Held routes (each answers 423 with its hold's sentence to an account the hold do
   H51  GET /reflection/prompts, GET|POST /reflection/writing, DELETE /reflection/writing/{entry_id}
   H13  GET|POST /reflection/fitrah, DELETE /reflection/fitrah/{entry_id}
   H52  GET /worship/prayer-times, GET|POST /worship/deeds, DELETE /worship/deeds/{entry_id}
-  H53  GET /worship/duas
+  H53  GET /worship/duas (G65: ?dua_topic=, the kept selection's duas)
   H54  GET /worship/guidance
 The adult's own records, whatever any hold says (an adult's own data is always theirs to take away or delete; a child's
 account 403): GET /reflection/mine/export, DELETE /reflection/mine.
@@ -187,10 +187,13 @@ async def worship_deed_unwrite(entry_id: str, user: dict | None = Depends(get_cu
 # ── duas and ayat by topic (H53), guidance by topic (H54) ───────────────────────────────────────────────────────────
 
 @router.get("/worship/duas", dependencies=_ASKS)
-async def worship_duas(topic_id: Optional[str] = None, user: dict | None = Depends(get_current_user)):
-    """The topics a named scholar supplied and a roster scholar approved; a chosen topic's ayat by reference only."""
+async def worship_duas(topic_id: Optional[str] = None, dua_topic: Optional[str] = None,
+                       user: dict | None = Depends(get_current_user)):
+    """The topics a named scholar supplied and a roster scholar approved; a chosen topic's ayat by reference only. G65:
+    a chosen topic of duas, each from the kept selection's stored text only, word for word with its reference, credit
+    and link, as a roster scholar approved it (nothing is fetched here)."""
     who = _r.learner(_u(user), _r.DUAS_HOLD)
-    return {**_duas.answer(_r.review_view(who), topic_id), "hold": _r.DUAS_HOLD,
+    return {**_duas.answer(_r.review_view(who), topic_id, dua_topic=dua_topic), "hold": _r.DUAS_HOLD,
             "delivered": _r.delivered(_r.DUAS_HOLD)}
 
 

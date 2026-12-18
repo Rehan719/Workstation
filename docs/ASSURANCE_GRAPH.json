@@ -4832,7 +4832,7 @@
   "docs/PERMITTED_USE.json": {
    "changed_by": "a value",
    "quotes_from": "a value",
-   "rows": 16,
+   "rows": 17,
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
@@ -4851,7 +4851,7 @@
   }
  },
  "retention": {
-  "rows": 251,
+  "rows": 252,
   "erasure_hooks": [
    "agui_runs",
    "child_facts.json",

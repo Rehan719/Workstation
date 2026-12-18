@@ -688,6 +688,26 @@
   {
    "glob": "agentic_core/api/stated_settings.py",
    "why": "settings worked out only from what an adult states, never an inferred state (G47, P6.2 clause 4, X6, hold H57)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/worship/hisn.py",
+   "why": "the kept selection of Hisn al-Muslim: references only, its cap, never a topic wholesale, and the stored text's digest-bound approval key (G65, H09)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/worship/hisn_fetch.py",
+   "why": "the only command that fetches the selection: worker or server only, by reference, through the one gate, never at a learner's request (G65)"
+  },
+  {
+   "glob": "scripts/hisn_select.py",
+   "why": "the selector by the Owner's criteria: development worker only, through the one gate, the topic list once and one request per daily-essentials topic, references only written, then only the chosen entries fetched (G65 rider, FU-2884)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/worship/duas.py",
+   "why": "the duas shown: the public only the entries a rostered scholar approved at their exact text (public_guard), review accounts the rest labelled awaiting (G65 rider, H09)"
+  },
+  {
+   "glob": "docs/HISN_SELECTION.json",
+   "why": "which entries of Hisn al-Muslim the platform keeps, chosen by the Owner's criteria (the criteria block, the Owner's ruling of 2026-12-18) and confirmed by a scholar before release, and the English's two gates the Owner rules on (G65 and its rider)"
   }
  ],
  "settings": [
@@ -754,6 +774,10 @@
   {
    "name": "ACP_AGENT",
    "why": "whether the ACP agent, a thin face over MCP-A03, may start over stdio for an editor (off; G34, W3323, P17.23; switched on only by the Owner, P17.37)"
+  },
+  {
+   "name": "SOURCE_FETCH",
+   "why": "whether the kept selection of a source (Hisn al-Muslim) is fetched on the development worker or the server (off; the Owner's, with the source's dated admission; G65)"
   }
  ]
 }

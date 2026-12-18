@@ -99,6 +99,63 @@
    "abstract_may_be_stored": false,
    "notes": "Shapes as known when SC03 was built; the REST service's documentation was not read in the round (its hosts were refused on 2026-12-06): FU-SCI-m. Full text only for an open-access item under a licence that permits text mining, on the request's flag (the Owner's question 6).",
    "auth": "none"
+  },
+  {
+   "id": "retrieval_sunnah_hisn",
+   "lane": "source_fetch",
+   "base": "https://api.sunnah.com",
+   "operations": {
+    "hisn_entry": {
+     "path": "/v1/collections/hisn/hadiths/{number}",
+     "path_params": {
+      "number": "int:1-268"
+     },
+     "daily": 150
+    },
+    "hisn_topics": {
+     "path": "/v1/collections/hisn/books",
+     "fixed": {
+      "limit": "200"
+     },
+     "daily": 2
+    },
+    "hisn_topic": {
+     "path": "/v1/collections/hisn/books/{topic}/hadiths",
+     "path_params": {
+      "topic": "int:1-132"
+     },
+     "fixed": {
+      "limit": "50"
+     },
+     "daily": 42
+    }
+   },
+   "rate_limit": {
+    "published_rps": null,
+    "published_daily": null,
+    "platform_rps": 1,
+    "platform_daily": 200
+   },
+   "full_text": "none",
+   "timeouts": {
+    "connect_s": 5,
+    "read_s": 15,
+    "total_s": 30
+   },
+   "max_bytes": 200000,
+   "retry_after_max_s": 30,
+   "max_wait_s": 10,
+   "circuit": {
+    "failures": 3,
+    "window_s": 120,
+    "cooldown_s": 300
+   },
+   "abstract_may_be_stored": false,
+   "auth": "key_from_secret",
+   "key_env": "SUNNAH_API_KEY",
+   "key_header": "X-API-Key",
+   "entry_link": "https://sunnah.com/hisn:{number}",
+   "notes": "G65: the source-fetch lane (not a scholarly provider). hisn_entry: one entry of the kept selection (docs/HISN_SELECTION.json) by its number (agentic_core/religious_domain/worship/hisn_fetch.py). hisn_topics and hisn_topic (the G65 rider, the Owner's ruling of 2026-12-18): read only by scripts/hisn_select.py on the development worker, the collection's list of topics once and then one request per daily-essentials (core) topic the criteria match (at most 3 a criteria topic, 42 in all), never the full text of the whole book; what they answer is used to choose references and is never kept. The day's cap, 200, covers one such run: 1 list, at most 42 topics and at most 150 entries; review 2: each operation also carries its own day's cap (daily: hisn_topics 2, hisn_topic 42, hisn_entry 150), enforced by the gate, so no caller can read the topics' text past the 42 core topics in a day, and an operation with no cap of its own is refused. The paths, the header and the answers' shapes are as known when G65 was built: the API's documentation was not read in the round (nothing connects outward), and FU-2884 checks them at the first run. The key is the Owner's, read from the machine's environment at the call, never in the tree."
   }
  ]
 }

@@ -217,7 +217,7 @@
   {
    "what": "duas and ayat by a topic the learner chooses, from a licensed source",
    "where": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/duas), its ayat drawn by components/qep/QuotedText.tsx through GET /api/v1/quran/quotes (W1956's renderer, H34), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx",
-   "review": "a named scholar supplies each topic's ayat and a scholar on the roster approves it, the licensed Qur'an dataset pinned (FU-2164), a licensed source of duas recorded in docs/SOURCES.json, and the Owner's dated release",
+   "review": "a named scholar supplies each topic's ayat and a scholar on the roster approves it, the licensed Qur'an dataset pinned (FU-2164); for the duas (G65): the kept selection of Hisn al-Muslim chosen by scripts/hisn_select.py (FU-2884), fetched, each entry's exact text approved by a scholar on the roster at its digest-bound key (H09), the selection (chosen by the Owner's criteria and adopted by the Owner's ruling of 2026-12-18) confirmed by that scholar, and the English shown to the public only once question 3 is asked and answered, or the Owner rules (FU-2883; no further questions to sunnah.com until before the public release); and the Owner's dated release",
    "built": true,
    "status": "awaiting scholar",
    "hold_ids": [

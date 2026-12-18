@@ -15,9 +15,9 @@
   "scan_only_no_open_clause": 43,
   "pages": 260,
   "rendered_test_files": 372,
-  "testids_declared": 2503,
-  "testids_exercised": 1819,
-  "testids_not_exercised": 684,
+  "testids_declared": 2508,
+  "testids_exercised": 1825,
+  "testids_not_exercised": 683,
   "testid_templates": 136,
   "testid_templates_exercised": 83
  },
@@ -7169,8 +7169,8 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 35,
-   "testids_exercised": 14
+   "testids": 40,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx": {
    "tests": 0,
@@ -43405,8 +43405,46 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/Worship.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-awaiting": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-credit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-english": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-topic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
   },
   "worship-duas": {
    "pages": [
@@ -43414,6 +43452,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "worship-duas-english": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
   },
   "worship-duas-held": {
    "pages": [
