@@ -1,0 +1,1296 @@
+{
+ "about": "Published worked examples for the statistics methods (FU-2521), read from each page on 2026-12-18 by a research reader in the Owner's laptop session; numbers only, no passages.",
+ "examples": [
+  {
+   "method": "t_one_sample",
+   "found": true,
+   "source": {
+    "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 7.2.2 Are the data consistent with the assumed process mean?",
+    "author_or_publisher": "NIST/SEMATECH",
+    "year": "not printed on the fetched page",
+    "section_or_page": "7.2.2, 'An illustrative example of the t-test' (wafer particle counts)",
+    "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm"
+   },
+   "licence_or_access": "US Government work (NIST); freely readable online",
+   "inputs": {
+    "data": [
+     50,
+     48,
+     44,
+     56,
+     61,
+     52,
+     53,
+     55,
+     67,
+     51
+    ],
+    "mu0": 50,
+    "alternative": "two-sided",
+    "alpha": 0.05
+   },
+   "published": {
+    "mean": "53.7",
+    "sd": "6.567",
+    "t": "1.782",
+    "df": "9",
+    "critical_value_t_0.975_9": "2.262",
+    "p": "not printed"
+   },
+   "notes": "Raw data fully printed. The page gives t, df and the critical value but no p-value; decision is 'cannot reject' because |t| < 2.262. Second example with a p-value (summary statistics only, Minitab output): Penn State STAT 500 Lesson 6, Example 6.10, https://online.stat.psu.edu/stat500/Lesson06.html (CC BY-NC 4.0): n=40, mean=11, sd=3, mu0=10, alternative greater (one-sided), alpha 0.05; printed SE Mean 0.474, 95% lower bound 10.201, T-Value 2.11, P-Value 0.021; Example 6.11 states df 39.",
+   "additional_example": {
+    "source": {
+     "title": "STAT 500 Applied Statistics, Lesson 6 Hypothesis Testing",
+     "author_or_publisher": "Penn State Eberly College of Science",
+     "section_or_page": "Example 6.10 (Minitab 1-sample t, summarized data)",
+     "url": "https://online.stat.psu.edu/stat500/Lesson06.html"
+    },
+    "inputs": {
+     "n": 40,
+     "mean": 11,
+     "sd": 3,
+     "mu0": 10,
+     "alternative": "greater",
+     "alpha": 0.05
+    },
+    "published": {
+     "se_mean": "0.474",
+     "lower_bound_95": "10.201",
+     "t": "2.11",
+     "p_one_sided": "0.021",
+     "df": "39"
+    }
+   }
+  },
+  {
+   "method": "t_paired",
+   "found": true,
+   "source": {
+    "title": "STAT 500 Applied Statistics, Lesson 7 Comparing Two Population Parameters",
+    "author_or_publisher": "Penn State Eberly College of Science (online.stat.psu.edu)",
+    "year": "not printed on the fetched page",
+    "section_or_page": "7.3.2, Example 7.7 and Example 7.8 (Zinc Concentrations), Minitab Paired T output",
+    "url": "https://online.stat.psu.edu/stat500/Lesson07.html"
+   },
+   "licence_or_access": "CC BY-NC 4.0 (page footer); Penn State open educational resource",
+   "inputs": {
+    "bottom": [
+     0.43,
+     0.266,
+     0.567,
+     0.531,
+     0.707,
+     0.716,
+     0.651,
+     0.589,
+     0.469,
+     0.723
+    ],
+    "surface": [
+     0.415,
+     0.238,
+     0.39,
+     0.41,
+     0.605,
+     0.609,
+     0.632,
+     0.523,
+     0.411,
+     0.612
+    ],
+    "difference": "bottom - surface",
+    "alternative": "greater (H1: mu_difference > 0)",
+    "alpha": 0.05,
+    "data_file": "https://online.stat.psu.edu/stat500/Data_files/zinc_conc.txt (same 10 pairs, same order)"
+   },
+   "published": {
+    "n": "10",
+    "bottom_mean": "0.5649",
+    "bottom_sd": "0.1468",
+    "surface_mean": "0.4845",
+    "surface_sd": "0.1312",
+    "mean_difference": "0.0804",
+    "sd_difference": "0.0523",
+    "se_mean_difference": "0.0165",
+    "t": "4.86",
+    "df": "9",
+    "p_one_sided": "0.000",
+    "lower_bound_95_one_sided": "0.0501",
+    "critical_value_one_sided": "1.8331",
+    "ci95_two_sided_example_7_7": [
+     "0.04299",
+     "0.11781"
+    ],
+    "t_0.025_9": "2.2622"
+   },
+   "notes": "One-sided test (greater). Minitab prints P-Value 0.000 (i.e. below 0.0005); df 9 is stated in the text (n-1 = 9), not in the Minitab test table. The two-sided 95% CI comes from Example 7.7 on the same data."
+  },
+  {
+   "method": "t_student",
+   "found": true,
+   "source": {
+    "title": "STAT 500 Applied Statistics, Lesson 7 Comparing Two Population Parameters",
+    "author_or_publisher": "Penn State Eberly College of Science (online.stat.psu.edu)",
+    "year": "not printed on the fetched page",
+    "section_or_page": "7.3.1, Example 7.5 (Comparing Packing Machines), Minitab 2-Sample t pooled output",
+    "url": "https://online.stat.psu.edu/stat500/Lesson07.html"
+   },
+   "licence_or_access": "CC BY-NC 4.0 (page footer); Penn State open educational resource",
+   "inputs": {
+    "new_machine": [
+     42.1,
+     41.3,
+     42.4,
+     43.2,
+     41.8,
+     41.0,
+     41.8,
+     42.8,
+     42.3,
+     42.7
+    ],
+    "old_machine": [
+     42.7,
+     43.8,
+     42.5,
+     43.1,
+     44.0,
+     43.6,
+     43.3,
+     43.5,
+     41.7,
+     44.1
+    ],
+    "difference": "new - old",
+    "equal_variances": true,
+    "alternative": "less (H1: mu1 - mu2 < 0)",
+    "alpha": 0.05
+   },
+   "published": {
+    "mean_new": "42.140",
+    "sd_new": "0.683",
+    "mean_old": "43.230",
+    "sd_old": "0.750",
+    "difference": "-1.090",
+    "pooled_sd": "0.717",
+    "pooled_sd_hand": "0.7173",
+    "t": "-3.40",
+    "t_hand": "-3.398",
+    "df": "18",
+    "p_one_sided": "0.002",
+    "upper_bound_95": "-0.534"
+   },
+   "notes": "Pooled (equal-variance) t, one-sided (less). Two-sided p is not printed. Raw data printed on the page (two 2x5 arrays; also linked as machine.txt with the same values). Second example (summary statistics only, two-sided, more digits): NIST e-Handbook 1.3.5.3 Two-Sample t-Test, AUTO83B.DAT, https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm : n1=249, mean1=20.14458, sd1=6.41470; n2=79, mean2=30.48101, sd2=6.10771; T=-12.62059, sp=6.34260, df=326, alpha 0.05, critical value 1.9673; no p-value printed.",
+   "additional_example": {
+    "source": {
+     "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.3 Two-Sample t-Test for Equal Means",
+     "author_or_publisher": "NIST/SEMATECH",
+     "section_or_page": "Two-Sample t-Test Example (AUTO83B.DAT)",
+     "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm"
+    },
+    "inputs": {
+     "n1": 249,
+     "mean1": 20.14458,
+     "sd1": 6.4147,
+     "n2": 79,
+     "mean2": 30.48101,
+     "sd2": 6.10771,
+     "equal_variances": true,
+     "alternative": "two-sided",
+     "alpha": 0.05
+    },
+    "published": {
+     "t": "-12.62059",
+     "pooled_sd": "6.34260",
+     "df": "326",
+     "critical_value": "1.9673",
+     "p": "not printed"
+    }
+   }
+  },
+  {
+   "method": "t_welch",
+   "found": true,
+   "source": {
+    "title": "STAT 500 Applied Statistics, Lesson 7 Comparing Two Population Parameters",
+    "author_or_publisher": "Penn State Eberly College of Science (online.stat.psu.edu)",
+    "year": "not printed on the fetched page",
+    "section_or_page": "7.3.1 Unpooled Variances, Example 7.6 (Grade Point Average), Minitab output",
+    "url": "https://online.stat.psu.edu/stat500/Lesson07.html"
+   },
+   "licence_or_access": "CC BY-NC 4.0 (page footer); Penn State open educational resource",
+   "inputs": {
+    "sophomores": [
+     3.04,
+     2.92,
+     2.86,
+     1.71,
+     3.6,
+     3.49,
+     3.3,
+     2.28,
+     3.11,
+     2.88,
+     2.82,
+     2.13,
+     2.11,
+     3.03,
+     3.27,
+     2.6,
+     3.13
+    ],
+    "juniors": [
+     2.56,
+     3.47,
+     2.65,
+     2.77,
+     3.26,
+     3.0,
+     2.7,
+     3.2,
+     3.39,
+     3.0,
+     3.19,
+     2.58,
+     2.98
+    ],
+    "difference": "sophomores - juniors",
+    "equal_variances": false,
+    "alternative": "two-sided",
+    "alpha": 0.05
+   },
+   "published": {
+    "n1": "17",
+    "mean1": "2.840",
+    "sd1": "0.520",
+    "se_mean1": "0.13",
+    "n2": "13",
+    "mean2": "2.981",
+    "sd2": "0.309",
+    "sd2_in_text": "0.3093",
+    "se_mean2": "0.086",
+    "difference": "-0.141",
+    "ci95": [
+     "-0.454",
+     "0.173"
+    ],
+    "t": "-0.92",
+    "df": "26",
+    "p": "0.364"
+   },
+   "notes": "Unpooled (Welch) t, two-sided. The page prints df as an integer (26); a program computing the Welch-Satterthwaite df will get a non-integer value, so compare df after truncation, and t and p at the printed precision. Second example with more digits but no p-value: NIST e-Handbook 7.3.1 'Example of unequal number of data points', https://www.itl.nist.gov/div898/handbook/prc/section3/prc31.htm : process 1 = [32,37,35,28,41,44,35,31,34,38,42], process 2 = [36,31,30,31,34,36,29,32,31]; means 36.0909 and 32.2222, sds 4.9082 and 2.5386, t = 2.2694, Welch df = 15.5; one-sided test at 5%, critical value 1.746 read at df 16.",
+   "additional_example": {
+    "source": {
+     "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 7.3.1 Do two processes have the same mean?",
+     "author_or_publisher": "NIST/SEMATECH",
+     "section_or_page": "Example of unequal number of data points",
+     "url": "https://www.itl.nist.gov/div898/handbook/prc/section3/prc31.htm"
+    },
+    "inputs": {
+     "process1_old": [
+      32,
+      37,
+      35,
+      28,
+      41,
+      44,
+      35,
+      31,
+      34,
+      38,
+      42
+     ],
+     "process2_new": [
+      36,
+      31,
+      30,
+      31,
+      34,
+      36,
+      29,
+      32,
+      31
+     ],
+     "equal_variances": false,
+     "alternative": "one-sided (H0: mu1 <= mu2)",
+     "alpha": 0.05
+    },
+    "published": {
+     "mean1": "36.0909",
+     "sd1": "4.9082",
+     "n1": "11",
+     "mean2": "32.2222",
+     "sd2": "2.5386",
+     "n2": "9",
+     "t": "2.2694",
+     "df": "15.5",
+     "critical_value_df16": "1.746",
+     "p": "not printed"
+    }
+   }
+  },
+  {
+   "method": "mann_whitney",
+   "found": true,
+   "source": {
+    "title": "scipy.stats.mannwhitneyu reference page (SciPy v1.18.0 Manual)",
+    "author_or_publisher": "The SciPy community",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Examples (data from Shier 2004, 'Statistics: 2.3 The Mann-Whitney U Test', cited as [4])",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html"
+   },
+   "licence_or_access": "open documentation (SciPy project, BSD-licensed); freely readable",
+   "inputs": {
+    "x_males": [
+     19,
+     22,
+     16,
+     29,
+     24
+    ],
+    "y_females": [
+     20,
+     11,
+     17,
+     12
+    ],
+    "alternative": "two-sided (default)"
+   },
+   "published": {
+    "package": "SciPy v1.18.0 (version shown on page)",
+    "U1_statistic_for_first_sample": "17.0",
+    "U2": "3.0",
+    "p_exact_two_sided": "0.1111111111111111",
+    "p_asymptotic_with_continuity_correction": "0.11134688653314041",
+    "p_asymptotic_without_continuity_correction": "0.0864107329737",
+    "one_sided_females_vs_males_less_exact": {
+     "statistic": "3.0",
+     "p": "0.05555555555555555"
+    }
+   },
+   "notes": "No ties. SciPy reports U for the first sample. The exact p (method='exact') matches the cited source's p = 0.11; the cited source's normal-approximation p = 0.09 has no continuity correction (SciPy use_continuity=False gives 0.0864107329737)."
+  },
+  {
+   "method": "chi_square",
+   "found": true,
+   "source": {
+    "title": "scipy.stats.chi2_contingency reference page (SciPy v1.18.0 Manual)",
+    "author_or_publisher": "The SciPy community",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Examples, 'A two-way example (2 x 3)'",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html"
+   },
+   "licence_or_access": "open documentation (SciPy project, BSD-licensed); freely readable",
+   "inputs": {
+    "table": [
+     [
+      10,
+      10,
+      20
+     ],
+     [
+      20,
+      20,
+      20
+     ]
+    ],
+    "correction": "default True, but the page says Yates is applied only when dof is 1, so not applied here (dof 2)",
+    "lambda_": "Pearson (default)"
+   },
+   "published": {
+    "package": "SciPy v1.18.0 (version shown on page)",
+    "chi2": "2.7777777777777777",
+    "p": "0.24935220877729619",
+    "df": "2",
+    "expected": [
+     [
+      "12.",
+      "12.",
+      "16."
+     ],
+     [
+      "18.",
+      "18.",
+      "24."
+     ]
+    ],
+    "g_test_log_likelihood": {
+     "statistic": "2.7688587616781319",
+     "p": "0.25046668010954165"
+    }
+   },
+   "notes": "No continuity correction applies (dof 2). For a 2x2 with Yates correction, see additional_example (SciPy tutorial, default correction=True). The same reference page also prints, for [[12, 3], [17, 16]] with correction=False, p = 0.0614122539870913 (statistic not printed).",
+   "additional_example": {
+    "source": {
+     "title": "SciPy User Guide: Chi-square test of independence of variables in a contingency table (SciPy v1.18.0 Manual)",
+     "author_or_publisher": "The SciPy community",
+     "section_or_page": "aspirin and ischemic stroke in women, data cited from Berger et al. (2006) JAMA 295(3):306-313",
+     "url": "https://docs.scipy.org/doc/scipy/tutorial/stats/hypothesis_chi2_contingency.html"
+    },
+    "inputs": {
+     "table": [
+      [
+       176,
+       230
+      ],
+      [
+       21035,
+       21018
+      ]
+     ],
+     "rows": [
+      "ischemic stroke",
+      "no stroke"
+     ],
+     "columns": [
+      "aspirin",
+      "control/placebo"
+     ],
+     "correction": "default (True); 2x2 so Yates continuity correction is applied"
+    },
+    "published": {
+     "chi2": "6.892569132546561",
+     "p": "0.008655478161175739",
+     "df": "not printed (2x2 table)"
+    }
+   }
+  },
+  {
+   "method": "fisher_exact",
+   "found": true,
+   "source": {
+    "title": "scipy.stats.fisher_exact reference page (SciPy v1.18.0 Manual)",
+    "author_or_publisher": "The SciPy community",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Examples; and Notes 'Null hypothesis and p-values'",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fisher_exact.html"
+   },
+   "licence_or_access": "open documentation (SciPy project, BSD-licensed); freely readable",
+   "inputs": {
+    "table": [
+     [
+      8,
+      2
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "alternative": "two-sided (default)"
+   },
+   "published": {
+    "package": "SciPy v1.18.0 (version shown on page)",
+    "odds_ratio_statistic": "20.0",
+    "p_two_sided": "0.034965034965034975",
+    "notes_example": {
+     "table": [
+      [
+       6,
+       2
+      ],
+      [
+       1,
+       4
+      ]
+     ],
+     "p_two_sided": "0.10256410256410257",
+     "p_greater": "0.08624708624708627",
+     "p_less": "0.9953379953379957"
+    }
+   },
+   "notes": "The page says the statistic for a 2x2 is the prior (sample) odds ratio, not a posterior estimate; its See-also notes that contingency.odds_ratio offers either the sample odds ratio or the conditional MLE. Compare the engine's odds ratio against the sample (cross-product) odds ratio only. Two-sided p sums tables with probability no greater than the observed table's (the page's stated rule)."
+  },
+  {
+   "method": "pearson",
+   "found": true,
+   "source": {
+    "title": "scipy.stats.pearsonr reference page (SciPy v1.18.0 Manual)",
+    "author_or_publisher": "The SciPy community",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Examples (first example)",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html"
+   },
+   "licence_or_access": "open documentation (SciPy project, BSD-licensed); freely readable",
+   "inputs": {
+    "x": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "y": [
+     10,
+     9,
+     2.5,
+     6,
+     4,
+     3,
+     2
+    ],
+    "alternative": "two-sided (default)"
+   },
+   "published": {
+    "package": "SciPy v1.18.0 (version shown on page)",
+    "r": "-0.828503883588428",
+    "p": "0.021280260007523286",
+    "ci90_asymptotic": [
+     "-0.9644331982722841",
+     "-0.3460237473272273"
+    ],
+    "p_exact_permutation": "0.028174603174603175"
+   },
+   "notes": "The p-value is from the default method (no method argument). The 90% interval is the page's 'asymptotic' interval at confidence_level=0.9. A permutation p (n_resamples=inf) is also printed."
+  },
+  {
+   "method": "spearman",
+   "found": true,
+   "source": {
+    "title": "scipy.stats.spearmanr reference page (SciPy v1.18.0 Manual)",
+    "author_or_publisher": "The SciPy community",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Examples (first example)",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html"
+   },
+   "licence_or_access": "open documentation (SciPy project, BSD-licensed); freely readable",
+   "inputs": {
+    "x": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "y": [
+     5,
+     6,
+     7,
+     8,
+     7
+    ],
+    "alternative": "two-sided (default)"
+   },
+   "published": {
+    "package": "SciPy v1.18.0 (version shown on page)",
+    "rho": "0.8207826816681233",
+    "p": "0.08858700531354381"
+   },
+   "notes": "y has a tie (7 twice), so ranks are averaged. The page does not spell out the p-value method and warns it is only accurate for large samples; match p only against SciPy's default asymptotic method."
+  },
+  {
+   "method": "linear_regression",
+   "found": true,
+   "source": {
+    "title": "NIST Statistical Reference Datasets (StRD), Linear Least Squares Regression: Norris (Norris.dat)",
+    "author_or_publisher": "NIST Information Technology Laboratory; data reference: Norris, J., NIST, Calibration of Ozone Monitors",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Certified Regression Statistics and Data (lines 31-46, 61-96)",
+    "url": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat"
+   },
+   "licence_or_access": "US Government work (NIST); freely readable online; certified values",
+   "inputs": {
+    "model": "y = B0 + B1*x + e",
+    "n": 36,
+    "y": [
+     0.1,
+     338.8,
+     118.1,
+     888.0,
+     9.2,
+     228.1,
+     668.5,
+     998.5,
+     449.1,
+     778.9,
+     559.2,
+     0.3,
+     0.1,
+     778.1,
+     668.8,
+     339.3,
+     448.9,
+     10.8,
+     557.7,
+     228.3,
+     998.0,
+     888.8,
+     119.6,
+     0.3,
+     0.6,
+     557.6,
+     339.3,
+     888.0,
+     998.5,
+     778.9,
+     10.2,
+     117.6,
+     228.9,
+     668.4,
+     449.2,
+     0.2
+    ],
+    "x": [
+     0.2,
+     337.4,
+     118.2,
+     884.6,
+     10.1,
+     226.5,
+     666.3,
+     996.3,
+     448.6,
+     777.0,
+     558.2,
+     0.4,
+     0.6,
+     775.5,
+     666.9,
+     338.0,
+     447.5,
+     11.6,
+     556.0,
+     228.1,
+     995.8,
+     887.6,
+     120.2,
+     0.3,
+     0.3,
+     556.8,
+     339.1,
+     887.2,
+     999.0,
+     779.0,
+     11.1,
+     118.3,
+     229.2,
+     669.1,
+     448.9,
+     0.5
+    ],
+    "description_page": "https://www.itl.nist.gov/div898/strd/lls/data/Norris.shtml"
+   },
+   "published": {
+    "B0_intercept": "-0.262323073774029",
+    "B0_sd": "0.232818234301152",
+    "B1_slope": "1.00211681802045",
+    "B1_sd": "0.429796848199937E-03",
+    "residual_sd": "0.884796396144373",
+    "r_squared": "0.999993745883712",
+    "anova": {
+     "regression_df": "1",
+     "regression_ss": "4255954.13232369",
+     "regression_ms": "4255954.13232369",
+     "F": "5436385.54079785",
+     "residual_df": "34",
+     "residual_ss": "26.6173985294224",
+     "residual_ms": "0.782864662630069"
+    }
+   },
+   "notes": "Certified values to 15 significant digits ('Lower' difficulty). 'Standard Deviation of Estimate' is the coefficient standard error. Data parsed from the fetched .dat file, not retyped."
+  },
+  {
+   "method": "logistic_regression",
+   "found": true,
+   "source": {
+    "title": "STAT 501 Regression Methods, Lesson 13 Weighted Least Squares & Logistic Regressions",
+    "author_or_publisher": "Penn State Eberly College of Science (online.stat.psu.edu)",
+    "year": "not printed on the fetched page",
+    "section_or_page": "13.2 Logistic Regression, Leukemia Remission example, model with LI only (Minitab output)",
+    "url": "https://online.stat.psu.edu/stat501/Lesson13.html"
+   },
+   "licence_or_access": "CC BY-NC 4.0 (page footer); Penn State open educational resource",
+   "inputs": {
+    "response": "REMISS (1 = remission)",
+    "predictor": "LI",
+    "n": 27,
+    "REMISS": [
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "LI": [
+     1.9,
+     1.4,
+     0.8,
+     0.7,
+     1.3,
+     0.6,
+     1.0,
+     1.9,
+     0.8,
+     0.5,
+     0.7,
+     1.2,
+     0.4,
+     0.8,
+     1.1,
+     1.9,
+     0.5,
+     1.0,
+     0.6,
+     1.1,
+     0.4,
+     0.6,
+     1.0,
+     1.6,
+     1.7,
+     0.9,
+     0.7
+    ],
+    "link": "logit",
+    "data_file": "https://online.stat.psu.edu/stat501/Data_files/leukemia_remission.txt (linked from the page; columns REMISS and LI taken from it)"
+   },
+   "published": {
+    "intercept": "-3.78",
+    "intercept_se": "1.38",
+    "intercept_z": "-2.74",
+    "intercept_p": "0.006",
+    "slope_LI": "2.90",
+    "slope_se": "1.19",
+    "slope_z": "2.44",
+    "slope_p": "0.015",
+    "intercept_more_digits_in_text": "-3.77714",
+    "slope_more_digits_in_text": "2.89726",
+    "odds_ratio_LI": "18.1245",
+    "odds_ratio_ci95": [
+     "1.7703",
+     "185.5617"
+    ],
+    "lr_test": {
+     "G2": "8.299",
+     "df": "1",
+     "p": "0.004"
+    },
+    "null_deviance": "34.372",
+    "residual_deviance": "26.073",
+    "loglik_full": "-13.0365",
+    "loglik_null": "-17.1859",
+    "events": "9 of 27"
+   },
+   "notes": "Input data are in a data file linked from the page, not in the page text. Wald z and p. The coefficient table's printed 95% CI for LI reads '( -0.57, 5.22)' and is not recorded (its sign looks like a typo). Second example with data printed on the page (grouped/event-trial format), Example 13.5 Toxicity: dose 1..6, 250 insects each, deaths [28,53,93,126,172,197]; Constant -2.644 (SE 0.156, Z -16.94), Dose 0.6740 (SE 0.0391, Z 17.23), odds ratio 1.9621 (95% CI 1.8173, 2.1184).",
+   "additional_example": {
+    "source": {
+     "title": "STAT 501 Lesson 13, Example 13.5 (Toxicity Dataset)",
+     "author_or_publisher": "Penn State; data originally from Kutner, Nachtsheim, Neter & Li",
+     "url": "https://online.stat.psu.edu/stat501/Lesson13.html"
+    },
+    "inputs": {
+     "dose": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "n_per_dose": [
+      250,
+      250,
+      250,
+      250,
+      250,
+      250
+     ],
+     "deaths": [
+      28,
+      53,
+      93,
+      126,
+      172,
+      197
+     ],
+     "format": "events/trials",
+     "link": "logit"
+    },
+    "published": {
+     "intercept": "-2.644",
+     "intercept_se": "0.156",
+     "intercept_z": "-16.94",
+     "slope_dose": "0.6740",
+     "slope_se": "0.0391",
+     "slope_z": "17.23",
+     "slope_ci95": [
+      "0.5973",
+      "0.7506"
+     ],
+     "intercept_ci95": [
+      "-2.950",
+      "-2.338"
+     ],
+     "odds_ratio": "1.9621",
+     "odds_ratio_ci95": [
+      "1.8173",
+      "2.1184"
+     ],
+     "fitted_probabilities": [
+      "0.122423",
+      "0.214891",
+      "0.349396",
+      "0.513071",
+      "0.673990",
+      "0.802229"
+     ]
+    }
+   }
+  },
+  {
+   "method": "proportion_wilson",
+   "found": true,
+   "source": {
+    "title": "DescTools reference: BinomCI, Confidence Intervals for Binomial Proportions (pkgdown site, DescTools 0.99.59)",
+    "author_or_publisher": "Andri Signorell et al. (DescTools R package)",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Examples (BinomCI(x=37, n=43, ...) and prop.test(x=37, n=43, correct=FALSE))",
+    "url": "https://andrisignorell.github.io/DescTools/reference/BinomCI.html"
+   },
+   "licence_or_access": "open package documentation (pkgdown), freely readable",
+   "inputs": {
+    "k": 37,
+    "n": 43,
+    "confidence_level": 0.95,
+    "sides": "two-sided",
+    "method": "wilson (no continuity correction)"
+   },
+   "published": {
+    "package": "DescTools 0.99.59 (version shown on page)",
+    "estimate": "0.8604651",
+    "low": "0.7273641",
+    "high": "0.9344428",
+    "wilsoncc_low_high": [
+     "0.7137335",
+     "0.9419725"
+    ],
+    "r_prop_test_correct_false": {
+     "conf_int": [
+      "0.7273641",
+      "0.9344428"
+     ],
+     "X_squared": "22.349",
+     "df": "1",
+     "p": "0.000002274"
+    },
+    "newcombe_1998_table_I_wilson_4dp": {
+     "81/263": [
+      "0.2553",
+      "0.3662"
+     ],
+     "15/148": [
+      "0.0624",
+      "0.1605"
+     ],
+     "0/20": [
+      "0",
+      "0.1611"
+     ],
+     "1/29": [
+      "0.0061",
+      "0.1718"
+     ]
+    },
+    "more_wilson_k_of_43": {
+     "42/43": [
+      "0.8794101",
+      "0.9958829"
+     ],
+     "35/43": [
+      "0.6738300",
+      "0.9025825"
+     ],
+     "23/43": [
+      "0.3891564",
+      "0.6748894"
+     ],
+     "22/43": [
+      "0.3675231",
+      "0.6538255"
+     ]
+    }
+   },
+   "notes": "The page shows prop.test(..., correct=FALSE) giving the same interval as method 'wilson'. Also: NIST e-Handbook 7.2.4.1 (https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) prints a one-sided 95% Wilson lower limit 0.09577 for 26 defectives out of 200 (p-hat 0.13, z 1.645; counts from 7.2.4); no upper limit printed there."
+  },
+  {
+   "method": "power_t_two_sample",
+   "found": true,
+   "source": {
+    "title": "pwr package vignette (pwr-vignette.html; page title 'A simple example')",
+    "author_or_publisher": "pwr R package, CRAN",
+    "year": "not printed on the fetched page",
+    "section_or_page": "'pwr.t.test - one-sample and two-sample t tests for means'",
+    "url": "https://cran.r-project.org/web/packages/pwr/vignettes/pwr-vignette.html"
+   },
+   "licence_or_access": "open package documentation on CRAN (pwr licence GPL (>= 3))",
+   "inputs": {
+    "d": 0.5,
+    "n_per_group": 30,
+    "alpha": 0.05,
+    "alternative": "two.sided (default)",
+    "type": "two.sample (default)"
+   },
+   "published": {
+    "package": "pwr; version not printed in the vignette; CRAN package page shows 1.3-0 (published 2020-03-17)",
+    "power": "0.4778965",
+    "n_for_power_0.80_d_0.5": "63.76561",
+    "n_for_power_0.80_d_0.3333333": "142.2462",
+    "base_R_power.t.test_delta_0.75_sd_2.25_power_0.8_n": "142.2466"
+   },
+   "notes": "n is per group; sd is implicit in d (Cohen's d). The vignette does not state the power formula. On the same page, base R power.t.test(delta=0.75, sd=2.25, power=0.8) prints n 142.2466 against pwr's 142.2462, so the two implementations agree closely."
+  },
+  {
+   "method": "power_two_proportions",
+   "found": true,
+   "source": {
+    "title": "R documentation: power.prop.test, Power Calculations for Two-Sample Test for Proportions (stats package 4.7.0)",
+    "author_or_publisher": "R Core Team; function author Peter Dalgaard, based on work by Claus Ekstrom",
+    "year": "not printed on the fetched page",
+    "section_or_page": "Examples (comment '## => power = 0.740')",
+    "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/power.prop.test.html"
+   },
+   "licence_or_access": "open documentation (R project), freely readable",
+   "inputs": {
+    "p1": 0.5,
+    "p2": 0.75,
+    "n_per_group": 50,
+    "alpha": 0.05,
+    "alternative": "two.sided (default)",
+    "strict": false
+   },
+   "published": {
+    "package": "R stats 4.7.0 (version shown on page)",
+    "power": "0.740",
+    "n_for_power_0.90": "76.7",
+    "p2_for_n50_power_0.90": "0.8026",
+    "pwr_vignette_cross_check": {
+     "power.prop.test_p1_0.55_p2_0.50_power_0.8_n": "1564.672",
+     "pwr.2p.test_h_ES.h(0.55,0.50)": "0.1001674",
+     "pwr.2p.test_n": "1564.529",
+     "pwr.2p2n.test_h_0.2_n1_543_n2_675_power": "0.9344102",
+     "url": "https://cran.r-project.org/web/packages/pwr/vignettes/pwr-vignette.html"
+    }
+   },
+   "notes": "The R page gives the power only to 3 decimals, as a code comment, and does not state the formula; the figure is what R's power.prop.test returns. The pwr vignette's pwr.2p.test works on the arcsine effect size h (ES.h), and the vignette notes power.prop.test computes the effect size differently, so their n differ slightly (1564.672 vs 1564.529); match the engine against whichever formula it uses. n is per group."
+  },
+  {
+   "method": "meta_fixed",
+   "found": true,
+   "source": {
+    "title": "metafor project: Normand (1999), analyses page (The Data, Part 2: stroke length of stay)",
+    "author_or_publisher": "Wolfgang Viechtbauer (metafor-project.org); reproduces Normand, S. T. (1999) Statistics in Medicine 18(3):321-359, Tables VIII and X",
+    "year": "page last modified 2024-06-18",
+    "section_or_page": "The Data (Part 2), 'Equal-Effects Model', rma(yi, vi, data=dat, method=\"EE\", digits=2)",
+    "url": "https://www.metafor-project.org/doku.php/analyses:normand1999"
+   },
+   "licence_or_access": "CC BY-NC-SA 4.0 (wiki footer); freely readable",
+   "inputs": {
+    "study": [
+     "Edinburgh",
+     "Orpington-Mild",
+     "Orpington-Moderate",
+     "Orpington-Severe",
+     "Montreal-Home",
+     "Montreal-Transfer",
+     "Newcastle",
+     "Umea",
+     "Uppsala"
+    ],
+    "n1i": [
+     155,
+     31,
+     75,
+     18,
+     8,
+     57,
+     34,
+     110,
+     60
+    ],
+    "m1i": [
+     55,
+     27,
+     64,
+     66,
+     14,
+     19,
+     52,
+     21,
+     30
+    ],
+    "sd1i": [
+     47,
+     7,
+     17,
+     20,
+     8,
+     7,
+     45,
+     16,
+     27
+    ],
+    "n2i": [
+     156,
+     32,
+     71,
+     18,
+     13,
+     52,
+     33,
+     183,
+     52
+    ],
+    "m2i": [
+     75,
+     29,
+     119,
+     137,
+     18,
+     18,
+     41,
+     31,
+     23
+    ],
+    "sd2i": [
+     64,
+     4,
+     29,
+     48,
+     11,
+     4,
+     34,
+     27,
+     20
+    ],
+    "measure": "MD (raw mean difference, group 1 specialist care minus group 2 routine care)",
+    "variance": "vtype='HO' (homoscedastic: pooled SD sdpi used for both groups)",
+    "sdpi_printed": [
+     "56.174313",
+     "5.677104",
+     "23.607908",
+     "36.769553",
+     "10.000000",
+     "5.768104",
+     "39.964792",
+     "23.491023",
+     "24.009657"
+    ],
+    "yi_printed_2dp": [
+     "-20.00",
+     "-2.00",
+     "-55.00",
+     "-71.00",
+     "-4.00",
+     "1.00",
+     "11.00",
+     "-10.00",
+     "7.00"
+    ],
+    "vi_printed_2dp": [
+     "40.59",
+     "2.05",
+     "15.28",
+     "150.22",
+     "20.19",
+     "1.22",
+     "95.38",
+     "8.03",
+     "20.69"
+    ]
+   },
+   "published": {
+    "package": "metafor (version not printed on the page)",
+    "k": "9",
+    "estimate": "-3.49",
+    "se": "0.78",
+    "z": "-4.47",
+    "p": "<.01",
+    "ci95": [
+     "-5.03",
+     "-1.96"
+    ],
+    "Q": "241.06",
+    "Q_df": "8",
+    "Q_p": "<.01",
+    "I2_percent": "96.68",
+    "H2": "30.13"
+   },
+   "notes": "Output printed with digits=2. yi and vi are printed rounded to 2 decimals; recompute them from the summary data (MD with pooled SD) for exact matching. The article calls this the fixed-effects model."
+  },
+  {
+   "method": "meta_random_dl",
+   "found": true,
+   "source": {
+    "title": "metafor project: Normand (1999), analyses page (The Data, Part 2: stroke length of stay)",
+    "author_or_publisher": "Wolfgang Viechtbauer (metafor-project.org); reproduces Normand, S. T. (1999) Statistics in Medicine 18(3):321-359, Tables VIII and X",
+    "year": "page last modified 2024-06-18",
+    "section_or_page": "The Data (Part 2), 'Random-Effects Model', rma(yi, vi, data=dat, method=\"DL\", digits=2)",
+    "url": "https://www.metafor-project.org/doku.php/analyses:normand1999"
+   },
+   "licence_or_access": "CC BY-NC-SA 4.0 (wiki footer); freely readable",
+   "inputs": {
+    "study": [
+     "Edinburgh",
+     "Orpington-Mild",
+     "Orpington-Moderate",
+     "Orpington-Severe",
+     "Montreal-Home",
+     "Montreal-Transfer",
+     "Newcastle",
+     "Umea",
+     "Uppsala"
+    ],
+    "n1i": [
+     155,
+     31,
+     75,
+     18,
+     8,
+     57,
+     34,
+     110,
+     60
+    ],
+    "m1i": [
+     55,
+     27,
+     64,
+     66,
+     14,
+     19,
+     52,
+     21,
+     30
+    ],
+    "sd1i": [
+     47,
+     7,
+     17,
+     20,
+     8,
+     7,
+     45,
+     16,
+     27
+    ],
+    "n2i": [
+     156,
+     32,
+     71,
+     18,
+     13,
+     52,
+     33,
+     183,
+     52
+    ],
+    "m2i": [
+     75,
+     29,
+     119,
+     137,
+     18,
+     18,
+     41,
+     31,
+     23
+    ],
+    "sd2i": [
+     64,
+     4,
+     29,
+     48,
+     11,
+     4,
+     34,
+     27,
+     20
+    ],
+    "measure": "MD (raw mean difference, group 1 specialist care minus group 2 routine care)",
+    "variance": "vtype='HO' (homoscedastic: pooled SD sdpi used for both groups)",
+    "sdpi_printed": [
+     "56.174313",
+     "5.677104",
+     "23.607908",
+     "36.769553",
+     "10.000000",
+     "5.768104",
+     "39.964792",
+     "23.491023",
+     "24.009657"
+    ],
+    "yi_printed_2dp": [
+     "-20.00",
+     "-2.00",
+     "-55.00",
+     "-71.00",
+     "-4.00",
+     "1.00",
+     "11.00",
+     "-10.00",
+     "7.00"
+    ],
+    "vi_printed_2dp": [
+     "40.59",
+     "2.05",
+     "15.28",
+     "150.22",
+     "20.19",
+     "1.22",
+     "95.38",
+     "8.03",
+     "20.69"
+    ]
+   },
+   "published": {
+    "package": "metafor (version not printed on the page)",
+    "k": "9",
+    "tau2": "218.72",
+    "tau2_se": "195.47",
+    "tau": "14.79",
+    "I2_percent": "96.68",
+    "H2": "30.13",
+    "Q": "241.06",
+    "Q_df": "8",
+    "Q_p": "<.01",
+    "estimate": "-14.10",
+    "se": "5.28",
+    "z": "-2.67",
+    "p": "<.01",
+    "ci95": [
+     "-24.45",
+     "-3.75"
+    ],
+    "reml_for_contrast": {
+     "tau2": "685.20",
+     "estimate": "-15.12",
+     "se": "8.95"
+    }
+   },
+   "notes": "DerSimonian-Laird tau^2, z-based CI (no Knapp-Hartung). Printed with digits=2. The same page's Part 1 (lidocaine, risk differences) has tau^2 = 0, so DL equals EE there and is not shown."
+  }
+ ]
+}
