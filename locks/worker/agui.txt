@@ -1,8 +1,6 @@
 # locks/worker/agui.txt - a worker environment of the one set (integration I4), written alone by
 # scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
-# status: pending
+# status: pinned
 # modules: ag_ui
 # for: AP-02 (W3301; P17.2), the oracle of AP-14 to AP-18 (G21)
-# why: ag-ui-protocol not present on the machine that wrote this; a pin is written only for what is present, and nothing is fetched
-# pending: ag-ui-protocol
-# wants: ag-ui-protocol==1.0.0 (docs/PROTOCOL_REGISTER.json's pin, installed by the Owner at sitting (1) into this environment only)
+ag-ui-protocol==1.0.0 ; record-sha256=9158ed4436c742465b4185748f3c55e26fb02ce22c267a2ec1d79eff69ceeae8
