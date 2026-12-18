@@ -832,6 +832,11 @@ app.include_router(access_grants_api.router, dependencies=[_Depends(_get_current
 #  Only the card's read is here: the protocol listener is its own app, never mounted in this one (W3302)
 from agentic_core.api import agent_card as agent_card_api
 app.include_router(agent_card_api.router, dependencies=[_Depends(_get_current_user)])
+#  W3313 (merged round G21; P17.14) - a person's own AG-UI runs: read again from Last-Event-ID, stopped, re-checked
+#  after an interrupt (a person's decision only). Each route answers the caller's own run log only; the remote AG-UI
+#  endpoint is the separate listener's, never mounted here
+from agentic_core.api import agui as agui_api
+app.include_router(agui_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 

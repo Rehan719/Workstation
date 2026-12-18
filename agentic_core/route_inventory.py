@@ -252,10 +252,16 @@ _F04_DRIVEN["mandate_id"] = "a person's migration mandate (W3129, P16.1): anothe
 _F04_DRIVEN["grant_id"] = ("an administrator's access grant to a customer business's records (W3104, P16.33): consented, "
                            "reviewed or revoked only by its customer, the Board or its grantee; anyone else meets the "
                            "unknown grant's answer")
+#  review 2 of G21 (W3313): an AG-UI run is its owner's own (data/agui/<owner>/, read through adapter._reach): its
+#  three routes name it {run_id}, which the census otherwise reads as an organisation cascade run (W1093), so the
+#  drive gave B a cascade run's id that no AG-UI route holds; test_w1719_'s "agui_run_id" recipe makes A's run
+_F04_DRIVEN["agui_run_id"] = ("a person's own AG-UI run (W3313): kept in its owner's folder; another account's run, "
+                              "another entity's and an id naming nothing are one 404")
 for _k, _w in _F04_DRIVEN.items():
     KINDS[_k] = (DRIVEN, _w)
 PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "guardian_child": "child",
-            "spec_sid": "sid", "forge_run_id": "run_id", "composition_run_id": "run_id"}
+            "spec_sid": "sid", "forge_run_id": "run_id", "composition_run_id": "run_id",
+            "agui_run_id": "run_id"}
 KINDS.update({
     "username": (PLATFORM, _ADMIN + "the users store is read (POST /api/v1/auth/users/{username}/revoke, W1672)"),
     "scholar_id": (PLATFORM, "the scholar roster is the platform's own record, read by every account at "
@@ -305,6 +311,9 @@ ROUTE_CLASS.update({
     ("PUT", "/api/v1/economy/{vsb_id}/profile"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
     ("GET", "/api/v1/resources/specifications/{sid}"): (DRIVEN, _F04_DRIVEN["spec_sid"], "spec_sid"),
     ("POST", "/api/v1/forge/runs/{run_id}/rerun"): (DRIVEN, _F04_DRIVEN["forge_run_id"], "forge_run_id"),
+    ("GET", "/api/v1/agui/runs/{run_id}/events"): (DRIVEN, _F04_DRIVEN["agui_run_id"], "agui_run_id"),
+    ("POST", "/api/v1/agui/runs/{run_id}/stop"): (DRIVEN, _F04_DRIVEN["agui_run_id"], "agui_run_id"),
+    ("POST", "/api/v1/agui/runs/{run_id}/resume"): (DRIVEN, _F04_DRIVEN["agui_run_id"], "agui_run_id"),
     ("POST", "/api/v1/resources/cell/verify"): (DRIVEN, _F04_DRIVEN["composition_run_id"], "composition_run_id"),
     #  G20 (W2508, W3006) - the model lifecycle's writes carry approval_id in their body: the id of a W2111 Change
     #  Control approval, checked by claim_exact (a person's decision, the exact digest, single use), never a person's

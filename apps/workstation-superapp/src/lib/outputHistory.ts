@@ -107,7 +107,7 @@ import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import { getToken } from './auth';
 import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule, which lib/auth.ts's renewal asks too
 import { pageSignInChanged } from './pageSignIn';   // W1750 - the page's sign-in changed in another tab
-import { refusalOf } from './stream';   // W1025 - a refused sync by its reason, not its status alone
+import { refusalOf } from './agui';   // W1025 - a refused sync by its reason, not its status alone
 import { getPrefs, setPrefs } from './userPrefs';
 
 const WORKSPACE_URL = '/api/v1/user/workspace';

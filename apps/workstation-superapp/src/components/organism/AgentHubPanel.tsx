@@ -13,7 +13,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
-import { refusalOf } from '../../lib/stream';   // W1025 - a refused read by its reason
+import { refusalOf } from '../../lib/agui';   // W1025 - a refused read by its reason
 import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/ReadFailures';   // W931
 import { bodyOrNull, bodyDetail } from '../../lib/api';   // W982; W1013: bodyDetail
 import { Card, Button } from '@workstation/ui';

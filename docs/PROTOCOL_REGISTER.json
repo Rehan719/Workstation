@@ -57,7 +57,7 @@
     {
       "namespace": "AG_UI",
       "name": "Agent-User Interaction",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "1.0",
       "accepted": [
         "1.0"
@@ -80,13 +80,18 @@
         ],
         "environment": "locks/worker/agui.txt",
         "role": "oracle",
-        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock"
+        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed ag-ui-protocol 1.0.0 into its own worker environment (locks/worker/agui.txt), never the product's lock or process. The oracle was run by the landing of G21 on 2026-12-18 in that version's own environment (its own process): every case of the guard test_w3313_every_emitted_event_is_accepted_by_ag_ui_1_0_s_sdk_and_its_vendored_schema (21 events, every family emitted; cases sha256 582fd5ea70acb3014be9d00bdeb86d543f74708418c4a0c4c97cd2915eecc12e) accepted by its Event union, after RUN_FINISHED's outcome was moved to 1.0's object, which both the SDK and the vendored schema had refused"
       },
       "refused_packages": [],
       "downgrade_policy": "only the frozen 1.0 specification is accepted; 0.x is refused",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/agui/events.py",
+        "agentic_core/interop/agui/log.py",
+        "agentic_core/interop/agui/adapter.py",
+        "agentic_core/interop/agui/remote.py"
+      ],
       "activation_item": "P17.37 (AGUI_LISTEN)",
-      "note": "built by AP-14, AP-15, AP-16 and AP-18 (merged rounds G21 and G31)"
+      "note": "AP-14, AP-15 and AP-18 built by merged round G21 (W3313, W3314, W3317): the event families written here from the published 1.0 shapes (no reasoning event; S-4's delta rules), the per-owner run log with Last-Event-ID replay, the one adapter every streaming route answers through, the app's client (lib/agui.ts), and the remote endpoint on the listener, OFF (AGUI_LISTEN), loopback only, where a run starts only under a peer's delegation and an interrupt waits for a person. The oracle (ag-ui-protocol 1.0.0 in its own worker environment, and the vendored 1.0 schema) accepts every emitted family (P17.14 ACCEPT (1), run at the landing of G21). AP-16 (merged round G31) moves the remaining readers"
     },
     {
       "namespace": "A2UI",

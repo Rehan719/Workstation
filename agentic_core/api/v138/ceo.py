@@ -1,5 +1,6 @@
 from agentic_core.organism.host_observation import MEMORY_UNIT   # W765 (FU-1133)
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from fastapi.responses import StreamingResponse
 import json
 import asyncio
@@ -978,7 +979,7 @@ async def get_meeting_minutes(user: dict | None = Depends(get_current_user)):
     return Response(content=content, media_type="text/markdown")
 
 @router.post("/chat")
-async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_user)):
+async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_user), request: Request = None):
     """W451 — the AI CEO chat on the owned fabric (SSE): `data: {content, done}` tokens, then a final
     `{done: true, served_by, is_external, grounding}` frame. Tenant-scoped memory via the gateway."""
     owner_id = request_owner_id(user if isinstance(user, dict) else None, None)
@@ -1000,12 +1001,10 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
         async def _said1744():
             yield f"data: {json.dumps({'content': _help1744['said'], 'done': False})}\n\n"
             yield f"data: {json.dumps({**_done1744, 'done': True})}\n\n"
-        return StreamingResponse(_said1744(), media_type="text/event-stream",
-                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+        return agui_respond(request, _said1744(), route="/api/v138/ceo/chat", user=user)
     _admin1713 = isinstance(user, dict) and user.get("role") == "admin"     # W1713 - the old entries are theirs
-    return StreamingResponse(generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713),
-                             media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return agui_respond(request, generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713),
+                        route="/api/v138/ceo/chat", user=user)
 
 @router.get("/vitals")
 async def get_vitals():

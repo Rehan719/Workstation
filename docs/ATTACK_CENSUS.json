@@ -938,6 +938,62 @@
      "attack": "a conformance run reaching the network or the SDK installed in the product",
      "held": "the SDK legs wait for its own environment (not recorded until the Owner's step); the stand-in legs run in-process with a socket spy; no a2a-sdk in the product's lock",
      "driven_by": "test_w3312_"
+    },
+    {
+     "id": "PROTO-47",
+     "boundary": "agui-run-log",
+     "attack": "replaying another account's AG-UI run, or a run naming an entity the caller may no longer reach, by its id",
+     "held": "each run kept in its owner's own folder (a digest of the account id); another owner's run, another entity's and an id naming nothing one 404, byte for byte, on replay, stop and re-check",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-48",
+     "boundary": "agui-events",
+     "attack": "a model's reasoning streamed to a page or a peer as an AG-UI event",
+     "held": "REASONING_* and THINKING_* (and RAW) refused by events.make and the log's writer; a thinking field taken out of a route's frame",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-49",
+     "boundary": "agui-state",
+     "attack": "a state delta that pollutes a prototype, moves or copies state, or reaches outside the run's declared schema",
+     "held": "add, replace and remove only; __proto__, constructor and prototype segments refused; the schema's keys only; 64 KB, depth 8, 200 operations, on the server and in lib/agui.ts",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-50",
+     "boundary": "agui-resume",
+     "attack": "a resumed read that loses or repeats events, or a reconnect that starts the run again",
+     "held": "Last-Event-ID replay from the log, each event once; a gap answered with STATE_SNAPSHOT; the client dedupes by id and never resends the request",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-51",
+     "boundary": "agui-remote-listener",
+     "attack": "an outside frontend reaching AG-UI while it is off, unsigned, or on a non-loopback address",
+     "held": "routes only while AGUI_LISTEN is exactly \"true\"; every route peer_checked (401 unsigned with sign-in off) and @admitted; with AGUI_LISTEN on the listener binds 127.0.0.1 or ::1 only",
+     "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-52",
+     "boundary": "agui-inbound-fields",
+     "attack": "a client declaring tools, fabricating earlier assistant or tool turns, or passing context and forwardedProps into a run",
+     "held": "client tools refused (400) before admission; only the newest user message taken, earlier turns from the server's log; context, forwardedProps and state dropped",
+     "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-53",
+     "boundary": "agui-interrupt",
+     "attack": "an interrupt resolved by a peer's or a model's \"approved\"",
+     "held": "a resume is a re-check; only a person's decision of the run's agui.interrupt approval, claimed exactly once, resumes it; a machine's decision refused at the claim",
+     "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-54",
+     "boundary": "agui-remote-run",
+     "attack": "a peer starting a run without a person's delegation, or reading another peer's run",
+     "held": "agui.run admitted only with a delegation bound to the run's exact digest (single use; job agui.run, switch off); another peer's run one 404 with an id naming nothing",
+     "driven_by": "test_w3317_"
     }
    ]
   },

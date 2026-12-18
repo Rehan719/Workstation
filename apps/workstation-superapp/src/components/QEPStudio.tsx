@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { BookOpen, Brain, Loader2, Sparkles, Trophy, Languages, CheckCircle2 } from 'lucide-react';
 import { apiJson, bodyDetail, errorMessage } from '../lib/api';
-import { refusalOf } from '../lib/stream';   // W1025 - the surah list's refusal by its reason
+import { refusalOf } from '../lib/agui';   // W1025 - the surah list's refusal by its reason
 import { whoami } from '../lib/auth';
 import { HifzPractice } from './HifzPractice';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)

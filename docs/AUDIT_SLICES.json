@@ -350,7 +350,7 @@
   },
   {
    "id": "platform",
-   "holds": "sign-in, health and the top-level pages, and an invited person's set-password link",
+   "holds": "sign-in, health and the top-level pages, and an invited person's set-password link, and a person's own streamed runs read again from Last-Event-ID, stopped or re-checked after an interrupt (AG-UI's run routes, W3313, merged round G21)",
    "modules": [
     "agentic_core.auth.core",
     "agentic_core.app_mvp",
@@ -358,7 +358,8 @@
     "agentic_core.auth.second_factor",
     "agentic_core.api.qep_admin",
     "agentic_core.api.appearance",
-    "agentic_core.auth.outside_signin"
+    "agentic_core.auth.outside_signin",
+    "agentic_core.interop.agui.adapter"
    ],
    "pages": [
     "./pages",

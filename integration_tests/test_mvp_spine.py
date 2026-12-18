@@ -82943,13 +82943,20 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-12, W2406, merged round G12): lib/layoutMemory.ts names three silences, each a catch
     #  holding only it: with browser storage refused, no other sign-in's layout can be removed, none is kept, and no
     #  kept one is there to reset (43 -> 46, 48 -> 51)
-    assert len(in_catch) == 46, (len(in_catch), sorted({f for f, _ in in_catch}))
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314): the three stream readers' silences on a frame that is not
+    #  JSON (lib/stream.ts, the Factory, the Digital Reactor) are gone: lib/agui.ts says such a frame as an error event
+    #  (ACCEPT P17.15 (3)), and names two silences of its own, each .catch(silenceIsRight(...)): a stop the server did
+    #  not take and a read already ended (46 -> 43, 51 -> 50; frames 6 -> 3)
+    #  CHANGED ON PURPOSE (2026-12-18, landing of G21): lib/agui.ts names one more, a .catch(silenceIsRight(...)): a
+    #  stop pressed before RUN_STARTED named the run reads on only for that name, and that read cut by the stop itself
+    #  has nothing for the page (50 -> 51)
+    assert len(in_catch) == 43, (len(in_catch), sorted({f for f, _ in in_catch}))
     assert len(named) == 51 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
     seen = {k: sum(1 for _, w in in_catch if v in w) for k, v in kinds.items()}
-    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 6}, seen
+    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 3}, seen
     #  each file that names a silence imports the helper from the one place it is defined
     for rel in {f for f, _ in in_catch}:
         t = (src / rel).read_text(encoding="utf-8")
@@ -85794,24 +85801,29 @@ def test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachabl
 
     root = pathlib.Path(__file__).resolve().parents[1]
     src = root / "apps/workstation-superapp/src"
-    reader = _code_only((src / "lib/stream.ts").read_text(encoding="utf-8"))
-    assert "export async function streamPost<E>(" in reader
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314): the one reader is lib/agui.ts's aguiPost (the AG-UI
+    #  client: resume, dedupe, stop, a frame it cannot read said); lib/stream.ts re-exports it for one round (AP-16)
+    reader = _code_only((src / "lib/agui.ts").read_text(encoding="utf-8"))
+    assert "export async function aguiPost<E>(" in reader
+    assert "return aguiPost<E>(url, body, onChunk, onDone, onError);" in (src / "lib/stream.ts").read_text(
+        encoding="utf-8")
     #  W1009 - the refusal is one sentence, refusalOf, which the pages that keep their own reader say too
     assert "if (!res.ok) { onError(await refusalOf(res)); return; }" in reader
     assert "return `Failed (HTTP ${res.status}): ${axiosDetail({ response: { data: d } }, 'no reason given')}`;" in reader
-    assert "onError('The server answered without a stream, so nothing ran here.');" in reader
+    assert "export const NO_STREAM = 'The server answered without a stream, so nothing ran here.';" in reader
+    assert "if (!res.body) { onError(NO_STREAM); return; }" in reader
     assert "onError(errorMessage(e));" in reader and "e?.message ?? String(e)" not in reader
     #  one reader: no page defines its own, and the five that stream import the one, naming the events they read
     defining = [f.relative_to(src).as_posix() for f in src.rglob("*.tsx")
-                if re.search(r"^async function streamPost\(", f.read_text(encoding="utf-8"), re.M)]
+                if re.search(r"^async function (streamPost|aguiPost)\(", f.read_text(encoding="utf-8"), re.M)]
     assert defining == [], defining
-    for rel, imp, event in (("pages/IntelligenceLab.tsx", "'../lib/stream'", "IntelEvent"),
-                            ("pages/developers/DesignDevEngine.tsx", "'../../lib/stream'", "DDEvent"),
-                            ("pages/synthesis/AuthorshipEngine.tsx", "'../../lib/stream'", "APEvent"),
-                            ("pages/synthesis/SynthesisNexus.tsx", "'../../lib/stream'", "NexusEvent"),
-                            ("pages/enterprise/VSBSpawnStudio.tsx", "'../../lib/stream'", "SpawnEvent")):
+    for rel, imp, event in (("pages/IntelligenceLab.tsx", "'../lib/agui'", "IntelEvent"),
+                            ("pages/developers/DesignDevEngine.tsx", "'../../lib/agui'", "DDEvent"),
+                            ("pages/synthesis/AuthorshipEngine.tsx", "'../../lib/agui'", "APEvent"),
+                            ("pages/synthesis/SynthesisNexus.tsx", "'../../lib/agui'", "NexusEvent"),
+                            ("pages/enterprise/VSBSpawnStudio.tsx", "'../../lib/agui'", "SpawnEvent")):
         page = (src / rel).read_text(encoding="utf-8")
-        assert f"import {{ streamPost }} from {imp};" in page and f"await streamPost<{event}>(" in page, rel
+        assert f"import {{ aguiPost }} from {imp};" in page and f"await aguiPost<{event}>(" in page, rel
     t = (src / "pages/IntelligenceLab.test.tsx").read_text(encoding="utf-8")
     assert "import { IntelligenceLab } from './IntelligenceLab';" in t and "new ReadableStream(" in t
     fx = json.loads((src / "pages/IntelligenceLab.fixture.json").read_text(encoding="utf-8"))
@@ -85836,15 +85848,19 @@ def test_w1009_fu399_the_factory_and_the_reactor_say_a_refused_run_s_reason_in_t
 
     root = pathlib.Path(__file__).resolve().parents[1]
     src = root / "apps/workstation-superapp/src"
-    reader = _code_only((src / "lib/stream.ts").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314): the Factory and the Reactor read through lib/agui.ts's
+    #  aguiPost (its AbortSignal is their stop), which says a refusal in refusalOf's sentence and an unreachable
+    #  server as one (errorMessage); each page shows the client's sentence after "[ERROR]"
+    reader = _code_only((src / "lib/agui.ts").read_text(encoding="utf-8"))
     assert "export async function refusalOf(res: Response): Promise<string> {" in reader
-    for name, said in (("Factory", "updateLine(id, { status: 'error', output: `[ERROR] ${await refusalOf(response)}` }); return;"),
-                       ("DigitalReactor", "appendLog(`[ERROR] ${await refusalOf(response)}`); return;")):
+    assert "if (!res.ok) { onError(await refusalOf(res)); return; }" in reader and "onError(errorMessage(e));" in reader
+    for name, said in (("Factory", "const failed = (said: string) => updateLine(id, { status: 'error', output: accumulated ? `${accumulated}\\n\\n[ERROR] ${said}` : `[ERROR] ${said}` });"),
+                       ("DigitalReactor", "e => appendLog(`[ERROR] ${e}`),")):
         rel = f"pages/developers/{name}"
         code = _code_only((src / f"{rel}.tsx").read_text(encoding="utf-8"))
-        assert "import { refusalOf } from '../../lib/stream';" in code and said in code, name
+        assert "import { aguiPost } from '../../lib/agui';" in code and said in code, name
         assert "throw new Error(`HTTP ${response.status}`)" not in code and "${err.message}" not in code, name
-        assert "${errorMessage(err)}" in code, (name, "an unreachable server is not said as one")
+        assert "getReader" not in code, (name, "a page reads a stream itself")
         t = (src / f"{rel}.test.tsx").read_text(encoding="utf-8")
         assert f"import {{ {name} }} from './{name}';" in t and "new ReadableStream(" in t, name
         fx = json.loads((src / f"{rel}.fixture.json").read_text(encoding="utf-8"))
@@ -86010,7 +86026,8 @@ def test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object(client):
     cockpit = _code_only((src / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8"))
     assert cockpit.count("${String((r.data as any)?.detail?.basis ?? bodyDetail(r.data, 'no reason given'))}`);") == 2
     hub = _code_only((src / "pages/projects/ProjectsHub.tsx").read_text(encoding="utf-8"))
-    assert "import { refusalOf } from '../../lib/stream';" in hub and "await response.json()" not in hub
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
+    assert "import { refusalOf } from '../../lib/agui';" in hub and "await response.json()" not in hub
 
     #  tree-wide: a whole `.detail` value turned into text as it came
     whole = re.compile(r"\.detail\b(?!\s*\??\.\w)(?!\s*\[)")
@@ -86877,7 +86894,8 @@ def test_w1024_fu399_the_ceo_chat_is_rendered_and_says_a_refusal_by_its_reason(c
     assert "const why = await refusalOf(response);" in block and "return;" in block, block
     assert "setAiStatus" not in block, "a refusal says the AI is offline"
     assert "throw new Error(`HTTP ${response.status}`)" not in chat
-    assert "import { refusalOf } from '../lib/stream';" in chat
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
+    assert "import { refusalOf } from '../lib/agui';" in chat
     assert "setSentiment" not in chat and "getAvatarColor" not in chat, "a colour is chosen from the person's words"
     assert '<Bot size={28} className="text-aura relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
     t = (src / "CEOChat.test.tsx").read_text(encoding="utf-8")
@@ -86937,7 +86955,8 @@ def test_w1025_a_refusal_is_said_by_its_reason_never_by_its_status_alone(client)
 
     #  a few of the seventeen, read where they are
     hist = _code_only((src / "lib/outputHistory.ts").read_text(encoding="utf-8"))
-    assert hist.count("await refusalOf(res)") == 3 and "import { refusalOf } from './stream';" in hist
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
+    assert hist.count("await refusalOf(res)") == 3 and "import { refusalOf } from './agui';" in hist
     gj = _code_only((src / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8"))
     assert gj.count("await refusalOf(res)") == 4, gj.count("await refusalOf(res)")
     spawn = _code_only((src / "pages/enterprise/VSBSpawnStudio.tsx").read_text(encoding="utf-8"))
@@ -119135,7 +119154,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     NOT_AN_ACCOUNTS_ROLE = {("agentic_core/reactor/religion/qep_flagship.py", "Learner"),   # a circle member's role
                             #  G07: a replay's model role (agentic_core/ai/transcript_client.ROLES), the client
                             #  that answers the loop; no account's role is read there and no route opens by it
-                            ("agentic_core/sandbox/replay.py", "live")}
+                            ("agentic_core/sandbox/replay.py", "live"),
+                            #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3317): an AG-UI message's role (the
+                            #  newest "user" message is the only one taken from a frontend); no account's role is read
+                            ("agentic_core/interop/agui/remote.py", "user")}
     compared, tested = set(), []
     for p in sorted((root / "agentic_core").rglob("*.py")):
         rel = p.relative_to(root).as_posix()
@@ -147363,6 +147385,17 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     BODIES["/api/v1/qep/institutions/{institution_id}/members"] = {"account": full["b"]}
     BODIES["/api/v1/qep/institutions/{institution_id}/circles"] = {"circle_id": "c-w1719-none"}
 
+    #  CHANGED ON PURPOSE (2026-12-18, review 2 of merged round G21, W3313): A's own AG-UI run, written into A's folder
+    #  of the run log (as adapter.start writes a route's run), ended, so its replay ends
+    from agentic_core.interop.agui import adapter as _ag21w1719
+
+    def _g21_w1719_run():
+        L, own = _ag21w1719.L, _ag21w1719.L.account_folder(full["a"] + "-id")
+        h = L.open_run(own, route="/api/v1/w1719", entity=None)
+        L.append(own, h["run_id"], "CUSTOM", name="ws.frame", value={"token": f"w1719 a made-up answer {can}"})
+        L.append(own, h["run_id"], "RUN_FINISHED", threadId=h["thread_id"], runId=h["run_id"])
+        return h["run_id"]
+
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
         "project_id": (lambda: j(client.post("/api/v1/projects/", headers=H["a"], json={
@@ -147594,6 +147627,10 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                       lambda i: digest(ci._path())),
         "institution_id": (lambda: _in46.make(f"w1719 a made-up institution {can}", full["a"], True)["id"],
                            lambda i: f"/api/v1/qep/institutions/{i}", lambda i: digest(_in46._path())),
+        #  CHANGED ON PURPOSE (2026-12-18, review 2 of merged round G21, W3313): A's own AG-UI run, kept in A's folder
+        #  (its canary in a frame), replayed, stopped and re-checked as B; A's log's bytes held unchanged
+        "agui_run_id": (_g21_w1719_run, lambda i: f"/api/v1/agui/runs/{i}/events",
+                        lambda i: digest(_ag21w1719.L._path(_ag21w1719.L.account_folder(full["a"] + "-id"), i))),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))

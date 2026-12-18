@@ -868,6 +868,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/agui/runs/{run_id}/events",
+   "kind": "route",
+   "owner": "agentic_core.interop.agui.adapter",
+   "sources": [
+    "agentic_core/interop/agui/adapter.py#GET /api/v1/agui/runs/{run_id}/events",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census agui_run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/agui/runs/{run_id}/events",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/ai/quotas",
    "kind": "route",
    "owner": "agentic_core.api.integration_surface",
@@ -11331,6 +11351,46 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/signatories",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/agui/runs/{run_id}/resume",
+   "kind": "route",
+   "owner": "agentic_core.interop.agui.adapter",
+   "sources": [
+    "agentic_core/interop/agui/adapter.py#POST /api/v1/agui/runs/{run_id}/resume",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census agui_run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/agui/runs/{run_id}/resume",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/agui/runs/{run_id}/stop",
+   "kind": "route",
+   "owner": "agentic_core.interop.agui.adapter",
+   "sources": [
+    "agentic_core/interop/agui/adapter.py#POST /api/v1/agui/runs/{run_id}/stop",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census agui_run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/agui/runs/{run_id}/stop",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -37469,7 +37529,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 370 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 371 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -37645,6 +37705,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
@@ -46487,7 +46548,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 639 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 640 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46823,6 +46884,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/i18n.tsx",
     "apps/workstation-superapp/src/lib/layoutMemory.ts",
     "apps/workstation-superapp/src/lib/listening.ts",
@@ -47514,7 +47576,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 218 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 219 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -47581,6 +47643,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
     "apps/workstation-superapp/src/hooks/useAvatarSession.voice.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/useTab.ts",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
@@ -50198,7 +50261,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 385 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 387 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50380,6 +50443,8 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.test.ts",
     "apps/workstation-superapp/src/lib/api.test.ts",
     "apps/workstation-superapp/src/lib/auth.test.ts",
     "apps/workstation-superapp/src/lib/drafts.test.ts",
@@ -52235,7 +52300,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 154 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 155 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52381,6 +52446,7 @@
     "agentic_core/commercial/token_ledger.py",
     "agentic_core/ingestion/api.py",
     "agentic_core/integrations/lti_launch.py",
+    "agentic_core/interop/agui/adapter.py",
     "agentic_core/legal/specialist.py",
     "agentic_core/network/planetary.py",
     "agentic_core/org/meetings.py",
@@ -55956,7 +56022,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 7 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 9 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55987,6 +56053,8 @@
     "agentic_core/interop/a2a/jsonrpc.py",
     "agentic_core/interop/a2a/server.py",
     "agentic_core/interop/admit.py",
+    "agentic_core/interop/agui/adapter.py",
+    "agentic_core/interop/agui/remote.py",
     "agentic_core/interop/listener_app.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
@@ -56878,14 +56946,14 @@
    "sources": [
     "docs/PROTOCOL_REGISTER.json#AG_UI"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:AP2",
@@ -58281,6 +58349,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/interop/admit.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/agui/log.py:root",
+   "kind": "store",
+   "owner": "agentic_core/interop/agui/log.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/agui/log.py:root"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/agui/log.py:root"
     ]
    },
    "exists": true,
@@ -64990,6 +65089,7 @@
      "module:agentic_core/organism/biobus.py",
      "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "store:agent_hub_retention.json",
      "store:agent_messages",
      "store:agent_registry",
@@ -65649,7 +65749,8 @@
      "module:agentic_core/org/comms.py",
      "module:agentic_core/org/meetings.py",
      "module:agentic_core/org/membership.py",
-     "route_group:agentic_core/auth/core.py"
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py"
     ],
     "guards": [
      "test_w1075_",
@@ -66330,7 +66431,9 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
-     "module:agentic_core/legal/specialist.py"
+     "module:agentic_core/legal/specialist.py",
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py"
     ],
     "guards": "none"
    },
@@ -67190,6 +67293,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/vbs/quality.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "route_group:agentic_core/projects/api.py",
      "store:forecasts_cache.json"
     ],
@@ -68314,6 +68418,7 @@
      "route_group:agentic_core/api/living_plan.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "route_group:agentic_core/organism/self_healing.py"
     ],
     "guards": "none"
@@ -68555,7 +68660,9 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
-     "module:agentic_core/legal/specialist.py"
+     "module:agentic_core/legal/specialist.py",
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py"
     ],
     "guards": "none"
    },
@@ -68756,6 +68863,7 @@
      "route_group:agentic_core/api/review_options.py",
      "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "store:vsb_board_packs",
      "store:vsb_entities",
      "store:vsb_repos"
@@ -68912,6 +69020,7 @@
      "module:agentic_core/ai/model_roles.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/api/agui.py",
      "module:agentic_core/auth/erase_person.py",
      "module:agentic_core/auth/held_sign_in.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -69385,6 +69494,41 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/interop/agui/adapter.py",
+   "kind": "route_group",
+   "owner": "agentic_core.interop.agui.adapter",
+   "what": "3 route path(s) whose handlers are written in agentic_core/interop/agui/adapter.py",
+   "sources": [
+    "agentic_core/interop/agui/adapter.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/interop/agui/events.py",
+     "module:agentic_core/interop/agui/log.py",
+     "module:agentic_core/ops/approvals.py",
+     "route_group:agentic_core/api/change_control.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/interop/agui/adapter.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/organism/genome.py",
    "kind": "route_group",
    "owner": "agentic_core.organism.genome",
@@ -69546,6 +69690,7 @@
      "module:agentic_core/organism/host_observation.py",
      "module:agentic_core/taxonomy.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "store:projects",
      "store:proposals",
      "store:root:PROJECTS_DIR",
@@ -70066,6 +70211,7 @@
      "module:agentic_core/store_paths.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/ingestion/api.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "store:synthesis_outputs"
     ],
     "guards": [
@@ -72613,6 +72759,7 @@
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/organism/biobus.py"
     ],
     "stores": [
@@ -72639,6 +72786,14 @@
     "stores": [
      "store:computed:agentic_core/api/agreements.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/api/agui.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/agui/adapter.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/api/ai_orchestration.py",
@@ -72903,6 +73058,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/notifications.py",
      "agentic_core/org/ai_participant.py",
      "agentic_core/org/comms.py",
@@ -73271,6 +73427,8 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py"
     ],
     "stores": []
@@ -73688,6 +73846,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/projects/api.py",
      "agentic_core/vbs/quality.py"
@@ -74251,6 +74410,7 @@
      "agentic_core/biomimicry/geospheric/drad.py",
      "agentic_core/config.py",
      "agentic_core/governance/industry_adaptive.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/layers/ueg.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/organism/host_observation.py",
@@ -74379,6 +74539,8 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py"
     ],
     "stores": []
@@ -74461,6 +74623,7 @@
      "agentic_core/genetic_immune/genomic_registry.py",
      "agentic_core/governance/gaas/gaas_validator.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/mjm/mjm.py",
      "agentic_core/molecular/work_budget.py",
@@ -74552,6 +74715,7 @@
      "agentic_core/api/agent_card.py",
      "agentic_core/api/agent_hub.py",
      "agentic_core/api/agreements.py",
+     "agentic_core/api/agui.py",
      "agentic_core/api/ai_orchestration.py",
      "agentic_core/api/ai_query.py",
      "agentic_core/api/appearance.py",
@@ -76943,6 +77107,59 @@
     ]
    },
    {
+    "file": "agentic_core/interop/agui/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/agui/adapter.py",
+    "is": "route_group:agentic_core/interop/agui/adapter.py",
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/interop/agui/events.py",
+     "agentic_core/interop/agui/log.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/agui/events.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/agui/log.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/agui/events.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/agui/log.py:root"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/agui/remote.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/agui/adapter.py",
+     "agentic_core/interop/agui/events.py",
+     "agentic_core/interop/agui/log.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/interop/listener_app.py",
+     "agentic_core/interop/peer_auth.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/delegation.py",
     "is": null,
     "imports": [
@@ -76967,6 +77184,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/interop/a2a/server.py",
      "agentic_core/interop/admit.py",
+     "agentic_core/interop/agui/remote.py",
      "agentic_core/interop/peer_auth.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py",
@@ -79084,6 +79302,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/org/meetings.py",
      "agentic_core/organism/biobus.py",
@@ -80759,6 +80978,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/design_tokens.py",
      "agentic_core/ingestion/api.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/store_paths.py"

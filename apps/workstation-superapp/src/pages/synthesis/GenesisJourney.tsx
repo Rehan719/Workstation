@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { GenerationPrice } from '../../components/GenerationPrice';
 import { qmsChip, provenanceMapBadge, complianceChip, layerTitle, immuneReading, apiJson, errorMessage, bodyOrNull, bodyDetail } from '../../lib/api';
 import { asClause } from '../../lib/api';   // W1062 - the establishment's reason, whole and as a clause
-import { refusalOf } from '../../lib/stream';   // W1025 - a refusal by its reason, not its status alone
+import { refusalOf } from '../../lib/agui';   // W1025 - a refusal by its reason, not its status alone
 import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/ReadFailures';   // W928
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, PRODUCTS, PRODUCT_LABELS } from '../../lib/taxonomy';
 import { useNavigate, useSearchParams } from 'react-router-dom';

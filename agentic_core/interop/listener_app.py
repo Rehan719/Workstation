@@ -17,6 +17,7 @@ by default. It REFUSES TO START, in this order:
      LAUNCH (OD-P3, decision C13), switched on one at a time after launch, each after a penetration test, by the
      Owner. Both are protected settings and among contain.SWITCHES, so no contained process ever receives one;
   4. a bind host that is not a loopback address, unless the start is the Owner's own, at one terminal (G03's check);
+     G21 (W3317): while AGUI_LISTEN is on, a loopback address ONLY (127.0.0.1 or ::1), whoever starts it;
   5. a port outside 1024..65535, or the main app's own port;
   6. a router with a route that lacks the peer check or @admitted (build_app; review 1 of G19).
 Only then is a uvicorn server made. Nothing here connects outward. The access log is off."""
@@ -49,6 +50,8 @@ REFUSE_HOST = ("listener: refused: a bind host other than a loopback address is 
                "terminal")
 REFUSE_PORT = "listener: refused: the listener's port is 1024 to 65535 and never the main app's own port"
 REFUSE_ROUTES = "listener: refused: a route lacks the peer check or @admitted, so the listener does not start"
+REFUSE_AGUI_HOST = ("listener: refused: while AGUI_LISTEN is on the listener binds a loopback address only (127.0.0.1 "
+                    "or ::1), whoever starts it (W3317)")
 
 
 class Refused(ValueError):
@@ -115,13 +118,17 @@ def routes_refusal(routes: Iterable[Any]) -> Optional[str]:
 
 def build_app(extra_routes: Iterable[Any] = ()):
     """The listener's own app: the built-in read-only route, the A2A server's routes while A2A_LISTEN is exactly
-    "true" (G26), and a later round's protocol routes, each checked.
+    "true" (G26), the AG-UI remote routes while AGUI_LISTEN is exactly "true" (G21), and a later round's protocol
+    routes, each checked.
     Refused (nothing built) when any route lacks the peer check or @admitted."""
     from starlette.applications import Starlette
     from starlette.routing import Route
     from agentic_core.interop.a2a import server as a2a_server
+    from agentic_core.interop.agui import remote as agui_remote
     #  G26 (W3307): the A2A server's routes, only while A2A_LISTEN is exactly "true" (a2a/server.py routes())
-    routes = [Route(PREFIX + "/peer", peer_checked(_peer), methods=["POST"])] + a2a_server.routes() + list(extra_routes)
+    #  G21 (W3317): the AG-UI remote routes, only while AGUI_LISTEN is exactly "true" (agui/remote.py routes())
+    routes = ([Route(PREFIX + "/peer", peer_checked(_peer), methods=["POST"])] + a2a_server.routes()
+              + agui_remote.routes() + list(extra_routes))
     why = routes_refusal(routes)
     if why:
         raise Refused(why)
@@ -154,6 +161,8 @@ def start_refusal(host: Optional[str] = None, port: Optional[int] = None, main_h
     if not any(str(env.get(s) or "") == "true" for s in SWITCHES):
         return REFUSE_OFF
     h = DEFAULT_HOST if host is None else host
+    if str(env.get("AGUI_LISTEN") or "") == "true" and not _loopback(h):
+        return REFUSE_AGUI_HOST
     if not _loopback(h):
         if terminal_check is None:
             from agentic_core.mcp.grants import terminal_refusal as terminal_check

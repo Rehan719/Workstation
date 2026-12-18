@@ -228,7 +228,10 @@ def authorize_peer(identity: Mapping[str, Any], method: Any, entity: Any = None,
             return (403, FORBIDDEN)
     #  G26 (W3307, P17.8): a listed method that only PROPOSES a task for a person, or reads or ends the caller's own
     #  (admit.PROPOSALS), is served: the act itself still waits for a person's delegation bound to its digest
-    from agentic_core.interop.admit import PROPOSALS
-    if method not in READ_ONLY_METHODS and not any(method in ops for ops in PROPOSALS.values()):
+    from agentic_core.interop.admit import DELEGATED_ACTS, PROPOSALS
+    #  G21 (W3317, P17.17): an act made under a person's delegation (admit.DELEGATED_ACTS: agui.run) is served once the
+    #  one order has admitted it WITH that delegation (bound to its exact digest); without one it never got here
+    if method not in READ_ONLY_METHODS and not any(method in ops for ops in PROPOSALS.values()) \
+            and not any(method in ops for ops in DELEGATED_ACTS.values()):
         return (403, NEEDS_A_PERSON)
     return None

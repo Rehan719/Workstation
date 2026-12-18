@@ -44263,10 +44263,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.14",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "slot_source": "W3301 charters P17.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "status": "done",
+      "closed_by": "W3313",
+      "note": "G21 (W3313, 2026-12-18) built the item: agentic_core/interop/agui/events.py (the families written here, a reasoning event refused by make() and the log's writer, S-4's delta rules), log.py (the per-owner run log: 10,000 events, 16 MB, 30 days; removed whole by a person's erasure, the hook row agui_runs) and adapter.py (the one call of every streaming route; Last-Event-ID replay, no loss and no duplicate after a drop or a kill; a gap answered with the run's STATE_SNAPSHOT; another account's or entity's run one 404), held by test_w3313_ in integration_tests/test_g21_agui.py. It stays open on clause (1) alone: the oracle, ag-ui-protocol 1.0 in its own worker environment, waits for the Owner's sitting (1) (FU-2768), so that leg is not run; it closes when test_w3313_ reads it. The agui.run runner is FU-2881 (P17.16).",
+      "slot_source": "W3301 charters P17.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Clause (1) closed at the landing of G21 (2026-12-18), after the Owner's Sitting 1 pinned ag-ui-protocol 1.0.0 (locks/worker/agui.txt) and vendored the AG-UI 1.0 schema: the guard test_w3313_every_emitted_event_is_accepted_by_ag_ui_1_0_s_sdk_and_its_vendored_schema validates one event of every family emitted (21 cases) against the vendored schema, and the SDK's Event union accepted every case in its own environment (the run recorded in docs/PROTOCOL_REGISTER.json with the cases' sha256, which the guard holds). The oracle first refused RUN_FINISHED's outcome (a string with a separate interrupt field); events.make now writes 1.0's outcome object ({type success} or {type interrupt, interrupts [{id, reason}]}). Clauses (2) to (6) were built by G21 (see the row's note). Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2783",
@@ -44280,10 +44285,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3314",
       "note": "",
-      "slot_source": "W3301 charters P17.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G21 (W3314): apps/workstation-superapp/src/lib/agui.ts (typed reader, abort, resume with Last-Event-ID and capped backoff, dedupe by id, gap to the server's snapshot, a frame it cannot read said as an error event); the five streamPost pages and the Factory's and the Digital Reactor's own readers read through it, each with a stop; refusalOf moved to agui.ts and its importers repointed (S-18); lib/stream.ts a re-export shim until AP-16; held by test_w3314_ in integration_tests/test_g21_agui.py and vitest's src/lib/agui.test.ts and src/lib/agui.pages.test.tsx, blinds red (S/plan/g21.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2784",
@@ -44314,10 +44324,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3317",
       "note": "",
-      "slot_source": "W3301 charters P17.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G21 (W3317): agentic_core/interop/agui/remote.py on G13's listener app, mounted only while AGUI_LISTEN is exactly \"true\" (off), loopback only while on, every route signed (401 unsigned with sign-in off) and @admitted; a run only under the peer's delegation bound to its exact digest (the job agui.run, switch off); client tools refused, only the newest user message taken (earlier turns from the server's log), context, forwardedProps and state dropped; interrupts resume only on a person's decision of the run's W2111 agui.interrupt approval, claimed exactly (adapter.recheck); held by test_w3317_ in integration_tests/test_g21_agui.py, blinds red (S/plan/g21.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2786",
@@ -45338,11 +45353,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.14",
+      "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts.",
-      "slot_source": "G19 placed it on P17.8; G26 reslotted it to P17.14 (AG-UI), the next round serving acts through the order, its A2A part done or carried by FU-2851"
+      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23).",
+      "slot_source": "G19 placed it on P17.8; G26 reslotted it to P17.14 (AG-UI), the next round serving acts through the order, its A2A part done or carried by FU-2851; G21 reslotted it to P17.22 (ACP, AP-23), its A2A and AG-UI parts done or carried by FU-2851 and FU-2881"
     },
     {
       "id": "FU-2842",
@@ -46095,6 +46110,43 @@
         "by": "W1903",
         "on": "2026-12-18"
       }
+    },
+    {
+      "source": "G21 (merged round, 2026-12-18: W3313, W3314, W3317)",
+      "found": "2026-12-18",
+      "severity": "medium",
+      "owner_gated": false,
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "id": "FU-2881",
+      "title": "AG-UI's run runner: the agui.run job names its fabric registration and carries the delegation's ceilings into its limits and the spend ledger",
+      "why": "G21 (W3317) admits a remote AG-UI run under the peer's delegation and enqueues the N04 job agui.run, whose switch is off and which has no runner, so a run waits in its log (CUSTOM ws.queued) and nothing runs. ACCEPT: a runner for agui.run that revalidates the admission before each side effect (admit.run), names the fabric registration it runs (the capability and appraisal steps read it), carries the chain's ceilings into the job's limits and the gateway's spend ledger (the 20 pound cap untouched), writes the run's events through log.append (TEXT_MESSAGE_*, a tool call only as this platform declares it) and reaches a model only through the gateway, which refuses peer material; each driven red by its guard.",
+      "files": [
+        "agentic_core/interop/agui/remote.py",
+        "agentic_core/interop/agui/adapter.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "slot": "P17.16",
+      "slot_source": "the next AG-UI round (AP-16, merged round G31) moves the remaining readers onto AG-UI and is where a run's own events are first produced"
+    },
+    {
+      "source": "G21 (merged round, 2026-12-18: W3313, W3314, W3317)",
+      "found": "2026-12-18",
+      "severity": "medium",
+      "owner_gated": false,
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "id": "FU-2882",
+      "title": "The routes' frames reach AG-UI as CUSTOM ws.frame events: project their text onto the TEXT_MESSAGE family once no page reads the frames",
+      "why": "G21 (W3313) answers every streaming route through adapter.respond: in AG-UI each frame of the route's own answer is a CUSTOM ws.frame event (the pages read those frames as before), and the two live feeds (the agent hub's and a channel's stream) are answered as feeds, with ids for the connection and nothing kept, in the pages' form unchanged. ACCEPT: once lib/stream.ts is removed and every reader reads AG-UI (AP-16), each route's text frames are TEXT_MESSAGE_START/CONTENT/END (the same text, a fixture compared), stages as STEP_STARTED/FINISHED, the pages' form retired; driven red by its guard.",
+      "files": [
+        "agentic_core/interop/agui/adapter.py",
+        "apps/workstation-superapp/src/lib/agui.ts"
+      ],
+      "slot": "P17.16",
+      "slot_source": "AP-16 (W3315) moves the last readers and removes lib/stream.ts, after which no page reads a route's own frames"
     }
   ],
   "routes": [

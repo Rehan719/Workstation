@@ -1,10 +1,10 @@
-import { streamPost } from '../../lib/stream';   // W1008 - one reader of a streamed answer
+import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, Button } from '@workstation/ui';
 import {
   BookOpen, Loader2, Circle, AlertCircle,
   ChevronDown, ChevronUp, FileText, PenLine, Search,
-  Quote, Star, BookMarked, Send, Zap,
+  Quote, Star, BookMarked, Send, Zap, Square,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../../components/StageOutcome';
 import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
@@ -18,7 +18,7 @@ interface APEvent {
   data?: Record<string, any>;
 }
 
-//  W1008 - the stream reader is lib/stream.ts, one for the five pages that each carried a copy
+//  W1008 - the stream reader is one for the five pages that each carried a copy: lib/agui.ts from W3314
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -49,6 +49,9 @@ export const AuthorshipEngine: React.FC = () => {
   const [wordCount, setWordCount] = useState('8000');
   const [rigor, setRigor] = useState<'standard' | 'rigorous' | 'exhaustive'>('standard');   // §7 user design control
   const [running, setRunning] = useState(false);
+  //  W3314 (AP-15) - the run's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
+  const stopRun = () => { stopRef.current?.abort(); stopRef.current = null; setRunning(false); };
   const [events, setEvents] = useState<APEvent[]>([]);
   const [error, setError] = useState('');
   //  W1036 - which stages' cards are open, by stage number. One index held one card, so "Expand All" opened the
@@ -67,12 +70,15 @@ export const AuthorshipEngine: React.FC = () => {
     setError('');
     setOpen(new Set());
 
-    await streamPost<APEvent>(
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    await aguiPost<APEvent>(
       '/api/v1/intelligence/authorship',
       { topic, genre, domain, audience, citation_style: citationStyle, word_count: wordCount, rigor },
       ev => setEvents(prev => [...prev, ev]),
       () => setRunning(false),
       e => { setError(e); setRunning(false); },
+      { signal: ctl.signal },
     );
   };
 
@@ -300,6 +306,12 @@ export const AuthorshipEngine: React.FC = () => {
             {running ? <Loader2 size={16} className="animate-spin" /> : <BookOpen size={16} />}
             {running ? 'Running Authorship Pipeline...' : 'Run APIE — 9 Stages'}
           </Button>
+          {running && (
+            <Button type="button" onClick={stopRun} aria-label="Stop the run"
+                    className="flex items-center gap-2 bg-surface text-ink border border-subtle">
+              <Square size={14} fill="currentColor" /> Stop
+            </Button>
+          )}
           {error && (
             <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}
