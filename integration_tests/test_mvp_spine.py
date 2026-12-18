@@ -39816,11 +39816,14 @@ def test_w579_p218b_the_split_is_gone_and_a_page_is_actually_rendered(client):
     assert _pkg579.get("scripts", {}).get("test"), (
         "there is no `npm test`, so the runner exists and the round has no command to run it with")
     #  vitest is pinned to the line this app's vite supports, and the reason is recorded in the config
-    assert _pkg579["devDependencies"]["vitest"].startswith("^2"), (
-        "vitest is no longer on the 2.x line. 5.x requires vite ^6 and this app is on vite 5, so an "
-        "upgrade here silently drags the BUILD along with it - if that is intended, the vite bump is the "
-        "change under review, not a side effect of a test runner",
-        _pkg579["devDependencies"]["vitest"])
+    #  (the Owner's ruling of 13 Dec 2026: vite 6.4 and vitest 3.2 for their advisories; vitest 4 and 5 fail tsc on
+    #  the test files unchanged, FU-2289)
+    assert _pkg579["devDependencies"]["vitest"].startswith("^3") and \
+        _pkg579["devDependencies"]["vite"].startswith("^6"), (
+        "vitest is no longer on the 3.x line, or vite on 6.x. vitest 4 and 5 type vi.fn() and the test "
+        "files' node imports differently, so tsc fails on them unchanged; an upgrade here silently drags "
+        "the BUILD along with it - if that is intended, it is the change under review, not a side effect "
+        "of a test runner", _pkg579["devDependencies"]["vitest"], _pkg579["devDependencies"]["vite"])
     _vcfg579 = (_app / "vite.config.js").read_text(encoding="utf-8", errors="replace")
     _vcode579 = _re579.sub(r"//[^\n]*", " ", _slash_star_restored(_re579.sub(r"/\*.*?\*/", " ", _slash_star_masked(_vcfg579), flags=_re579.S)))
     assert "environment: 'jsdom'" in _vcode579, (
@@ -177674,7 +177677,8 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
     f = Fake({2: "skip", 3: "next", 5: "skip"})
     out = ap.run_stops(f, 0, False)
     assert f.ran == [1, 2, 3, 4, 5, 6, 7] and f.said.count(ap.SKIPPING) == 2 and f.said[-1] == "(gone)", f.said
-    assert ap.summary(out) == "demo autopilot: 5 of 7 stops shown, 2 skipped (stop 2, 5); finished"
+    assert ap.summary(out) == ("demo autopilot: 7 of 7 stops reached: 4 shown in full, 1 passed by key, "
+                              "2 skipped (stop 2, 5); finished"), ap.summary(out)
     f = Fake({4: "end"})
     seen = []
 
@@ -177723,6 +177727,62 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
     for word in ("ANTHROPIC_API_KEY", "AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
                  "SOLE_TRADER_PACK_ENABLED", "os.environ["):
         assert word not in src, word
+
+
+def test_w2705_the_autopilot_end_line_counts_stops_passed_by_key_apart_from_stops_shown_in_full():
+    """The demo autopilot's end line: a stop left with the Right arrow (or Left, or Esc) before its time was up is
+    "passed by key", not "shown"; a stop met twice counts once, as the best it was. Without a key the line reads as
+    every stop shown in full."""
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "demo_autopilot.py"
+    spec = importlib.util.spec_from_file_location("w2705_autopilot_keys", path)
+    ap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ap)                        # constants and functions only: nothing runs at import
+
+    class Fake:
+        def __init__(self, keys):
+            self.keys, self.page, self.base, self.stop, self.beat, self.ran = dict(keys), None, "", None, "", []
+
+        def __getattr__(self, name):
+            if not name.startswith("stop_"):
+                raise AttributeError(name)
+            n = int(name[5:])
+
+            def run(_t):
+                self.ran.append(n)
+                key = self.keys.pop(n, None)               # each key pressed once, at that stop's first visit
+                if key:
+                    raise ap.Jump(key)
+            return run
+
+        def caption(self, beat=None):
+            pass
+
+        def dwell(self, _s):
+            pass
+
+        def uncaption(self):
+            pass
+
+    assert len(ap.STOPS) == 7
+    f = Fake({2: "next", 5: "next"})
+    out = ap.run_stops(f, 0, False)
+    assert f.ran == [1, 2, 3, 4, 5, 6, 7] and out["shown"] == [1, 3, 4, 6, 7] and out["passed"] == [2, 5], out
+    assert ap.summary(out) == ("demo autopilot: 7 of 7 stops reached: 5 shown in full, 2 passed by key, 0 skipped; "
+                               "finished"), ap.summary(out)
+    #  Left arrow at stop 3 goes back to stop 2, which is then shown in full: it counts as shown, not passed
+    f = Fake({2: "next", 3: "prev"})
+    out = ap.run_stops(f, 0, False)
+    assert f.ran == [1, 2, 3, 2, 3, 4, 5, 6, 7] and out["passed"] == [] and len(out["shown"]) == 7, (f.ran, out)
+    #  Esc at stop 4: that stop was passed by key, and the stops after it were never reached
+    out = ap.run_stops(Fake({4: "end"}), 0, False)
+    assert ap.summary(out) == ("demo autopilot: 4 of 7 stops reached: 3 shown in full, 1 passed by key, 0 skipped; "
+                               "ended with Esc"), ap.summary(out)
+    #  no key at all: the line is every stop shown in full
+    assert ap.summary(ap.run_stops(Fake({}), 0, False)) == (
+        "demo autopilot: 7 of 7 stops reached: 7 shown in full, 0 passed by key, 0 skipped; finished")
 
 
 #  ── W2704: demo polish (found by walking an adviser demo on the demo launcher, 6 Dec 2026) ─────────────────────────
@@ -181064,9 +181124,9 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     #  (review 1) a development package moved into dependencies keeps its path and version (the fingerprint holds),
     #  but the lock now calls it runtime; an open entry taken out of the record by hand
     moved = copy.deepcopy(pkgs)
-    moved["node_modules/vite"] = {k: v for k, v in moved["node_modules/vite"].items() if k != "dev"}
+    moved["node_modules/vitest"] = {k: v for k, v in moved["node_modules/vitest"].items() if k != "dev"}
     assert dep.fingerprint(moved) == record["lock_fingerprint"]
-    assert [f for f in dep.problems(record, moved, None) if f.startswith("vite: the record says runtime=False")], \
+    assert [f for f in dep.problems(record, moved, None) if f.startswith("vitest: the record says runtime=False")], \
         dep.problems(record, moved, None)
     cut = copy.deepcopy(record)
     cut["entries"] = [e for e in cut["entries"] if e["package"] != "vite"]

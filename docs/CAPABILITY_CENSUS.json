@@ -32590,7 +32590,7 @@
    "id": "library:npm:@esbuild/aix-ppc64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/aix-ppc64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/aix-ppc64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/aix-ppc64"
    ],
@@ -32603,18 +32603,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/aix-ppc64@0.21.5",
+    "pkg:npm/@esbuild/aix-ppc64@0.25.12",
     "pkg:npm/@esbuild/aix-ppc64@0.27.7"
    ],
    "hashes": [
-    "sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==",
-    "sha512-EKX3Qwmhz1eMdEJokhALr0YiD0lhQNwDqkPYyPhiSwKrh7/4KRjQc04sZ8db+5DVVnZ1LmbNDI1uAMPEUBnQPg=="
+    "sha512-EKX3Qwmhz1eMdEJokhALr0YiD0lhQNwDqkPYyPhiSwKrh7/4KRjQc04sZ8db+5DVVnZ1LmbNDI1uAMPEUBnQPg==",
+    "sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32630,7 +32630,7 @@
    "id": "library:npm:@esbuild/android-arm",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/android-arm (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/android-arm (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/android-arm"
    ],
@@ -32643,18 +32643,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/android-arm@0.21.5",
+    "pkg:npm/@esbuild/android-arm@0.25.12",
     "pkg:npm/@esbuild/android-arm@0.27.7"
    ],
    "hashes": [
-    "sha512-jbPXvB4Yj2yBV7HUfE2KHe4GJX51QplCN1pGbYjvsyCZbQmies29EoJbkEc+vYuU5o45AfQn37vZlyXy4YJ8RQ==",
-    "sha512-vCPvzSjpPHEi1siZdlvAlsPxXl7WbOVUBBAowWug4rJHb68Ox8KualB+1ocNvT5fjv6wpkX6o/iEpbDrf68zcg=="
+    "sha512-VJ+sKvNA/GE7Ccacc9Cha7bpS8nyzVv0jdVgwNDaR4gDMC/2TTRc33Ip8qrNYUcpkOHUT5OZ0bUcNNVZQ9RLlg==",
+    "sha512-jbPXvB4Yj2yBV7HUfE2KHe4GJX51QplCN1pGbYjvsyCZbQmies29EoJbkEc+vYuU5o45AfQn37vZlyXy4YJ8RQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32670,7 +32670,7 @@
    "id": "library:npm:@esbuild/android-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/android-arm64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/android-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/android-arm64"
    ],
@@ -32683,18 +32683,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/android-arm64@0.21.5",
+    "pkg:npm/@esbuild/android-arm64@0.25.12",
     "pkg:npm/@esbuild/android-arm64@0.27.7"
    ],
    "hashes": [
     "sha512-62dPZHpIXzvChfvfLJow3q5dDtiNMkwiRzPylSCfriLvZeq0a1bWChrGx/BbUbPwOrsWKMn8idSllklzBy+dgQ==",
-    "sha512-c0uX9VAUBQ7dTDCjq+wdyGLowMdtR/GoC2U5IYk/7D1H1JYC0qseD7+11iMP2mRLN9RcCMRcjC4YMclCzGwS/A=="
+    "sha512-6AAmLG7zwD1Z159jCKPvAxZd4y/VTO0VkprYy+3N2FtJ8+BQWFXU+OxARIwA46c5tdD9SsKGZ/1ocqBS/gAKHg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32710,7 +32710,7 @@
    "id": "library:npm:@esbuild/android-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/android-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/android-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/android-x64"
    ],
@@ -32723,17 +32723,17 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/android-x64@0.21.5",
+    "pkg:npm/@esbuild/android-x64@0.25.12",
     "pkg:npm/@esbuild/android-x64@0.27.7"
    ],
    "hashes": [
-    "sha512-D7aPRUUNHRBwHxzxRvp856rjUHRFW1SdQATKXH2hqA0kAZb1hKmi02OpYRacl0TxIGz/ZmXWlbZgjwWYaCakTA==",
+    "sha512-5jbb+2hhDHx5phYR2By8GTWEzn6I9UqR11Kwf22iKbNpYrsmRB18aX/9ivc5cabcUiAT/wM+YIZ6SG9QO6a8kg==",
     "sha512-x5VpMODneVDb70PYV2VQOmIUUiBtY3D3mPBG8NxVk5CogneYhkR7MmM3yR/uMdITLrC1ml/NV1rj4bMJuy9MCg=="
    ],
    "licence_declared": "MIT",
@@ -32750,7 +32750,7 @@
    "id": "library:npm:@esbuild/darwin-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/darwin-arm64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/darwin-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/darwin-arm64"
    ],
@@ -32763,18 +32763,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/darwin-arm64@0.21.5",
+    "pkg:npm/@esbuild/darwin-arm64@0.25.12",
     "pkg:npm/@esbuild/darwin-arm64@0.27.7"
    ],
    "hashes": [
     "sha512-5lckdqeuBPlKUwvoCXIgI2D9/ABmPq3Rdp7IfL70393YgaASt7tbju3Ac+ePVi3KDH6N2RqePfHnXkaDtY9fkw==",
-    "sha512-DwqXqZyuk5AiWWf3UfLiRDJ5EDd49zg6O9wclZ7kUMv2WRFr4HKjXp/5t8JZ11QbQfUS6/cRCKGwYhtNAY88kQ=="
+    "sha512-N3zl+lxHCifgIlcMUP5016ESkeQjLj/959RxxNYIthIg+CQHInujFuXeWbWMgnTo4cp5XVHqFPmpyu9J65C1Yg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32790,7 +32790,7 @@
    "id": "library:npm:@esbuild/darwin-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/darwin-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/darwin-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/darwin-x64"
    ],
@@ -32803,18 +32803,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/darwin-x64@0.21.5",
+    "pkg:npm/@esbuild/darwin-x64@0.25.12",
     "pkg:npm/@esbuild/darwin-x64@0.27.7"
    ],
    "hashes": [
-    "sha512-rYnXrKcXuT7Z+WL5K980jVFdvVKhCHhUwid+dDYQpH+qu+TefcomiMAJpIiC2EM3Rjtq0sO3StMV/+3w3MyyqQ==",
-    "sha512-se/JjF8NlmKVG4kNIuyWMV/22ZaerB+qaSi5MdrXtd6R08kvs2qCN4C09miupktDitvh8jRFflwGFBQcxZRjbw=="
+    "sha512-HQ9ka4Kx21qHXwtlTUVbKJOAnmG1ipXhdWTmNXiPzPfWKpXqASVcWdnf2bnL73wgjNrFXAa3yYvBSd9pzfEIpA==",
+    "sha512-rYnXrKcXuT7Z+WL5K980jVFdvVKhCHhUwid+dDYQpH+qu+TefcomiMAJpIiC2EM3Rjtq0sO3StMV/+3w3MyyqQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32830,7 +32830,7 @@
    "id": "library:npm:@esbuild/freebsd-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/freebsd-arm64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/freebsd-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/freebsd-arm64"
    ],
@@ -32843,18 +32843,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/freebsd-arm64@0.21.5",
+    "pkg:npm/@esbuild/freebsd-arm64@0.25.12",
     "pkg:npm/@esbuild/freebsd-arm64@0.27.7"
    ],
    "hashes": [
-    "sha512-5JcRxxRDUJLX8JXp/wcBCy3pENnCgBR9bN6JsY4OmhfUtIHe3ZW0mawA7+RDAcMLrMIZaf03NlQiX9DGyB8h4g==",
-    "sha512-B48PqeCsEgOtzME2GbNM2roU29AMTuOIN91dsMO30t+Ydis3z/3Ngoj5hhnsOSSwNzS+6JppqWsuhTp6E82l2w=="
+    "sha512-B48PqeCsEgOtzME2GbNM2roU29AMTuOIN91dsMO30t+Ydis3z/3Ngoj5hhnsOSSwNzS+6JppqWsuhTp6E82l2w==",
+    "sha512-gA0Bx759+7Jve03K1S0vkOu5Lg/85dou3EseOGUes8flVOGxbhDDh/iZaoek11Y8mtyKPGF3vP8XhnkDEAmzeg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32870,7 +32870,7 @@
    "id": "library:npm:@esbuild/freebsd-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/freebsd-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/freebsd-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/freebsd-x64"
    ],
@@ -32883,17 +32883,17 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/freebsd-x64@0.21.5",
+    "pkg:npm/@esbuild/freebsd-x64@0.25.12",
     "pkg:npm/@esbuild/freebsd-x64@0.27.7"
    ],
    "hashes": [
-    "sha512-J95kNBj1zkbMXtHVH29bBriQygMXqoVQOQYA+ISs0/2l3T9/kj42ow2mpqerRBxDJnmkUDCaQT/dfNXWX/ZZCQ==",
+    "sha512-TGbO26Yw2xsHzxtbVFGEXBFH0FRAP7gtcPE7P5yP7wGy7cXK2oO7RyOhL5NLiqTlBh47XhmIUXuGciXEqYFfBQ==",
     "sha512-jOBDK5XEjA4m5IJK3bpAQF9/Lelu/Z9ZcdhTRLf4cajlB+8VEhFFRjWgfy3M1O4rO2GQ/b2dLwCUGpiF/eATNQ=="
    ],
    "licence_declared": "MIT",
@@ -32910,7 +32910,7 @@
    "id": "library:npm:@esbuild/linux-arm",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-arm (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-arm (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-arm"
    ],
@@ -32923,18 +32923,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-arm@0.21.5",
+    "pkg:npm/@esbuild/linux-arm@0.25.12",
     "pkg:npm/@esbuild/linux-arm@0.27.7"
    ],
    "hashes": [
     "sha512-RkT/YXYBTSULo3+af8Ib0ykH8u2MBh57o7q/DAs3lTJlyVQkgQvlrPTnjIzzRPQyavxtPtfg0EopvDyIt0j1rA==",
-    "sha512-bPb5AHZtbeNGjCKVZ9UGqGwo8EUu4cLq68E95A53KlxAPRmUyYv2D6F0uUI65XisGOL1hBP5mTronbgo+0bFcA=="
+    "sha512-lPDGyC1JPDou8kGcywY0YILzWlhhnRjdof3UlcoqYmS9El818LLfJJc3PXXgZHrHCAKs/Z2SeZtDJr5MrkxtOw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32950,7 +32950,7 @@
    "id": "library:npm:@esbuild/linux-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-arm64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-arm64"
    ],
@@ -32963,18 +32963,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-arm64@0.21.5",
+    "pkg:npm/@esbuild/linux-arm64@0.25.12",
     "pkg:npm/@esbuild/linux-arm64@0.27.7"
    ],
    "hashes": [
-    "sha512-RZPHBoxXuNnPQO9rvjh5jdkRmVizktkT7TCDkDmQ0W2SwHInKCAV95GRuvdSvA7w4VMwfCjUiPwDi0ZO6Nfe9A==",
-    "sha512-ibKvmyYzKsBeX8d8I7MH/TMfWDXBF3db4qM6sy+7re0YXya+K1cem3on9XgdT2EQGMu4hQyZhan7TeQ8XkGp4Q=="
+    "sha512-8bwX7a8FghIgrupcxb4aUmYDLp8pX06rGh5HqDT7bB+8Rdells6mHvrFHHW2JAOPZUbnjUpKTLg6ECyzvas2AQ==",
+    "sha512-RZPHBoxXuNnPQO9rvjh5jdkRmVizktkT7TCDkDmQ0W2SwHInKCAV95GRuvdSvA7w4VMwfCjUiPwDi0ZO6Nfe9A=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -32990,7 +32990,7 @@
    "id": "library:npm:@esbuild/linux-ia32",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-ia32 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-ia32 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-ia32"
    ],
@@ -33003,18 +33003,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-ia32@0.21.5",
+    "pkg:npm/@esbuild/linux-ia32@0.25.12",
     "pkg:npm/@esbuild/linux-ia32@0.27.7"
    ],
    "hashes": [
-    "sha512-GA48aKNkyQDbd3KtkplYWT102C5sn/EZTY4XROkxONgruHPU72l+gW+FfF8tf2cFjeHaRbWpOYa/uRBz/Xq1Pg==",
-    "sha512-YvjXDqLRqPDl2dvRODYmmhz4rPeVKYvppfGYKSNGdyZkA01046pLWyRKKI3ax8fbJoK5QbxblURkwK/MWY18Tg=="
+    "sha512-0y9KrdVnbMM2/vG8KfU0byhUN+EFCny9+8g202gYqSSVMonbsCfLjUO+rCci7pM0WBEtz+oK/PIwHkzxkyharA==",
+    "sha512-GA48aKNkyQDbd3KtkplYWT102C5sn/EZTY4XROkxONgruHPU72l+gW+FfF8tf2cFjeHaRbWpOYa/uRBz/Xq1Pg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33030,7 +33030,7 @@
    "id": "library:npm:@esbuild/linux-loong64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-loong64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-loong64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-loong64"
    ],
@@ -33043,18 +33043,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-loong64@0.21.5",
+    "pkg:npm/@esbuild/linux-loong64@0.25.12",
     "pkg:npm/@esbuild/linux-loong64@0.27.7"
    ],
    "hashes": [
     "sha512-a4POruNM2oWsD4WKvBSEKGIiWQF8fZOAsycHOt6JBpZ+JN2n2JH9WAv56SOyu9X5IqAjqSIPTaJkqN8F7XOQ5Q==",
-    "sha512-uHf1BmMG8qEvzdrzAqg2SIG/02+4/DHB6a9Kbya0XDvwDEKCoC8ZRWI5JJvNdUjtciBGFQ5PuBlpEOXQj+JQSg=="
+    "sha512-h///Lr5a9rib/v1GGqXVGzjL4TMvVTv+s1DPoxQdz7l/AYv6LDSxdIwzxkrPW438oUXiDtwM10o9PmwS/6Z0Ng=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33070,7 +33070,7 @@
    "id": "library:npm:@esbuild/linux-mips64el",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-mips64el (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-mips64el (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-mips64el"
    ],
@@ -33083,18 +33083,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-mips64el@0.21.5",
+    "pkg:npm/@esbuild/linux-mips64el@0.25.12",
     "pkg:npm/@esbuild/linux-mips64el@0.27.7"
    ],
    "hashes": [
-    "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
-    "sha512-KabT5I6StirGfIz0FMgl1I+R1H73Gp0ofL9A3nG3i/cYFJzKHhouBV5VWK1CSgKvVaG4q1RNpCTR2LuTVB3fIw=="
+    "sha512-KabT5I6StirGfIz0FMgl1I+R1H73Gp0ofL9A3nG3i/cYFJzKHhouBV5VWK1CSgKvVaG4q1RNpCTR2LuTVB3fIw==",
+    "sha512-iyRrM1Pzy9GFMDLsXn1iHUm18nhKnNMWscjmp4+hpafcZjrr2WbT//d20xaGljXDBYHqRcl8HnxbX6uaA/eGVw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33110,7 +33110,7 @@
    "id": "library:npm:@esbuild/linux-ppc64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-ppc64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-ppc64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-ppc64"
    ],
@@ -33123,17 +33123,17 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-ppc64@0.21.5",
+    "pkg:npm/@esbuild/linux-ppc64@0.25.12",
     "pkg:npm/@esbuild/linux-ppc64@0.27.7"
    ],
    "hashes": [
-    "sha512-1hHV/Z4OEfMwpLO8rp7CvlhBDnjsC3CttJXIhBi+5Aj5r+MBvy4egg7wCbe//hSsT+RvDAG7s81tAvpL2XAE4w==",
+    "sha512-9meM/lRXxMi5PSUqEXRCtVjEZBGwB7P/D4yT8UG/mwIdze2aV4Vo6U5gD3+RsoHXKkHCfSxZKzmDssVlRj1QQA==",
     "sha512-gRsL4x6wsGHGRqhtI+ifpN/vpOFTQtnbsupUF5R5YTAg+y/lKelYR1hXbnBdzDjGbMYjVJLJTd2OFmMewAgwlQ=="
    ],
    "licence_declared": "MIT",
@@ -33150,7 +33150,7 @@
    "id": "library:npm:@esbuild/linux-riscv64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-riscv64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-riscv64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-riscv64"
    ],
@@ -33163,17 +33163,17 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-riscv64@0.21.5",
+    "pkg:npm/@esbuild/linux-riscv64@0.25.12",
     "pkg:npm/@esbuild/linux-riscv64@0.27.7"
    ],
    "hashes": [
-    "sha512-2HdXDMd9GMgTGrPWnJzP2ALSokE/0O5HhTUvWIbD3YdjME8JwvSCnNGBnTThKGEB91OZhzrJ4qIIxk/SBmyDDA==",
+    "sha512-Zr7KR4hgKUpWAwb1f3o5ygT04MzqVrGEGXGLnj15YQDJErYu/BGg+wmFlIDOdJp0PmB0lLvxFIOXZgFRrdjR0w==",
     "sha512-hL25LbxO1QOngGzu2U5xeXtxXcW+/GvMN3ejANqXkxZ/opySAZMrc+9LY/WyjAan41unrR3YrmtTsUpwT66InQ=="
    ],
    "licence_declared": "MIT",
@@ -33190,7 +33190,7 @@
    "id": "library:npm:@esbuild/linux-s390x",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-s390x (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-s390x (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-s390x"
    ],
@@ -33203,18 +33203,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-s390x@0.21.5",
+    "pkg:npm/@esbuild/linux-s390x@0.25.12",
     "pkg:npm/@esbuild/linux-s390x@0.27.7"
    ],
    "hashes": [
     "sha512-2k8go8Ycu1Kb46vEelhu1vqEP+UeRVj2zY1pSuPdgvbd5ykAw82Lrro28vXUrRmzEsUV0NzCf54yARIK8r0fdw==",
-    "sha512-zus5sxzqBJD3eXxwvjN1yQkRepANgxE9lgOW2qLnmr8ikMTphkjgXu1HR01K4FJg8h1kEEDAqDcZQtbrRnB41A=="
+    "sha512-MsKncOcgTNvdtiISc/jZs/Zf8d0cl/t3gYWX8J9ubBnVOwlk65UIEEvgBORTiljloIWnBzLs4qhzPkJcitIzIg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33230,7 +33230,7 @@
    "id": "library:npm:@esbuild/linux-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/linux-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/linux-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/linux-x64"
    ],
@@ -33243,18 +33243,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/linux-x64@0.21.5",
+    "pkg:npm/@esbuild/linux-x64@0.25.12",
     "pkg:npm/@esbuild/linux-x64@0.27.7"
    ],
    "hashes": [
-    "sha512-1rYdTpyv03iycF1+BhzrzQJCdOuAOtaqHTWJZCWvijKD2N5Xu0TtVC8/+1faWqcP9iBCWOmjmhoH94dH82BxPQ==",
-    "sha512-hzznmADPt+OmsYzw1EE33ccA+HPdIqiCRq7cQeL1Jlq2gb1+OyWBkMCrYGBJ+sxVzve2ZJEVeePbLM2iEIZSxA=="
+    "sha512-hzznmADPt+OmsYzw1EE33ccA+HPdIqiCRq7cQeL1Jlq2gb1+OyWBkMCrYGBJ+sxVzve2ZJEVeePbLM2iEIZSxA==",
+    "sha512-uqZMTLr/zR/ed4jIGnwSLkaHmPjOjJvnm6TVVitAa08SLS9Z0VM8wIRx7gWbJB5/J54YuIMInDquWyYvQLZkgw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33270,7 +33270,7 @@
    "id": "library:npm:@esbuild/netbsd-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/netbsd-arm64 (npm), 0.27.7",
+   "what": "@esbuild/netbsd-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/netbsd-arm64"
    ],
@@ -33283,15 +33283,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
+    "pkg:npm/@esbuild/netbsd-arm64@0.25.12",
     "pkg:npm/@esbuild/netbsd-arm64@0.27.7"
    ],
    "hashes": [
-    "sha512-b6pqtrQdigZBwZxAn1UpazEisvwaIDvdbMbmrly7cDTMFnw/+3lVxxCTGOrkPVnsYIosJJXAsILG9XcQS+Yu6w=="
+    "sha512-b6pqtrQdigZBwZxAn1UpazEisvwaIDvdbMbmrly7cDTMFnw/+3lVxxCTGOrkPVnsYIosJJXAsILG9XcQS+Yu6w==",
+    "sha512-xXwcTq4GhRM7J9A8Gv5boanHhRa/Q9KLVmcyXHCTaM4wKfIpWkdXiMog/KsnxzJ0A1+nD+zoecuzqPmCRyBGjg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33307,7 +33310,7 @@
    "id": "library:npm:@esbuild/netbsd-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/netbsd-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/netbsd-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/netbsd-x64"
    ],
@@ -33320,18 +33323,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/netbsd-x64@0.21.5",
+    "pkg:npm/@esbuild/netbsd-x64@0.25.12",
     "pkg:npm/@esbuild/netbsd-x64@0.27.7"
    ],
    "hashes": [
-    "sha512-OfatkLojr6U+WN5EDYuoQhtM+1xco+/6FSzJJnuWiUw5eVcicbyK3dq5EeV/QHT1uy6GoDhGbFpprUiHUYggrw==",
-    "sha512-Woi2MXzXjMULccIwMnLciyZH4nCIMpWQAs049KEeMvOcNADVxo0UBIQPfSmxB3CWKedngg7sWZdLvLczpe0tLg=="
+    "sha512-Ld5pTlzPy3YwGec4OuHh1aCVCRvOXdH8DgRjfDy/oumVovmuSzWfnSJg+VtakB9Cm0gxNO9BzWkj6mtO1FMXkQ==",
+    "sha512-OfatkLojr6U+WN5EDYuoQhtM+1xco+/6FSzJJnuWiUw5eVcicbyK3dq5EeV/QHT1uy6GoDhGbFpprUiHUYggrw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33347,7 +33350,7 @@
    "id": "library:npm:@esbuild/openbsd-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/openbsd-arm64 (npm), 0.27.7",
+   "what": "@esbuild/openbsd-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/openbsd-arm64"
    ],
@@ -33360,15 +33363,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
+    "pkg:npm/@esbuild/openbsd-arm64@0.25.12",
     "pkg:npm/@esbuild/openbsd-arm64@0.27.7"
    ],
    "hashes": [
-    "sha512-AFuojMQTxAz75Fo8idVcqoQWEHIXFRbOc1TrVcFSgCZtQfSdc1RXgB3tjOn/krRHENUB4j00bfGjyl2mJrU37A=="
+    "sha512-AFuojMQTxAz75Fo8idVcqoQWEHIXFRbOc1TrVcFSgCZtQfSdc1RXgB3tjOn/krRHENUB4j00bfGjyl2mJrU37A==",
+    "sha512-fF96T6KsBo/pkQI950FARU9apGNTSlZGsv1jZBAlcLL1MLjLNIWPBkj5NlSz8aAzYKg+eNqknrUJ24QBybeR5A=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33384,7 +33390,7 @@
    "id": "library:npm:@esbuild/openbsd-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/openbsd-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/openbsd-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/openbsd-x64"
    ],
@@ -33397,18 +33403,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/openbsd-x64@0.21.5",
+    "pkg:npm/@esbuild/openbsd-x64@0.25.12",
     "pkg:npm/@esbuild/openbsd-x64@0.27.7"
    ],
    "hashes": [
     "sha512-+A1NJmfM8WNDv5CLVQYJ5PshuRm/4cI6WMZRg1by1GwPIQPCTs1GLEUHwiiQGT5zDdyLiRM/l1G0Pv54gvtKIg==",
-    "sha512-HLNNw99xsvx12lFBUwoT8EVCsSvRNDVxNpjZ7bPn947b8gJPzeHWyNVhFsaerc0n3TsbOINvRP2byTZ5LKezow=="
+    "sha512-MZyXUkZHjQxUvzK7rN8DJ3SRmrVrke8ZyRusHlP+kuwqTcfWLyqMOE3sScPPyeIXN/mDJIfGXvcMqCgYKekoQw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33424,7 +33430,7 @@
    "id": "library:npm:@esbuild/openharmony-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/openharmony-arm64 (npm), 0.27.7",
+   "what": "@esbuild/openharmony-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/openharmony-arm64"
    ],
@@ -33437,15 +33443,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
+    "pkg:npm/@esbuild/openharmony-arm64@0.25.12",
     "pkg:npm/@esbuild/openharmony-arm64@0.27.7"
    ],
    "hashes": [
-    "sha512-+KrvYb/C8zA9CU/g0sR6w2RBw7IGc5J2BPnc3dYc5VJxHCSF1yNMxTV5LQ7GuKteQXZtspjFbiuW5/dOj7H4Yw=="
+    "sha512-+KrvYb/C8zA9CU/g0sR6w2RBw7IGc5J2BPnc3dYc5VJxHCSF1yNMxTV5LQ7GuKteQXZtspjFbiuW5/dOj7H4Yw==",
+    "sha512-rm0YWsqUSRrjncSXGA7Zv78Nbnw4XL6/dzr20cyrQf7ZmRcsovpcRBdhD43Nuk3y7XIoW2OxMVvwuRvk9XdASg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33461,7 +33470,7 @@
    "id": "library:npm:@esbuild/sunos-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/sunos-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/sunos-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/sunos-x64"
    ],
@@ -33474,17 +33483,17 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/sunos-x64@0.21.5",
+    "pkg:npm/@esbuild/sunos-x64@0.25.12",
     "pkg:npm/@esbuild/sunos-x64@0.27.7"
    ],
    "hashes": [
-    "sha512-6+gjmFpfy0BHU5Tpptkuh8+uw3mnrvgs+dSPQXQOv3ekbordwnzTVEb4qnIvQcYXq6gzkyTnoZ9dZG+D4garKg==",
+    "sha512-3wGSCDyuTHQUzt0nV7bocDy72r2lI33QL3gkDNGkod22EsYl04sMf0qLb8luNKTOmgF/eDEDP5BFNwoBKH441w==",
     "sha512-ikktIhFBzQNt/QDyOL580ti9+5mL/YZeUPKU2ivGtGjdTYoqz6jObj6nOMfhASpS4GU4Q/Clh1QtxWAvcYKamA=="
    ],
    "licence_declared": "MIT",
@@ -33501,7 +33510,7 @@
    "id": "library:npm:@esbuild/win32-arm64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/win32-arm64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/win32-arm64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/win32-arm64"
    ],
@@ -33514,18 +33523,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/win32-arm64@0.21.5",
+    "pkg:npm/@esbuild/win32-arm64@0.25.12",
     "pkg:npm/@esbuild/win32-arm64@0.27.7"
    ],
    "hashes": [
     "sha512-7yRhbHvPqSpRUV7Q20VuDwbjW5kIMwTHpptuUzV+AA46kiPze5Z7qgt6CLCK3pWFrHeNfDd1VKgyP4O+ng17CA==",
-    "sha512-Z0gOTd75VvXqyq7nsl93zwahcTROgqvuAcYDUr+vOv8uHhNSKROyU961kgtCD1e95IqPKSQKH7tBTslnS3tA8A=="
+    "sha512-rMmLrur64A7+DKlnSuwqUdRKyd3UE7oPJZmnljqEptesKM8wx9J8gx5u0+9Pq0fQQW8vqeKebwNXdfOyP+8Bsg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33541,7 +33550,7 @@
    "id": "library:npm:@esbuild/win32-ia32",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/win32-ia32 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/win32-ia32 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/win32-ia32"
    ],
@@ -33554,17 +33563,17 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/win32-ia32@0.21.5",
+    "pkg:npm/@esbuild/win32-ia32@0.25.12",
     "pkg:npm/@esbuild/win32-ia32@0.27.7"
    ],
    "hashes": [
-    "sha512-SWXFF1CL2RVNMaVs+BBClwtfZSvDgtL//G/smwAc5oVK/UPu2Gu9tIaRgFmYFFKrmg3SyAjSrElf0TiJ1v8fYA==",
+    "sha512-HkqnmmBoCbCwxUKKNPBixiWDGCpQGVsrQfJoVGYLPT41XWF8lHuE5N6WhVia2n4o5QK5M4tYr21827fNhi4byQ==",
     "sha512-SmwKXe6VHIyZYbBLJrhOoCJRB/Z1tckzmgTLfFYOfpMAx63BJEaL9ExI8x7v0oAO3Zh6D/Oi1gVxEYr5oUCFhw=="
    ],
    "licence_declared": "MIT",
@@ -33581,7 +33590,7 @@
    "id": "library:npm:@esbuild/win32-x64",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@esbuild/win32-x64 (npm), 0.21.5, 0.27.7",
+   "what": "@esbuild/win32-x64 (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#@esbuild/win32-x64"
    ],
@@ -33594,18 +33603,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@esbuild/win32-x64@0.21.5",
+    "pkg:npm/@esbuild/win32-x64@0.25.12",
     "pkg:npm/@esbuild/win32-x64@0.27.7"
    ],
    "hashes": [
     "sha512-56hiAJPhwQ1R4i+21FVF7V8kSD5zZTdHcVuRFMW0hn753vVfQN8xlx4uOPT4xoGH0Z/oVATuR82AiqSTDIpaHg==",
-    "sha512-tQd/1efJuzPC6rCFwEvLtci/xNFcTZknmXs98FYDfGE4wP9ClFV98nyKrzJKVPMhdDnjzLhdUyMX4PsQAPjwIw=="
+    "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -33772,7 +33781,7 @@
    "id": "library:npm:@jridgewell/sourcemap-codec",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@jridgewell/sourcemap-codec (npm), 1.5.5",
+   "what": "@jridgewell/sourcemap-codec (npm), 1.6.0",
    "sources": [
     "package-lock.json#@jridgewell/sourcemap-codec"
    ],
@@ -33785,15 +33794,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "1.5.5"
+    "1.6.0"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@jridgewell/sourcemap-codec@1.5.5"
+    "pkg:npm/@jridgewell/sourcemap-codec@1.6.0"
    ],
    "hashes": [
-    "sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og=="
+    "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -37639,6 +37648,43 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
+   "id": "library:npm:@types/chai",
+   "kind": "library",
+   "owner": "package-lock.json",
+   "what": "@types/chai (npm), 5.2.3",
+   "sources": [
+    "package-lock.json#@types/chai"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "npm",
+   "versions": [
+    "5.2.3"
+   ],
+   "declared": false,
+   "scope": "development",
+   "purl": [
+    "pkg:npm/@types/chai@5.2.3"
+   ],
+   "hashes": [
+    "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA=="
+   ],
+   "licence_declared": "MIT",
+   "licence_basis": "as the package declares it, in the lock's license field",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
+   "advisories": [],
+   "imported_by": [],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
    "id": "library:npm:@types/d3",
    "kind": "library",
    "owner": "package-lock.json",
@@ -38786,6 +38832,43 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
+   "id": "library:npm:@types/deep-eql",
+   "kind": "library",
+   "owner": "package-lock.json",
+   "what": "@types/deep-eql (npm), 4.0.2",
+   "sources": [
+    "package-lock.json#@types/deep-eql"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "npm",
+   "versions": [
+    "4.0.2"
+   ],
+   "declared": false,
+   "scope": "development",
+   "purl": [
+    "pkg:npm/@types/deep-eql@4.0.2"
+   ],
+   "hashes": [
+    "sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw=="
+   ],
+   "licence_declared": "MIT",
+   "licence_basis": "as the package declares it, in the lock's license field",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
+   "advisories": [],
+   "imported_by": [],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
    "id": "library:npm:@types/estree",
    "kind": "library",
    "owner": "package-lock.json",
@@ -39165,7 +39248,7 @@
    "id": "library:npm:@vitest/expect",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/expect (npm), 2.1.9",
+   "what": "@vitest/expect (npm), 3.2.7",
    "sources": [
     "package-lock.json#@vitest/expect"
    ],
@@ -39178,15 +39261,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/expect@2.1.9"
+    "pkg:npm/@vitest/expect@3.2.7"
    ],
    "hashes": [
-    "sha512-UJCIkTBenHeKT1TTlKMJWy1laZewsRIzYighyYiJKZreqtdxSos/S1t+ktRMQWu2CKqaarrkeszJx1cgC5tGZw=="
+    "sha512-E8eBXaKibuvH2pSZErOjdVb5vF4PbKYcrnluBTYxEk1l/VhhwZg1kZQsdtjq+CsF5CFydf2Rdkz7jDHKSisi3w=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -39202,7 +39285,7 @@
    "id": "library:npm:@vitest/mocker",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/mocker (npm), 2.1.9",
+   "what": "@vitest/mocker (npm), 3.2.7",
    "sources": [
     "package-lock.json#@vitest/mocker"
    ],
@@ -39215,15 +39298,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/mocker@2.1.9"
+    "pkg:npm/@vitest/mocker@3.2.7"
    ],
    "hashes": [
-    "sha512-tVL6uJgoUdi6icpxmdrn5YNo3g3Dxv+IHJBr0GXHaEdTcw3F+cPKnsXFhli6nO+f/6SDKPHEK1UN+k+TQv0Ehg=="
+    "sha512-Trr0hYO9CM3Wj6ksWHRhK9IZpIY6wTMO5u/MqXurMxT57sWBaOPEtP3Oq60ihZuh5JsiagKfz95OcxdEP6dBrA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -39242,7 +39325,7 @@
    "id": "library:npm:@vitest/pretty-format",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/pretty-format (npm), 2.1.9",
+   "what": "@vitest/pretty-format (npm), 3.2.7",
    "sources": [
     "package-lock.json#@vitest/pretty-format"
    ],
@@ -39255,15 +39338,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/pretty-format@2.1.9"
+    "pkg:npm/@vitest/pretty-format@3.2.7"
    ],
    "hashes": [
-    "sha512-KhRIdGV2U9HOUzxfiHmY8IFHTdqtOhIzCpd8WRdJiE7D/HUcZVD0EgQCVjm+Q9gkUXWgBvMmTtZgIG48wq7sOQ=="
+    "sha512-KUHlwqVu0sRlhCdyPdQ/wBoTfRahjUky1MubOmYw9fWfIZy1gNoHpuaaQBPAaMaVYdQYHJLurzj8ECCj5OwTqA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -39279,7 +39362,7 @@
    "id": "library:npm:@vitest/runner",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/runner (npm), 2.1.9",
+   "what": "@vitest/runner (npm), 3.2.7",
    "sources": [
     "package-lock.json#@vitest/runner"
    ],
@@ -39292,15 +39375,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/runner@2.1.9"
+    "pkg:npm/@vitest/runner@3.2.7"
    ],
    "hashes": [
-    "sha512-ZXSSqTFIrzduD63btIfEyOmNcBmQvgOVsPNPe0jYtESiXkhd8u2erDLnMxmGrDCwHCCHE7hxwRDCT3pt0esT4g=="
+    "sha512-sB9y4ovltoQP+WaUPwmSxO9WIg9Ig694Di5PalVPsYHklAdE027mehpWF2SQSVq+k6sFgaivbTjTJwZLSHbedA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -39316,7 +39399,7 @@
    "id": "library:npm:@vitest/snapshot",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/snapshot (npm), 2.1.9",
+   "what": "@vitest/snapshot (npm), 3.2.7",
    "sources": [
     "package-lock.json#@vitest/snapshot"
    ],
@@ -39329,15 +39412,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/snapshot@2.1.9"
+    "pkg:npm/@vitest/snapshot@3.2.7"
    ],
    "hashes": [
-    "sha512-oBO82rEjsxLNJincVhLhaxxZdEtV0EFHMK5Kmx5sJ6H9L183dHECjiefOAdnqpIgT5eZwT04PoggUnW88vOBNQ=="
+    "sha512-7C+MwShwtBSI5Buwoyg3s/iY1eHL9PKAf+O1wVh/TdnjXUtkoL/9YQtre90i4MtNXM6edP1wJ2zOBpfCyhIS7g=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -39353,7 +39436,7 @@
    "id": "library:npm:@vitest/spy",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/spy (npm), 2.1.9",
+   "what": "@vitest/spy (npm), 3.2.7",
    "sources": [
     "package-lock.json#@vitest/spy"
    ],
@@ -39366,15 +39449,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/spy@2.1.9"
+    "pkg:npm/@vitest/spy@3.2.7"
    ],
    "hashes": [
-    "sha512-E1B35FwzXXTs9FHNK6bDszs7mtydNi5MIfUWpceJ8Xbfb1gBMscAnwLbEu+B44ed6W3XjL9/ehLPHR1fkf1KLQ=="
+    "sha512-Q2eQGI6d2L/hBtZ0qNuKcAGid68XK6cv1xsoaIma6PaJhHPoqcEJhYpXZ/5myCMqkNgtP6UKuBhbc0nHKnrkuQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -39390,7 +39473,7 @@
    "id": "library:npm:@vitest/utils",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/utils (npm), 2.1.9",
+   "what": "@vitest/utils (npm), 3.2.7",
    "sources": [
     "package-lock.json#@vitest/utils"
    ],
@@ -39403,15 +39486,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/utils@2.1.9"
+    "pkg:npm/@vitest/utils@3.2.7"
    ],
    "hashes": [
-    "sha512-v0psaMSkNJ3A2NMrUEHFRzJtDPFn+/VWZ5WxImB21T9fjucJRmS7xCS3ppEnARb9y11OAzaD+P2Ps+b+BGX5iQ=="
+    "sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -42375,7 +42458,7 @@
    "id": "library:npm:esbuild",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "esbuild (npm), 0.21.5, 0.27.7",
+   "what": "esbuild (npm), 0.25.12, 0.27.7",
    "sources": [
     "package-lock.json#esbuild"
    ],
@@ -42388,25 +42471,24 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.21.5",
+    "0.25.12",
     "0.27.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/esbuild@0.21.5",
+    "pkg:npm/esbuild@0.25.12",
     "pkg:npm/esbuild@0.27.7"
    ],
    "hashes": [
     "sha512-IxpibTjyVnmrIQo5aqNpCgoACA/dTKLTlhMHihVHhdkxKyPO1uBBthumT0rdHmcsk9uMonIWS0m4FljWzILh3w==",
-    "sha512-mg3OPMV4hXywwpoDxu3Qda5xCKQi+vCTZq8S9J/EpkhB2HzKXq4SNFZE3+NK93JYxc8VMSep+lOUSC/RVKaBqw=="
+    "sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [
-    "GHSA-67mh-4wv8-2f99",
     "GHSA-g7r4-m6w7-qqqr"
    ],
    "imported_by": [],
@@ -43894,7 +43976,7 @@
    "id": "library:npm:js-tokens",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "js-tokens (npm), 4.0.0",
+   "what": "js-tokens (npm), 4.0.0, 9.0.1",
    "sources": [
     "package-lock.json#js-tokens"
    ],
@@ -43907,15 +43989,18 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "4.0.0"
+    "4.0.0",
+    "9.0.1"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:npm/js-tokens@4.0.0"
+    "pkg:npm/js-tokens@4.0.0",
+    "pkg:npm/js-tokens@9.0.1"
    ],
    "hashes": [
-    "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="
+    "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==",
+    "sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -45225,7 +45310,7 @@
    "id": "library:npm:pathe",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "pathe (npm), 1.1.2, 2.0.3",
+   "what": "pathe (npm), 2.0.3",
    "sources": [
     "package-lock.json#pathe"
    ],
@@ -45238,18 +45323,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "1.1.2",
     "2.0.3"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/pathe@1.1.2",
     "pkg:npm/pathe@2.0.3"
    ],
    "hashes": [
-    "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==",
-    "sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ=="
+    "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -45378,7 +45460,7 @@
    "id": "library:npm:picomatch",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "picomatch (npm), 2.3.2, 4.0.4",
+   "what": "picomatch (npm), 2.3.2, 4.0.4, 4.0.7",
    "sources": [
     "package-lock.json#picomatch"
    ],
@@ -45392,17 +45474,20 @@
    "ecosystem": "npm",
    "versions": [
     "2.3.2",
-    "4.0.4"
+    "4.0.4",
+    "4.0.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
     "pkg:npm/picomatch@2.3.2",
-    "pkg:npm/picomatch@4.0.4"
+    "pkg:npm/picomatch@4.0.4",
+    "pkg:npm/picomatch@4.0.7"
    ],
    "hashes": [
     "sha512-QP88BAKvMam/3NxH6vj2o21R6MjxZUAd6nlwAS/pnGvN9IVLocLHxGYIzFhg6fUQ+5th6P4dv4eW9jX3DSIj7A==",
-    "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA=="
+    "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA==",
+    "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -48349,6 +48434,43 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
+   "id": "library:npm:strip-literal",
+   "kind": "library",
+   "owner": "package-lock.json",
+   "what": "strip-literal (npm), 3.1.0",
+   "sources": [
+    "package-lock.json#strip-literal"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "npm",
+   "versions": [
+    "3.1.0"
+   ],
+   "declared": false,
+   "scope": "development",
+   "purl": [
+    "pkg:npm/strip-literal@3.1.0"
+   ],
+   "hashes": [
+    "sha512-8r3mkIM/2+PpjHoOtiAW8Rg3jJLHaV7xPwG+YRGrv6FP0wwk/toTpATxWYOW0BKdWwl82VT2tFYi5DlROa0Mxg=="
+   ],
+   "licence_declared": "MIT",
+   "licence_basis": "as the package declares it, in the lock's license field",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
+   "advisories": [],
+   "imported_by": [],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
    "id": "library:npm:sucrase",
    "kind": "library",
    "owner": "package-lock.json",
@@ -48765,7 +48887,7 @@
    "id": "library:npm:tinyglobby",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "tinyglobby (npm), 0.2.16",
+   "what": "tinyglobby (npm), 0.2.17",
    "sources": [
     "package-lock.json#tinyglobby"
    ],
@@ -48778,15 +48900,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.2.16"
+    "0.2.17"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/tinyglobby@0.2.16"
+    "pkg:npm/tinyglobby@0.2.17"
    ],
    "hashes": [
-    "sha512-pn99VhoACYR8nFHhxqix+uvsbXineAasWm5ojXoN8xEwK5Kd3/TrhNn1wByuD52UxWRLy8pu+kRMniEi6Eq9Zg=="
+    "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -48842,7 +48964,7 @@
    "id": "library:npm:tinyrainbow",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "tinyrainbow (npm), 1.2.0",
+   "what": "tinyrainbow (npm), 2.0.0",
    "sources": [
     "package-lock.json#tinyrainbow"
    ],
@@ -48855,15 +48977,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "1.2.0"
+    "2.0.0"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/tinyrainbow@1.2.0"
+    "pkg:npm/tinyrainbow@2.0.0"
    ],
    "hashes": [
-    "sha512-weEDEq7Z5eTHPDh4xjX789+fHfF+P8boiFB+0vbWzpbnbsEr/GRaohi/uMKxg8RZMXnl1ItAi/IUHWMsjDV7kQ=="
+    "sha512-op4nsTR47R6p0vMUUoYl/a+ljLFVtlfaXkLQmqfLR1qHma1h/ysYk4hEXZ880bf2CYgTskvTa/e196Vd5dDQXw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -48879,7 +49001,7 @@
    "id": "library:npm:tinyspy",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "tinyspy (npm), 3.0.2",
+   "what": "tinyspy (npm), 4.0.6",
    "sources": [
     "package-lock.json#tinyspy"
    ],
@@ -48892,15 +49014,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.0.2"
+    "4.0.6"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/tinyspy@3.0.2"
+    "pkg:npm/tinyspy@4.0.6"
    ],
    "hashes": [
-    "sha512-n1cw8k1k0x4pgA2+9XrOkFydTerNcJ1zWCO5Nn9scWHTD+5tp8dghT2x1uduQePZTZgd3Tupf+x9BxJjeJi77Q=="
+    "sha512-u8KszXvGfU68hVcZpRHKG28T0krMuv2G5nDhiHaMLen/gIuFEgIJhaJuO69qjnXg5paSrbPMFfx3brNuN8eVSg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -49696,7 +49818,7 @@
    "id": "library:npm:vite",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "vite (npm), 5.4.21",
+   "what": "vite (npm), 6.4.6",
    "sources": [
     "package-lock.json#vite"
    ],
@@ -49709,30 +49831,21 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "5.4.21"
+    "6.4.6"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/vite@5.4.21"
+    "pkg:npm/vite@6.4.6"
    ],
    "hashes": [
-    "sha512-o5a9xKjbtuhY6Bi5S3+HvbRERmouabWbyUcpXXUA1u+GNUKoROi9byOJ8M0nHbHYHkYICiMlqxkg1KkYmm25Sw=="
+    "sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-4w7w-66w2-5vf9",
-    "GHSA-587h-7wmj-h5pm",
-    "GHSA-698v-4r3x-3vcv",
-    "GHSA-9jrq-w75r-8gcw",
-    "GHSA-fx2h-pf6j-xcff",
-    "GHSA-r825-w8mm-5pxw",
-    "GHSA-rq7h-c2jc-7f22",
-    "GHSA-v6wh-96g9-6wx3"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -49742,7 +49855,7 @@
    "id": "library:npm:vite-node",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "vite-node (npm), 2.1.9",
+   "what": "vite-node (npm), 3.2.4",
    "sources": [
     "package-lock.json#vite-node"
    ],
@@ -49755,15 +49868,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.4"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/vite-node@2.1.9"
+    "pkg:npm/vite-node@3.2.4"
    ],
    "hashes": [
-    "sha512-AM9aQ/IPrW/6ENLQg3AGY4K1N2TGZdR5e4gu/MmmR2xR3Ll1+dib+nook92g4TV3PXVyeyxdWwtaCAiUL0hMxA=="
+    "sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -49779,7 +49892,7 @@
    "id": "library:npm:vitest",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "vitest (npm), 2.1.9",
+   "what": "vitest (npm), 3.2.7",
    "sources": [
     "package-lock.json#vitest"
    ],
@@ -49792,22 +49905,21 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.1.9"
+    "3.2.7"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/vitest@2.1.9"
+    "pkg:npm/vitest@3.2.7"
    ],
    "hashes": [
-    "sha512-MSmPM9REYqDGBI8439mA4mWhV5sKmDlBKWIYbA3lRb2PTHACE0mgKwA8yQ2xq9vxDTuk4iPrECBAEW2aoFXY0Q=="
+    "sha512-KrxIJ62Fd89gfysR4WotlgZABiz2dqFPgqGzX7s+CwsqLFomRH7777ZcrOD6+WVAh7khPQP41A+BKbpcJFrdEg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [
-    "GHSA-5xrq-8626-4rwp",
     "GHSA-82fw-gwwq-j7x9"
    ],
    "imported_by": [
@@ -71576,13 +71688,13 @@
    },
    {
     "name": "vite",
-    "pin": "^5.3.1",
+    "pin": "^6.4.6",
     "pinned": "range",
     "at": "apps/workstation-superapp/package.json:52"
    },
    {
     "name": "vitest",
-    "pin": "^2.1.9",
+    "pin": "^3.2.7",
     "pinned": "range",
     "at": "apps/workstation-superapp/package.json:53"
    }
@@ -80429,17 +80541,17 @@
  "supply_chain": {
   "sbom": {
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
-   "components": 629,
+   "components": 636,
    "locks": {
     "poetry.lock": "e9962841a426e9b00d0b11f913972f9f21e99dfd2fecb085453f11f4a06a9c22",
-    "package-lock.json": "576df0588557e09608b5dd941cd46347f8e0987f75bfae9984d140ee59beb1da"
+    "package-lock.json": "5ed2c804bcc9208639bcb376219b6e74b2f2a84869b08b112081e273902ac34f"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"
   },
   "licences": {
    "counts": {
     "npm": {
-     "permissive": 444
+     "permissive": 447
     },
     "pypi": {
      "unknown": 147
