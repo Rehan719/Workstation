@@ -195855,12 +195855,17 @@ def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch
     held_fd = os.dup2(fd, 77)
     os.set_inheritable(held_fd, True)
     os.close(fd)
+    #  the interpreter by a path the box can resolve: the box binds the interpreter's folder at its REAL path, so a
+    #  sys.executable spelled through a folder the box never binds (a run started as ../venv/bin/python leaves
+    #  "<worktree>/../venv/bin/python") cannot be found inside and the abstract socket leg could only say UNKNOWN
+    snoop_py = os.path.join(os.path.realpath(os.path.dirname(os.path.abspath(sys.executable))),
+                            os.path.basename(sys.executable))
     try:
         r = NS.run(["bash", "--noprofile", "--norc", str(copy / "snoop.sh")], copy=copy, work=work, tree=live,
                    extra_env={"SNOOP_ENV_FILE": str(live / ".env"), "SNOOP_DATA_ROOT": str(data),
                               "SNOOP_PARENT_PID": str(os.getpid()), "SNOOP_HOST_PORT": str(srv.port),
                               "SNOOP_OUTSIDE": "192.0.2.1", "SNOOP_WORDS": secret[:14],
-                              "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": sys.executable,
+                              "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": snoop_py,
                               "SNOOP_PREFIX": os.path.realpath(sys.prefix), "SNOOP_ABSTRACT": abstract,
                               "SNOOP_IPC_QUEUE": str(ipc_key), "SNOOP_SHM_FILE": shm, "SNOOP_FD": "77"}, timeout=60)
     finally:
