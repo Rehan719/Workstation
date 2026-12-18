@@ -19,6 +19,7 @@ import pathlib
 import subprocess
 import sys
 import time
+import types
 import uuid
 
 import pytest
@@ -312,6 +313,7 @@ def test_w2503_experiments_are_data_run_on_isolated_copies_repeated_and_kept_who
     # (3) refusals before anything is made: off a worker or on the release machine, a changed verifier, low disk,
     # a sandbox with no marker
     maker, child, teardown, made = _maker(tmp_path, lambda arm: arm == "baseline")
+    real_child = drives._contained_child
     monkeypatch.setattr(drives, "_contained_child", child)
     with pytest.raises(record.Refused, match="release machine"):
         runner.run_experiment("E1", tmp_path / "boxes", maker=maker, teardown=teardown, keep=False,
@@ -370,6 +372,22 @@ def test_w2503_experiments_are_data_run_on_isolated_copies_repeated_and_kept_who
     rec4 = runner.run_experiment("E1", tmp_path / "b4", maker=maker2, teardown=teardown2, worker=worker, keep=False)
     assert rec4["arms"]["baseline"]["counts"]["error"] == n and rec4["arms"]["baseline"]["denominator"] == 0
     assert rec4["arms"]["baseline"]["interval"].startswith("not computed")
+    # Owner Sitting 1 (fault 1): where the contained child cannot run (Windows: POSIX only), nothing ran, so each trial
+    # is "not run" with the reason, never "fail", and no calibration verdict is computed from those arms
+    monkeypatch.setattr(drives, "_contained_child", real_child)
+    from agentic_core.sandbox import contain
+    with monkeypatch.context() as m:
+        m.setattr(contain, "POSIX", False)
+        rec6 = runner.run_experiment("E1", tmp_path / "b6", maker=maker2, teardown=teardown2, worker=worker,
+                                     keep=False)
+    for arm in ("baseline", "candidate_1"):
+        a = rec6["arms"][arm]
+        assert a["counts"]["not run"] == n and a["counts"]["fail"] == 0 and a["denominator"] == 0, a
+    assert all(t["outcome"] == "not run" and "POSIX only" in t["why"] for t in rec6["trials"]), rec6["trials"]
+    assert rec6["calibrated"] is None and rec6["calibrated_why"].startswith("not computed"), rec6["calibrated_why"]
+    half = {"baseline": {"counts": {"fail": 3}}, "candidate_1": {"counts": {"pass": 2, "not run": 1}}}
+    assert runner.calibration(d, half)[0] is None and "candidate_1 arm has 1 trial(s) not run" in \
+        runner.calibration(d, half)[1]
     # (7) the Owner's Stop: the run ends at the next trial, recorded stopped
     monkeypatch.setattr(drives, "_contained_child", child2)
     runner.request_stop("the guard")
@@ -394,6 +412,63 @@ def test_w2503_experiments_are_data_run_on_isolated_copies_repeated_and_kept_who
                          cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
     assert out.returncode == 2 and "refused" in out.stdout and "worker" in out.stdout, out.stdout[-300:]
     assert not (tmp_path / "cli").exists()
+
+
+def test_w2505_an_env_arms_requests_are_signed_in_as_its_own_sandbox_person(monkeypatch, tmp_path):
+    """Owner Sitting 1 (fault 2): `lab env all` sent every request with no sign-in (401 on all eleven cases), and AE03's
+    store was seeded outside the folder its server reads. The default maker now writes a synthetic person into the
+    arm's OWN users store before its server starts (as the in-process guards write theirs), signs it in through that
+    server, and sends each environment's request with its token; the arm's data root is its server's (R/box/data). A
+    made-up server here reads that same store and answers only a request carrying the person's token, as the sandbox's
+    server does with sign-in on."""
+    from passlib.hash import pbkdf2_sha256
+    from agentic_core.api import registers
+    from agentic_core.lab import drives, fixtures, runner
+    real = registers._script("tester_sandbox")
+    seen, issued = [], {}
+
+    def server(box):
+        def send(method, url, headers, body):
+            import urllib.parse
+            path = url.split("127.0.0.1:1", 1)[1]
+            auth = (headers or {}).get("Authorization", "")
+            seen.append((method, path, auth))
+            if path == "/api/v1/auth/token":
+                form = dict(urllib.parse.parse_qsl(body.decode()))
+                users = json.loads((box / "box" / "data" / "users.json").read_text(encoding="utf-8"))
+                u = users.get(form["username"])
+                if u and u["role"] == "user" and pbkdf2_sha256.verify(form["password"], u["hashed_password"]):
+                    issued[box.name] = f"made-up-token-{uuid.uuid4().hex}"
+                    return 200, {}, json.dumps({"access_token": issued[box.name]}).encode()
+                return 401, {}, b'{"detail": "Not authenticated"}'
+            if auth != f"Bearer {issued.get(box.name)}":
+                return 401, {}, b'{"detail": "Not authenticated"}'
+            return 200, {}, b'{"answered": true}'
+        return send
+
+    def make(box, pass_n, configuration, commit=None, seed=None):
+        for sub in ("code", "box/data", "secrets"):
+            (box / sub).mkdir(parents=True, exist_ok=True)
+    served = {}
+    fake = types.SimpleNamespace(make=make, marker=lambda box: {"synthetic": True},
+                                 serve=lambda box: served.update(box=box) or {"port": 1},
+                                 http_transport=lambda: server(served["box"]), _json=real._json, sign_in=real.sign_in,
+                                 stop=lambda box: None)
+    monkeypatch.setattr(registers, "_script", lambda name: fake)
+    envs = {e["id"]: e for e in fixtures.environments()}
+    for arm_id in ("AE01", "AE03"):
+        made = runner._default_make(tmp_path / "boxes", arm_id, "HEAD", "0" * 32, serve=True)
+        assert made["data"] == tmp_path / "boxes" / arm_id / "box" / "data"
+        assert list(json.loads((made["data"] / "users.json").read_text(encoding="utf-8"))) == [runner.ARM_PERSON]
+        state = drives.environment_request(made, "0" * 32, 0, envs[arm_id])
+        sent = [x for x in seen if x[1] == envs[arm_id]["request"]["path"]]
+        assert state["status"] == 200 and sent and sent[-1][2] == f"Bearer {issued[arm_id]}", (state, seen)
+        for name in (envs[arm_id].get("initial_state") or {}).get("stores") or {}:
+            assert (made["data"] / name).is_file(), name                 # seeded where the arm's server reads
+    assert not [x for x in seen if x[1] != "/api/v1/auth/token" and not x[2]], seen
+    # the arm's person is never written over a users store the sandbox already holds
+    with pytest.raises(runner.Refused, match="already holds a users store"):
+        runner._default_make(tmp_path / "boxes", "AE01", "HEAD", "0" * 32, serve=True)
 
 
 #  ═══ W2504 (O02, P12.5) ═══════════════════════════════════════════════════════════════════════════════════════════
@@ -717,9 +792,15 @@ def test_w3012_every_added_library_in_its_own_environment_behind_a_subprocess_bo
         X.read_lock(_fixture_locks(tmp_path / "q", adapter="agentic_core/api/vsb.py") / "g09_stats_worker.txt")
     with pytest.raises(X.Refused, match="no worker lock"):
         X.run("g09_no_such_lib", {}, folder=folder)
-    # the one Resource Fabric adapter: none registered while every pin is pending; a pinned one runs through ext_runner
+    # the one Resource Fabric adapter: only a pinned lock is registered, never a pending one; a pinned one runs through
+    # ext_runner
     from agentic_core.api import resource_fabric as F
-    assert F.ext_registrations() == [] and len(F._REGISTRY) == 85     # G16's nine readers; G24's SQLite reader; G40's eight (CHANGED ON PURPOSE)
+    #  Owner Sitting 1 (18 Dec 2026) pinned Docling, SimPy and OR-Tools: exactly the tracked locks that are pinned and
+    #  name an adapter are registered, and no pending one
+    tracked = X.locks()
+    assert [r["id"] for r in F.ext_registrations()] == [F.EXT_WORKER_PREFIX + h["lib"] for h in tracked
+                                                        if h["status"] == "pinned" and h.get("adapter")]
+    assert len(F._REGISTRY) == 85     # G16's nine readers; G24's SQLite reader; G40's eight (CHANGED ON PURPOSE)
     monkeypatch.setattr(X, "LOCKS", _fixture_locks(tmp_path / "r", status="pending"))
     assert F.ext_registrations() == []                                    # a pending lock with an adapter: none
     monkeypatch.setattr(X, "LOCKS", folder)

@@ -29,3 +29,7 @@ The Owner's decisions on 2026-12-18 (by kind only):
   2026-10-13 batch, so where to file it is still the Owner's to say.
 - B5, the loop's exercises: nothing to decide yet. `organism_exercise.py choose` answers "no replay run is on
   record: the rule chooses only after one (MQ14)"; a replay run follows Sitting 2's sealed held-out case.
+
+The Owner's rulings of 2026-12-18 ("Apply all five") replace the four choices above: they are recorded in
+docs/FOLLOWUPS.json on FU-2747 (item 1), FU-2756 (item 2, closed), FU-1907 (item 3), FU-2621 (item 4) and FU-2864
+(item 5, the a2ui-agent-sdk licence, slotted to G22).

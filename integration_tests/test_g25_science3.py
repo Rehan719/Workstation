@@ -567,10 +567,31 @@ def test_w3015_no_download_at_first_use_and_the_plain_path_stays_the_incumbent_u
        reader in its name); no promotion without a person, a comparison and Docling installed; a person's recorded
        promotion makes it the adapter in use, and the incumbent comes back the moment it is not installed. The
        library is never imported into the product's process."""
-    st = ingest.docling_state()
-    assert st["installed"] is False and st["lock_status"] == "pending" and st["said"] == ingest.DOCLING_NOT_INSTALLED
+    # Owner Sitting 1 (fault 3): the tracked lock is read as it truly stands, pending or pinned (the Owner pinned it on
+    # 18 Dec 2026), and each state is held to exactly what it means; the pending behaviour below is then shown on a
+    # pending copy of that same lock, so it is held in both states, never skipped
     head = X.lock("docling")
     assert head["adapter"] == "agentic_core/lab/workers/docling_worker.py" and "docling" in X.refused_modules()
+    st = ingest.docling_state()
+    wanted = {"docling", "docling-core", "docling-parse", "docling-ibm-models"}
+    if head["status"] == "pinned":
+        pins = {r.split("==", 1)[0]: r for r in head["requirements"]}
+        assert set(pins) == wanted and "pending" not in head, head
+        assert all(re.fullmatch(r"[a-z-]+==[0-9][0-9A-Za-z.+]* ; record-sha256=[0-9a-f]{64}", r) for r in pins.values())
+        assert st["installed"] is True and st["lock_status"] == "pinned" and st["said"] != ingest.DOCLING_NOT_INSTALLED
+    else:
+        assert head["status"] == "pending" and not head["requirements"], head
+        assert st["installed"] is False and st["lock_status"] == "pending" and st["said"] == ingest.DOCLING_NOT_INSTALLED
+    pending_locks = _own_store / "pending_locks"
+    pending_locks.mkdir()
+    lines = [ln for ln in (ROOT / "locks/worker/docling.txt").read_text(encoding="utf-8").splitlines()
+             if ln.startswith("#") and not ln.startswith(("# status:", "# pending:", "# why:"))]
+    lines.insert(2, "# status: pending")
+    lines += ["# why: a pending copy of the tracked lock, made by this guard"] + [f"# pending: {p}" for p in sorted(wanted)]
+    (pending_locks / "docling.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    monkeypatch.setattr(X, "LOCKS", pending_locks)
+    st = ingest.docling_state()
+    assert st["installed"] is False and st["lock_status"] == "pending" and st["said"] == ingest.DOCLING_NOT_INSTALLED
     with pytest.raises(X.Refused, match="pending"):
         X.run("docling", {"document": "in.pdf"})
     with pytest.raises(ingest.DocRefused) as nd:
@@ -583,7 +604,7 @@ def test_w3015_no_download_at_first_use_and_the_plain_path_stays_the_incumbent_u
     # a lock that says pinned but still names a pending package is never counted as pinned
     folder = _own_store / "locks"
     folder.mkdir()
-    (folder / "docling.txt").write_text((ROOT / "locks/worker/docling.txt").read_text(encoding="utf-8").replace(
+    (folder / "docling.txt").write_text((pending_locks / "docling.txt").read_text(encoding="utf-8").replace(
         "# status: pending", "# status: pinned"), encoding="utf-8")
     with pytest.raises(X.Refused, match="pending package is not pinned"):
         X.read_lock(folder / "docling.txt")

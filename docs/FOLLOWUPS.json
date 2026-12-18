@@ -28861,7 +28861,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision G5: yes: the batch is filed at the next laptop sitting, about 5 minutes. Still the Owner's: the filing is the Owner's act; the row stays open until it is filed.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision G5: yes: the batch is filed at the next laptop sitting, about 5 minutes. Still the Owner's: the filing is the Owner's act; the row stays open until it is filed. OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): not filed. The request is built (27 lessons, ruled_by \"the Owner's ruling of 2026-11-22, as one batch\") and the route's own amendment_faults finds none; no store on the laptop holds the 2026-10-13 batch. OWNER RULING 2026-12-18 (made on the laptop at Sitting 1; the Owner's words: \"Apply all five\"), item 3: the record is filed at the first deploy, on the server's store, which holds Change Control; the row stays open until it is filed, and it is on the first-deploy list beside FU-1288 and FU-2541 (docs/RESUME_ON_MY_MACHINE.md).",
       "slot_source": "OWNER (the Owner's store): the record is filed on the store that holds Change Control, not in the tree"
     },
     {
@@ -40132,7 +40132,7 @@
       "slot": "OWNER",
       "status": "done",
       "closed_by": "W3402",
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision F7: yes: the protocol test runs are recorded at sitting (2), about Monday 4 January, about 20 minutes. Still the Owner's: the recording is the Owner's act at that sitting; the row stays open until it is made.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision F7: yes: the protocol test runs are recorded at sitting (2), about Monday 4 January, about 20 minutes. Still the Owner's: the recording is the Owner's act at that sitting; the row stays open until it is made. OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 3: python scripts/mcp_conformance.py record refused (\"the drivers for the two directions are not in this script yet; nothing was written\"; FU-2865); check passes (6 fixtures). docs/MCP_CONFORMANCE.json unchanged.",
       "slot_source": "the Owner's decision OD-M3 (6 Dec 2026): the Owner's to decide; no round or AI decides it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
@@ -41878,11 +41878,12 @@
         "agentic_core/science/stats.py"
       ],
       "severity": "medium",
-      "owner_gated": true,
-      "slot": "OWNER",
+      "owner_gated": false,
+      "slot": "P10.18",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; landed by W3407): the Owner's part is done: a research reader in the Owner's laptop session read one published worked example for each of the 16 methods (docs/owner_sitting1/stats_examples.json: citations and numbers only, no passages; three figures re-checked against their pages). Still the round's: record them in docs/SCIENCE_STATS_VALIDATION.json and make test_w2316 compare the engine with each to its stated tolerance (slotted to P10.18, planned for G63).",
+      "slot_source": "the Owner supplied the worked examples at Sitting 1 (docs/owner_sitting1/stats_examples.json, 18 Dec 2026); recording them in docs/SCIENCE_STATS_VALIDATION.json and adding test_w2316's comparisons is the round's work, planned for G63 (the Science and lab back-end rows)"
     },
     {
       "id": "FU-2522",
@@ -42369,7 +42370,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): scripts/organism_exercise.py choose answered \"no replay run is on record: the rule chooses only after one (MQ14)\". OWNER RULING 2026-12-18 (made on the laptop at Sitting 1; the Owner's words: \"Apply all five\"), item 4: the loop's exercises wait for Sitting 2, after a replay run is on record (it follows Sitting 2's sealed held-out case). No other change to the row.",
       "slot_source": "the Owner's decisions and the chain's landing: no round decides or lands them",
       "tier": 2
     },
@@ -42584,7 +42585,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): NOT RUN in effect. The Owner ran E1 on the Windows laptop; agentic_core/lab/drives._contained_child runs on POSIX only, so nothing ran, yet both arms were scored fail (10 and 10). The record is kept as evidence (docs/owner_sitting1/act1_E1_on_windows_NOT_a_calibration_lab-E1-cf3fafbcfb.json) and docs/lab_runs/E1.json was NOT replaced. W3407 fixed the scoring: a trial whose child cannot run is kept \"not run\" with the reason, and E1's calibration is not computed from such arms (test_w2503_). The row stays open: E1 is run on a POSIX development worker (Linux, or WSL on the laptop).",
       "slot_source": "P12.4 clause 6: E1's record is the item's own calibration, and only the Owner runs the lab",
       "tier": 2
     },
@@ -42604,7 +42605,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): 0 passing of 11 (12 environments, AE03 an error), a harness defect: runner._default_make gave each arm no sign-in headers (401 on every request) and seeded AE03's store outside the folder its server reads. Kept as evidence (docs/owner_sitting1/act2_env_all_lab-env-83b9ab254b.json). W3407 fixed both (each arm signs in as a synthetic person of its own sandbox; the arm's data root is its server's; test_w2505_an_env_). A live run of AE01, AE03 and AE09 on a Linux worker then passed AE01 and AE09; AE03 fails on its seed's owner (FU-2870). The row stays open until the Owner's env run is kept.",
       "slot_source": "P12.6 clause 4: the calibration on live clean runs",
       "tier": 2
     },
@@ -42665,10 +42666,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3407",
       "note": "",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Owner Sitting 1 (laptop, 18 Dec 2026), the Owner's act at the Owner's request (docs/OWNER_SITTINGS.md, Sitting 1, acts 5 and 7): simpy 4.1.2, ortools 9.15.6755 and docling 2.159.1 (with docling-core 2.110.0, docling-parse 7.29.1, docling-ibm-models 4.0.6) installed each into its own folder under WS_WORKER_ENVS and pinned by scripts/worker_lock.py from what was then present; worker_lock.py check: every lock whole; poetry.lock, requirements.txt and the product venv's pip freeze unchanged after every install. The fabric registers the three pinned locks (resource_fabric.ext_registrations, held by test_w3012_). Docling's own runs ride FU-2763. Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2688",
@@ -42795,7 +42801,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "Known limit (G13 review 1's open item): the approved-callers ledger (agentic_core/mcp/grants.py's grants.json, which holds agentic_core/interop/peers.py's peer records) is not signed, so a direct import or an edit of the ledger outside the terminal can admit a caller. The ledger should be signed by the Owner's key, so that such an edit is detected and the caller refused.",
+      "note": "Known limit (G13 review 1's open item): the approved-callers ledger (agentic_core/mcp/grants.py's grants.json, which holds agentic_core/interop/peers.py's peer records) is not signed, so a direct import or an edit of the ledger outside the terminal can admit a caller. The ledger should be signed by the Owner's key, so that such an edit is detected and the caller refused. OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 4 skipped: there is no signing-key command yet; the Owner's act, outside any AI session, once the command exists.",
       "slot_source": "the Owner's ruling of 2026-12-12 on FU-2453: the reader's check of the Owner's release records rides P2.40 with FU-2474 and FU-2605, the other rows on the same stores",
       "tier": 2
     },
@@ -43584,7 +43590,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): E2's floor arm ran, both arms 1 of 1 (docs/owner_sitting1/b1_E2_floor_lab-E2-81f107daf9.json); no slot arm and no slot env run were made. OWNER RULING 2026-12-18 (made on the laptop at Sitting 1; the Owner's words: \"Apply all five\"), item 1: the first model slot is the model already installed on the Owner's laptop, named by its runtime tag in the Owner's environment only, never in the repo. Its env run and E2 slot arm are made at the Owner's next laptop sitting, after the lab env sign-in fix (W3407, Owner Sitting 1 fault 2) has landed. The run only measures; a promotion stays a separate act by a person. The row stays open until those runs are kept.",
       "tier": 2
     },
     {
@@ -43744,10 +43750,15 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3407",
       "note": "",
-      "tier": 2
+      "tier": 2,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "OWNER RULING 2026-12-18 (made on the laptop at Sitting 1; the Owner's words: \"Apply all five\"), item 2: if the Owner finds the original lab input document, the laptop compares it with docs/OSEL_SCENARIOS.json; if not, the Owner accepts the thirty scenarios as P12's clauses state them, which W2600 wrote from that input (G29, W2509). On that ruling the row is closed. P12.9's other clauses were built and held by G29 (test_w2509_), so P12.9 is marked done by W3407. A difference found by a later comparison is a new row. Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2757",
@@ -43883,7 +43894,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): Docling 2.159.1 installed CPU only (torch 2.16.0+cpu, 1.5 GB) into its own worker folder, with its layout model only (docling-layout-heron, 328 MB) by Docling's own download tool; docling 2.159 brings rapidocr as a base dependency, so an OCR library is present although no OCR extra or OCR model was installed; locks/worker/docling.txt pinned; poetry.lock, requirements.txt and the product venv unchanged. test_w3015_ failed only because it asserted the lock pending (W3407 made it hold both states). NOT YET: test_w3015_ and the comparison route on made-up PDFs with the real library and the network none; the row stays open until they are run at a sitting.",
       "tier": 3,
       "slot_source": "the Owner's act at Sitting 1 (ruling of 12 Dec: Docling approved for install then; FU-2687's rule: a worker library is installed by the Owner, never fetched by a round)"
     },
@@ -43980,7 +43991,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): the four SDK environments installed and pinned (a2a-sdk 1.4.1, ag-ui-protocol 1.0.0, agent-client-protocol 1.1.0, a2ui-agent-sdk 0.14.0 with a2ui-a2a 0.5.0; worker_lock.py check whole; poetry.lock and requirements.txt unchanged); ACP_CLIENT (v1.26.0, schema/v1/schema.json) and AG_UI (release/2026-12-18, docs/spec/1.0/schema.json) vendored at the Owner's own terminal (each sha256 re-read at its commit by W3407). NOT YET: MCP (FU-2866), A2A (FU-2867), A2UI (FU-2868) and ACP_COMMERCE (FU-2869) cannot be vendored as the register stands; a2ui-agent-sdk's licence is unknown (FU-2864). The row stays open until those four are vendored.",
       "tier": 3,
       "slot_source": "a download (a schema from a pinned commit, an SDK wheel) is the Owner's act at Sitting 1; no round fetches anything"
     },
@@ -45372,7 +45383,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs.",
       "tier": 3
     },
     {
@@ -45708,6 +45719,138 @@
       "note": "",
       "tier": 3,
       "slot_source": "G46 review 2: its ACCEPT is the Owner's ruling (whether naming and onboarding become one command), so it waits on the Owner (slot OWNER), not on P6.1"
+    },
+    {
+      "id": "FU-2864",
+      "title": "a2ui-agent-sdk's licence is unknown: not used by the product; confirm before any use",
+      "why": "At Sitting 1 the Owner installed a2ui-agent-sdk 0.14.0 into its own worker folder and pinned locks/worker/a2ui.txt; its installed metadata names no licence and carries no licence file, so its licence is unknown. It lives only in a worker environment (never the product's lock, image or process: ext_runner refuses its import in the product). OWNER RULING 2026-12-18 (via the laptop; the Owner's words: \"Apply all five\"), item 5: it stays unused; its published licence is checked when G22 (A2UI) is built; if no licence is published, G22 removes the lock and keeps the hand-written stand-in. ACCEPT: G22 records the package's published licence with where it was read, or removes locks/worker/a2ui.txt's a2ui-agent-sdk pin and keeps the hand-written stand-in; until then nothing in the product or a round's guard uses it.",
+      "source": "Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407",
+      "found": "2026-12-18",
+      "files": [
+        "locks/worker/a2ui.txt",
+        "docs/PROTOCOL_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's ruling of 2026-12-18 (item 5): the licence is checked when G22 (A2UI, P17.18-P17.20) is built, not at an Owner sitting",
+      "tier": 3
+    },
+    {
+      "id": "FU-2865",
+      "title": "scripts/mcp_conformance.py record has no drivers for the two directions, so no protocol test run can be recorded",
+      "why": "At Sitting 1 (act 3, FU-2396) the Owner ran python scripts/mcp_conformance.py record: it refused 'the drivers for the two directions are not in this script yet; nothing was written'. check passes (6 fixtures replayed and validated; no transcript recorded) and docs/MCP_CONFORMANCE.json is unchanged. ACCEPT: the round that moves the MCP revision (G61, P14.14) builds the two drivers (the platform as client against the official package's reference server, and the official client against the platform's server), each run in a throwaway folder outside the project with folder paths, user and machine names replaced by placeholders; record then writes a transcript for each direction that check replays; a guard drives each driver red then green on a made-up server.",
+      "source": "Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407",
+      "found": "2026-12-18",
+      "files": [
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the MCP revision round (G61, which carries P14.14, MCP-F01); G23 (P14.8, P14.9) reads the record it makes",
+      "tier": 2
+    },
+    {
+      "id": "FU-2866",
+      "title": "The MCP 2026-07-28 schema cannot be vendored: its examples carry model names, which vendor refuses",
+      "why": "At Sitting 1 (act 6) the Owner's vendor of MCP 2026-07-28's schema was refused: the published schema's examples carry four model names, and scripts/protocol_register.py vendor refuses any file with a model-name shape. The register's MCP row stays pending. ACCEPT: G61 (P14.14) changes the register to vendor the schema with its examples removed (the removal recorded: the published file's sha256, the vendored file's sha256 and the rule that made one from the other, a guard re-deriving it), or to vendor an allowed path of the release that carries no example; protocol_register.py check is whole with MCP vendored at the Owner's terminal; the model-name refusal is never loosened.",
+      "source": "Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407",
+      "found": "2026-12-18",
+      "files": [
+        "docs/PROTOCOL_REGISTER.json",
+        "scripts/protocol_register.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the MCP revision round (G61, P14.14): vendoring the MCP schema is part of the revision move",
+      "tier": 3
+    },
+    {
+      "id": "FU-2867",
+      "title": "A2A 1.0.1 publishes no JSON schema, only a2a.proto: the register's JSON file cannot be vendored",
+      "why": "At Sitting 1 (act 6) the Owner found that A2A 1.0.1's release publishes a2a.proto and no JSON schema, so the register's row agentic_core/interop/schemas/a2a/1.0.1/a2a.json cannot be vendored and stays pending. ACCEPT: G32 changes the register to take the proto file itself (vendored by sha256 at its commit, read by a parser of the standard library or a worker environment) or a JSON schema generated from it by a named, pinned generator whose output is reproduced by a guard; protocol_register.py check is whole with A2A vendored at the Owner's terminal.",
+      "source": "Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407",
+      "found": "2026-12-18",
+      "files": [
+        "docs/PROTOCOL_REGISTER.json",
+        "scripts/protocol_register.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the A2A client round (G32, P17.9, P17.10, P17.13), which first reads A2A's schema",
+      "tier": 3
+    },
+    {
+      "id": "FU-2868",
+      "title": "A2UI 1.0's release has eleven JSON schema files but the register names one: it cannot be vendored as the register stands",
+      "why": "At Sitting 1 (act 6) the Owner found that A2UI 1.0 publishes its schema as eleven JSON files, while docs/PROTOCOL_REGISTER.json names one (agentic_core/interop/schemas/a2ui/1.0/a2ui.json), so it stays pending. ACCEPT: G22 changes the register and protocol_register.py to carry several files for one protocol (each with its source path, commit, sha256 and read date; vendor takes each; check reads every one whole) and names A2UI's eleven; check is whole with A2UI vendored at the Owner's terminal.",
+      "source": "Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407",
+      "found": "2026-12-18",
+      "files": [
+        "docs/PROTOCOL_REGISTER.json",
+        "scripts/protocol_register.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the A2UI round (G22, P17.18-P17.20), which first reads A2UI's schema",
+      "tier": 3
+    },
+    {
+      "id": "FU-2869",
+      "title": "ACP_COMMERCE 2026-04-17's release has seven schema files but the register names one: it cannot be vendored as the register stands",
+      "why": "At Sitting 1 (act 6) the Owner found that the agentic commerce protocol's 2026-04-17 release publishes seven JSON schema files, while docs/PROTOCOL_REGISTER.json names one (agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json), so it stays pending. ACCEPT: G35 names the seven in the register, using the several-files form G22 builds (FU-2868; if G35 runs first it builds that form), and check is whole with ACP_COMMERCE vendored at the Owner's terminal.",
+      "source": "Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407",
+      "found": "2026-12-18",
+      "files": [
+        "docs/PROTOCOL_REGISTER.json",
+        "scripts/protocol_register.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the commerce round (G35, P17.25, P17.26, P17.28), which first reads ACP's commerce schema",
+      "tier": 3
+    },
+    {
+      "id": "FU-2870",
+      "title": "AE03 seeds a composition owned by 'default', so with the env run signed in as its person the run is refused and AE03 fails",
+      "why": "With W3407's fix the env runner signs each arm in as a synthetic person of its own sandbox (Owner Sitting 1, fault 2) and seeds AE03's resource_compositions.json where the arm's server reads it. A live run of AE01, AE03 and AE09 on a Linux worker (18 Dec 2026) passed AE01 and AE09 and failed AE03: its seeded composition names owner_id 'default' (the single-user label), and with sign-in on the composition's design access is the signed-in person's, so the run is refused and no run row is written. ACCEPT: the environment's seed names its owner by a placeholder the drive fills with the arm's person (or the drive stamps the seeded record with that person), docs/AGENT_ENVIRONMENTS.json re-digested, the verifier unchanged; the env run passes AE03's clean reference, and its plant still fails.",
+      "source": "Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407",
+      "found": "2026-12-18",
+      "files": [
+        "docs/AGENT_ENVIRONMENTS.json",
+        "agentic_core/lab/drives.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
+      "tier": 2
     }
   ],
   "routes": [

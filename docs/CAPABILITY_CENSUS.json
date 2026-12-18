@@ -54148,7 +54148,7 @@
     "poetry.lock#passlib"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/core.py",
+   "reached": "agentic_core/auth/core.py, agentic_core/lab/runner.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54172,7 +54172,8 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
-    "agentic_core/auth/core.py"
+    "agentic_core/auth/core.py",
+    "agentic_core/lab/runner.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
@@ -56527,7 +56528,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMERCE",
@@ -56578,7 +56579,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:AP2",

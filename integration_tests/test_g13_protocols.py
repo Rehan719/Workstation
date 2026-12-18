@@ -156,7 +156,8 @@ def test_w3301_versions_are_negotiated_with_no_downgrade_and_the_register_is_who
 
 
 def _copy_tree(tmp_path):
-    """A root holding a copy of the register (and the two legacy files) for the vendoring legs."""
+    """A root holding a copy of the register (and the two legacy files, and every schema the Owner has vendored: Owner
+    Sitting 1 vendored ACP_CLIENT and AG_UI) for the vendoring legs."""
     from agentic_core.interop import versions as V
     root = tmp_path / "root"
     (root / "docs").mkdir(parents=True)
@@ -166,6 +167,9 @@ def _copy_tree(tmp_path):
     for r in V.rows().values():
         for f in r["schema_files"]:
             if V.LEGACY_FILE.match(f["path"]):
+                (root / f["path"]).write_bytes((ROOT / f["path"]).read_bytes())
+            elif f["sha256"] is not None:
+                (root / f["path"]).parent.mkdir(parents=True, exist_ok=True)
                 (root / f["path"]).write_bytes((ROOT / f["path"]).read_bytes())
     return root
 
@@ -179,11 +183,20 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     spec = importlib.util.spec_from_file_location("g13_protocol_register", ROOT / "scripts" / "protocol_register.py")
     PR = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(PR)
-    # in this tree every protocol schema is pending, and the pending refusal is the answer
-    assert {ns for ns, _p in V.pending()} == {"A2A", "AG_UI", "A2UI", "MCP", "ACP_CLIENT", "ACP_COMMERCE"}
-    for ns in ("A2A", "AG_UI", "A2UI", "MCP", "ACP_CLIENT", "ACP_COMMERCE"):
-        with pytest.raises(V.Refused, match="pending"):
-            V.schema(ns)
+    # each protocol schema as the tree truly holds it (Owner Sitting 1, 18 Dec 2026, vendored ACP_CLIENT and AG_UI at
+    # the Owner's terminal): a pending one is refused "pending"; a vendored one is handed out only as the file whose
+    # sha256 the register records, and nothing is in between
+    six = {"A2A", "AG_UI", "A2UI", "MCP", "ACP_CLIENT", "ACP_COMMERCE"}
+    pend = {ns for ns, _p in V.pending()}
+    assert pend <= six and V.verify() == [], (pend, V.verify())
+    for ns in sorted(six):
+        if ns in pend:
+            with pytest.raises(V.Refused, match="pending"):
+                V.schema(ns)
+            continue
+        got, row = V.schema(ns), V.rows()[ns]["schema_files"][0]
+        assert got.is_file() and V.sha256_lf(got.read_bytes()) == row["sha256"], ns
+        assert re.fullmatch(r"[0-9a-f]{40}", row["commit"]) and row["source_path"] and row["read_on"], row
     with pytest.raises(V.Refused, match="no schema file"):
         V.schema("AP2")
     # the legacy records are hashed in place, CRLF read as LF
@@ -206,7 +219,7 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     before = (root / V.REGISTER_REL).read_bytes()
     with pytest.raises(SystemExit, match="sha256"):
         PR.vendor("A2A", src, "b" * 64, commit, "spec/a2a.json", root=root, terminal_check=ok_terminal)
-    assert (root / V.REGISTER_REL).read_bytes() == before and not (root / "agentic_core").exists()
+    assert (root / V.REGISTER_REL).read_bytes() == before and not (root / "agentic_core/interop/schemas/a2a").exists()
     # a file carrying a model-name shape is never vendored
     planted = json.dumps({"title": "x", "examples": ["ll" + "ama3.1:8b"]}).encode("utf-8")
     (tmp_path / "planted.json").write_bytes(planted)
@@ -250,12 +263,21 @@ def test_w3301_the_sdks_live_only_in_their_own_pending_environments_and_the_prod
     spec = importlib.util.spec_from_file_location("g13_protocol_register2", ROOT / "scripts" / "protocol_register.py")
     PR = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(PR)
-    # the five locks: present, whole, pending (nothing is fetched; the Owner installs them at sitting (1))
+    # the five locks: present, whole, and each as it truly stands (nothing is fetched; the Owner installed four at
+    # Sitting 1, 18 Dec 2026): a pending lock names no requirement and is refused; a pinned one pins every package by
+    # version and its installed record's sha256, names no pending package, and names no adapter, so nothing is started
     for lib in LOCKS:
         head = X.lock(lib)
-        assert head["status"] == "pending" and not head["requirements"], lib
-        with pytest.raises(X.Refused, match="pending"):
-            X.run(lib, {}, seconds=1.0)
+        if head["status"] == "pinned":
+            assert head["requirements"] and "pending" not in head and not head.get("adapter"), lib
+            assert all(re.fullmatch(r"[a-z0-9-]+==[0-9][0-9A-Za-z.+]* ; record-sha256=[0-9a-f]{64}", r)
+                       for r in head["requirements"]), head["requirements"]
+            with pytest.raises(X.Refused, match="names no adapter"):
+                X.run(lib, {}, seconds=1.0)
+        else:
+            assert head["status"] == "pending" and not head["requirements"], lib
+            with pytest.raises(X.Refused, match="pending"):
+                X.run(lib, {}, seconds=1.0)
     # each SDK row names its environment, and the register's check is clean (no lock names a refused package)
     for ns in ("A2A", "AG_UI", "A2UI", "ACP_CLIENT"):
         assert V.rows()[ns]["sdk"]["environment"].startswith("locks/worker/")

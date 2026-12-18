@@ -2431,7 +2431,7 @@
     "test_w2316_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P10.19",
@@ -2795,7 +2795,7 @@
     "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P12.7",
@@ -2823,7 +2823,7 @@
   {
    "id": "P12.9",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W3407",
    "guards": [
     "test_w2502_",
     "test_w2509_",
@@ -3214,7 +3214,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P14.15",
@@ -3947,7 +3947,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P17.10",
@@ -4029,7 +4029,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.19",
@@ -4088,7 +4088,7 @@
     "test_w3200_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.26",
@@ -4778,7 +4778,7 @@
    "heartbeat": 1,
    "hold": 55,
    "layer": 7,
-   "library": 591,
+   "library": 594,
    "mcp_projection": 7,
    "mcp_server_row": 9,
    "mcp_tool": 9,
