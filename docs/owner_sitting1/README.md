@@ -20,3 +20,12 @@ Every tool went into its own folder under WS_WORKER_ENVS; the product's venv (it
 | B3, worked examples (FU-2521) | `stats_examples.json`: one published worked example for each of the 16 methods, numbers and citations only, read from each page on 2026-12-18; three figures re-checked against their pages. |
 
 The demo check after the sitting: READY, 6 of 6.
+
+The Owner's decisions on 2026-12-18 (by kind only):
+- B1, the slot arm: none for now (the environment runs fail for every model until the runner signs its person in).
+- B2, the lab input document: not known to be on the laptop; skipped for now.
+- B4, the record of the 27 lessons: not filed now. The request is built (27 lessons, ruled_by "the Owner's ruling of
+  2026-11-22, as one batch") and the route's own amendment_faults finds none; no store on the laptop holds the
+  2026-10-13 batch, so where to file it is still the Owner's to say.
+- B5, the loop's exercises: nothing to decide yet. `organism_exercise.py choose` answers "no replay run is on
+  record: the rule chooses only after one (MQ14)"; a replay run follows Sitting 2's sealed held-out case.
