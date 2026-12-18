@@ -80,8 +80,12 @@ INTEROP = "INTEROP"
 #  HEAD, the listener's switch, the peer, its scoped trust, the entity, the data class (peer_material), and for a new
 #  proposal the queues and the idempotency key; the delegation, clearance and budget steps are the ACT's, admitted
 #  again through this whole order with the person's delegation when the person decides (interop/a2a/tasks.take_up)
+#  G32 (W3309, P17.10): tasks/resubscribe reads the peer's own task's events again; push/set records a push
+#  configuration for the peer's own task (A2A_PUSH off; only the peer row's own loopback endpoint); push/receive takes a
+#  peer's signed push to this platform as peer_material. None of them runs anything or sends anything: a push this
+#  platform sends is an outbound act (push/send) with a person's delegation like every other
 PROPOSALS: Dict[str, Tuple[str, ...]] = {"A2A": ("message/send", "message/stream", "tasks/get", "tasks/list",
-                                                 "tasks/cancel")}
+                                                 "tasks/cancel", "tasks/resubscribe", "push/set", "push/receive")}
 PROPOSE_NEW = ("message/send", "message/stream")
 #  G34 (W3323, P17.23): the ACP agent's face over stdio - an editor's reads of MCP-A03's projections and its proposals
 #  through MCP-A03's propose tool (which saves and runs nothing). Admitted through this order without a delegation; the

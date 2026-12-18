@@ -460,7 +460,10 @@ def add_artifact(task_id: str, value: Any, data_class: str) -> Dict[str, Any]:
             rec["changed_at"] = _stamp(_now())
             _save(d, rec)
             return dict(rec)
-    return AD.run(adm, put, presented_peer=adm.peer_id)
+    out = AD.run(adm, put, presented_peer=adm.peer_id)
+    #  G32 (W3309): the task's event log names the artifact as it is put (a stream's order is the order of the acts)
+    from agentic_core.interop.a2a import stream as ST
+    return ST.observe(task_id) or out
 
 
 async def model_step(task_id: str, text: str, agent: str = "a2a.task") -> Dict[str, Any]:

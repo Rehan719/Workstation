@@ -46,10 +46,13 @@
         "agentic_core/interop/a2a/http_json.py",
         "agentic_core/interop/a2a/card.py",
         "agentic_core/interop/a2a/server.py",
-        "agentic_core/interop/a2a/tasks.py"
+        "agentic_core/interop/a2a/tasks.py",
+        "agentic_core/interop/a2a/client.py",
+        "agentic_core/interop/a2a/stream.py",
+        "agentic_core/interop/a2a/push.py"
       ],
       "activation_item": "P17.37 (A2A_LISTEN), P17.38 (A2A_OUTBOUND, A2A_PUSH)",
-      "note": "AP-07 and AP-08 built by merged round G26 (W3306, W3307): the core types and the JSON-RPC and HTTP+JSON bindings (written here from the published 1.0 shapes; gRPC binding not implemented), the internal Agent Card, and the server on the listener, OFF (A2A_LISTEN), where a peer only proposes. Every message also checked against the vendored schema, pending until the Owner's sitting (1): until then the server answers that it is pending. The client, streaming, push and conformance are AP-09, AP-10 and AP-13 (merged round G32)"
+      "note": "AP-07 and AP-08 built by merged round G26 (W3306, W3307): the core types and the JSON-RPC and HTTP+JSON bindings (written here from the published 1.0 shapes; gRPC binding not implemented), the internal Agent Card, and the server on the listener, OFF (A2A_LISTEN), where a peer only proposes. Every message also checked against the vendored schema, pending until the Owner's sitting (1): until then the server answers that it is pending. Merged round G32 built AP-09, AP-10 and AP-13 (W3308, W3309, W3312): the client, OFF (A2A_OUTBOUND), to operational peers only, through G19's PeerSender under an admission, sending only the admitted bytes; EVERY REDIRECT FROM A PEER IS REFUSED, on the row's own endpoint or off it (none is followed, FU-2842); the server's stream with event ids and resubscribe after a Last-Event-ID; push notifications, OFF (A2A_PUSH), to the peer row's own loopback endpoint only (127.0.0.1 or ::1), each signed (HMAC, time, nonce); and docs/A2A_CONFORMANCE.json, whose SDK legs are not recorded until the Owner's sitting installs the SDK's own environment (FU-2768) and whose stand-in legs are held by integration_tests/test_g32_a2a.py"
     },
     {
       "namespace": "AG_UI",

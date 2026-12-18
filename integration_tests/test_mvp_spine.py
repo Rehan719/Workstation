@@ -70982,7 +70982,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G13, W3301, 2026-12-13): the compatibility register's check and the Owner's
         #  vendoring at sitting (1); check exits 1 on a register not read whole and names every pending schema
         "scripts/protocol_register.py": "checks docs/PROTOCOL_REGISTER.json and vendors one schema at the Owner's "
-                                        "terminal (check exits 1 on a register not read whole)"}
+                                        "terminal (check exits 1 on a register not read whole)",
+        #  CHANGED ON PURPOSE (merged round G32, W3312, 2026-12-18): the A2A conformance record's renderer and check;
+        #  check exits 1 on a file that is not its record or a case with no result, and run records nothing while the
+        #  SDK's environment is pending
+        "scripts/a2a_conformance.py": "renders and checks docs/A2A_CONFORMANCE.json (check exits 1 on a file that is "
+                                      "not its record or a case with no result or reason)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -133006,11 +133011,14 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3303-W3305 (merged round G19, 2026-12-13), ON PURPOSE: G19's entry (Phase 17's peers) is above G13's, later too
     #  W3117 (merged round G39, 2026-12-13), ON PURPOSE: G39's entry (outside products offline) is above G13's, later too
     #  W3306-W3307 (merged round G26, 2026-12-13), ON PURPOSE: G26's entry (Phase 17's A2A) is above G19's, later too
+    #  W3308-W3312 (merged round G32, 2026-12-18), ON PURPOSE: G32's entry (Phase 17's A2A client) is above G26's, later
+    #  too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
                or "(W3016, W3018, W3019, W3117; merged round G39)" in h
                or "(W3306, W3307; merged round G26)" in h
+               or "(W3308, W3309, W3312; merged round G32)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")

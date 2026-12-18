@@ -51415,7 +51415,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 4 more",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 5 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51443,6 +51443,7 @@
     "agentic_core/commercial/token_ledger.py",
     "agentic_core/integrations/lti_launch.py",
     "agentic_core/interop/a2a/card.py",
+    "agentic_core/interop/a2a/push.py",
     "agentic_core/interop/acp_agent/handlers.py",
     "agentic_core/interop/peer_auth.py",
     "agentic_core/interop/peers.py"
@@ -57875,6 +57876,68 @@
     "register": "in the register",
     "writers": [
      "agentic_core/economy/profiles.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/a2a/push.py:key_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/a2a/push.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/a2a/push.py:key_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/a2a/push.py:key_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/a2a/push.py:store_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/a2a/push.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/a2a/push.py:store_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/a2a/push.py:store_path"
     ]
    },
    "exists": true,
@@ -76397,10 +76460,27 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/a2a/client.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/interop/a2a/push.py",
+     "agentic_core/interop/a2a/stream.py",
+     "agentic_core/interop/a2a/tasks.py",
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/science/egress.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/a2a/http_json.py",
     "is": null,
     "imports": [
      "agentic_core/interop/a2a/jsonrpc.py",
+     "agentic_core/interop/a2a/stream.py",
      "agentic_core/interop/a2a/types.py"
     ],
     "stores": []
@@ -76409,6 +76489,7 @@
     "file": "agentic_core/interop/a2a/jsonrpc.py",
     "is": null,
     "imports": [
+     "agentic_core/interop/a2a/stream.py",
      "agentic_core/interop/a2a/types.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/versions.py"
@@ -76416,16 +76497,43 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/a2a/push.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/a2a/tasks.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/science/egress.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/a2a/push.py:key_path",
+     "store:computed:agentic_core/interop/a2a/push.py:store_path"
+    ]
+   },
+   {
     "file": "agentic_core/interop/a2a/server.py",
     "is": null,
     "imports": [
      "agentic_core/interop/a2a/http_json.py",
      "agentic_core/interop/a2a/jsonrpc.py",
+     "agentic_core/interop/a2a/push.py",
+     "agentic_core/interop/a2a/stream.py",
      "agentic_core/interop/a2a/tasks.py",
      "agentic_core/interop/a2a/types.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/listener_app.py",
-     "agentic_core/interop/peer_auth.py"
+     "agentic_core/interop/peer_auth.py",
+     "agentic_core/interop/peers.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2a/stream.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2a/tasks.py",
+     "agentic_core/interop/a2a/types.py"
     ],
     "stores": []
    },
@@ -76438,6 +76546,7 @@
      "agentic_core/api/change_control.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/a2a/stream.py",
      "agentic_core/interop/a2a/types.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/delegation.py",

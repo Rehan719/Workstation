@@ -8,8 +8,8 @@ path, and the path says nothing of what is asked.
 
 A2A 1.0's method names on the wire (WIRE) are mapped to this platform's operation names, the names a peer's listed
 methods, its approved trust and a delegation's scope use (message/send, message/stream, tasks/get, tasks/list,
-tasks/cancel). A method this binding knows but this round does not serve (NOT_SERVED: resubscribe and push are AP-10's,
-the extended card is P17.43's) is answered UnsupportedOperation; any other name is MethodNotFound. Neither ever
+tasks/cancel; G32 adds tasks/resubscribe and push/set). A method this binding knows but does not serve (NOT_SERVED:
+reading or deleting a push configuration, and the extended card, which is P17.43's) is answered UnsupportedOperation; any other name is MethodNotFound. Neither ever
 executes anything. A batch and a notification (no id) are refused: one call a request, each answered.
 
 THE VERSION: the A2A-Version header names a version the compatibility register accepts (versions.negotiate: 1.0 or
@@ -26,9 +26,12 @@ from agentic_core.interop.a2a import types as T
 BINDING = "JSONRPC"
 VERSION_HEADER = "a2a-version"
 WIRE = {"SendMessage": "message/send", "SendStreamingMessage": "message/stream", "GetTask": "tasks/get",
-        "ListTasks": "tasks/list", "CancelTask": "tasks/cancel"}
-NOT_SERVED = ("SubscribeToTask", "CreateTaskPushNotificationConfig", "GetTaskPushNotificationConfig",
-              "ListTaskPushNotificationConfig", "DeleteTaskPushNotificationConfig", "GetExtendedAgentCard")
+        "ListTasks": "tasks/list", "CancelTask": "tasks/cancel",
+        #  G32 (W3309, P17.10): resubscribe (the stream resumed after a Last-Event-ID) and a push configuration (off
+        #  unless A2A_PUSH is exactly "true": push_not_supported otherwise)
+        "SubscribeToTask": "tasks/resubscribe", "CreateTaskPushNotificationConfig": "push/set"}
+NOT_SERVED = ("GetTaskPushNotificationConfig", "ListTaskPushNotificationConfig", "DeleteTaskPushNotificationConfig",
+              "GetExtendedAgentCard")
 ENTITY_KEY = "ws_entity"
 TRACE_KEY = "ws_trace"
 
@@ -45,6 +48,8 @@ class Call:
     client_key: Optional[str] = None
     digest: Optional[str] = None
     error: Optional[T.Invalid] = None
+    #  G32 (W3309): the Last-Event-ID a resubscribe names (the SSE header): the events after it are answered
+    last_event_id: Optional[int] = None
 
     def refusal(self, status: int, code: str, text: str, retry_after: Optional[int] = None):
         """The binding's answer for a refusal (an HTTP status, an A2A or JSON-RPC code, a fixed text)."""
@@ -105,6 +110,8 @@ def fill(call: Call) -> Call:
         call.digest = T.digest({"message": msg, "entity": call.entity})
     elif call.operation in ("tasks/get", "tasks/cancel"):
         call.digest = T.digest({"operation": call.operation, "id": call.params["id"]})
+    elif call.operation == "tasks/resubscribe":
+        call.digest = T.digest({"operation": call.operation, "id": call.params["id"], "after": call.last_event_id})
     else:
         call.digest = T.digest({"operation": call.operation, "params": call.params})
     return call
@@ -113,8 +120,10 @@ def fill(call: Call) -> Call:
 def params_for(operation: str, params: Any) -> Dict[str, Any]:
     if operation in ("message/send", "message/stream"):
         return T.send_params(params)
-    if operation in ("tasks/get", "tasks/cancel"):
+    if operation in ("tasks/get", "tasks/cancel", "tasks/resubscribe"):
         return T.task_params(params)
+    if operation == "push/set":
+        return T.push_params(params)
     return T.list_params(params)
 
 
@@ -144,6 +153,9 @@ def parse(incoming: Any, body: bytes) -> Call:
         if method not in WIRE:
             raise T.Invalid("method_not_found", "no such method")
         call.operation = WIRE[method]
+        if call.operation == "tasks/resubscribe":
+            from agentic_core.interop.a2a import stream as ST
+            call.last_event_id = ST.last_event_id(dict(getattr(incoming, "headers", {}) or {}))
         call.params = params_for(call.operation, env.get("params"))
         fill(call)
     except T.Invalid as e:

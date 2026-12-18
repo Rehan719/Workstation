@@ -55,6 +55,18 @@ def parser(operation: str) -> Callable[[Any, bytes], J.Call]:
                 raise bad
             if operation in ("message/send", "message/stream"):
                 params: Any = T.loads(body)
+            elif operation == "tasks/resubscribe":
+                from agentic_core.interop.a2a import stream as ST
+                if body.strip():
+                    raise T.Invalid("invalid_request", "a resubscribe carries no body")
+                params = {"id": (getattr(incoming, "path_params", {}) or {}).get("task_id")}
+                call.last_event_id = ST.last_event_id(dict(getattr(incoming, "headers", {}) or {}))
+            elif operation == "push/set":
+                params = T.loads(body)
+                if not isinstance(params, dict):
+                    raise T.Invalid("invalid_params", "the body is an object")
+                params = {"taskId": (getattr(incoming, "path_params", {}) or {}).get("task_id"),
+                          "pushNotificationConfig": params.get("pushNotificationConfig", params)}
             elif operation == "tasks/cancel":
                 params = T.loads(body) if body.strip() else {}
                 if not isinstance(params, dict):
