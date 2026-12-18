@@ -67,6 +67,14 @@ jobs:
           pip install pytest-xdist==3.8.0
       - name: Boot check
         run: python -c "import agentic_core.app_mvp; print('boot ok')"
+      #  W3009 (P15.14; OS-03a) - THE SNOOP RUNS HERE TOO. test_w3009_snoop_ runs the snoop fixture inside a real
+      #  bubblewrap box and skips where bubblewrap is absent. Ubuntu 24.04 lets AppArmor refuse unprivileged user
+      #  namespaces, which bubblewrap needs, so the restriction is lifted on this throwaway runner before the suite.
+      #  Linux only: the Windows job has no namespaces to box with.
+      - name: Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)
+        run: |
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Integration suite (AI tests auto-skip without a key)
         # THE CONFTEST IS LOADED HERE, deliberately. Skipping it ran a DIFFERENT suite from the one
         # every round runs: no isolated data root, no _assert_store_is_isolated, no collection hooks.

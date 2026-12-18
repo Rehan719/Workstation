@@ -121643,6 +121643,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
         "backend": [("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                     ("Install dependencies (pip / requirements.txt + test deps)", "b3810807d945"),
                     ("Boot check", "96b0adb5ff74"),
+                    #  CHANGED ON PURPOSE (W3009 in CI, 2026-12-18): one step before the suite installs bubblewrap and
+                    #  lifts Ubuntu 24.04's AppArmor bar on unprivileged user namespaces, so test_w3009_snoop_ runs on
+                    #  Linux CI instead of skipping; every other step, and the job's limit, unchanged; Windows untouched
+                    ("Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)", "f62496d17b84"),
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
                     ("Integration suite (AI tests auto-skip without a key)", "32ddecfe5c7b"),
