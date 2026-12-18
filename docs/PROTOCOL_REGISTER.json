@@ -64,10 +64,10 @@
         {
           "path": "agentic_core/interop/schemas/ag_ui/1.0/ag_ui.json",
           "source_repo": "ag-ui-protocol/ag-ui",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null
+          "source_path": "docs/spec/1.0/schema.json",
+          "commit": "034e315fb6e20772f99eb9af0ac7ea1bf1a1eb8e",
+          "sha256": "4b5c93226838a0e72d88e6c5df20633c686c49fcb75d9be2815c6cbf9e48e71a",
+          "read_on": "2026-12-18"
         }
       ],
       "licence": "MIT",
@@ -172,10 +172,10 @@
         {
           "path": "agentic_core/interop/schemas/acp_client/1/schema.json",
           "source_repo": "agentclientprotocol/agent-client-protocol",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null
+          "source_path": "schema/v1/schema.json",
+          "commit": "0514d64fa228df0b9def0446829d49046fc2e0f4",
+          "sha256": "db91ef5f4f7b2d3ef00be47ecc0ce0ae8212a54e4f7b4b657ae08a86a85b7079",
+          "read_on": "2026-12-18"
         }
       ],
       "licence": "Apache-2.0 (read from the repository: the package's index entry carries no licence field)",
