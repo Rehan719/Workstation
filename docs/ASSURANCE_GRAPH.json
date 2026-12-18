@@ -1537,10 +1537,11 @@
    "done_by": null,
    "guards": [
     "test_w1900_",
+    "test_w1903_",
     "test_w1949_",
     "test_w2205_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P6.3",
@@ -1624,6 +1625,8 @@
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w943_",
+    "test_w1920_",
     "test_w1949_",
     "test_w1958_"
    ],
@@ -1718,6 +1721,7 @@
    "done_by": null,
    "guards": [
     "test_w1717_",
+    "test_w1920_",
     "test_w1949_",
     "test_w1950_",
     "test_w1958_",
@@ -2551,6 +2555,8 @@
     "test_w1687_",
     "test_w1750_",
     "test_w1776_",
+    "test_w1903_",
+    "test_w1920_",
     "test_w2401_",
     "test_w2600_"
    ],
@@ -2562,6 +2568,7 @@
    "done_by": null,
    "guards": [
     "test_w1776_",
+    "test_w1903_",
     "test_w2402_",
     "test_w2600_"
    ],
@@ -2698,6 +2705,7 @@
    "done_by": null,
    "guards": [
     "test_w1826_",
+    "test_w1920_",
     "test_w1957_",
     "test_w1958_",
     "test_w2600_"
@@ -4393,7 +4401,7 @@
   },
   {
    "id": "H17",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4630,10 +4638,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H57",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 56,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 57,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4744,7 +4758,7 @@
   },
   {
    "id": "platform",
-   "routes": 40,
+   "routes": 41,
    "pages": 23
   },
   {
@@ -4754,7 +4768,7 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "routes": 42,
+   "routes": 51,
    "pages": 7
   },
   {
@@ -4784,7 +4798,7 @@
   }
  ],
  "census": {
-  "routes": 1101,
+  "routes": 1111,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4792,7 +4806,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 56,
+   "hold": 57,
    "layer": 7,
    "library": 594,
    "mcp_projection": 11,
@@ -4804,10 +4818,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1101,
-   "route_group": 130,
+   "route": 1111,
+   "route_group": 131,
    "step": 29,
-   "store": 248,
+   "store": 250,
    "volume": 1
   }
  },
@@ -4822,10 +4836,10 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 28,
+   "boundaries": 30,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 9
+   "partitions_planned": 10
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
@@ -4834,8 +4848,9 @@
   }
  },
  "retention": {
-  "rows": 248,
+  "rows": 250,
   "erasure_hooks": [
+   "child_facts.json",
    "commissions.json",
    "economy_funding",
    "economy_obligations",

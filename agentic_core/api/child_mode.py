@@ -56,6 +56,8 @@ def _guardian(user) -> dict:
 def _run(fn, *a):
     try:
         return fn(*a)
+    except ca.NotKeptWithoutOptIn as exc:              # G47 review 1 - religious data waits for the opt-in (409)
+        raise _refused(exc, 409) from None
     except ca.NotChildMode as exc:
         raise _refused(exc) from None
     except (OSError, ValueError):
@@ -147,6 +149,81 @@ async def guardian_withdraw(child: str, req: WithdrawRequest, user: dict | None 
     if req.display_name != kids[child]["child"]["display_name"]:
         raise HTTPException(status_code=422, detail="Type the child's display name exactly to withdraw consent.")
     return _run(ca.withdraw, g, child)
+
+
+#  ── G47 (W1920, P6.10 clause 2; FU-2838, P6.19 clause 1) - THE GUARDIAN'S VIEW AND THE CHILD'S SIGN-IN, held (H17) ──
+#  Each route answers the child's own guardian only (child_accounts._own_child: the guardian's account by name and id,
+#  H17 asked); another adult, another guardian's child and a child account are refused with one sentence. Nothing here
+#  is a score, and nothing is sent outside the app.
+class PortionRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    surah: int
+    from_ayah: int
+    to_ayah: int
+
+
+class LimitsRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    sitting_minutes: int
+    daily_minutes: int | None = None
+
+
+class ThemeRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    theme: str = Field(..., max_length=10)
+
+
+@router.get("/guardian/digest")
+async def guardian_digest(user: dict | None = Depends(get_current_user)):
+    """The in-app digest: the last seven days of each of the guardian's children, as facts. Never emailed or pushed."""
+    return _run(ca.digest, _guardian(user if isinstance(user, dict) else None))
+
+
+@router.get("/guardian/{child}/view")
+async def guardian_view(child: str, user: dict | None = Depends(get_current_user)):
+    """The guardian's view of its own child: portions practised and time spent by day, the limits, the theme."""
+    return _run(ca.view, _guardian(user if isinstance(user, dict) else None), child)
+
+
+@router.post("/guardian/{child}/portions")
+async def guardian_note_portion(child: str, req: PortionRequest, user: dict | None = Depends(get_current_user)):
+    """The guardian notes a portion the child practised today, with the guardian: a fact, never a mark."""
+    return _run(ca.note_portion, _guardian(user if isinstance(user, dict) else None), child, req.surah, req.from_ayah,
+                req.to_ayah)
+
+
+@router.post("/guardian/{child}/limits")
+async def guardian_limits(child: str, req: LimitsRequest, user: dict | None = Depends(get_current_user)):
+    """The guardian sets the minutes of a sitting and, if wanted, of a day."""
+    return _run(ca.set_limits, _guardian(user if isinstance(user, dict) else None), child, req.sitting_minutes,
+                req.daily_minutes)
+
+
+@router.post("/guardian/{child}/theme")
+async def guardian_theme(child: str, req: ThemeRequest, user: dict | None = Depends(get_current_user)):
+    """The guardian chooses child mode's theme (light or dark); the child cannot change it."""
+    return _run(ca.set_theme, _guardian(user if isinstance(user, dict) else None), child, req.theme)
+
+
+@router.post("/guardian/{child}/code")
+async def guardian_code(child: str, user: dict | None = Depends(get_current_user)):
+    """The guardian issues a one-time code for its own child: single-use, short-lived, bound to the child."""
+    return _run(ca.issue_code, _guardian(user if isinstance(user, dict) else None), child)
+
+
+@router.post("/guardian/{child}/hand-over")
+async def guardian_hand_over(child: str, user: dict | None = Depends(get_current_user)):
+    """The guardian's device session hands this device to its own child: a sitting begins under the limits."""
+    from agentic_core.auth import core as _core47
+    g = _guardian(user if isinstance(user, dict) else None)
+    if _preview(g):
+        raise HTTPException(status_code=409, detail="The Owner's preview signs no one in: switch the preview to the "
+                                                    "made-up child's view instead.")
+    acct = _run(ca.hand_over, g, child)
+    pair = _core47.child_pair(acct, "device")
+    lim = _run(ca.limits_of, acct["user_id"])
+    return {**pair.model_dump(), "said": ca.HAND_OVER_SAID.format(name=acct["child"]["display_name"],
+                                                                 minutes=lim["sitting_minutes"])}
 
 
 @router.get("/safeguarding")

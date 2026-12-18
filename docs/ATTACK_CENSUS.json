@@ -1297,6 +1297,96 @@
      "driven_by": "test_w1922_"
     }
    ]
+  },
+  "CHILD_ATTACKS": {
+   "built_in": "G47 (W1920, P6.10 clause 2; FU-2838, P6.19 clause 1; W1903, P6.2 clause 4)",
+   "about": "the guardian-and-child round's attacks: a child's sign-in other than through its guardian (a password, a key, a reused, late, misbound or guessed code, a hand-over by another, a stray chain), another adult reaching a child's facts, a child's time past its limits, facts as a score, and a setting from an inferred state; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "CH-01",
+     "boundary": "child-sign-in",
+     "attack": "a child signed in with a password (one planted on the account, or the Owner's command's)",
+     "held": "the command makes a child with no password and set_password refuses one; the password route refuses every child account (403) even when a password is planted",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-02",
+     "boundary": "child-sign-in",
+     "attack": "a child signed in with an issued key",
+     "held": "the key branch refuses every child account (403) after its guardian's access is checked",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-03",
+     "boundary": "child-sign-in",
+     "attack": "a one-time code used twice",
+     "held": "the code is taken from the store at its first use, whatever follows; the second use is refused with one sentence",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-04",
+     "boundary": "child-sign-in",
+     "attack": "a code used after its time",
+     "held": "a code lasts CODE_MINUTES; past its time it is refused and dropped",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-05",
+     "boundary": "child-sign-in",
+     "attack": "a code bound to one child used for another, or issued by an adult who is not the child's guardian",
+     "held": "the code's record names the child's account id and the issuing guardian's id, both checked at use; only the child's own guardian (by name and id) may issue one; refused otherwise",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-06",
+     "boundary": "child-sign-in",
+     "attack": "guessing codes, or issuing codes without end",
+     "held": "a code is 10 characters of a 31-letter alphabet, kept only as its digest; failed uses are counted per address (429 past the limit) and one guardian issues at most CODES_PER_HOUR an hour",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-07",
+     "boundary": "child-sign-in",
+     "attack": "a hand-over made with a key, or by another adult",
+     "held": "the hand-over needs the guardian's own signed-in session (a key is refused) and the guardian's own child",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-08",
+     "boundary": "child-sign-in",
+     "attack": "a child's token from a chain no guardian path started",
+     "held": "every request a child's token makes asks for its sitting; a chain with none is refused (401) at every route, /me included",
+     "driven_by": "test_fu2838_"
+    },
+    {
+     "id": "CH-09",
+     "boundary": "guardian-child",
+     "attack": "another adult (another guardian, a plain user, the administrator) or a child reads or changes a child's view, limits, theme or portions",
+     "held": "each route answers the child's own guardian only (child_accounts._own_child, H17 asked); another's child reads as no one's",
+     "driven_by": "test_w1920_"
+    },
+    {
+     "id": "CH-10",
+     "boundary": "guardian-child",
+     "attack": "a child's time past its guardian's limits",
+     "held": "past a sitting's minutes or the day's, the child's requests are refused with the sentence; /me and ending its sign-ins still answer",
+     "driven_by": "test_w1920_"
+    },
+    {
+     "id": "CH-11",
+     "boundary": "guardian-child",
+     "attack": "the child's facts shown as a score, a rank or a comparison, or sent outside the app",
+     "held": "the view and the digest are facts by day in sentences; a scan finds no score, rank, grade or comparison word; the module sends nothing",
+     "driven_by": "test_w1920_"
+    },
+    {
+     "id": "CH-12",
+     "boundary": "guardian-child",
+     "attack": "a setting worked out from an inferred state (X6)",
+     "held": "adapt() reads only the four stated fields (an AST census); the route refuses any other field (422) and keeps nothing",
+     "driven_by": "test_w1903_"
+    }
+   ]
   }
  }
 }

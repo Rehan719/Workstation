@@ -63522,8 +63522,11 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  sign-in is: it takes the password step's short-lived step token and a code, and is how a token is then handed out
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): an institution's launch (W1922) is posted before an account is
     #  known; off (QEP_LAUNCH_ENABLED) and held (hold H19), it keeps only a used nonce's hash and signs no one in
-    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify", "/api/v1/auth/set-password",
-                             "/api/v1/auth/signup", "/api/v1/auth/token", "/api/v1/qep/launch"], public_writes
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): a child signs in with its guardian's one-time code
+    #  before any token is held; single-use, short-lived, bound to the child, counted per address, 404 with sign-in off
+    assert public_writes == ["/api/v1/auth/child-code", "/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify",
+                             "/api/v1/auth/set-password", "/api/v1/auth/signup", "/api/v1/auth/token",
+                             "/api/v1/qep/launch"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -64651,7 +64654,8 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     #  four since W1671: its set-password route is public on purpose (an invited person has no sign-in yet) and
     #  writes the account's password hash, under a single-use link
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): POST /api/v1/qep/launch (W1922), off and held
-    assert p["public_that_write"] == 6          # moved on purpose 2026-12-05: W1900 - the second step of signing in
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): POST /api/v1/auth/child-code, the child's sign-in
+    assert p["public_that_write"] == 7          # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -81465,11 +81469,30 @@ def test_w943_p521_every_childrens_tool_route_is_held_and_in_the_pack_and_memori
                                        "not mounted", sorted(mounted ^ set(described)))
     #  W1958 (2026-11-29) - child mode and the guardian's page (/api/v1/child-mode/) are not children's tools: each answers
     #  only a made-up child's review account (child_accounts.child_of asks H24) or that child's guardian
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47: FU-2838, W1920): the one route where a child signs in with its
+    #  guardian's one-time code (/api/v1/auth/child-code) is the other route that names children: it asks H24 for the
+    #  child (child_accounts.child_of_account) and the guardian's routes under /api/v1/child-mode/guardian ask H17; with
+    #  sign-in off every route of both answers 404 before anything is read
+    child_code = "/api/v1/auth/child-code"
     outside = [r.path for r in app.routes if isinstance(r, APIRoute) and "child" in r.path.lower()
-               and not r.path.startswith(prefix + "/") and not r.path.startswith("/api/v1/child-mode/")]
-    assert 'holds.is_open("H24", user)' in (__import__("pathlib").Path(__file__).resolve().parents[1]
-                                           / "agentic_core/auth/child_accounts.py").read_text(encoding="utf-8")
+               and not r.path.startswith(prefix + "/") and not r.path.startswith("/api/v1/child-mode/")
+               and r.path != child_code]
+    _ca_src = (__import__("pathlib").Path(__file__).resolve().parents[1]
+               / "agentic_core/auth/child_accounts.py").read_text(encoding="utf-8")
+    assert 'holds.is_open("H24", user)' in _ca_src and 'holds.is_open("H24", acct)' in _ca_src
+    assert 'holds.is_open("H17", user)' in _ca_src
     assert not outside, ("a route names children outside the one prefix the gate holds", outside)
+    g47 = sorted({(m, r.path) for r in app.routes if isinstance(r, APIRoute)
+                  for m in r.methods if r.path.startswith("/api/v1/child-mode/guardian/") or r.path == child_code})
+    assert len(g47) >= 11, g47
+    bodies = {"child-code": {"code": "AAAAAAAAAA"}, "portions": {"surah": 1, "from_ayah": 1, "to_ayah": 2},
+              "limits": {"sitting_minutes": 10}, "theme": {"theme": "light"}, "{feature}": {"on": False},
+              "keep-recordings": {"on": False}, "withdraw": {"display_name": "Made-up Child One"}}
+    for method, path in g47:
+        r = client.request(method, re.sub(r"\{[^}]+\}", "g47-someone", path),
+                           json=bodies.get(path.rsplit("/", 1)[-1]) if method == "POST" else None)
+        assert r.status_code == 404, ("G47: a child's or a guardian's route answers with sign-in off", method, path,
+                                      r.status_code)
 
     #  2. HELD, with the gate's own sentence, before anything is fetched
     fetched = []
@@ -82816,7 +82839,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     #  CHANGED ON PURPOSE (2026-12-05, after W2204): + Messages (the stream's refusal, read after res.ok is checked)
     #  CHANGED ON PURPOSE (2026-12-13, the fix of PR 482's CI): + ScienceLibrary (G25's upload: its refusal read after
     #  res.ok is checked, said through bodyDetail; it had ended in a catch that returned nothing)
-    assert len(users) == 22, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): + ChildCodeSignIn (the code's refusal, read after
+    #  res.ok is checked and said in the server's sentence)
+    assert len(users) == 23, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -119030,6 +119055,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/scholar-review/roster/{scholar_id}/retire"): "takes a scholar off the review roster",
         ("POST", "/api/v1/vbs/qms/defects/{defect_id}/close-source-retired"): "closes a defect whose source was retired",
         ("POST", "/api/v1/bto/configure"): "configures a product to order, not the platform",
+        #  CHANGED ON PURPOSE (2026-12-15, merged round G47, W1903): works out the caller's own settings from what they
+        #  state and keeps nothing; the caller applies them in their own browser
+        ("POST", "/api/v1/settings/stated/adapt"): "works out the caller's own settings from four stated answers; it "
+                                                   "writes nothing and changes no platform setting",
         ("POST", "/api/v1/organism/config/ai-suggest"): "asks for a suggestion and applies nothing",
         ("POST", "/api/v1/auth/api-key"): "the caller's own platform key, refused with the account at a revocation",
         ("DELETE", "/api/v1/auth/api-key/{key_id}"): "revokes one of the caller's own keys",
@@ -124074,7 +124103,10 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
                      if setters.search(c) or "'workstation_token'" in c or "'workstation_refresh'" in c)
     #  CHANGED ON PURPOSE (W1750, landed as W1712, 2026-11-28, review 1): lib/pageSignIn.ts names the token's key to
     #  READ it (the sign-in this page load acts for) and stores or removes nothing; test_w1750 holds it
-    assert holders == ["components/layout/Sidebar.tsx", "lib/auth.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): the guardian's hand-over stores the child's sign-in
+    #  the server handed out, at the guardian's own click, as the sign-in page stores one (setToken, setRefreshToken)
+    assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
+                       "lib/pageSignIn.ts", "lib/useIdentity.ts",
                        "pages/Login.tsx"], ("a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
         "lib/pageSignIn.ts"] and not setters.search(code["lib/pageSignIn.ts"]), "lib/pageSignIn.ts stores a token"
@@ -138326,6 +138358,22 @@ def _w1950_stores(client, monkeypatch, tmp_path, tag):
     return pw, names
 
 
+def _g47_child_signs_in(client, guardian_pw_or_headers, guardian: str, child: str):
+    """G47 (FU-2838, P6.19 clause 1), ON PURPOSE: a child has no password of its own and signs in only through its
+    guardian. This signs the guardian in (with its password, or the headers given), asks for a one-time code for its
+    child and the child signs in with it at the one route for codes. Returns that route's answer (the child's tokens)."""
+    if isinstance(guardian_pw_or_headers, dict):
+        gh = guardian_pw_or_headers
+    else:
+        t = client.post("/api/v1/auth/token", data={"username": guardian, "password": guardian_pw_or_headers})
+        assert t.status_code == 200, (guardian, t.status_code, t.text[:200])
+        gh = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    c = client.post(f"/api/v1/child-mode/guardian/{child}/code", headers=gh)
+    if c.status_code != 200:
+        return c
+    return client.post("/api/v1/auth/child-code", json={"code": c.json()["code"]})
+
+
 def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_the_public(client, monkeypatch,
                                                                                             tmp_path):
     """W1950 (P6.20; the Owner's ruling of 28 Nov 2026 ~22:20 UK): three Owner accounts - the admin unchanged, an adult
@@ -138425,7 +138473,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  and held as a gate (found by its id in test_g46_); H10 and H19 built and sited, H11's held answer sited
     #  CHANGED ON PURPOSE (2026-12-18, merged round G34, W2917): H56 (the placeholder H90, numbered at the landing), the MCP
     #  governance panel (P14.16), built and held as a gate (found by its id in test_g34_federation.py)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 57)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47: W1920, FU-2838, W1903): H17 (the guardian link and parental
+    #  insights) built and sited in child_accounts.py; H57 (settings from what an adult states), built
+    #  and held as a gate (found by its id in test_g47_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 58)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -138579,9 +138630,14 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  sign in every account through the real token route
     heads = {}
     for k in ("adm", "user", "view", "rev", "adult", "child", "radult"):
-        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian (a one-time code), never a password
+        t = (_g47_child_signs_in(client, pw, N["adult"], N["child"]) if k == "child" else
+             client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
         assert t.status_code == 200, (k, t.status_code, t.text[:200])
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    #  G47 (FU-2838), ON PURPOSE: the child's sign-in through its guardian's code asked H17 (for the guardian) and H24
+    #  (for the child), and each use was counted; L2 holds that no other account's request counts one after it
+    _uses47 = ra.uses_path().read_bytes() if ra.uses_path().exists() else None
 
     #  L2 - every other account sees the held tools as the gate's base logic says, and /me as before
     held = ap.children_tools_open()
@@ -138600,7 +138656,7 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
               {"username": adult["username"], "user_id": "another-id"},
               {"username": "admin", "role": "admin", "user_id": before_admin["user_id"]}):
         assert ap.review_account_opens(u) is False and holds.is_open("H01", u) is False, u
-    assert not ra.uses_path().exists()
+    assert (ra.uses_path().read_bytes() if ra.uses_path().exists() else None) == _uses47     # G47, ON PURPOSE
 
     #  L3 - the review accounts reach the held tools, each use counted
     for k in ("adult", "child", "radult"):
@@ -138636,7 +138692,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     uses = json.loads(ra.uses_path().read_text(encoding="utf-8"))
     mine = [u for u in uses.values() if u["hold"] == "H01"]
     assert sorted(u["account"] for u in mine) == sorted(N[k] for k in ("adult", "child", "radult")), mine
-    assert all(u["count"] >= 4 for u in mine) and len(uses) == len(mine)
+    #  G47 (FU-2838), ON PURPOSE: beside H01's, only the uses the child's sign-in through its guardian counted (H17, H24)
+    assert all(u["count"] >= 4 for u in mine) and len([u for u in uses.values() if u["hold"] not in ("H17", "H24")]
+                                                       ) == len(mine)
     me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]
     me_c = client.get("/api/v1/auth/me", headers=heads["child"]).json()["review_account"]
     assert (me_a["mode"], me_a["band"], me_c["mode"], me_c["band"]) == ("adult", holds.BAND, "child", holds.BAND)
@@ -138719,10 +138777,14 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  sentence; and a "made" line a kill -9 left (no store write, no "not-made" line) holds no name
     g2 = made(f"w1950-g2-{tag}", mode=ra.ADULT)
     c2 = made(f"w1950-c2b-{tag}", mode=ra.CHILD, guardian=g2["username"])
-    t = client.post("/api/v1/auth/token", data={"username": c2["username"], "password": pw})
+    t = _g47_child_signs_in(client, pw, g2["username"], c2["username"])     # G47 (FU-2838), ON PURPOSE: by a code
     assert t.status_code == 200, t.text[:200]
     h2 = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(held_routes[0], headers=h2).status_code == 200
+    #  G47 (FU-2838), ON PURPOSE: a code the guardian issued before its access was revoked, kept for the leg below
+    _gh47 = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={"username": g2["username"],
+                                                                                   "password": pw}).json()["access_token"]}
+    _code47 = client.post(f"/api/v1/child-mode/guardian/{c2['username']}/code", headers=_gh47).json()["code"]
     #  W1958 (2026-11-29) - child mode refuses the key route to a child (403), so the key is put in the store as the
     #  route writes one: the leg still holds that a child's key ends with its guardian's access
     assert client.post("/api/v1/auth/api-key", headers=h2).status_code == 403
@@ -138733,7 +138795,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                                                          "created_at": "2026-11-29T09:00:00Z"})
     store.write_text(json.dumps(_u1958), encoding="utf-8")
     hk2 = {"Authorization": f"Bearer {key2}"}
-    assert client.get(held_routes[0], headers=hk2).status_code == 200
+    #  G47 (FU-2838), ON PURPOSE: a child never signs in with a key of its own (it was answered 200 before)
+    _k47 = client.get(held_routes[0], headers=hk2)
+    assert (_k47.status_code, _k47.json().get("detail")) == (403, core.CHILD_SIGNS_IN_SAID), _k47.text[:200]
     r = client.post(f"/api/v1/auth/users/{g2['username']}/revoke", headers=heads["adm"])
     assert r.status_code == 200 and r.json()["children_access_ended"] == [c2["username"]], r.text[:300]
     now = json.loads(store.read_text(encoding="utf-8"))
@@ -138744,8 +138808,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         for path in (held_routes[0], "/api/v1/auth/me"):
             r = client.get(path, headers=hh)
             assert (r.status_code, r.json().get("detail")) == (401, core.CHILD_ACCESS_ENDED), (path, r.status_code)
-    r = client.post("/api/v1/auth/token", data={"username": c2["username"], "password": pw})
-    assert (r.status_code, r.json().get("detail")) == (403, core.CHILD_ACCESS_ENDED), r.status_code
+    #  G47 (FU-2838), ON PURPOSE: a child has no password, so the sign-in refused is the guardian's code, issued
+    #  before the guardian's access was revoked
+    r = client.post("/api/v1/auth/child-code", json={"code": _code47})
+    assert (r.status_code, r.json().get("detail")) == (403, core.CHILD_ACCESS_ENDED), (r.status_code, r.text[:200])
     assert any(ln.startswith(c2["username"] + ":") and "ACCESS ENDED WITH ITS GUARDIAN'S" in ln
                for ln in ra.listing(now))
     assert not client.post(f"/api/v1/auth/users/{N['user']}/revoke", headers=heads["adm"]).json().get(
@@ -141776,7 +141842,9 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     N.update(adult=adult["username"], other=other["username"], child=child["username"])
     heads = {}
     for k in ("adm", "user", "adult", "other", "child"):
-        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian (a one-time code), never a password
+        t = (_g47_child_signs_in(client, heads["adult"], N["adult"], N["child"]) if k == "child" else
+             client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
         assert t.status_code == 200, (k, t.status_code, t.text[:200])
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     H = "/api/v1/child-mode"
@@ -159509,7 +159577,9 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
     heads = {}
     for k, name in (("adult", adult["username"]), ("child", child["username"]), ("user", N["user"]),
                     ("view", N["view"]), ("rev", N["rev"]), ("adm", N["adm"])):
-        t = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+        t = (_g47_child_signs_in(client, pw, adult["username"], name) if k == "child" else
+             client.post("/api/v1/auth/token", data={"username": name, "password": pw}))
         assert t.status_code == 200, (k, t.status_code, t.text[:200])
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(f"{S}/scope", headers=heads["adult"]).json()["open"] is True
@@ -159992,7 +160062,7 @@ def _w1905_setup(client, monkeypatch, tmp_path):
     N["ch"] = f"w1905-ch-{run}"
     acct, why = ra.make(N["ch"], mode=ra.CHILD, guardian=N["rv"], hashed=core._pwd_ctx.hash(pw))
     assert why is None and acct, why
-    t = client.post("/api/v1/auth/token", data={"username": N["ch"], "password": pw})
+    t = _g47_child_signs_in(client, pw, N["rv"], N["ch"])      # G47 (FU-2838), ON PURPOSE: through its guardian
     H[N["ch"]] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
     return (sr, al, st, ex, ra, core), N, {k: H[v] for k, v in N.items()}, pw
 
@@ -171727,7 +171797,8 @@ def test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_un
     for bad in ("hashed", "pbkdf2", "secret", "sha256", "token", "recovery", asec, sec):
         assert bad not in a.text, ("L5: the listing holds", bad)
     heads = {"user": u_h, "view": _w1900_heads(token(N["view"])), "rev": _w1900_heads(token(N["rev"])),
-             "child": _w1900_heads(token(N["child"]))}
+             #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+             "child": _w1900_heads(_g47_child_signs_in(client, pw, adult["username"], N["child"]))}
     for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
         rv = client.get(p, headers=heads["rev"])
         assert (rv.status_code, rv.json()) == (403, {"detail": qa.REVIEWER_READS_NOT}), ("L5: a reviewer's read", p)
@@ -172684,7 +172755,9 @@ def test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_lig
         from agentic_core import holds as _holds
         #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold
         for k, opened in (("adm", True), ("view", False), ("user", False), ("adult", True), ("child", False)):
-            t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+            #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+            t = (_g47_child_signs_in(client, pw, N["adult"], N[k]) if k == "child" else
+                 client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
             assert t.status_code == 200, (k, t.status_code, t.text[:200])
             r = client.get("/api/v1/appearance/hold", headers={"Authorization": f"Bearer {t.json()['access_token']}"})
             if k == "child":
@@ -174899,7 +174972,9 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         acct, why = ra.make(f"r03-{k}-w2204", hashed=core._pwd_ctx.hash(pw), **kw)
         assert why is None and acct, (k, why)
         N[k], N[k + "_id"] = acct["username"], acct["user_id"]
-        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+        t = (_g47_child_signs_in(client, H["ann"], N["ann"], N[k]) if k == "c" else
+             client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
         assert t.status_code == 200, (k, t.text[:200])
         H[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     hid = [k for k, r in _holds.rows().items() if r.get("what") == _R03_HOLD_WHAT]
@@ -178363,7 +178438,7 @@ def test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_an
     acct, why = ra.make("r04-c-w2205", mode=ra.CHILD, guardian=N["ann"], hashed=core._pwd_ctx.hash(pw))
     assert why is None and acct, why
     N["c"], N["c_id"] = acct["username"], acct["user_id"]
-    t = client.post("/api/v1/auth/token", data={"username": N["c"], "password": pw})
+    t = _g47_child_signs_in(client, H["ann"], N["ann"], N["c"])     # G47 (FU-2838), ON PURPOSE: through its guardian
     H["c"] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
     hid = [k for k, r in _holds.rows().items() if r.get("what") == _R04_HOLD_WHAT]
     assert len(hid) == 1 and hid[0] == nt.HOLD_ID == napi.HOLD_ID and _holds.row(hid[0])["opens_for_review_accounts"]
@@ -181228,7 +181303,7 @@ def _a03_setup(client, monkeypatch, tmp_path, tag):
     acct, why = ra.make(f"a03-c-{tag}", mode=ra.CHILD, guardian=N["ann"], hashed=core._pwd_ctx.hash(pw))
     assert why is None and acct, why
     N["c"], N["c_id"] = acct["username"], acct["user_id"]
-    t = client.post("/api/v1/auth/token", data={"username": N["c"], "password": pw})
+    t = _g47_child_signs_in(client, H["ann"], N["ann"], N["c"])     # G47 (FU-2838), ON PURPOSE: through its guardian
     H["c"] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
     users = core._load_users()
     for k in ("adm", "user", "rv"):
@@ -189347,8 +189422,10 @@ def test_w2808_h10_and_h25_never_open_and_the_callers_are_the_censused_sites(mon
     #  the release lists' route reads the manifest; the Owner's writer reads its own stores before it appends; the
     #  children's gate asks it for H01 (review 1); the tajwid companion and the circle total ask it for H02 and H03 at
     #  their routes (review 2)
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, W1920): the guardian's view asks it for H17 beside H01's gate
+    #  (child_accounts._guardian_open), each children's hold named on its own
     assert sorted(set(askers)) == ["agentic_core/api/qep_children.py", "agentic_core/api/release_lists.py",
-                                   "agentic_core/owner_records.py",
+                                   "agentic_core/auth/child_accounts.py", "agentic_core/owner_records.py",
                                    "agentic_core/religious_domain/approval_pack.py"], askers
     fu = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
     assert [(r["status"], r["closed_by"]) for r in fu if r["title"] == W2808_CHILDREN_ROW] == [("done", "W2808")], (
@@ -189463,8 +189540,11 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
         return any(w in (r.get("what") or "").lower() for w in ("child", "guardian")) or "children" in where
     assert sorted(i for i, r in rows_.items() if childrens(r)) == sorted(ap.CHILDREN_HOLDS) == [
         "H01", "H02", "H03", "H17", "H24"]
-    assert rows_["H17"]["built"] is False and rows_["H17"]["site"] is None, (
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47: W1920): H17 is built, and its site asks
+    #  holds.manifest_allows("H17") for the public beside H01's gate (child_accounts._guardian_open), as pinned here
+    assert rows_["H17"]["built"] is True and rows_["H17"]["site"]["file"] == "agentic_core/auth/child_accounts.py", (
         "H17 is built: its site asks holds.manifest_allows('H17') or holds.released('H17'), pinned here")
+    assert 'holds.manifest_allows("H17")' in (root / "agentic_core/auth/child_accounts.py").read_text(encoding="utf-8")
     src = {f: (root / f).read_text(encoding="utf-8") for f in (
         "agentic_core/religious_domain/approval_pack.py", "agentic_core/api/qep_children.py",
         "agentic_core/auth/review_accounts.py")}

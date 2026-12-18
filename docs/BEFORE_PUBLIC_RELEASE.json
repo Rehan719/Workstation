@@ -117,9 +117,9 @@
   },
   {
    "what": "the guardian link and parental insights",
-   "where": "not built yet: nothing shows",
+   "where": "agentic_core/api/child_mode.py (the guardian's view, limits, theme, digest, one-time code and hand-over under /api/v1/child-mode/guardian, through agentic_core/auth/child_accounts.py) and POST /api/v1/auth/child-code, read by components/GuardianPanel.tsx and the sign-in page's code form",
    "condition": "as H01",
-   "built": false,
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H01",
@@ -369,6 +369,16 @@
    "status": "open",
    "hold_ids": [
     "H56"
+   ]
+  },
+  {
+   "what": "settings from what an adult states: themes, density, pacing, layout and navigation by a stated adult age band, role, skill and learning preference",
+   "where": "GET /api/v1/settings/stated/options and POST /api/v1/settings/stated/adapt (agentic_core/api/stated_settings.py), read by components/StatedSettings.tsx in pages/Settings.tsx",
+   "condition": "the privacy notice says that settings are worked out only from what a person states and nothing is kept, an accessibility review of the five settings, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H57"
    ]
   },
   {

@@ -21,6 +21,7 @@ export interface Home {
   learning: Feature[];
   tell_someone: { said: string; lead_named: boolean; lead_said: string; urgent: string[] };
   no_ranking: string; privacy: string;
+  theme?: string;          // G47 (W1920) - the guardian's choice of theme for child mode
 }
 
 const TOOL_SCREENS: Record<string, React.FC> = {
@@ -110,7 +111,9 @@ export const ChildMode: React.FC = () => {
   const feature = home.learning.find(f => f.id === view);
   const Screen = tool ? TOOL_SCREENS[tool.id] : null;
   return (
-    <div data-testid="child-mode" className="min-h-screen bg-slate-950 p-6 max-w-2xl mx-auto">
+    //  G47 (W1920) - the theme the guardian chose (light unless the guardian chose dark); the child cannot change it
+    <div data-testid="child-mode" data-appearance={home.theme === 'dark' ? 'dark' : 'light'}
+      className="min-h-screen bg-slate-950 p-6 max-w-2xl mx-auto">
       <p data-testid="child-mode-band" className="text-[10px] uppercase tracking-widest text-amber-300">{home.band}</p>
       {view !== 'home' && (
         <button type="button" data-testid="child-mode-back" onClick={() => setView('home')}

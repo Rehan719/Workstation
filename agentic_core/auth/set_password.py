@@ -95,6 +95,10 @@ def _retire_link(acct: dict) -> None:
         acct["status"] = invite.ACTIVE
 
 
+CHILD_NO_PASSWORD = ("a child's account is never given a password: it signs in only through its guardian's device "
+                     "session or a one-time code its guardian issues (G47), so nothing was changed")
+
+
 def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 1 or not args[0].strip() or args[0].startswith("-"):
@@ -125,6 +129,9 @@ def main(argv=None) -> int:
     from agentic_core.auth.loop_principals import LOOP_NO_PASSWORD, is_loop_principal
     if is_loop_principal(_acct):
         return _refuse(LOOP_NO_PASSWORD)
+    #  G47 (FU-2838, P6.19 clause 1) - a child is never given a password: it signs in only through its guardian
+    if core.is_child_account(_acct):
+        return _refuse(CHILD_NO_PASSWORD)
     first = getpass.getpass(f"New password for {username}: ")
     if len(first) < MIN_LENGTH:
         return _refuse(f"the password is shorter than {MIN_LENGTH} characters")
@@ -139,6 +146,8 @@ def main(argv=None) -> int:
                 return _refuse(why)
             if is_loop_principal(acct):                 # W2005 (N03 review 2) - again, under the lock
                 return _refuse(LOOP_NO_PASSWORD)
+            if core.is_child_account(acct):             # G47 - again, under the lock
+                return _refuse(CHILD_NO_PASSWORD)
             acct["hashed_password"] = hashed
             acct["password_source"] = SET_BY_OWNER
             acct["password_set_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

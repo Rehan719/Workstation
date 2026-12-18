@@ -44990,7 +44990,7 @@
       "slot": "P6.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G47 (merged round, W1903) built clauses 4 and 6 (api/stated_settings.py, hold H57; device_storable_editions and lib/offlinePack.ts; test_w1903_), with FU-2878 and FU-2879 for their departures. The row stays open for clauses 2 and 5 (W1902, W1904: G48).",
       "slot_source": "the item whose unbuilt clauses this row names (P6.2)"
     },
     {
@@ -45133,10 +45133,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1920",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.10)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.10)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
     },
     {
       "id": "FU-2831",
@@ -45275,10 +45280,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1920",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.19)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.19)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "built by merged round G47 (P6.19 clause 1) Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2839",
@@ -45988,6 +45998,103 @@
       "note": "",
       "slot_source": "G32 places it on P17.12 (the private mesh), which holds the instance key that signs outbound requests",
       "tier": 2
+    },
+    {
+      "id": "FU-2877",
+      "title": "The guardian's view counts the portions practised as the guardian notes them; child mode records nothing of a child's own practice",
+      "why": "W1920 (merged round G47) built the guardian's view of a child's facts from what the round can know without keeping anything new of the child: each sitting's minutes, and the portions the guardian notes with the child on the guardian's page. Child mode itself keeps no practice record of the child (qep_children.CHILD_NOT_KEPT stands: a child's opt-in is given with its guardian's consent and child mode offers none). ACCEPT: when a round lets a child's account keep its own practice under its guardian's consent record, the guardian's view reads it too, beside the portions the guardian noted, never as a score.",
+      "source": "G47 (W1920)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/auth/child_accounts.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "G47 places it on P6.10, whose clause 2 the guardian's view serves",
+      "batched_into": {
+        "round": "W1909",
+        "file": "agentic_core/auth/child_accounts.py",
+        "by": "W1920",
+        "on": "2026-12-18"
+      }
+    },
+    {
+      "id": "FU-2879",
+      "title": "Background sync of the learner's own facts runs in the page on reconnect, towards the device only; no change made offline is queued",
+      "why": "W1903 (merged round G47) built P6.2 clause 6's background sync as the page reading the learner's own record again when the browser comes back online, and keeping it encrypted for the same account (lib/offlinePack.ts syncOwnRecordWhenOnline). The service worker holds no sign-in, so it does not sync by itself, and a change made offline is still not kept to send later (W1776's rule). The Owner has ruled (the standing ruling to go with the recommendation, recorded by G47 review 2): offline changes are queued only for the learner's own progress facts (an adult learner's, or a child's on the guardian's device); nothing else is queued; a queued change is applied only after the server re-checks sign-in, consent and holds. ACCEPT: a round queues, on the device, only changes to the learner's own progress facts (an adult learner's own, or a child's made on its guardian's device) and nothing else; on reconnect each queued change is sent to the server, which applies it only after checking again the sign-in, the consent and the holds as at any request, and refuses it otherwise (the change dropped and the learner told); W1776's rule is changed on purpose in its guard; a guard and a blind seen red for each of: another kind of change queued, a queued change applied without the re-check, another person's facts queued.",
+      "source": "G47 (W1903)",
+      "found": "2026-12-18",
+      "files": [
+        "apps/workstation-superapp/src/lib/offlinePack.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "OWNER RULING (the Owner's standing ruling to go with the recommendation; recorded by G47 review 2, 2026-12-18): \"offline changes are queued only for the learner's own progress facts (an adult learner's, or a child's on the guardian's device); nothing else is queued; a queued change is applied only after the server re-checks sign-in, consent and holds\". Not built in G47: it needs an outbox on the device, a replay route that re-checks sign-in, consent and holds, the progress write sites in the hifz pages (outside G47's files) and W1776's rule changed in its guard - more than a small change in the round's files - so the row stays open and is slotted to G48 (W1904, P6.2's next round).",
+      "tier": 3,
+      "slot_source": "the Owner's standing ruling (go with the recommendation), recorded by G47 review 2: P6.2 clause 6's offline queue of the learner's own progress facts; batched into G48 (W1904), the P6.2 round after G47",
+      "batched_into": {
+        "round": "W1904",
+        "file": "apps/workstation-superapp/src/lib/offlinePack.ts",
+        "by": "W1903",
+        "on": "2026-12-18"
+      }
+    },
+    {
+      "id": "FU-2880",
+      "title": "Handing the device to a child replaces the guardian's sign-in in that browser; the guardian signs in again to take it back",
+      "why": "FU-2838 (merged round G47) built the guardian's device session as a hand-over: the guardian, signed in with its own session, hands the device to its own child, and the child's sign-in replaces the guardian's in that browser (lib/auth setToken). There is no switch back to the guardian without the guardian's password, which is the safe side, but the page does not yet say it before the click. ACCEPT: the hand-over button says first that the guardian signs in again to take the device back, with its rendered test.",
+      "source": "G47 (FU-2838)",
+      "found": "2026-12-18",
+      "files": [
+        "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "G47 places it on P6.19, whose clause 1 the guardian's device session serves",
+      "batched_into": {
+        "round": "W1953",
+        "file": "apps/workstation-superapp/src/components/GuardianPanel.tsx",
+        "by": "W1920",
+        "on": "2026-12-18"
+      }
+    },
+    {
+      "id": "FU-2878",
+      "title": "Pacing and layout worked out from what an adult states are kept as the person's choice and read by no page yet",
+      "why": "W1903 (merged round G47) works out five settings from the four stated fields. Theme, density and navigation are applied by preferences the app already reads (appearance and high contrast, text size, the guided affordances); pacing and layout are kept in the person's preferences (lib/userPrefs.ts) and no page reads them yet, which Settings does not claim otherwise. ACCEPT: the lesson player reads pacing and the shell reads layout, each guarded, or the two are taken out of the settings worked out.",
+      "source": "G47 (W1903)",
+      "found": "2026-12-18",
+      "files": [
+        "apps/workstation-superapp/src/components/StatedSettings.tsx",
+        "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "G47 review 2: re-batched from W1904 (G48) to W1907 (G49). G48's brief is administration (moderation, counts, the translator workflow) and opens none of these files; G49 opens components/qep/LessonPlayer.tsx (W1907's quizzes), where pacing is read. The shell (layout) is G62's (components/layout/Shell.tsx): unless G49 or G62 reads layout there, the ACCEPT's other branch applies and layout is taken out of the settings worked out (api/stated_settings.py).",
+      "tier": 3,
+      "slot_source": "G47 places it on P6.2, whose clause 4 the settings worked out from what is stated serve",
+      "batched_into": {
+        "round": "W1907",
+        "file": "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx",
+        "by": "W1903",
+        "on": "2026-12-18"
+      }
     }
   ],
   "routes": [

@@ -1784,6 +1784,34 @@ OFFLINE_SAID = ("Keep the text for offline use: the Arabic text you read is kept
                 "verbatim copies on those conditions); no translation and no audio is kept. Once your opt-in stands, "
                 "your own schedule and cards are kept too, encrypted on this device, for reading only. Remove the "
                 "offline copy deletes all of it. Nothing is sent to anyone.")
+#  G47 (W1903, P6.2 clause 6) - THE OFFLINE SHELL AND BACKGROUND SYNC, ONLY ASSETS WHOSE ROW ALLOWS DEVICE STORAGE.
+#  An edition may be kept on a device only when every register row named for it (_EDITION_ROWS) is current and one of
+#  them lists DEVICE_STORAGE_PERMIT among what it permits (as tanzil-text-licence does). public/sw.js keeps exactly
+#  these editions (its TEXT_EDITIONS; test_w1903_ compares the two), and no other asset but the app's own code. The
+#  learner's own facts are synced to the device in the background (lib/offlinePack.ts syncOwnRecordWhenOnline): when the
+#  browser is back online, the page reads the learner's own record again and keeps it, encrypted, for the same account;
+#  nothing is ever sent from the device, and no change is queued.
+DEVICE_STORAGE_PERMIT = "bundle verbatim copies in an application on those conditions"
+SYNC_SAID = ("Background sync: while an offline copy is kept, your own record is read again from this platform when "
+             "your browser comes back online, and kept again on this device, encrypted, for your account only. Nothing "
+             "is sent from the device and no change is kept to send later.")
+
+
+def device_storable_editions(table=None, register=None) -> list:
+    """The editions whose register rows allow keeping them on a device: every row named current, one permitting it."""
+    table = _EDITION_ROWS if table is None else table
+    rows = _passages.register_rows() if register is None else register
+    if not rows:
+        return []
+    out = []
+    for ed, ids in sorted(table.items()):
+        named = [rows.get(i) for i in ids]
+        if named and all(isinstance(r, dict) and r.get("status") == "current" for r in named) and any(
+                DEVICE_STORAGE_PERMIT in (r.get("permits") or []) for r in named):
+            out.append(ed)
+    return out
+
+
 REMINDER_SAID = ("The reminder is shown by this browser, at the time and on the days you choose, only while a tab of this "
                  "platform is open, and only once you allow notifications. No server sends it, and nothing is sent to "
                  "anyone. It is off until you turn it on.")
@@ -1804,7 +1832,8 @@ async def qep_device_features(user: dict | None = Depends(get_current_user)):
             "basis": ("the holds register's row H27, decided for the account signed in by the server; the features "
                       "run in the browser alone, and this answer keeps nothing")}
     if opened:
-        said.update(hear_yourself_said=HEAR_YOURSELF_SAID, offline_said=OFFLINE_SAID, reminder_said=REMINDER_SAID)
+        said.update(hear_yourself_said=HEAR_YOURSELF_SAID, offline_said=OFFLINE_SAID, reminder_said=REMINDER_SAID,
+                    offline_assets=device_storable_editions(), sync_said=SYNC_SAID)    # G47 (W1903 clause 6)
     return said
 
 

@@ -2943,6 +2943,52 @@
    }
   },
   {
+   "store": "child_facts.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/child_accounts.py:facts_path"
+   ],
+   "lives": [
+    "child_facts.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's people are adults; a made-up child's facts are driven by test_w1920_ and test_fu2838_ (G47)",
+   "holds": "for each made-up child's account id: its sittings (the sign-in chain's id, when it started and its last request, and whether the guardian's device session or code began it), the portions its guardian noted (surah and verses, the day), the guardian's limits and the theme of child mode",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the child's facts taken out whole; and the guardian's withdrawal of consent erases them (child_accounts.withdraw) (G47, held: H17)",
+    "key": "the account's id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "child_codes.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/child_accounts.py:codes_path"
+   ],
+   "lives": [
+    "child_codes.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: a one-time code is issued only by a made-up child's guardian, driven by test_fu2838_ (G47)",
+   "holds": "each live one-time code as its digest only, with the child's account id and name, the issuing guardian's id, when it was issued and when it lapses (taken at its first use, and dropped once past its time); and each guardian's times of issue within the last hour (the rate limit)",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS, child_facts.json's row): every code issued for the person or by them, and their count of codes issued (G47, held: H17)",
+    "key": "the account's id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "scholar_pack_decisions.json",
    "kind": "data_path",
    "writer": [
