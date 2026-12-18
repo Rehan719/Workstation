@@ -13,11 +13,22 @@ own terminal. Nothing here listens on a port, connects outward, launches a proce
                                                         Then the local model is turned off in this process
                                                         (NO_MODEL): serving probes no model runtime.
                                                         Otherwise exit 2 with one fixed sentence on stderr.
-  python -m agentic_core.mcp grant --scope platform|entity:<vsb_id> --days N [--account NAME]
+  python -m agentic_core.mcp grant --scope platform|entity:<vsb_id>|person --days N [--account NAME]
                                                         made only at one terminal (stdin, stdout and stderr), never in
-                                                        an agent session, the scope typed again (grants.py)
+                                                        an agent session, the scope typed again (grants.py); a person
+                                                        scope (W2917) also asks that person's own password, unshown
   python -m agentic_core.mcp revoke <id>                marks the grant revoked; nothing is deleted
   python -m agentic_core.mcp list                       the grants: id, scope, made, expires, revoked (no account)
+  W2912 (MCP-C01): AGREEMENTS BETWEEN ENTITIES, each side's owner's own decision at this terminal (federation.py)
+  python -m agentic_core.mcp agree --provider VSB --consumer VSB --tools entity.overview[,entity.cascades] --days N
+        --side provider|consumer [--account NAME]       one side's owner proposes and decides for their side
+  python -m agentic_core.mcp decide <agr-id> --side provider|consumer [--account NAME]
+                                                        the other side's owner decides; only then is it in force
+  python -m agentic_core.mcp agreement-revoke <agr-id> [--account NAME]
+                                                        either side's owner revokes it, at once; nothing is deleted
+  python -m agentic_core.mcp agreements                 ids, entities, tools, dates and state words (no account)
+  With sign-in on, --account names the deciding owner, whose own password is asked (unshown); with sign-in off, the
+  one person at the terminal decides. Each act types its agreement's words again before anything is written.
 
 stdout is guarded FIRST for serve (wire.guard_stdout), before the surface is imported."""
 from __future__ import annotations
@@ -26,8 +37,10 @@ import os
 import sys
 from typing import Any, Callable, List, Optional
 
-USAGE = ("usage: python -m agentic_core.mcp serve --reference | serve --grant ID | grant --scope platform|entity:VSB_ID "
-         "--days N [--account NAME] | revoke ID | list")
+USAGE = ("usage: python -m agentic_core.mcp serve --reference | serve --grant ID | grant --scope "
+         "platform|entity:VSB_ID|person --days N [--account NAME] | revoke ID | list | agree --provider VSB "
+         "--consumer VSB --tools T[,T] --days N --side provider|consumer [--account NAME] | decide AGR --side "
+         "provider|consumer [--account NAME] | agreement-revoke AGR [--account NAME] | agreements")
 HOST_ROW = "mcp_host_owner_machine"
 REFUSE_TTY = "mcp: refused: serve is started by an MCP host over pipes, never at a terminal"
 REFUSE_ADMISSION = ("mcp: refused: the Owner's dated decision does not admit an MCP host on this machine "
@@ -78,7 +91,12 @@ def _serve(args: List[str], stdin: Any = None, isatty: Optional[Callable[[int], 
                             server.PlatformSurface(got)).run()
 
 
-def _grant(args: List[str], ask: Callable[[str], str] = input) -> int:
+def _secret(prompt: str) -> str:
+    import getpass
+    return getpass.getpass(prompt)
+
+
+def _grant(args: List[str], ask: Callable[[str], str] = input, secret: Callable[[str], str] = _secret) -> int:
     from agentic_core.mcp import grants
     scope = days = account = None
     it = iter(args)
@@ -116,13 +134,121 @@ def _grant(args: List[str], ask: Callable[[str], str] = input) -> int:
     if typed != scope:
         print("refused: the scope typed again is not the scope asked for", file=sys.stderr)
         return 2
+    proof = None
+    if scope == grants.PERSON:                            # W2917 - the person's own password, never another's
+        if acct is None:
+            print(grants.PERSON_ONLY, file=sys.stderr)
+            return 2
+        try:
+            proof = grants.prove_person(account, secret("That person's own password (not shown): "))
+        except (grants.Refused, EOFError, KeyboardInterrupt):
+            print(grants.NOT_PROVEN, file=sys.stderr)
+            return 2
     try:
-        rec = grants.make(str(scope), days if isinstance(days, int) else 0, acct)
+        rec = grants.make(str(scope), days if isinstance(days, int) else 0, acct, proof=proof)
     except grants.Refused as r:
         print(str(r), file=sys.stderr)
         return 2
     print(f"granted {rec['id']}: {rec['scope']} until {rec['expires_at']}. Serving still needs the Owner's dated "
           f"decision in docs/PERMITTED_USE.json ({HOST_ROW}).")
+    return 0
+
+
+# ── W2912 (MCP-C01): agreements, each side's owner's own decision at this terminal ───────────────────────────────
+def _opts(args: List[str], flags: tuple) -> Optional[dict]:
+    out: dict = {}
+    it = iter(args)
+    try:
+        for a in it:
+            if a not in flags or a in out:
+                return None
+            out[a] = next(it)
+    except StopIteration:
+        return None
+    return out
+
+
+def _decider(account: Optional[str], secret: Callable[[str], str]) -> Any:
+    """{decided_by_kind: person, ...} for the deciding person, or the fixed refusal sentence: with sign-in on, the named
+    owner proves themselves by their own password (unshown); with sign-in off, the one person at the terminal."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.mcp import grants
+    why = grants.terminal_refusal()
+    if why:
+        return why
+    if grants.signin_mode() == "off":
+        return {"decided_by_kind": "person", "decided_by": "the Owner at the terminal", "account_id": None}
+    if not account:
+        return "refused: with sign-in on, --account names the deciding owner"
+    try:
+        grants._spend_proof(grants.prove_person(account, secret("Your own password (not shown): ")),
+                            grants.account_named(account))
+    except (grants.Refused, EOFError, KeyboardInterrupt):
+        return grants.NOT_PROVEN
+    acct = grants.account_named(account)
+    return {"decided_by_kind": "person", "decided_by": "an entity's owner at the terminal",
+            "account_id": owner_ids.account_id_of(acct)}
+
+
+def _agreements(cmd: str, rest: List[str], ask: Callable[[str], str] = input,
+                secret: Callable[[str], str] = _secret) -> int:
+    from agentic_core.mcp import federation
+    if cmd == "agreements" and not rest:
+        for r in federation.rows():
+            v = federation.public_view(r)
+            print(f"{v['id']}  {v['provider']} -> {v['consumer']}  {','.join(v['tools'])}  made {v['made_at']}  "
+                  f"expires {v['expires_at']}  decided {','.join(v['decided']) or 'none'}  {v['state']}")
+        return 0
+    if cmd == "agree":
+        o = _opts(rest, ("--provider", "--consumer", "--tools", "--days", "--side", "--account"))
+        if o is None or not all(k in o for k in ("--provider", "--consumer", "--tools", "--days", "--side")):
+            print(USAGE, file=sys.stderr)
+            return 2
+        words = f"{o['--provider']} opens {o['--tools']} to {o['--consumer']}"
+    elif cmd == "decide" and rest:
+        o = _opts(rest[1:], ("--side", "--account"))
+        if o is None or "--side" not in o:
+            print(USAGE, file=sys.stderr)
+            return 2
+        words = rest[0]
+    elif cmd == "agreement-revoke" and rest:
+        o = _opts(rest[1:], ("--account",))
+        if o is None:
+            print(USAGE, file=sys.stderr)
+            return 2
+        words = rest[0]
+    else:
+        print(USAGE, file=sys.stderr)
+        return 2
+    by = _decider(o.get("--account"), secret)
+    if isinstance(by, str):
+        print(by, file=sys.stderr)
+        return 2
+    try:
+        typed = ask(f"Type again to record your own decision for this agreement ({words}): ")
+    except (EOFError, KeyboardInterrupt):
+        typed = None
+    if typed != words:
+        print("refused: what was typed again is not the agreement asked for", file=sys.stderr)
+        return 2
+    try:
+        if cmd == "agree":
+            try:
+                days = int(o["--days"])
+            except ValueError:
+                days = 0
+            rec = federation.propose(o["--provider"], o["--consumer"], o["--tools"].split(","), days,
+                                     side=o["--side"], by=by)
+            print(f"proposed {rec['id']}: in force only when the other side's owner decides too")
+        elif cmd == "decide":
+            rec = federation.decide(rest[0], o["--side"], by=by)
+            print(f"decided {rec['id']}: {federation.state_of(rec)}")
+        else:
+            rec = federation.revoke(rest[0], by=by)
+            print(f"revoked {rec['id']}: refused from its next call")
+    except federation.Refused as r:
+        print(str(r), file=sys.stderr)
+        return 2
     return 0
 
 
@@ -138,6 +264,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         ok = grants.revoke(rest[0])
         print("revoked" if ok else "refused: no unrevoked grant by that id", file=sys.stdout if ok else sys.stderr)
         return 0 if ok else 2
+    if cmd in ("agree", "decide", "agreement-revoke", "agreements"):
+        return _agreements(cmd, rest)
     if cmd == "list" and not rest:
         from agentic_core.mcp import grants
         for r in grants.read():

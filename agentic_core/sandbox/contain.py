@@ -43,7 +43,9 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             #  service.py SERVICES; starting a service is the Owner's act at Sitting 1)
             "SERVICE_TWENTY", "SERVICE_ERPNEXT",
             #  G46 (P6.1 clause 2, P6.12): outside sign-in and an institution's launch, each off by default
-            "OUTSIDE_SIGNIN_ENABLED", "QEP_LAUNCH_ENABLED")
+            "OUTSIDE_SIGNIN_ENABLED", "QEP_LAUNCH_ENABLED",
+            #  G34 (W3323, AP-24, P17.23): the ACP agent's face over stdio, off (P17.37 is the Owner's)
+            "ACP_AGENT")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 

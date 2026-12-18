@@ -922,6 +922,23 @@
    "opens_for_review_accounts": true,
    "review_note": "institutions are made only by the Owner's command; a made-up institution for review; one institution's people read nothing of another's (the same 404 as for no institution); never a child's or a reviewer's account; nothing is deleted",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H56",
+   "what": "the MCP governance panel: the rows, the grants and the agreements as ids, counts and words",
+   "built_by": "P14.16; W2917 (MCP-B04, merged round G34)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/mcp/projections.py",
+    "check": "holds.is_open(\"H56\", viewer)",
+    "asked_by": "the one Centre page's MCP grants tab (merged round G41) reads projections.governance_panel"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the panel's page built and reviewed, the calls' outcome record (FU-2871) built, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "ids, counts and state words only: never a result's text, a percentage or a single score; read-only",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

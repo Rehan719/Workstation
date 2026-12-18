@@ -4,17 +4,22 @@ It is served only by `python -m agentic_core.mcp serve --grant <id>` (agentic_co
 only when stdin is not a terminal, the Owner's dated decision admits the PERMITTED_USE row mcp_host_owner_machine
 (admission is false: so today it never starts), a current grant names this process's sign-in mode and data root.
 
-SCOPES: a grant's scope is the platform or one entity (agentic_core/mcp/grants.py). Person scope is not offered.
+SCOPES: a grant's scope is the platform, one entity, or one person's own records (agentic_core/mcp/grants.py).
   platform: workstation://platform/resources, .../resources/<id>/contract, .../resources/<id>/availability,
             workstation://platform/plan/status, and the tool compositions_propose
   entity:   workstation://entity/<vsb_id>/overview and .../cascades for THE GRANT'S ENTITY ONLY, plus the platform's
-            non-excluded resources, contracts and availability
+            non-excluded resources, contracts and availability; and (W2912, MCP-C01) workstation://agreed/<provider>/
+            overview or cascades, ONLY while an agreement opening exactly that provider to this entity stands
+            (federation.allows: both owners decided, depth one, not transitive, no cycle, not expired or revoked)
+  person:   (W2917, MCP-B04) workstation://person/entities and workstation://person/grants, and
+            workstation://entity/<vsb_id>/overview and .../cascades for an entity THE GRANT'S PERSON OWNS NOW
+            (grants.person_owns at every read: never may(), never another owner's), plus the platform's resources
 EVERY READ, IN THIS ORDER (S1): the URI is parsed WITHOUT percent-decoding into path segments (a "%" refuses), each
 segment checked against its pattern (an entity id ^vsb-[0-9a-f]{10}$ and EQUAL to the grant's entity; a resource id
 ^[a-z0-9_]{1,64}$ and not excluded) BEFORE any store is opened; then the grant is re-checked (grants.call_allowed:
 is_owner or the administrator role, never may()); then the projection is built and screened. Anything that fails -
 another entity's id, a person's run, an excluded resource, a traversal ("..", "%2e%2e"), a random id, a grant no
-longer good - raises dispatch.Unknown, which the dispatcher answers with ONE fixed error carrying only the request's
+longer good, another owner's entity under a person scope, a provider no agreement opens - raises dispatch.Unknown, which the dispatcher answers with ONE fixed error carrying only the request's
 id: byte-identical whatever was asked, so nothing says whether it exists.
 
 READ-ONLY: nothing here writes, saves a composition, runs a resource, listens, connects or reaches a model."""
@@ -80,10 +85,32 @@ class PlatformSurface:
         if p[0] == "entity" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == "entity" \
                 and p[1] == self.vsb_id and p[2] in ("overview", "cascades"):
             return f"entity.{p[2]}", p[1]
+        #  W2917 - a person scope names the entity in the URI; whether the person owns it is read after the grant
+        if p[0] == "entity" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == grants.PERSON \
+                and p[2] in ("overview", "cascades"):
+            return f"entity.{p[2]}", p[1]
+        if p[0] == "person" and len(p) == 2 and self.kind == grants.PERSON and p[1] in ("entities", "grants"):
+            return f"person.{p[1]}", None
+        #  W2912 - another entity's reads, through an agreement only (checked after the grant: _checked)
+        if p[0] == "agreed" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == "entity" \
+                and p[1] != self.vsb_id and p[2] in ("overview", "cascades"):
+            return f"agreed.{p[2]}", p[1]
         raise dispatch.Unknown("uri")
 
-    def _checked(self, projection: str) -> None:
+    def _checked(self, projection: str, arg: Optional[str] = None) -> None:
+        """The grant re-checked at this call; then, for a person scope's entity, the person's ownership now, and for an
+        agreed read, the agreement now. Anything short of it is the one unknown answer."""
+        if projection.startswith("agreed."):
+            if "entity." + projection.split(".", 1)[1] not in self.allowed or not grants.call_allowed(self.grant):
+                raise dispatch.Unknown("scope")
+            from agentic_core.mcp import federation
+            if not federation.allows(self.vsb_id, arg, "entity." + projection.split(".", 1)[1]):
+                raise dispatch.Unknown("scope")
+            return
         if projection not in self.allowed or not grants.call_allowed(self.grant):
+            raise dispatch.Unknown("scope")
+        if self.kind == grants.PERSON and projection.startswith("entity.") \
+                and not grants.person_owns(self.grant, arg):
             raise dispatch.Unknown("scope")
 
     # the surface --------------------------------------------------------------------------------------------------------
@@ -122,11 +149,24 @@ class PlatformSurface:
                 out.append({"uri": f"{SCHEME}entity/{self.vsb_id}/{part}", "name": f"entity {part}",
                             "mimeType": "application/json",
                             "description": f"The granted entity's {part} (entity metadata)."})
+            from agentic_core.mcp import federation
+            for provider, tools in federation.opened_to(self.vsb_id):
+                for t in tools:
+                    part = t.split(".", 1)[1]
+                    out.append({"uri": f"{SCHEME}agreed/{provider}/{part}", "name": f"agreed {part}",
+                                "mimeType": "application/json",
+                                "description": f"An agreed entity's {part} (entity metadata), while the agreement "
+                                               "stands."})
+        if self.kind == grants.PERSON:
+            for part in ("entities", "grants"):
+                out.append({"uri": f"{SCHEME}person/{part}", "name": f"person {part}",
+                            "mimeType": "application/json",
+                            "description": f"The granted person's own {part} (ids and words)."})
         return out
 
     def read(self, uri: str) -> List[Dict[str, Any]]:
         projection, arg = self._route(uri)                  # ids first: nothing is opened before this
-        self._checked(projection)
+        self._checked(projection, arg)
         try:
             if projection == "resources.list":
                 body = projections.resources_list()
@@ -136,13 +176,17 @@ class PlatformSurface:
                 body = projections.resource_availability(str(arg))
             elif projection == "plan.status":
                 body = projections.plan_status()
-            elif projection == "entity.overview":
+            elif projection in ("entity.overview", "agreed.overview"):
                 ent = grants._entity(str(arg))
                 if ent is None:
                     raise dispatch.Unknown("uri")
                 body = projections.entity_overview(ent)
-            elif projection == "entity.cascades":
+            elif projection in ("entity.cascades", "agreed.cascades"):
                 body = projections.entity_cascades(str(arg))
+            elif projection == "person.entities":
+                body = projections.person_entities(self.grant)
+            elif projection == "person.grants":
+                body = projections.person_grants(self.grant)
             else:
                 raise dispatch.Unknown("uri")
             text = projections.screen(body)

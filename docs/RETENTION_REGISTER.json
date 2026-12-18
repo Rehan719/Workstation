@@ -3487,7 +3487,8 @@
     "agentic_core/api/organism_status.py:_vsb_state",
     "agentic_core/api/synthesis_studio.py:<module>",
     "agentic_core/api/vsb.py:<module>",
-    "agentic_core/mcp/grants.py:_entity"
+    "agentic_core/mcp/grants.py:_entity",
+    "agentic_core/mcp/projections.py:person_entities"
    ],
    "lives": [
     "vsb_entities/*"

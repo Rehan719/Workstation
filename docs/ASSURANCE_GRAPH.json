@@ -1507,6 +1507,8 @@
     "test_w2600_",
     "test_w2805_",
     "test_w2822_",
+    "test_w2912_",
+    "test_w2917_",
     "test_w3008_",
     "test_w3016_",
     "test_w3018_",
@@ -3166,6 +3168,7 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2912_",
     "test_w3024_"
    ],
    "open_rows": 3
@@ -3175,6 +3178,7 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2917_",
     "test_w3024_"
    ],
    "open_rows": 1
@@ -3182,11 +3186,12 @@
   {
    "id": "P14.11",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2912",
    "guards": [
+    "test_w2912_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.12",
@@ -3230,9 +3235,10 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P14.17",
@@ -4072,12 +4078,13 @@
   {
    "id": "P17.23",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3323",
    "guards": [
     "test_w2909_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3323_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.25",
@@ -4199,7 +4206,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.38",
@@ -4614,10 +4621,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H56",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 55,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 56,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4776,10 +4789,10 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 55,
+   "hold": 56,
    "layer": 7,
    "library": 594,
-   "mcp_projection": 7,
+   "mcp_projection": 11,
    "mcp_server_row": 9,
    "mcp_tool": 9,
    "outside_service": 2,

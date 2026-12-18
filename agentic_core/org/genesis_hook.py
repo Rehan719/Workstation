@@ -114,6 +114,11 @@ def _science(vsb_id: str) -> int:
 
 
 #  every P9 store, and N07's entity scope: (what it holds, how its records of one entity are counted)
+def _agreements(vsb_id: str) -> int:
+    from agentic_core.mcp import federation
+    return federation.naming(vsb_id)
+
+
 STORES: Tuple[Tuple[str, Callable[[str], int]], ...] = (
     ("seats and their fills (members)", _seats),
     ("channels and communities", lambda v: _count_doc(_org(v, "channels.json"), "channels")),
@@ -129,6 +134,9 @@ STORES: Tuple[Tuple[str, Callable[[str], int]], ...] = (
     ("pathways and progress", lambda v: _count_doc(_module_path("pathways", v), "pathways", "progress")),
     ("the loop's commissions of the entity's scope (N07)", _commissions),
     ("science rows naming the entity", _science),
+    #  G34 (W2912, MCP-C01, P14.11): R10's census extended to the agreements between entities (records of the one
+    #  grant ledger naming the entity on either side): a fresh entity, a mitosis child among them, reads zero
+    ("MCP agreements naming the entity (P14.11)", _agreements),
 )
 
 

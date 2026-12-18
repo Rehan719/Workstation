@@ -434,12 +434,19 @@ AUDIT_GATE_OWNER_ITEM = "P10.22"
 #  leaves the key; P15.18 and P15.19 stay in it by their briefs before the audit (AUDIT_GATE_PARTS): such an item holds
 #  the audit while it is open and any of those briefs has no BUILT record in its block, and releases it once each has
 #  one, its after-launch briefs (AFTER_LAUNCH_BRIEFS) still open. Every other P15 build item holds it whole, as before.
+#  merged round G34 (MCP-C01, W2912; the P14 list W3024's line calls AUDIT_GATE_ITEMS_P14, "widened by MCP-C01") - THE
+#  P14 KEY: every build item of Phase 14 (P14.1-P14.14 and P14.16); P14.15 and P14.17 are the Owner's acts and never hold
+#  the audit. P14.10 holds it by its brief before the audit only (W2917, MCP-B04): the merged plan (rounds v2, section
+#  4) moved MCP-B01, B02 and B03 (W2910, W2911, W2916) after launch. MCP-A06 (W2906, merged round G23) widens this key,
+#  never a second table.
 AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+                    "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                     "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
 #  the briefs of a gated item that the merged plan keeps before the audit, where part of the item is after launch
-AUDIT_GATE_PARTS = {"P15.18": ("W3016", "W3018", "W3019"), "P15.19": ("W3020",)}
+AUDIT_GATE_PARTS = {"P14.10": ("W2917",), "P15.18": ("W3016", "W3018", "W3019"), "P15.19": ("W3020",)}
 #  the briefs the merged plan (rounds v2, section 4) moved after launch: they never hold the audit
-AFTER_LAUNCH_BRIEFS = {"P15.15": ("W3013",), "P15.18": ("W3017",), "P15.19": ("W3021", "W3022", "W3023")}
+AFTER_LAUNCH_BRIEFS = {"P14.10": ("W2910", "W2911", "W2916"), "P15.15": ("W3013",), "P15.18": ("W3017",),
+                       "P15.19": ("W3021", "W3022", "W3023")}
 _BUILT_HEAD = re.compile(r"^      BUILT \(([^)]*)\)", re.M)
 
 

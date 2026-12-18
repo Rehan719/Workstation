@@ -7,12 +7,22 @@ person scope, and MCP-C01's agreements between entities, merged round G34). A re
 an erasure, marks it.
 
 A GRANT (KIND_MCP) is made only at the platform machine's own terminal:
-    python -m agentic_core.mcp grant --scope platform | entity:<vsb_id> --days N [--account NAME]
-  * the scope is the platform, or ONE entity. PERSON SCOPE IS NOT OFFERED (held to Phase B, P14.10): any other scope
-    is refused;
+    python -m agentic_core.mcp grant --scope platform | entity:<vsb_id> | person --days N [--account NAME]
+  * the scope is the platform, ONE entity, or (MCP-B04, W2917, merged round G34) ONE PERSON'S OWN RECORDS: the scope
+    "person", always the granting account's own (it names no other person: "person:<anything>" is refused). Any other
+    scope is refused;
+  * A PERSON SCOPE (W2917) needs sign-in on, and the person's own proof at the terminal: prove_person(name, password)
+    checks the account's own password (the users store's hash, one verification whatever the name) and hands back a
+    single-use proof for five minutes that make() takes and spends. An administrator's account, name or password never
+    makes another person's scope (P14.10 clause 6): only that person's own password does. No token is issued (MCP-B03
+    is after launch); the grant is the same terminal-made record, served over stdio only;
   * N is 1 to MAX_DAYS (30);
   * an ENTITY scope only when owner_ids.is_owner(the granting account, the entity): an administrator is refused another
     account's entity (B3). Never may(), which lets an administrator through;
+  * PER-OWNER GRANTS (W2917): of_owner(account) lists one owner's own grants and the agreements naming an entity they
+    own, and revoke_own(id, account) revokes only that owner's own grant; the terminal's revoke (the Owner) still
+    revokes any. A person's scope never reaches another owner's data: every entity it reads is re-checked with
+    is_owner at every call;
   * a PLATFORM scope only when the granting account is an administrator with sign-in on, or sign-in is off (the one
     person);
   * refused unless stdin, stdout and stderr are one terminal; refused inside an agent session (AGENT_MARKERS: names of
@@ -26,7 +36,11 @@ A GRANT (KIND_MCP) is made only at the platform machine's own terminal:
 
 AT EVERY CALL (call_allowed): the grant is current (not revoked, not expired), its sign-in mode and data root are
 this process's, and its account is re-checked: is_owner for an entity scope, the administrator role for a platform
-scope, never may().
+scope, the account itself (there now, not a child's, a loop's, revoked or suspended) for a person scope; never may().
+
+AGREEMENTS BETWEEN ENTITIES (MCP-C01, W2912, merged round G34) are records of KIND_AGREEMENT in this same ledger, made,
+decided and revoked by agentic_core/mcp/federation.py (its own fields; its ids "agr-...", never this module's
+"grant-...").
 
 Nothing here listens, connects, launches or reaches a model. Admission is docs/PERMITTED_USE.json's row only
 (mcp_host_owner_machine, admission false): a grant is not admission, and the server refuses to start without both."""
@@ -57,11 +71,19 @@ KIND_DELEGATION = "protocol_delegation"
 #  "epoch"); a stop is lifted only by the Owner and never deleted
 KIND_STOP = "protocol_stop"
 KIND_EPOCH = "protocol_epoch"
+#  W2912 (MCP-C01, P14.11; merged round G34) - AN AGREEMENT BETWEEN TWO ENTITIES: one entity's S0 reads opened to
+#  another, depth one, never transitive, each side's owner's own decision (a person), made and revoked by
+#  agentic_core/mcp/federation.py (its own fields; its ids "agr-..."). Never deleted: revoking stamps it
+KIND_AGREEMENT = "mcp_agreement"
 #  I6 - the ledger's kinds; a later round adds its kind here, with its own fields, and no other ledger
-KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS, KIND_PEER, KIND_DELEGATION, KIND_STOP, KIND_EPOCH)
+KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS, KIND_PEER, KIND_DELEGATION, KIND_STOP, KIND_EPOCH, KIND_AGREEMENT)
 LEDGER = ("mcp", "grants.json")
 MAX_DAYS = 30
 PLATFORM = "platform"
+#  W2917 (MCP-B04, P14.10 person scope; merged round G34): a person's own records, always the granting account's own
+PERSON = "person"
+#  a person's proof at the terminal (prove_person) is spent by one make() within this many seconds
+PROOF_SECONDS = 300
 ENTITY_SCOPE = re.compile(r"^entity:(vsb-[0-9a-f]{10})\Z")
 GRANT_ID = re.compile(r"^grant-[0-9a-f]{16}\Z")
 ERASED = "an erased account"
@@ -72,6 +94,11 @@ AGENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_SANDBOX", "CODEX
 SERVED_FIELDS = ("kind", "scope", "account_id", "signin_mode", "data_root", "made_at", "expires_at", "projections")
 PLATFORM_PROJECTIONS = ("resources.list", "resources.contract", "resources.availability", "compositions.propose",
                         "plan.status")
+#  W2917 - a person scope: the entities the person owns now (each re-checked with is_owner at every read), their own
+#  grants and agreements (ids, scopes, dates and state words), and the platform's non-excluded resources. Never a
+#  person's words: the MCP host carries the two metadata classes only (docs/PERMITTED_USE.json mcp_host_owner_machine)
+PERSON_PROJECTIONS = ("person.entities", "person.grants", "entity.overview", "entity.cascades", "resources.list",
+                      "resources.contract", "resources.availability")
 
 
 class Refused(ValueError):
@@ -111,14 +138,17 @@ def data_root() -> str:
 
 
 def parse_scope(text: Any) -> Tuple[str, Optional[str]]:
-    """("platform", None) or ("entity", vsb_id); anything else - a person's scope among it - is refused."""
+    """("platform", None), ("entity", vsb_id) or ("person", None) - the granting account's own records (W2917); anything
+    else - another person's scope ("person:<anyone>") among it - is refused."""
     if text == PLATFORM:
         return PLATFORM, None
+    if text == PERSON:
+        return PERSON, None
     m = ENTITY_SCOPE.match(text) if isinstance(text, str) else None
     if m:
         return "entity", m.group(1)
-    raise Refused("refused: a scope is platform or entity:<vsb_id>; no other scope is offered (person scope waits "
-                  "for Phase B)")
+    raise Refused("refused: a scope is platform, entity:<vsb_id> or person (the granting account's own records); "
+                  "no other scope is offered")
 
 
 def read() -> List[Dict[str, Any]]:
@@ -174,7 +204,116 @@ def scope_allowed(kind: str, vsb_id: Optional[str], account: Optional[Dict[str, 
         if on and account.get("role") != "admin":
             return "refused: a platform scope is granted only by an administrator (or the one person, sign-in off)"
         return None
+    if kind == PERSON:
+        return person_refusal(account)
     return "refused: not a scope offered"
+
+
+# ── W2917 (MCP-B04): person scope, the person's own proof, per-owner grants ─────────────────────────────────────────
+PERSON_ONLY = ("refused: a person scope is a signed-in person's own records: sign-in is on, and the account is a "
+               "person's own (there now, not a child's, a loop's, revoked or suspended)")
+NOT_PROVEN = ("refused: a person scope is made only with that person's own proof at the terminal (their password); "
+              "an administrator never grants another person's scope")
+_PROOFS: Dict[str, Tuple[str, float]] = {}
+
+
+def person_refusal(account: Any) -> Optional[str]:
+    """Why this account may not hold a person scope now, or None: sign-in on, the account re-read by its id, never a
+    child's, a loop principal's, a revoked or a suspended account."""
+    from agentic_core.auth import core, loop_principals, owner_ids
+    if signin_mode() != "on" or not isinstance(account, dict):
+        return PERSON_ONLY
+    acct = owner_ids.account_by_id(owner_ids.account_id_of(account))
+    if not isinstance(acct, dict):
+        return PERSON_ONLY
+    try:
+        if core.is_child_account(acct) or loop_principals.is_loop_principal(acct) or core.access_revoked(acct) \
+                or core.is_suspended(acct):
+            return PERSON_ONLY
+    except Exception:                                      # noqa: BLE001 - an account not read whole holds nothing
+        return PERSON_ONLY
+    return None
+
+
+def prove_person(name: Any, password: Any) -> str:
+    """The person's own proof at the terminal: their password checked against the users store's hash (one
+    verification whatever the name: an unknown name verifies against nothing). Returns a single-use proof for
+    PROOF_SECONDS, spent by make(); Refused otherwise (one fixed sentence whatever failed)."""
+    import time
+    from agentic_core.auth import core, owner_ids
+    acct = account_named(name)
+    held = acct.get("hashed_password") if isinstance(acct, dict) else None
+    ctx = getattr(core, "_pwd_ctx", None)
+    ok = bool(ctx is not None and isinstance(password, str) and password
+              and ctx.verify(password, held if isinstance(held, str) else None))
+    if not ok or person_refusal(acct) is not None:
+        raise Refused(NOT_PROVEN)
+    token = secrets.token_hex(16)
+    now = time.monotonic()
+    for k in [k for k, (_, t) in _PROOFS.items() if now - t > PROOF_SECONDS]:
+        _PROOFS.pop(k, None)
+    _PROOFS[token] = (str(owner_ids.account_id_of(acct)), now)
+    return token
+
+
+def _spend_proof(proof: Any, account: Any) -> bool:
+    """Spend a proof for this account: True only for an unspent proof of this very account within PROOF_SECONDS."""
+    import time
+    from agentic_core.auth import owner_ids
+    got = _PROOFS.pop(proof, None) if isinstance(proof, str) else None
+    if got is None:
+        return False
+    uid, t = got
+    return time.monotonic() - t <= PROOF_SECONDS and uid == owner_ids.account_id_of(account)
+
+
+def state_word(r: Dict[str, Any], now: Optional[datetime.datetime] = None) -> str:
+    """A record's state in one word: revoked, expired or current (never a score)."""
+    if r.get("revoked_at"):
+        return "revoked"
+    exp = _parse(r.get("expires_at"))
+    return "current" if exp is not None and exp > (now or _now()) else "expired"
+
+
+def of_owner(account: Any) -> Dict[str, Any]:
+    """PER-OWNER GRANTS: this owner's own MCP grants, and the agreements naming an entity this owner owns now, as ids,
+    scopes, dates and state words only. With sign-in off, the one person's (every grant). Nothing of another owner's."""
+    from agentic_core.auth import owner_ids
+    on = signin_mode() == "on"
+    uid = owner_ids.account_id_of(account) if on else None
+    if on and not uid:
+        return {"grants": [], "agreements": []}
+    rows = read()
+    gs = [{"id": r.get("id"), "scope": r.get("scope"), "made_at": r.get("made_at"), "expires_at": r.get("expires_at"),
+           "state": state_word(r)} for r in rows
+          if r.get("kind") == KIND_MCP and (not on or r.get("account_id") == uid)]
+    ags = []
+    for r in rows:
+        if r.get("kind") != KIND_AGREEMENT:
+            continue
+        mine = [v for v in (r.get("provider"), r.get("consumer")) if isinstance(v, str)
+                and (_entity(v) is not None and owner_ids.is_owner(account, _entity(v)))]
+        if mine:
+            from agentic_core.mcp import federation
+            ags.append({"id": r.get("id"), "provider": r.get("provider"), "consumer": r.get("consumer"),
+                        "tools": list(r.get("tools") or []), "expires_at": r.get("expires_at"),
+                        "state": federation.state_of(r)})
+    return {"grants": gs, "agreements": ags}
+
+
+def revoke_own(grant_id: Any, account: Any) -> bool:
+    """An owner revokes their own grant (never another owner's); with sign-in off, the one person's. Marked, never
+    deleted. False when it is not this owner's current grant."""
+    from agentic_core.auth import owner_ids
+    if not isinstance(grant_id, str) or not GRANT_ID.match(grant_id):
+        return False
+    rec = next((r for r in read() if r.get("id") == grant_id and r.get("kind") == KIND_MCP), None)
+    if rec is None:
+        return False
+    if signin_mode() == "on" and (not owner_ids.account_id_of(account)
+                                  or rec.get("account_id") != owner_ids.account_id_of(account)):
+        return False
+    return revoke(grant_id)
 
 
 def terminal_refusal(env: Optional[Mapping[str, str]] = None,
@@ -204,12 +343,15 @@ def terminal_refusal(env: Optional[Mapping[str, str]] = None,
 
 def projections_for(kind: str) -> List[str]:
     from agentic_core.assurance.entity import MCP_PROJECTIONS_ALLOWED
+    if kind == PERSON:
+        return list(PERSON_PROJECTIONS)
     return list(PLATFORM_PROJECTIONS if kind == PLATFORM else MCP_PROJECTIONS_ALLOWED)
 
 
-def make(scope: str, days: int, account: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def make(scope: str, days: int, account: Optional[Dict[str, Any]], proof: Any = None) -> Dict[str, Any]:
     """Append a grant (the terminal's checks are the caller's: __main__ grant). Refused: a scope not offered, days out
-    of 1..MAX_DAYS, an account that may not hold the scope. Returns the record."""
+    of 1..MAX_DAYS, an account that may not hold the scope, and for a person scope a proof that is not this very
+    person's own (prove_person; spent here). Returns the record."""
     from agentic_core.auth import owner_ids
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     kind, vid = parse_scope(scope)
@@ -218,6 +360,8 @@ def make(scope: str, days: int, account: Optional[Dict[str, Any]]) -> Dict[str, 
     why = scope_allowed(kind, vid, account)
     if why:
         raise Refused(why)
+    if kind == PERSON and not _spend_proof(proof, account):
+        raise Refused(NOT_PROVEN)
     now = _now()
     rec = {"id": "grant-" + secrets.token_hex(8), "kind": KIND_MCP, "scope": scope,
            "account_id": owner_ids.account_id_of(account) if signin_mode() == "on" else None,
@@ -297,7 +441,21 @@ def call_allowed(grant: Dict[str, Any]) -> bool:
     if kind == "entity":
         ent = _entity(vid or "")
         return ent is not None and owner_ids.is_owner(acct, ent)
+    if kind == PERSON:                                     # W2917 - the person themselves, re-read now
+        return person_refusal(acct) is None
     return signin_mode() == "off" or (isinstance(acct, dict) and acct.get("role") == "admin")
+
+
+def person_owns(grant: Dict[str, Any], vsb_id: Any) -> bool:
+    """W2917 - for a person scope, at every read: the entity (its id checked first) is owned NOW by the grant's
+    account. Never may(): an administrator's person scope reaches only the entities that administrator owns."""
+    from agentic_core.assurance.entity import valid_id
+    from agentic_core.auth import owner_ids
+    if grant.get("scope") != PERSON or not valid_id(vsb_id) or signin_mode() != "on":
+        return False
+    acct = _account_by_id(grant.get("account_id"))
+    ent = _entity(str(vsb_id))
+    return acct is not None and ent is not None and owner_ids.is_owner(acct, ent)
 
 
 #  FU-2643 (G37): the people a grant names besides its grantee - the consenting owner, the Board reviewer and the
@@ -330,6 +488,14 @@ def erase_person(account_id: Any) -> int:
                 r["account_id"] = ERASED
                 r["revoked_at"] = r.get("revoked_at") or _stamp(_now())
                 hit = True
+            #  W2912 (G34): an agreement's decisions name each side's person by id; that person's erasure ends the
+            #  agreement (a side no longer decided by a person) and the id becomes the marker. Nothing is removed
+            for d in (r.get("decisions") or {}).values() if isinstance(r.get("decisions"), dict) else ():
+                if isinstance(d, dict) and d.get("account_id") == account_id:
+                    d["account_id"] = ERASED
+                    r["revoked_at"] = r.get("revoked_at") or _stamp(_now())
+                    r["revoked_by_side"] = r.get("revoked_by_side") or "erasure"
+                    hit = True
             #  review 2 of G19: a delegation's principal names its person as "account:<id>" (interop/delegation.py)
             if r.get("principal") == "account:" + account_id:
                 r["principal"] = ERASED

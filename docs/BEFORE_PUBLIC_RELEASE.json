@@ -362,6 +362,16 @@
    ]
   },
   {
+   "what": "the MCP governance panel: the rows, the grants and the agreements as ids, counts and words",
+   "where": "agentic_core/mcp/projections.py governance_panel (hold H56); shown by the one Centre page's MCP grants tab (merged round G41; no page yet)",
+   "condition": "the panel's page built and reviewed, the calls' outcome record (FU-2871) built, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H56"
+   ]
+  },
+  {
    "what": "a critical advisory open on the npm package tinypool",
    "kind": "supply_chain",
    "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",

@@ -162,7 +162,7 @@
     {
       "namespace": "ACP_CLIENT",
       "name": "Agent Client Protocol",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "1",
       "accepted": [
         "1"
@@ -189,9 +189,12 @@
       },
       "refused_packages": [],
       "downgrade_policy": "protocol version 1 only; version 2 is unstable upstream and refused",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/acp_agent/__main__.py",
+        "agentic_core/interop/acp_agent/handlers.py"
+      ],
       "activation_item": "P17.40 (hosted agents); the ACP agent face is P17.37",
-      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34)"
+      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34). AP-24 (W3323) built the ACP agent, a thin face over MCP-A03 over stdio, off (ACP_AGENT): version 1 only, written in the platform (no protocol library), every command one of MCP-A03's, every call through the one admission order; the ACP client legs inside OS-03a are AP-23's"
     },
     {
       "namespace": "ACP_COMMERCE",

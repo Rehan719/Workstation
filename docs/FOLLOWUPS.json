@@ -38748,10 +38748,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2912",
       "note": "",
-      "slot_source": "W3024 charters P14.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.11 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G34 (W2912, MCP-C01); held by test_w2912_ in integration_tests/test_g34_federation.py, blinds red (S/plan/g34.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2327",
@@ -38837,7 +38842,7 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "W3024 charters P14.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.16 and registers this row so the plan's tooling measures it; the item's own round closes it. Merged round G34 (MCP-B04, W2917) built the panel's read and its hold (H56); the page is merged round G41's (the one Centre page's MCP grants tab), and the calls' record is FU-2871 (merged round G58); this row closes when G41 lands"
     },
     {
       "id": "FU-2332",
@@ -44401,10 +44406,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3323",
       "note": "",
-      "slot_source": "W3301 charters P17.23 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.23 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G34 (W3323, AP-24); held by test_w3323_ in integration_tests/test_g34_federation.py, blinds red (S/plan/g34.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2792",
@@ -45851,6 +45861,59 @@
       "note": "",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
+    },
+    {
+      "id": "FU-2871",
+      "title": "P14.16: the MCP stdio server keeps no record of its calls, so the governance panel cannot show the last calls' outcomes",
+      "why": "P14.16's statement names the last calls' outcomes in words. MCP-A03's stdio server (agentic_core/mcp/server.py, a separate process an MCP host starts) writes nothing per call, so governance_panel says 'not recorded'. A record of each call's outcome word and ids only (never a result's text), with its retention row, is needed before P14.16 can close; the panel's page is the one Centre page's MCP grants tab (merged round G41).",
+      "source": "W2917 (merged round G34)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/mcp/server.py",
+        "agentic_core/mcp/projections.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the panel's own item: the clause this row carries is P14.16's statement. Building round: merged round G58 (the Owner's records; it owns retention.py and the record stores). G41 does not fit: its brief is one read-only page (risk 1, no write path), and this is a new per-call record in agentic_core/mcp/server.py with its own retention row; G41's MCP grants tab shows the record once G58 has made it (G34 review 2)"
+    },
+    {
+      "id": "FU-2872",
+      "title": "P17.37: the ACP agent face asks no model and is not yet checked against the vendored ACP schema",
+      "why": "W3323 (AP-24) answers only commands resolved to MCP-A03's surface; a free-text prompt answers a fixed sentence and no model is asked (the native slot is named in agentInfo only, W2909 not built). The ACP version 1 schema was vendored at the Owner's Sitting 1 (act 6; docs/PROTOCOL_REGISTER.json ACP_CLIENT schema_files), after this face was built, so its frames are checked by the stdio core's bounds, not yet against that schema. Before the Owner switches ACP_AGENT on (P17.37): every frame checked against the vendored schema, and any model use through the native slot only.",
+      "source": "W3323 (merged round G34)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/acp_agent/handlers.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.37",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the ACP agent face's activation item (P17.37, the Owner's act): P17.23's build is done; what remains is before its switch. The check against the vendored ACP schema is built with merged round G27 (AP-23, W3322: the ACP client and fixtures/interop/acp/, which read the same schema), or at P17.37 if that comes first (G34 review 2)"
+    },
+    {
+      "id": "FU-2873",
+      "title": "P17.37: the ACP agent face starts on MCP-A03's PERMITTED_USE row, not a row of its own",
+      "why": "W3323 (AP-24) starts only when docs/PERMITTED_USE.json mcp_host_owner_machine is admitted with the Owner's dated decision (as MCP-A03's serve does): an editor reading MCP-A03's surface carries the same two metadata classes to the same kind of host. A row of its own (an editor host's) lets the Owner admit one without the other; until then the stricter shared row holds both off.",
+      "source": "W3323 (merged round G34)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/acp_agent/__main__.py",
+        "docs/PERMITTED_USE.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.37",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the ACP agent face's activation item (P17.37)"
     }
   ],
   "routes": [

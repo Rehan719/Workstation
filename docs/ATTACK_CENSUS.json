@@ -614,7 +614,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -833,6 +833,55 @@
      "attack": "a peer's task material reaching a model, echoed back to a peer or sent onward",
      "held": "kept as peer_material; no answer holds the peer's message; a model step only through the gateway, which refuses peer material before any model; an artifact of a barred class never put on a task",
      "driven_by": "test_w3307_"
+    },
+    {
+     "id": "PROTO-32",
+     "boundary": "protocol-acp-agent-stdio",
+     "attack": "an editor on stdio calling the ACP agent with no signature, another key's, one for another grant, a stale or a replayed one, or with sign-in off",
+     "held": "anything but initialize answers 'Authentication required' until a current key of an editor on the one list, listed for ACP_CLIENT, signs this grant's base; each nonce once; AUTH_ENABLED never read",
+     "driven_by": "test_w3323_"
+    },
+    {
+     "id": "PROTO-33",
+     "boundary": "protocol-acp-agent-stdio",
+     "attack": "an editor asking the ACP agent for a tool, file, terminal, shell or model outside MCP-A03's registry",
+     "held": "every command resolves to MCP-A03's surface for the grant (its resources, its read, its propose that saves and runs nothing); fs/, terminal/, session/load and set_mode are never served; no model is asked",
+     "driven_by": "test_w3323_"
+    },
+    {
+     "id": "PROTO-34",
+     "boundary": "protocol-acp-agent-stdio",
+     "attack": "a barred class or a person's words reaching the editor through the ACP agent",
+     "held": "an answer of any class but the two metadata classes, or one the surface's screen withholds, is WITHHELD",
+     "driven_by": "test_w3323_"
+    },
+    {
+     "id": "PROTO-35",
+     "boundary": "protocol-acp-agent-stdio",
+     "attack": "the ACP agent started while off, at a terminal, beyond stdio, or a command run outside the one order",
+     "held": "ACP_AGENT exactly \"true\" (protected, off), MCP-A03's start conditions, stdio only; every command admitted (STDIO_FACE: the peer's trust scoped by a person, its entity scope, the switch read again as it runs) in an @admitted handler",
+     "driven_by": "test_w3323_"
+    },
+    {
+     "id": "PROTO-36",
+     "boundary": "mcp-federation-and-person-scope",
+     "attack": "an agreement between entities made by one side alone, an administrator for another's entity, a machine, a peer, a model or an agent session",
+     "held": "both sides' own owners' decisions at the terminal (is_owner, re-read at every call; decided_by_a_person); otherwise it never stands",
+     "driven_by": "test_w2912_"
+    },
+    {
+     "id": "PROTO-37",
+     "boundary": "mcp-federation-and-person-scope",
+     "attack": "a consumer reading through an agreement at depth two, transitively, around a cycle, after expiry or revocation, or beyond S0 reads",
+     "held": "depth one, never transitive, S0 reads only, cycles refused when proposed, decided and at every call; expiry, revocation, a side's change of owner or erasure refuse the next call; nothing deletes one",
+     "driven_by": "test_w2912_"
+    },
+    {
+     "id": "PROTO-38",
+     "boundary": "mcp-federation-and-person-scope",
+     "attack": "an administrator granting another person's scope, or a person's scope reaching another owner's entity",
+     "held": "a person scope only with that person's own proof (their password at the terminal, single use); its reads re-check is_owner at every call; another owner's entity answers the one unknown answer",
+     "driven_by": "test_w2917_"
     }
    ]
   },

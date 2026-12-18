@@ -29483,6 +29483,23 @@
    "nature": "not classified"
   },
   {
+   "id": "hold:H56",
+   "kind": "hold",
+   "owner": "agentic_core/mcp/projections.py",
+   "what": "the MCP governance panel: the rows, the grants and the agreements as ids, counts and words",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H56",
+    "agentic_core/mcp/projections.py#holds.is_open(\"H56\", viewer)"
+   ],
+   "exists": true,
+   "reached": "the one Centre page's MCP grants tab (merged round G41) reads projections.governance_panel",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "realm:developing",
    "kind": "realm",
    "owner": "agentic_core.taxonomy",
@@ -31876,6 +31893,40 @@
    "nature": "not classified"
   },
   {
+   "id": "mcp_projection:agreed.cascades",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "agreed.cascades (entity)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS agreed.cascades"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:agreed.overview",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "agreed.overview (entity)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS agreed.overview"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
    "id": "mcp_projection:compositions.propose",
    "kind": "mcp_projection",
    "owner": "agentic_core.mcp.projections",
@@ -31916,6 +31967,40 @@
    "what": "entity.overview (entity)",
    "sources": [
     "agentic_core/mcp/projections.py#PROJECTIONS entity.overview"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:person.entities",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "person.entities (person)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS person.entities"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:person.grants",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "person.grants (person)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS person.grants"
    ],
    "exists": true,
    "reached": "not reached",
@@ -51330,7 +51415,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 3 more",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 4 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51358,6 +51443,7 @@
     "agentic_core/commercial/token_ledger.py",
     "agentic_core/integrations/lti_launch.py",
     "agentic_core/interop/a2a/card.py",
+    "agentic_core/interop/acp_agent/handlers.py",
     "agentic_core/interop/peer_auth.py",
     "agentic_core/interop/peers.py"
    ],
@@ -56521,14 +56607,14 @@
    "sources": [
     "docs/PROTOCOL_REGISTER.json#ACP_CLIENT"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMERCE",
@@ -64309,7 +64395,8 @@
      "agentic_core/api/organism_status.py:_vsb_state",
      "agentic_core/api/synthesis_studio.py:<module>",
      "agentic_core/api/vsb.py:<module>",
-     "agentic_core/mcp/grants.py:_entity"
+     "agentic_core/mcp/grants.py:_entity",
+     "agentic_core/mcp/projections.py:person_entities"
     ]
    },
    "exists": true,
@@ -76372,6 +76459,37 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/acp_agent/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/acp_agent/__main__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/acp_agent/handlers.py",
+     "agentic_core/mcp/__main__.py",
+     "agentic_core/mcp/wire.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/acp_agent/handlers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/peer_auth.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/server.py",
+     "agentic_core/mcp/wire.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/admit.py",
     "is": null,
     "imports": [
@@ -76808,7 +76926,9 @@
     "is": null,
     "imports": [
      "agentic_core/ai/use_register.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/mcp/server.py",
      "agentic_core/mcp/wire.py"
@@ -76862,14 +76982,30 @@
     "stores": []
    },
    {
+    "file": "agentic_core/mcp/federation.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/mcp/grants.py",
     "is": null,
     "imports": [
      "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/capability_lifecycle.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/mcp/federation.py"
     ],
     "stores": [
      "store:mcp",
@@ -76918,16 +77054,21 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/use_register.py",
      "agentic_core/api/instrument_cell.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/assurance/entity.py",
      "agentic_core/config.py",
+     "agentic_core/holds.py",
      "agentic_core/mcp/exclusions.py",
+     "agentic_core/mcp/federation.py",
+     "agentic_core/mcp/grants.py",
      "agentic_core/plan_followups.py",
      "agentic_core/privacy_exposure.py"
     ],
     "stores": [
-     "store:org_cascade_runs.json"
+     "store:org_cascade_runs.json",
+     "store:vsb_entities"
     ]
    },
    {
@@ -76935,6 +77076,7 @@
     "is": null,
     "imports": [
      "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/mcp/projections.py"
     ],
@@ -78059,6 +78201,7 @@
      "agentic_core/api/people.py",
      "agentic_core/assurance/entity.py",
      "agentic_core/config.py",
+     "agentic_core/mcp/federation.py",
      "agentic_core/org/comms.py",
      "agentic_core/science/evidence.py"
     ],

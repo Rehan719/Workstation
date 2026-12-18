@@ -138415,7 +138415,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  (the Fitrah aid) is sited by the same round
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46, W1901): H55, an institution's own space (P6.1 clause 4), built
     #  and held as a gate (found by its id in test_g46_); H10 and H19 built and sited, H11's held answer sited
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 56)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G34, W2917): H56 (the placeholder H90, numbered at the landing), the MCP
+    #  governance panel (P14.16), built and held as a gate (found by its id in test_g34_federation.py)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 57)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -184710,7 +184712,9 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
     #  of Phases 14 to 16 is, until its own round adds its key to AUDIT_GATE_ITEMS
     #  CHANGED ON PURPOSE (W3008, merged round G29): Phase 15's build items join the code gate (its key P15); no item of
     #  Phases 14 and 16 does yet, and no P15 activation item (P15.20-P15.23) ever does
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[46]\.|P15\.2[0-3]\b", r)]:
+    #  CHANGED ON PURPOSE (merged round G34, MCP-C01, W2912): Phase 14's build items join the code gate (its key P14:
+    #  P14.1-P14.14 and P14.16, P14.10 by its brief before the audit); no P14 activation item (P14.15, P14.17) ever does
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P16\.|P15\.2[0-3]\b|P14\.1[57]\b", r)]:
         out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
     #  CHANGED ON PURPOSE (G29's landing, FU-2758): an item wholly after launch (P15.15; rounds v2 section 4) is listed
@@ -191903,7 +191907,9 @@ def test_w2903_the_server_starts_only_on_the_owners_dated_row_and_a_grant_of_thi
     assert not grants.revoke(g["id"]) and any(r["id"] == g["id"] for r in grants.read()), "a revoked grant is kept"
     assert M._serve(["--reference", "--grant", g["id"]]) == 2
     #  the grant's own refusals at the terminal
-    for s in ("person:someone", "person", "entity:vsb-XYZ", "entity:../vsb-0123456789", "", None, "platform "):
+    #  CHANGED ON PURPOSE (merged round G34, W2917, MCP-B04): "person" is a scope now (the granting account's own
+    #  records, made only with that person's own proof: test_g34_federation.py); a scope naming another person is not
+    for s in ("person:someone", "entity:vsb-XYZ", "entity:../vsb-0123456789", "", None, "platform "):
         with _g03_pytest.raises(grants.Refused):
             grants.parse_scope(s)
     for d in (0, 31, -1, True):
@@ -194086,7 +194092,10 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
     #  CHANGED ON PURPOSE (G29's landing, FU-2758): the merged plan (S/plan/rounds_v2_merged.md, section 4: after launch)
     #  moved all of P15.15 (OS-04b) after launch, so the key P15 leaves it out; P15.18 and P15.19 stay in it, held by
     #  their briefs before the audit (AUDIT_GATE_PARTS, beside the table, not a second one)
+    #  CHANGED ON PURPOSE (merged round G34, MCP-C01, W2912): the one table gains Phase 14's key (P14.1-P14.14 and
+    #  P14.16; P14.10 held by its brief before the audit, W2917, in AUDIT_GATE_PARTS), never a second table
     assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+                                   "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
     assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
     src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
