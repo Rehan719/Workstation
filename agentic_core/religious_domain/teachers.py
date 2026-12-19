@@ -123,7 +123,7 @@ def onboard(account: str, named_by: str, basis: str) -> Dict[str, Any]:
     no = _ci._adult(acct) or _ci._a_tester(acct)
     if no:
         raise Refusal(403, no)
-    if not any(_same(e, acct) for e in _ci._read()["educators"]):
+    if not _ci._educator(_ci._read(), acct):     # G49 review 1 (FU-2141) - a naming that stands, not one ended
         raise Refusal(409, NOT_THE_EDUCATOR)
 
     def run(d):
@@ -170,16 +170,15 @@ def record_of(user: dict) -> Optional[Dict[str, Any]]:
     if not isinstance(user, dict) or not user.get("username"):
         return None
     rec = next((x for x in _read()["onboarding"] if _same(x, user)), None)
-    if rec is None or not any(_same(e, user) for e in _ci._read()["educators"]):
+    if rec is None or not _ci._educator(_ci._read(), user):    # G49 review 1 (FU-2141) - an ended naming is none
         return None
     return rec
 
 
 def _own_circles(user: dict) -> List[Dict[str, Any]]:
     from agentic_core.religious_domain import circle as _ci
-    d = _ci._read()
-    return [c for c in d["circles"] if c.get("educator") == user.get("username")
-            and str(c.get("educator_id")) == str(user.get("user_id"))]
+    #  G49 review 1 (FU-2141) - the educator's own OPEN circles while their naming stands (a closed circle is none)
+    return _ci.circles_of_educator(_ci._read(), user)
 
 
 def _circle_shown(c: Dict[str, Any], with_facts: bool) -> Dict[str, Any]:

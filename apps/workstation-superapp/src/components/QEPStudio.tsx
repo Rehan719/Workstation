@@ -8,6 +8,7 @@ import { HifzPractice } from './HifzPractice';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)
 import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, here and on the hidden-verse card
 import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself, on this device only (hold H27)
+import { useRecordingShare } from '../lib/circleRecordingShare';   // G49 (FU-2140) - a take shared with the educator
 import { OfflinePackOffer } from './qep/OfflinePackOffer';   // W1776 (M29) - the offline copy (hold H27)
 import { readDeviceHold, HELD, type DeviceHold } from '../lib/deviceHold';   // W1775, W1776 (M29) - the server's answer
 import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4) - the memorisation extras (held)
@@ -96,6 +97,7 @@ export const QEPStudio: React.FC = () => {
   //  recorder handed over (in this tab's memory, sent only at the learner's Send)
   const [scoring, setScoring] = useState<ScoringHold>(SCORING_HELD);
   const [take, setTake] = useState<Blob | null>(null);
+  const shareTake = useRecordingShare();          // G49 (FU-2140) - only where the circle's answer opens the share
 
   const getJson = (url: string, set: (d: any) => void) =>
     fetch(url)
@@ -525,7 +527,7 @@ export const QEPStudio: React.FC = () => {
               )}
               <ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />
               {/* W1775 (M29) - beside the player only: the learner hears themselves; kept in this tab, never sent or scored */}
-              {device.open && <HearYourself key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} words={shownWords} onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} />}
+              {device.open && <HearYourself key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} words={shownWords} onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} onShare={shareTake ?? undefined} />}
               {/* W1951 (P6.16) - beside the recorder, only where the server opens recitation scoring */}
               {device.open && scoring.open && <RecitationScoring key={`rs-${reviewRef}`} verseRef={reviewRef} take={take} hold={scoring} />}
               {/* W640 — a SOURCED translation of the meanings, shown only when asked for, in its own block

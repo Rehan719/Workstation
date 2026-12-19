@@ -13,6 +13,7 @@ import { DashboardNew as Dashboard } from './pages/DashboardNew';
 // (no backend); redundant with /organism + the real cognition pages.
 import { MyWork } from './pages/MyWork';
 import { MyWeek } from './pages/MyWeek';   // W1802 (M18; P5.8 clause 3) - held from the public (hold H07)
+import { ComposedViews } from './pages/ComposedViews';   // merged round G22 (W3318-W3320) - A2UI surfaces, composed
 import { Settings } from './pages/Settings';
 import { Pricing } from './pages/Pricing';                 // W1785 (M34) - the terms from the backend
 // Organism · Heartbeat · Cognition consolidated into one tabbed OrganismHub (§8 living organism).
@@ -182,6 +183,7 @@ function App() {
           <Route path="/dashboard"      element={<Navigate to="/" replace />} />
           <Route path="/my-work"        element={<MyWork />} />
           <Route path="/my-week"        element={<MyWeek />} />
+          <Route path="/composed"       element={<ComposedViews />} />
           <Route path="/organism"       element={<OrganismHub />} />
           <Route path="/heartbeat"      element={<Navigate to="/organism?tab=heartbeat" replace />} />
           <Route path="/cognition"      element={<Navigate to="/organism?tab=cognition" replace />} />

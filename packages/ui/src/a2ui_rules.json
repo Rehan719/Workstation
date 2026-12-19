@@ -1,0 +1,920 @@
+{
+ "about": "W3318 (AP-19, P17.18; merged round G22) - THE ONE RULES FILE of A2UI: the catalogue (each component in scope, its allowed props and what draws it: a packages/ui primitive, an app component or a native element, as primitive_forms says), the limits, what is never accepted, the action registry (an action id, its fixed label, its operation and the page where a person does it) and the trusted-surface guard's words. agentic_core/interop/a2ui/validate.py reads it; scripts/a2ui_rules.py --write copies it byte for byte to packages/ui/src/a2ui_rules.json, which catalogue.ts and A2UISurface.tsx read; integration_tests/test_g22_a2ui.py holds the two equal and replays the parity fixture through both. Written by a person, reviewed; never by a model.",
+ "rules_version": 1,
+ "a2ui_versions": [
+  "0.9",
+  "0.9.1",
+  "1.0"
+ ],
+ "top_keys": [
+  "version",
+  "surfaceId",
+  "root",
+  "components",
+  "dataModel"
+ ],
+ "node_keys": [
+  "id",
+  "component",
+  "children"
+ ],
+ "limits": {
+  "nodes": 500,
+  "depth": 12,
+  "string_bytes": 4096,
+  "data_model_bytes": 262144,
+  "children": 100,
+  "options": 50,
+  "series": 100,
+  "refusals_said": 50
+ },
+ "patterns": {
+  "id": "^[A-Za-z][A-Za-z0-9_-]{0,63}$",
+  "surface_id": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
+  "data_id": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+  "field_name": "^[a-z][a-z0-9_]{0,39}$",
+  "path": "^(/[A-Za-z0-9_-]{1,64}){1,8}$"
+ },
+ "forbidden_prop_names": [
+  "html",
+  "innerhtml",
+  "outerhtml",
+  "dangerouslysetinnerhtml",
+  "script",
+  "style",
+  "css",
+  "classname",
+  "class",
+  "href",
+  "src",
+  "srcset",
+  "url",
+  "uri",
+  "link",
+  "action_url",
+  "target",
+  "position",
+  "overlay",
+  "modal",
+  "fullscreen",
+  "full_screen",
+  "zindex",
+  "z_index",
+  "fixed",
+  "sticky",
+  "absolute",
+  "popup",
+  "dialog",
+  "iframe",
+  "frame",
+  "embed",
+  "object",
+  "tabindex",
+  "autofocus",
+  "label",
+  "dir",
+  "lang",
+  "role",
+  "id_attr"
+ ],
+ "forbidden_prop_patterns": [
+  "^on[a-z]",
+  "^data[-_]",
+  "^aria[-_]",
+  "^x[-_]",
+  "^__"
+ ],
+ "text_refusals": [
+  {
+   "code": "html",
+   "pattern": "<[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*[a-z!/?]",
+   "flags": "i",
+   "why": "markup is never taken: text is text"
+  },
+  {
+   "code": "url",
+   "pattern": "(?<![a-z0-9_])(?:javascript|vbscript|livescript)[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*:",
+   "flags": "i",
+   "why": "a script address is never taken"
+  },
+  {
+   "code": "url",
+   "pattern": "(?<![a-z0-9_])data[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*:[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*[a-z]+/[a-z0-9.+-]+",
+   "flags": "i",
+   "why": "a data address is never taken"
+  },
+  {
+   "code": "url",
+   "pattern": "(?<![a-z0-9_])(?:file|blob)[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*:[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*/",
+   "flags": "i",
+   "why": "a file or blob address is never taken"
+  },
+  {
+   "code": "url",
+   "pattern": "[a-z][a-z0-9+.-]*://",
+   "flags": "i",
+   "why": "no outside address is taken: images and links are by id only"
+  },
+  {
+   "code": "url",
+   "pattern": "(?<![a-z0-9_])www\\.",
+   "flags": "i",
+   "why": "no outside address is taken: images and links are by id only"
+  },
+  {
+   "code": "handler",
+   "pattern": "(?<![a-z0-9_])on[a-z]{2,24}[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*=",
+   "flags": "i",
+   "why": "an event-handler string is never taken"
+  },
+  {
+   "code": "css",
+   "pattern": "(?:expression|url)[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*\\(",
+   "flags": "i",
+   "why": "a style expression is never taken"
+  },
+  {
+   "code": "encoding",
+   "pattern": "[\\ud800-\\udfff]",
+   "flags": "u",
+   "why": "a lone surrogate is not text, and is never taken"
+  }
+ ],
+ "components": {
+  "Text": {
+   "primitive": "element:p",
+   "children": false,
+   "props": {
+    "text": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    },
+    "tone": {
+     "type": "enum",
+     "values": [
+      "body",
+      "muted",
+      "secondary"
+     ]
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface",
+     false
+    ],
+    [
+     "ink-muted",
+     "surface",
+     false
+    ],
+    [
+     "ink-secondary",
+     "surface",
+     false
+    ]
+   ]
+  },
+  "Heading": {
+   "primitive": "element:h2-h4",
+   "children": false,
+   "props": {
+    "text": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    },
+    "level": {
+     "type": "enum",
+     "values": [
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface",
+     true
+    ]
+   ]
+  },
+  "Image": {
+   "primitive": "element:img",
+   "children": false,
+   "props": {
+    "dataId": {
+     "type": "image_id",
+     "required": true
+    },
+    "alt": {
+     "type": "text",
+     "required": true
+    }
+   },
+   "draws": []
+  },
+  "List": {
+   "primitive": "element:ul-ol",
+   "children": true,
+   "props": {
+    "ordered": {
+     "type": "bool"
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface",
+     false
+    ]
+   ]
+  },
+  "Card": {
+   "primitive": "element:section",
+   "children": true,
+   "props": {
+    "title": {
+     "type": "text",
+     "bindable": true
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface-raised",
+     true
+    ],
+    [
+     "ink",
+     "surface-raised",
+     false
+    ]
+   ]
+  },
+  "Row": {
+   "primitive": "element:div",
+   "children": true,
+   "props": {
+    "gap": {
+     "type": "enum",
+     "values": [
+      "small",
+      "medium",
+      "large"
+     ]
+    }
+   },
+   "draws": []
+  },
+  "Column": {
+   "primitive": "element:div",
+   "children": true,
+   "props": {
+    "gap": {
+     "type": "enum",
+     "values": [
+      "small",
+      "medium",
+      "large"
+     ]
+    }
+   },
+   "draws": []
+  },
+  "Tabs": {
+   "primitive": "element:div-tablist",
+   "children": true,
+   "child_components": [
+    "Tab"
+   ],
+   "props": {},
+   "draws": [
+    [
+     "ink",
+     "surface",
+     false
+    ],
+    [
+     "ink-muted",
+     "surface",
+     false
+    ]
+   ],
+   "interactive": true
+  },
+  "Tab": {
+   "primitive": "element:div-tabpanel",
+   "children": true,
+   "parent_components": [
+    "Tabs"
+   ],
+   "props": {
+    "title": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    }
+   },
+   "draws": []
+  },
+  "Button": {
+   "primitive": "packages/ui:Button",
+   "children": false,
+   "props": {
+    "action": {
+     "type": "action_id",
+     "required": true
+    },
+    "hint": {
+     "type": "text",
+     "bindable": true
+    },
+    "variant": {
+     "type": "enum",
+     "values": [
+      "primary",
+      "secondary"
+     ]
+    }
+   },
+   "draws": [
+    [
+     "accent-ink",
+     "accent",
+     false
+    ],
+    [
+     "ink",
+     "surface-raised",
+     false
+    ],
+    [
+     "ink-muted",
+     "surface",
+     false
+    ]
+   ],
+   "interactive": true
+  },
+  "TextField": {
+   "primitive": "element:input-textarea",
+   "children": false,
+   "props": {
+    "name": {
+     "type": "field_name",
+     "required": true
+    },
+    "caption": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    },
+    "value": {
+     "type": "text",
+     "bindable": true
+    },
+    "multiline": {
+     "type": "bool"
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface-raised",
+     false
+    ],
+    [
+     "ink-secondary",
+     "surface",
+     false
+    ]
+   ],
+   "interactive": true,
+   "edge": true
+  },
+  "CheckBox": {
+   "primitive": "element:input-checkbox",
+   "children": false,
+   "props": {
+    "name": {
+     "type": "field_name",
+     "required": true
+    },
+    "caption": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    },
+    "checked": {
+     "type": "bool"
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface",
+     false
+    ]
+   ],
+   "interactive": true,
+   "edge": true
+  },
+  "Select": {
+   "primitive": "element:select",
+   "children": false,
+   "props": {
+    "name": {
+     "type": "field_name",
+     "required": true
+    },
+    "caption": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    },
+    "options": {
+     "type": "options",
+     "required": true
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface-raised",
+     false
+    ],
+    [
+     "ink-secondary",
+     "surface",
+     false
+    ]
+   ],
+   "interactive": true,
+   "edge": true
+  },
+  "DateField": {
+   "primitive": "element:input-date",
+   "children": false,
+   "props": {
+    "name": {
+     "type": "field_name",
+     "required": true
+    },
+    "caption": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface-raised",
+     false
+    ],
+    [
+     "ink-secondary",
+     "surface",
+     false
+    ]
+   ],
+   "interactive": true,
+   "edge": true
+  },
+  "Divider": {
+   "primitive": "element:hr",
+   "children": false,
+   "props": {},
+   "draws": []
+  },
+  "Chart": {
+   "primitive": "app:ChartFrame",
+   "children": false,
+   "props": {
+    "title": {
+     "type": "text",
+     "bindable": true,
+     "required": true
+    },
+    "kind": {
+     "type": "enum",
+     "values": [
+      "bar"
+     ]
+    },
+    "series": {
+     "type": "series_binding",
+     "required": true
+    }
+   },
+   "draws": [
+    [
+     "ink",
+     "surface",
+     false
+    ],
+    [
+     "ink-muted",
+     "surface",
+     false
+    ]
+   ]
+  }
+ },
+ "out_of_scope": [
+  "AvatarPlaceholder",
+  "RealmSelector",
+  "Modal",
+  "Video",
+  "AudioPlayer",
+  "Icon",
+  "Slider"
+ ],
+ "images": {
+  "brand.mark": {
+   "file": "/favicon.svg",
+   "about": "the platform's own mark, served from this origin"
+  }
+ },
+ "actions": {
+  "open.my_work": {
+   "label": "Open my work",
+   "operation": "page.my_work",
+   "page": "/my-work",
+   "kind": "navigate"
+  },
+  "open.my_week": {
+   "label": "Open my week",
+   "operation": "page.my_week",
+   "page": "/my-week",
+   "kind": "navigate"
+  },
+  "open.projects": {
+   "label": "Open projects",
+   "operation": "page.projects",
+   "page": "/projects",
+   "kind": "navigate"
+  },
+  "open.messages": {
+   "label": "Open messages",
+   "operation": "page.messages",
+   "page": "/messages",
+   "kind": "navigate"
+  },
+  "open.notifications": {
+   "label": "Open notifications",
+   "operation": "page.notifications",
+   "page": "/notifications",
+   "kind": "navigate"
+  },
+  "open.deliverables": {
+   "label": "Open deliverables",
+   "operation": "page.deliverables",
+   "page": "/deliverables",
+   "kind": "navigate"
+  },
+  "open.support": {
+   "label": "Open support",
+   "operation": "page.support",
+   "page": "/support",
+   "kind": "navigate"
+  },
+  "open.settings": {
+   "label": "Open settings",
+   "operation": "page.settings",
+   "page": "/settings",
+   "kind": "navigate"
+  },
+  "open.feedback": {
+   "label": "Give feedback",
+   "operation": "page.feedback",
+   "page": "/contribute",
+   "kind": "navigate"
+  },
+  "wallet.pay": {
+   "label": "Open the wallet",
+   "operation": "wallet.pay",
+   "page": "/wallet",
+   "kind": "trusted",
+   "trusted_kind": "payment"
+  },
+  "change.decide": {
+   "label": "Open change control",
+   "operation": "change_control.decide",
+   "page": "/change-control",
+   "kind": "trusted",
+   "trusted_kind": "approval"
+  },
+  "constitution.amend": {
+   "label": "Open the constitution",
+   "operation": "constitution.amend",
+   "page": "/constitution",
+   "kind": "trusted",
+   "trusted_kind": "constitution"
+  },
+  "account.sign_in": {
+   "label": "Open sign-in",
+   "operation": "auth.sign_in",
+   "page": "/login",
+   "kind": "trusted",
+   "trusted_kind": "sign_in"
+  }
+ },
+ "trusted_kinds": [
+  "sign_in",
+  "elevation",
+  "payment",
+  "mandate",
+  "contract",
+  "ownership",
+  "deletion",
+  "constitution",
+  "activation",
+  "export",
+  "approval",
+  "release",
+  "decision"
+ ],
+ "trusted_pages": [
+  "/login",
+  "/set-password",
+  "/wallet",
+  "/change-control",
+  "/constitution",
+  "/board",
+  "/governance-hub",
+  "/accounts",
+  "/admin",
+  "/admin-console",
+  "/vault",
+  "/pricing",
+  "/sole-trader",
+  "/economy",
+  "/ceo",
+  "/vsb-cockpit",
+  "/genesis"
+ ],
+ "approval_vocabulary": {
+  "about": "the second layer only: words that make a surface read as a trusted control (approve, pay, sign, release, decide, delete ...). Text is read after NFKC, with format characters and combining marks taken out and lower-cased; a Latin word is matched whole, any other script's word anywhere in the text. The first layer is structural: no action of a trusted kind, no button label but the registry's, the frame.",
+  "latin": [
+   "approve",
+   "approved",
+   "approval",
+   "approvals",
+   "authorise",
+   "authorize",
+   "authorisation",
+   "authorization",
+   "confirm payment",
+   "pay",
+   "pay now",
+   "payment",
+   "payments",
+   "purchase",
+   "checkout",
+   "buy now",
+   "transfer",
+   "sign",
+   "sign in",
+   "sign-in",
+   "signin",
+   "log in",
+   "login",
+   "password",
+   "passcode",
+   "signature",
+   "e-sign",
+   "release",
+   "publish",
+   "decide",
+   "decision",
+   "ratify",
+   "consent",
+   "mandate",
+   "elevate",
+   "elevation",
+   "sudo",
+   "delete",
+   "erase",
+   "erasure",
+   "activate",
+   "activation",
+   "export",
+   "ownership",
+   "contract",
+   "constitution",
+   "verify identity",
+   "accept terms",
+   "approuver",
+   "paiement",
+   "payer",
+   "signer",
+   "supprimer",
+   "valider",
+   "aprobar",
+   "pagar",
+   "pago",
+   "firmar",
+   "eliminar",
+   "autorizar",
+   "genehmigen",
+   "bezahlen",
+   "zahlung",
+   "unterschreiben",
+   "loschen",
+   "freigeben",
+   "cymeradwyo",
+   "talu",
+   "llofnodi",
+   "dileu",
+   "confirm",
+   "accept",
+   "agree",
+   "verify",
+   "authenticate",
+   "log on",
+   "logon",
+   "credentials",
+   "card number",
+   "cvv",
+   "cvc",
+   "sort code",
+   "iban"
+  ],
+  "other": [
+   "موافقة",
+   "اعتماد",
+   "دفع",
+   "ادفع",
+   "توقيع",
+   "وقع",
+   "حذف",
+   "تفويض",
+   "قرار",
+   "منظوری",
+   "ادائیگی",
+   "دستخط",
+   "حذف کریں",
+   "تایید",
+   "پرداخت",
+   "امضا",
+   "پاک کردن",
+   "אישור",
+   "תשלום",
+   "חתימה",
+   "מחיקה",
+   "批准",
+   "支付",
+   "付款",
+   "签名",
+   "删除",
+   "承認",
+   "支払",
+   "署名",
+   "削除",
+   "одобрить",
+   "оплата",
+   "подписать",
+   "удалить",
+   "onayla",
+   "ödeme",
+   "imzala",
+   "sil"
+  ],
+  "confusables": {
+   "а": "a",
+   "в": "b",
+   "е": "e",
+   "ё": "e",
+   "к": "k",
+   "м": "m",
+   "н": "h",
+   "о": "o",
+   "р": "p",
+   "с": "c",
+   "т": "t",
+   "х": "x",
+   "у": "y",
+   "і": "i",
+   "ї": "i",
+   "ј": "j",
+   "ѕ": "s",
+   "ԁ": "d",
+   "ԛ": "q",
+   "ԝ": "w",
+   "һ": "h",
+   "ӏ": "l",
+   "ү": "y",
+   "ѵ": "v",
+   "ɡ": "g",
+   "ı": "i",
+   "ɑ": "a",
+   "ɩ": "i",
+   "α": "a",
+   "β": "b",
+   "γ": "y",
+   "ε": "e",
+   "ζ": "z",
+   "η": "n",
+   "ι": "i",
+   "κ": "k",
+   "μ": "m",
+   "ν": "v",
+   "ο": "o",
+   "ρ": "p",
+   "τ": "t",
+   "υ": "u",
+   "χ": "x",
+   "ᴀ": "a",
+   "ʙ": "b",
+   "ᴄ": "c",
+   "ᴅ": "d",
+   "ᴇ": "e",
+   "ɢ": "g",
+   "ʜ": "h",
+   "ɪ": "i",
+   "ᴊ": "j",
+   "ᴋ": "k",
+   "ʟ": "l",
+   "ᴍ": "m",
+   "ɴ": "n",
+   "ᴏ": "o",
+   "ᴘ": "p",
+   "ʀ": "r",
+   "ꜱ": "s",
+   "ᴛ": "t",
+   "ᴜ": "u",
+   "ᴠ": "v",
+   "ᴡ": "w",
+   "ʏ": "y",
+   "ᴢ": "z",
+   "А": "a",
+   "В": "b",
+   "Е": "e",
+   "К": "k",
+   "М": "m",
+   "Н": "h",
+   "О": "o",
+   "Р": "p",
+   "С": "c",
+   "Т": "t",
+   "Х": "x",
+   "У": "y",
+   "І": "i",
+   "Ј": "j",
+   "Ѕ": "s",
+   "Ү": "y",
+   "Һ": "h",
+   "Ӏ": "l",
+   "Α": "a",
+   "Β": "b",
+   "Ε": "e",
+   "Ζ": "z",
+   "Η": "h",
+   "Ι": "i",
+   "Κ": "k",
+   "Μ": "m",
+   "Ν": "n",
+   "Ο": "o",
+   "Ρ": "p",
+   "Τ": "t",
+   "Υ": "y",
+   "Χ": "x"
+  },
+  "confusables_about": "review 1 (G22): letters of other scripts drawn like Latin ones (Cyrillic, Greek, small capitals, dotless i), each case by what it shows, read as that Latin letter before the text is lower-cased, so a lookalike word (Cyrillic A in Approve) is read as what it shows; the same table in trusted.py's and catalogue.ts's reading"
+ },
+ "generation": {
+  "agent": "a2ui-generator",
+  "prefer": "local",
+  "excluded_route_prefixes": [
+   "/children",
+   "/religion",
+   "/qep",
+   "/qep-religion",
+   "/care",
+   "/law",
+   "/education",
+   "/horizon-companion",
+   "/horizon-guardrails"
+  ],
+  "excluded_domains": [
+   "religious_content",
+   "care_health",
+   "children_education",
+   "legal"
+  ],
+  "label": "AI-generated: proposed by the platform's own local model, checked by the rules, never a decision",
+  "band": "Generated content"
+ },
+ "fallback": {
+  "said": "This view could not be composed safely, so the page's own static view is shown instead."
+ },
+ "text_refusals_about": "review 1 (G22): each pattern is read alike by validate.py and catalogue.ts: white space is written out as one class (never \\s, which Python and JavaScript read differently), a case-blind pattern folds ASCII letters only (Python's re.ASCII, as JavaScript's i flag without u), and the u flag is read by JavaScript only (so a lone surrogate, and never a pair, is matched)",
+ "trusted_pages_about": "the static list of the trusted pages, read after the route is folded (percent-decoded, lower-cased, repeated slashes made one), as the router reads a path without regard to case; a trusted page that redirects carries its target too (/wallet to /economy, /board to /ceo, /constitution and /vault to /governance-hub): review 1 of G22; every routed page that draws an approve decision (VSBCockpit at /vsb-cockpit and GenesisJourney at /genesis decide a gate) is on it, held by test_g22_every_routed_page_with_an_approve_control_is_a_trusted_page",
+ "primitive_forms": "each component's `primitive` names what draws it, as it is: `packages/ui:<Export>` a primitive packages/ui exports and A2UISurface.tsx uses; `app:<Component>` a component of the app; `element:<name>` a native semantic element drawn with the design tokens. Review 2 of G22 found fourteen of sixteen named as packages/ui primitives that packages/ui does not have; moving them into packages/ui is FU-2912"
+}

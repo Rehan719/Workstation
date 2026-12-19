@@ -226,6 +226,35 @@ _REPO_TERMS = ("## Terms\n"
                "entity repository are a question for a solicitor, not yet answered.\n")
 
 
+#  W1924 (merged round G55; P6.13 clause 3) - THE ENTITY'S OUTPUTS BY KIND. Product, service and platform are output
+#  kinds of an entity's repository (OUTPUTS.md), beside the documents: each kind lists the entity's own deliverables
+#  of that type, read from the deliverables store by this entity's id, and a kind with none says so; nothing is
+#  composed here. A store that cannot be read is said, never shown as an entity with no outputs.
+OUTPUT_KINDS = ("product", "service", "platform")
+
+
+def _outputs_md(vsb: dict) -> str:
+    head = (f"# Outputs - {vsb.get('name') or vsb.get('vsb_id')}\n\nThe entity's outputs by kind: product, service "
+            "and platform. Each line is one of this entity's own deliverables of that kind, as recorded; a kind with "
+            "none says so. Nothing in this file was composed for it.\n\n")
+    try:
+        from agentic_core.api.deliverables import _load as _dl_load1924
+        rows = [d for d in _dl_load1924() if isinstance(d, dict) and d.get("vsb_id") == vsb.get("vsb_id")]
+    except Exception as exc:                     # noqa: BLE001 - said in the file, never read as "none"
+        return head + (f"_The deliverables could not be read ({type(exc).__name__}), so this entity's outputs are "
+                       "NOT shown here; this is not a statement that it has none._\n")
+    out = [head]
+    for kind in OUTPUT_KINDS:
+        mine = [d for d in rows if d.get("type") == kind]
+        out.append(f"## {kind.title()}\n")
+        out.extend(f"- {str(d.get('title') or 'untitled')[:200]} (deliverable `{d.get('id')}`, made "
+                   f"{d.get('created_at') or 'at a time not recorded'})\n" for d in mine[-20:])
+        if not mine:
+            out.append(f"_No {kind} has been produced for this entity._\n")
+        out.append("\n")
+    return "".join(out)
+
+
 def _build_repo_files(vsb: dict) -> dict:
     """Build the bespoke repo file-set (path -> content) from REAL VSB entity data."""
     name = vsb.get("name") or vsb.get("vsb_id")
@@ -254,6 +283,7 @@ def _build_repo_files(vsb: dict) -> dict:
         "- `IDENTITY.md` · `genome.json` — genome / identity\n"
         "- `BUSINESS_PLAN.md` — " + "{BP_SECTIONS}" + "\n"
         "- `ORGANISATION.md` — Chief → Board → AI CEO → C-Suite → CoE → Build-to-Order\n"
+        "- `OUTPUTS.md` — the entity's outputs by kind: product, service and platform (W1924)\n"
         "- `resources/cascades.json` — native AI-swarm cascades (reconfigurable, re-runnable)\n"
         "- `compliance/QUALITY.md` — live compliance + quality record (see `manifest.json`)\n"
         #  W635 (FU-578) - said where the reader is sent: the download does not carry these two
@@ -405,6 +435,7 @@ def _build_repo_files(vsb: dict) -> dict:
                             f"## Board\n```json\n{json.dumps(vsb.get('board') or {}, indent=2)}\n```\n")
     f["resources/cascades.json"] = json.dumps({"native_swarm": vsb.get("native_swarm"),
                                                "swarm_config": vsb.get("swarm_config")}, indent=2)[:6000]
+    f["OUTPUTS.md"] = _outputs_md(vsb)                    # W1924 (G55) - product, service and platform
     f["compliance/QUALITY.md"] = ("# Compliance & Quality Record\n\nThe living QMS quality record (gate · "
                                   "§10 bar · §11 compliance verdicts · document-control hash) for this "
                                   "repository is in `manifest.json` → `quality_assurance`.\n")
@@ -719,7 +750,7 @@ _PART_SAYS = {
     "unknown": "not written by Workstation's generators, so what it is is not known",
 }
 _LAYOUT_FILES = ("README.md", "ORGANISATION.md", "OPERATIONS.md", "EVIDENCE.md", "resources/cascades.json",
-                 "RUN.md")   # W938 (P5.4)
+                 "RUN.md", "OUTPUTS.md")   # W938 (P5.4); W1924 (G55) - the outputs by kind
 #  W938 (P5.4) - WHAT EACH SURFACE IS, WHERE IT OPENS, AND A WORD ON HOW. One static server from the repository's
 #  folder serves all three, so the links between them resolve.
 _RUN_PORT = 8000

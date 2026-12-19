@@ -630,6 +630,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     FILE --sha256 HEX --commit COMMIT --source-path PATH`, then `check`) and install the four SDK environments into
     their own worker sites, re-pinning each lock with `scripts/worker_lock.py`. Default if you say nothing: every
     schema stays pending and everything that needs one refuses.
+  - FU-2868 (G22, W3318): at a sitting, vendor A2UI 1.0's eleven schema files one by one (`python
+    scripts/protocol_register.py vendor A2UI FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH`, NAME
+    its name in agentic_core/interop/schemas/a2ui/1.0/, every file from one commit), then `check`. Default if you say
+    nothing: A2UI's schema stays pending; the surfaces keep to the catalogue's own rules.
+  - FU-2910 (G22, W3318): a2ui-agent-sdk 0.14.0 publishes no licence, so G22 removed its pin (and a2ui-a2a's, which
+    needs it), as you ruled on 18 December. Re-pin it at a sitting only if a release publishes a licence. Default if
+    you say nothing: no A2UI SDK is installed, and the hand-written stand-in is the only reader.
   - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
@@ -663,6 +670,15 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     Bahasa shows English, coverage stated as none.
   - FU-2893 (G48, W1910): rule whether counts are a dated snapshot or carry noise. Default if you say nothing:
     rounding and the minimum group size only.
+  - FU-2913 (G55, W1923): the web page fetched by its address is built off; rule whether DESCRIBE_WEB_FETCH is turned
+    on, and where. Default if you say nothing: off; a saved page is attached instead.
+  - FU-2914 (G55, W1923): install whisper.cpp and a licensed model on the worker (WS_WHISPER_MODEL) for a recording's
+    words and the AI CEO chat's voice. Default if you say nothing: "not installed", no words written.
+  - FU-2916 (G55, W1923): name and install a licensed local vision model for a video's pictures. Default if you say
+    nothing: the pictures stay said as not read.
+    Ruled on 2026-12-04 under your standing instruction (recorded by G55): FU-2913 off until public release, a
+    privacy-facts row first; FU-2914 your install at the next laptop sitting (whisper.cpp, an MIT base or small model,
+    WS_WHISPER_MODEL); FU-2916 not read for now, Florence-2 (MIT) a later candidate.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

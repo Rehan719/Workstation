@@ -554,6 +554,9 @@ app.include_router(child_mode_api.router, dependencies=[_Depends(_get_current_us
 #  G47 (W1903, P6.2 clause 4) - settings from what an adult states (age band, role, skill, preference), held (H57)
 from agentic_core.api import stated_settings as stated_settings_api
 app.include_router(stated_settings_api.router, dependencies=[_Depends(_get_current_user)])
+#  G55 (W1923, P6.13 clauses 1-2) - Describe in every medium and the AI CEO chat by voice: signed-in, nothing kept
+from agentic_core.api import describe as describe_api
+app.include_router(describe_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 45. IDBO Nervous System (signal routing, reflex arcs, arousal state)
 from agentic_core.organism import nervous as nervous_api
@@ -855,6 +858,12 @@ from agentic_core.api import agent_commerce as agent_commerce_api
 app.include_router(agent_commerce_api.router, dependencies=[_Depends(_get_current_user)])
 from agentic_core.api import ap2_surface as ap2_surface_api
 app.include_router(ap2_surface_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  Merged round G22 (W3318-W3320; P17.18-P17.20) - A2UI surfaces for the platform's own pages: the composition cascade
+#  (a page's link, a reviewed template, local generation through the gateway when asked, a composition, the static
+#  fallback), each surface validated with the trusted-surface guard; a button's action opens a page, nothing executes
+from agentic_core.api import a2ui as a2ui_api
+app.include_router(a2ui_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 

@@ -1,7 +1,13 @@
 # locks/worker/a2ui.txt - a worker environment of the one set (integration I4), written alone by
 # scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
-# status: pinned
+# status: pending
 # modules: a2ui
-# for: AP-02 (W3301; P17.2), the oracle of AP-19 to AP-21 (G22)
-a2ui-agent-sdk==0.14.0 ; record-sha256=198ce1adb1c6d2d534a8de3304ea69df9250039d8babb888ce7ee5cf13a9afda
-a2ui-a2a==0.5.0 ; record-sha256=18b5321db2288bdd21f3c1cdb1e84d605505745caf5d650f60705b68a6b5a3c4
+# for: AP-02 (W3301; P17.2): none now. Its pins were removed by merged round G22 on the Owner's ruling of 2026-12-18
+# why: the Owner's ruling of 2026-12-18 (item 5, FU-2864): a2ui-agent-sdk's published licence was checked at G22 (the
+# package index's record for 0.14.0, its wheel and its source archive, read 2026-12-19): no licence field, no licence
+# expression, no licence classifier and no licence file, so no licence is published and its pin is removed.
+# a2ui-a2a 0.5.0 (Apache-2.0 on its record) requires a2ui-agent-sdk, so its pin goes with it. Nothing is installed for
+# A2UI and nothing is fetched; the product keeps its hand-written stand-in (agentic_core/interop/a2ui/), and this lock stays,
+# pending, so the a2ui module is still refused in the product's process (ext_runner.refused_modules)
+# pending: a2ui-agent-sdk
+# pending: a2ui-a2a

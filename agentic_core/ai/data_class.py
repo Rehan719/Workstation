@@ -1156,6 +1156,12 @@ NEEDS_NO_CLASS: Dict[tuple, str] = {
         SENDS_NO_PERSONS_MATERIAL + " (an incident's record: service ids, failure classes, counts and record ids, "
         "quoted; never a ticket's words); and the Owner's ruling MQ12 of 4 Dec 2026 keeps ATS's model assistance "
         "native only: incident data (incident_data) never leaves the platform"),
+    #  merged round G22 (W3320, AP-21) - A2UI generation: the prompt is the catalogue's names, the registry's action ids
+    #  and the platform's own words for the page section and the realm; it is refused before any call on the
+    #  children's, religion, care, law, education and trusted pages, for a child's account and for a kept entity
+    ("agentic_core/interop/a2ui/generate.py", "_ask"): (
+        SENDS_NO_PERSONS_MATERIAL + " (the A2UI catalogue, the action registry's ids and the page section's title in "
+        "the platform's own words; never a record, a name or anything a person typed); and generation is local only"),
     ("agentic_core/api/refine.py", "refine"): (
         "kept by W1708 (test_w1708: no refine sends anything outside): its draft may be any tool's output (a Care or "
         "Religion tool's, or a Law tool's composed from the legal matter) and does not say which, so it is not "

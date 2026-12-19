@@ -185,3 +185,76 @@ async def qep_circle_event_mark(event_id: str, request: Request, user: dict | No
     b = await _body(request, ("learner", "criterion", "mark"))
     return {**_do(_comp.enter_mark, who, event_id, b.get("learner"), b.get("criterion"), b.get("mark")),
             "basis": "kept as what you entered, under your name; the platform adds the judges' marks and ranks nobody"}
+
+
+# ── G49 (W1909, P6.5 clauses 1 and 3): lessons and quizzes assigned, announcements, written feedback; the board ──────
+def _coursework_who(user) -> dict:
+    """The teaching circle's gate (H28: the public 423, a child 403) before anything is read."""
+    return _do(_ci.caller, user if isinstance(user, dict) else None)
+
+
+@router.get("/circle/coursework", dependencies=_ASKS)
+async def qep_circle_coursework(circle_id: str | None = None, user: dict | None = Depends(get_current_user)):
+    """W1909 - the educator's own circle (named, else the first) or the learner's own: lessons and quizzes assigned,
+    announcements and written feedback."""
+    from agentic_core.religious_domain.circle_extras import coursework as _cw
+    who = _coursework_who(user)
+    return _do(_cw.view, who, circle_id)
+
+
+@router.post("/circle/lesson-assignments", dependencies=_ASKS)
+async def qep_circle_lesson_assign(request: Request, user: dict | None = Depends(get_current_user)):
+    """W1909 - the educator assigns a shown lesson, or its shown quiz, to a learner of their own circle."""
+    from agentic_core.religious_domain.circle_extras import coursework as _cw
+    who = _coursework_who(user)
+    b = await _body(request, ("learner", "lesson", "quiz", "instruction"))
+    a = _do(_cw.assign_lesson, who, b.get("learner"), b.get("lesson"), b.get("quiz", False), b.get("instruction"))
+    return {"lesson_assignment": _cw._la_shown(a, False), "basis": _ci.FACTS_BASIS}
+
+
+@router.post("/circle/lesson-assignments/{lesson_assignment_id}/done", dependencies=_ASKS)
+async def qep_circle_lesson_done(lesson_assignment_id: str, user: dict | None = Depends(get_current_user)):
+    """W1909 - the learner marks their own lesson or quiz assignment done (a dated fact)."""
+    from agentic_core.religious_domain.circle_extras import coursework as _cw
+    who = _coursework_who(user)
+    return {"lesson_assignment": _cw._la_shown(_do(_cw.mark_done, who, lesson_assignment_id), True),
+            "basis": _ci.FACTS_BASIS}
+
+
+@router.post("/circle/announcements", dependencies=_ASKS)
+async def qep_circle_announce(request: Request, user: dict | None = Depends(get_current_user)):
+    """W1909 - the educator posts an announcement, in their own words, to one of their own circles."""
+    from agentic_core.religious_domain.circle_extras import coursework as _cw
+    who = _coursework_who(user)
+    b = await _body(request, ("text", "circle"))
+    x = _do(_cw.announce, who, b.get("text"), b.get("circle"))
+    return {"announcement": {k: x[k] for k in ("id", "text", "posted_on")},
+            "basis": "read by this circle's learners only, in your own words"}
+
+
+@router.post("/circle/shares/{share_id}/feedback", dependencies=_ASKS)
+async def qep_circle_feedback(share_id: str, request: Request, user: dict | None = Depends(get_current_user)):
+    """W1909 - the educator's written feedback on one share made with them (never a grade or a score)."""
+    from agentic_core.religious_domain.circle_extras import coursework as _cw
+    who = _coursework_who(user)
+    b = await _body(request, ("text",))
+    return {"feedback": _cw._fb_shown(_do(_cw.write_feedback, who, share_id, b.get("text"))),
+            "basis": _cw.FEEDBACK_BASIS}
+
+
+@router.get("/circle/board", dependencies=_ASKS)
+async def qep_circle_board(user: dict | None = Depends(get_current_user)):
+    """W1909 (clause 3, hold H12; X3) - the caller's own circle's effort board: its educator's, or a learner's who
+    chose to be on it; adults only, never a child."""
+    from agentic_core.religious_domain.circle_extras import board as _board
+    who = _do(_board.caller, user if isinstance(user, dict) else None)
+    return _do(_board.view, who)
+
+
+@router.post("/circle/board", dependencies=_ASKS)
+async def qep_circle_board_choose(request: Request, user: dict | None = Depends(get_current_user)):
+    """W1909 (H12) - a learner chooses to be on their circle's board ({"on": true}) or leaves it ({"on": false})."""
+    from agentic_core.religious_domain.circle_extras import board as _board
+    who = _do(_board.caller, user if isinstance(user, dict) else None)
+    b = await _body(request, ("on",))
+    return {**_do(_board.choose, who, b.get("on")), "basis": "your own choice: off unless you choose it, off at once"}

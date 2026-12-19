@@ -55,7 +55,8 @@ EXPLANATION_SURFACE = "qep-lesson-explanation"
 DRAFT, IN_REVIEW = "draft", "in_review"
 COMMAND = "the Owner's command on the machine (authored_lessons.store name-author)"
 ID_RE = re.compile(r"L-[0-9a-f]{12}")
-KEY_RE = re.compile(r"(lesson|explanation):(L-[0-9a-f]{12})(?:\.([0-9a-z:-]{3,24}))?:v([0-9]{1,4})")
+#  G49 (W1907, P6.3 clause 4) - and a lesson's quiz, quiz:<id>:v<n>, decided through the same gate (quiz.py)
+KEY_RE = re.compile(r"(lesson|explanation|quiz):(L-[0-9a-f]{12})(?:\.([0-9a-z:-]{3,24}))?:v([0-9]{1,4})")
 MOST = {"track": 80, "objective": 300, "tradition": 120, "body": 6000,
         "activity": 300, "example": 1500}                 # W1906 - the player's activity and worked example
 #  W1906 (P6.3 clause 3) - the lesson player's parts, each optional: an activity, a worked example (English), the
@@ -564,7 +565,7 @@ def parse_key(content_key: str) -> Optional[Tuple[str, str, Optional[str], int]]
     if not m:
         return None
     kind, lid, ref, n = m.group(1), m.group(2), m.group(3), int(m.group(4))
-    if (kind == "lesson") != (ref is None):
+    if (kind in ("lesson", "quiz")) != (ref is None):          # G49 - a quiz is keyed by its lesson alone
         return None
     return kind, lid, ref, n
 
@@ -581,6 +582,10 @@ def _version_of(content_key: str) -> Tuple[Optional[Dict[str, Any]], Optional[Di
     if kind == "lesson":
         v = next((x for x in rec.get("versions", []) if x.get("version") == n), None)
         return rec, v, (review_text(rec, v) if v else None)
+    if kind == "quiz":                                  # G49 (W1907) - the lesson's quiz, its versions kept here
+        from agentic_core.religious_domain.authored_lessons import quiz as _qz
+        v = next((x for x in (rec.get("quiz") or {}).get("versions", []) if x.get("version") == n), None)
+        return rec, v, (_qz.quiz_text(rec, v) if v else None)
     ex = (rec.get("explanations") or {}).get(ref)
     v = next((x for x in (ex or {}).get("versions", []) if x.get("version") == n), None)
     return rec, v, (explanation_text(rec, ex, v) if v else None)
@@ -663,6 +668,10 @@ def decisions(rec: Dict[str, Any], to_author: bool = True) -> List[Dict[str, Any
         for v in ex.get("versions", []):
             for d in sr.decisions_of(explanation_key(rec["id"], ref, v["version"])):
                 out.append({"of": f"explanation of {ref}, version {v['version']}", **_told(d, to_author)})
+    from agentic_core.religious_domain.authored_lessons import quiz as _qz          # G49 (W1907) - and its quiz
+    for v in (rec.get("quiz") or {}).get("versions", []):
+        for d in sr.decisions_of(_qz.quiz_key(rec["id"], v["version"])):
+            out.append({"of": f"quiz, version {v['version']}", **_told(d, to_author)})
     return out
 
 
@@ -787,7 +796,20 @@ def erase_person(name: str) -> int:
                         withdraw.append(k)
                 if ev:
                     exs[ref] = {**ex, "versions": ev}
-            if not kept and not exs:
+            from agentic_core.religious_domain.authored_lessons import quiz as _qz      # G49 (W1907) - its quiz too
+            qv = []
+            for v in (rec.get("quiz") or {}).get("versions", []):
+                k = _qz.quiz_key(rec["id"], v["version"])
+                if v.get("state") == IN_REVIEW and _ever_shown(k):
+                    qv.append(v)
+                else:
+                    n += 1
+                    withdraw.append(k)
+            if qv:
+                rec["quiz"] = {"versions": qv}
+            else:
+                rec.pop("quiz", None)
+            if not kept and not exs and not qv:
                 p.unlink()
                 continue
             rec.update(versions=kept, explanations=exs, author=None, author_id=None, author_shown=FORMER_AUTHOR,

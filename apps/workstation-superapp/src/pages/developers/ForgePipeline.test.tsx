@@ -89,6 +89,16 @@ describe('ForgePipeline, rendered against the forge routes\' own answers', () =>
     }
   });
 
+  //  G55 (W1927, P6.14 clause 2) - each facility says its own procedure, or that it has none, as the route says
+  it('each facility says whether it has a procedure of its own, from the facilities register', async () => {
+    serve();
+    mount();
+    const said = await screen.findAllByTestId('forge-facility-procedure');
+    expect(said.map(p => p.textContent)).toEqual(captured.resources.resources.map((r: any) => r.facility.procedure.kind === 'own'
+      ? `Its own procedure, when ${r.facility.procedure.applies_when}.` : 'No procedure of its own: a prompt to the serving resource.'));
+    expect(said.filter(p => p.textContent?.startsWith('Its own procedure')).length).toBe(1);
+  });
+
   it('a key its stage does not declare is said to be sent as typed, and a line with no = is said not to be sent', async () => {
     serve();
     mount();

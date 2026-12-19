@@ -122,6 +122,8 @@ export const NAV: NavEntry[] = [
   page('my-work',        '/my-work',      'My Work',            'home', FolderOpen),
   detail('my-week',      '/my-week',      'My week',            'home', FolderOpen,
     FINDER + 'held until the solicitor reads the DPIA (H07); it opens for review accounts', { hold: H07 }),   // W1802 (M18)
+  detail('composed',     '/composed',     'Composed views',     'home', LayoutDashboard,
+    FINDER + 'the A2UI surfaces the platform composes (merged round G22): a view of the catalogue, not a destination'),
   //  Work and organisation
   page('projects',       '/projects',     'Projects',           'work', Folders),
   page('deliverables',   '/deliverables', 'Deliverables',       'work', FileText),

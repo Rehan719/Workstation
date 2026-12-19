@@ -401,3 +401,39 @@ async def optimise_model(req: OptimiseRequest, user: dict | None = Depends(get_c
         "level": LEVEL, "level_basis": LEVEL_BASIS,                       # F03 (W1972)
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+
+
+#  W1925 (merged round G55; P6.14 clause 1; P12.3 clause 2's "executable model") - A STAGE-2 RUN ON A TWIN. The twin
+#  above is "descriptive"; a run of a DECLARED model (agentic_core/simulation/stage2.py: stated assumptions and
+#  quantities in the one restricted grammar) is the level "executable model", and every figure it gives is labelled
+#  "modelled". With a model_id the run is kept on that twin (its digest, figures and checks; the caller's own twin only,
+#  another's answered as an id that names no twin); without one nothing is kept. Nothing is committed: a person decides.
+STAGE2_LEVEL_BASIS = ("executable model: worked out by arithmetic from a declared model's stated assumptions; every "
+                      "figure is MODELLED, not measured, observed or forecast, and nothing is committed")
+
+
+class Stage2Request(BaseModel):
+    model: dict
+    model_id: str | None = None
+
+
+@router.post("/stage2")
+async def run_stage2(req: Stage2Request, user: dict | None = Depends(get_current_user)):
+    from agentic_core.simulation import stage2
+    twin = _require_twin_access(req.model_id, user if isinstance(user, dict) else None) if req.model_id else None
+    import asyncio as _aio_s2r1
+    try:
+        #  review 1 (G55): off the event loop - a run inside MAX_WORK takes seconds
+        rec = await _aio_s2r1.to_thread(stage2.run, req.model)
+    except stage2.Refused as e:
+        raise HTTPException(status_code=422, detail=f"the stage-2 model was not run: {e}") from None
+    if twin is not None:
+        twin.setdefault("stage2_runs", []).append({
+            "model_digest": rec["model_digest"], "figures": rec["figures"], "checks": rec["checks"],
+            "label": rec["label"], "level": stage2.LEVEL,
+            "run_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        twin["stage2_runs"] = twin["stage2_runs"][-20:]
+        _save_twin(twin)
+        biobus.fire_signal("cognitive", "twin.stage2", f"twin {req.model_id}", 0.5)     # the id only (F03)
+    return {**rec, "model_id": req.model_id, "kept_on_twin": twin is not None, "level_basis": STAGE2_LEVEL_BASIS,
+            "summary": stage2.summary(rec)}

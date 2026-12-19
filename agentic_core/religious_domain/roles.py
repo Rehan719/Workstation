@@ -91,6 +91,9 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/memorisation/plan/{{uid}}/import": "learner_record",
     f"GET {_Q}/memorisation/plan/{{uid}}/imported": "learner_record",
     f"GET {_Q}/memorisation/tips": ("platform", {"tips": "scholar_approved"}),
+    #  G49 (X4, P6.4 clause 5) - the adult's own opt-in streak (hold H62)
+    f"GET {_Q}/memorisation/streak/{{uid}}": "learner_record",
+    f"POST {_Q}/memorisation/streak/{{uid}}": "learner_record",
     #  W1918 (P6.9) - immersive learning (religious_domain/immersive), held: a letter's teaching only as a scholar on the
     #  roster approved it; the palace is the learner's own record, its verses the verified dataset's bytes at their ids
     f"GET {_Q}/immersive": "platform",
@@ -141,6 +144,20 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"DELETE {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"POST {_Q}/circle/events/{{event_id}}/marks": "platform",
+    #  G49 (W1909, P6.5 clauses 1 and 3): lessons and quizzes assigned, announcements, written feedback; the board
+    f"GET {_Q}/circle/coursework": ("learner_record", {"announcements": "educator_words", "feedback": "educator_words",
+                                                       "lesson_assignments": "learner_record"}),
+    f"POST {_Q}/circle/lesson-assignments": ("platform", {"lesson_assignment": "learner_record"}),
+    f"POST {_Q}/circle/lesson-assignments/{{lesson_assignment_id}}/done": "learner_record",
+    f"POST {_Q}/circle/announcements": ("platform", {"announcement": "educator_words"}),
+    f"POST {_Q}/circle/shares/{{share_id}}/feedback": ("platform", {"feedback": "educator_words"}),
+    f"GET {_Q}/circle/board": "platform",
+    f"POST {_Q}/circle/board": "learner_record",
+    #  G49 (W1907, P6.3 clauses 4 and 8): a lesson's quiz (the versioned gate) and the learner's own badges
+    f"POST {_Q}/quiz-authoring/{{qep_lesson_id}}": ("platform", {"lesson": "author_words"}),
+    f"GET {_Q}/lesson-quizzes/{{qep_lesson_id}}": ("platform", {"quiz": "scholar_approved", "draft": "author_words"}),
+    f"POST {_Q}/lesson-quizzes/{{qep_lesson_id}}/answers": "platform",
+    f"GET {_Q}/badges": "learner_record",
     #  W1905 (P6.3 clauses 1 and 6): a named author's lessons and explanations, and a learner's requests (held)
     f"GET {_Q}/authoring": ("platform", {"lessons": "author_words"}),
     f"POST {_Q}/authoring/lessons": ("platform", {"lesson": "author_words"}),

@@ -23,7 +23,7 @@ call: the four intelligence pipelines and the CEO surfaces call the gateway dire
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -167,6 +167,8 @@ class CascadeRequest(BaseModel):
     domain: str = "general"
     context: str = ""
     include_mjm: bool = True
+    #  W1925 (G55) - a stage-2 model of the plan's stated assumptions, worked out before any commitment
+    model: Optional[dict] = None
 
 
 @router.post("/cascade")
@@ -218,6 +220,8 @@ async def run_cascade(req: CascadeRequest):
             + ("; the cascade reported no engine list, so this count is 0 and means NOT RECORDED rather "
                "than none ran" if not ((cascade_result or {}).get("engines_ran")) else "")),
         "engines_compute": False,
+        #  W1925 (G55; P6.14 clause 1) - the cascade's "model before commit": modelled figures, labelled, nothing committed
+        "model_before_commit": (await _cascade.model_before_commit(req.model)) if req.model is not None else None,
         "elapsed_seconds": elapsed,
         "status": "complete",
     }

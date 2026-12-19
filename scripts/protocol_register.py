@@ -2,6 +2,7 @@
 
     python scripts/protocol_register.py check
     python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH [--index N]
+    python scripts/protocol_register.py vendor NS FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH
 
 `check` reads docs/PROTOCOL_REGISTER.json whole (agentic_core/interop/versions.py) and fails (exit 1) on: a row that
 is not whole; a vendored schema missing or whose sha256 is not the register's; a file under the schemas folder that
@@ -17,7 +18,13 @@ project's own repository at a pinned commit and reads its sha256 there; this com
 register names, REFUSING it when its sha256 is not --sha256 (the file's bytes, CRLF read as LF), when it is not
 JSON, when it is over 8 MB, or when it carries a model-name shape, and then writes sha256, commit, source_path and
 the date into the register's row, under the OS file lock (config.store_lock). Nothing is fetched: no network, no
-index, no download."""
+index, no download.
+
+G22 (W3318, FU-2868) - A RELEASE OF SEVERAL FILES (A2UI 1.0's eleven): `vendor ... --add NAME` vendors one file of the
+row's schema_release into its folder as NAME (one subfolder at most) and appends its entry, with every check above
+for that file, and refuses: a row with no release; a release already holding every file it declares; a NAME that is
+not a schema path under the folder, or that the register already names; a commit that is not the one the release's
+other vendored files were copied from. Run once per file; `check` lists the release pending until it is whole."""
 from __future__ import annotations
 
 import argparse
@@ -82,7 +89,7 @@ def problems(root: pathlib.Path = ROOT) -> List[str]:
 
 
 def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str, index: int = 0,
-           root: pathlib.Path = ROOT, terminal_check=None) -> str:
+           root: pathlib.Path = ROOT, terminal_check=None, add: Optional[str] = None) -> str:
     """Copy one schema into place and record it. Returns the path written; SystemExit with a fixed sentence when
     refused (nothing written then)."""
     from agentic_core.config import data_path, store_lock
@@ -124,9 +131,12 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
     with store_lock(data_path("interop", "protocol_register.json")):
         reg = V.read_register(root)
         row = next((r for r in reg["rows"] if r["namespace"] == ns), None)
-        if row is None or not 0 <= index < len(row["schema_files"]):
+        if add is not None:
+            entry = _release_entry(row, add, commit, reg)
+        elif row is None or not 0 <= index < len(row["schema_files"]):
             raise SystemExit("protocol_register: refused: the register names no such schema")
-        entry = row["schema_files"][index]
+        else:
+            entry = row["schema_files"][index]
         if not V.SCHEMA_PATH.match(entry["path"]):
             raise SystemExit("protocol_register: refused: only a schema under the schemas folder is vendored")
         target = root / entry["path"]
@@ -134,8 +144,35 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
         target.write_bytes(data.replace(b"\r\n", b"\n"))
         entry.update({"sha256": sha, "commit": commit, "source_path": source_path,
                       "read_on": datetime.date.today().isoformat()})
+        if add is not None:
+            row["schema_files"].append(entry)
         reg_path.write_bytes((json.dumps(reg, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     return entry["path"]
+
+
+def _release_entry(row, name: str, commit: str, reg=None) -> dict:
+    """A new entry for one file of a row's release (see the module). SystemExit with a fixed sentence when refused;
+    nothing is written then."""
+    from agentic_core.interop import versions as V
+    rel = (row or {}).get("schema_release")
+    if row is None or not isinstance(rel, dict):
+        raise SystemExit("protocol_register: refused: --add is for a namespace whose register row declares a release")
+    files = row["schema_files"]
+    if len(files) >= rel["files_expected"]:
+        raise SystemExit("protocol_register: refused: the release already names every file it declares")
+    path = rel["folder"] + str(name)
+    if not isinstance(name, str) or ".." in name or name.startswith("/") or not V.SCHEMA_PATH.match(path):
+        raise SystemExit("protocol_register: refused: NAME is the file's name in the release's folder (lower-case, "
+                         ".json, one subfolder at most)")
+    #  review 1 of G22: a path any row names (not only this one's) is never taken
+    named = {f.get("path") for r in ((reg or {}).get("rows") or [row]) for f in (r.get("schema_files") or [])}
+    if path in named or any(f["path"] == path for f in files):
+        raise SystemExit("protocol_register: refused: the register already names that file")
+    done = {f["commit"] for f in files if f["sha256"] is not None}
+    if done and commit not in done:
+        raise SystemExit("protocol_register: refused: every file of a release is copied from one commit")
+    return {"path": path, "source_repo": rel["source_repo"], "source_path": None, "commit": None, "sha256": None,
+            "read_on": None}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -149,9 +186,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     v.add_argument("--commit", required=True)
     v.add_argument("--source-path", required=True)
     v.add_argument("--index", type=int, default=0)
+    v.add_argument("--add", default=None, help="a file of the row's release, by its name in the release's folder")
     a = ap.parse_args(argv)
     if a.cmd == "vendor":
-        path = vendor(a.ns, pathlib.Path(a.file), a.sha256, a.commit, a.source_path, a.index)
+        path = vendor(a.ns, pathlib.Path(a.file), a.sha256, a.commit, a.source_path, a.index, add=a.add)
         print(f"vendored {path}; run check, then commit the file and docs/PROTOCOL_REGISTER.json")
         return 0
     from agentic_core.interop import versions as V

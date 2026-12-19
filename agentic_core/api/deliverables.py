@@ -19,6 +19,7 @@ rule flags (sent to the reviewed curriculum path, FU-1986). A general document i
 """
 from __future__ import annotations
 
+import asyncio
 import html as _htmlmod
 import json
 import re
@@ -63,6 +64,11 @@ _TYPES: Dict[str, List[str]] = {
     "website": ["Hero", "Value Proposition", "Features", "How It Works", "Pricing", "Call To Action"],
     "app": ["Overview", "Core Features", "User Flows", "Solution Architecture", "MVP Scope", "Roadmap"],
     "service": ["Service Overview", "Offering", "Delivery Model", "Pricing", "SLA & Quality", "Next Steps"],
+    #  W1924 (merged round G55; P6.13 clause 3) - product and platform as output kinds beside service; each is a
+    #  document of its sections like the others, and the entity's repository lists its outputs by kind (OUTPUTS.md)
+    "product": ["Product Overview", "Who It Is For", "Features", "Specification", "Pricing", "Roadmap"],
+    "platform": ["Platform Overview", "Participants", "Core Interactions", "Architecture", "Governance & Trust",
+                 "Roadmap"],
     "brief": ["Objective", "Context", "Key Factors", "Approach", "Next Steps"],
 }
 #  W2313 (merged round G15; P10.12 cl 7) - TYPES ASSEMBLED FROM RECORDS, NEVER COMPOSED. A Science review's deliverable
@@ -1488,6 +1494,14 @@ async def output_formats():
         catalogue = [f.value for f in OutputFormat if f.value not in {x["id"] for x in live}]
     except Exception:
         catalogue = []
+    #  W1924 (G55; P6.13 clause 3) - A RENDERED VIDEO FILE where a local renderer is installed (ffmpeg, run in the
+    #  namespace box, avatars/output/multimodal_renderer.py), over frames drawn from the deliverable's own content;
+    #  otherwise mp4 stays in the catalogue and the renderer's state says why, read now
+    _mp4_1924 = _video_renderer_state()
+    if _mp4_1924["state"] == "installed":
+        live.append({"id": "mp4", "label": "Video file (.mp4): the deliverable's own frames, rendered locally",
+                     "kind": "video", "is_media_file": True, "basis": _mp4_1924["said"] + MP4_BASIS})
+        catalogue = [c for c in catalogue if c != "mp4"]
     #  P3.30 r6 (ledger v16 R2.15) - WHAT THE VIDEO FORMAT IS, on the format itself, so the page that offers
     #  it can say it outside an option label. The second clause is read from the catalogue computed above.
     for _f in live:
@@ -1500,6 +1514,7 @@ async def output_formats():
         "live": live,
         "live_ids": [x["id"] for x in live],
         "catalogue_not_yet_produced": catalogue,
+        "video_renderer": {k: _mp4_1924[k] for k in ("engine", "state", "said")},     # W1924
         "source": "agentic_core.omnimedia (the platform's own multimedia output factory)",
         "note": "live = real in-house renders via /export?format=; catalogue = documented targets, not faked.",
     }
@@ -2421,6 +2436,62 @@ if _XLSX_OK:
     _LIVE_FORMATS["xlsx"] = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx")
 
 
+#  W1924 (merged round G55; P6.13 clause 3) - THE VIDEO FILE. Its frames are drawn here from the deliverable's own
+#  content (the summary card, then one frame per section: its heading and its first lines), with no word added, and
+#  encoded by the local renderer in the namespace box. Where no renderer is installed (or the box cannot run) the
+#  export is refused with the renderer's own sentence: no video is produced or claimed.
+MP4_BASIS = (". Each frame is drawn from the deliverable's own text (the summary card, then each section's heading and "
+             "first lines); nothing is narrated, and no word is added")
+_VIDEO_SECTION_LINES = 9
+
+
+def _video_renderer_state() -> Dict[str, Any]:
+    from agentic_core.avatars.output.multimodal_renderer import LocalVideoRenderer
+    st = LocalVideoRenderer.state()
+    if st["state"] == "installed" and not _PNG_OK:
+        return {**st, "state": "not installed", "said": "the local video renderer is present, but the frames are "
+                                                        "drawn with Pillow, which is not installed here"}
+    return st
+
+
+def _video_frames(d: Dict[str, Any]) -> List[bytes]:
+    import io as _io
+    import textwrap as _tw
+    from PIL import Image, ImageDraw, ImageFont
+
+    def _font(size: int):
+        for cand in ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+            try:
+                return ImageFont.truetype(cand, size)
+            except Exception:
+                continue
+        return ImageFont.load_default()
+    frames = [_png_bytes(d)]
+    sections: List[tuple] = []
+    for line in str(d.get("content") or "").split("\n"):
+        m = re.match(r"^##+\s+(.*)", line)
+        if m:
+            sections.append((m.group(1).strip(), []))
+        elif sections and line.strip():
+            sections[-1][1].append(re.sub(r"[*_`>#]", "", line).strip())
+    from agentic_core.avatars.output.multimodal_renderer import MAX_FRAMES
+    for head, body in sections[:MAX_FRAMES - 1]:
+        img = Image.new("RGB", (_CARD_W, _CARD_H), (11, 18, 32))
+        dr = ImageDraw.Draw(img)
+        dr.rectangle([0, 0, _CARD_W, 8], fill=(100, 255, 218))
+        dr.text((90, 90), head[:60], font=_font(48), fill=(255, 255, 255))
+        y = 180
+        lines = [w for para in body for w in _tw.wrap(para, 80)][:_VIDEO_SECTION_LINES]
+        for ln in lines:
+            dr.text((90, y), ln, font=_font(26), fill=(203, 213, 225))
+            y += 42
+        dr.text((90, _CARD_H - 78), _provenance_footer(d), font=_font(22), fill=(100, 255, 218))
+        buf = _io.BytesIO()
+        img.save(buf, format="PNG")
+        frames.append(buf.getvalue())
+    return frames
+
+
 def _render_deliverable(d: Dict[str, Any], fmt: str) -> str:
     if fmt == "svg":
         return _svg_doc(d)
@@ -2453,6 +2524,26 @@ async def export_deliverable(deliverable_id: str, format: str = "md",
     use it. Live formats: md · html (styled document/website) · slides (HTML presentation) · txt · json —
     every one a REAL deterministic render of the deliverable's own content (no fabrication)."""
     fmt = (format or "md").lower()
+    if fmt == "mp4":                                      # W1924 (G55) - only where a local renderer is installed
+        _st1924 = _video_renderer_state()
+        _d1924 = next((x for x in _load() if x["id"] == deliverable_id), None)
+        if _d1924 is None:
+            raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
+        _require_deliverable_access(_d1924, user)
+        if _st1924["state"] != "installed":
+            raise HTTPException(status_code=409, detail=f"No video file was produced: {_st1924['said']}. The "
+                                                        "self-playing HTML video (format=video-html) is offered "
+                                                        "instead; it is not a video file.")
+        from agentic_core.avatars.output.multimodal_renderer import LocalVideoRenderer
+        try:
+            _mp4 = await asyncio.to_thread(lambda: LocalVideoRenderer.render(_video_frames(_d1924)))
+        except RuntimeError as _e1924:
+            raise HTTPException(status_code=409, detail=f"No video file was produced: {_e1924}") from None
+        _slug1924 = "".join(c if c.isalnum() else "-" for c in _d1924.get("title", "deliverable")).strip("-")[:60] \
+            or "deliverable"
+        return Response(content=_mp4, media_type="video/mp4",
+                        headers={"Content-Disposition": f'attachment; filename="{_slug1924}.mp4"',
+                                 "X-Rendered-By": "local video renderer (ffmpeg, in the namespace box)"})
     if fmt not in _LIVE_FORMATS:
         raise HTTPException(status_code=400,
                             detail=f"Unsupported format '{fmt}'. Live in-house formats: {sorted(_LIVE_FORMATS)}.")

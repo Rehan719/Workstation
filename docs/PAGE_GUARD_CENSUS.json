@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 265,
-  "rendered_test_files": 375,
-  "testids_declared": 2523,
-  "testids_exercised": 1831,
-  "testids_not_exercised": 692,
+  "pages": 269,
+  "rendered_test_files": 381,
+  "testids_declared": 2567,
+  "testids_exercised": 1849,
+  "testids_not_exercised": 718,
   "testid_templates": 139,
   "testid_templates_exercised": 85
  },
@@ -5992,6 +5992,16 @@
    "testids": 1,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/DescribeMedia.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/DictateButton.tsx": {
    "tests": 2,
    "seen": 0,
@@ -6108,9 +6118,9 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 6,
-   "rendered_tests": 2,
-   "testids": 11,
-   "testids_exercised": 10
+   "rendered_tests": 3,
+   "testids": 13,
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/components/HifzPractice.tsx": {
    "tests": 14,
@@ -6521,6 +6531,16 @@
    "rendered_tests": 1,
    "testids": 12,
    "testids_exercised": 11
+  },
+  "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx": {
    "tests": 2,
@@ -6982,6 +7002,16 @@
    "testids": 14,
    "testids_exercised": 13
   },
+  "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 20,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/qep/CirclePanel.tsx": {
    "tests": 2,
    "seen": 1,
@@ -6989,7 +7019,7 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 2,
-   "testids": 34,
+   "testids": 35,
    "testids_exercised": 26
   },
   "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx": {
@@ -7068,9 +7098,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 15,
-   "testids_exercised": 11
+   "rendered_tests": 2,
+   "testids": 26,
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx": {
    "tests": 1,
@@ -7383,14 +7413,14 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/CEOChat.tsx": {
-   "tests": 9,
+   "tests": 10,
    "seen": 3,
    "source": 3,
-   "unclassified": 3,
-   "driving_a_route": 6,
-   "rendered_tests": 2,
-   "testids": 4,
-   "testids_exercised": 4
+   "unclassified": 4,
+   "driving_a_route": 7,
+   "rendered_tests": 3,
+   "testids": 6,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/CognitionIntegration.tsx": {
    "tests": 10,
@@ -7749,8 +7779,8 @@
    "unclassified": 2,
    "driving_a_route": 7,
    "rendered_tests": 1,
-   "testids": 17,
-   "testids_exercised": 16
+   "testids": 18,
+   "testids_exercised": 17
   },
   "apps/workstation-superapp/src/pages/developers/Generator.tsx": {
    "tests": 3,
@@ -9629,6 +9659,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
@@ -9721,7 +9752,8 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ],
    "held_by_render": [
     "CEOChat: keeps the avatar one colour, whatever words the person uses"
@@ -11446,6 +11478,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/SolutionsPlatform.test.tsx",
@@ -11472,7 +11505,8 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ]
   },
   "test_w1240_without_a_model_the_ceo_recites_the_plans_open_items_as_stored_in_the_plans_order": {
@@ -11483,7 +11517,8 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ]
   },
   "test_w1242b_genesis_says_first_that_no_model_answered_and_folds_what_the_fallback_produced": {
@@ -13206,6 +13241,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
@@ -13437,6 +13473,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.tsx",
     "apps/workstation-superapp/src/pages/Settings.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
@@ -13447,6 +13484,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -13462,6 +13500,9 @@
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -13675,6 +13716,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -13852,6 +13894,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
@@ -13862,6 +13905,7 @@
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
    ],
@@ -13877,6 +13921,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
@@ -15163,7 +15208,8 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ]
   },
   "test_w454_employment_default_tab_is_honest": {
@@ -17224,6 +17270,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
@@ -18152,7 +18199,8 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ],
    "held_by_render": [
     "CEOChat: counts the objective it was handed apart from what the answer names, and the recital apart from both"
@@ -19511,6 +19559,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -20204,6 +20253,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
    ]
@@ -22231,6 +22281,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "a2ui-fallback-why": {
+   "pages": [
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx"
+   ]
   },
   "account-ai-simulated": {
    "pages": [
@@ -25165,6 +25224,24 @@
    "exercised": false,
    "queried_by": []
   },
+  "ceo-voice": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/CEOChat.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
+   ]
+  },
+  "ceo-voice-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/CEOChat.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
+   ]
+  },
   "chain-verified-figure": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
@@ -27677,6 +27754,58 @@
     "apps/workstation-superapp/src/pages/Deliverables.test.tsx"
    ]
   },
+  "describe-media": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "describe-media-error": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-input": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-nothing": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-record": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-state": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
   "dialog-backdrop": {
    "pages": [
     "apps/workstation-superapp/src/components/ui/Dialog.tsx"
@@ -29577,6 +29706,15 @@
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx"
    ]
   },
+  "forge-facility-procedure": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx"
+   ]
+  },
   "forge-integrated-deliverable": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx"
@@ -31003,6 +31141,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
@@ -31018,6 +31157,24 @@
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
+  "hear-yourself-share": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HearYourself.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx"
+   ]
+  },
+  "hear-yourself-share-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HearYourself.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx"
+   ]
+  },
   "hear-yourself-start": {
    "pages": [
     "apps/workstation-superapp/src/components/HearYourself.tsx"
@@ -31025,6 +31182,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
@@ -31036,6 +31194,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
@@ -33402,6 +33561,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "lesson-badges": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
+   ]
+  },
   "lesson-form": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
@@ -33511,7 +33679,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
    ]
   },
   "lesson-player-msg": {
@@ -33522,6 +33691,79 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
    ]
+  },
+  "lesson-quiz": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-quiz-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-quiz-each": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
+   ]
+  },
+  "lesson-quiz-err": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-quiz-question": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
+   ]
+  },
+  "lesson-quiz-result": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
+   ]
+  },
+  "lesson-quiz-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
+   ]
+  },
+  "lesson-quiz-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
+   ]
+  },
+  "lesson-quiz-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "lesson-ratified": {
    "pages": [
@@ -36689,6 +36931,15 @@
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx"
    ]
   },
+  "player-next-part": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
+   ]
+  },
   "player-nothing-to-play": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx"
@@ -36704,7 +36955,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx"
    ]
   },
   "player-passage": {
@@ -37599,6 +37851,27 @@
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx"
    ]
   },
+  "qep-announce": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-announce-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-announcements": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-attest-learner": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
@@ -37662,6 +37935,41 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
    ]
+  },
+  "qep-board": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-board-choose": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-board-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-board-rows": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-board-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "qep-challenge": {
    "pages": [
@@ -37791,6 +38099,13 @@
    ]
   },
   "qep-circle-assignments": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-closed": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
    ],
@@ -38068,6 +38383,27 @@
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx"
    ]
   },
+  "qep-coursework": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-coursework-educator": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-coursework-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-donor-statement": {
    "pages": [
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx"
@@ -38184,6 +38520,27 @@
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx"
    ]
   },
+  "qep-feedback": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-feedback-list": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-feedback-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-for-whom": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
@@ -38209,9 +38566,51 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-la-assign": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-la-done": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-la-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-la-lesson": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-lesson-arabic-withheld": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-lesson-assignment": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-lesson-assignments": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
    ],
    "exercised": false,
    "queried_by": []

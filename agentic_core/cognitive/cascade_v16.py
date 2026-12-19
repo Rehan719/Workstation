@@ -69,3 +69,21 @@ class UltimateCognitiveCascade:
 
         await self.ueg.log_minimisation_event("cognitive_cascade_completed", {"problem": str(problem)})
         return cascade_report
+
+    #  W1925 (merged round G55; P6.14 clause 1) - "MODEL BEFORE COMMIT". A cascade that would commit to a plan first
+    #  works the plan's stated assumptions through the stage-2 simulation (agentic_core/simulation/stage2.py) and hands
+    #  the MODELLED figures to the person who decides. This step writes nothing, approves nothing and commits nothing:
+    #  `committed` is always False and the decision is a person's. A model that cannot be run is said, with its reason,
+    #  and nothing is modelled for it.
+    async def model_before_commit(self, model: Any) -> Dict[str, Any]:
+        from agentic_core.simulation import stage2
+        try:
+            #  review 1 (G55): off the event loop - a run inside MAX_WORK takes seconds
+            rec = await asyncio.to_thread(stage2.run, model)
+        except stage2.Refused as e:
+            return {"modelled": None, "refused": str(e), "committed": False, "decided_by": stage2.DECIDED_BY,
+                    "said": f"the model was not run ({e}), so nothing was modelled; nothing was committed"}
+        await self.ueg.log_minimisation_event("cascade_model_before_commit", {"model_digest": rec["model_digest"]})
+        return {"modelled": rec, "summary": stage2.summary(rec), "committed": False,
+                "decided_by": stage2.DECIDED_BY,
+                "said": "modelled before any commitment; nothing was committed, and a person decides"}

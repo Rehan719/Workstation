@@ -58,6 +58,14 @@
     "scripts/round_tools/captures/w1767_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/DescribeMedia.fixture.json": {
+   "written_by": [
+    "W1923"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g55_describe_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/DomainTool.education.fixture.json": {
    "written_by": [
     "W1821"

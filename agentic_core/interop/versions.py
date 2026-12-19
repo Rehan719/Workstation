@@ -10,6 +10,16 @@ negotiate(ns, offered) answers the pinned version or a fixed refusal. There is N
 row's floor is refused with its own fixed answer, and any version the row does not list is refused. Nothing falls
 back to a lower version.
 
+G22 (W3318, FU-2868) - A RELEASE OF SEVERAL FILES. A protocol whose schema is published as several JSON files (A2UI 1.0
+ships eleven) carries a `schema_release` on its row: {folder, source_repo, files_expected, note}. Each file of it is an
+ordinary entry of schema_files under that folder (one subfolder at most), with its own source_path, commit, sha256 and
+read date, written one by one by `scripts/protocol_register.py vendor NS FILE --add NAME ...` at the Owner's terminal
+(the names are read from the release at the sitting, never guessed here). Every check of a single file holds for each
+file of a release (its sha256, JSON only, no model-name shape, nothing unnamed under the folder), and a release adds
+its own: no more files than it declares, no file outside its folder, one commit for every vendored file of it, and two
+entries never name one path. A release is handed out only WHOLE: until every declared file is named and vendored the
+namespace is pending (pending() lists what is missing) and schema() refuses each of its files.
+
 schema(ns) hands out a vendored schema file ONLY when the file is present and the sha256 of its bytes (read with
 CRLF as LF, so a Windows checkout's line endings do not change it) is the register's. A schema the register records
 as pending (no sha256 yet: the Owner's sitting (1) has not vendored it), a file that is missing, and a file whose
@@ -40,8 +50,12 @@ NAMESPACE = re.compile(r"^[A-Z][A-Z0-9_]{1,40}$")
 VERSION = re.compile(r"^[0-9][0-9A-Za-z.\-]{0,31}$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
-SCHEMA_PATH = re.compile(r"^agentic_core/interop/schemas/[a-z0-9_]{1,40}/[0-9][0-9A-Za-z.\-]{0,31}/[a-z0-9_.\-]{1,80}"
-                         r"\.json$")
+SCHEMA_PATH = re.compile(r"^agentic_core/interop/schemas/[a-z0-9_]{1,40}/[0-9][0-9A-Za-z.\-]{0,31}/"
+                         r"(?:[a-z0-9_\-]{1,40}/)?[a-z0-9_.\-]{1,80}\.json$")
+#  G22 (FU-2868) - a release's folder, and its declared size
+RELEASE_FOLDER = re.compile(r"^agentic_core/interop/schemas/[a-z0-9_]{1,40}/[0-9][0-9A-Za-z.\-]{0,31}/$")
+RELEASE_KEYS = ("folder", "source_repo", "files_expected", "note")
+RELEASE_MOST = 64
 ROW_KEYS = ("namespace", "name", "status", "pinned_version", "accepted", "floor", "schema_files", "licence", "sdk",
             "refused_packages", "downgrade_policy", "our_modules", "activation_item", "note")
 FILE_KEYS = ("path", "source_repo", "source_path", "commit", "sha256", "read_on")
@@ -57,6 +71,8 @@ SCHEMA_PENDING = ("refused: this schema is pending: the Owner's sitting (1) vend
 SCHEMA_MISSING = "refused: the vendored schema the register names is not present"
 SCHEMA_MISMATCH = "refused: the vendored schema's sha256 is not the register's"
 SCHEMA_NONE = "refused: the register names no schema file for this namespace"
+SCHEMA_RELEASE_PENDING = ("refused: this schema is pending: its release is not yet whole (every file it declares named and "
+                          "vendored at the Owner's sitting), and a release is handed out only whole")
 
 
 class Refused(ValueError):
@@ -111,6 +127,29 @@ def _problems_of_row(row: Any) -> List[str]:
             out.append(f"{ns}: a schema's commit is a full 40-digit commit id, or null while pending")
         if not LEGACY_FILE.match(str(p)) and f.get("sha256") is not None and f.get("commit") is None:
             out.append(f"{ns}: a vendored schema names the commit it was copied from")
+    rel = row.get("schema_release")
+    if rel is not None:
+        if not isinstance(rel, dict) or any(k not in rel for k in RELEASE_KEYS) or any(k not in RELEASE_KEYS for k in rel):
+            out.append(f"{ns}: a schema release names {', '.join(RELEASE_KEYS)} and nothing else")
+        else:
+            n = rel.get("files_expected")
+            if not (isinstance(rel.get("folder"), str) and RELEASE_FOLDER.match(rel["folder"])
+                    and rel["folder"].split("/")[3] == str(ns).lower()):
+                #  review 1 of G22: the namespace's own folder, never another's
+                out.append(f"{ns}: a release's folder is {SCHEMAS_REL}/<ns>/<version>/")
+            if not (isinstance(n, int) and not isinstance(n, bool) and 2 <= n <= RELEASE_MOST):
+                out.append(f"{ns}: a release declares how many files it has (2 to {RELEASE_MOST})")
+            elif len(files) > n:
+                out.append(f"{ns}: the release names more files than it declares")
+            folder = str(rel.get("folder"))
+            if any(isinstance(f, dict) and not str(f.get("path", "")).startswith(folder) for f in files):
+                out.append(f"{ns}: a file of a release lies under its folder")
+            commits = {f.get("commit") for f in files if isinstance(f, dict) and f.get("sha256") is not None}
+            if len(commits) > 1:
+                out.append(f"{ns}: every vendored file of a release is copied from one commit")
+    paths = [f.get("path") for f in files if isinstance(f, dict)]
+    if len(set(paths)) != len(paths):
+        out.append(f"{ns}: two schema entries name one path")
     if not isinstance(row.get("refused_packages"), list):
         out.append(f"{ns}: refused_packages is a list")
     return out
@@ -130,6 +169,12 @@ def read_register(root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     names = [r.get("namespace") for r in rows if isinstance(r, dict)]
     if len(set(names)) != len(names):
         problems.append("two rows name one namespace")
+    #  review 1 of G22: two entries never name one path in ANY two rows (a release's file in another namespace's place
+    #  would be written over that namespace's vendored schema)
+    every = [str(f.get("path")) for r in rows if isinstance(r, dict) and isinstance(r.get("schema_files"), list)
+             for f in r["schema_files"] if isinstance(f, dict)]
+    if len(set(every)) != len(every):
+        problems.append("two schema entries name one path")
     if problems:
         raise Refused(REFUSE_REGISTER + ": " + "; ".join(problems[:5]))
     return reg
@@ -200,9 +245,15 @@ def schema(ns: Any, root: Optional[pathlib.Path] = None, index: int = 0) -> path
     if row is None:
         raise Refused(REFUSE_NAMESPACE)
     files = row["schema_files"]
+    if row.get("schema_release") is not None and not release_whole(row):
+        raise Refused(SCHEMA_RELEASE_PENDING)
     if not files or not 0 <= index < len(files):
         raise Refused(SCHEMA_NONE)
-    f = files[index]
+    return _checked(base, files[index])
+
+
+def _checked(base: pathlib.Path, f: Dict[str, Any]) -> pathlib.Path:
+    """One file of the register, checked by itself: pending, missing or of another sha256 refused."""
     if f["sha256"] is None:
         raise Refused(SCHEMA_PENDING)
     real = _inside(base, f["path"])
@@ -224,9 +275,52 @@ def model_names_in(text: str) -> List[str]:
     return sorted({m.group(0) for m in MODEL_ID.finditer(text)})
 
 
+def release_whole(row: Dict[str, Any]) -> bool:
+    """Whether a row's release has every declared file named and vendored (a row without a release: True)."""
+    rel = row.get("schema_release")
+    if rel is None:
+        return True
+    files = row["schema_files"]
+    return len(files) == rel["files_expected"] and all(f["sha256"] is not None for f in files)
+
+
 def pending(root: Optional[pathlib.Path] = None) -> List[Tuple[str, str]]:
-    """(namespace, path) of every schema still pending the Owner's sitting (1)."""
-    return [(ns, f["path"]) for ns, r in sorted(rows(root).items()) for f in r["schema_files"] if f["sha256"] is None]
+    """(namespace, path) of every schema still pending the Owner's sitting (1); for a release, each named file not yet
+    vendored, and its folder with the count of files not yet named."""
+    out = []
+    for ns, r in sorted(rows(root).items()):
+        out += [(ns, f["path"]) for f in r["schema_files"] if f["sha256"] is None]
+        rel = r.get("schema_release")
+        if rel is not None and len(r["schema_files"]) < rel["files_expected"]:
+            missing = rel["files_expected"] - len(r["schema_files"])
+            out.append((ns, f"{rel['folder']} ({missing} of the release's {rel['files_expected']} files not yet named "
+                            "and vendored)"))
+    return out
+
+
+def release_state(ns: Any, root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """A namespace's schema as a whole: {"state": "whole" | "pending" | "refused" | "none", "files", "expected",
+    "paths" (when whole), "why"}. Whole only when every file is present with the register's sha256."""
+    base = pathlib.Path(root or ROOT)
+    try:
+        row = rows(base).get(ns) if isinstance(ns, str) else None
+    except Refused as r:
+        return {"state": "refused", "why": str(r)}
+    if row is None:
+        return {"state": "refused", "why": REFUSE_NAMESPACE}
+    rel = row.get("schema_release")
+    files = row["schema_files"]
+    expected = rel["files_expected"] if rel is not None else len(files)
+    said = {"files": sum(1 for f in files if f["sha256"] is not None), "expected": expected}
+    if not files and rel is None:
+        return {"state": "none", "why": SCHEMA_NONE, **said}
+    if not release_whole(row) or any(f["sha256"] is None for f in files):
+        return {"state": "pending", "why": SCHEMA_RELEASE_PENDING if rel is not None else SCHEMA_PENDING, **said}
+    try:
+        paths = [schema(ns, base, i).relative_to(base.resolve()).as_posix() for i in range(len(files))]
+    except Refused as r:
+        return {"state": "refused", "why": str(r), **said}
+    return {"state": "whole", "paths": paths, **said}
 
 
 def verify(root: Optional[pathlib.Path] = None) -> List[str]:
@@ -246,11 +340,16 @@ def verify(root: Optional[pathlib.Path] = None) -> List[str]:
             if f["sha256"] is None:
                 continue
             try:
-                p = schema(ns, base, i)
+                p = _checked(base, f)
             except Refused as e:
                 out.append(f"{ns} {f['path']}: {e}")
                 continue
-            found = model_names_in(p.read_bytes().decode("utf-8", "replace"))
+            raw = p.read_bytes()
+            try:                                        # G22 (FU-2868): a vendored file is JSON, each one checked
+                json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError):
+                out.append(f"{ns} {f['path']}: a vendored file is JSON (UTF-8)")
+            found = model_names_in(raw.decode("utf-8", "replace"))
             if found:
                 out.append(f"{ns} {f['path']}: a vendored file carries a model-name shape ({len(found)} found)")
     folder = base / SCHEMAS_REL

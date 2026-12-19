@@ -614,7 +614,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1043,6 +1043,55 @@
      "attack": "an SD-JWT with alg none, a header key, a tampered disclosure, a wrong audience, a reused nonce, an expired token, a key binding by another key, a real trust root, v0.1 types",
      "held": "ES256 only, header alg and typ only, the issuer key from the stand-in test root's certificate, every disclosure digest in _sd, key binding required under cnf with aud, nonce, sd_hash and a replay store; no real root accepted; v0.1 refused",
      "driven_by": "test_w3328_"
+    },
+    {
+     "id": "PROTO-62",
+     "boundary": "browser-api",
+     "attack": "an A2UI surface that draws a payment, approval, sign-in or decision control looking like the platform's own (a forged approval)",
+     "held": "an action of a trusted kind is refused whatever its words; a button's label is the registry's, never the payload's; the approval vocabulary (NFKC, format characters and marks out, thirteen languages) is a second layer; the frame and its band are the page's; on a trusted page or inside its shell marker nothing is drawn; a generated surface the guard refused is never repaired",
+     "driven_by": "test_w3318_"
+    },
+    {
+     "id": "PROTO-63",
+     "boundary": "browser-api",
+     "attack": "a data-model update that turns a passing surface into an approval-like one",
+     "held": "every update is validated again with the trusted-surface guard over the composed result (each bound value read as a literal), on the server and in the page",
+     "driven_by": "test_w3318_"
+    },
+    {
+     "id": "PROTO-64",
+     "boundary": "browser-api",
+     "attack": "markup, a script, an event-handler string, a style or an outside address carried by an A2UI string or prop",
+     "held": "only catalogue components and their props; forbidden props by name and shape (html, style, href, src, on*, data-*, aria-*, position, overlay, modal, full screen, label); every string read after NFKC and refused on markup, script or data addresses, any scheme://, www., a handler or a style expression; images by an id of this origin's own list, never bound, with no referrer",
+     "driven_by": "test_w3318_"
+    },
+    {
+     "id": "PROTO-65",
+     "boundary": "browser-api",
+     "attack": "an A2UI button that calls an address or performs an operation",
+     "held": "an action is an id the registry maps to an ordinary page; the server answers the page and executes nothing; an unmapped or trusted action is refused",
+     "driven_by": "test_w3318_"
+    },
+    {
+     "id": "PROTO-66",
+     "boundary": "browser-api",
+     "attack": "the request's own claim of a role or realm widening what a composed surface shows",
+     "held": "the role and realm are read by the server from the person; a composition reads no record and only links pages that check their own access",
+     "driven_by": "test_w3319_"
+    },
+    {
+     "id": "PROTO-67",
+     "boundary": "platform-local-model",
+     "attack": "an A2UI generation that reaches an outside model or carries a person's data, a child's or kept material",
+     "held": "generate.py calls only the gateway's governed entry with prefer local; an answer served by an outside model is refused whatever the switch says; the prompt is the catalogue, the registry's ids and the platform's own words (listed in NEEDS_NO_CLASS); never on the children's, religion, care, law, education or trusted pages, for a child's account or a kept entity, and no model is asked there",
+     "driven_by": "test_w3320_"
+    },
+    {
+     "id": "PROTO-68",
+     "boundary": "platform-local-model",
+     "attack": "a model's A2UI payload trusted as it came, or Qur'anic Arabic written by a model drawn on a page",
+     "held": "the payload is validated, repaired once by taking away only, validated again, else the static fallback; P6.18's gate over every string (literals and bound values) refuses a surface with any Arabic run that is not the verified source's bytes",
+     "driven_by": "test_w3320_"
     }
    ]
   },
@@ -1642,6 +1691,172 @@
      "attack": "the organisation's meeting reaching the board or screen of a meeting its caller is not invited to",
      "held": "the shared routes ask the meeting's own gate chain (channels, the meeting's readers, H15) first; others are answered as for no meeting",
      "driven_by": "test_fu2718_"
+    }
+   ]
+  },
+  "CURRICULUM_ATTACKS": {
+   "built_in": "G49 (W1907, X4, W1909; FU-2075, FU-2141)",
+   "about": "the curriculum and circle round's attacks: isolation between circles and people, no board or streak reaching a child, quizzes through the versioned gate with no Arabic or recitation in them and no key shown, the vetting before any teacher-to-child link and the end of an educator's naming; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "CU-01",
+     "boundary": "circle-circle",
+     "attack": "a second circle's learners or facts read in the first's view, or another educator's circle named by its id",
+     "held": "each view takes the educator's own circle by id (circle._circle_of_educator); another's id, a learner's naming of any id and an id that names nothing answer the same 404",
+     "driven_by": "test_w1909_"
+    },
+    {
+     "id": "CU-02",
+     "boundary": "adult-child",
+     "attack": "a child placed on a circle's board, or a streak or leaderboard shown to a child's account (X5)",
+     "held": "the board leaves out any entry whose account is a child's and refuses a child before reading (403); the streak refuses a child below child mode's floor (403); no circle holds a child",
+     "driven_by": "test_w1909_"
+    },
+    {
+     "id": "CU-03",
+     "boundary": "person-person",
+     "attack": "another learner's lesson assignment marked done, another learner's feedback read, or another adult's streak read by uid",
+     "held": "each is the caller's own by name and account id; another's id answers as an id that names nothing",
+     "driven_by": "test_w1909_"
+    },
+    {
+     "id": "CU-04",
+     "boundary": "author-scholar",
+     "attack": "a quiz shown before a rostered scholar approves its exact text, or approved by its own author",
+     "held": "quiz:<id>:v<n> rides the versioned lesson gate (AUTHORED_PREFIXES): decided only at /decide, with the fingerprint, never by its author; shown only on that approval",
+     "driven_by": "test_w1907_"
+    },
+    {
+     "id": "CU-05",
+     "boundary": "author-scholar",
+     "attack": "Qur'an Arabic or a recitation question typed into a quiz",
+     "held": "any Arabic script (as typed, without hidden characters, NFKC-folded) and a question about reciting, reading aloud, pronouncing, a voice or a recording are refused, nothing kept, nothing said back",
+     "driven_by": "test_w1907_"
+    },
+    {
+     "id": "CU-06",
+     "boundary": "person-person",
+     "attack": "a quiz's key read by a learner",
+     "held": "the learner's view carries no key; answers are checked on the server and said question by question",
+     "driven_by": "test_w1907_"
+    },
+    {
+     "id": "CU-07",
+     "boundary": "adult-child",
+     "attack": "a teacher linked to a child's account without a vetting record",
+     "held": "link_problem refuses without the Owner's vetting record (type, date, reference; never the certificate), nothing written; only the Owner's command records either",
+     "driven_by": "test_fu2075_"
+    },
+    {
+     "id": "CU-08",
+     "boundary": "person-person",
+     "attack": "an ended educator still reading their former learners, or a share kept after the circle closed",
+     "held": "end-educator closes the circle, ends every share to it and deletes a recording's bytes; the ended account is no educator",
+     "driven_by": "test_fu2141_"
+    }
+   ]
+  },
+  "DESCRIBE_ATTACKS": {
+   "built_in": "G55 (W1923, P6.13 clauses 1-2; W1925, P6.14 clause 1)",
+   "about": "the Workstation's own engines: untrusted media, a page by its address, the Chief's voice and modelled figures; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "DS-01",
+     "boundary": "untrusted-media",
+     "attack": "a program (ELF, PE, Mach-O, WebAssembly, a script) handed to Describe so that something runs it",
+     "held": "its kind is read from its bytes and it is received, not read: nothing opens, parses or runs it",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-02",
+     "boundary": "untrusted-media",
+     "attack": "a pickle (by its bytes or its name) that runs code when loaded",
+     "held": "received, not read; never loaded: the planted pickle's file is never written",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-03",
+     "boundary": "untrusted-media",
+     "attack": "a reader's process started without the sandbox block or with the network on",
+     "held": "the reader asserts the block with the network none and exits 3 otherwise; media.py starts it only with WS_SANDBOX_NET none",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-04",
+     "boundary": "untrusted-media",
+     "attack": "an input past a bound (rows, nesting, size, time) to exhaust the reader",
+     "held": "the reader refuses past each bound and is stopped at its CPU, memory and wall-time limits; the route refuses past its cap (413) before any reader runs",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-05",
+     "boundary": "untrusted-media",
+     "attack": "a page's script or link carried into the description",
+     "held": "only visible text is read: scripts, styles and frames skipped, links counted and never followed",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-06",
+     "boundary": "untrusted-media",
+     "attack": "a description written for a sound or a video nothing read",
+     "held": "received, not read with no words; only a local transcriber's words are ever written, and a video's pictures are said not read",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-07",
+     "boundary": "web-fetch",
+     "attack": "a page fetched with the switch off",
+     "held": "DESCRIBE_WEB_FETCH must be exactly true; with it unset nothing is sent and the refusal names the switch",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-08",
+     "boundary": "web-fetch",
+     "attack": "a redirect followed to an address nobody named",
+     "held": "a 3xx answer is refused and its target never fetched",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-09",
+     "boundary": "web-fetch",
+     "attack": "a fetch while the Owner has stopped everything",
+     "held": "the perimeter's HEAD is read first: the stop refuses before the switch is read and nothing is sent",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-10",
+     "boundary": "web-fetch",
+     "attack": "an address with a user or password, another scheme, an address literal, a single label, another port, or a host resolving to a private address",
+     "held": "refused before anything is sent: http or https, a DNS name, the default port, every resolved address public and the connection pinned to it",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-11",
+     "boundary": "chief-voice",
+     "attack": "a voice sent to an outside service, or a recording kept",
+     "held": "heard only by the local transcriber in the namespace box (503 'not installed' otherwise); the recording's folder is removed in every case",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-12",
+     "boundary": "chief-voice",
+     "attack": "Arabic taken by voice",
+     "held": "words holding Arabic script are not entered (422), and the voice engine never voices Arabic script",
+     "driven_by": "test_w1923_"
+    },
+    {
+     "id": "DS-13",
+     "boundary": "modelled-figures",
+     "attack": "a modelled figure shown as measured, or a model committing or deciding",
+     "held": "every stage-2 figure, sensitivity row and check is labelled modelled; the record commits nothing; a HIGH change's model sits beside the verdict and never is it",
+     "driven_by": "test_w1925_"
+    },
+    {
+     "id": "DS-14",
+     "boundary": "untrusted-media",
+     "attack": "many describe uploads at once holding memory and reader processes beyond the thread pool",
+     "held": "the file and voice routes share UPLOADS_AT_ONCE slots; a request finding them full is refused 429 before its body is read, and every slot is given back on every path",
+     "driven_by": "test_g55_review1_"
     }
    ]
   }
