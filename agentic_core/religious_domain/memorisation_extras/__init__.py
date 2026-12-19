@@ -174,3 +174,63 @@ async def memorisation_tips(user: dict | None = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Method tips are for adult learners only.")
     review = who is not None and _holds.is_open("H09", who)
     return {**_tips.tips_answer(review_view=bool(review)), "hold": "H09", "review_view": bool(review)}
+
+
+# ── G49 (X4, P6.4 clause 5): an adult's own streak, opt-in, never for a child, never compared ────────────────────────
+def _streak_who(user) -> dict:
+    """The signed-in adult the streak's hold opens for: a child's account refused first (403), then the hold (423)."""
+    from agentic_core import holds as _holds
+    from agentic_core.auth import core as _core
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    from agentic_core.religious_domain.memorisation_extras import streaks as _streaks
+    who = _person2702(user)
+    if who is not None and (isinstance(who.get("child"), dict) or who.get("review_mode") == "child"
+                            or _core.is_child_account(who)):
+        raise HTTPException(status_code=403, detail=_streaks.CHILD_NEVER)
+    try:
+        opened = who is not None and _holds.is_open("H62", who)       # streaks.HOLD
+    except Exception:                       # noqa: BLE001 - a register not read whole opens nothing
+        opened = False
+    if not opened:
+        raise HTTPException(status_code=423, detail=_streaks.STREAK_HELD)
+    return who
+
+
+@router.get("/streak/{uid}", dependencies=_ASKS)
+async def memorisation_streak(uid: str, user: dict | None = Depends(get_current_user)):
+    """The caller's own streak: off until they turn it on; shown to them only, compared with no one."""
+    from agentic_core.religious_domain.memorisation_extras import streaks as _streaks
+    who = _streak_who(user)
+    q = _q()
+    key = q._learner_key(uid, who)                   # the caller's own record; another learner's is not found
+    return {"uid": key, **_streaks.answer(q._load_hifz(key)), "basis": ("your own memorisation record's review days "
+            "only; no one else's streak is read or shown, and nothing ranks or compares anyone"),
+            **q._identity(key, who)}
+
+
+@router.post("/streak/{uid}", dependencies=_ASKS)
+async def memorisation_streak_choose(uid: str, request: Request, user: dict | None = Depends(get_current_user)):
+    """The caller turns their own streak on or off ({"on": true|false}); kept in their own record after the opt-in."""
+    import json as _json
+    from agentic_core.config import store_lock
+    from agentic_core.religious_domain.memorisation_extras import streaks as _streaks
+    who = _streak_who(user)
+    q = _q()
+    key = q._learner_key(uid, who)
+    body = b""
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > 256:
+            raise HTTPException(status_code=413, detail="Nothing was kept: the choice is {\"on\": true} or false.")
+    try:
+        doc = _json.loads(body.decode("utf-8")) if body.strip() else None
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        doc = None
+    if not isinstance(doc, dict) or set(doc) != {"on"} or not isinstance(doc.get("on"), bool):
+        raise HTTPException(status_code=422, detail="Nothing was kept: the choice is {\"on\": true} or {\"on\": false}.")
+    q._kept_only_after_opt_in(key, who, "your choice to see your streak")             # W1729
+    with store_lock(q._hifz_path(key)):
+        rec = _streaks.choose(q._load_hifz(key), doc["on"])
+        q._save_hifz(key, rec)
+    return {"uid": key, **_streaks.answer(rec), "basis": "your own memorisation record: the choice is yours alone",
+            **q._identity(key, who)}

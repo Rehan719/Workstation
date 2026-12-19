@@ -12,7 +12,8 @@
     "H02",
     "H03",
     "H17",
-    "H24"
+    "H24",
+    "H63"
    ]
   },
   {
@@ -26,7 +27,8 @@
     "H02",
     "H03",
     "H17",
-    "H24"
+    "H24",
+    "H63"
    ]
   },
   {
@@ -40,7 +42,8 @@
     "H02",
     "H03",
     "H17",
-    "H24"
+    "H24",
+    "H63"
    ]
   },
   {
@@ -87,9 +90,9 @@
   },
   {
    "what": "a second educator, more circles",
-   "where": "not built yet: nothing shows",
+   "where": "agentic_core/religious_domain/circle.py more_circles (make_circle's cap; the educator's view at GET /api/v1/qep/circle) and teachers.py second_educator",
    "condition": "the first stage's review",
-   "built": false,
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H11"
@@ -97,9 +100,9 @@
   },
   {
    "what": "the adult circle effort board",
-   "where": "not built yet: nothing shows",
+   "where": "GET and POST /api/v1/qep/circle/board (agentic_core/religious_domain/circle_extras/board.py), read by components/qep/CircleCoursework.tsx",
    "condition": "the first stage's review",
-   "built": false,
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H12"
@@ -126,7 +129,8 @@
     "H02",
     "H03",
     "H17",
-    "H24"
+    "H24",
+    "H63"
    ]
   },
   {
@@ -171,7 +175,8 @@
     "H02",
     "H03",
     "H17",
-    "H24"
+    "H24",
+    "H63"
    ]
   },
   {
@@ -409,6 +414,41 @@
    "status": "open",
    "hold_ids": [
     "H60"
+   ]
+  },
+  {
+   "what": "badges for recorded facts: a learner's own badges for lessons, quizzes and courses they finished",
+   "where": "agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/badges), read by components/qep/LessonPlayer.tsx",
+   "condition": "the first stage's review of the lessons and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H61"
+   ]
+  },
+  {
+   "what": "an adult's own streak: days in a row with a recorded review, opt-in, shown only to its adult",
+   "where": "agentic_core/religious_domain/memorisation_extras/__init__.py (GET and POST /api/v1/qep/memorisation/streak/{uid}); no page draws it yet",
+   "condition": "the first stage's review and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H62"
+   ]
+  },
+  {
+   "what": "a teacher's link to a child's account, made only on a vetting record the Owner entered",
+   "where": "the Owner's command python -m agentic_core.auth.teacher_vetting (record, link, unlink); no route and no page reads a link",
+   "condition": "child accounts released (H24), a safeguarding review of the vetting the Owner records, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H17",
+    "H24",
+    "H63"
    ]
   },
   {

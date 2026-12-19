@@ -1644,6 +1644,68 @@
      "driven_by": "test_fu2718_"
     }
    ]
+  },
+  "CURRICULUM_ATTACKS": {
+   "built_in": "G49 (W1907, X4, W1909; FU-2075, FU-2141)",
+   "about": "the curriculum and circle round's attacks: isolation between circles and people, no board or streak reaching a child, quizzes through the versioned gate with no Arabic or recitation in them and no key shown, the vetting before any teacher-to-child link and the end of an educator's naming; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "CU-01",
+     "boundary": "circle-circle",
+     "attack": "a second circle's learners or facts read in the first's view, or another educator's circle named by its id",
+     "held": "each view takes the educator's own circle by id (circle._circle_of_educator); another's id, a learner's naming of any id and an id that names nothing answer the same 404",
+     "driven_by": "test_w1909_"
+    },
+    {
+     "id": "CU-02",
+     "boundary": "adult-child",
+     "attack": "a child placed on a circle's board, or a streak or leaderboard shown to a child's account (X5)",
+     "held": "the board leaves out any entry whose account is a child's and refuses a child before reading (403); the streak refuses a child below child mode's floor (403); no circle holds a child",
+     "driven_by": "test_w1909_"
+    },
+    {
+     "id": "CU-03",
+     "boundary": "person-person",
+     "attack": "another learner's lesson assignment marked done, another learner's feedback read, or another adult's streak read by uid",
+     "held": "each is the caller's own by name and account id; another's id answers as an id that names nothing",
+     "driven_by": "test_w1909_"
+    },
+    {
+     "id": "CU-04",
+     "boundary": "author-scholar",
+     "attack": "a quiz shown before a rostered scholar approves its exact text, or approved by its own author",
+     "held": "quiz:<id>:v<n> rides the versioned lesson gate (AUTHORED_PREFIXES): decided only at /decide, with the fingerprint, never by its author; shown only on that approval",
+     "driven_by": "test_w1907_"
+    },
+    {
+     "id": "CU-05",
+     "boundary": "author-scholar",
+     "attack": "Qur'an Arabic or a recitation question typed into a quiz",
+     "held": "any Arabic script (as typed, without hidden characters, NFKC-folded) and a question about reciting, reading aloud, pronouncing, a voice or a recording are refused, nothing kept, nothing said back",
+     "driven_by": "test_w1907_"
+    },
+    {
+     "id": "CU-06",
+     "boundary": "person-person",
+     "attack": "a quiz's key read by a learner",
+     "held": "the learner's view carries no key; answers are checked on the server and said question by question",
+     "driven_by": "test_w1907_"
+    },
+    {
+     "id": "CU-07",
+     "boundary": "adult-child",
+     "attack": "a teacher linked to a child's account without a vetting record",
+     "held": "link_problem refuses without the Owner's vetting record (type, date, reference; never the certificate), nothing written; only the Owner's command records either",
+     "driven_by": "test_fu2075_"
+    },
+    {
+     "id": "CU-08",
+     "boundary": "person-person",
+     "attack": "an ended educator still reading their former learners, or a share kept after the circle closed",
+     "held": "end-educator closes the circle, ends every share to it and deletes a recording's bytes; the ended account is no educator",
+     "driven_by": "test_fu2141_"
+    }
+   ]
   }
  }
 }

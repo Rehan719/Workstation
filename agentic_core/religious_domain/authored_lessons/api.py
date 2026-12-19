@@ -217,3 +217,80 @@ async def explanation_request_one(explanation_request_id: str, user: dict | None
     who = _learner(user if isinstance(user, dict) else None)
     return {"request": _go(_ex.one, _key(who), explanation_request_id),
             "basis": "your own request, keyed by your account only"}
+
+
+# ── G49 (W1907, P6.3 clauses 4 and 8): a lesson's quiz, and badges for recorded facts ───────────────────────────────
+QUIZ_BASIS = ("a quiz is shown only in the latest version a scholar on the roster, rostered for its lesson's track, "
+              "approved in its exact text, and only while its lesson is shown; it checks written knowledge only and "
+              "says nothing about recitation; your answers are checked against the approved key and only the fact that "
+              "you finished it is kept, after your opt-in, in your own record")
+
+
+@router.post("/quiz-authoring/{qep_lesson_id}", dependencies=_ASKS)
+async def lesson_quiz_authoring(qep_lesson_id: str, request: Request, user: dict | None = Depends(get_current_user)):
+    """W1907 - the author writes their lesson's quiz: a new version, put to the scholars at once."""
+    from agentic_core.religious_domain.authored_lessons import quiz as _qz
+    who = _author(user if isinstance(user, dict) else None)
+    _go(_st._own, who, qep_lesson_id)                 # another author's id is not found before the body is read
+    rec, said = _go(_qz.write, who, qep_lesson_id, await _doc(request))
+    return {"lesson": _st.author_view(rec), "said": said, "basis": AUTHOR_BASIS}
+
+
+@router.get("/lesson-quizzes/{qep_lesson_id}", dependencies=_ASKS)
+async def lesson_quiz(qep_lesson_id: str, user: dict | None = Depends(get_current_user)):
+    """W1907 - a lesson's quiz as a learner is shown it (never the key); a review account also sees the draft, banded."""
+    from agentic_core import holds as _holds
+    from agentic_core.religious_domain import authored_lessons as _al
+    from agentic_core.religious_domain.authored_lessons import quiz as _qz
+    who = _learner(user if isinstance(user, dict) else None)
+    rec = _go(_st.load, qep_lesson_id) if _st.ID_RE.fullmatch(str(qep_lesson_id or "")) else None
+    view = _go(_qz.learner_view, rec) if rec else None
+    draft = _go(_qz.draft_view, rec) if rec and _al.review_view(who) else None
+    if view is None and draft is None:
+        if rec is None or _st.learner_view(rec) is None:      # a draft lesson's id is answered as none
+            raise HTTPException(status_code=404, detail=NOT_PUBLISHED)
+        return {"quiz": None, "withheld": _qz.shown(rec)[1], "said": _qz.NOT_RECITATION, "basis": QUIZ_BASIS}
+    out = {"quiz": view, "said": _qz.NOT_RECITATION, "basis": QUIZ_BASIS}
+    if view is None:
+        out["withheld"] = _qz.shown(rec)[1]
+    if draft is not None:
+        out.update(draft={**draft, "band": _holds.delivered_line("H09")}, drafts_basis=DRAFTS_BASIS)
+    return out
+
+
+@router.post("/lesson-quizzes/{qep_lesson_id}/answers", dependencies=_ASKS)
+async def lesson_quiz_answers(qep_lesson_id: str, request: Request, user: dict | None = Depends(get_current_user)):
+    """W1907 - the learner's answers checked against the approved key, question by question; the fact that they
+    finished it kept only after their opt-in. Nothing about recitation is read, asked or said."""
+    from agentic_core.religious_domain import api as _q
+    from agentic_core.religious_domain.authored_lessons import quiz as _qz
+    who = _learner(user if isinstance(user, dict) else None)
+    rec = _go(_st.load, qep_lesson_id) if _st.ID_RE.fullmatch(str(qep_lesson_id or "")) else None
+    if rec is None:
+        raise HTTPException(status_code=404, detail=NOT_PUBLISHED)
+    said, fact = _go(_qz.check, rec, await _doc(request))
+    key = _key(who)
+    try:
+        _q._kept_only_after_opt_in(key, who, "the fact that you finished this quiz")          # W1729
+    except HTTPException as e:
+        return {**said, "kept": False, "kept_said": e.detail, "basis": QUIZ_BASIS}
+    _go(_qz.keep_fact, key, who, fact)
+    return {**said, "kept": True, "kept_said": _qz.KEPT, "basis": QUIZ_BASIS}
+
+
+@router.get("/badges", dependencies=_ASKS)
+async def learner_badges(user: dict | None = Depends(get_current_user)):
+    """W1907 (clause 8) - the signed-in learner's own badges, each naming a fact they recorded; never for recitation,
+    never compared (held: gamification.BADGE_HOLD, on for review accounts only; never a child's account)."""
+    from agentic_core import holds as _holds
+    from agentic_core.religious_domain.learning import gamification as _gm
+    who = _learner(user if isinstance(user, dict) else None)
+    try:
+        opened = _holds.is_open("H61", who)          # gamification.BADGE_HOLD
+    except Exception:                       # noqa: BLE001 - a register not read whole opens nothing
+        opened = False
+    if not opened:
+        raise HTTPException(status_code=423, detail=_gm.BADGES_HELD)
+    badges = _go(_gm.badges_of, _key(who))
+    return {"badges": badges, "count": len(badges), "said": _gm.BADGES_SAID,
+            "basis": "your own completions file only: no one else's badges, no comparison and no order of people"}

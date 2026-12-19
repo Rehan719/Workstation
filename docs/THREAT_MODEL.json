@@ -12,7 +12,8 @@
   "MIGRATION_ATTACKS": "G44 (BM-22)",
   "IDENTITY_ATTACKS": "G46 (W1901, W1922)",
   "CHILD_ATTACKS": "G47 (W1920, FU-2838, W1903)",
-  "ADMINISTRATION_ATTACKS": "G48 (W1902, X11, W1910, W1904)"
+  "ADMINISTRATION_ATTACKS": "G48 (W1902, X11, W1910, W1904)",
+  "CURRICULUM_ATTACKS": "G49 (W1907, X4, W1909, FU-2075)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -1252,6 +1253,48 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
+   ]
+  },
+  {
+   "id": "circle-curriculum",
+   "from": "a learner, an author or an educator in the teaching circle and the lessons (held: H28, H35, H11, H12, H61, H62, H63)",
+   "to": "another circle's or person's records, a child's account, or the scholars' versioned gate",
+   "crosses": "a circle's, a share's, a lesson's or a lesson assignment's id in a route's path or body; a quiz's text put to the scholars",
+   "threats": [
+    "a second circle's facts read in another's view",
+    "a board, streak or leaderboard reaching a child",
+    "a quiz shown without a scholar's approval, or carrying Arabic, a recitation question or its key",
+    "a teacher linked to a child without a vetting record"
+   ],
+   "controls": [
+    "agentic_core/religious_domain/circle.py (each educator's own circles by id; end-educator)",
+    "agentic_core/religious_domain/circle_extras/board.py (adults only, opt-in, one circle)",
+    "agentic_core/religious_domain/authored_lessons/quiz.py (the versioned gate; no Arabic, no recitation, no key shown)",
+    "agentic_core/auth/teacher_vetting.py (no link without the Owner's vetting record)"
+   ],
+   "guards": [
+    "test_w1907_",
+    "test_x4_",
+    "test_w1909_",
+    "test_fu2075_",
+    "test_fu2141_"
+   ],
+   "attack_census": {
+    "partition": "CURRICULUM_ATTACKS",
+    "built_in": "G49",
+    "legs": [
+     "CU-01",
+     "CU-02",
+     "CU-03",
+     "CU-04",
+     "CU-05",
+     "CU-06",
+     "CU-07",
+     "CU-08"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
    ]
   }
  ]

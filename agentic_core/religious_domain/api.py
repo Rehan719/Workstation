@@ -1872,6 +1872,7 @@ def _circle_passage(passage) -> str:
 class CircleLearnerIn(BaseModel):
     model_config = {"extra": "forbid"}
     account: str = Field(..., min_length=1, max_length=120)
+    circle: Optional[str] = Field(None, max_length=40)    # G49 (W1909, H11) - one of the educator's own circles
 
 
 class CircleAssignmentIn(BaseModel):
@@ -1895,10 +1896,11 @@ class CircleNoteIn(BaseModel):
 
 
 @router.get("/circle", dependencies=_ASKS)
-async def qep_circle(user: dict | None = Depends(get_current_user)):
-    """W1777 - the educator's own circle (its learners, the facts, what was shared with them) or a learner's own."""
+async def qep_circle(circle_id: Optional[str] = None, user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator's own circle (its learners, the facts, what was shared with them) or a learner's own.
+    G49 (W1909, H11) - an educator with more than one circle names which (circle_id); another's is answered as none."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return _circle_do(_circle.view, who)
+    return _circle_do(_circle.view, who, circle_id)
 
 
 @router.post("/circle", dependencies=_ASKS)
@@ -1914,7 +1916,7 @@ async def qep_circle_make(user: dict | None = Depends(get_current_user)):
 async def qep_circle_add(body: CircleLearnerIn, user: dict | None = Depends(get_current_user)):
     """W1777 - the educator adds an adult learner whose religious-data opt-in stands."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    x = _circle_do(_circle.add_learner, who, body.account)
+    x = _circle_do(_circle.add_learner, who, body.account, body.circle)
     return {"added": {"account": x["account"], "added_on": x["added_on"]},
             "basis": "an adult account whose religious-data opt-in stands, added by the circle's educator"}
 

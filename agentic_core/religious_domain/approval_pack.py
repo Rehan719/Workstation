@@ -490,7 +490,8 @@ MANIFEST_NAMES = "the Owner's current release manifest names the children's tool
 #  public; H01 names the gate's tools only. H01 here; H02 and H03 at their routes (api/qep_children.py _own_hold); H24
 #  through holds.released("H24") (auth/review_accounts.py); H17 is not built and has no site: the round that builds it
 #  asks holds.manifest_allows("H17") or holds.released("H17") (test_w2808_review2_ fails until it does).
-CHILDREN_HOLDS = ("H01", "H02", "H03", "H17", "H24")
+#  G49 (FU-2075): and H63, a teacher's link to a child's account (auth/teacher_vetting.py link asks holds.released)
+CHILDREN_HOLDS = ("H01", "H02", "H03", "H17", "H24", "H63")
 MANIFEST_HELD_FOR = ("HELD: {what} is held from the public: the Owner's current release manifest does not name it "
                      "({hold}) with every outside document it relies on current; the children's tools' row (H01) "
                      "names none of the others")

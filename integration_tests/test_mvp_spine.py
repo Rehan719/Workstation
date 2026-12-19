@@ -63903,10 +63903,16 @@ def test_w686_every_answer_that_carries_a_learners_id_says_the_id_is_not_a_verif
                         #  CHANGED ON PURPOSE (W1908, P6.4, round 1908, 2026-11-30): the memorisation
                         #  extras' four (W1908): held for everyone with sign-in off, each refusing and carrying no record
                         "/api/v1/qep/memorisation/map/{uid}", "/api/v1/qep/memorisation/plan/{uid}/export",
-                        "/api/v1/qep/memorisation/plan/{uid}/import", "/api/v1/qep/memorisation/plan/{uid}/imported"], with_uid
+                        "/api/v1/qep/memorisation/plan/{uid}/import", "/api/v1/qep/memorisation/plan/{uid}/imported",
+                        #  CHANGED ON PURPOSE (2026-12-19, merged round G49, X4): the adult's own streak, read and
+                        #  chosen; its answer says the id is not a verified person, and a choice sent with no body is
+                        #  refused (422), keeping nothing
+                        "/api/v1/qep/memorisation/streak/{uid}", "/api/v1/qep/memorisation/streak/{uid}"], with_uid
     for _r1908 in (client.get(f"/api/v1/qep/memorisation/map/{uid}"), client.get(f"/api/v1/qep/memorisation/plan/{uid}/export"),
                    client.post(f"/api/v1/qep/memorisation/plan/{uid}/import"),
-                   client.get(f"/api/v1/qep/memorisation/plan/{uid}/imported")):
+                   client.get(f"/api/v1/qep/memorisation/plan/{uid}/imported"),
+                   client.get(f"/api/v1/qep/memorisation/streak/{uid}"),
+                   client.post(f"/api/v1/qep/memorisation/streak/{uid}")):
         #  CHANGED ON PURPOSE (2026-12-05, integration of F05/W1975): a hold answers 423 with the hold's sentence, as
         #  every hold does (a child's account keeps 403); still refusing and carrying no record
         #  CHANGED ON PURPOSE (2026-12-06, after W2702): the memorisation extras are built, so with sign-in off on a
@@ -137774,6 +137780,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/religious_domain/teaching_sessions.py": "G52 (W1916) - each teaching record item the Owner's seed "
                                                               "command makes is marked synthetic; no account's tester "
                                                               "field is read",
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
+        "agentic_core/auth/teacher_vetting.py": "G49 (FU-2075) - no vetting record is kept for an AI tester's or a "
+                                                "tester-role account, so neither is linked to a child; it reads to refuse",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -138551,7 +138560,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-18, merged round G48: W1902 + X11, W1904): H58 (human moderation), H59 (the flag-only
     #  assist) and H60 (the translator workflow; placeholders H90-H92 at the build), built and held as gates (found by
     #  their ids in test_g48_the_holds_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 61)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49: W1907, X4, FU-2075): H61 (badges for recorded facts), H62 (an
+    #  adult's own opt-in streak) and H63 (a teacher's link to a child, on the Owner's vetting record; placeholders
+    #  H90-H92 at the build); H11 (more circles) and H12 (the effort board) built and sited by the same round
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 64)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -142123,7 +142135,11 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     for i, title in enumerate(_W1958_ROWS):
         hit = [x for x in reg if isinstance(x, dict) and str(x.get("title", "")).startswith(title)]
         assert len(hit) == 1, (title, len(hit))
-        if i >= 4:
+        if i == 4:
+            #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record is built and the link
+            #  refuses without it (auth/teacher_vetting.py; test_fu2075_), so the row is closed by the round's item
+            assert hit[0]["status"] == "done" and hit[0].get("closed_by") == "W1909", (title, hit[0]["status"])
+        elif i > 4:
             assert hit[0]["status"] == "open", (title, hit[0]["status"])
         else:
             assert hit[0]["status"] == "open" or hit[0].get("closed_by") == "W1958", (title, hit[0]["status"])
@@ -143008,7 +143024,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     assert "(FU-2076, open)" in notyet19 and rows["FU-2076"]["status"] == "open", "the safeguarding lead's row"
     #  FU-2075 rides P4.1, so the item names its area, not its id (followups check)
     assert "vetting record" in notyet19 and "(open, its row riding P4.1)" in notyet19, "the vetting row's area"
-    assert rows["FU-2075"]["status"] == "open" and "FU-2075" not in texts["P6.19"], "FU-2075"
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting row is closed (built by G49)
+    assert rows["FU-2075"]["status"] == "done" and "FU-2075" not in texts["P6.19"], "FU-2075"
     #  L5b
     assert "The default of about 22:40" in heading and "Owner's default" not in heading, "the default called the Owner's"
     kept = heading.split("KEPT OUT, with the reasons", 1)
@@ -147359,6 +147376,21 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         return (j(client.post("/api/v1/qep/circle/word-notes", headers=H["edu"], json={
             "assignment": aid, "word": 1, "note": f"w1719 a made-up note {can}"})).get("word_note") or {}).get("id")
 
+    def lesson_assignment():
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G49, W1909): a lesson assigned to A in the educator's circle,
+        #  written by the store's own writer (a scholar-approved lesson is not made here: the route's refusal of an
+        #  unapproved one is test_w1909_'s); B, the circle's other learner, marks it done as a second person
+        def run(d):
+            c = d["circles"][0]
+            x = next(x for x in c["learners"] if x["account"] == full["a"])
+            a = {"id": f"la-{uuid.uuid4().hex[:16]}", "circle": c["id"], "learner": x["account"],
+                 "learner_id": x["account_id"], "educator": edu, "educator_id": c["educator_id"],
+                 "lesson": "L-0123456789ab", "quiz": False, "instruction": None, "assigned_on": "2026-12-19",
+                 "done_on": None}
+            d["lesson_assignments"].append(a)
+            return a["id"]
+        return ci._change(run)
+
     def event():
         if "event" not in _V1974:
             _V1974["event"] = (j(client.post("/api/v1/qep/circle/events", headers=H["edu"], json={
@@ -147651,6 +147683,7 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "guardian_child": (guardian_child, None,
                            lambda i: str(row(_core1906._USER_STORE, None, i)) + str(digest(_ca1974.consent_path()))),
         "event_id": (event, lambda i: "/api/v1/qep/circle/events", circle_rec),
+        "lesson_assignment_id": (lesson_assignment, lambda i: "/api/v1/qep/circle/coursework", circle_rec),
         "word_note_id": (word_note, lambda i: "/api/v1/qep/circle/teaching", circle_rec),
         "entry_id": (lambda: (j(client.post("/api/v1/wellbeing/entries", headers=H["a"], json={
             "week": "2026-W48", "text": f"w1719 a made-up week {can}"})).get("entry") or {}).get("id"),
@@ -152705,8 +152738,11 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
     #  while it asks, records or holds a take (onBusy), so the articulation view closes beside it; no sound is passed
     assert ("<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} /> {device.open && <HearYourself "
             "key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} "
-            "words={shownWords} onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} />}") in studio, (
-        "H1: not beside the player")
+            "words={shownWords} onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} "
+            #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2140): the page hands the recorder the circle
+            #  panel's share of a take (lib/circleRecordingShare.ts) only where the circle's own answer opens it; the
+            #  recorder still sends nothing (H1 above): the take goes at the learner's click, through the page
+            "onShare={shareTake ?? undefined} />}") in studio, ("H1: not beside the player")
     assert studio.count("<HearYourself") == 1 and "useState<DeviceHold>(HELD)" in studio
     assert "void readDeviceHold().then(setDevice);" in studio
     users = sorted(k for k, p in _m29_page_files().items() if "HearYourself" in _code_only(p.read_text(encoding="utf-8"))
@@ -155613,7 +155649,10 @@ def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_their
     #  parts of the circle's store too (the notes pinned to a word, attestations, the challenge, event entries)
     assert client.get(f"/api/v1/qep/learner/{B}/export", headers=H[B]).json()["circle"] == {
         "notes": [], "assignments": [], "shares": [], "word_notes": [], "attestations": [], "challenge": None,
-        "judged_events": []}, "L5: the export after the learner's own delete"
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G49, W1909): and G49's parts (lessons and quizzes assigned,
+        #  the written feedback to the learner, their place on the circle's board)
+        "judged_events": [], "lesson_assignments": [], "feedback": [], "board": []}, (
+        "L5: the export after the learner's own delete")
 
     #  THE REGISTERS
     reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
@@ -155940,8 +155979,11 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
         mine = sorted((sorted(x.methods)[0], x.path) for x in client.app.routes
                       if getattr(x, "path", "").startswith("/api/v1/qep/memorisation"))
         assert mine == [("GET", f"{X}/extras"), ("GET", f"{X}/map/{{uid}}"), ("GET", f"{X}/plan/{{uid}}/export"),
-                        ("GET", f"{X}/plan/{{uid}}/imported"), ("GET", f"{X}/tips"),
-                        ("POST", f"{X}/plan/{{uid}}/import")], mine
+                        ("GET", f"{X}/plan/{{uid}}/imported"),
+                        #  CHANGED ON PURPOSE (2026-12-19, merged round G49, X4; P6.4 clause 5): the adult's own
+                        #  opt-in streak, read and chosen (hold H62; H91 at the build)
+                        ("GET", f"{X}/streak/{{uid}}"), ("GET", f"{X}/tips"),
+                        ("POST", f"{X}/plan/{{uid}}/import"), ("POST", f"{X}/streak/{{uid}}")], mine
     finally:
         client.app.dependency_overrides.pop(_ac.get_current_user, None)
 
@@ -167869,7 +167911,8 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
     scorer = " ".join((root / _W1918_APP / "components/qep/RecitationScoring.tsx").read_text(encoding="utf-8").split())
     artv = " ".join(src[_W1918_APP + "components/immersive/Articulation.tsx"].split())
     assert "useEffect(() => { onBusy?.(phase !== 'idle'); return () => onBusy?.(false); }, [phase, onBusy]);" in hear and (
-        "onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} />}" in studio and
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2140): the mount also hands the circle's share
+        "onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} onShare={shareTake ?? undefined} />}" in studio and
         "const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);" in studio), (
         "review 2: the recorder does not close the view")
     assert "useMarkListening(hold.open && (busy || result !== null));" in scorer, "review 2: a score does not close it"
@@ -184422,8 +184465,8 @@ W3101R2_NAME_COMPARES_JUDGED = {
     ("agentic_core/religious_domain/institutions.py", "run", "m.get('account') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/teachers.py", "_same", "entry.get('account') == user.get('username')"):
         (1, _W3101R2_IDTOO),
-    ("agentic_core/religious_domain/teachers.py", "_own_circles", "c.get('educator') == user.get('username')"):
-        (1, _W3101R2_IDTOO),
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49 review 1, FU-2141): teachers._own_circles now asks
+    #  circle.circles_of_educator (judged below), so its own compare is gone
     ("agentic_core/religious_domain/teachers.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
     #  CHANGED ON PURPOSE (2026-12-18, merged round G48): moderation's, the translator workflow's and the counts' compares,
     #  each with the account id beside the name, or the erasure by the account's name
@@ -184506,13 +184549,19 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, "refuses naming an author twice (the entry carries account_id): a match only refuses"),
     ("agentic_core/religious_domain/circle.py", "_a_learner_now", "target.get('username') == user.get('username')"):
         (1, _W3101R2_SELF),
-    ("agentic_core/religious_domain/circle.py", "_circle_of_educator", "c.get('educator') == user.get('username')"):
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49, W1909 and FU-2141): circle.py's erasure by the removed name now
+    #  also takes a closed circle's former learner (one more), circle_extras/store.py's takes G49's parts (one more of
+    #  each); the compare moved into circles_of_educator (more
+    #  circles, H11), with the educator's account id beside it as before
+    ("agentic_core/religious_domain/circle.py", "circles_of_educator", "c.get('educator') == user.get('username')"):
         (1, _W3101R2_IDTOO),
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting store's erasure, by the removed name
+    ("agentic_core/auth/teacher_vetting.py", "run", "v.get('account') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle.py", "_same", "entry.get(name_key) == user.get('username')"):
         (1, _W3101R2_IDTOO),
     ("agentic_core/religious_domain/circle.py", "run", "c.get('educator') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle.py", "run", "e.get('account') != name"): (1, _W3101R2_ERASE),
-    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') != name"): (2, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle.py", "run", "x.get('account') == name"): (2, _W3101R2_ERASE),  # W3102
     ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') != name"): (2, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') == name"): (1, _W3101R2_ERASE),
@@ -184530,8 +184579,8 @@ W3101R2_NAME_COMPARES_JUDGED = {
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "m.get('learner') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('account') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('educator') != name"):
-        (1, _W3101R2_ERASE),
-    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (2, _W3101R2_ERASE),
+        (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (3, _W3101R2_ERASE),
     ("agentic_core/religious_domain/immersive/palace.py", "erase_person", "rec.get('owner_id') == name"):
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
@@ -189666,6 +189715,8 @@ def test_w2808_h10_and_h25_never_open_and_the_callers_are_the_censused_sites(mon
 #  registered row, not a silent surface.
 W2808_RELEASED_CALLERS = {
     "agentic_core/api/wellbeing.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): a teacher's link to a real child waits on H63's release
+    "agentic_core/auth/teacher_vetting.py": 1,
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): outside sign-in (H10), the launch (H19) and institutions (H55)
     "agentic_core/auth/outside_signin.py": 1,
     "agentic_core/integrations/lti_launch.py": 1,
@@ -189770,8 +189821,11 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
         site = r.get("site") if isinstance(r.get("site"), dict) else {}
         where = f"{site.get('file') or ''} {site.get('asked_by') or ''}".lower()
         return any(w in (r.get("what") or "").lower() for w in ("child", "guardian")) or "children" in where
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): H63, a teacher's link to a child's account (H92
+    #  at the build), asked by holds.released at its site
     assert sorted(i for i, r in rows_.items() if childrens(r)) == sorted(ap.CHILDREN_HOLDS) == [
-        "H01", "H02", "H03", "H17", "H24"]
+        "H01", "H02", "H03", "H17", "H24", "H63"]
+    assert 'holds.released("H63")' in (root / "agentic_core/auth/teacher_vetting.py").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47: W1920): H17 is built, and its site asks
     #  holds.manifest_allows("H17") for the public beside H01's gate (child_accounts._guardian_open), as pinned here
     assert rows_["H17"]["built"] is True and rows_["H17"]["site"]["file"] == "agentic_core/auth/child_accounts.py", (
@@ -189895,7 +189949,8 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
 #  lists for THIS hold only (holds.hold_release_refusals, the rule gate E reads): its own items, every item that names no
 #  hold or a hold the register does not hold, and its own listing. Nothing else changed: the dated release, the scholar
 #  list for a religious delivery, the manifest (named on its own, withdrawal, no revival, an expired document).
-_B1_CHILDREN = ("H01", "H02", "H03", "H17", "H24")
+#  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): H63 (a teacher's link to a child; H92 at the build) joins
+_B1_CHILDREN = ("H01", "H02", "H03", "H17", "H24", "H63")
 
 
 def _b1_status(H, items, pred, status):
@@ -190045,7 +190100,8 @@ def test_w2808_b1_each_item_names_its_holds_and_children_money_religion_stay_loc
     monkeypatch.setattr(H, "manifest_allows", lambda h: True)
     for opened, held in (("H02", set(_B1_CHILDREN)), ("H28", {"H28", "H32", "H11", "H12"}), ("H38", {"H38", "H25"}),
                          ("H35", {"H35", "H37", "H23"}), ("H04", {"H04", "H28", "H11"}),
-                         ("H09", {"H09", "H01", "H02", "H03", "H17", "H24", "H16", "H29", "H35", "H37"}),
+                         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): H63 holds with the children's
+                         ("H09", {"H09", "H01", "H02", "H03", "H17", "H24", "H63", "H16", "H29", "H35", "H37"}),
                          ("H42", {"H42"}), ("H45", {"H45"})):
         w = table[opened]["what"]
         for name, d in (("s.json", sch), ("o.json", oth)):

@@ -74,9 +74,20 @@ RECORDING_CAP = 5 * 1024 * 1024
 RECORDINGS_PER_LEARNER = 5
 PARTS = ("educators", "circles", "assignments", "shares", "notes",
          #  M44 (W1828, W1829): the later parts, each with its own rules in religious_domain/circle_extras
-         "word_notes", "attestations", "challenges", "events", "tallies")
-#  a store written before M44 holds none of the later parts: each is read as empty, and written on the next change
-LATER_PARTS = ("word_notes", "attestations", "challenges", "events", "tallies")
+         "word_notes", "attestations", "challenges", "events", "tallies",
+         #  G49 (W1909, P6.5 clauses 1 and 3): lessons and quizzes assigned, announcements, written feedback on a
+         #  share, and the effort board's opt-ins (circle_extras/coursework.py and board.py)
+         "lesson_assignments", "announcements", "feedback", "board")
+#  a store written before M44 (or G49) holds none of the later parts: each is read as empty, and written on the next
+#  change
+LATER_PARTS = ("word_notes", "attestations", "challenges", "events", "tallies",
+               "lesson_assignments", "announcements", "feedback", "board")
+#  G49 (W1909, P6.5 clause 2): more than one circle per educator, held (hold H11) until the first stage's review
+#  (decision 18). While H11 is held for an account (everyone but the Owner's review accounts) CIRCLE_CAP stands; where
+#  H11 opens for the educator signed in, they make up to MORE_CIRCLES_CAP circles of their own. Nothing here lifts
+#  EDUCATOR_CAP: a second educator stays held (teachers.second_educator, G46).
+MORE_CIRCLES_HOLD = "H11"
+MORE_CIRCLES_CAP = 5
 SHARE_KINDS = ("facts", "note", "recording")
 AUDIO_KINDS = ("audio/webm", "audio/ogg", "audio/mp4")
 #  Arabic script, built from its code points (never typed): the verse is shown from its named source, never as typed
@@ -110,6 +121,13 @@ CAPPED_EDUCATOR = ("Capped at one educator until the first stage is reviewed (OW
                    "already named, so no second one is. Only a later ruling of the Owner's lifts the cap.")
 CAPPED_CIRCLE = ("Capped at one circle until the first stage is reviewed (OWNER RULING 2026-11-22): the circle already "
                  "exists, so no second one is made. Only a later ruling of the Owner's lifts the cap.")
+#  G49 (W1909, P6.5 clause 2) - more circles, held (H11)
+CAPPED_MORE = (f"More circles are built and held (hold H11): shown for review, an educator makes at most "
+               f"{MORE_CIRCLES_CAP} circles of their own, and you have made that many. Nothing was made.")
+#  G49 (FU-2141) - the Owner's command ends a naming
+NOT_STANDING = "No educator of that name whose naming stands is recorded, so nothing was ended."
+CIRCLE_CLOSED = ("Your circle was closed because its educator's naming ended. Your own records of it are kept for you "
+                 "(in your export), and what you shared with the educator is no longer shared.")
 NO_SUCH_ACCOUNT = "No adult account of that name can be added to the circle; nothing was changed."
 NOT_OPTED_IN = ("This learner has not opted in to keeping their religious data (W1729), so they are not added: what a "
                 "person memorises and practises is kept only after their own opt-in. Nothing was changed.")
@@ -296,16 +314,51 @@ def _same(entry: Dict[str, Any], user: dict, name_key: str = "account", id_key: 
 
 
 def _educator(d: Dict[str, Any], user: dict) -> Optional[Dict[str, Any]]:
-    return next((e for e in d["educators"] if _same(e, user)), None)
+    """The caller's naming as an educator, while it stands (G49, FU-2141: an ended naming is no educator's)."""
+    return next((e for e in d["educators"] if _same(e, user) and not e.get("ended_on")), None)
 
 
-def _circle_of_educator(d: Dict[str, Any], user: dict) -> Optional[Dict[str, Any]]:
-    return next((c for c in d["circles"] if c.get("educator") == user.get("username")
-                 and str(c.get("educator_id")) == str(user.get("user_id"))), None) if _educator(d, user) else None
+def _open(c: Dict[str, Any]) -> bool:
+    """G49 (FU-2141) - a circle not closed by the end of its educator's naming."""
+    return not c.get("closed_on")
+
+
+def circles_of_educator(d: Dict[str, Any], user: dict) -> List[Dict[str, Any]]:
+    """G49 (W1909, P6.5 clause 2) - the educator's own open circles, in the order made (one, unless H11 opens)."""
+    if not _educator(d, user):
+        return []
+    return [c for c in d["circles"] if _open(c) and c.get("educator") == user.get("username")
+            and str(c.get("educator_id")) == str(user.get("user_id"))]
+
+
+def _circle_of_educator(d: Dict[str, Any], user: dict, cid: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """The educator's own circle: the one whose id is CID, or (none named) their first. Another educator's circle and
+    an id that names nothing are None alike (G49: each circle's facts are its own)."""
+    mine = circles_of_educator(d, user)
+    if cid is None:
+        return mine[0] if mine else None
+    return next((c for c in mine if c.get("id") == str(cid)), None)
 
 
 def _circle_of_learner(d: Dict[str, Any], user: dict) -> Optional[Dict[str, Any]]:
-    return next((c for c in d["circles"] if any(_same(x, user) for x in c.get("learners", []))), None)
+    return next((c for c in d["circles"] if _open(c) and any(_same(x, user) for x in c.get("learners", []))), None)
+
+
+def more_circles(user) -> bool:
+    """G49 - whether hold H11 opens for this educator (the Owner's review accounts only, until the first stage's
+    review); a register not read whole opens nothing."""
+    from agentic_core import holds
+    try:
+        return isinstance(user, dict) and bool(holds.is_open("H11", user))        # MORE_CIRCLES_HOLD
+    except Exception:                       # noqa: BLE001 - fail closed
+        return False
+
+
+def _may_make(d: Dict[str, Any], user: dict) -> Optional[str]:
+    """Why the educator may not make another circle now, or None (the cap of one; more circles held by H11)."""
+    if more_circles(user):
+        return CAPPED_MORE if len(circles_of_educator(d, user)) >= MORE_CIRCLES_CAP else None
+    return CAPPED_CIRCLE if len([c for c in d["circles"] if _open(c)]) >= CIRCLE_CAP else None
 
 
 def _no_arabic(text: Optional[str]) -> None:
@@ -370,7 +423,8 @@ def name_educator(account: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]
         return None, why
 
     def run(d):
-        if len(d["educators"]) >= EDUCATOR_CAP:
+        #  G49 (FU-2141) - the cap counts only an educator whose naming stands
+        if len([e for e in d["educators"] if not e.get("ended_on")]) >= EDUCATOR_CAP:
             raise Refusal(409, CAPPED_EDUCATOR)
         rec = {"account": acct["username"], "account_id": acct["user_id"], "named_on": _today(), "named_by": COMMAND}
         d["educators"].append(rec)
@@ -387,6 +441,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     n = sub.add_parser("name-educator", help="name ACCOUNT the one educator (capped at one)")
     n.add_argument("account")
     n.add_argument("--confirm", required=True, help="the account's name typed again")
+    #  G49 (FU-2141) - the end of a naming, dated, with the educator's circles closed
+    x = sub.add_parser("end-educator", help="end ACCOUNT's naming as an educator, dated today; their circles close")
+    x.add_argument("account")
+    x.add_argument("--confirm", required=True, help="the account's name typed again")
     sub.add_parser("show", help="who is named, and when")
     a = ap.parse_args(argv)
     if a.what == "show":
@@ -395,11 +453,22 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Refusal as r:
             print(r.detail)
             return 1
-        print("\n".join(f"{e['account']} named on {e['named_on']}" for e in d["educators"]) or "no educator is named")
+        print("\n".join(f"{e['account']} named on {e['named_on']}" + (f", ended on {e['ended_on']}"
+                                                                      if e.get("ended_on") else "")
+                        for e in d["educators"]) or "no educator is named")
         return 0
     if a.confirm != a.account:
         print("the name typed again does not match, so nothing was written")
         return 1
+    if a.what == "end-educator":
+        try:
+            e, closed = end_educator(a.account)
+        except Refusal as r:
+            print(f"not ended: {r.detail}")
+            return 1
+        print(f"{e['account']}'s naming as an educator ended on {e['ended_on']}; {len(closed)} circle(s) closed, their "
+              f"learners told, their own records kept for them")
+        return 0
     rec, why = name_educator(a.account)
     if rec is None:
         print(f"not named: {why}")
@@ -408,13 +477,41 @@ def main(argv: Optional[List[str]] = None) -> int:
     return 0
 
 
+def end_educator(account: str) -> Tuple[Dict[str, Any], List[str]]:
+    """G49 (FU-2141) - the Owner's command ends ACCOUNT's standing naming, dated today: each of their open circles is
+    closed (closed_on), its learners moved to former_learners and told (CIRCLE_CLOSED, on their view), their own
+    records of it kept for them (assignments and lesson assignments stay in their export), and every share to it
+    ended (a recording's bytes deleted with its share). The naming record is kept, with its end. Called by main() alone:
+    no route reaches it. Returns (the naming, the circles closed); a Refusal when no naming of that name stands."""
+    def run(d):
+        e = next((e for e in d["educators"] if e.get("account") == str(account or "") and not e.get("ended_on")), None)
+        if e is None:
+            raise Refusal(404, NOT_STANDING)
+        e["ended_on"], e["ended_by"] = _today(), COMMAND
+        closed = []
+        for c in d["circles"]:
+            if not _open(c) or c.get("educator") != e["account"] or str(c.get("educator_id")) != str(e["account_id"]):
+                continue
+            c["closed_on"] = _today()
+            c["former_learners"] = [{**x, "told": CIRCLE_CLOSED} for x in c.get("learners") or []]
+            c["learners"] = []
+            for s in [s for s in d["shares"] if s.get("circle") == c["id"]]:
+                _drop_bytes(s)
+            d["shares"] = [s for s in d["shares"] if s.get("circle") != c["id"]]
+            _later_parts("close_circle", d, c["id"])
+            closed.append(c["id"])
+        return e, closed
+    return _change(run)
+
+
 # ── 2. the circle ─────────────────────────────────────────────────────────────────────────────────────────────────
 def make_circle(user: dict) -> Dict[str, Any]:
     def run(d):
         if not _educator(d, user):
             raise Refusal(403, NOT_THE_EDUCATOR)
-        if len(d["circles"]) >= CIRCLE_CAP:
-            raise Refusal(409, CAPPED_CIRCLE)
+        why = _may_make(d, user)                    # G49 - one circle; more held (H11)
+        if why:
+            raise Refusal(409, why)
         c = {"id": _new_id("c"), "educator": user["username"], "educator_id": user["user_id"], "made_on": _today(),
              "learners": []}
         d["circles"].append(c)
@@ -422,13 +519,16 @@ def make_circle(user: dict) -> Dict[str, Any]:
     return _change(run)
 
 
-def _the_educators_circle(user: dict) -> Dict[str, Any]:
+def _the_educators_circle(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
     """Review 2 (M33): the caller's own circle as its educator, or a Refusal, read before anything about another
     account is looked at: adding asked the users store and the opt-in record of the account named first, so any
     signed-in review account learnt from 404, 409 or 403 whether an account existed and whether it had opted in to
     keeping its religious data (driven)."""
-    if _circle_of_educator(_read(), user) is None:
-        raise Refusal(403, NOT_THE_EDUCATOR)
+    d = _read()
+    if _circle_of_educator(d, user, cid) is None:
+        #  G49 - a circle named that is not the educator's own is answered as none
+        raise Refusal(404 if cid is not None and _educator(d, user) else 403,
+                      NOT_FOUND if cid is not None and _educator(d, user) else NOT_THE_EDUCATOR)
     return user
 
 
@@ -447,12 +547,12 @@ def _a_learner_now(user: dict, account: str) -> dict:
     return target
 
 
-def add_learner(user: dict, account: str) -> Dict[str, Any]:
-    _the_educators_circle(user)
+def add_learner(user: dict, account: str, cid: Optional[str] = None) -> Dict[str, Any]:
+    _the_educators_circle(user, cid)
     target = _a_learner_now(user, account)
 
     def run(d):
-        c = _circle_of_educator(d, user)
+        c = _circle_of_educator(d, user, cid)       # G49 - the circle named (H11), else the educator's first
         if c is None:
             raise Refusal(403, NOT_THE_EDUCATOR)
         if _circle_of_learner(d, target):
@@ -533,17 +633,17 @@ def assign(user: dict, learner: str, passage: str, instruction: Optional[str]) -
     #  "nothing more is kept from now" and hidden from the educator's own view (driven). The learner is found in the
     #  caller's own circle first (anyone else is answered as before), then held open for and opted in now.
     d0 = _read()
-    c0 = _circle_of_educator(d0, user)
-    if c0 is None:
+    if not circles_of_educator(d0, user):
         raise Refusal(403, NOT_THE_EDUCATOR)
-    if not any(x.get("account") == learner for x in c0["learners"]):
+    if learner_circle(d0, user, learner) is None:   # G49 - in one of the educator's own circles (H11: more than one)
         raise Refusal(404, NOT_FOUND)
     target = _a_learner_now(user, learner)
 
     def run(d):
-        c = _circle_of_educator(d, user)
+        c = learner_circle(d, user, learner)
         if c is None:
-            raise Refusal(403, NOT_THE_EDUCATOR)
+            raise Refusal(403 if not circles_of_educator(d, user) else 404,
+                          NOT_THE_EDUCATOR if not circles_of_educator(d, user) else NOT_FOUND)
         x = next((x for x in c["learners"] if x.get("account") == learner
                   and str(x.get("account_id")) == str(target["user_id"])), None)
         if x is None:
@@ -553,6 +653,12 @@ def assign(user: dict, learner: str, passage: str, instruction: Optional[str]) -
         d["assignments"].append(a)
         return a
     return _change(run)
+
+
+def learner_circle(d: Dict[str, Any], user: dict, learner: str) -> Optional[Dict[str, Any]]:
+    """G49 - the educator's own open circle that holds LEARNER (by account name), or None."""
+    return next((c for c in circles_of_educator(d, user)
+                 if any(x.get("account") == learner for x in c.get("learners") or [])), None)
 
 
 def _own_assignment(d: Dict[str, Any], user: dict, aid: str) -> Dict[str, Any]:
@@ -811,15 +917,30 @@ def delete_note(user: dict, nid: str) -> Dict[str, Any]:
 
 
 # ── the views ─────────────────────────────────────────────────────────────────────────────────────────────────────
-def view(user: dict) -> Dict[str, Any]:
-    """What this account sees: an educator their own circle's learners, facts and what was shared with them; a learner
-    their own assignments and shares; anyone else nothing (a Refusal 404, as for no circle)."""
+def _more_said(d: Dict[str, Any], user: dict) -> Dict[str, Any]:
+    """G49 (W1909, P6.5 clause 2) - the educator's own circles (ids, days made, how many learners) and whether another
+    may be made: more circles are held (H11), shown for review only."""
+    mine = circles_of_educator(d, user)
+    return {"circles": [{"id": c["id"], "made_on": c["made_on"], "learners": len(c.get("learners") or [])}
+                        for c in mine],
+            "more_circles": ("shown for review: more circles are built and held (hold H11), at most "
+                             f"{MORE_CIRCLES_CAP} of your own" if more_circles(user) else
+                             "one circle until the first stage is reviewed; more circles are held (hold H11)")}
+
+
+def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
+    """What this account sees: an educator their own circle's learners, facts and what was shared with them (G49: the
+    circle named by CID, else their first; another's id answered as none); a learner their own assignments and shares;
+    anyone else nothing (a Refusal 404, as for no circle)."""
     d = _read()
     rec_said = RECORDINGS_SAID if recordings_open(user) else _recordings_held()
     if _educator(d, user):
-        c = _circle_of_educator(d, user)
+        c = _circle_of_educator(d, user, cid)
+        if c is None and cid is not None:
+            raise Refusal(404, NOT_FOUND)
         if c is None:
-            return {"as": "educator", "circle": None, "may_make_circle": len(d["circles"]) < CIRCLE_CAP,
+            return {"as": "educator", "circle": None, "may_make_circle": _may_make(d, user) is None,
+                    **_more_said(d, user),
                     "basis": "you are the circle's educator, named by the Owner's own command; no circle is made yet"}
         names = {x["account"] for x in c["learners"] if _not_withdrawn(x["account"])}
         facts = [_facts(a) for a in d["assignments"] if a.get("circle") == c["id"] and a.get("learner") in names]
@@ -829,17 +950,30 @@ def view(user: dict) -> Dict[str, Any]:
                 "circle": {"id": c["id"], "made_on": c["made_on"],
                            "learners": [{"account": x["account"], "added_on": x["added_on"]} for x in c["learners"]]},
                 "facts": facts, "facts_basis": FACTS_BASIS, "shared_with_you": shared,
+                "may_make_circle": _may_make(d, user) is None, **_more_said(d, user),             # G49 (H11)
                 "basis": ("your own circle only: its learners, the facts of what you assigned them, and what each "
                           "chose to share with you; nothing of any other account or circle, and nothing of a learner "
                           "who withdrew their opt-in")}
     c = _circle_of_learner(d, user)
     if c is None:
-        raise Refusal(404, NO_CIRCLE)
+        #  G49 (FU-2141) - a circle closed by the end of its educator's naming: its former learner is told, and sees
+        #  their own records of it, kept for them
+        gone = next((c for c in d["circles"] if not _open(c)
+                     and any(_same(x, user) for x in c.get("former_learners") or [])), None)
+        if gone is None:
+            raise Refusal(404, NO_CIRCLE)
+        return {"as": "learner", "circle": None, "closed": {"on": gone["closed_on"], "said": CIRCLE_CLOSED},
+                "assignments": [_for_learner(a) for a in d["assignments"] if a.get("circle") == gone["id"]
+                                and _same(a, user, "learner", "learner_id")], "facts_basis": FACTS_BASIS,
+                "shares": [], "recording_said": rec_said, "recording_open": False, "basis": CIRCLE_CLOSED}
+    if cid is not None:                             # G49 - a circle's id is its educator's to name (H11), never a
+        raise Refusal(404, NOT_FOUND)               # learner's: answered as an id that names no circle
     mine = [_for_learner(a) for a in d["assignments"] if a.get("circle") == c["id"]
             and _same(a, user, "learner", "learner_id")]
     shares = [_share_shown(s, True) for s in d["shares"] if _same(s, user, "learner", "learner_id")]
     return {"as": "learner", "circle": {"id": c["id"], "educator": c["educator"]}, "assignments": mine,
             "facts_basis": FACTS_BASIS, "shares": shares, "recording_said": rec_said,
+            "recording_open": recordings_open(user),          # G49 (FU-2140) - the page offers a take's share here
             "basis": ("your own assignments and what you chose to share with your circle's educator; your pinned notes "
                       "are yours alone and are not shown here")}
 
@@ -906,6 +1040,10 @@ def erase_person(name: str) -> int:
         d["educators"] = [e for e in d["educators"] if e.get("account") != name]
         n += before - len(d["educators"])
         for c in d["circles"]:
+            if c.get("former_learners"):            # G49 (FU-2141) - a closed circle's former learners
+                before_f = len(c["former_learners"])
+                c["former_learners"] = [x for x in c["former_learners"] if x.get("account") != name]
+                n += before_f - len(c["former_learners"])
             if any(x.get("account") == name for x in c["learners"]):
                 gone = [x for x in c["learners"] if x.get("account") == name]
                 c["learners"] = [x for x in c["learners"] if x.get("account") != name]

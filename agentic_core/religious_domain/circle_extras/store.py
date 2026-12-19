@@ -23,6 +23,9 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 LATER = ("word_notes", "attestations", "challenges", "events", "tallies")
+#  G49 (W1909, P6.5 clauses 1 and 3): lesson assignments, announcements, written feedback and the board's opt-ins
+#  (coursework.py, board.py), reached at the same five places, and at the close of a circle (circle.end_educator)
+G49 = ("lesson_assignments", "announcements", "feedback", "board")
 
 
 def _named(x: Dict[str, Any], key: str, name: str) -> bool:
@@ -100,9 +103,10 @@ def _close_gone(d: Dict[str, Any], circle_id=None) -> int:
 
 def remove_learner(d: Dict[str, Any], circle_id: str, who: Dict[str, Any]) -> int:
     """The leave: the learner's notes pinned for them, attestations about them and their event entries in that
-    circle go with them. W3102 - WHO is the leaver as an account: by the learner name AND learner_id (_mine)."""
+    circle go with them. W3102 - WHO is the leaver as an account: by the learner name AND learner_id (_mine).
+    G49 - and their lesson assignments, the feedback written to them and their place on the board, in that circle."""
     n = 0
-    for part in ("word_notes", "attestations"):
+    for part in ("word_notes", "attestations", "lesson_assignments", "feedback", "board"):
         keep = [x for x in d[part] if not (x.get("circle") == circle_id and _mine(x, who))]
         n += len(d[part]) - len(keep)
         d[part] = keep
@@ -129,6 +133,13 @@ def erase(d: Dict[str, Any], name: str) -> int:
     keep = [t for t in d["tallies"] if t.get("circle") in circles]
     n += len(d["tallies"]) - len(keep)
     d["tallies"] = keep
+    #  G49 - lesson assignments, feedback and board places naming the person (as learner or educator), and an erased
+    #  educator's announcements; anything whose circle no longer exists
+    for part in ("lesson_assignments", "feedback", "board", "announcements"):
+        keep = [x for x in d[part] if x.get("learner") != name and x.get("educator") != name
+                and x.get("circle") in circles]
+        n += len(d[part]) - len(keep)
+        d[part] = keep
     n += _close_gone(d)                     # review 2: every tally that counted the person, closed
     for e in d["events"]:                   # the erasure by the removed name (as the rest of erase)
         before = len(e.get("entrants") or []) + len(e.get("judges") or []) + len(e.get("marks") or [])
@@ -154,7 +165,10 @@ def delete_own(d: Dict[str, Any], user: dict) -> List[str]:
     entries with the marks entered for them; said as the route says what it removed."""
     said = []
     for part, what in (("word_notes", "notes pinned to a word for you"), ("attestations", "attestations about you"),
-                       ("challenges", "personal challenges")):
+                       ("challenges", "personal challenges"),
+                       #  G49 (W1909) - their lesson assignments, the feedback written to them, their board place
+                       ("lesson_assignments", "lessons and quizzes assigned to you"),
+                       ("feedback", "written feedback to you"), ("board", "your place on your circle's board")):
         keep = [x for x in d[part] if not _mine(x, user)]
         if len(keep) != len(d[part]):
             said.append(f"{what} ({len(d[part]) - len(keep)})")
@@ -187,9 +201,20 @@ def export(d: Dict[str, Any], user: dict) -> Dict[str, Any]:
         if me is not None:
             entries.append({"event": e.get("id"), "title": e.get("title"), "entered_on": me.get("entered_on"),
                             **_comp._sums(e, me)})
-    return {"word_notes": [_pinned._note_for_learner(n) for n in d["word_notes"] if _mine(n, user)],
+    from agentic_core.religious_domain.circle_extras import coursework as _cw          # G49 (W1909)
+    return {**_cw.export_parts(d, user),
+            "board": [{k: b.get(k) for k in ("circle", "on_since")} for b in d["board"] if _mine(b, user)],
+            "word_notes": [_pinned._note_for_learner(n) for n in d["word_notes"] if _mine(n, user)],
             "attestations": ([_pinned._attestation_for_learner(a) for a in d["attestations"] if _mine(a, user)]
                              if approved else []),
             "challenge": next(({k: x.get(k) for k in ("fact", "against", "set_on")} for x in d["challenges"]
                                if _mine(x, user)), None),
             "judged_events": entries}
+
+
+def close_circle(d: Dict[str, Any], circle_id: str) -> int:
+    """G49 (FU-2141) - a circle closed by the end of its educator's naming: its board is taken down and every tally that
+    counted a learner no longer in it is closed (its learners' own records are kept for them)."""
+    before = len(d["board"])
+    d["board"] = [b for b in d["board"] if b.get("circle") != circle_id]
+    return before - len(d["board"]) + _close_gone(d, circle_id)

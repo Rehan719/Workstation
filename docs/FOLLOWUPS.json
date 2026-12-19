@@ -32752,8 +32752,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1909",
       "note": "",
       "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
       "tier": 2,
@@ -32762,7 +32762,12 @@
         "file": "agentic_core/auth/child_accounts.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G49 built the vetting record (auth/teacher_vetting.py: type, date, reference as the Owner enters them, never the certificate) and the link that refuses without one (H63); test_fu2075_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2076",
@@ -34396,8 +34401,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1909",
       "note": "",
       "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33",
       "tier": 3,
@@ -34406,7 +34411,12 @@
         "file": "apps/workstation-superapp/src/components/HearYourself.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G49: HearYourself offers 'Share this recording with my educator' where the circle's answer opens the share and hands the take to the page (lib/circleRecordingShare.ts); test_w1775 changed on purpose; HearYourselfShare.test.tsx, test_fu2140_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2141",
@@ -34420,8 +34430,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1909",
       "note": "",
       "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33",
       "tier": 3,
@@ -34430,7 +34440,12 @@
         "file": "agentic_core/religious_domain/circle.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G49: circle.py end-educator, the Owner's dated command; the circle closed, its learners told, their records kept, shares ended; the cap counts a standing naming only; test_fu2141_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2142",
@@ -45049,10 +45064,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1907",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.3)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.3)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1907 (merged round G49) built P6.3 clauses 4 and 8: quizzes through the versioned gate (authored_lessons/quiz.py, quiz:<id>:v<n>, held under H35) and badges for recorded facts (learning/gamification.py, H61); test_w1907_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2824",
@@ -45066,10 +45086,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1908",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.4)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.4)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "X4 (merged round G49, P6.4's item W1908 extended) built P6.4 clause 5: the adult's opt-in streak (memorisation_extras/streaks.py, H62), off by default, never a child's, never compared; test_x4_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2825",
@@ -45086,7 +45111,7 @@
       "slot": "P6.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G49 (merged round, W1909) built clauses 1-3: lessons and quizzes assigned, announcements and written feedback (circle_extras/coursework.py, inside H28), more circles held (H11, circle.py more_circles) and the adults-only effort board with X3's opt-in leaderboard held (H12, circle_extras/board.py); test_w1909_. The row stays open for clauses 4-5 (W1910: G48).",
       "slot_source": "the item whose unbuilt clauses this row names (P6.5)"
     },
     {
@@ -46201,14 +46226,15 @@
       "found": "2026-12-18",
       "files": [
         "apps/workstation-superapp/src/components/StatedSettings.tsx",
-        "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+        "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx",
+        "apps/workstation-superapp/src/components/layout/Shell.tsx"
       ],
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.2",
       "status": "open",
       "closed_by": null,
-      "note": "G47 review 2: re-batched from W1904 (G48) to W1907 (G49). G48's brief is administration (moderation, counts, the translator workflow) and opens none of these files; G49 opens components/qep/LessonPlayer.tsx (W1907's quizzes), where pacing is read. The shell (layout) is G62's (components/layout/Shell.tsx): unless G49 or G62 reads layout there, the ACCEPT's other branch applies and layout is taken out of the settings worked out (api/stated_settings.py).",
+      "note": "G47 review 2: re-batched from W1904 (G48) to W1907 (G49). G48's brief is administration (moderation, counts, the translator workflow) and opens none of these files; G49 opens components/qep/LessonPlayer.tsx (W1907's quizzes), where pacing is read. The shell (layout) is G62's (components/layout/Shell.tsx): unless G49 or G62 reads layout there, the ACCEPT's other branch applies and layout is taken out of the settings worked out (api/stated_settings.py). G49 (merged round, 2026-12-19): pacing is done - the lesson player reads the person's pacing (components/qep/LessonPlayer.tsx: \"unhurried\" plays one part at a time; test_fu2140_fu2878_ and LessonQuiz.test.tsx). Layout remains, with G62 (components/layout/Shell.tsx reads it, or the ACCEPT's other branch takes it out of the settings worked out); the row stays open for it, and names Shell.tsx, where it rides G62's shell rows.",
       "tier": 3,
       "slot_source": "G47 places it on P6.2, whose clause 4 the settings worked out from what is stated serve",
       "batched_into": {
@@ -46615,6 +46641,96 @@
       "note": "",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
+    },
+    {
+      "id": "FU-2905",
+      "title": "An adult's opt-in streak is served but no page draws it yet",
+      "why": "G49 built X4's streak (memorisation_extras/streaks.py; GET and POST /api/v1/qep/memorisation/streak/{uid}; hold H62): off until the adult turns it on, read from their own review days only, shown to no one else, never a child's. No page offers the switch or the count: MemorisationExtras.tsx was not in the round's files. ACCEPT: the memorisation extras page draws the adult's own switch and count with the server's sentence, never for a child, read in light and dark, with a rendered test and a blind.",
+      "source": "G49 (merged round, 2026-12-19: W1907, X4, W1909; P6.3 cl 4, 8, P6.4 cl 5, P6.5 cl 1-3; FU-2075, FU-2140, FU-2141)",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the streak's page is P6.4's own (memorisation extras)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2906",
+      "title": "With more circles open (H11), the circle's extras still act on the educator's first circle only",
+      "why": "G49 lets an educator for whom hold H11 opens make up to five circles; the circle's own routes, the coursework, announcements and feedback name a circle, but the extras of M44 (a note pinned to a word, attestations, the shared total, judged events: circle_extras/pinned.py and competitions.py) and the effort board ask circle._circle_of_educator without a circle, so they answer for the educator's first circle and refuse (as none) a learner of a second. Nothing leaks between circles; a second circle's learners simply cannot be reached by those parts. ACCEPT: each extra and the board take the circle (or find it by the learner), a second circle's facts never shown in the first's answer, with a guard and a blind.",
+      "source": "G49 (merged round, 2026-12-19: W1907, X4, W1909; P6.3 cl 4, 8, P6.4 cl 5, P6.5 cl 1-3; FU-2075, FU-2140, FU-2141)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/circle_extras/pinned.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.5 clause 2 (more circles) extended to M44's parts",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1914",
+        "file": "agentic_core/religious_domain/circle_extras/pinned.py",
+        "by": "W1909",
+        "on": "2026-12-19"
+      }
+    },
+    {
+      "id": "FU-2907",
+      "title": "The circle page shows the educator's first circle only: no page picks among more circles",
+      "why": "G49's routes take a circle id (GET /api/v1/qep/circle?circle_id=, POST /circle/learners with circle, GET /circle/coursework?circle_id=, POST /circle/announcements with circle), and the educator's answer lists their circles; CirclePanel.tsx still draws the first circle only and makes no second. ACCEPT: a circle picker on the educator's panel (shown only where the answer lists more than one, H11 held), each circle's learners and facts drawn alone, with a rendered test and a blind.",
+      "source": "G49 (merged round, 2026-12-19: W1907, X4, W1909; P6.3 cl 4, 8, P6.4 cl 5, P6.5 cl 1-3; FU-2075, FU-2140, FU-2141)",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.5 clause 2's page",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1914",
+        "file": "apps/workstation-superapp/src/components/qep/CirclePanel.tsx",
+        "by": "W1909",
+        "on": "2026-12-19"
+      }
+    },
+    {
+      "id": "FU-2908",
+      "title": "A teacher-to-child link is recorded on the Owner's vetting record, but nothing reads a link yet",
+      "why": "G49 (FU-2075) built the vetting record (auth/teacher_vetting.py: type, date, reference as the Owner enters them, never the certificate; the Owner's command only) and the link that refuses without one (held: H63). No circle holds a child (circle._adult), so no route reads a link to give a teacher any view of a child. ACCEPT: the round that opens a circle for children reads link_problem before any teacher sees a child, refuses an unlinked or unvetted teacher, and a safeguarding review names which checks the vetting's type may be; guard and blind.",
+      "source": "G49 (merged round, 2026-12-19: W1907, X4, W1909; P6.3 cl 4, 8, P6.4 cl 5, P6.5 cl 1-3; FU-2075, FU-2140, FU-2141)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/auth/teacher_vetting.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.19 clause 5: the reader of the link is the children's circle",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1953",
+        "file": "agentic_core/auth/teacher_vetting.py",
+        "by": "W1909",
+        "on": "2026-12-19"
+      }
     }
   ],
   "routes": [

@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "user_id": "b85f833d-1625-4f69-8480-e09bc6a97502",
+    "username": "admin",
+    "hashed_password": "$pbkdf2-sha256$29000$lJJSam1N6Z3zvldq7X3vPQ$AmCRw2MqTZqXUaRVchoNm03x8WGowqCspQlqjqLtmgk",
+    "password_source": "random-unset",
+    "role": "admin",
+    "created_at": "2026-12-19T07:36:55Z",
+    "api_keys": []
+  }
+}

@@ -518,6 +518,11 @@ ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals/{proposal_id}/
 KINDS["teaching_id"] = (DRIVEN, "a live teaching session (G52, W1916): anyone who is neither its teacher nor one of "
                                 "its learners reads, joins and changes none of it (its room, board, screen, lines, "
                                 "materials, breakouts or records), answered as an id that names no session")
+#  G49 (W1909, P6.5 clause 1) - a lesson or quiz assigned in a circle: its done mark answers a second person (another
+#  learner of the circle, the educator, anyone else) as an id that names nothing, driven by test_w1719_'s recipe and
+#  test_w1909_
+KINDS["lesson_assignment_id"] = (DRIVEN, "a lesson or quiz assigned to one learner of a circle (G49, W1909): another "
+                                         "learner's token marks none of it done, answered as an id that names nothing")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

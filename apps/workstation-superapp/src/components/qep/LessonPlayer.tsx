@@ -3,6 +3,7 @@ import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ArabicLabel, passageWords } from './ArabicLabel';
 import { ReferencePlayer } from './ReferencePlayer';
 import { Articulation } from '../immersive/Articulation';   // W1918 (P6.9) - where each letter is said, offered here (held)
+import { getPrefs } from '../../lib/userPrefs';   // G49 (FU-2878) - the person's pacing, read here
 
 //  W1906 (P6.3 clause 3) - THE LESSON PLAYER. Everything drawn is the server's answer (GET /api/v1/qep/player/{id};
 //  religious_domain/authored_lessons/player.py): a learner is played only the version a scholar on the roster approved,
@@ -71,14 +72,28 @@ const PartView: React.FC<{ p: Part; audio: string[] }> = ({ p, audio }) => (
 //  other), so the audio part itself draws its text equivalent and the server's sentence only
 const audioVerses = (l: Played) => l.parts.filter(p => p.part === 'audio' && p.permitted === true && p.verse).map(p => String(p.verse));
 
-export const PlayedLesson: React.FC<{ l: Played; draft?: boolean }> = ({ l, draft }) => {
+//  G49 (FU-2878) - THE PACING THE PERSON CHOSE (lib/userPrefs.ts, worked out in Settings from what they stated, G47's
+//  W1903): "unhurried" plays a lesson one part at a time, each after "Next part"; anything else (or none) shows every
+//  part at once, as before. Read from the person's own preferences in this browser, never inferred.
+export const pacingNow = (): 'unhurried' | 'standard' =>
+  (getPrefs() as { pacing?: string }).pacing === 'unhurried' ? 'unhurried' : 'standard';
+
+export const PlayedLesson: React.FC<{ l: Played; draft?: boolean; pacing?: 'unhurried' | 'standard' }> = ({ l, draft, pacing = 'standard' }) => {
+  const [upTo, setUpTo] = useState(0);
+  useEffect(() => { setUpTo(0); }, [l.id, l.version]);
+  const parts = pacing === 'unhurried' ? l.parts.slice(0, upTo + 1) : l.parts;
   const body = (
     <>
       {draft && <p data-testid="player-draft-band" className="text-[8px] font-bold text-amber-300">{l.band} · {l.marked}</p>}
       <p className="text-[9px] text-slate-500">{l.track_name} · version {l.version} · {l.author}</p>
       {l.approved && <p data-testid="player-approved" className="text-[8px] text-slate-500">{l.approved}</p>}
       {l.newer && <p className="text-[8px] text-amber-300/90">{l.newer}</p>}
-      <ol className="space-y-2">{l.parts.map((p, i) => <PartView key={`${p.part}-${i}`} p={p} audio={audioVerses(l)} />)}</ol>
+      <ol className="space-y-2">{parts.map((p, i) => <PartView key={`${p.part}-${i}`} p={p} audio={audioVerses(l)} />)}</ol>
+      {pacing === 'unhurried' && upTo < l.parts.length - 1 && (
+        <button type="button" data-testid="player-next-part" onClick={() => setUpTo(n => n + 1)} className="text-[10px] underline">
+          Next part ({upTo + 2} of {l.parts.length})
+        </button>
+      )}
     </>
   );
   return draft
@@ -86,7 +101,102 @@ export const PlayedLesson: React.FC<{ l: Played; draft?: boolean }> = ({ l, draf
     : <article data-testid="player-lesson" aria-label="Lesson" className="p-2 rounded border border-slate-800 space-y-2">{body}</article>;
 };
 
+//  G49 (W1907, P6.3 clause 4) - THE LESSON'S QUIZ: the server's answer (GET /api/v1/qep/lesson-quizzes/{id}), shown
+//  only in a version a scholar approved, never with its key; a choice per question, checked by the server against the
+//  approved key and said question by question with the server's sentence that it says nothing about recitation. A
+//  verse in a question is drawn from the verified source text by its number (the passage view above), never typed.
+type QuizQ = { n: number; prompt: string; choices: string[]; passage?: string; source?: string; rendering?: string };
+type QuizAnswer = { quiz: { version: number; questions: QuizQ[]; approved: string; said: string } | null; said: string;
+  withheld?: string; draft?: { version: number; questions: QuizQ[]; marked: string; band?: string } };
+type Checked = { each: { n: number; matches_key: boolean }[]; said: string; kept_said: string };
+
+const Quiz: React.FC<{ lessonId: string }> = ({ lessonId }) => {
+  const [q, setQ] = useState<QuizAnswer | null>(null);
+  const [chosen, setChosen] = useState<Record<number, number>>({});
+  const [checked, setChecked] = useState<Checked | null>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let live = true;
+    setQ(null); setChosen({}); setChecked(null); setErr('');
+    apiJson<QuizAnswer>(`/api/v1/qep/lesson-quizzes/${lessonId}`).then(a => { if (live) setQ(a); })
+      .catch(e => { if (live) setErr(e instanceof ApiError && e.status === 404 ? '' : said(e)); });
+    return () => { live = false; };
+  }, [lessonId]);
+  const quiz = q?.quiz;
+  const send = async () => {
+    if (!quiz) return;
+    setErr('');
+    try {
+      setChecked(await apiJson<Checked>(`/api/v1/qep/lesson-quizzes/${lessonId}/answers`, { method: 'POST',
+        body: { version: quiz.version, answers: quiz.questions.map(x => chosen[x.n] ?? -1) } }));
+    } catch (e) { setErr(said(e)); }
+  };
+  if (!q && !err) return null;
+  return (
+    <section data-testid="lesson-quiz" aria-label="The lesson's quiz" className="space-y-2">
+      <h5 className="text-[9px] font-black uppercase tracking-widest text-slate-500">quiz</h5>
+      <p data-testid="lesson-quiz-said" className="text-[10px] text-slate-400">{q?.said}</p>
+      {q?.withheld && !quiz && <p data-testid="lesson-quiz-withheld" className="text-[10px] text-slate-400">{q.withheld}</p>}
+      {quiz && (
+        <>
+          <p className="text-[8px] text-slate-500">{quiz.approved}</p>
+          <ol className="space-y-2">
+            {quiz.questions.map(x => (
+              <li key={x.n} data-testid="lesson-quiz-question">
+                {x.passage && <Passage p={{ part: 'passage', verse: x.passage, source: x.source, rendering: x.rendering, text_equivalent: '' }} audio={false} />}
+                <fieldset>
+                  <legend className="text-[11px] text-slate-200">{x.n}. {x.prompt}</legend>
+                  {x.choices.map((c, i) => (
+                    <label key={i} className="block text-[10px] text-slate-200">
+                      <input type="radio" name={`q-${lessonId}-${x.n}`} checked={chosen[x.n] === i}
+                        onChange={() => setChosen({ ...chosen, [x.n]: i })} /> {c}
+                    </label>
+                  ))}
+                </fieldset>
+                {checked && <p data-testid="lesson-quiz-each" className="text-[10px] text-slate-300">
+                  {checked.each.find(e => e.n === x.n)?.matches_key ? 'Matches the key a scholar approved.' : 'Does not match the key a scholar approved.'}
+                </p>}
+              </li>
+            ))}
+          </ol>
+          <button type="button" data-testid="lesson-quiz-send" onClick={() => void send()} className="text-[10px] underline">Check my answers</button>
+        </>
+      )}
+      {q?.draft && (
+        <div data-testid="lesson-quiz-draft" aria-label="Draft, a reviewer view" className="p-2 rounded border border-amber-700/60">
+          <p className="text-[8px] font-bold text-amber-300">{q.draft.band} · {q.draft.marked}</p>
+          <ol>{q.draft.questions.map(x => <li key={x.n} className="text-[10px] text-slate-200">{x.n}. {x.prompt} ({x.choices.join(' / ')})</li>)}</ol>
+        </div>
+      )}
+      {checked && <p role="status" data-testid="lesson-quiz-result" className="text-[10px] text-amber-300">{checked.said} {checked.kept_said}</p>}
+      {err && <p data-testid="lesson-quiz-err" className="text-[10px] text-slate-400">{err}</p>}
+    </section>
+  );
+};
+
+//  G49 (W1907, P6.3 clause 8) - THE LEARNER'S OWN BADGES, read after they finish a lesson (GET /api/v1/qep/badges, held:
+//  shown only where the server answers): each names a fact they recorded, none is for recitation, none is compared.
+const Badges: React.FC<{ asked: number }> = ({ asked }) => {
+  const [b, setB] = useState<{ badges: { badge: string; of: string; on: string }[]; said: string } | null>(null);
+  useEffect(() => {
+    if (!asked) return undefined;
+    let live = true;
+    apiJson<{ badges: { badge: string; of: string; on: string }[]; said: string }>('/api/v1/qep/badges')
+      .then(a => { if (live) setB(a); }).catch(() => { if (live) setB(null); });
+    return () => { live = false; };
+  }, [asked]);
+  if (!b) return null;
+  return (
+    <section data-testid="lesson-badges" aria-label="Your badges" className="space-y-1">
+      <p className="text-[10px] text-slate-400">{b.said}</p>
+      <ul>{b.badges.map(x => <li key={`${x.badge}-${x.of}`} className="text-[10px] text-slate-200">{x.badge} · {x.of} · {x.on}</li>)}</ul>
+    </section>
+  );
+};
+
 export const LessonPlayer: React.FC<{ lessonId: string; onClose?: () => void }> = ({ lessonId, onClose }) => {
+  const [pacing] = useState(pacingNow);
+  const [asked, setAsked] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
@@ -102,6 +212,7 @@ export const LessonPlayer: React.FC<{ lessonId: string; onClose?: () => void }> 
     try {
       const r = await apiJson<{ said: string }>(`/api/v1/qep/player/${lessonId}/completion`, { method: 'POST' });
       setMsg(r.said);
+      setAsked(n => n + 1);
     } catch (e) { setMsg(said(e)); }
   };
   return (
@@ -109,7 +220,7 @@ export const LessonPlayer: React.FC<{ lessonId: string; onClose?: () => void }> 
       {err && <p data-testid="lesson-player-err" className="text-[10px] text-slate-400">{err}</p>}
       {answer?.lesson && (
         <>
-          <PlayedLesson l={answer.lesson} />
+          <PlayedLesson l={answer.lesson} pacing={pacing} />
           <button type="button" data-testid="lesson-player-finish" onClick={() => void finish()}
             className="text-[10px] underline">I finished this lesson's activity</button>
         </>
@@ -122,6 +233,8 @@ export const LessonPlayer: React.FC<{ lessonId: string; onClose?: () => void }> 
       )}
       {(answer?.lesson || answer?.draft) && <Articulation compact />}{/* W1918 - offered beside a lesson, never a recording or a score */}
       {msg && <p role="status" data-testid="lesson-player-msg" className="text-[10px] text-amber-300">{msg}</p>}
+      {(answer?.lesson || answer?.draft) && <Quiz lessonId={lessonId} />}
+      <Badges asked={asked} />
       {onClose && <button type="button" data-testid="lesson-player-close" onClick={onClose} className="text-[10px] underline">Close the lesson</button>}
     </section>
   );

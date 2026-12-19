@@ -275,8 +275,16 @@ def make_event(user: dict, title: Any, criteria: Any, judges: Any) -> Dict[str, 
     return _ci._change(run)
 
 
-def _event(d: Dict[str, Any], eid: str) -> Optional[Dict[str, Any]]:
-    return next((e for e in d["events"] if e.get("id") == str(eid)), None)
+def _live(d: Dict[str, Any], e: Dict[str, Any]) -> bool:
+    """G49 review 1 (FU-2141) - an event whose circle stands open: once its educator's naming ended and the circle was
+    closed, its organiser and judges see and do nothing more with it (its entrants' own records stay in their export,
+    and an entrant may still leave it)."""
+    return any(c.get("id") == e.get("circle") and _ci._open(c) for c in d["circles"])
+
+
+def _event(d: Dict[str, Any], eid: str, closed_too: bool = False) -> Optional[Dict[str, Any]]:
+    e = next((e for e in d["events"] if e.get("id") == str(eid)), None)
+    return e if e is not None and (closed_too or _live(d, e)) else None
 
 
 def _is_organiser(e: Dict[str, Any], user: dict) -> bool:
@@ -293,6 +301,8 @@ def _in_its_circle(d: Dict[str, Any], e: Dict[str, Any], user: dict) -> bool:
 
 
 def _sees(d: Dict[str, Any], e: Dict[str, Any], user: dict) -> bool:
+    if not _live(d, e):                     # G49 review 1 (FU-2141) - a closed circle's event is shown to no one here
+        return False
     return _is_organiser(e, user) or _is_judge(e, user) or _in_its_circle(d, e, user)
 
 
@@ -345,7 +355,7 @@ def enter(user: dict, eid: str) -> Dict[str, Any]:
 def leave_event(user: dict, eid: str) -> Dict[str, Any]:
     """An entrant leaves an event: their entry and every mark entered for them go with them."""
     def run(d):
-        e = _event(d, eid)
+        e = _event(d, eid, closed_too=True)         # G49 review 1 - an entrant may leave a closed circle's event too
         if e is None or not any(_ci._same(x, user) for x in e.get("entrants") or []):
             raise _ci.Refusal(404, _ci.NOT_FOUND)
         e["entrants"] = [x for x in e["entrants"] if not _ci._same(x, user)]

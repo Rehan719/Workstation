@@ -203,6 +203,11 @@ HOOKS = {
     "qep_teaching_records.json": ("every made-up recording and transcript item of the person taken out (G52, W1916; "
                                   "the store holds made-up items only: capture is held)", "the account's id",
                                   "agentic_core.religious_domain.teaching_sessions:erase_records_hook"),
+    #  merged round G49 (FU-2075, P6.19 clause 5): a teacher's vetting records, as the Owner entered them, and every
+    #  teacher-to-child link naming the person (held)
+    "teacher_vetting.json": ("a teacher's vetting records (type, date and reference as the Owner entered them) and "
+                             "every link naming the person as teacher or child, taken out (G49, FU-2075)",
+                             "the account's name", "agentic_core.auth.teacher_vetting:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

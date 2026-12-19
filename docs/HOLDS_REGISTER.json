@@ -170,30 +170,34 @@
    "id": "H11",
    "what": "a second educator, more circles",
    "built_by": "P6.1 clause 3 (G46: the held answer sited), P6.5 clause 2 (G49: more circles)",
-   "built": false,
+   "built": true,
    "site": {
     "file": "agentic_core/religious_domain/teachers.py",
     "check": "holds.is_open(\"H11\", user)",
-    "asked_by": "agentic_core/religious_domain/teachers.py second_educator, answered by GET /api/v1/qep/teacher and GET /api/v1/qep/admin/identity"
+    "asked_by": "agentic_core/religious_domain/teachers.py second_educator (GET /api/v1/qep/teacher, GET /api/v1/qep/admin/identity), and agentic_core/religious_domain/circle.py more_circles (make_circle's cap; the educator's view at GET /api/v1/qep/circle, read by components/qep/CirclePanel.tsx)"
    },
    "how": "gate",
    "opens_to_the_public_when": "the first stage's review",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "the held answer is sited (G46): a second educator is named by no one, the cap of one educator and one circle being the Owner's ruling of 2026-11-22 (decision 18); a review account is shown the held state only; more circles are G49's (P6.5 clause 2)",
+   "review_note": "a review account that is the circle's educator makes up to five circles of its own (G49, P6.5 clause 2), each circle's facts its own; a second educator is named by no one (G46: the cap of one educator is the Owner's ruling of 2026-11-22, decision 18) and its held answer is shown only",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
    "id": "H12",
    "what": "the adult circle effort board",
-   "built_by": "P6.5 clause 3",
-   "built": false,
-   "site": null,
+   "built_by": "P6.5 clause 3; G49 (W1909), with X3's opt-in adult leaderboard in a private circle",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/circle_extras/board.py",
+    "check": "_holds.is_open(\"H12\", user)",
+    "asked_by": "agentic_core/religious_domain/circle_extras/__init__.py (GET and POST /api/v1/qep/circle/board, through board.caller after circle.caller), read by components/qep/CircleCoursework.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "the first stage's review",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "as built",
+   "review_note": "opt-in, adults only and private to one circle: shown to its educator and to its learners who chose to be on it, ordered by this week's assignments marked done (dated facts, never a recitation score); no badge or streak on it; never a child's account (X5)",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -1010,6 +1014,57 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while held only the administrator's account or one of the Owner's review accounts is named translator or reviewer; people translate and a named person reviews; no model translates; no sacred text enters the workflow (X10)",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H61",
+   "what": "badges for recorded facts: a learner's own badges for lessons, quizzes and courses they finished",
+   "built_by": "P6.3 clause 8; G49 (W1907)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/authored_lessons/api.py",
+    "check": "_holds.is_open(\"H61\", who)",
+    "asked_by": "agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/badges), read by components/qep/LessonPlayer.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the first stage's review of the lessons and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "the learner's own badges only, each naming a fact they recorded (a lesson's activity, a quiz, a course's record of completion); never for recitation and never compared; never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H62",
+   "what": "an adult's own streak: days in a row with a recorded review, opt-in, shown only to its adult",
+   "built_by": "P6.4 clause 5; G49 (X4)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/memorisation_extras/__init__.py",
+    "check": "_holds.is_open(\"H62\", who)",
+    "asked_by": "agentic_core/religious_domain/memorisation_extras/__init__.py (GET and POST /api/v1/qep/memorisation/streak/{uid}); no page draws it yet"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the first stage's review and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "off until the adult turns it on; read from the adult's own review days only (never a review's quality); shown to no one else and compared with no one; never a child's account (403)",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H63",
+   "what": "a teacher's link to a child's account, made only on a vetting record the Owner entered",
+   "built_by": "P6.19 clause 5; G49 (FU-2075)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/auth/teacher_vetting.py",
+    "check": "def link_problem(",
+    "asked_by": "the Owner's command python -m agentic_core.auth.teacher_vetting (record, link, unlink); no route and no page reads a link"
+   },
+   "how": "command",
+   "opens_to_the_public_when": "child accounts released (H24), a safeguarding review of the vetting the Owner records, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "made-up children only: the Owner's command records a vetting (type, date, reference; never the certificate) and links a teacher only on one; nothing reads a link to give a teacher any view of a child (no circle holds a child)",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

@@ -752,6 +752,18 @@
   {
    "glob": "agentic_core/religious_domain/teaching_sessions.py",
    "why": "live teaching sessions: a named teacher's own circle only, never a child's account, recording and transcription held for every account, made-up records only (G52, W1916, holds H15, H28)"
+  },
+  {
+   "glob": "agentic_core/auth/teacher_vetting.py",
+   "why": "the vetting record before any teacher-to-child link, by the Owner's command only (G49, FU-2075, hold H63)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/circle_extras/board.py",
+   "why": "the adults-only effort board of one private circle, never a child (G49, P6.5 clause 3, hold H12)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/authored_lessons/quiz.py",
+   "why": "quizzes through the versioned lesson gate: no Arabic, no recitation, no key shown (G49, P6.3 clause 4)"
   }
  ],
  "settings": [
