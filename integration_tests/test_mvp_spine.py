@@ -136390,6 +136390,10 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
     monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")
     assert names.path() == hist and not hist.exists()
     real_data_path = _config.data_path
+    #  PR 486: imported before data_path is wrapped, or a first import here keeps the wrapper after the test (conftest's
+    #  _no_module_keeps_a_test_s_data_root named it on a -n 4 run)
+    from agentic_core.auth import sign_in_days as _sid1711  # noqa: F401
+    from agentic_core.science import gmp_signoff as _gmp1711  # noqa: F401
     monkeypatch.setattr(_config, "data_path", lambda rel="": store if str(rel) == "users.json" else real_data_path(rel))
 
     def sign_in(name, pw=PW):

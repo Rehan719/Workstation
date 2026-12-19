@@ -53,7 +53,9 @@ def g35(monkeypatch, tmp_path):
     from agentic_core.organism import jobs as J
     data = tmp_path / "data"
     data.mkdir()
-    monkeypatch.setattr(config, "data_path", lambda *parts: data.joinpath(*parts))
+    #  the data root moved in place (undone with the test), never config.data_path replaced: a module first
+    #  imported under a replaced data_path keeps it (PR 486's CI: ops.mode kept G34's, w2015 read it)
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str(data))
     monkeypatch.setattr(M, "data_path", lambda *parts: data.joinpath(*parts))
     monkeypatch.setattr(M, "_LISTINGS_DIR", tmp_path / "listings")
     (tmp_path / "listings").mkdir()

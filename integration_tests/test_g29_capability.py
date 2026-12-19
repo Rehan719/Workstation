@@ -47,18 +47,14 @@ def g29_client():
 def stores(monkeypatch, tmp_path):
     """The capability stores and the lineage store kept in tmp."""
     from agentic_core import config
+    #  taken from the worker's own root before the root moves: each keeps its store path (`_STORE`, `_PORTFOLIO_STORE`) from its
+    #  first import, and a later test in the process would read this test's tmp
+    from agentic_core.economy import owner_payments, revenue, transfers, ventures  # noqa: F401
     d = tmp_path / "g29_data"
     d.mkdir()
-    real = config.data_path
-
-    def data_path(*parts):
-        if parts and parts[0] in ("capability_evaluations.json", "capability_decisions.json",
-                                  "capability_proposals.json", "training_lineage.json"):
-            p = d.joinpath(*parts)
-            p.parent.mkdir(parents=True, exist_ok=True)
-            return p
-        return real(*parts)
-    monkeypatch.setattr(config, "data_path", data_path)
+    #  the whole data root moved to tmp in place (undone with the test), never config.data_path wrapped: a module first
+    #  imported under the wrapper kept it after the test, and its later reads went to this test's tmp (PR 486's CI)
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str(d))
     monkeypatch.delenv("OLLAMA_MODEL", raising=False)
     for k in [k for k in os.environ if k.startswith("WS_MODEL_SLOT_")]:
         monkeypatch.delenv(k)

@@ -19,6 +19,7 @@ import pathlib
 import re
 import sys
 import time
+import types
 
 import pytest
 
@@ -35,7 +36,9 @@ def _isolate(monkeypatch, tmp_path, signin: bool):
     from agentic_core import config
     from agentic_core.interop import peer_auth
     (tmp_path / "data").mkdir(exist_ok=True)
-    monkeypatch.setattr(config, "data_path", lambda *parts: (tmp_path / "data").joinpath(*parts))
+    #  the data root moved in place (undone with the test), never config.data_path replaced: a module first
+    #  imported under a replaced data_path keeps it (PR 486's CI: ops.mode kept G34's, w2015 read it)
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str((tmp_path / "data")))
     monkeypatch.setenv("AUTH_ENABLED", "true" if signin else "false")
     for s in ("A2A_LISTEN", "AGUI_LISTEN"):
         monkeypatch.delenv(s, raising=False)
@@ -179,7 +182,9 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     import importlib.util
     from agentic_core import config
     from agentic_core.interop import versions as V
-    monkeypatch.setattr(config, "data_path", lambda *parts: (tmp_path / "data").joinpath(*parts))
+    #  the data root moved in place (undone with the test), never config.data_path replaced: a module first
+    #  imported under a replaced data_path keeps it (PR 486's CI: ops.mode kept G34's, w2015 read it)
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str((tmp_path / "data")))
     spec = importlib.util.spec_from_file_location("g13_protocol_register", ROOT / "scripts" / "protocol_register.py")
     PR = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(PR)
@@ -349,10 +354,14 @@ def test_w3302_every_request_is_signed_by_a_listed_callers_key_whatever_sign_in_
     assert _post(c, pem, key["key_id"], sign_path="/interop/v1/other").status_code == 401
     # the query is canonical: the same pairs in another order verify
     assert _post(c, pem, key["key_id"], query="b=2&a=1", sign_query="a=1&b=2").status_code == 200
-    # skew: 121 s either side refused, 119 s accepted
-    assert _post(c, pem, key["key_id"], created=int(time.time()) - 121).status_code == 401
-    assert _post(c, pem, key["key_id"], created=int(time.time()) + 121).status_code == 401
-    assert _post(c, pem, key["key_id"], created=int(time.time()) - 119).status_code == 200
+    # skew: 121 s either side refused, 119 s accepted, against a clock held still for these three (PR 486, -n 4 under
+    # load: `int(time.time()) + 121` read 120 s ahead by the time the request was verified a second later, and passed)
+    _t0 = float(int(time.time()))
+    with monkeypatch.context() as _m:
+        _m.setattr(peer_auth, "time", types.SimpleNamespace(time=lambda: _t0))
+        assert _post(c, pem, key["key_id"], created=int(_t0) - 121).status_code == 401
+        assert _post(c, pem, key["key_id"], created=int(_t0) + 121).status_code == 401
+        assert _post(c, pem, key["key_id"], created=int(_t0) - 119).status_code == 200
     # a reused nonce
     n = "g13-nonce-" + "x" * 10
     assert _post(c, pem, key["key_id"], nonce=n).status_code == 200

@@ -758,7 +758,9 @@ def test_g65_census_no_dua_text_in_the_tree_no_model_or_network_on_the_learner_p
     assert [p.name for p in users] == [], ("something calls the fetch", users)
     #  review 1: the gate's source lane is called by the fetch command alone (the one place that asks only for the
     #  selection's entries, by reference), so no other code can walk the collection's numbers through it
-    callers = sorted(str(p.relative_to(ROOT)) for d in ("agentic_core", "scripts") for p in (ROOT / d).rglob("*.py")
+    #  as_posix: on Windows the relative path reads with backslashes, and the allow-list is written with "/"
+    callers = sorted(p.relative_to(ROOT).as_posix() for d in ("agentic_core", "scripts")
+                     for p in (ROOT / d).rglob("*.py")
                      if re.search(r"\bfetch_source\b", p.read_text(encoding="utf-8"))
                      and p.name not in ("hisn_fetch.py", "egress.py"))
     #  review 2: the rider's selector is the one other caller (built on G65 before review 1); each reaches only its own
