@@ -1,0 +1,150 @@
+{
+ "about": "W1927 (merged round G55; P6.14 clause 2): each Forge facility's own procedure, inputs and provenance, or a statement that it has none. Read whole and strictly by agentic_core/api/forge.py (facilities()): every stage of the Forge has exactly one row here and every row names a stage; a file that does not read whole is said, never guessed at. Written by hand from the code as it is; a facility is never described as doing more than its code does.",
+ "version": 1,
+ "facilities": [
+  {
+   "id": "petri_dish",
+   "name": "Petri Dish",
+   "procedure": {
+    "kind": "none",
+    "statement": "The Petri Dish has no procedure of its own. A Forge run's Petri Dish stage asks the serving resource (the model gateway, the local model or the deterministic floor) to act as the facility, with the stage's fixed prompt, the objective and the run's earlier output; the answer is that resource's text, recorded with what served it (kind persona_prompt). No engine of the facility's own is called, and no figure in the text was computed here."
+   },
+   "inputs": [
+    "the run's objective",
+    "the run's domain",
+    "the stage's configuration (its keys)",
+    "the run's earlier stage output (its last 600 characters)",
+    "config.hypothesis"
+   ],
+   "provenance": {
+    "served_by": "recorded per stage (the resource that answered, or null when the call failed)",
+    "level": "descriptive (text a model or the floor wrote)",
+    "kept": "the run's stored record, its maker's (F04)"
+   }
+  },
+  {
+   "id": "incubator",
+   "name": "Incubator",
+   "procedure": {
+    "kind": "none",
+    "statement": "The Incubator has no procedure of its own. A Forge run's Incubator stage asks the serving resource (the model gateway, the local model or the deterministic floor) to act as the facility, with the stage's fixed prompt, the objective and the run's earlier output; the answer is that resource's text, recorded with what served it (kind persona_prompt). No engine of the facility's own is called, and no figure in the text was computed here."
+   },
+   "inputs": [
+    "the run's objective",
+    "the run's domain",
+    "the stage's configuration (its keys)",
+    "the run's earlier stage output (its last 600 characters)",
+    "config.variations"
+   ],
+   "provenance": {
+    "served_by": "recorded per stage (the resource that answered, or null when the call failed)",
+    "level": "descriptive (text a model or the floor wrote)",
+    "kept": "the run's stored record, its maker's (F04)"
+   }
+  },
+  {
+   "id": "laboratory",
+   "name": "Laboratory",
+   "procedure": {
+    "kind": "none",
+    "statement": "The Laboratory has no procedure of its own. A Forge run's Laboratory stage asks the serving resource (the model gateway, the local model or the deterministic floor) to act as the facility, with the stage's fixed prompt, the objective and the run's earlier output; the answer is that resource's text, recorded with what served it (kind persona_prompt). No engine of the facility's own is called, and no figure in the text was computed here."
+   },
+   "inputs": [
+    "the run's objective",
+    "the run's domain",
+    "the stage's configuration (its keys)",
+    "the run's earlier stage output (its last 600 characters)",
+    "config.depth"
+   ],
+   "provenance": {
+    "served_by": "recorded per stage (the resource that answered, or null when the call failed)",
+    "level": "descriptive (text a model or the floor wrote)",
+    "kept": "the run's stored record, its maker's (F04)"
+   }
+  },
+  {
+   "id": "factory",
+   "name": "Factory",
+   "procedure": {
+    "kind": "none",
+    "statement": "The Factory has no procedure of its own. A Forge run's Factory stage asks the serving resource (the model gateway, the local model or the deterministic floor) to act as the facility, with the stage's fixed prompt, the objective and the run's earlier output; the answer is that resource's text, recorded with what served it (kind persona_prompt). No engine of the facility's own is called, and no figure in the text was computed here."
+   },
+   "inputs": [
+    "the run's objective",
+    "the run's domain",
+    "the stage's configuration (its keys)",
+    "the run's earlier stage output (its last 600 characters)",
+    "config.artifact"
+   ],
+   "provenance": {
+    "served_by": "recorded per stage (the resource that answered, or null when the call failed)",
+    "level": "descriptive (text a model or the floor wrote)",
+    "kept": "the run's stored record, its maker's (F04)"
+   }
+  },
+  {
+   "id": "generator",
+   "name": "Generator",
+   "procedure": {
+    "kind": "none",
+    "statement": "The Generator has no procedure of its own. A Forge run's Generator stage asks the serving resource (the model gateway, the local model or the deterministic floor) to act as the facility, with the stage's fixed prompt, the objective and the run's earlier output; the answer is that resource's text, recorded with what served it (kind persona_prompt). No engine of the facility's own is called, and no figure in the text was computed here."
+   },
+   "inputs": [
+    "the run's objective",
+    "the run's domain",
+    "the stage's configuration (its keys)",
+    "the run's earlier stage output (its last 600 characters)",
+    "config.output_type"
+   ],
+   "provenance": {
+    "served_by": "recorded per stage (the resource that answered, or null when the call failed)",
+    "level": "descriptive (text a model or the floor wrote)",
+    "kept": "the run's stored record, its maker's (F04)"
+   }
+  },
+  {
+   "id": "simulator",
+   "name": "Simulator",
+   "procedure": {
+    "kind": "own",
+    "applies_when": "the stage's configuration carries a stage-2 model (config.model)",
+    "steps": [
+     "read the model strictly (agentic_core/simulation/stage2.py declare): stated assumptions, each with who or what stated it; quantities in the one restricted grammar (agentic_core/simulation/expr.py); periods and checks optional",
+     "work out each quantity in order, then each assumption moved down and up by the stated step one at a time (sensitivity), then the model's checks",
+     "label every figure \"modelled\"; commit nothing; the record says a person decides"
+    ],
+    "otherwise": "with no model in its configuration the stage has no procedure of its own and runs as the other facilities do (persona_prompt), and says so"
+   },
+   "inputs": [
+    "config.model: {assumptions: [{name, value, unit, stated_by}], quantities: [{name, expression, unit}], periods, checks, step_percent, title}",
+    "config.scenario (a stage with no model only)"
+   ],
+   "provenance": {
+    "served_by": "stage2 (the platform's own arithmetic; no model was asked)",
+    "level": "executable model",
+    "label": "modelled",
+    "kept": "the run's stored record with the model's digest"
+   }
+  },
+  {
+   "id": "reactor",
+   "name": "Reactor",
+   "procedure": {
+    "kind": "none",
+    "statement": "The Reactor has no procedure of its own. A Forge run's Reactor stage asks the serving resource (the model gateway, the local model or the deterministic floor) to act as the facility, with the stage's fixed prompt, the objective and the run's earlier output; the answer is that resource's text, recorded with what served it (kind persona_prompt). No engine of the facility's own is called, and no figure in the text was computed here."
+   },
+   "inputs": [
+    "the run's objective",
+    "the run's domain",
+    "the stage's configuration (its keys)",
+    "the run's earlier stage output (its last 600 characters)",
+    "config.domain"
+   ],
+   "provenance": {
+    "served_by": "recorded per stage (the resource that answered, or null when the call failed)",
+    "level": "descriptive (text a model or the floor wrote)",
+    "kept": "the run's stored record, its maker's (F04)"
+   }
+  }
+ ]
+}

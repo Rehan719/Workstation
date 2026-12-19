@@ -9,7 +9,9 @@ import { ReadFailures, useReadFailures } from '../../components/ReadFailures';  
 import { RichText } from '../../components/RichText';   // W1255 - each composed text is rendered, never raw markdown
 
 //  W979 (FU-399 part 12) - `params` names the keys each stage declares, with their type (GET /forge/resources)
-interface Resource { id: string; name: string; role: string; biomimetic: string; params?: Record<string, string> }
+//  W1927 (G55; P6.14 clause 2) - each facility's own procedure, or its statement that it has none (docs/FORGE_FACILITIES.json)
+interface Facility { procedure?: { kind?: string; statement?: string; applies_when?: string } }
+interface Resource { id: string; name: string; role: string; biomimetic: string; params?: Record<string, string>; facility?: Facility | null }
 // W805 (FU-823) - each stage now says what served it, and what kind of stage it is
 interface StageOutput { resource: string; name: string; biomimetic: string; output: string;
   served_by?: string | null; kind?: string; kind_basis?: string }
@@ -118,6 +120,7 @@ export const ForgePipeline: React.FC = () => {
                 </div>
                 <p className="text-xs font-black text-ink">{r.name}</p>
                 <p className="text-xs text-ink-muted italic">{r.biomimetic}</p>
+                <p className="text-xs text-ink-muted" data-testid="forge-facility-procedure">{r.facility?.procedure?.kind === 'own' ? `Its own procedure, when ${r.facility.procedure.applies_when ?? 'asked for'}.` : r.facility?.procedure?.kind === 'none' ? 'No procedure of its own: a prompt to the serving resource.' : 'What this facility does is not stated by the server.'}</p>
               </button>
             );
           })}

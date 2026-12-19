@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 268,
-  "rendered_test_files": 379,
-  "testids_declared": 2558,
-  "testids_exercised": 1841,
-  "testids_not_exercised": 717,
+  "pages": 269,
+  "rendered_test_files": 381,
+  "testids_declared": 2567,
+  "testids_exercised": 1849,
+  "testids_not_exercised": 718,
   "testid_templates": 139,
   "testid_templates_exercised": 85
  },
@@ -5992,6 +5992,16 @@
    "testids": 1,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/DescribeMedia.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/DictateButton.tsx": {
    "tests": 2,
    "seen": 0,
@@ -7403,14 +7413,14 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/CEOChat.tsx": {
-   "tests": 9,
+   "tests": 10,
    "seen": 3,
    "source": 3,
-   "unclassified": 3,
-   "driving_a_route": 6,
-   "rendered_tests": 2,
-   "testids": 4,
-   "testids_exercised": 4
+   "unclassified": 4,
+   "driving_a_route": 7,
+   "rendered_tests": 3,
+   "testids": 6,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/CognitionIntegration.tsx": {
    "tests": 10,
@@ -7769,8 +7779,8 @@
    "unclassified": 2,
    "driving_a_route": 7,
    "rendered_tests": 1,
-   "testids": 17,
-   "testids_exercised": 16
+   "testids": 18,
+   "testids_exercised": 17
   },
   "apps/workstation-superapp/src/pages/developers/Generator.tsx": {
    "tests": 3,
@@ -9649,6 +9659,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
@@ -9741,7 +9752,8 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ],
    "held_by_render": [
     "CEOChat: keeps the avatar one colour, whatever words the person uses"
@@ -11466,6 +11478,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/SolutionsPlatform.test.tsx",
@@ -11492,7 +11505,8 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ]
   },
   "test_w1240_without_a_model_the_ceo_recites_the_plans_open_items_as_stored_in_the_plans_order": {
@@ -11503,7 +11517,8 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ]
   },
   "test_w1242b_genesis_says_first_that_no_model_answered_and_folds_what_the_fallback_produced": {
@@ -13458,6 +13473,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.tsx",
     "apps/workstation-superapp/src/pages/Settings.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
@@ -13484,6 +13500,9 @@
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -15189,7 +15208,8 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ]
   },
   "test_w454_employment_default_tab_is_honest": {
@@ -17250,6 +17270,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
@@ -18178,7 +18199,8 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
-    "apps/workstation-superapp/src/pages/CEOChat.test.tsx"
+    "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ],
    "held_by_render": [
     "CEOChat: counts the objective it was handed apart from what the answer names, and the recital apart from both"
@@ -20231,6 +20253,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
    ]
@@ -25201,6 +25224,24 @@
    "exercised": false,
    "queried_by": []
   },
+  "ceo-voice": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/CEOChat.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
+   ]
+  },
+  "ceo-voice-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/CEOChat.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
+   ]
+  },
   "chain-verified-figure": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
@@ -27713,6 +27754,58 @@
     "apps/workstation-superapp/src/pages/Deliverables.test.tsx"
    ]
   },
+  "describe-media": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "describe-media-error": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-input": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-nothing": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-record": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
+  "describe-media-state": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx"
+   ]
+  },
   "dialog-backdrop": {
    "pages": [
     "apps/workstation-superapp/src/components/ui/Dialog.tsx"
@@ -29605,6 +29698,15 @@
    ]
   },
   "forge-deliverable-provenance": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx"
+   ]
+  },
+  "forge-facility-procedure": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx"
    ],

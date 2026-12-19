@@ -74,12 +74,13 @@
   },
   {
    "id": "synthesis-and-ingestion",
-   "holds": "uploads, synthesis and the general AI query doors",
+   "holds": "uploads, synthesis and the general AI query doors; Describe in every medium and the Chief's voice (W1923, merged round G55)",
    "modules": [
     "agentic_core.synthesis.api",
     "agentic_core.ingestion.api",
     "agentic_core.api.ai_query",
-    "agentic_core.api.ai_orchestration"
+    "agentic_core.api.ai_orchestration",
+    "agentic_core.api.describe"
    ],
    "pages": []
   },

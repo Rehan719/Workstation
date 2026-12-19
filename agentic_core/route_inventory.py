@@ -198,6 +198,9 @@ _TWIN_WHY = ("a person's digital twin (W1972): another person's id is answered 4
              "nothing is written into it")
 for _m, _p in TWIN_ROUTES[2:]:
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _TWIN_WHY, "model_id")
+#  G55 (W1925, P6.14 clause 1) - a stage-2 run kept on a twin (body model_id): the caller's own twin only, another's
+#  answered as an id that names no twin and nothing written into it; driven by test_w1719_'s "model_id" recipe
+ROUTE_CLASS[("POST", "/api/v1/twin/stage2")] = (DRIVEN, _TWIN_WHY, "model_id")
 #  ══ F04 (W1974; found-row round, 2026-12-05) - EVERY KIND THE CENSUS NAMES IS DRIVEN OR RULED ══════════════════════
 #  NOT_DRIVEN_YET is left with no kind: each kind named under NOT_DRIVEN_ROW has a recipe in test_w1719_ (the first
 #  person's record made through the real routes, every route of the kind driven as the second person), or a ruling

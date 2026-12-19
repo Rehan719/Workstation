@@ -16,6 +16,7 @@ import { openExport } from '../../lib/download';
 import { Card, Button } from '@workstation/ui';
 import { AttachDocument, appendDocBlock } from '../../components/AttachDocument';
 import { DictateButton } from '../../components/DictateButton';
+import { DescribeMedia } from '../../components/DescribeMedia';   // W1923 (G55) - Describe in every medium
 import { Technical } from '../../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
 import { RichText, plainAnswer } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
@@ -995,6 +996,7 @@ export const GenesisJourney: React.FC = () => {
               hint="bring your own data — research report, brief, dataset (read in-browser, stays with this request)"
               onText={block => setProblem(p => appendDocBlock(p, block))} />
             <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setProblem(p => (p ? p + ' ' : '') + text)} />
+            <DescribeMedia onText={block => setProblem(p => appendDocBlock(p, block))} />
           </div>
         </div>
         <div className="grid grid-cols-1 @[440px]:grid-cols-2 gap-6">

@@ -189,7 +189,9 @@ _PLATFORM_AREAS: List[Dict[str, Any]] = [
     {"route": "/my-work", "label": "My Work",
      "keywords": ["my work", "history", "past results", "saved outputs", "previous"]},
     {"route": "/ceo", "label": "Living Organisation (AI CEO · Board)",
-     "keywords": ["ceo", "c-suite", "board", "chief", "org chart", "organisation"]},
+     "keywords": ["ceo", "c-suite", "board", "chief", "org chart", "organisation",
+                  #  W1923 (G55; P6.13 clause 2) - the path to the Chief, whose chat takes the voice (heard locally)
+                  "speak to the chief", "talk to the chief", "instruct the chief"]},
 ]
 
 ALLOWED_NAVIGATION_ROUTES = {a["route"] for a in _PLATFORM_AREAS}

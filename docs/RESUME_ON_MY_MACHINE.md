@@ -670,6 +670,15 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     Bahasa shows English, coverage stated as none.
   - FU-2893 (G48, W1910): rule whether counts are a dated snapshot or carry noise. Default if you say nothing:
     rounding and the minimum group size only.
+  - FU-2913 (G55, W1923): the web page fetched by its address is built off; rule whether DESCRIBE_WEB_FETCH is turned
+    on, and where. Default if you say nothing: off; a saved page is attached instead.
+  - FU-2914 (G55, W1923): install whisper.cpp and a licensed model on the worker (WS_WHISPER_MODEL) for a recording's
+    words and the AI CEO chat's voice. Default if you say nothing: "not installed", no words written.
+  - FU-2916 (G55, W1923): name and install a licensed local vision model for a video's pictures. Default if you say
+    nothing: the pictures stay said as not read.
+    Ruled on 2026-12-04 under your standing instruction (recorded by G55): FU-2913 off until public release, a
+    privacy-facts row first; FU-2914 your install at the next laptop sitting (whisper.cpp, an MIT base or small model,
+    WS_WHISPER_MODEL); FU-2916 not read for now, Florence-2 (MIT) a later candidate.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

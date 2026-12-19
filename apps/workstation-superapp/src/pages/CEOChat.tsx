@@ -6,6 +6,22 @@ import { useNavigate } from 'react-router-dom';
 import { provenanceBadge } from '../lib/api';
 import { refusalOf } from '../lib/agui';   // W1024 - a refused answer, said by its status and reason
 import { RichText } from '../components/RichText';   // W1238 - a reply is shown as formatted text, not raw markdown
+import { Mic, Square } from 'lucide-react';
+import { blobToWav } from '../lib/wav';                  // W1923 (G55) - the AI CEO chat's voice, heard by the local transcriber only
+import { heardArabic } from '../components/DictateButton';
+import { bodyDetail, bodyOrNull } from '../lib/api';
+
+//  W1923 (merged round G55; P6.13 clause 2) - THE AI CEO CHAT BY VOICE. This is the AI CEO's chat, not the Chief's
+//  instruction (the Board of Directors' instruct route, which still takes typed words only: FU-2918, review 2 of G55), so
+//  the control names the AI CEO. The recording is heard ONLY by the
+//  platform's local transcriber (POST /api/v1/describe/voice: whisper.cpp in the namespace box, the recording not kept);
+//  the browser's own speech recognition is never used here, since a browser may send the voice to its maker. Where the
+//  transcriber is not installed the control says so and does not record. The words heard are put into the field for
+//  the person to send; nothing is sent by voice alone. Arabic is not taken by voice, and nothing here is voiced.
+export const VOICE_CHECKING = 'Voice: checking whether a local transcriber is installed…';
+export const VOICE_UNCHECKED = 'Voice: could not be checked, so it is off.';
+export const VOICE_ARABIC = 'Nothing was entered: the AI CEO chat does not take Arabic by voice. Type the words instead.';
+export const VOICE_CONTROL = 'Speak to the AI CEO';
 
 // W451 (P1.3) — the CEO answers from the owned fabric, grounded in the Board + living plan; the pill
 // and every assistant message say WHO served it (amber on the floor). No persona, no roleplay copy.
@@ -27,6 +43,57 @@ export const CEOChat: React.FC = () => {
   const [feedback, setFeedback] = useState<Record<number, 'up' | 'down'>>({});
   const [aiStatus, setAiStatus] = useState<'online' | 'offline'>('online');
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [voice, setVoice] = useState<{ on: boolean; said: string }>({ on: false, said: VOICE_CHECKING });
+  const [recording, setRecording] = useState(false);
+  const [voiceNote, setVoiceNote] = useState('');
+  const recRef = useRef<any>(null);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const r = await fetch('/api/v1/describe/engines');
+        const d = r.ok ? await r.json() : null;
+        const t = (d?.engines?.audio ?? []).find((e: any) => e?.reads === 'the words spoken');
+        if (!live) return;
+        if (!t) { setVoice({ on: false, said: VOICE_UNCHECKED }); return; }
+        setVoice({ on: t.state === 'installed', said: t.state === 'installed' ? 'Voice: heard on this platform by its local transcriber; the recording is not kept.' : `Voice: ${t.state} - ${t.said}.` });
+      } catch { if (live) setVoice({ on: false, said: VOICE_UNCHECKED }); }
+    })();
+    return () => { live = false; };
+  }, []);
+
+  const toggleVoice = async () => {
+    if (recording) { recRef.current?.stop(); return; }
+    if (!voice.on) { setVoiceNote(voice.said); return; }
+    setVoiceNote('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const MR: any = (window as any).MediaRecorder;
+      const rec = new MR(stream);
+      const chunks: Blob[] = [];
+      rec.ondataavailable = (ev: any) => { if (ev.data?.size) chunks.push(ev.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach((tr: any) => tr.stop());
+        setRecording(false);
+        try {
+          const wav = await blobToWav(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
+          const fd = new FormData();
+          fd.append('file', wav, 'voice.wav');
+          const r = await fetch('/api/v1/describe/voice', { method: 'POST', body: fd });
+          const body = await bodyOrNull(r);   // W960 - a body that is not JSON is read as none
+          if (!r.ok) { setVoiceNote(bodyDetail(body, `Not heard: the server answered ${r.status}.`)); return; }
+          const text = String((body as any)?.text ?? '');
+          if (heardArabic(text)) { setVoiceNote(VOICE_ARABIC); return; }
+          setInput(prev => (prev ? prev + ' ' : '') + text);
+          setVoiceNote('Heard by the local transcriber; check the words, then send.');
+        } catch { setVoiceNote('Not heard: the recording could not be prepared in this browser.'); }
+      };
+      recRef.current = rec;
+      rec.start();
+      setRecording(true);
+    } catch { setVoiceNote('Not recording: the microphone could not be opened.'); }
+  };
 
   // W1024 - the avatar's colour said a mood read off the person's own words ("great" joyful, "error" frustrated,
   // "why" curious). The page says it has no persona (W451); the colour no longer moves.
@@ -349,8 +416,19 @@ export const CEOChat: React.FC = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Ask the AI CEO — priorities, the plan, the C-Suite…"
-            className="w-full bg-sovereign/80 border border-white/10 rounded-[2rem] py-6 pl-8 pr-20 text-lg focus:outline-none focus:border-aura/50 transition-all shadow-2xl font-bold"
+            className="w-full bg-sovereign/80 border border-white/10 rounded-[2rem] py-6 pl-8 pr-36 text-lg focus:outline-none focus:border-aura/50 transition-all shadow-2xl font-bold"
           />
+          <button
+            type="button"
+            onClick={toggleVoice}
+            aria-label={recording ? 'Stop recording' : VOICE_CONTROL}
+            title={voice.said}
+            data-testid="ceo-voice"
+            aria-disabled={!voice.on}
+            className={`absolute right-20 top-1/2 -translate-y-1/2 p-4 rounded-2xl border transition-all ${voice.on ? 'border-aura/50 text-aura hover:bg-aura/10' : 'border-white/10 text-slate-500 cursor-not-allowed'}`}
+          >
+            {recording ? <Square size={20} /> : <Mic size={20} />}
+          </button>
           <button
             type="button"
             onClick={handleSend}
@@ -362,6 +440,7 @@ export const CEOChat: React.FC = () => {
             <Send size={22} />
           </button>
         </div>
+        <p data-testid="ceo-voice-said" className="max-w-4xl mx-auto mt-2 text-[10px] text-slate-400">{voiceNote || voice.said}</p>
       </div>
     </div>
   );

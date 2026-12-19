@@ -290,6 +290,22 @@
    "reason": "said after the retirement is written; a specialist already retired is refused before this"
   },
   {
+   "file": "agentic_core/api/forge.py",
+   "function": "forge_resources",
+   "key": "ok",
+   "literal": false,
+   "occurrences": 1,
+   "reason": "said when the facilities register could not be read whole or does not name each stage once, beside why, and every stage's facility is then null, never guessed (W1927, G55)"
+  },
+  {
+   "file": "agentic_core/api/forge.py",
+   "function": "forge_resources",
+   "key": "ok",
+   "literal": true,
+   "occurrences": 1,
+   "reason": "said only when docs/FORGE_FACILITIES.json was read whole and names each Forge stage exactly once with its procedure or its statement that it has none (W1927, G55)"
+  },
+  {
    "file": "agentic_core/api/genesis.py",
    "function": "genesis_establish",
    "key": "status",

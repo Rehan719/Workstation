@@ -554,6 +554,9 @@ app.include_router(child_mode_api.router, dependencies=[_Depends(_get_current_us
 #  G47 (W1903, P6.2 clause 4) - settings from what an adult states (age band, role, skill, preference), held (H57)
 from agentic_core.api import stated_settings as stated_settings_api
 app.include_router(stated_settings_api.router, dependencies=[_Depends(_get_current_user)])
+#  G55 (W1923, P6.13 clauses 1-2) - Describe in every medium and the AI CEO chat by voice: signed-in, nothing kept
+from agentic_core.api import describe as describe_api
+app.include_router(describe_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 45. IDBO Nervous System (signal routing, reflex arcs, arousal state)
 from agentic_core.organism import nervous as nervous_api

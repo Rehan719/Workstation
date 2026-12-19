@@ -45282,10 +45282,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1923",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.13)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.13)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "built by merged round G55 (P6.13 clauses 1-3: W1923, W1924); clause 2 in part, the voice reaching the AI CEO chat and the Chief still typed to (FU-2918, review 2), the rest of each departure on FU-2913 to FU-2916 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2834",
@@ -45301,7 +45306,7 @@
       "slot": "P6.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G55 (merged round, W1925 and W1927) built clauses 1 and 2 (agentic_core/simulation/stage2.py, the cascade's model_before_commit, the twin's stage-2 run and the HIGH change's pre-validation; docs/FORGE_FACILITIES.json; test_w1925_, test_w1927_), with FU-2917 for its departure. The row stays open for clauses 3 and 4 (Q01: G57).",
       "slot_source": "the item whose unbuilt clauses this row names (P6.14)"
     },
     {
@@ -46842,6 +46847,118 @@
         "by": "W3318",
         "on": "2026-12-19"
       }
+    },
+    {
+      "id": "FU-2913",
+      "title": "Fetching a web page by its address stays off until public release; a privacy-facts row is added before it is ever turned on",
+      "why": "W1923 (merged round G55) built Describe's web page by address (agentic_core/describe/web.py) behind the machine's DESCRIBE_WEB_FETCH, off: no tracked file sets it, and every fetch passes the one perimeter's HEAD first, public addresses only, one GET, no redirect followed, the page read for its text in a contained process. It is a new server-side outbound path (W506's ingest route said so). Its fetch is not yet in docs/PRIVACY_FACTS.json's fetched_by_the_server, whose rows each receive the server's request and no person's words: this one sends the address a person typed. ACCEPT: the Owner decides whether it is turned on, and on which machine, and before it is the privacy facts say what the page's host receives; until then a person saves the page and attaches the file, which is read the same way. Ruled on 2026-12-04 under the Owner's standing instruction to go with the recommendation (\"I want to go with your recommendations\"), recorded by G55: the fetch stays off (DESCRIBE_WEB_FETCH unset on every machine) until public release, and before it is ever turned on docs/PRIVACY_FACTS.json gains a row saying what the page's host receives (the address a person typed, from the server). Until then a person saves the page and attaches the file.",
+      "source": "G55 (W1923)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/describe/web.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "ruled 2026-12-04 (standing instruction): off until public release; a privacy-facts row first",
+      "tier": 3
+    },
+    {
+      "id": "FU-2914",
+      "title": "The local transcriber is the Owner's install at the next laptop sitting: whisper.cpp with an MIT-licensed base or small model, named in WS_WHISPER_MODEL",
+      "why": "W1923 (merged round G55) hears a recording's words, and the AI CEO chat's voice, only through whisper.cpp run in the namespace box with the network none, its model file named by the machine's WS_WHISPER_MODEL. Neither is installed in this tree, so every recording is received, not read, and the voice route answers 503 saying so. ACCEPT: the Owner installs whisper.cpp and a licensed model file on the worker (nothing is downloaded by the platform), names it with WS_WHISPER_MODEL, and the engines route reads installed; a recording is then heard there and nowhere else. Ruled on 2026-12-04 under the Owner's standing instruction to go with the recommendation (\"I want to go with your recommendations\"), recorded by G55: the transcriber is whisper.cpp with an MIT-licensed base or small model file, installed by the Owner at the next sitting at the Owner's laptop (docs/OWNER_SITTINGS.md, Sitting 1, act 9) and named in WS_WHISPER_MODEL; the row stays the Owner's, as a sitting act. Until then the voice route answers 503 \"not installed\".",
+      "source": "G55 (W1923)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/describe/media.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "ruled 2026-12-04 (standing instruction): the Owner's sitting act; whisper.cpp, MIT base or small model",
+      "tier": 3
+    },
+    {
+      "id": "FU-2915",
+      "title": "The footer companion's voice still uses the browser's speech recognition or the outside route; only the AI CEO chat hears by the local transcriber",
+      "why": "W1923 (merged round G55) gave the AI CEO chat (pages/CEOChat.tsx) a voice heard only by the platform's local transcriber, and the avatar's catalogue takes 'speak to the Chief' to its hub (the Chief's own instruction is FU-2918). The footer companion (hooks/useAvatarSession.ts) was not moved: it still starts the browser's own speech recognition, which may send the voice to its maker, or posts to /api/v1/avatar/transcribe, which is the outside route when AI_ALLOW_EXTERNAL is on. ACCEPT: the companion records a WAV and posts it to /api/v1/describe/voice like the AI CEO chat, or says it does not listen; no voice it takes leaves the platform.",
+      "source": "G55 (W1923)",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/hooks/useAvatarSession.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G55 places it on P6.13, whose clause 2 the Chief by voice and the avatar serve",
+      "tier": 3
+    },
+    {
+      "id": "FU-2916",
+      "title": "A video's pictures stay \"not read\" for now; Florence-2 (MIT) is a candidate local vision engine later, the Owner's to install",
+      "why": "W1923 (merged round G55) reads every video's container header (length, tracks, picture size) in the contained process and says the pictures received, not read: no local vision engine is installed here, and nothing downloads one. Ogg, MP3 and ONNX headers, first left unread, were built in the same round. ACCEPT: the Owner names and installs a licensed local vision model on the worker (the native pool's slot, G20), a reader runs it in the namespace box with the network none, and its description is labelled with what read it; until then the pictures stay said as not read. Ruled on 2026-12-04 under the Owner's standing instruction to go with the recommendation (\"I want to go with your recommendations\"), recorded by G55: pictures stay said as not read for now; Florence-2 (MIT-licensed) is the candidate local vision engine for later. The row stays the Owner's: nothing installs or downloads it.",
+      "source": "G55 (W1923)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/describe/media.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "ruled 2026-12-04 (standing instruction): not read for now; Florence-2 (MIT) a later candidate",
+      "tier": 3
+    },
+    {
+      "id": "FU-2917",
+      "title": "A stage-2 model informs a HIGH change's pre-validation and never decides it; a cadence signal still changes no layer's text",
+      "why": "W1925 (merged round G55) runs a HIGH or CRITICAL change's own stage-2 model in its twin pre-validation and keeps the modelled figures and checks beside the verdict, never as the verdict: the section 17.5 verdict is decided as before (the twin's marker or the health gate), and a check that holds in the model is not a pass. The cadence's strategic layer (ledger v17 R3.14) still writes a count sentence that a supplied signal does not change; the stage-2 simulation is where a stated assumption changes a modelled figure. ACCEPT: the Owner decides whether a held model check may count toward the verdict, and a round wires a signal into the strategic layer as a stated assumption of a stage-2 model, labelled modelled; or both stay said as they are. Ruled on 2026-12-04 under the Owner's standing instruction to go with the recommendation (\"I want to go with your recommendations\"), recorded by G55: a modelled check never counts toward the verdict: the section 17.5 verdict is decided as before, and a stage-2 model's figures and checks are shown beside it, labelled modelled. The cadence's strategic layer stays as it is said.",
+      "source": "G55 (W1925)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.14",
+      "status": "done",
+      "closed_by": "W1925",
+      "note": "ruled 2026-12-04 (standing instruction): a modelled check never counts toward the verdict",
+      "slot_source": "G55 places it on P6.14, whose clause 1 the twin pre-validation and the cascade serve",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Ruled on 2026-12-04 under the Owner's standing instruction to go with the recommendation: a modelled check never counts toward the verdict. W1925 (merged round G55) keeps it so: the twin pre-validation in agentic_core/api/change_control.py keeps stage2_model beside the verdict, never as it, and blind B27 of integration_tests/test_g55_engines.py goes red if the model's check is read as the verdict; the cadence's strategic layer stays as said (the ACCEPT's second branch). Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2918",
+      "title": "The Chief's instruction is still typed only: the voice G55 built reaches the AI CEO chat, not the Chief",
+      "why": "W1923 (merged round G55) built a voice heard only by the local transcriber on pages/CEOChat.tsx, the Living Organisation hub's AI CEO tab, which posts to /api/v138/ceo/chat. The Chief is instructed at POST /api/v1/board/chief/instruct (pages/enterprise/BoardOfDirectors.tsx, an administrator's) and POST /api/v1/vsb/{vsb_id}/chief/instruct (the Chief tab of pages/enterprise/VSBCockpit.tsx), whose fields still take typed words only, and the avatar's 'speak to the Chief' lands on the hub's AI CEO tab, one tab from the Board. The round's records called the AI CEO chat the Chief's; review 2 relabelled the control 'Speak to the AI CEO', so ledger v16 R3.14 is re-stated, not closed. ACCEPT: the Chief's instruction fields take the same local voice (a WAV posted to /api/v1/describe/voice, nothing Arabic, the recording not kept) and the avatar's 'speak to the Chief' lands where the Chief is instructed; or the plan says the Chief is instructed by typed words only.",
+      "source": "G55 review 2",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+        "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "review 2 of G55 places it on P6.13, whose clause 2 the Chief by voice serves",
+      "tier": 3
     }
   ],
   "routes": [

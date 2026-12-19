@@ -13,7 +13,8 @@
   "IDENTITY_ATTACKS": "G46 (W1901, W1922)",
   "CHILD_ATTACKS": "G47 (W1920, FU-2838, W1903)",
   "ADMINISTRATION_ATTACKS": "G48 (W1902, X11, W1910, W1904)",
-  "CURRICULUM_ATTACKS": "G49 (W1907, X4, W1909, FU-2075)"
+  "CURRICULUM_ATTACKS": "G49 (W1907, X4, W1909, FU-2075)",
+  "DESCRIBE_ATTACKS": "G55 (W1923, W1925)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -1295,6 +1296,78 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "untrusted-media",
+   "from": "a signed-in person's file, or a page fetched by its address",
+   "to": "the Describe readers (agentic_core/describe/media.py; _media_child.py in its contained process; the namespace box for a native engine)",
+   "crosses": "the file's bytes, read for their kind, header, shape or visible text; a recording for the local transcriber",
+   "threats": [
+    "a program or a pickle run or loaded",
+    "a reader escaping its block or reaching the network",
+    "a bound exhausted",
+    "a script or link carried into the description",
+    "a description fabricated for what nothing read"
+   ],
+   "controls": [
+    "agentic_core/describe/media.py (the kind from the bytes; programs and pickles never opened; the reader contained, bounded, the network none; no words for a sound nothing heard)",
+    "agentic_core/describe/_media_child.py (the block asserted; every read bounded; nothing run, extracted or followed)",
+    "agentic_core/api/describe.py (UPLOADS_AT_ONCE: describe uploads at once capped, 429 when full, before the body is read)"
+   ],
+   "guards": [
+    "test_w1923_",
+    "test_g55_review1_"
+   ],
+   "attack_census": {
+    "partition": "DESCRIBE_ATTACKS",
+    "built_in": "G55",
+    "legs": [
+     "DS-01",
+     "DS-02",
+     "DS-03",
+     "DS-04",
+     "DS-05",
+     "DS-06",
+     "DS-11",
+     "DS-12",
+     "DS-13",
+     "DS-14"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 (2021): A08 Software and Data Integrity Failures"
+   ]
+  },
+  {
+   "id": "web-fetch",
+   "from": "a signed-in person's address",
+   "to": "a web page outside the platform (agentic_core/describe/web.py fetch)",
+   "crosses": "one GET to a public address, off unless the machine's DESCRIBE_WEB_FETCH is true",
+   "threats": [
+    "a fetch with the switch off or under the Owner's stop",
+    "a redirect followed",
+    "an address reaching a private, loopback or internal host (SSRF)",
+    "credentials in an address"
+   ],
+   "controls": [
+    "agentic_core/describe/web.py (the perimeter's HEAD first, then the switch; the address checked, resolved once, public only and pinned; no redirect; bounded in size and time)"
+   ],
+   "guards": [
+    "test_w1923_"
+   ],
+   "attack_census": {
+    "partition": "DESCRIBE_ATTACKS",
+    "built_in": "G55",
+    "legs": [
+     "DS-07",
+     "DS-08",
+     "DS-09",
+     "DS-10"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery"
    ]
   }
  ]

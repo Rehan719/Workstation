@@ -2188,6 +2188,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/describe/engines",
+   "kind": "route",
+   "owner": "agentic_core.api.describe",
+   "sources": [
+    "agentic_core/api/describe.py#GET /api/v1/describe/engines",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/describe/engines",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/economy/board-pack",
    "kind": "route",
    "owner": "agentic_core.api.economy",
@@ -13500,6 +13519,57 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/describe/file",
+   "kind": "route",
+   "owner": "agentic_core.api.describe",
+   "sources": [
+    "agentic_core/api/describe.py#POST /api/v1/describe/file",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/describe/file",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/describe/voice",
+   "kind": "route",
+   "owner": "agentic_core.api.describe",
+   "sources": [
+    "agentic_core/api/describe.py#POST /api/v1/describe/voice",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/describe/voice",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/describe/web",
+   "kind": "route",
+   "owner": "agentic_core.api.describe",
+   "sources": [
+    "agentic_core/api/describe.py#POST /api/v1/describe/web",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/describe/web",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/economy/charity/directives",
    "kind": "route",
    "owner": "agentic_core.api.economy",
@@ -21564,6 +21634,26 @@
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "narrative",
    "nature_basis": "the endpoint of resource:digital_twin: the fabric's handler kind narrative, whose output the fabric describes as: wrote a scenario narrative from a persona prompt — no simulator or engine ran, nothing was computed"
+  },
+  {
+   "id": "route:POST /api/v1/twin/stage2",
+   "kind": "route",
+   "owner": "agentic_core.api.digital_twin",
+   "sources": [
+    "agentic_core/api/digital_twin.py#POST /api/v1/twin/stage2",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census model_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/twin/stage2",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
   },
   {
    "id": "route:POST /api/v1/ueg/log",
@@ -39117,7 +39207,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 378 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 380 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -39151,6 +39241,7 @@
     "apps/workstation-superapp/src/components/ChecklistsPanel.test.tsx",
     "apps/workstation-superapp/src/components/CockpitDomains.gmp.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx",
     "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.failures.test.tsx",
@@ -39307,6 +39398,7 @@
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
@@ -46308,7 +46400,7 @@
     "package-lock.json#lucide-react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AppearanceToggle.tsx, apps/workstation-superapp/src/components/AttachDocument.tsx, apps/workstation-superapp/src/components/BiometricStatus.tsx and 106 more",
+   "reached": "apps/workstation-superapp/src/components/AppearanceToggle.tsx, apps/workstation-superapp/src/components/AttachDocument.tsx, apps/workstation-superapp/src/components/BiometricStatus.tsx and 107 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46335,6 +46427,7 @@
     "apps/workstation-superapp/src/components/AppearanceToggle.tsx",
     "apps/workstation-superapp/src/components/AttachDocument.tsx",
     "apps/workstation-superapp/src/components/BiometricStatus.tsx",
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx",
     "apps/workstation-superapp/src/components/DictateButton.tsx",
     "apps/workstation-superapp/src/components/DomainTool.tsx",
     "apps/workstation-superapp/src/components/FabricLink.tsx",
@@ -48143,7 +48236,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 657 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 660 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -48195,6 +48288,8 @@
     "apps/workstation-superapp/src/components/CockpitDomains.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.tsx",
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx",
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx",
     "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
     "apps/workstation-superapp/src/components/DictateButton.tsx",
     "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
@@ -48510,6 +48605,7 @@
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.tsx",
     "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
@@ -49188,7 +49284,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 221 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 222 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49265,6 +49361,7 @@
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
     "apps/workstation-superapp/src/pages/ComposedViews.tsx",
@@ -51875,7 +51972,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 395 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 397 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51915,6 +52012,7 @@
     "apps/workstation-superapp/src/components/ChecklistsPanel.test.tsx",
     "apps/workstation-superapp/src/components/CockpitDomains.gmp.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
+    "apps/workstation-superapp/src/components/DescribeMedia.test.tsx",
     "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.failures.test.tsx",
@@ -52083,6 +52181,7 @@
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
@@ -53925,7 +54024,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 162 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 163 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53981,6 +54080,7 @@
     "agentic_core/api/constitutional_gaas.py",
     "agentic_core/api/cycles.py",
     "agentic_core/api/deliverables.py",
+    "agentic_core/api/describe.py",
     "agentic_core/api/digital_twin.py",
     "agentic_core/api/economy.py",
     "agentic_core/api/education.py",
@@ -54464,7 +54564,7 @@
     "poetry.lock#httpx"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/gateway.py, agentic_core/ai/native/model_resource.py, agentic_core/ai/native/orchestrator.py and 11 more",
+   "reached": "agentic_core/ai/gateway.py, agentic_core/ai/native/model_resource.py, agentic_core/ai/native/orchestrator.py and 12 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54494,6 +54594,7 @@
     "agentic_core/api/native_ai.py",
     "agentic_core/auth/outside_signin.py",
     "agentic_core/avatars/api.py",
+    "agentic_core/describe/web.py",
     "agentic_core/legal/guidance.py",
     "agentic_core/legal/judgment.py",
     "agentic_core/legal/statute.py",
@@ -56454,7 +56555,7 @@
     "poetry.lock#pydantic"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 93 more",
+   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 94 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56499,6 +56600,7 @@
     "agentic_core/api/compliance.py",
     "agentic_core/api/constitutional_gaas.py",
     "agentic_core/api/deliverables.py",
+    "agentic_core/api/describe.py",
     "agentic_core/api/digital_twin.py",
     "agentic_core/api/economy.py",
     "agentic_core/api/education.py",
@@ -67646,6 +67748,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/ops/mode.py",
      "module:agentic_core/organism/biobus.py",
+     "module:agentic_core/simulation/stage2.py",
      "route_group:agentic_core/api/method.py",
      "route_group:agentic_core/api/registers.py",
      "route_group:agentic_core/api/vsb.py",
@@ -67998,6 +68101,7 @@
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/avatars/output/multimodal_renderer.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/usage.py",
      "module:agentic_core/legal/specialist.py",
@@ -68034,10 +68138,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/describe.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.describe",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/describe.py",
+   "sources": [
+    "agentic_core/api/describe.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/describe/media.py",
+     "module:agentic_core/describe/web.py",
+     "module:agentic_core/religious_domain/composed_text.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/describe.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/digital_twin.py",
    "kind": "route_group",
    "owner": "agentic_core.api.digital_twin",
-   "what": "6 route path(s) whose handlers are written in agentic_core/api/digital_twin.py",
+   "what": "7 route path(s) whose handlers are written in agentic_core/api/digital_twin.py",
    "sources": [
     "agentic_core/api/digital_twin.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -68056,6 +68190,7 @@
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/organism/biobus.py",
+     "module:agentic_core/simulation/stage2.py",
      "route_group:agentic_core/auth/core.py",
      "store:digital_twins"
     ],
@@ -68258,6 +68393,7 @@
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/organism/biobus.py",
+     "module:agentic_core/simulation/stage2.py",
      "route_group:agentic_core/auth/core.py",
      "store:forge_runs.json"
     ],
@@ -71047,6 +71183,7 @@
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/business_plan.py",
      "route_group:agentic_core/api/change_control.py",
+     "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/genesis.py",
      "route_group:agentic_core/api/law.py",
      "route_group:agentic_core/api/resource_fabric.py",
@@ -71258,6 +71395,7 @@
      "route_group:agentic_core/api/constitutional_gaas.py",
      "route_group:agentic_core/api/cycles.py",
      "route_group:agentic_core/api/deliverables.py",
+     "route_group:agentic_core/api/describe.py",
      "route_group:agentic_core/api/digital_twin.py",
      "route_group:agentic_core/api/economy.py",
      "route_group:agentic_core/api/education.py",
@@ -75250,7 +75388,8 @@
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
      "agentic_core/organism/reconfiguration.py",
-     "agentic_core/organism/self_healing.py"
+     "agentic_core/organism/self_healing.py",
+     "agentic_core/simulation/stage2.py"
     ],
     "stores": [
      "store:change_control"
@@ -75394,6 +75533,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/avatars/output/multimodal_renderer.py",
      "agentic_core/config.py",
      "agentic_core/economy/usage.py",
      "agentic_core/legal/specialist.py",
@@ -75411,6 +75551,16 @@
     "stores": [
      "store:deliverables.json"
     ]
+   },
+   {
+    "file": "agentic_core/api/describe.py",
+    "is": "route_group:agentic_core/api/describe.py",
+    "imports": [
+     "agentic_core/describe/media.py",
+     "agentic_core/describe/web.py",
+     "agentic_core/religious_domain/composed_text.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/api/develop_artefact.py",
@@ -75433,7 +75583,8 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/legal/specialist.py",
-     "agentic_core/organism/biobus.py"
+     "agentic_core/organism/biobus.py",
+     "agentic_core/simulation/stage2.py"
     ],
     "stores": [
      "store:digital_twins"
@@ -75540,7 +75691,8 @@
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
-     "agentic_core/organism/biobus.py"
+     "agentic_core/organism/biobus.py",
+     "agentic_core/simulation/stage2.py"
     ],
     "stores": [
      "store:forge_runs.json"
@@ -76907,6 +77059,7 @@
      "agentic_core/api/board.py",
      "agentic_core/api/business_plan.py",
      "agentic_core/api/change_control.py",
+     "agentic_core/api/deliverables.py",
      "agentic_core/api/genesis.py",
      "agentic_core/api/law.py",
      "agentic_core/api/resource_fabric.py",
@@ -77044,6 +77197,7 @@
      "agentic_core/api/constitutional_gaas.py",
      "agentic_core/api/cycles.py",
      "agentic_core/api/deliverables.py",
+     "agentic_core/api/describe.py",
      "agentic_core/api/digital_twin.py",
      "agentic_core/api/economy.py",
      "agentic_core/api/education.py",
@@ -77651,7 +77805,9 @@
     "file": "agentic_core/avatars/output/multimodal_renderer.py",
     "is": null,
     "imports": [
-     "agentic_core/avatars/output/voice_engine.py"
+     "agentic_core/avatars/output/voice_engine.py",
+     "agentic_core/describe/media.py",
+     "agentic_core/sandbox/namespace.py"
     ],
     "stores": []
    },
@@ -77659,6 +77815,7 @@
     "file": "agentic_core/avatars/output/voice_engine.py",
     "is": null,
     "imports": [
+     "agentic_core/describe/media.py",
      "agentic_core/religious_domain/composed_text.py"
     ],
     "stores": []
@@ -78064,6 +78221,7 @@
      "agentic_core/cognitive/inkashaf_engine.py",
      "agentic_core/cognitive/samajh_engine.py",
      "agentic_core/cognitive/soch_engine.py",
+     "agentic_core/simulation/stage2.py",
      "agentic_core/ueg/logger.py"
     ],
     "stores": []
@@ -78287,6 +78445,42 @@
     "file": "agentic_core/crypto/entropy_pool.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/describe/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/describe/_media_child.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/describe/media.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/avatars/output/multimodal_renderer.py",
+     "agentic_core/describe/web.py",
+     "agentic_core/ingestion/api.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/namespace.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/describe/web.py",
+    "is": null,
+    "imports": [
+     "agentic_core/describe/media.py",
+     "agentic_core/mcp/perimeter.py",
+     "agentic_core/science/egress.py"
+    ],
     "stores": []
    },
    {
@@ -83575,6 +83769,14 @@
     "file": "agentic_core/simulation/nanophotonics.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/simulation/stage2.py",
+    "is": null,
+    "imports": [
+     "agentic_core/simulation/expr.py"
+    ],
     "stores": []
    },
    {

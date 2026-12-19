@@ -3798,7 +3798,18 @@ def test_deliverables_living_lifecycle(client):
         assert r.status_code == 200 and r.headers["content-type"].startswith(ct), (fmt, r.status_code)
         assert f".{ 'slides.html' if fmt=='slides' else fmt }" in r.headers.get("content-disposition", "")
     assert "<h1>" in client.get(f"/api/v1/deliverables/{did}/export", params={"format": "html"}).text
-    assert client.get(f"/api/v1/deliverables/{did}/export", params={"format": "mp4"}).status_code == 400  # never faked
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G55, W1924): mp4 is produced only by a local renderer in the
+    #  namespace box; where none is installed it is refused 409 with the renderer's sentence - never faked.
+    #  Review 2 of G55: on a worker with ffmpeg and the box (WS_LOOP_WORKER on, bubblewrap) the file IS rendered, so
+    #  the export is read against the renderer's own state, read now: an MP4 where it is installed, 409 where not
+    from agentic_core.api.deliverables import _video_renderer_state
+    _mp4 = client.get(f"/api/v1/deliverables/{did}/export", params={"format": "mp4"})
+    _mp4_live = _video_renderer_state()["state"] == "installed"
+    if _mp4_live:
+        assert _mp4.status_code == 200 and _mp4.headers["content-type"].startswith("video/mp4"), _mp4.text[:200]
+        assert _mp4.content[4:8] == b"ftyp" and ".mp4" in _mp4.headers.get("content-disposition", "")
+    else:
+        assert _mp4.status_code == 409 and "No video file was produced" in _mp4.json()["detail"], _mp4.text[:200]
     of = client.get("/api/v1/deliverables/output-formats").json()
     from agentic_core.api.deliverables import (_PDF_OK, _DOCX_OK, _PPTX_OK, _XLSX_OK,
                                                _PNG_OK)   # live iff lib installed
@@ -3812,6 +3823,7 @@ def test_deliverables_living_lifecycle(client):
     expected |= {"pptx"} if _PPTX_OK else set()
     expected |= {"xlsx"} if _XLSX_OK else set()
     expected |= {"png"} if _PNG_OK else set()                         # W372
+    expected |= {"mp4"} if _mp4_live else set()                       # W1924 (G55) - review 2: renderer-gated
     assert set(of["live_ids"]) == expected
     if _PDF_OK:   # real in-house PDF via fpdf2 (pure-python)
         pr = client.get(f"/api/v1/deliverables/{did}/export", params={"format": "pdf"})
@@ -3837,7 +3849,8 @@ def test_deliverables_living_lifecycle(client):
         assert xr.content[:2] == b"PK"
     else:
         assert "xlsx" in of["catalogue_not_yet_produced"]
-    assert "mp4" in of["catalogue_not_yet_produced"]   # AV stays catalogue — never faked
+    assert ("mp4" in of["live_ids"] and "mp4" not in of["catalogue_not_yet_produced"]) if _mp4_live else (
+        "mp4" in of["catalogue_not_yet_produced"])   # AV stays catalogue — never faked (W1924: live only where rendered)
 
 
 def test_operations_learning_loop(client):
@@ -82870,7 +82883,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     #  res.ok is checked, said through bodyDetail; it had ended in a catch that returned nothing)
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): + ChildCodeSignIn (the code's refusal, read after
     #  res.ok is checked and said in the server's sentence)
-    assert len(users) == 23, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G55, W1923): + DescribeMedia and CEOChat (the Describe and the
+    #  Chief's voice routes' refusals, each read after res.ok is checked and said in the server's sentence)
+    assert len(users) == 25, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -152649,14 +152664,17 @@ _M29_APP = "apps/workstation-superapp"
 #  camera when an invitee joins, and sends them browser to browser only: no relay, no ICE server, host candidates
 #  only, a child never in a room with one adult, held by H15; nothing records it (W2214's capture is held for every
 #  account). test_w2213_ holds each of these; it is named here as a file that listens, as G17 did not
+#  CHANGED ON PURPOSE (2026-12-19, merged round G55, W1923): the Chief's chat (pages/CEOChat.tsx) records a voice at the
+#  person's click only where the LOCAL transcriber is installed, and posts it to /api/v1/describe/voice, heard in the
+#  namespace box and never kept (test_w1923_); it never starts the browser's speech recognition
 _M29_LISTENERS = {
     #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): the live core's room hook (components/live/
     #  useLiveRoom.ts), which a live teaching session uses, asks for the microphone when its teacher or learner joins and
     #  sends it browser to browser only (no relay, no ICE server, host candidates only, never a child's account), held
     #  by H15; nothing records or transcribes it; held by test_w1917_. The Quran platform's own files still never listen
     "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "components/org/LiveMeeting.tsx",
-                     "components/live/useLiveRoom.ts"},
-    "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
+                     "components/live/useLiveRoom.ts", "pages/CEOChat.tsx"},
+    "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "pages/CEOChat.tsx"},
     "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
 }
