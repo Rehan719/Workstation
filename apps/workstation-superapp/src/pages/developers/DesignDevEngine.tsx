@@ -1,11 +1,11 @@
-import { streamPost } from '../../lib/stream';   // W1008 - one reader of a streamed answer
+import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
 import React, { useState, useRef, useEffect } from 'react';
 import { DOMAINS as CANON_DOMAINS } from '../../lib/taxonomy';
 import { Card, Button } from '@workstation/ui';
 import {
   Code2, Loader2, AlertCircle,
   ChevronDown, ChevronUp, Layout, Database, Lock,
-  Map, TestTube2, Rocket, ShieldCheck, FileCode2, Zap, ListChecks,
+  Map, TestTube2, Rocket, ShieldCheck, FileCode2, Zap, ListChecks, Square,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../../components/StageOutcome';
 import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
@@ -19,7 +19,7 @@ interface DDEvent {
   data?: Record<string, any>;
 }
 
-//  W1008 - the stream reader is lib/stream.ts, one for the five pages that each carried a copy
+//  W1008 - the stream reader is one for the five pages that each carried a copy: lib/agui.ts from W3314
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -57,6 +57,9 @@ export const DesignDevEngine: React.FC = () => {
   const [deploymentTarget, setDeploymentTarget] = useState('cloud');
   const [rigor, setRigor] = useState<'standard' | 'rigorous' | 'exhaustive'>('standard');   // §7 user design control
   const [running, setRunning] = useState(false);
+  //  W3314 (AP-15) - the run's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
+  const stopRun = () => { stopRef.current?.abort(); stopRef.current = null; setRunning(false); };
   const [events, setEvents] = useState<DDEvent[]>([]);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -80,12 +83,15 @@ export const DesignDevEngine: React.FC = () => {
     setExpanded(null);
     setRanWith({ stack: effectiveStack, scale, target: deploymentTarget });
 
-    await streamPost<DDEvent>(
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    await aguiPost<DDEvent>(
       '/api/v1/intelligence/design-dev',
       { system, domain, tech_stack: effectiveStack, scale, deployment_target: deploymentTarget, rigor },
       ev => setEvents(prev => [...prev, ev]),
       () => setRunning(false),
       e => { setError(e); setRunning(false); },
+      { signal: ctl.signal },
     );
   };
 
@@ -314,6 +320,12 @@ export const DesignDevEngine: React.FC = () => {
             {running ? <Loader2 size={16} className="animate-spin" /> : <Code2 size={16} />}
             {running ? 'Running Design Pipeline...' : 'Run DDPIE — 9 Stages'}
           </Button>
+          {running && (
+            <Button type="button" onClick={stopRun} aria-label="Stop the run"
+                    className="flex items-center gap-2 bg-surface text-ink border border-subtle">
+              <Square size={14} fill="currentColor" /> Stop
+            </Button>
+          )}
           {error && (
             <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}

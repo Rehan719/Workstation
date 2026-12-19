@@ -58,16 +58,10 @@ def stores(monkeypatch, tmp_path):
     from agentic_core import config
     d = tmp_path / "g20_data"
     d.mkdir()
-    real = config.data_path
-
-    def data_path(*parts):
-        if parts and parts[0] in ("capability_evaluations.json", "capability_decisions.json", "model_lifecycle.json",
-                                  "ops_approvals.json", "lab"):
-            p = d.joinpath(*parts)
-            p.parent.mkdir(parents=True, exist_ok=True)
-            return p
-        return real(*parts)
-    monkeypatch.setattr(config, "data_path", data_path)
+    #  the whole data root moved to tmp in place (undone with the test), never config.data_path wrapped: a module first
+    #  imported under the wrapper kept it after the test, and its later reads went to this test's tmp (PR 486's CI)
+    (d / "lab").mkdir()
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str(d))
     from agentic_core.ai.native import model_resource as mr
     monkeypatch.setattr(mr, "_lifecycle_path", lambda: d / "model_lifecycle.json")
     from agentic_core.ops import approvals as A

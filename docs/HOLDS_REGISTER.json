@@ -231,18 +231,18 @@
   {
    "id": "H15",
    "what": "live sessions; their recording and transcription store",
-   "built_by": "P6.8; W2213, W2214 (merged round G17: an organisation meeting joined live, and its store)",
+   "built_by": "P6.8; W2213, W2214 (merged round G17: an organisation meeting joined live, and its store); W1916, W1917 (merged round G52: live teaching sessions, their screen share, whiteboard, materials, breakouts and typed captions, and their made-up records)",
    "built": true,
    "site": {
     "file": "agentic_core/api/org.py",
     "check": "holds.is_open(\"H15\", u)",
-    "asked_by": "agentic_core/api/org.py (_hold_live, on every route under /api/v1/org/{vsb_id}/meetings/{meeting_id}/live and /records, after the organisation's channels' gate and the meeting's own readers), read by components/org/LiveMeeting.tsx"
+    "asked_by": "agentic_core/api/org.py (_hold_live, on every route under /api/v1/org/{vsb_id}/meetings/{meeting_id}/live and /records, after the organisation's channels' gate and the meeting's own readers), read by components/org/LiveMeeting.tsx; second site (G52): agentic_core/religious_domain/teaching_sessions.py caller, asked by every route of agentic_core/api/qep_teaching.py (/api/v1/qep/teaching...) after the teaching circle's gate (H28), read by components/qep/TeachingSession.tsx"
    },
    "how": "gate",
    "opens_to_the_public_when": "P5.17 clause 4's review, a policy and the Owner's media relay",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "no media relay is hosted (MQ15): a live meeting works browser to browser on the platform's own network, host candidates only; recording and transcription stay held for every account (\"held: no recording policy is approved\"); the store holds made-up synthetic signals only, made by the machine's command; never a child's account",
+   "review_note": "no media relay is hosted (MQ15): a live meeting works browser to browser on the platform's own network, host candidates only; recording and transcription stay held for every account (\"held: no recording policy is approved\"); the store holds made-up synthetic signals only, made by the machine's command; never a child's account; live teaching (G52): a session is led by the circle's onboarded teacher for learners of their own circle only, never a child's account; captions are typed by people; recording, transcription and X16's live transcription are held for every account, review accounts included, and the teaching records hold made-up items only",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -877,7 +877,7 @@
   {
    "id": "H53",
    "what": "duas and ayat by a topic the learner chooses, from a licensed source",
-   "built_by": "P6.6 clause 5; W1913 (merged round G50)",
+   "built_by": "P6.6 clause 5; W1913 (merged round G50); the duas from a kept selection: merged round G65",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/reflection/__init__.py",
@@ -885,10 +885,10 @@
     "asked_by": "agentic_core/religious_domain/reflection/routes.py (GET /api/v1/qep/worship/duas), its ayat drawn by components/qep/QuotedText.tsx through GET /api/v1/quran/quotes (W1956's renderer, H34), read by components/qep/Worship.tsx, mounted once in components/QEPStudio.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "a named scholar supplies each topic's ayat and a scholar on the roster approves it, the licensed Qur'an dataset pinned (FU-2164), a licensed source of duas recorded in docs/SOURCES.json, and the Owner's dated release",
+   "opens_to_the_public_when": "a named scholar supplies each topic's ayat and a scholar on the roster approves it, the licensed Qur'an dataset pinned (FU-2164); for the duas (G65): the kept selection of Hisn al-Muslim chosen by scripts/hisn_select.py (FU-2884), fetched, each entry's exact text approved by a scholar on the roster at its digest-bound key (H09), the selection (chosen by the Owner's criteria and adopted by the Owner's ruling of 2026-12-18) confirmed by that scholar, and the English shown to the public only once question 3 is asked and answered, or the Owner rules (FU-2883; no further questions to sunnah.com until before the public release); and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "a review account sees the topics a named scholar supplied and a roster scholar approved (none: said as empty; drafts banded in a reviewer view); a topic's ayat are references only, their Arabic the licensed dataset's bytes through W1956's renderer, withheld while no dataset is pinned; no dua is shown until a licensed source of duas is recorded; nothing is composed or voiced; never a child's account",
+   "review_note": "a review account sees the topics a named scholar supplied and a roster scholar approved (none: said as empty; drafts banded in a reviewer view); a topic's ayat are references only, their Arabic the licensed dataset's bytes through W1956's renderer, withheld while no dataset is pinned; duas (G65) only from the kept selection's stored text, word for word with their reference, Sunnah.com and the link, and (the G65 rider, the Owner's ruling of 2026-12-18) every entry of the selection, one not yet approved labelled 'awaiting scholar approval', with the English beside the Arabic, each as stored; the public would see only the approved entries, the Arabic and the reference alone until the English's public gate opens; the selection is empty, so none is shown; nothing is composed or voiced; never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious"
   },
@@ -959,6 +959,57 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "adult age bands only, never a child's account; worked out only from the four stated fields, nothing inferred (X6) and nothing kept by the server; the person applies the settings on their own click",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H58",
+   "what": "human moderation: the report control, a queue of named moderators, decisions under the moderator's name, an appeal to a different moderator and a takedown that keeps the thing (P6.2 clause 2)",
+   "built_by": "P6.2 clause 2; W1902 (merged round G48)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/moderation.py",
+    "check": "holds.is_open(\"H58\", u)",
+    "asked_by": "agentic_core/api/qep_moderation.py (every route under /api/v1/qep/moderation and child mode's tell-someone, through moderation.caller and moderation.child_caller)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "while access is review-only the Owner moderates: only the administrator's account or one of the Owner's review accounts is rostered, by the Owner's command; every decision is a rostered moderator's under their name; an appeal goes to a different moderator or waits, said so; a takedown keeps the thing; nothing is deleted",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H59",
+   "what": "the flag-only AI assist on the moderation path: the platform's own local model adds a case to a named moderator's queue and never hides, removes or decides (X11)",
+   "built_by": "P6.2 clause 2 with X11; W1902 (merged round G48)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/moderation_assist.py",
+    "check": "holds.is_open(\"H59\", author)",
+    "asked_by": "moderation_assist.consider, called by a kind's own writer (G51's board posts); never by a route"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "reads only words of the Owner's review accounts; local model only (kept on the platform by data_class.by_rule); never a child's words; only flags into a named moderator's queue (a census: MODEL_CALLS)",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H60",
+   "what": "the volunteer translator workflow: named translators propose interface strings and a named reviewer approves them, for the Bahasa dictionary (P6.2 clause 5)",
+   "built_by": "P6.2 clause 5; W1904 (merged round G48)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/translations.py",
+    "check": "holds.is_open(\"H60\", u)",
+    "asked_by": "agentic_core/api/qep_moderation.py (every route under /api/v1/qep/translations, through translations.caller)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "while held only the administrator's account or one of the Owner's review accounts is named translator or reviewer; people translate and a named person reviews; no model translates; no sacred text enters the workflow (X10)",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

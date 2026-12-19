@@ -574,6 +574,24 @@
    "status": "held",
    "status_basis": "held: what it carries is members' words (a channel's messages, an entity's records), written by people other than the one who asks, so it stays on the floor or the platform's local model whatever the external switch says (agentic_core/org/envelope.py keeps every such call on the platform while this row is held); material the one rule keeps (religion, care and health, children, a customer's imported records) is refused before any call",
    "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "retrieval_sunnah_hisn",
+   "type": "retrieval, not a model",
+   "what": "fetching the entries of a kept selection of Hisn al-Muslim from the sunnah.com API, by reference, on the development worker or the server only (G65; P6.6 clause 5)",
+   "carries": [],
+   "terms": [
+    {
+     "document": "the sunnah.com API maintainer's answer to the Owner, by email, 2026-12-18, with the publisher's about page",
+     "state": "not checked",
+     "until": "an email has no page address to quote from, so the answer is recorded in its docs/SOURCES.json row (sunnah-com-hisn-al-muslim), read by the Owner, and not quoted here; admission waits on the Owner's dated decision entered here",
+     "sources_row": "sunnah-com-hisn-al-muslim"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision; the source-fetch lane of agentic_core/science/egress.py admits only from this row, and only with SOURCE_FETCH set on the machine",
+   "changed_by": "the Owner, by editing this file through a round"
   }
  ]
 }

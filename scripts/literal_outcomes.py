@@ -41,7 +41,10 @@ REASON_SHORTEST = 30
 #  board.instruct_chief, which both Chief routes return (the apex route and the entity's own, W1714) and which is not
 #  itself a mounted handler, so its typed outcomes are read as the answer of each route named here
 READ_THROUGH = {("agentic_core.api.board", "chief_instruct"): ("agentic_core.api.board", "instruct_chief"),
-                ("agentic_core.api.vsb", "instruct_entity_chief"): ("agentic_core.api.board", "instruct_chief")}
+                ("agentic_core.api.vsb", "instruct_entity_chief"): ("agentic_core.api.board", "instruct_chief"),
+                #  W3325 (merged round G35): the purchase route answers with marketplace.purchase, the purchase logic
+                #  extracted so the route and the Agentic Commerce facade share it (the route is byte-identical)
+                ("agentic_core.api.marketplace", "purchase_listing"): ("agentic_core.api.marketplace", "purchase")}
 
 
 def census(app: Any, root: pathlib.Path = ROOT) -> Tuple[int, List[Dict[str, Any]], List[str]]:

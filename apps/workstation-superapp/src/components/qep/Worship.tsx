@@ -5,7 +5,9 @@
 // Reminders are shown on this page while it is open, only when turned on. THE DEEDS LOG is the adult's own words,
 // private, never counted, scored or watched. DUAS AND AYAT by a chosen topic: a topic's ayat are references only, drawn
 // by QuotedText through W1956's renderer (the licensed dataset's bytes, withheld while none is pinned); duas only from a
-// licensed source (none yet: said). GUIDANCE: the approved texts of a chosen topic, drawn as the server sends them.
+// licensed source (G65: the kept selection of Hisn al-Muslim; each dua word for word as the server sends it, with its
+// reference, the credit and the link; the English beside it when the server sends it (review accounts now; the public
+// once its gate opens), and a dua not yet approved by a scholar labelled as the server says (review accounts only). GUIDANCE: the approved texts of a chosen topic, drawn as the server sends them.
 // The page writes no religious text of its own and voices nothing. Built, held from the public (H52, H53, H54).
 // Semantic tokens only: reads in light and dark.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,10 +21,12 @@ type Times = { methods: Method[]; asr_rules: Rule[]; calculated: string; reminde
   choice: string; confirmed: string; delivered?: string };
 type Deed = { entry_id: string; day: string; words: string };
 type Deeds = { deeds: Deed[]; never: string; kept_here: boolean; sign_in: string | null };
-type Topic = { topic_id: string; topic: string; scholar: string };
-type Dua = { dua_id: string; arabic: string; english?: string; source: string; reference: string };
+type Topic = { topic_id: string; topic: string; scholar: string; awaiting?: string };
+type Dua = { dua_id: string; arabic: string; english?: string | null; source: string; reference: string; credit: string;
+  link: string; awaiting?: string };
 type Duas = { topics: Topic[]; ayat: { reference: string; ref: string }[]; said: string; quoted: string; duas: Dua[];
-  duas_said: string; drafts?: { topic: string; band: string; withheld_because: string }[] };
+  duas_said: string; drafts?: { topic: string; band: string; withheld_because: string }[]; dua_topics?: Topic[];
+  english_said?: string | null; dua_drafts?: { topic: string; band: string; withheld_because: string }[] };
 type Guidance = { topics: string[]; texts: { guidance_id: string; text: string; approved?: string }[]; said: string;
   drafts?: { text: string; band: string; withheld_because: string }[] };
 
@@ -51,6 +55,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const [day, setDay] = useState('');
   const [words, setWords] = useState('');
   const [topicId, setTopicId] = useState('');
+  const [duaTopic, setDuaTopic] = useState('');
   const [topic, setTopic] = useState('');
   const [msg, setMsg] = useState('');
   const signIn = useRef(0);
@@ -62,15 +67,17 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
       .catch(e => { if (at === signIn.current) { set(null); setHeld(h => ({ ...h, [key]: said(e) })); } });
     void take<Times>('/api/v1/qep/worship/prayer-times', setTimes, 'times');
     void take<Deeds>('/api/v1/qep/worship/deeds', setDeeds, 'deeds');
-    void take<Duas>(`/api/v1/qep/worship/duas${topicId ? `?topic_id=${encodeURIComponent(topicId)}` : ''}`, setDuas, 'duas');
+    const duaQuery = [topicId ? `topic_id=${encodeURIComponent(topicId)}` : '', duaTopic ? `dua_topic=${encodeURIComponent(duaTopic)}` : '']
+      .filter(Boolean).join('&');
+    void take<Duas>(`/api/v1/qep/worship/duas${duaQuery ? `?${duaQuery}` : ''}`, setDuas, 'duas');
     void take<Guidance>(`/api/v1/qep/worship/guidance${topic ? `?topic=${encodeURIComponent(topic)}` : ''}`, setGuidance, 'guidance');
-  }, [topicId, topic]);
+  }, [topicId, duaTopic, topic]);
   useEffect(() => { if (signedIn) load(); }, [signedIn, load]);
   //  a sign-out drops everything shown or typed, the place among it, and stops the reminders
   useEffect(() => {
     if (signedIn) return;
     signIn.current += 1;
-    setTimes(null); setDeeds(null); setDuas(null); setGuidance(null); setHeld({}); setLat(''); setLng(''); setOffset('');
+    setTimes(null); setDeeds(null); setDuas(null); setDuaTopic(''); setGuidance(null); setHeld({}); setLat(''); setLng(''); setOffset('');
     setShown(null); setRemind(false); setReminder(''); setDay(''); setWords(''); setMsg(''); setPlaceSaid('');
   }, [signedIn]);
 
@@ -204,14 +211,24 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
             {duas.ayat.length > 0 && <p className={small}>{duas.quoted}</p>}
             {duas.ayat.map(a => <QuotedText key={a.ref} text={a.reference} className="text-xs text-ink" />)}
             <p data-testid="worship-duas-source" className={small}>{duas.duas_said}</p>
+            {(duas.dua_topics ?? []).length > 0 && (
+              <select data-testid="worship-dua-topic" value={duaTopic} onChange={e => setDuaTopic(e.target.value)} className={field} aria-label="Topic of duas">
+                <option value="">choose a topic of duas</option>
+                {(duas.dua_topics ?? []).map(t => <option key={t.topic_id} value={t.topic_id}>{t.topic}{t.scholar ? ` (${t.scholar})` : ''}{t.awaiting ? `, ${t.awaiting}` : ''}</option>)}
+              </select>
+            )}
+            {duas.english_said && duas.duas.length > 0 && <p data-testid="worship-duas-english" className={small}>{duas.english_said}</p>}
             {duas.duas.map(d => (
               <div key={d.dua_id} data-testid="worship-dua">
+                {d.awaiting && <p data-testid="worship-dua-awaiting" className="text-xs font-bold text-ink">{d.awaiting}</p>}
                 <ArabicLabel passage={d.reference} what="The Arabic of the dua" where=" (from its licensed source)" />
                 <p lang="ar" dir="rtl" aria-hidden="true" className="font-arabic text-ink">{d.arabic}</p>
-                {d.english && <p className={small}>{d.english} ({d.source})</p>}
+                {d.english && <p data-testid="worship-dua-english" lang="en" className={small}>{d.english}</p>}
+                <p data-testid="worship-dua-credit" className={small}>{d.reference}, from <a href={d.link} target="_blank" rel="noopener noreferrer" className="text-accent underline">{d.credit}</a></p>
               </div>
             ))}
             {duas.drafts && duas.drafts.map((d, i) => <p key={i} className={small}><span className="font-bold text-ink">{d.band}</span>: {d.topic} ({d.withheld_because})</p>)}
+            {(duas.dua_drafts ?? []).map((d, i) => <p key={`dd${i}`} className={small}><span className="font-bold text-ink">{d.band}</span>: {d.topic} ({d.withheld_because})</p>)}
           </>
         )}
       </div>

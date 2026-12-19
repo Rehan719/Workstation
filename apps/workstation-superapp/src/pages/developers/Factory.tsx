@@ -1,13 +1,14 @@
-import { silenceIsRight } from '../../components/ReadFailures';   // W961 (FU-1181)
 import React, { useState, useRef, useCallback } from 'react';
 import { WORKSPACE_DOMAINS } from '../../lib/taxonomy';
 import { provenanceLine } from '../../lib/api';
-import { errorMessage } from '../../lib/api';   // W1009
-import { refusalOf } from '../../lib/stream';   // W1009
+import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1009's refusal sentence with it)
 import { useSearchParams } from 'react-router-dom';
 import { Card, Badge } from '@workstation/ui';
 import { Database, Plus, Settings, Play, Square, Download, Loader2, CheckCircle2, X, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+//  W3314 - a frame of the factory's own answer, as its route writes it (each in a CUSTOM ws.frame event)
+type FactoryEvent = { token?: string; done?: boolean; run_id?: string; served_by?: string | null; is_external?: boolean; error?: string };
 
 const PRODUCT_TYPES = [
   { id: 'business_model',   label: 'Business Model',    icon: Database  },
@@ -54,7 +55,7 @@ export const Factory: React.FC = () => {
   );
   const [description, setDescription] = useState('');
 
-  const readerRefs = useRef<Map<string, ReadableStreamDefaultReader<Uint8Array>>>(new Map());
+  const stopRefs = useRef<Map<string, AbortController>>(new Map());   // W3314 - each running line's stop
 
   const updateLine = useCallback((id: string, patch: Partial<ProductionLine>) => {
     setLines(ls => ls.map(l => l.id === id ? { ...l, ...patch } : l));
@@ -77,60 +78,41 @@ export const Factory: React.FC = () => {
 
     updateLine(id, { status: 'running', output: '' });
 
-    try {
-      const response = await fetch('/api/v1/factory/produce', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: line.name,
-          product_type: line.product_type,
-          domain: line.domain,
-          description: line.description,
-        }),
-      });
-      //  W1009 - a refusal says the server's status and reason (it said "HTTP 422" alone), in lib/stream.ts's sentence
-      if (!response.ok) { updateLine(id, { status: 'error', output: `[ERROR] ${await refusalOf(response)}` }); return; }
-      if (!response.body) { updateLine(id, { status: 'error', output: '[ERROR] The server answered without a stream, so nothing ran here.' }); return; }
-
-      const reader = response.body.getReader();
-      readerRefs.current.set(id, reader);
-      const dec = new TextDecoder();
-      let buf = '';
-      let accumulated = '';
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const rawLines = buf.split('\n');
-        buf = rawLines.pop() ?? '';
-        for (const raw of rawLines) {
-          if (!raw.startsWith('data: ')) continue;
-          try {
-            const ev = JSON.parse(raw.slice(6));
-            if (ev.token) {
-              accumulated += ev.token.replace(/\\n/g, '\n');
-              updateLine(id, { output: accumulated });
-            } else if (ev.done) {
-              updateLine(id, { status: 'done', run_id: ev.run_id ?? '',
-                              served_by: ev.served_by ?? null,
-                              is_external: !!ev.is_external });
-            } else if (ev.error) {
-              updateLine(id, { status: 'error', output: accumulated + `\n\n[ERROR] ${ev.error}` });
-            }
-          } catch { silenceIsRight('a stream frame that is not JSON, a heartbeat or a cut line, carries nothing to show')(); }
-        }
+    //  W3314 (AP-15) - the one AG-UI client reads the run (it kept its own reader so a run could be stopped; the
+    //  client's AbortSignal is that stop now, and a dropped connection resumes from the last event read)
+    const ctl = new AbortController();
+    stopRefs.current.set(id, ctl);
+    let accumulated = '';
+    //  W1009 - a refusal says the server's status and reason (refusalOf, lib/agui.ts's sentence) and an unreachable
+    //  server is said as one (errorMessage): the client says both, and the line shows them after "[ERROR]"
+    const failed = (said: string) => updateLine(id, { status: 'error', output: accumulated ? `${accumulated}\n\n[ERROR] ${said}` : `[ERROR] ${said}` });
+    await aguiPost<FactoryEvent>('/api/v1/factory/produce', {
+      name: line.name,
+      product_type: line.product_type,
+      domain: line.domain,
+      description: line.description,
+    }, ev => {
+      if (ev.token) {
+        accumulated += ev.token.replace(/\\n/g, '\n');
+        updateLine(id, { output: accumulated });
+      } else if (ev.done) {
+        updateLine(id, { status: 'done', run_id: ev.run_id ?? '',
+                        served_by: ev.served_by ?? null,
+                        is_external: !!ev.is_external });
+      } else if (ev.error) {
+        updateLine(id, { status: 'error', output: accumulated + `\n\n[ERROR] ${ev.error}` });
       }
-    } catch (err) {
-      updateLine(id, { status: 'error', output: `[ERROR] ${errorMessage(err)}` });   // W1009 - an unreachable server, as one
-    } finally {
-      readerRefs.current.delete(id);
-    }
+    }, () => {
+      //  the run ended (RUN_FINISHED): a line its done frame did not reach is not left running
+      stopRefs.current.delete(id);
+      setLines(ls => ls.map(l => l.id === id && l.status === 'running' ? { ...l, status: 'done' } : l));
+    }, e => { stopRefs.current.delete(id); failed(e); },
+    { signal: ctl.signal, onProblem: failed });
   };
 
   const handleStop = (id: string) => {
-    readerRefs.current.get(id)?.cancel();
-    readerRefs.current.delete(id);
+    stopRefs.current.get(id)?.abort();
+    stopRefs.current.delete(id);
     updateLine(id, { status: 'idle' });
   };
 

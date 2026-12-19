@@ -1529,7 +1529,7 @@
     "test_w1901_",
     "test_w1949_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P6.2",
@@ -1537,11 +1537,13 @@
    "done_by": null,
    "guards": [
     "test_w1900_",
+    "test_w1902_",
     "test_w1903_",
+    "test_w1904_",
     "test_w1949_",
     "test_w2205_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P6.3",
@@ -1572,6 +1574,7 @@
    "guards": [
     "test_w1777_",
     "test_w1778_",
+    "test_w1910_",
     "test_w1949_"
    ],
    "open_rows": 1
@@ -1597,18 +1600,20 @@
    "guards": [
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P6.8",
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1916_",
+    "test_w1917_",
     "test_w1949_",
     "test_w2213_",
     "test_w2214_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P6.9",
@@ -1960,6 +1965,7 @@
    "phase": "P8",
    "done_by": null,
    "guards": [
+    "test_w1904_",
     "test_w2104_",
     "test_w2205_",
     "test_w2600_"
@@ -2142,6 +2148,8 @@
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w1902_",
+    "test_w1904_",
     "test_w2104_",
     "test_w2205_",
     "test_w2600_"
@@ -2174,11 +2182,13 @@
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w1916_",
+    "test_w1917_",
     "test_w2213_",
     "test_w2214_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P9.9",
@@ -2422,6 +2432,7 @@
    "phase": "P10",
    "done_by": "W2323",
    "guards": [
+    "test_w1904_",
     "test_w2205_",
     "test_w2322_",
     "test_w2323_",
@@ -2805,7 +2816,7 @@
     "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 7
   },
   {
    "id": "P12.7",
@@ -2826,7 +2837,8 @@
     "test_w841_",
     "test_w1203_",
     "test_w2508_",
-    "test_w2600_"
+    "test_w2600_",
+    "test_w3408_"
    ],
    "open_rows": 0
   },
@@ -4007,18 +4019,20 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3313_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P17.15",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3314",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3314_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.16",
@@ -4027,17 +4041,18 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.17",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3317",
    "guards": [
     "test_w2111_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3317_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.18",
@@ -4084,7 +4099,7 @@
     "test_w3000_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.23",
@@ -4100,22 +4115,24 @@
   {
    "id": "P17.25",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3325",
    "guards": [
     "test_w2111_",
     "test_w3200_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3325_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.26",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3326",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3326_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.27",
@@ -4130,12 +4147,13 @@
   {
    "id": "P17.28",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3328",
    "guards": [
     "test_w3200_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3328_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.29",
@@ -4145,7 +4163,7 @@
     "test_w2111_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.30",
@@ -4154,7 +4172,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P17.31",
@@ -4262,7 +4280,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.43",
@@ -4644,10 +4662,28 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H58",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H59",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H60",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 57,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 60,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4738,7 +4774,7 @@
   },
   {
    "id": "marketplace",
-   "routes": 8,
+   "routes": 19,
    "pages": 1
   },
   {
@@ -4758,7 +4794,7 @@
   },
   {
    "id": "platform",
-   "routes": 41,
+   "routes": 46,
    "pages": 23
   },
   {
@@ -4768,12 +4804,12 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "routes": 51,
+   "routes": 55,
    "pages": 7
   },
   {
    "id": "religion",
-   "routes": 130,
+   "routes": 173,
    "pages": 0
   },
   {
@@ -4798,7 +4834,7 @@
   }
  ],
  "census": {
-  "routes": 1111,
+  "routes": 1174,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4806,7 +4842,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 57,
+   "hold": 60,
    "layer": 7,
    "library": 594,
    "mcp_projection": 11,
@@ -4818,10 +4854,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1111,
-   "route_group": 131,
+   "route": 1174,
+   "route_group": 137,
    "step": 29,
-   "store": 250,
+   "store": 262,
    "volume": 1
   }
  },
@@ -4829,17 +4865,17 @@
   "docs/PERMITTED_USE.json": {
    "changed_by": "a value",
    "quotes_from": "a value",
-   "rows": 16,
+   "rows": 17,
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 30,
+   "boundaries": 35,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 10
+   "partitions_planned": 11
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
@@ -4848,8 +4884,9 @@
   }
  },
  "retention": {
-  "rows": 250,
+  "rows": 262,
   "erasure_hooks": [
+   "agui_runs",
    "child_facts.json",
    "commissions.json",
    "economy_funding",
@@ -4866,8 +4903,13 @@
    "org_g17",
    "org_g28",
    "outside_signin.json",
+   "qep_count_permissions.json",
    "qep_institutions.json",
+   "qep_moderation.json",
    "qep_teachers.json",
+   "qep_teaching_records.json",
+   "qep_teaching_sessions.json",
+   "qep_translations.json",
    "reflection_private",
    "science_reviews",
    "vsb_assurance"
@@ -5346,7 +5388,9 @@
   },
   {
    "slice": "marketplace",
-   "requirements": [],
+   "requirements": [
+    "P17.25"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"

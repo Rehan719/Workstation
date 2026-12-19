@@ -37,7 +37,9 @@ import json
 import re
 import time
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
+from agentic_core.auth.core import get_current_user   # W3313 (G21): whose run log
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence,      # W709
                                              no_reply_evidence as _no_reply_evidence)
 from fastapi.responses import StreamingResponse
@@ -620,31 +622,25 @@ async def cognitive_engines_catalogue():
 
 
 @router.post("/bdp")
-async def business_development_process(req: IntelligenceRequest):
+async def business_development_process(req: IntelligenceRequest, request: Request = None, user: dict | None = Depends(get_current_user)):
     """
     Business Development Process Intelligence Engine.
     Full structured BD analysis via agent cascade, streamed as SSE.
     """
-    return StreamingResponse(
-        _run_intelligence_stream(req.challenge, req.domain, _BDP_STAGES, _BDP_PROMPTS, "BDP",
-                                 rigor=req.rigor, focus=req.focus),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, _run_intelligence_stream(req.challenge, req.domain, _BDP_STAGES, _BDP_PROMPTS, "BDP",
+                                                          rigor=req.rigor, focus=req.focus),
+                        route="/api/v1/intelligence/bdp", user=user)
 
 
 @router.post("/spi")
-async def scientific_process_intelligence(req: IntelligenceRequest):
+async def scientific_process_intelligence(req: IntelligenceRequest, request: Request = None, user: dict | None = Depends(get_current_user)):
     """
     Scientific Process Intelligence Engine.
     Full structured research pipeline, streamed as SSE.
     """
-    return StreamingResponse(
-        _run_intelligence_stream(req.challenge, req.domain, _SPI_STAGES, _SPI_PROMPTS, "SPI",
-                                 rigor=req.rigor, focus=req.focus),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, _run_intelligence_stream(req.challenge, req.domain, _SPI_STAGES, _SPI_PROMPTS, "SPI",
+                                                          rigor=req.rigor, focus=req.focus),
+                        route="/api/v1/intelligence/spi", user=user)
 
 
 @router.post("/solve")
@@ -977,7 +973,7 @@ async def _run_nexus_stream(req: NexusRequest):
 
 
 @router.post("/nexus")
-async def synthesis_nexus(req: NexusRequest):
+async def synthesis_nexus(req: NexusRequest, request: Request = None, user: dict | None = Depends(get_current_user)):
     """
     Synthesis Nexus — four layers, each passed to the next.
     Layer 1: the cognitive lenses (ONE prompt headed by 6 lenses: Inkashaf/Samajh/Soch/Aqal/Hoshiyari/Iman)
@@ -988,11 +984,7 @@ async def synthesis_nexus(req: NexusRequest):
     engine token chooses the engine; otherwise (the structured floor, no token, an ambiguous reply) BDP runs as a
     stated default, never announced as a selection.
     """
-    return StreamingResponse(
-        _run_nexus_stream(req),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, _run_nexus_stream(req), route="/api/v1/intelligence/nexus", user=user)
 
 
 @router.get("/status")
@@ -1241,7 +1233,7 @@ async def _run_authorship_stream(req: AuthorshipRequest):
 
 
 @router.post("/authorship")
-async def authorship_intelligence_engine(req: AuthorshipRequest):
+async def authorship_intelligence_engine(req: AuthorshipRequest, request: Request = None, user: dict | None = Depends(get_current_user)):
     """
     Scholarship & Authorship Processes Intelligence Engine (APIE).
     9-stage pipeline: source discovery → argument → outline → draft →
@@ -1252,11 +1244,7 @@ async def authorship_intelligence_engine(req: AuthorshipRequest):
     from agentic_core.legal import specialist as _sp1744
     _sp1744.refuse_at_door("this paper", "authorship", ("the topic", req.topic), ("the genre", req.genre),
                            ("the domain", req.domain), ("the audience", req.audience))
-    return StreamingResponse(
-        _run_authorship_stream(req),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, _run_authorship_stream(req), route="/api/v1/intelligence/authorship", user=user)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1484,15 +1472,11 @@ async def _run_design_dev_stream(req: DesignDevRequest):
 
 
 @router.post("/design-dev")
-async def design_dev_intelligence_engine(req: DesignDevRequest):
+async def design_dev_intelligence_engine(req: DesignDevRequest, request: Request = None, user: dict | None = Depends(get_current_user)):
     """
     Design & Development Processes Intelligence Engine (DDPIE).
     9-stage pipeline: requirements → architecture → domain modelling → API contract →
     security → implementation blueprint → test strategy → devops → technical review.
     Streamed as SSE.
     """
-    return StreamingResponse(
-        _run_design_dev_stream(req),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, _run_design_dev_stream(req), route="/api/v1/intelligence/design-dev", user=user)

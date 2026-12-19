@@ -339,7 +339,7 @@
   },
   {
    "file": "agentic_core/api/marketplace.py",
-   "function": "purchase_listing",
+   "function": "purchase",
    "key": "status",
    "literal": "confirmed",
    "occurrences": 1,

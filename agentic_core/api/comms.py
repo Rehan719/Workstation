@@ -42,7 +42,8 @@ import asyncio
 import json
 from typing import Any, AsyncIterator, Dict, List, Optional, Set, Tuple
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -462,7 +463,8 @@ def messages_export(vsb_id: str, user: dict | None = Depends(get_current_user)):
 
 @router.get("/{vsb_id}/channels/stream")
 async def channels_stream(vsb_id: str, user: dict | None = Depends(get_current_user),
-                          token: Optional[str] = Depends(held_sign_in.bearer)) -> StreamingResponse:
+                          token: Optional[str] = Depends(held_sign_in.bearer),
+                          request: Request = None) -> StreamingResponse:
     """New messages of the caller's channels in this entity, as they are stored (Server-Sent Events, one process)."""
     vid, u, me, here = await asyncio.to_thread(_gate, vsb_id, user if isinstance(user, dict) else None)
     held = await asyncio.to_thread(held_sign_in.held, token if isinstance(token, str) else None, u)
@@ -508,8 +510,7 @@ async def channels_stream(vsb_id: str, user: dict | None = Depends(get_current_u
             except ValueError:
                 pass
 
-    return StreamingResponse(frames(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return agui_respond(request, frames(), route="/api/v1/org/{vsb_id}/channels/stream", user=user, feed=True)
 
 
 #  ══ W2206 (merged round G17 (R09); P9.6) - AN AI IN A CHANNEL: A LABELLED DRAFTER THAT CHANGES NOTHING ═══════════════

@@ -171,6 +171,12 @@ KINDS["commission_id"] = (DRIVEN, "a commission (W2004): the platform's, read an
                                   "loop's principals; an entity's (W2013), by its founder only - every other account, "
                                   "an administrator who is not its founder among them, meets the answer of an id that "
                                   "names nothing (test_w1719_ and test_w2013_ drive it as a second person)")
+#  W3325, W3326 (merged round G35; P17.25, P17.26) - the Agentic Commerce facade's records: a person's checkout session
+#  (its buyer's, or the agent's that prepared it for them), a person's order (its buyer's, and its merchant entity's
+#  owner's) and a dispute on it: each DRIVEN by test_w1719_'s recipes (A's record, reached as B, answered as no record)
+KINDS["checkout_session_id"] = (DRIVEN, "a person's Agentic Commerce checkout session (W3325)")
+KINDS["order_id"] = (DRIVEN, "a person's Agentic Commerce order, its buyer's and its merchant entity's owner's (W3326)")
+KINDS["dispute_id"] = (DRIVEN, "a person's dispute on their Agentic Commerce order (W3326)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("POST", "/api/v1/ops/approvals"): (PLATFORM, _OPS2111),
@@ -252,10 +258,16 @@ _F04_DRIVEN["mandate_id"] = "a person's migration mandate (W3129, P16.1): anothe
 _F04_DRIVEN["grant_id"] = ("an administrator's access grant to a customer business's records (W3104, P16.33): consented, "
                            "reviewed or revoked only by its customer, the Board or its grantee; anyone else meets the "
                            "unknown grant's answer")
+#  review 2 of G21 (W3313): an AG-UI run is its owner's own (data/agui/<owner>/, read through adapter._reach): its
+#  three routes name it {run_id}, which the census otherwise reads as an organisation cascade run (W1093), so the
+#  drive gave B a cascade run's id that no AG-UI route holds; test_w1719_'s "agui_run_id" recipe makes A's run
+_F04_DRIVEN["agui_run_id"] = ("a person's own AG-UI run (W3313): kept in its owner's folder; another account's run, "
+                              "another entity's and an id naming nothing are one 404")
 for _k, _w in _F04_DRIVEN.items():
     KINDS[_k] = (DRIVEN, _w)
 PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "guardian_child": "child",
-            "spec_sid": "sid", "forge_run_id": "run_id", "composition_run_id": "run_id"}
+            "spec_sid": "sid", "forge_run_id": "run_id", "composition_run_id": "run_id",
+            "agui_run_id": "run_id"}
 KINDS.update({
     "username": (PLATFORM, _ADMIN + "the users store is read (POST /api/v1/auth/users/{username}/revoke, W1672)"),
     "scholar_id": (PLATFORM, "the scholar roster is the platform's own record, read by every account at "
@@ -305,6 +317,9 @@ ROUTE_CLASS.update({
     ("PUT", "/api/v1/economy/{vsb_id}/profile"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
     ("GET", "/api/v1/resources/specifications/{sid}"): (DRIVEN, _F04_DRIVEN["spec_sid"], "spec_sid"),
     ("POST", "/api/v1/forge/runs/{run_id}/rerun"): (DRIVEN, _F04_DRIVEN["forge_run_id"], "forge_run_id"),
+    ("GET", "/api/v1/agui/runs/{run_id}/events"): (DRIVEN, _F04_DRIVEN["agui_run_id"], "agui_run_id"),
+    ("POST", "/api/v1/agui/runs/{run_id}/stop"): (DRIVEN, _F04_DRIVEN["agui_run_id"], "agui_run_id"),
+    ("POST", "/api/v1/agui/runs/{run_id}/resume"): (DRIVEN, _F04_DRIVEN["agui_run_id"], "agui_run_id"),
     ("POST", "/api/v1/resources/cell/verify"): (DRIVEN, _F04_DRIVEN["composition_run_id"], "composition_run_id"),
     #  G20 (W2508, W3006) - the model lifecycle's writes carry approval_id in their body: the id of a W2111 Change
     #  Control approval, checked by claim_exact (a person's decision, the exact digest, single use), never a person's
@@ -478,6 +493,31 @@ KINDS["circle_id"] = (DRIVEN, "a teacher's own circle (G46, W1901): another teac
 KINDS["institution_id"] = (DRIVEN, "an institution's own space (G46, W1901): a person who is neither its administrator "
                                    "nor its member, another institution's administrator among them, reads and changes "
                                    "none of it, answered as an id that names no institution")
+#  G48 (W1902, P6.2 clause 2) - moderation's cases, decisions and appeals: a case is acted on only by its own named
+#  moderator, a decision appealed only by its reporter or subject, an appeal decided only by its own (different)
+#  moderator; anyone else is answered as for an id that names nothing (test_g48_administration's test_w1902_)
+_MOD48 = ("moderation (G48, W1902): {what}; any other account is answered as for an id that names nothing, and a "
+          "caller not on the roster is refused before anything is read")
+ROUTE_CLASS[("POST", "/api/v1/qep/moderation/cases/{case_id}/decision")] = (
+    DRIVEN, _MOD48.format(what="a case is decided only by the named moderator it was given to"), "moderation_case_id")
+ROUTE_CLASS[("POST", "/api/v1/qep/moderation/decisions/{decision_id}/appeal")] = (
+    DRIVEN, _MOD48.format(what="a decision is appealed only by its case's reporter or subject"), "moderation_decision_id")
+ROUTE_CLASS[("POST", "/api/v1/qep/moderation/appeals/{appeal_id}/decision")] = (
+    DRIVEN, _MOD48.format(what="an appeal is decided only by the different moderator it was given to"),
+    "moderation_appeal_id")
+#  G48 (W1904, P6.2 clause 5) - the translator workflow: a locale is one of a fixed list; a proposal is reviewed only by
+#  the locale's named reviewer (never its translator)
+_TR48 = "a locale of the translator workflow's fixed list (religious_domain/translations.py LOCALES; G48, W1904)"
+ROUTE_CLASS[("GET", "/api/v1/qep/translations/{locale}/work")] = (CATALOGUE, _TR48, "locale")
+ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals")] = (CATALOGUE, _TR48, "locale")
+ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals/{proposal_id}/review")] = (
+    DRIVEN, "a proposal is reviewed only by its locale's named reviewer, never its translator; anyone else is refused "
+            "before it is read (G48, W1904)", "translation_proposal_id")
+#  G52 (W1916, W1917; P6.8) - a live teaching session: anyone who is neither its teacher nor one of its learners, another
+#  session's people among them, reads and changes none of it, answered as an id that names no session (test_g52_)
+KINDS["teaching_id"] = (DRIVEN, "a live teaching session (G52, W1916): anyone who is neither its teacher nor one of "
+                                "its learners reads, joins and changes none of it (its room, board, screen, lines, "
+                                "materials, breakouts or records), answered as an id that names no session")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

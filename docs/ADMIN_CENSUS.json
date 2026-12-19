@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 13,
-  "platform_op": 120
+  "platform_op": 123
  },
  "unclassified": 0,
  "sites": [
@@ -597,7 +597,7 @@
    "function": "console_set_role",
    "kind": "admin_route",
    "n": 1,
-   "line": 342,
+   "line": 377,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -606,7 +606,7 @@
    "function": "console_set_role.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 351,
+   "line": 386,
    "class": "platform_op",
    "why": "an account's role, set by the console"
   },
@@ -615,7 +615,7 @@
    "function": "console_suspend",
    "kind": "admin_route",
    "n": 1,
-   "line": 368,
+   "line": 403,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -624,7 +624,7 @@
    "function": "console_suspend.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 375,
+   "line": 410,
    "class": "platform_op",
    "why": "an account's suspension, set by the console"
   },
@@ -633,7 +633,7 @@
    "function": "console_unsuspend",
    "kind": "admin_route",
    "n": 1,
-   "line": 395,
+   "line": 430,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -642,7 +642,7 @@
    "function": "console_reset_second_factor",
    "kind": "admin_route",
    "n": 1,
-   "line": 412,
+   "line": 447,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -651,7 +651,7 @@
    "function": "console_reset_second_factor.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 419,
+   "line": 454,
    "class": "platform_op",
    "why": "an account's second factor, reset by the console"
   },
@@ -660,7 +660,7 @@
    "function": "console_set_setting",
    "kind": "admin_route",
    "n": 1,
-   "line": 442,
+   "line": 477,
    "class": "platform_op",
    "why": "the platform's settings"
   },
@@ -1003,7 +1003,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 1,
-   "line": 556,
+   "line": 562,
    "class": "listing_filtered",
    "why": "the genome router: a genome from a customer business's project or entity only under a grant (genome._reached, list_genomes)",
    "filtered_in": "agentic_core/organism/genome.py::list_genomes"
@@ -1013,7 +1013,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 2,
-   "line": 560,
+   "line": 566,
    "class": "platform_op",
    "why": "organism status: anonymous platform-wide aggregates naming no business; the per-entity routes (/selection/{vsb_id}) pass admin_reach"
   },
@@ -1022,7 +1022,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 3,
-   "line": 563,
+   "line": 569,
    "class": "platform_op",
    "why": "the permitted-use registers: the platform's own"
   },
@@ -1031,7 +1031,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 4,
-   "line": 566,
+   "line": 572,
    "class": "platform_op",
    "why": "the AI money ledger: the platform's own spend"
   },
@@ -1040,7 +1040,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 5,
-   "line": 612,
+   "line": 618,
    "class": "platform_op",
    "why": "sovereign evolution: proposals to change the platform itself"
   },
@@ -1049,7 +1049,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 6,
-   "line": 630,
+   "line": 636,
    "class": "platform_op",
    "why": "the review cell: reviews of the platform's own tools"
   },
@@ -1058,7 +1058,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 7,
-   "line": 657,
+   "line": 663,
    "class": "platform_op",
    "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
   },
@@ -1067,7 +1067,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 8,
-   "line": 673,
+   "line": 679,
    "class": "platform_op",
    "why": "the heartbeat: the platform's rhythm"
   },
@@ -1076,7 +1076,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 9,
-   "line": 674,
+   "line": 680,
    "class": "platform_op",
    "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
   },
@@ -1085,7 +1085,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 716,
+   "line": 722,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1094,7 +1094,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 718,
+   "line": 724,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1103,7 +1103,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1215,
+   "line": 1221,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },
@@ -1558,6 +1558,33 @@
    "line": 508,
    "class": "platform_op",
    "why": "a configuration store repaired: the platform's own"
+  },
+  {
+   "file": "agentic_core/religious_domain/counts.py",
+   "function": "_never",
+   "kind": "role_test",
+   "n": 1,
+   "line": 124,
+   "class": "platform_op",
+   "why": "counts (G48, W1910) leave an administrator's account out of every count: a person's count, never an entity's record"
+  },
+  {
+   "file": "agentic_core/religious_domain/moderation.py",
+   "function": "roster_add",
+   "kind": "role_test",
+   "n": 1,
+   "line": 329,
+   "class": "platform_op",
+   "why": "moderation's roster (G48, W1902) admits the administrator (the Owner) while access is review-only: the Owner's command, never an entity's record"
+  },
+  {
+   "file": "agentic_core/religious_domain/translations.py",
+   "function": "name",
+   "kind": "role_test",
+   "n": 1,
+   "line": 211,
+   "class": "platform_op",
+   "why": "the translator workflow (G48, W1904) admits the administrator (the Owner) while held: the Owner's command, never an entity's record"
   },
   {
    "file": "agentic_core/retention.py",

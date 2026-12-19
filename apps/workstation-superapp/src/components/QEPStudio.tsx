@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { BookOpen, Brain, Loader2, Sparkles, Trophy, Languages, CheckCircle2 } from 'lucide-react';
 import { apiJson, bodyDetail, errorMessage } from '../lib/api';
-import { refusalOf } from '../lib/stream';   // W1025 - the surah list's refusal by its reason
+import { refusalOf } from '../lib/agui';   // W1025 - the surah list's refusal by its reason
 import { whoami } from '../lib/auth';
 import { HifzPractice } from './HifzPractice';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)
@@ -26,6 +26,7 @@ import { Articulation } from './immersive/Articulation';   // W1918 (P6.9) - whe
 import { MemoryPalace } from './immersive/MemoryPalace';   // W1918 (P6.9) - the learner's memory palace (held: H16)
 import { QuranCompanion } from './QuranCompanion';   // W1911 (P6.6 cl 1-2) - the companion and the search (held, each under its own hold)
 import { Reflection } from './qep/Reflection';   // G50 (W1912, P6.6 cl 3-4) - prompts, private writing, the Fitrah aid (held, H51, H13)
+import { TeachingSession } from './qep/TeachingSession';   // G52 (W1916, W1917; P6.8) - live teaching sessions (held, H15)
 import { Worship } from './qep/Worship';   // G50 (W1913, P6.6 cl 5-6) - prayer times on the device, the deeds log, duas and ayat, guidance (held)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
@@ -309,6 +310,7 @@ export const QEPStudio: React.FC = () => {
       <CirclePanel signedIn={signedIn} onPractise={ref => void openReview(ref)} />
       {/* M44 (W1828, W1829) - the circle's extras, held: the server's answer for this account */}
       <CircleTeaching signedIn={signedIn} />
+      <TeachingSession signedIn={signedIn} />{/* G52 (P6.8) - live teaching sessions, held (H15): the server's answer */}
       {/* W2702 - delivered for review: with sign-in off the panels are drawn and the server decides */}
       <Competitions signedIn={signedIn || authOff} circleReads={signedIn} />
       <LessonAuthoring signedIn={signedIn || authOff} />

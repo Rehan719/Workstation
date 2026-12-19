@@ -531,6 +531,15 @@ app.include_router(qep_identity_api.router)
 #  G46 (W1922, P6.12) - launch from an institution's learning platform, launch only, held (H19) and off
 from agentic_core.integrations import lti_launch as lti_launch_api
 app.include_router(lti_launch_api.router)
+#  G48 (W1902 + X11, W1904; P6.2 clauses 2 and 5) - moderation by named people with the flag-only assist's door, a child's
+#  tell-someone report, and the volunteer translator workflow (held: H58, H60): agentic_core/api/qep_moderation.py
+from agentic_core.api import qep_moderation as qep_moderation_api
+app.include_router(qep_moderation_api.router)
+app.include_router(qep_moderation_api.child_router)
+app.include_router(qep_moderation_api.translations_router)
+#  G52 (W1916, W1917; P6.8 clauses 1-3) - live teaching sessions on the shared live core, held (H15; inside H28)
+from agentic_core.api import qep_teaching as qep_teaching_api
+app.include_router(qep_teaching_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api
@@ -832,6 +841,20 @@ app.include_router(access_grants_api.router, dependencies=[_Depends(_get_current
 #  Only the card's read is here: the protocol listener is its own app, never mounted in this one (W3302)
 from agentic_core.api import agent_card as agent_card_api
 app.include_router(agent_card_api.router, dependencies=[_Depends(_get_current_user)])
+#  W3313 (merged round G21; P17.14) - a person's own AG-UI runs: read again from Last-Event-ID, stopped, re-checked
+#  after an interrupt (a person's decision only). Each route answers the caller's own run log only; the remote AG-UI
+#  endpoint is the separate listener's, never mounted here
+from agentic_core.api import agui as agui_api
+app.include_router(agui_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W3325, W3326, W3328 (merged round G35; P17.25, P17.26, P17.28) - the Agentic Commerce facade (checkout, orders,
+#  refunds, disputes, the entity's feed) and the trusted surface's AP2 signing route, inside this instance only: an agent
+#  prepares, a person completes with an exact approval; virtual WST or synthetic; real money refused; every POST on the
+#  reviewer's floor (scripts/reviewer_money_census.py)
+from agentic_core.api import agent_commerce as agent_commerce_api
+app.include_router(agent_commerce_api.router, dependencies=[_Depends(_get_current_user)])
+from agentic_core.api import ap2_surface as ap2_surface_api
+app.include_router(ap2_surface_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 

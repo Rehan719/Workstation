@@ -1,0 +1,80 @@
+{
+ "about": "Each interface locale's coverage, stated (W1904, P6.2 clause 5; decision 24). Written by scripts/locale_coverage.py from the interface's dictionaries; --check keeps it true. 'source' is the English the translator workflow translates from. No sacred text is in it or enters the workflow (X10), and no model translates anything.",
+ "source_locale": "en",
+ "source": {
+  "avatar.attachImage": "Attach image",
+  "counts.title": "Counts",
+  "counts.tooFew": "too few to show",
+  "dialog.close": "Close",
+  "home.consultCEO": "Consult CEO",
+  "home.eyebrow": "Workstation IDBO · Command Center",
+  "home.intro": "AI-mediated, on Workstation’s own native AI.",
+  "home.intro.build": "build a living enterprise",
+  "home.intro.or": "or",
+  "home.intro.tail": "that runs itself.",
+  "home.intro.work": "Work in your domain now",
+  "home.journey1.cta": "Open Domains",
+  "home.journey1.eyebrow": "Offering 1 · Work now",
+  "home.journey1.title": "Work in a Domain",
+  "home.journey2.cta": "Start a Genesis",
+  "home.journey2.eyebrow": "Offering 2 · Build an enterprise",
+  "home.journey2.title": "Concept → Commercialisation",
+  "home.myWork": "My Work",
+  "home.openOrganism": "Open Organism",
+  "home.organism": "Living Organism",
+  "home.platform": "The Platform",
+  "home.recent": "Continue · Recent work",
+  "home.searchMesh": "Search Mesh",
+  "home.title.commercialisation": "Commercialisation",
+  "home.title.concept": "Concept",
+  "home.welcome": "Welcome",
+  "moderation.decide": "Decide",
+  "moderation.empty": "No case or appeal waits for you.",
+  "moderation.title": "Moderation queue",
+  "settings.title": "System Settings",
+  "tool.result": "Result"
+ },
+ "locales": {
+  "ar": {
+   "name": "Arabic",
+   "keys": 26,
+   "of": 31,
+   "percent": 83.9,
+   "kept_in": "apps/workstation-superapp/src/lib/i18n.tsx",
+   "said": "26 of the interface's 31 English strings (83.9%); every other string is shown in English"
+  },
+  "es": {
+   "name": "Spanish",
+   "keys": 26,
+   "of": 31,
+   "percent": 83.9,
+   "kept_in": "apps/workstation-superapp/src/lib/i18n.tsx",
+   "said": "26 of the interface's 31 English strings (83.9%); every other string is shown in English"
+  },
+  "fr": {
+   "name": "French",
+   "keys": 26,
+   "of": 31,
+   "percent": 83.9,
+   "kept_in": "apps/workstation-superapp/src/lib/i18n.tsx",
+   "said": "26 of the interface's 31 English strings (83.9%); every other string is shown in English"
+  },
+  "ms": {
+   "name": "Bahasa Melayu",
+   "keys": 0,
+   "of": 31,
+   "percent": 0.0,
+   "kept_in": "apps/workstation-superapp/src/locales/ms.json",
+   "said": "0 of the interface's 31 English strings (0.0%); every other string is shown in English",
+   "workflow": "the volunteer translator workflow, each string reviewed by a named person (translations.py)"
+  },
+  "ur": {
+   "name": "Urdu",
+   "keys": 26,
+   "of": 31,
+   "percent": 83.9,
+   "kept_in": "apps/workstation-superapp/src/lib/i18n.tsx",
+   "said": "26 of the interface's 31 English strings (83.9%); every other string is shown in English"
+  }
+ }
+}

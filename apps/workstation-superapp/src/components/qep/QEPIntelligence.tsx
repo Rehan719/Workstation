@@ -15,7 +15,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
-import { refusalOf } from '../../lib/stream';   // W1025 - a refused read by its reason
+import { refusalOf } from '../../lib/agui';   // W1025 - a refused read by its reason
 import { Card, Button } from '@workstation/ui';
 import { Brain, Loader2, ShieldCheck, GitBranch, Scale } from 'lucide-react';
 import { provenanceBadge, bodyOrNull, bodyDetail } from '../../lib/api';

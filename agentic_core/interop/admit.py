@@ -85,7 +85,15 @@ INTEROP = "INTEROP"
 #  peer's signed push to this platform as peer_material. None of them runs anything or sends anything: a push this
 #  platform sends is an outbound act (push/send) with a person's delegation like every other
 PROPOSALS: Dict[str, Tuple[str, ...]] = {"A2A": ("message/send", "message/stream", "tasks/get", "tasks/list",
-                                                 "tasks/cancel", "tasks/resubscribe", "push/set", "push/receive")}
+                                                 "tasks/cancel", "tasks/resubscribe", "push/set", "push/receive"),
+                                         #  G21 (W3317, P17.17): an AG-UI peer reads its OWN run's events and asks
+                                         #  for a RE-CHECK of a person's decision (its "approved" decides nothing);
+                                         #  neither runs anything
+                                         "AG_UI": ("agui.events", "agui.resume")}
+#  G21 (W3317, P17.17): the protocol acts a peer makes on the listener UNDER ITS DELEGATION (never a proposal): the whole
+#  order with the delegation step (a person's root, bound to the act's exact digest), the single-use delegation taken
+#  and the act's N04 job enqueued (agui.run: its switch off, no runner in this round)
+DELEGATED_ACTS: Dict[str, Tuple[str, ...]] = {"AG_UI": ("agui.run",)}
 PROPOSE_NEW = ("message/send", "message/stream")
 #  G34 (W3323, P17.23): the ACP agent's face over stdio - an editor's reads of MCP-A03's projections and its proposals
 #  through MCP-A03's propose tool (which saves and runs nothing). Admitted through this order without a delegation; the
@@ -110,7 +118,9 @@ PROPOSALS_IN_ALL = 8192
 def proposal(op: Dict[str, Any]) -> bool:
     """Whether an op is a peer's proposal on the listener (PROPOSALS): admitted without a delegation, running nothing."""
     return op.get("ingress") == "listener" and op.get("operation") in PROPOSALS.get(str(op.get("protocol")), ())
-#  W2111 kinds an operation needs besides its delegation (later rounds add rows: a2a.input, agui.interrupt, ...)
+#  W2111 kinds an operation needs besides its delegation (later rounds add rows). G21 (FU-2840's AG-UI part): an AG-UI
+#  run's agui.interrupt is claimed by the run's own re-check (agui/adapter.recheck: a person's exact decision, single
+#  use, this run and reason), as A2A's a2a.input is by its task's give_input: neither is an admission-time clearance
 CLEARANCE: Tuple[Tuple[str, str], ...] = ()          # (operation, W2111 action id) pairs
 PER_PEER = 64
 PER_PROTOCOL = 256
@@ -583,7 +593,9 @@ def admitted(protocol: str, operation: Any) -> Callable[[Callable[..., Any]], Ca
                   "peer_id": (identity or {}).get("peer_id"), "data_class": "peer_material",
                   "payload_digest": dig, "entity": ent,
                   "delegation_id": request.headers.get("x-ws-delegation"),
-                  "client_key": key}
+                  "client_key": key,
+                  #  G21 (W3317): a parsed act names its N04 job kind (agui.run), enqueued by the durable step
+                  "job_kind": getattr(call, "job_kind", None) if call is not None else None}
             adm = admit(op)
             if isinstance(adm, Refused):
                 if call is not None:

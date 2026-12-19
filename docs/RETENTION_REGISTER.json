@@ -1910,7 +1910,7 @@
    "kind": "data_path",
    "writer": [
     "agentic_core/api/genesis.py:journey_summary1825",
-    "agentic_core/api/marketplace.py:purchase_listing"
+    "agentic_core/api/marketplace.py:purchase"
    ],
    "lives": [
     "marketplace/receipts/*"
@@ -3267,7 +3267,8 @@
    "store": "token_ledger_snapshot.json",
    "kind": "data_root_join",
    "writer": [
-    "agentic_core/commercial/token_ledger.py:__init__"
+    "agentic_core/commercial/token_ledger.py:__init__",
+    "agentic_core/interop/commerce/refunds.py:_wst"
    ],
    "lives": [
     "token_ledger_snapshot.json"
@@ -5072,6 +5073,125 @@
    }
   },
   {
+   "store": "computed:agentic_core/interop/commerce/checkout.py:store_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/commerce/checkout.py:store_path"
+   ],
+   "lives": [
+    "interop/commerce/records.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the Agentic Commerce facade's records (W3325, W3326; merged round G35): checkout sessions, orders, refunds, disputes (each with its mode), webhook event ids (sha-256, ten minutes), idempotency records (sha-256 keys, 24 hours) and synthetic fixture balances. Of a person it keeps only an account id label (\"account:<id>\", or \"platform\" with sign-in off) as a session's, order's or dispute's buyer, and a dispute's words; never a name, an e-mail or an address (the specification's buyer object is read and kept nowhere). Reaching it from the erasure of a person is FU-2887",
+   "erasure": {
+    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
+    "key": "none"
+   }
+  },
+  {
+   "store": "computed:agentic_core/interop/commerce/webhooks.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/commerce/webhooks.py:_path"
+   ],
+   "lives": [
+    "keys/commerce_webhooks.key",
+    "keys/commerce_webhooks.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the per-peer HMAC keys of inbound commerce webhooks, sealed (Fernet) under a key file, each written 0600 (W3326; merged round G35); a peer id and an instant per key; nothing of a person",
+   "erasure": {
+    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
+    "key": "none"
+   }
+  },
+  {
+   "store": "computed:agentic_core/interop/ap2/trust.py:_dir",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/ap2/trust.py:_dir"
+   ],
+   "lives": [
+    "interop/ap2/test_roots/root.pem",
+    "interop/ap2/test_roots/root.json",
+    "interop/ap2/keys/person-<32 hex>.pem",
+    "interop/ap2/keys/closer.pem"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the stand-in AP2 test root (labelled, never a trust anchor), each person's mandate-signing key named by the sha-256 of their account id label, and the closer's key, each 0600 (W3328; merged round G35). A person's key is theirs: it is named by a digest of their label and holds no other data of them",
+   "erasure": {
+    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
+    "key": "none"
+   }
+  },
+  {
+   "store": "computed:agentic_core/interop/ap2/trust.py:test_root_public",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/ap2/trust.py:test_root_public"
+   ],
+   "lives": [
+    "interop/ap2/test_roots/root.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "read only: the stand-in test root's public key and label (W3328; merged round G35)",
+   "erasure": {
+    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
+    "key": "none"
+   }
+  },
+  {
+   "store": "computed:agentic_core/interop/ap2/mandates.py:seen",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/ap2/mandates.py:seen"
+   ],
+   "lives": [
+    "interop/ap2/nonces.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the AP2 key-binding nonces presented in the last ten minutes, as sha-256 of audience and nonce, with an instant (the replay store, W3328; merged round G35); nothing of a person",
+   "erasure": {
+    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
+    "key": "none"
+   }
+  },
+  {
    "store": "computed:agentic_core/interop/a2a/tasks.py:store_path",
    "kind": "computed",
    "writer": [
@@ -5092,6 +5212,29 @@
    "erasure": {
     "method": "none needed by account: it holds no account id; a person's typed input to a task is kept with the task's record (the approval that carried it names the person in Change Control's own store, which erasure reaches)",
     "key": "none"
+   }
+  },
+  {
+   "store": "computed:agentic_core/interop/agui/log.py:root",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/agui/log.py:root"
+   ],
+   "lives": [
+    "agui/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's flows read no stream in AG-UI's form (the pages' form keeps nothing), so nothing is written here; G21's guard (test_w3313_) writes a person's runs in its own process and drives the erasure's hook row \"agui_runs\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "per owner, one folder named \"local\" (sign-in off), or \"a-\" and a digest of an account's id, or \"p-\" and a digest of a peer's id (never an id itself): each AG-UI run's first row (its id, owner folder, entity id or none, route, thread id, the state's declared keys, its data class) and its events (W3313, merged round G21): the frames of the route's own answer as streamed (a care or a children's page's answer included), a remote run's newest user message as taken (class peer_material), state snapshots and deltas, an interrupt's approval id and reason; no reasoning, never a client's state; at most 10,000 events and 16 MB a run, removed 30 days after the run started",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"agui_runs\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/interop/agui/log.py erase_hook): the person's folder removed whole (their runs are theirs alone); log.sweep removes every run 30 days after it started",
+    "key": "the account's id (the folder is named by a digest of it)"
    }
   },
   {
@@ -5478,6 +5621,141 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "kept": "no person's record is in it: each used launch nonce, hashed, kept only until the launch message's expiry so a replay is refused, then forgotten at the next launch (G46, W1922); nothing to erase of a person"
+  },
+  {
+   "store": "duas_hisn/entries.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/worship/hisn.py:store_path"
+   ],
+   "lives": [
+    "duas_hisn/entries.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive, and it holds no person's data: the text of the kept selection of Hisn al-Muslim, written only by the fetch command on the development worker or the server, and by scripts/hisn_select.py through it (G65; off: SOURCE_FETCH unset and the source's admission false), never by a learner's request",
+   "holds": "for each entry of the kept selection (docs/HISN_SELECTION.json): its reference, its link, the credit, the time it was fetched, the Arabic and the English each exactly as the source answered with its sha256 (the Owner's ruling of 2026-12-18: the English is included; who sees it is decided at display); entries no longer in the selection are dropped at the next fetch; never an account, a key or a request",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "the platform's kept copy of a published source's selected entries (Hisn al-Muslim, G65), not any person's record: no account, request or person's words is in it, so a person's erasure has nothing to take from it; entries leave it when they leave the selection"
+  },
+  {
+   "store": "qep_moderation.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/moderation.py:_path"
+   ],
+   "lives": [
+    "qep_moderation.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: moderation is held (hold H58) until the Owner's dated release or a review account opens it; a moderator is rostered by the Owner's command only (G48, W1902)",
+   "holds": "the roster of moderators (account name and id, the day named and ended); each case (its kind and reference, the reason, the reporter's name and id and their own words, the subject's account id, whether a child told someone, the named moderator, the flag-only assist's census id if it flagged it); each decision (outcome, reasons, the moderator's name and id, the day); each appeal (the appellant's name, id and words, the moderator it went to, the outcome); each takedown (kept, with who lifted it and when). No model's text",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's name replaced by an erased account wherever they reported, were reported, moderated or appealed, their own words taken out; every decision and takedown kept as the act (G48, W1902, held: hold H58)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_translations.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/translations.py:_path"
+   ],
+   "lives": [
+    "qep_translations.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the translator workflow is held (hold H60); translators and reviewers are named by the Owner's command only (G48, W1904)",
+   "holds": "the named translators and reviewers of each locale (account name and id, the day named); each proposal (the interface string's key, the translator's words, their name and id, the day, its status, the reviewer's name, id, day and note). No sacred text",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person taken off the roster; a proposal or review they made kept under an erased account (G48, W1904, held: hold H60)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_count_permissions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/counts.py:_path"
+   ],
+   "lives": [
+    "qep_count_permissions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: a learner gives permission inside the teaching circle's hold (H28) (G48, W1910)",
+   "holds": "each learner who gave permission to be counted: their account name and id and the day; each teacher who consented to their circle being in an institution's counts: the circle's id, their account name and id and the day. No count is kept: each is computed when asked",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's permission and a teacher's circle consent taken out, so they are in no count (G48, W1910)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_teaching_sessions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/teaching_sessions.py:_path"
+   ],
+   "lives": [
+    "qep_teaching_sessions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the teaching circle's hold H28 and the live sessions' hold H15): every route answers 423 with sign-in off and to every account the holds do not open for, so the retention drive's made-up person writes nothing here; G52's guards open it in their own process and drive the erasure's hook row",
+   "holds": "each live teaching session: its circle's id, kind (one_to_one or group), title, the teacher's and each learner's account name and id, its day and time, its length, its state (scheduled or cancelled) and when it was scheduled",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person out of every session's learners; a session they taught kept, cancelled and shown with \"an erased account\"; the person out of every open live room (G52, W1916)",
+    "key": "the account's name and id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_teaching_records.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/teaching_sessions.py:_records_path"
+   ],
+   "lives": [
+    "qep_teaching_records.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (H28 and H15), and filled only by the Owner's command with made-up items: no route writes it, so the retention drive's made-up person writes nothing here; G52's guards seed it in their own folder and drive the erasure's hook row",
+   "holds": "per teaching session: MADE-UP recording and transcript items only (made by the Owner's command; capture and transcription are held for every account: no recording policy is approved): each item's kind, the participant's account id, a made-up signal's descriptor or a made-up English turn, and its expiry (the register's period: not decided: the Owner's)",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): every made-up item of the person taken out (G52, W1916)",
+    "key": "the account's id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

@@ -1,0 +1,19 @@
+{
+ "about": "The volunteer translator workflow's roster, by role (G48: W1904, P6.2 clause 5; decision 24). It names no person: the translators and the named reviewer of each locale are named by the Owner's command on the machine (python -m agentic_core.religious_domain.translations name-translator / name-reviewer) and kept under the data root (qep_translations.json), never in a tracked file. A guard (test_g48_) holds this file to the workflow's code.",
+ "locales": {
+  "ms": {
+   "name": "Bahasa Melayu",
+   "dictionary": "apps/workstation-superapp/src/locales/ms.json",
+   "translators": "named by the Owner's command; adult accounts; until hold H60's release, only the administrator's account or the Owner's review accounts",
+   "reviewer": "named by the Owner's command; never the translator of the string reviewed; one person is not both for one locale",
+   "named_now": "none named in the tree; the roster is the Owner's"
+  }
+ },
+ "rules": [
+  "people translate, and a named person reviews each string before it is in the dictionary",
+  "no model translates anything in this workflow",
+  "no sacred text enters the workflow (X10): only the interface's own English strings, none in Arabic script or under a sacred key prefix",
+  "each locale's coverage is stated in docs/LOCALE_COVERAGE.json (scripts/locale_coverage.py --check)"
+ ],
+ "hold": "H60"
+}

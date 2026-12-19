@@ -4,8 +4,12 @@
 // and the page says so. Recording and transcription are held for every account ("held: no recording policy is
 // approved"); the records shown are synthetic, each with its expiry policy and the person's own consent and removal.
 // Read from /api/v1/org/{vsb_id}/meetings/{meeting_id}/live and /records, and said as the server says it.
+// FU-2718 (merged round G52): the screen share and the whiteboard are W1917's own components (components/live/), on the
+// meeting's own routes behind the same gate; a shared screen is a track added to these same peer connections.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
+import { ScreenShare } from '../live/ScreenShare';
+import { Whiteboard } from '../live/Whiteboard';
 
 interface LiveState { open: boolean; joined: number; mesh_cap: number; relay: string; screen_share: string; host_candidates_only: boolean }
 interface Joined { peer_id: string; peers: string[]; mesh_cap: number; relay: string; ice_servers: unknown[] }
@@ -93,6 +97,16 @@ export const LiveMeeting: React.FC<{ vsbId: string; meetingId: string }> = ({ vs
     } catch (e) { setSaid(errorMessage(e)); }
   };
 
+  const shareScreen = async (screen: MediaStream | null) => {
+    if (!screen) return;
+    for (const [peer, pc] of Object.entries(peers.current)) {
+      screen.getTracks().forEach(t => pc.addTrack(t, screen));
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      void send(peer, 'offer', offer.sdp || '');
+    }
+  };
+
   const leave = () => {
     Object.values(peers.current).forEach(pc => pc.close());
     peers.current = {};
@@ -111,7 +125,11 @@ export const LiveMeeting: React.FC<{ vsbId: string; meetingId: string }> = ({ vs
       <p className={small}>At most {state.mesh_cap} people, browser to browser; host candidates only. {state.joined} in the room now.</p>
       <p className={small}>{state.screen_share}</p>
       {joined ? (
-        <button type="button" className={act} onClick={leave}>Leave</button>
+        <>
+          <button type="button" className={act} onClick={leave}>Leave</button>
+          <ScreenShare base={`${base}/live`} onTrack={shareScreen} />
+          <Whiteboard base={`${base}/live`} />
+        </>
       ) : (
         <div className="flex gap-3 items-center">
           <label className="text-xs text-slate-300"><input type="checkbox" checked={video} onChange={e => setVideo(e.target.checked)} /> Video too (audio first)</label>

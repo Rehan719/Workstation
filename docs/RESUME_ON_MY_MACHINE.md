@@ -634,8 +634,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
     Default if you say nothing: both stay off and their adapters run on recordings only.
-  - FU-2855 (G50, W1913): no licensed source of duas exists; name and license one and have its docs/SOURCES.json
-    row entered with its file's pin. Default if you say nothing: no dua is shown, and the page says why.
+  - FU-2855 (G50, W1913; G65): the duas come from a kept selection of Hisn al-Muslim (the sunnah.com source row is
+    current); it closes when a scholar on the roster approves the entries' exact texts. Default if you say nothing: no
+    dua is shown, and the page says why.
+  - FU-2883 (G65): before the duas' public release (no further questions to sunnah.com until then), ask the sunnah.com
+    API maintainer who translated the English and who holds its rights. Meanwhile review accounts see the English; the
+    public sees the Arabic and the reference only until it is answered or you rule. Ask too whether the whole
+    collection may be stored: if yes, the selection's cap is lifted from 150 to all 268.
+  - FU-2884 (G65 rider): at your next laptop sitting, run `python scripts/hisn_select.py --as <your account>` on the
+    development worker (WS_LOOP_WORKER=on, SUNNAH_API_KEY in its environment, SOURCE_FETCH=true for that one run, the
+    fetch admitted by your dated decision in docs/PERMITTED_USE.json); commit the references it writes after review.
+    It covers all 132 topics (the daily essentials up to 3 each, at most 150 of 268). The selection is adopted by
+    your rulings of 2026-12-18; a scholar confirms it before the public release. Default if
+    you say nothing: the selection stays empty and no dua is shown.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
@@ -646,6 +657,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
     they become one. Default if you say nothing: two commands.
+  - FU-2891 (G48, W1910): a teacher's "common returns" are read as assignments marked done, by passage; confirm or
+    name another reading. Default if you say nothing: that reading.
+  - FU-2892 (G48, W1904): the Bahasa dictionary is empty; name translators and a reviewer. Default if you say nothing:
+    Bahasa shows English, coverage stated as none.
+  - FU-2893 (G48, W1910): rule whether counts are a dated snapshot or carry noise. Default if you say nothing:
+    rounding and the minimum group size only.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

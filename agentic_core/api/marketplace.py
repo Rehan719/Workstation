@@ -904,7 +904,25 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
     §14 (W317): under auth the purchase is CALLER-BOUND — tokens are deducted from the
     authenticated user's own ledger; a caller-supplied user_id can no longer spend another
     tenant's WST. Single-user mode keeps the request value (back-compat).
+    W3325 (AP-26, merged round G35): the purchase logic is purchase() below, shared with the Agentic Commerce
+    facade's WST mode (agentic_core/interop/commerce/modes.py); this route calls it unchanged, so its behaviour is
+    byte-identical.
     """
+    return await purchase(listing_id, req, user)
+
+
+#  W3325 (AP-26, P17.25; merged round G35) - THE PURCHASE LOGIC, extracted from purchase_listing so the route and the
+#  commerce facade share one sequence (one lock, one debit, one ledger write: the ledger is never written from the
+#  facade). expect_total_wst is the facade's only addition: the amount a person approved, read again INSIDE the lock
+#  before anything is debited, so a price that moved since the approval charges nothing (409). The route passes none,
+#  and every line it runs is the line it ran before.
+EXPECT_DIFFERS = ("Not bought: the price read now ({now} WST) is not the amount the person approved ({approved} WST). "
+                  "Nothing was charged.")
+
+
+async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
+                   expect_total_wst=None) -> dict:
+    """The marketplace's purchase (see purchase_listing). Raises HTTPException as the route answers."""
     from agentic_core.auth.core import request_owner_id
     req.user_id = request_owner_id(user if isinstance(user, dict) else None, req.user_id)
     listing = _load(listing_id)
@@ -964,6 +982,9 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
                                     detail=f"Not bought: {_p1787['price_says']}; it cannot be bought.")
             total_cost = round(_p1787["price_wst"] * req.quantity, 2)
             _sale1787 = _p1787
+        if expect_total_wst is not None and round(total_cost, 2) != expect_total_wst:      # W3325 (the facade only)
+            raise HTTPException(status_code=409, detail=EXPECT_DIFFERS.format(now=round(total_cost, 2),
+                                                                              approved=expect_total_wst))
         # W505 (FU-017) — what was actually charged, so a later failure can give it back exactly once.
         # A free listing never enters a refund path at all.
         _charged = 0.0

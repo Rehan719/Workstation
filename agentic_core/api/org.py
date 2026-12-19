@@ -563,6 +563,16 @@ def live_connectivity(vsb_id: str, meeting_id: str, body: OutcomeIn, user: dict 
     return _g17(live_meetings.report, vid, m["meeting_id"], me, body.outcome)
 
 
+#  FU-2718 (merged round G52) - the meeting reuses W1917's screen share and whiteboard routes behind _live's gate chain
+from agentic_core.live import share_routes as _share_routes  # noqa: E402
+_share_routes.mount(router, "/{vsb_id}/meetings/{meeting_id}/live", lambda rq, u: _live_meetings_shared(rq, u))
+
+
+def _live_meetings_shared(rq, u):
+    from agentic_core.org import live_meetings
+    return live_meetings.shared(rq, u)
+
+
 @router.get("/{vsb_id}/meetings/{meeting_id}/records")
 def records_read(vsb_id: str, meeting_id: str, user: dict | None = Depends(get_current_user)):
     """The meeting's recordings, transcripts and summaries (synthetic only), each with its expiry and consents."""

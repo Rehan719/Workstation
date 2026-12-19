@@ -1113,6 +1113,13 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   (`/app/data`) as the release machine. A worker sets it otherwise, with `WS_LOOP_WORKER` on.
 - `SCHOLARLY_RETRIEVAL`: left unset by the image; `startup.sh` passes `false`, or `true` when the metadata's
   scholarly-retrieval turns it on (W2304). Read by `agentic_core/science/egress.py` alone, at each call.
+- `SOURCE_FETCH`: left unset by the image and by `startup.sh`, so it is off. The Owner sets it, on the development
+  worker or the server only, to run the fetch of the kept selection of Hisn al-Muslim (G65:
+  `python -m agentic_core.religious_domain.worship.hisn_fetch --as <account>`), which is also admitted only on the
+  Owner's dated decision in `docs/PERMITTED_USE.json`. Read by `agentic_core/science/egress.py` alone, at each call.
+  Its key, SUNNAH_API_KEY (the variable the source's operating row in `docs/SCHOLARLY_PROVIDERS.json` names), is the
+  Owner's key for the sunnah.com API, in that machine's secret store only (never the tree, a file or chat); the gate
+  reads it at the call and sends it in its header to the source's hosts only, never logged, kept or said.
 - `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
 - `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
   (step 7). Read by `agentic_core/request_guard.py`.

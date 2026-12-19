@@ -32,7 +32,8 @@ from pathlib import Path
 from agentic_core.config import atomic_write_json, data_path       # W1517: atomic_write_json
 from typing import AsyncIterator, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -572,7 +573,7 @@ async def delete_project(project_id: str, confirm_title: str | None = None,
 
 @router.post("/{project_id}/run")
 async def run_project(project_id: str,
-                      user: dict | None = Depends(get_current_user)) -> StreamingResponse:
+                      user: dict | None = Depends(get_current_user), request: Request = None) -> StreamingResponse:
     """
     Stream AI-generated content for this project's current stage.
     SSE format:
@@ -671,11 +672,7 @@ async def run_project(project_id: str,
                 except Exception:
                     pass
 
-    return StreamingResponse(
-        event_stream(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, event_stream(), route="/api/v1/projects/{project_id}/run", user=user)
 
 
 # ── Stage advancement ─────────────────────────────────────────────────────────

@@ -328,8 +328,31 @@ PROCESS_MEMORY = {
                                                     "connectivity counts (W2213), lost at a restart; never written; "
                                                     "the erasure's hook row \"org_g17\" takes a person out of every "
                                                     "open room"),
+    #  merged round G52 (W1916, W1917; FU-2718) - the room's own parts, each ending with its room; an erasure takes the
+    #  person's own part of each out (rooms.forget's on_forget hooks)
+    "agentic_core/live/rooms.py:_ON_CLOSE": _pm(False, "the room parts' close hooks (functions); no person's data"),
+    "agentic_core/live/rooms.py:_ON_LEAVE": _pm(False, "the room parts' leave hooks (functions); no person's data"),
+    "agentic_core/live/rooms.py:_ON_FORGET": _pm(False, "the room parts' erasure hooks (functions); no person's data"),
+    "agentic_core/live/screen.py:_SHARING": _pm(True, "per account, within a room (a scope): the opaque peer id of the one person sharing a screen "
+                                                      "now (W1917); no pixels ever reach the process; ends with the "
+                                                      "share, the sharer's leaving or the room"),
+    "agentic_core/live/whiteboard.py:_BOARDS": _pm(True, "per account, within a room (a scope): the whiteboard's strokes and one-line notes and "
+                                                         "the shared materials' references, each with the opaque peer "
+                                                         "id of who made it (W1917); ends with the room; the erasure "
+                                                         "takes the person's own items out"),
+    "agentic_core/live/captions.py:_LINES": _pm(True, "per account, within a room (a scope): the last chat lines and captions typed by people, "
+                                                      "each with the opaque peer id of who typed it (W1916, W1917); "
+                                                      "ends with the room; the erasure takes the person's own lines "
+                                                      "out"),
+    "agentic_core/live/breakout.py:_SPLITS": _pm(True, "per account, within a room (a scope): the breakouts' groups as opaque peer ids and the "
+                                                       "room's scope (W1917); ends with the split or the room"),
     "agentic_core/live/rooms.py:ICE_SERVERS": _pm(False, "always empty: no STUN or TURN server is given to a browser "
                                                          "(W2213, MQ15); no person's data"),
+    #  W3313 (merged round G21; P17.14) - the AG-UI runs this process is producing: run id -> its task, owner folder
+    #  (a digest, never an account id) and reader count; what a run streams is kept in its owner's log on disk only
+    "agentic_core/interop/agui/adapter.py:_LIVE": _pm(False, "per owner (W3313): each live run's id, its producing "
+                                                             "task, its owner's log folder (a digest of the account "
+                                                             "id) and how many readers it has; " + _COUNTS),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "

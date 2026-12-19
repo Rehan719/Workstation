@@ -15,6 +15,11 @@ const DEEDS = { deeds: [{ entry_id: 'd-0123456789abcdef', day: '2026-12-14', wor
   kept_here: true, sign_in: null };
 const DUAS = { topics: [], ayat: [], said: 'made-up no topics', quoted: 'made-up quoted', duas: [], duas_said: 'made-up no licensed source' };
 const GUIDANCE = { topics: [], texts: [], said: 'made-up no guidance' };
+//  G65: a topic of duas from the kept selection, and one dua in made-up placeholder words (no real dua text anywhere)
+const DUA_TOPICS = [{ topic_id: 'mu-topic', topic: 'made-up topic of duas', scholar: 'A Made-up Scholar' }];
+const ONE_DUA = { dua_id: 'hisn:7', arabic: 'made-up placeholder text', english: null, source: 'Sunnah.com',
+  reference: 'Hisn al-Muslim 7 (hisn:7)', credit: 'Sunnah.com', link: 'https://made-up.example/hisn:7' };
+let duasBody: object = DUAS;
 
 function serve(held: boolean) {
   const sent: { url: string; method: string; body?: string }[] = [];
@@ -26,7 +31,8 @@ function serve(held: boolean) {
     if (held && method === 'GET') { status = 423; body = { detail: 'Held: made-up held sentence.' }; }
     else if (url === '/api/v1/qep/worship/prayer-times') body = TIMES;
     else if (url === '/api/v1/qep/worship/deeds' && method === 'GET') body = DEEDS;
-    else if (url.startsWith('/api/v1/qep/worship/duas')) body = DUAS;
+    else if (url.startsWith('/api/v1/qep/worship/duas')) body = url.includes('dua_topic=mu-topic')
+      ? { ...duasBody, duas: [ONE_DUA] } : duasBody;
     else if (url.startsWith('/api/v1/qep/worship/guidance')) body = GUIDANCE;
     return { ok: status < 400, status, statusText: '', json: async () => body } as unknown as Response;
   }));
@@ -34,7 +40,7 @@ function serve(held: boolean) {
 }
 
 describe('Worship (G50, W1913)', () => {
-  afterEach(() => { vi.unstubAllGlobals(); });
+  afterEach(() => { vi.unstubAllGlobals(); duasBody = DUAS; });
 
   it('calculates the times on this device and sends nothing about the place', async () => {
     const sent = serve(false);
@@ -73,6 +79,42 @@ describe('Worship (G50, W1913)', () => {
     await waitFor(() => expect(sent.some(s => s.method === 'POST')).toBe(true));
     const post = sent.find(s => s.method === 'POST');
     expect(JSON.parse(post?.body ?? '{}')).toEqual({ day: '2026-12-14', words: 'made-up new deed' });
+  });
+
+  it('G65: shows a chosen topic\'s dua word for word with its reference, credit and link, the English held back', async () => {
+    const sent = serve(false);
+    duasBody = { ...DUAS, duas_said: 'made-up ready', dua_topics: DUA_TOPICS, english_said: 'made-up english held', dua_drafts: [] };
+    render(<Worship signedIn />);
+    await waitFor(() => expect(screen.getByTestId('worship-dua-topic')).toBeTruthy());
+    fireEvent.change(screen.getByTestId('worship-dua-topic'), { target: { value: 'mu-topic' } });
+    await waitFor(() => expect(screen.getByTestId('worship-dua').textContent).toContain('made-up placeholder text'));
+    expect(sent.some(s => s.url.includes('dua_topic=mu-topic'))).toBe(true);
+    expect(screen.getByTestId('worship-dua-credit').textContent).toBe('Hisn al-Muslim 7 (hisn:7), from Sunnah.com');
+    expect(screen.getByTestId('worship-dua-credit').querySelector('a')?.getAttribute('href')).toBe('https://made-up.example/hisn:7');
+    expect(screen.getByTestId('worship-duas-english').textContent).toBe('made-up english held');
+  });
+
+  it('G65 rider: a review account sees a dua awaiting scholar approval, labelled, with the English beside the Arabic as sent', async () => {
+    serve(false);
+    duasBody = { ...DUAS, duas_said: 'made-up no approved topic', english_said: 'made-up english for review accounts only',
+      dua_topics: [{ topic_id: 'mu-topic', topic: 'made-up topic of duas', scholar: '', awaiting: 'awaiting scholar approval' }], dua_drafts: [] };
+    const awaitingDua = { ...ONE_DUA, english: 'made-up english placeholder', awaiting: 'awaiting scholar approval' };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      let body: object = {};
+      if (url === '/api/v1/qep/worship/prayer-times') body = TIMES;
+      else if (url === '/api/v1/qep/worship/deeds') body = DEEDS;
+      else if (url.startsWith('/api/v1/qep/worship/duas')) body = url.includes('dua_topic=mu-topic') ? { ...duasBody, duas: [awaitingDua] } : duasBody;
+      else if (url.startsWith('/api/v1/qep/worship/guidance')) body = GUIDANCE;
+      return { ok: true, status: 200, statusText: '', json: async () => body } as unknown as Response;
+    }));
+    render(<Worship signedIn />);
+    await waitFor(() => expect(screen.getByTestId('worship-dua-topic')).toBeTruthy());
+    expect(screen.getByTestId('worship-dua-topic').textContent).toContain('made-up topic of duas, awaiting scholar approval');
+    fireEvent.change(screen.getByTestId('worship-dua-topic'), { target: { value: 'mu-topic' } });
+    await waitFor(() => expect(screen.getByTestId('worship-dua-awaiting').textContent).toBe('awaiting scholar approval'));
+    expect(screen.getByTestId('worship-dua').textContent).toContain('made-up placeholder text');
+    expect(screen.getByTestId('worship-dua-english').textContent).toBe('made-up english placeholder');
+    expect(screen.getByTestId('worship-duas-english').textContent).toBe('made-up english for review accounts only');
   });
 
   it('draws only the held sentence when held', async () => {

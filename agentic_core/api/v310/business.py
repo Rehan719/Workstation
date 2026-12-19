@@ -4,7 +4,9 @@ import json
 import time
 from typing import Any, Dict, List
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
+from agentic_core.auth.core import get_current_user   # W3313 (G21): whose run log
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -83,7 +85,8 @@ async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
 
 
 @router.post("/generate-plan/stream")
-async def generate_business_plan_stream(req: PlanRequest) -> StreamingResponse:
+async def generate_business_plan_stream(req: PlanRequest, request: Request = None,
+                                        user: dict | None = Depends(get_current_user)) -> StreamingResponse:
     """Stream a full narrative business plan as SSE tokens."""
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
@@ -116,7 +119,10 @@ async def generate_business_plan_stream(req: PlanRequest) -> StreamingResponse:
             #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the plan request, of the domain it names
             from agentic_core.ai import data_class as _dc1754
             with _dc1754.by_rule([req.domain], prompt):
+                #  W3313 (G21): the route now names the person on the call (whose run log), so their request is
+                #  threaded to their own namespace, as every gateway call with a person in scope is (W575)
                 async for ev in gateway.stream_meta(prompt, agent="business_planner", augment=False,   # W651 (FU-675)
+                                                    owner_id=(user.get("username") if isinstance(user, dict) else None),
                                                     user_text=(chr(10).join(str(x) for x in (
                                                         req.creation_id, req.target_market, req.description) if x) or None)):
                     if "token" in ev:
@@ -132,11 +138,7 @@ async def generate_business_plan_stream(req: PlanRequest) -> StreamingResponse:
         except Exception as exc:
             yield f'data: {{"error": {json.dumps(str(exc))}}}\n\n'
 
-    return StreamingResponse(
-        stream_tokens(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, stream_tokens(), route="/api/v310/generate-plan/stream", user=user)
 
 
 @router.get("/mentors")

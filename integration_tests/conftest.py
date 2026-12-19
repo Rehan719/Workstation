@@ -165,6 +165,75 @@ def _assert_store_is_isolated():
     yield
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _the_app_is_loaded_under_this_workers_own_root(_assert_store_is_isolated):
+    """THE APP IS LOADED ONCE, UNDER THIS WORKER'S OWN ROOT, BEFORE ANY TEST MOVES IT (PR 486's CI, 15 and 16 red).
+    Many modules take their paths when first imported: `_STORE_DIR = data_path("user_workspace")`, or
+    `from agentic_core.config import data_path`, which keeps whatever data_path was at that moment. When a worker's
+    first import of the app happened inside a test whose fixture had moved the data root (test_g35_the_routes_...,
+    `from agentic_core.app_mvp import app`), every later test in that worker read and wrote that test's tmp: the
+    profile (w748), the entity records (w753, w1672), the compliance screen's records (w421, w647, w650, w663...).
+    Which tests went red moved between runs with the worker's draw. In the product the app is imported at boot,
+    under the one root; this does the same, once per process."""
+    import agentic_core.app_mvp  # noqa: F401
+    yield
+
+
+def _bound_to_a_moved_root() -> list:
+    """Every agentic_core module that holds a data_path or a settings other than the config module's own: a module
+    first imported while a test had replaced them keeps the replacement after the test is undone."""
+    cfg = _sys.modules.get("agentic_core.config")
+    if cfg is None:
+        return []
+    out = []
+    for name, mod in list(_sys.modules.items()):
+        if not name.startswith("agentic_core") or mod is None or mod is cfg:
+            continue
+        d = getattr(mod, "__dict__", {})
+        dp = d.get("data_path")
+        if callable(dp) and getattr(dp, "__module__", None) != "agentic_core.config" and dp is not cfg.data_path:
+            out.append((name, "data_path", getattr(dp, "__qualname__", repr(dp))))
+        st = d.get("settings")
+        if isinstance(st, cfg.Settings) and st is not cfg.settings:
+            out.append((name, "settings", getattr(st, "data_dir", None)))
+    return out
+
+
+def _paths_under(mods, base: str) -> list:
+    """Each module-level path (a str or a PurePath) of these modules that lies under this run's pytest tmp folder."""
+    import pathlib as _pl
+    out = []
+    for name in mods:
+        mod = _sys.modules.get(name)
+        for k, v in list((getattr(mod, "__dict__", None) or {}).items()):
+            if isinstance(v, (str, _pl.PurePath)) and not k.startswith("__"):
+                s = str(v)
+                if len(s) < 4096 and os.path.abspath(s).startswith(base + os.sep):
+                    out.append((name, k, s))
+    return out
+
+
+@pytest.fixture(autouse=True)
+def _no_module_keeps_a_test_s_data_root(request):
+    """PR 486's CI: test_w2015_ read the suspension record under test_w3323_'s tmp, because agentic_core.ops.mode was
+    first imported while G34's fixture had replaced config.data_path, and kept the replacement; w421 read the
+    compliance history under a G34 test's tmp, because economy.living_vsbs was first imported there and took
+    `_HISTORY = data_path(...)` from the moved root. A test that leaves any module holding a replaced data_path or
+    settings, or a module first imported during the test holding a path under the tmp folder, fails HERE, naming
+    the module, instead of a later test in the same worker failing somewhere else. (Torn down last: after the
+    test's own monkeypatch has been undone.) The cure is in the fixture that moves the root: import the module first."""
+    before = set(_bound_to_a_moved_root())
+    loaded = {k for k in _sys.modules if k.startswith("agentic_core")}
+    yield
+    left = [b for b in _bound_to_a_moved_root() if b not in before]
+    assert not left, ("this test left a module holding a replaced data_path or settings: a fixture that moves the "
+                      "data root must move settings.data_dir in place and put it back", left)
+    base = os.path.abspath(str(request.config._tmp_path_factory.getbasetemp()))
+    kept = _paths_under({k for k in _sys.modules if k.startswith("agentic_core")} - loaded, base)
+    assert not kept, ("a module first imported during this test took a path under the test's tmp and keeps it for "
+                      "every later test in this process: import it before the fixture moves the data root", kept)
+
+
 @pytest.fixture(autouse=True)
 def _w899_a_legal_matter_mark_ends_with_its_test():
     """W899 (FU-610) - reading a document from the legal folder marks the context that read it, and nothing that
