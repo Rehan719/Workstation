@@ -15,6 +15,12 @@ organisation meeting's invitees: agentic_core/org/live_meetings.py). This module
     recording; no recording is approved anywhere (capture is held), so every room refuses a child. An AI is never
     counted as an adult, and never as the adult in the room.
   * CONNECTIVITY: how each pair connected or failed, kept as counts per session, no person named.
+  * ONE SCOPE PER ROOM (merged round G52, W1916/W1917): the first join sets the room's scope (the caller's word for what
+    the room belongs to: an organisation's entity, a teaching circle and its institution); a join with another scope is
+    refused, so a room never mixes circles, institutions or entities. Breakout rooms (breakout.py) keep it too.
+  * THE ROOM'S OWN PARTS (G52): the screen share (screen.py), the whiteboard and shared materials (whiteboard.py), the
+    typed lines (captions.py) and the breakouts (breakout.py) live beside the room in this process and end with it
+    (on_close); an erasure takes the person's own part of each out (on_forget).
 PROCESS MEMORY: the rooms live in this process only (_ROOMS; agentic_core/retention.py's PROCESS_MEMORY names it); a
 restart ends every room, and nothing of a room is written to a store here.
 """
@@ -25,7 +31,7 @@ import threading
 import time
 import uuid
 from collections import deque
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 MESH_CAP = 6
 ICE_SERVERS: List[Dict[str, Any]] = []
@@ -40,12 +46,36 @@ SAFEGUARD = ("A child is never alone with one adult in an unrecorded room: a roo
 NOT_HOST = ("Only host candidates are passed (the platform's own network): {what} is refused, and nothing was sent. "
             "There is no relay and no STUN or TURN server.")
 NOT_IN_ROOM = "That peer is not in this room. Nothing was sent."
+MIXED = ("A room belongs to one scope only (one entity, or one circle and its institution): this join is from another, "
+         "so it is refused. Nothing was joined.")
 _CAND = re.compile(r"candidate:\S+\s+\d+\s+\S+\s+\d+\s+\S+\s+\d+\s+typ\s+(\w+)", re.I)
 _ANY_CAND = re.compile(r"candidate:", re.I)
 _OUTSIDE = re.compile(r"\b(stuns?|turns?):", re.I)
 
 _LOCK = threading.Lock()
 _ROOMS: Dict[Tuple[str, str], Dict[str, Any]] = {}
+#  G52 - the room's own parts register here: each is called OUTSIDE _LOCK (each part keeps its own lock)
+_ON_CLOSE: List[Callable[[Tuple[str, str]], None]] = []
+_ON_LEAVE: List[Callable[[Tuple[str, str], str], None]] = []
+_ON_FORGET: List[Callable[[Tuple[str, str], str], None]] = []
+
+
+def on_close(fn: Callable[[Tuple[str, str]], None]) -> None:
+    """A room's part ends with the room: fn(key) is called once the last peer has left."""
+    if fn not in _ON_CLOSE:
+        _ON_CLOSE.append(fn)
+
+
+def on_leave(fn: Callable[[Tuple[str, str], str], None]) -> None:
+    """fn(key, peer_id) is called when a peer leaves (a screen being shared by it stops)."""
+    if fn not in _ON_LEAVE:
+        _ON_LEAVE.append(fn)
+
+
+def on_forget(fn: Callable[[Tuple[str, str], str], None]) -> None:
+    """fn(key, peer_id) is called before an erased person leaves: their own lines and drawings go with them."""
+    if fn not in _ON_FORGET:
+        _ON_FORGET.append(fn)
 
 
 class Refused(Exception):
@@ -55,11 +85,11 @@ class Refused(Exception):
         self.detail = detail
 
 
-def _room(key: Tuple[str, str]) -> Dict[str, Any]:
+def _room(key: Tuple[str, str], scope: str = "") -> Dict[str, Any]:
     r = _ROOMS.get(key)
     if r is None:
         r = {"peers": {}, "queues": {}, "session_id": f"ls-{uuid.uuid4().hex[:12]}", "counts": {o: 0 for o in OUTCOMES},
-             "recorded": False, "opened_at": time.time()}
+             "recorded": False, "opened_at": time.time(), "scope": str(scope or "")}
         _ROOMS[key] = r
     return r
 
@@ -74,17 +104,24 @@ def safeguard(peers: List[Dict[str, Any]], recorded: bool) -> Optional[str]:
     return None
 
 
-def join(key: Tuple[str, str], account: str, *, kind: str = "person", child: bool = False) -> Dict[str, Any]:
-    """Join (or rejoin) a room: {peer_id, session_id, peers (the others' opaque ids), mesh_cap, ice_servers, relay}."""
+def join(key: Tuple[str, str], account: str, *, kind: str = "person", child: bool = False,
+         scope: str = "") -> Dict[str, Any]:
+    """Join (or rejoin) a room: {peer_id, session_id, peers (the others' opaque ids), mesh_cap, ice_servers, relay}.
+    scope (G52): what the room belongs to; a room's first join sets it and a join from another scope is refused."""
     if kind not in ("person", "ai"):
         raise Refused(422, "a participant is a person or an AI")
     with _LOCK:
-        r = _room(key)
+        fresh = key not in _ROOMS
+        r = _room(key, scope)
+        if r["scope"] != str(scope or ""):
+            if fresh or not r["peers"]:
+                _ROOMS.pop(key, None)
+            raise Refused(403, MIXED)
         mine = next((pid for pid, p in r["peers"].items() if p["account"] == account), None)
         if mine is None:
             if len(r["peers"]) >= MESH_CAP:
                 raise Refused(409, FULL.format(cap=MESH_CAP))
-            new = {"account": account, "kind": kind, "child": bool(child)}
+            new = {"account": account, "kind": kind, "child": bool(child), "scope": r["scope"]}
             why = safeguard(list(r["peers"].values()) + [new], r["recorded"])
             if why:
                 if not r["peers"]:
@@ -102,6 +139,21 @@ def peer_of(key: Tuple[str, str], account: str) -> Optional[str]:
     with _LOCK:
         r = _ROOMS.get(key)
         return next((pid for pid, p in (r or {}).get("peers", {}).items() if p["account"] == account), None)
+
+
+def members(key: Tuple[str, str]) -> List[Dict[str, Any]]:
+    """The room's people as its parts read them (G52): each peer's opaque id, kind, child flag and scope. Never shown
+    to a caller as it is: an account is named only to the part that asks, inside this process."""
+    with _LOCK:
+        r = _ROOMS.get(key)
+        return [{"peer_id": pid, "account": p["account"], "kind": p["kind"], "child": p["child"],
+                 "scope": p.get("scope", "")} for pid, p in (r or {}).get("peers", {}).items()]
+
+
+def scope_of(key: Tuple[str, str]) -> Optional[str]:
+    with _LOCK:
+        r = _ROOMS.get(key)
+        return None if r is None else r.get("scope", "")
 
 
 def host_only(payload: str) -> Optional[str]:
@@ -161,9 +213,30 @@ def leave(key: Tuple[str, str], account: str) -> Dict[str, Any]:
             q.append({"from": me, "kind": "bye", "payload": ""})
         counts = dict(r["counts"])
         session = r["session_id"]
-        if not r["peers"]:
+        closed = not r["peers"]
+        if closed:
             _ROOMS.pop(key, None)
-        return {"left": True, "session_id": session, "counts": counts}
+    for fn in list(_ON_LEAVE):
+        fn(key, me)
+    if closed:
+        for fn in list(_ON_CLOSE):
+            fn(key)
+    return {"left": True, "session_id": session, "counts": counts, "peer_id": me}
+
+
+def close(key: Tuple[str, str]) -> int:
+    """Review 1 (G52): end a room whoever is still in it (a breakout whose split ended, or whose parent room closed):
+    every peer out, then its parts end (on_leave per peer, on_close once). The number of peers taken out."""
+    with _LOCK:
+        r = _ROOMS.pop(key, None)
+    if r is None:
+        return 0
+    for pid in list(r["peers"]):
+        for fn in list(_ON_LEAVE):
+            fn(key, pid)
+    for fn in list(_ON_CLOSE):
+        fn(key)
+    return len(r["peers"])
 
 
 def report(key: Tuple[str, str], account: str, outcome: str) -> Dict[str, Any]:
@@ -194,6 +267,10 @@ def forget(account: str) -> int:
     with _LOCK:
         keys = [k for k, r in _ROOMS.items() if any(p["account"] == account for p in r["peers"].values())]
     for k in keys:
+        pid = peer_of(k, account)
+        if pid:
+            for fn in list(_ON_FORGET):
+                fn(k, pid)
         if leave(k, account).get("left"):
             n += 1
     return n

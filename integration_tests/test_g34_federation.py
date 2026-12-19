@@ -50,10 +50,15 @@ def g34(monkeypatch, tmp_path):
     from agentic_core.mcp import federation as F, grants as G
     from agentic_core.ops import approvals as A
     from agentic_core.organism import jobs as J
+    #  taken from the worker's own root before the root moves: it keeps `_HISTORY = data_path(...)` from its first import
+    #  (PR 486's CI: first imported by test_w2917_, it kept this test's tmp and w421 and w663 read the wrong history)
+    from agentic_core.economy import living_vsbs  # noqa: F401
     if not core._AUTH_DEPS_OK:
         pytest.skip("auth crypto deps not installed")
     (tmp_path / "data").mkdir(exist_ok=True)
-    monkeypatch.setattr(config, "data_path", lambda *parts: (tmp_path / "data").joinpath(*parts))
+    #  the data root moved in place (undone with the test), never config.data_path replaced: a module first
+    #  imported under a replaced data_path keeps it (PR 486's CI: ops.mode kept G34's, w2015 read it)
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str((tmp_path / "data")))
     monkeypatch.setattr(A, "store_path", lambda: tmp_path / "g34_approvals.json")
     monkeypatch.setattr(J, "jobs_dir", lambda: tmp_path / "g34_jobs")
     (tmp_path / "g34_jobs").mkdir()

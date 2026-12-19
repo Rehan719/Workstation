@@ -1,6 +1,10 @@
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import { useCallback, useEffect, useState } from 'react';
 import { getPrefs } from './userPrefs';
+//  G48 (W1904, P6.2 clause 5) - the Bahasa dictionary: strings people translated and a named reviewer approved through the
+//  volunteer translator workflow (agentic_core/religious_domain/translations.py), exported by the Owner's command into
+//  this file. No model translates any of it, and no sacred text is in it (X10). Coverage: docs/LOCALE_COVERAGE.json.
+import msStrings from '../locales/ms.json';
 
 // E7 (full-UI i18n, increment 1) — a lightweight, dependency-free translation layer. Strings are keyed;
 // each language provides what it has, and ANYTHING missing falls back to English (honest: partial coverage
@@ -45,6 +49,12 @@ const en: Dict = {
   'home.myWork': 'My Work',
   'home.organism': 'Living Organism',
   'home.openOrganism': 'Open Organism',
+  //  G48 (W1902, W1910) - the administrator's moderation queue and counts
+  'moderation.title': 'Moderation queue',
+  'moderation.empty': 'No case or appeal waits for you.',
+  'moderation.decide': 'Decide',
+  'counts.title': 'Counts',
+  'counts.tooFew': 'too few to show',
 };
 
 const ar: Dict = {
@@ -346,7 +356,10 @@ const ur: Dict = {
   'domains.six': 'چھ شعبے', 'domains.browseAll': 'سب دیکھیں', 'domains.tools': 'اوزار', 'domains.open': 'کھولیں',
 };
 
-const DICTS: Record<string, Dict> = { en, ar, fr, es, ur };
+//  G48 (W1904) - a locale kept as a file is offered only once its file holds a string (P3.6 clause 3: a language that
+//  changes nothing is not offered); every string it does not hold is shown in English.
+const ms: Dict = msStrings as Dict;
+const DICTS: Record<string, Dict> = { en, ar, fr, es, ur, ...(Object.keys(ms).length ? { ms } : {}) };
 
 /**
  * W370 — apply the user's language + text direction to the DOCUMENT.

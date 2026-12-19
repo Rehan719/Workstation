@@ -13,7 +13,11 @@ video only when the person turns it on; media goes browser to browser on the pla
 candidates only (the live core refuses any other) and no relay (RELAY_EMPTY). The room's key is ("org-meeting",
 "{vsb_id}/{meeting_id}"). Peers are opaque ids: no answer names an account. The connectivity counts of each session are
 written to the meeting's record store (agentic_core/org/meeting_store.py record_session) as counts, no person named.
-Screen share and a whiteboard are W1917's to build; they are not built here, and the page says so.
+Screen share and the whiteboard (FU-2718, merged round G52): W1917 built them once, on the live core
+(agentic_core/live/screen.py, whiteboard.py), with one set of routes (agentic_core/live/share_routes.py); the
+organisation's meeting reuses them behind this same gate chain (api/org.py mounts them with shared() below), host
+candidates only and no relay, and the page reuses W1917's own components. Each room carries its entity's scope, so the
+core refuses a join from any other entity (rooms.MIXED).
 """
 from __future__ import annotations
 
@@ -22,12 +26,28 @@ from typing import Any, Dict
 from agentic_core.live import rooms
 
 DOMAIN = "org-meeting"
-SCREEN_SHARE = "screen share and the whiteboard are not built yet (W1917 builds them; this page reuses them then)"
+SCREEN_SHARE = ("screen share and the whiteboard: the people in this meeting only, browser to browser on the platform's own "
+                "network (host candidates only, no relay); nothing is recorded")
 CANCELLED = "This meeting was cancelled, so it is not joined. Nothing was joined."
 
 
 def key(vsb_id: str, meeting_id: str):
     return (DOMAIN, f"{vsb_id}/{meeting_id}")
+
+
+def scope(vsb_id: str) -> str:
+    return f"entity:{vsb_id}"
+
+
+def shared(request: Any, user: Any):
+    """FU-2718 (G52) - the gate of the screen share and whiteboard routes (agentic_core/live/share_routes.py): the
+    organisation's channels' gate, the meeting's own readers and the live sessions' hold H15 (api/org.py _live), then
+    the meeting's room. The organiser leads (a new whiteboard page); no text check beyond the core's."""
+    from agentic_core.api import org as _org
+    from agentic_core.live.share_routes import Room
+    p = request.path_params
+    vid, u, me, here, m = _org._live(p.get("vsb_id"), p.get("meeting_id"), user)
+    return Room(key=key(vid, m["meeting_id"]), account=me, leads=me == m.get("organiser"))
 
 
 def join(vsb_id: str, m: Dict[str, Any], me: str, user: Any) -> Dict[str, Any]:
@@ -36,7 +56,7 @@ def join(vsb_id: str, m: Dict[str, Any], me: str, user: Any) -> Dict[str, Any]:
     if m.get("state") == "cancelled":
         raise rooms.Refused(409, CANCELLED)
     out = rooms.join(key(vsb_id, m["meeting_id"]), me, kind="ai" if is_ai(user) else "person",
-                     child=bool(isinstance(user, dict) and _core.is_child_account(user)))
+                     child=bool(isinstance(user, dict) and _core.is_child_account(user)), scope=scope(vsb_id))
     return {**out, "audio_first": True, "video": "optional: the person turns it on", "screen_share": SCREEN_SHARE}
 
 

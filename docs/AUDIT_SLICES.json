@@ -160,7 +160,10 @@
     "agentic_core.religious_domain.sourced_search",
     "agentic_core.religious_domain.reflection.routes",
     "agentic_core.api.qep_identity",
-    "agentic_core.integrations.lti_launch"
+    "agentic_core.api.qep_moderation",
+    "agentic_core.integrations.lti_launch",
+    "agentic_core.api.qep_teaching",
+    "agentic_core.live.share_routes"
    ],
    "pages": []
   },

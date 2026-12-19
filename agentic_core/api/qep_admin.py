@@ -289,6 +289,41 @@ async def console_identity(user: dict | None = Depends(require_console_admin)) -
                       "commands on the machine; nothing here names, makes or removes either.")}
 
 
+@router.get("/moderation")
+async def console_moderation(user: dict | None = Depends(require_console_admin)) -> Dict[str, Any]:
+    """G48 (W1902, P6.2 clause 2) - the roster of named moderators and how many cases, appeals and takedowns stand (no
+    case's words). Reads only: a moderator is rostered by the Owner's own command on the machine, never here; the Owner,
+    rostered, decides from the moderation queue under their own name."""
+    from agentic_core.religious_domain import moderation as _mo48
+    if user is None:
+        return {"auth_enabled": False, "moderation": None, "said": SIGN_IN_OFF}
+    if not isinstance(user, dict):
+        raise HTTPException(status_code=403, detail=NOT_AN_ADMIN)
+    try:
+        summary = _mo48.admin_summary()
+    except _mo48.Refusal as r:
+        raise HTTPException(status_code=r.status, detail=r.detail)
+    return {**_console_said(user), "moderation": summary,
+            "you_moderate": _mo48.moderator_of(user) is not None}
+
+
+@router.get("/counts")
+async def console_counts(user: dict | None = Depends(require_console_admin)) -> Dict[str, Any]:
+    """G48 (W1910, P6.5 clause 4) - the platform's counts: people who gave permission to be counted, never fewer than
+    the minimum group size, review and demo accounts, children, testers and administrators never counted; no count
+    names or ranks anyone and nothing here trains a model (religious_domain/counts.py)."""
+    from agentic_core.religious_domain import circle as _ci48, counts as _co48, institutions as _in48
+    if user is None:
+        return {"auth_enabled": False, "counts": None, "said": SIGN_IN_OFF}
+    if not isinstance(user, dict):
+        raise HTTPException(status_code=403, detail=NOT_AN_ADMIN)
+    try:
+        got = _co48.platform_counts()
+    except (_co48.Refusal, _ci48.Refusal, _in48.Refusal) as r:
+        raise HTTPException(status_code=r.status, detail=r.detail)
+    return {**_console_said(user), "counts": got}
+
+
 @router.get("/settings")
 async def console_settings(user: dict | None = Depends(require_console_admin)) -> Dict[str, Any]:
     """The platform's settings: a fixed list of keys, each with its value (None when not set)."""

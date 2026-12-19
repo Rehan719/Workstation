@@ -1848,6 +1848,10 @@ async def native_complete(req: CompleteRequest):
 class SwarmStage(BaseModel):
     role: str
     instruction: str
+    #  W3408 (Owner sitting part A, AE08) - the owned resource a stage asks for (auto | native | local | ollama:<name> |
+    #  local:<name>), as the orchestrator's swarm reads it (W282). It was not a field here, so a stage's choice was dropped
+    #  in silence and the trace never said what was asked against what served (requested_model, W509)
+    model: str = "auto"
 
 
 class SwarmRequest(BaseModel):
@@ -1860,7 +1864,8 @@ class SwarmRequest(BaseModel):
 @router.post("/swarm")
 @_states_level("/swarm")
 async def native_swarm(req: SwarmRequest):
-    stages: List[Dict[str, str]] = [{"role": s.role, "instruction": s.instruction} for s in req.stages]
+    stages: List[Dict[str, str]] = [{"role": s.role, "instruction": s.instruction, "model": s.model}   # W3408
+                                    for s in req.stages]
     #  W674 (P3.31 clause 6) - THE STAGE CEILING APPLIES HERE TOO. It was enforced where a composition or a
     #  saved cascade runs and not on this console, which runs whatever list it is sent. Refused before the
     #  gate and before any model is asked; nothing is truncated.

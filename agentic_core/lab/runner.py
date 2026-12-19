@@ -72,6 +72,27 @@ def refusals(root: pathlib.Path, defn: Dict[str, Any], worker: Optional[Callable
         raise Refused("an experiment's data is synthetic: no copy of a person's records is run")
 
 
+#  W3408 (Owner sitting part A, 19 Dec 2026: AE02 on the slot arm, "TimeoutError: timed out") - AN ENVIRONMENT'S
+#  REQUEST WAITS AS LONG AS ITS CASE ALLOWS. The arm's transport was made with tester_sandbox's default of 60 seconds,
+#  so a case capped at 120 (caps.seconds, docs/AGENT_ENVIRONMENTS.json) was cut off at half its own cap. An arm named by
+#  no environment (an experiment's arm) keeps the transport's default.
+TRANSPORT_SECONDS = 60.0
+
+
+def case_seconds(arm: str) -> float:
+    from agentic_core.lab import fixtures
+    try:
+        envs = fixtures.environments()
+    except Exception:                                       # noqa: BLE001 - an unread set changes no wait
+        return TRANSPORT_SECONDS
+    for e in envs:
+        if e.get("id") == arm:
+            s = (e.get("caps") or {}).get("seconds")
+            if isinstance(s, (int, float)) and not isinstance(s, bool) and s > 0:
+                return float(s)
+    return TRANSPORT_SECONDS
+
+
 def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: bool = False,
                   model_tag: Optional[str] = None) -> Dict[str, Any]:
     #  W1251 - loaded through registers._script, the one loader of a script by path (the image does not hold it:
@@ -101,7 +122,7 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
                     os.environ.pop("OLLAMA_MODEL", None)
                 else:
                     os.environ["OLLAMA_MODEL"] = prior
-        send = ts.http_transport()
+        send = ts.http_transport(timeout=case_seconds(arm))     # W3408 - the case's own cap, not the transport's
         base = f"http://127.0.0.1:{port}"
         try:
             signed = _bearer(ts.sign_in(send, base, ARM_PERSON, person))

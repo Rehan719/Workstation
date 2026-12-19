@@ -493,6 +493,31 @@ KINDS["circle_id"] = (DRIVEN, "a teacher's own circle (G46, W1901): another teac
 KINDS["institution_id"] = (DRIVEN, "an institution's own space (G46, W1901): a person who is neither its administrator "
                                    "nor its member, another institution's administrator among them, reads and changes "
                                    "none of it, answered as an id that names no institution")
+#  G48 (W1902, P6.2 clause 2) - moderation's cases, decisions and appeals: a case is acted on only by its own named
+#  moderator, a decision appealed only by its reporter or subject, an appeal decided only by its own (different)
+#  moderator; anyone else is answered as for an id that names nothing (test_g48_administration's test_w1902_)
+_MOD48 = ("moderation (G48, W1902): {what}; any other account is answered as for an id that names nothing, and a "
+          "caller not on the roster is refused before anything is read")
+ROUTE_CLASS[("POST", "/api/v1/qep/moderation/cases/{case_id}/decision")] = (
+    DRIVEN, _MOD48.format(what="a case is decided only by the named moderator it was given to"), "moderation_case_id")
+ROUTE_CLASS[("POST", "/api/v1/qep/moderation/decisions/{decision_id}/appeal")] = (
+    DRIVEN, _MOD48.format(what="a decision is appealed only by its case's reporter or subject"), "moderation_decision_id")
+ROUTE_CLASS[("POST", "/api/v1/qep/moderation/appeals/{appeal_id}/decision")] = (
+    DRIVEN, _MOD48.format(what="an appeal is decided only by the different moderator it was given to"),
+    "moderation_appeal_id")
+#  G48 (W1904, P6.2 clause 5) - the translator workflow: a locale is one of a fixed list; a proposal is reviewed only by
+#  the locale's named reviewer (never its translator)
+_TR48 = "a locale of the translator workflow's fixed list (religious_domain/translations.py LOCALES; G48, W1904)"
+ROUTE_CLASS[("GET", "/api/v1/qep/translations/{locale}/work")] = (CATALOGUE, _TR48, "locale")
+ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals")] = (CATALOGUE, _TR48, "locale")
+ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals/{proposal_id}/review")] = (
+    DRIVEN, "a proposal is reviewed only by its locale's named reviewer, never its translator; anyone else is refused "
+            "before it is read (G48, W1904)", "translation_proposal_id")
+#  G52 (W1916, W1917; P6.8) - a live teaching session: anyone who is neither its teacher nor one of its learners, another
+#  session's people among them, reads and changes none of it, answered as an id that names no session (test_g52_)
+KINDS["teaching_id"] = (DRIVEN, "a live teaching session (G52, W1916): anyone who is neither its teacher nor one of "
+                                "its learners reads, joins and changes none of it (its room, board, screen, lines, "
+                                "materials, breakouts or records), answered as an id that names no session")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

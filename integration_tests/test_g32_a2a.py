@@ -61,7 +61,9 @@ def g32(monkeypatch, tmp_path):
     from agentic_core.organism import jobs as J
     from agentic_core.science import egress as E
     (tmp_path / "data").mkdir(exist_ok=True)
-    monkeypatch.setattr(config, "data_path", lambda *parts: (tmp_path / "data").joinpath(*parts))
+    #  the data root moved in place (undone with the test), never config.data_path replaced: a module first
+    #  imported under a replaced data_path keeps it (PR 486's CI: ops.mode kept G34's, w2015 read it)
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str((tmp_path / "data")))
     monkeypatch.setattr(A, "store_path", lambda: tmp_path / "g32_approvals.json")
     monkeypatch.setattr(J, "jobs_dir", lambda: tmp_path / "g32_jobs")
     (tmp_path / "g32_jobs").mkdir()
