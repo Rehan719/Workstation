@@ -348,6 +348,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - At the first deploy, restoring the data disk once from its snapshot, watching (FU-1288).
     As you ruled on 2026-11-27, it is made after W1235 (the graceful shutdown) is deployed, at a quiet hour.
     As you ruled on 2026-11-28 (decision 14, W1696): a small item, at the first deploy.
+  - At the first deploy, filing the record of the 27 lessons you ratified on 2026-11-22 on the server's store, which
+    holds Change Control (FU-1907; your ruling of 2026-12-18, item 3). The request is already built and passes the
+    route's own checks.
   - At the first deploy, setting the admin password on the release machine and switching sign-in on in its own
     settings (P4.1; the setting W1191 adds), so that it answers from its first boot with its domain, HTTPS and
     sign-in on; the password and the signing secret stay on the machine, never in the repository. Since W1191 the

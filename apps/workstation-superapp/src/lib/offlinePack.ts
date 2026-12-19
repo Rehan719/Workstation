@@ -128,3 +128,26 @@ export function forgetOwnRecord(): Promise<boolean> {
     req.onblocked = () => resolve(false);
   });
 }
+
+/** G47 (W1903, P6.2 clause 6) - BACKGROUND SYNC OF THE LEARNER'S OWN FACTS. While an offline copy is kept, when this
+ *  browser comes back online, `read` (the learner's own progress route, for the account signed in) is asked again and
+ *  its answer kept, encrypted, for that same account (keepOwnRecord). Only the learner's own record is synced, and only
+ *  towards the device: nothing is ever sent from the device and no change is queued to send later. The editions the
+ *  worker keeps are the ones whose register row allows device storage (public/sw.js TEXT_EDITIONS, checked against the
+ *  server's list by test_w1903_). Returns the function that stops listening. */
+export function syncOwnRecordWhenOnline(uid: string, read: () => Promise<unknown | null>, synced?: (at: string) => void): () => void {
+  if (typeof window === 'undefined') return () => undefined;
+  const run = async () => {
+    try {
+      if (!(await offlineKept())) return;
+      const record = await read();
+      if (record === null || record === undefined) return;
+      await keepOwnRecord(uid, record);
+      synced?.(new Date().toISOString());
+    } catch (e) {
+      console.warn('background sync did not keep your record this time; the copy kept before stays', e);
+    }
+  };
+  window.addEventListener('online', run);
+  return () => window.removeEventListener('online', run);
+}

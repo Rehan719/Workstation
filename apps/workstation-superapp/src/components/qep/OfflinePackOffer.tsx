@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { errorMessage } from '../../lib/api';
-import { forgetOwnRecord, keepForOffline, keepOwnRecord, offlineKept, offlineSupported, readOwnRecord, removeOfflineCopy } from '../../lib/offlinePack';
+import { apiJson, errorMessage } from '../../lib/api';
+import { forgetOwnRecord, keepForOffline, keepOwnRecord, offlineKept, offlineSupported, readOwnRecord, removeOfflineCopy, syncOwnRecordWhenOnline } from '../../lib/offlinePack';
 
 //  W1776 (merged round M29; P5.17) - THE OFFER, on the Quran platform's studio only (hold H27). "Keep the
 //  text for offline use" registers the worker that keeps the licensed text (lib/offlinePack.ts, public/sw.js); with the
@@ -25,6 +25,13 @@ export const OfflinePackOffer: React.FC<{
     if (optedIn === false) { void forgetOwnRecord(); return; }     // the opt-in does not stand: nothing is kept
     if (optedIn === true && progress && !copyAt) keepOwnRecord(uid, progress).catch(e => setMsg(`Your record was not kept for offline reading: ${errorMessage(e)}`));
   }, [kept, uid, optedIn, progress, copyAt]);
+  //  G47 (W1903, P6.2 clause 6) - background sync: back online, the learner's own record is read again and kept,
+  //  encrypted, for this account only, while the copy is kept and the opt-in stands; nothing is sent from the device
+  useEffect(() => {
+    if (!kept || !uid || optedIn !== true) return undefined;
+    return syncOwnRecordWhenOnline(uid, () => apiJson(`/api/v1/qep/hifz/progress/${encodeURIComponent(uid)}`),
+      at => { setCopyAt(''); setMsg(`Back online: your own record was read again and kept on this device at ${at}.`); });
+  }, [kept, uid, optedIn]);
   //  the progress could not be read (offline): the kept copy, if it is this account's, read-only. Offline the opt-in
   //  cannot be asked (null): the copy was kept only under it, and is read; an opt-in known withdrawn reads nothing
   useEffect(() => {

@@ -1,0 +1,144 @@
+{
+ "about": "A2A 1.0 conformance (W3312, AP-13, P17.13; merged round G32), written by scripts/a2a_conformance.py render. The SDK legs are recorded only from the a2a-sdk's own environment, which the Owner's sitting installs (FU-2768; pinned at Sitting 1); until a round runs them from there (FU-2874) each reads \"not recorded (the Owner's step)\". The stand-in legs are a hand-written stand-in for the a2a-sdk samples (integration_tests/fixtures/a2a_ref/), NOT the SDK; driven in-process by the guard. A stand-in pass is not an SDK pass.",
+ "protocol": "A2A",
+ "version": "1.0",
+ "sdk": {
+  "package": "a2a-sdk==1.4.1",
+  "environment": "locks/worker/a2a.txt",
+  "state": "present",
+  "installed_in_the_product": false
+ },
+ "tck": {
+  "result": "not run: needs the network",
+  "why": "the A2A TCK fetches what it runs; nothing here reaches the network"
+ },
+ "nothing_outbound": "every leg runs in-process or on the loopback literals; the guard's socket spy fails any connection",
+ "directions": [
+  {
+   "id": "sdk_client_against_our_server",
+   "what": "the SDK's sample client against this platform's A2A server (on the listener, A2A_LISTEN on in the test only)",
+   "cases": [
+    {
+     "case": "send",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "stream",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "get",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "list",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "cancel",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "resubscribe",
+     "minimum": false,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    }
+   ]
+  },
+  {
+   "id": "our_client_against_sdk_server",
+   "what": "this platform's A2A client (through G19's PeerSender, to the loopback only through the tests' constructor) against the SDK's sample server",
+   "cases": [
+    {
+     "case": "send",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "stream",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "get",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "list",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "cancel",
+     "minimum": true,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    },
+    {
+     "case": "resubscribe",
+     "minimum": false,
+     "sdk": "not recorded (the Owner's step)",
+     "stand_in": "passed",
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+    }
+   ]
+  }
+ ],
+ "deviations": [
+  {
+   "what": "method names",
+   "reason": "The wire uses A2A 1.0's JSON-RPC names (SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask, CreateTaskPushNotificationConfig); message/send and the rest are this platform's operation names (a peer's methods, its trust and a delegation's scope)."
+  },
+  {
+   "what": "refusal code",
+   "reason": "A refusal by the one admission order answers -32050 (JSON-RPC's implementation-defined range) with the HTTP status (401, 403, 409, 429, 503): A2A names no code for it."
+  },
+  {
+   "what": "tasks wait for a person",
+   "reason": "Every task a peer sends waits for a person's decision (decision C6), so send answers a SUBMITTED task and a stream ends at the log's end; a sample that expects work done at once reads this as a deviation, by design."
+  },
+  {
+   "what": "stream events",
+   "reason": "Each server-sent event carries an id; a stream's events are {task}, {statusUpdate} and {artifactUpdate}; resubscribe reads the SSE Last-Event-ID header and answers the events after it."
+  },
+  {
+   "what": "push configuration",
+   "reason": "CreateTaskPushNotificationConfig is read as {taskId, pushNotificationConfig {url}}; the key is made by this platform and answered once as authentication {scheme ws-hmac-sha256, credentials}; a URL other than the peer row's own loopback endpoint is refused; the read, list and delete methods are not served (UnsupportedOperation)."
+  },
+  {
+   "what": "client signature",
+   "reason": "This platform's client does not sign its requests (the instance key is AP-12's); its server requires the peer signature of every caller (G13), so an unsigned sample client is refused 401 there."
+  },
+  {
+   "what": "redirects",
+   "reason": "Every redirect a peer answers is refused, on the peer row's own endpoint or off it (FU-2842)."
+  }
+ ]
+}

@@ -1882,9 +1882,10 @@
   },
   "integration_tests/fixtures/a2a_schema_standin.json": {
    "written_by": [
+    "W3309",
     "W3306"
    ],
-   "how": "Not captured: a TEST STAND-IN for the vendored A2A 1.0 schema, written by hand from the published shapes for merged round G26's guard, which hands it to versions.schema() by monkeypatch only; it is not the vendored file (the Owner's sitting (1) vendors that) and there is nothing to capture."
+   "how": "Not captured: a TEST STAND-IN for the vendored A2A 1.0 schema, written by hand from the published shapes for merged round G26's guard, which hands it to versions.schema() by monkeypatch only (merged round G32 added the stream's update events and the push configuration, by hand, for test_g32_a2a.py); it is not the vendored file (the Owner's sitting (1) vendors that) and there is nothing to capture."
   },
   "integration_tests/fixtures/guidance_sample_w1807.json": {
    "written_by": [

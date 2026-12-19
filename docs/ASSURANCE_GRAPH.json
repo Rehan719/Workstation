@@ -1507,6 +1507,8 @@
     "test_w2600_",
     "test_w2805_",
     "test_w2822_",
+    "test_w2912_",
+    "test_w2917_",
     "test_w3008_",
     "test_w3016_",
     "test_w3018_",
@@ -1535,10 +1537,11 @@
    "done_by": null,
    "guards": [
     "test_w1900_",
+    "test_w1903_",
     "test_w1949_",
     "test_w2205_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P6.3",
@@ -1622,6 +1625,8 @@
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w943_",
+    "test_w1920_",
     "test_w1949_",
     "test_w1958_"
    ],
@@ -1716,6 +1721,7 @@
    "done_by": null,
    "guards": [
     "test_w1717_",
+    "test_w1920_",
     "test_w1949_",
     "test_w1950_",
     "test_w1958_",
@@ -2431,7 +2437,7 @@
     "test_w2316_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P10.19",
@@ -2549,6 +2555,8 @@
     "test_w1687_",
     "test_w1750_",
     "test_w1776_",
+    "test_w1903_",
+    "test_w1920_",
     "test_w2401_",
     "test_w2600_"
    ],
@@ -2560,6 +2568,7 @@
    "done_by": null,
    "guards": [
     "test_w1776_",
+    "test_w1903_",
     "test_w2402_",
     "test_w2600_"
    ],
@@ -2696,6 +2705,7 @@
    "done_by": null,
    "guards": [
     "test_w1826_",
+    "test_w1920_",
     "test_w1957_",
     "test_w1958_",
     "test_w2600_"
@@ -2795,7 +2805,7 @@
     "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P12.7",
@@ -2823,7 +2833,7 @@
   {
    "id": "P12.9",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W3407",
    "guards": [
     "test_w2502_",
     "test_w2509_",
@@ -3166,6 +3176,7 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2912_",
     "test_w3024_"
    ],
    "open_rows": 3
@@ -3175,6 +3186,7 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2917_",
     "test_w3024_"
    ],
    "open_rows": 1
@@ -3182,11 +3194,12 @@
   {
    "id": "P14.11",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2912",
    "guards": [
+    "test_w2912_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.12",
@@ -3214,7 +3227,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P14.15",
@@ -3230,9 +3243,10 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P14.17",
@@ -3943,20 +3957,22 @@
   {
    "id": "P17.9",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3308",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3308_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.10",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3309",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3309_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P17.11",
@@ -3974,16 +3990,17 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.13",
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3312_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P17.14",
@@ -3992,7 +4009,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P17.15",
@@ -4029,7 +4046,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.19",
@@ -4072,12 +4089,13 @@
   {
    "id": "P17.23",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3323",
    "guards": [
     "test_w2909_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3323_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.25",
@@ -4088,7 +4106,7 @@
     "test_w3200_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.26",
@@ -4199,7 +4217,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.38",
@@ -4208,7 +4226,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P17.39",
@@ -4383,7 +4401,7 @@
   },
   {
    "id": "H17",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4614,10 +4632,22 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H56",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H57",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 55,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 57,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4728,7 +4758,7 @@
   },
   {
    "id": "platform",
-   "routes": 40,
+   "routes": 41,
    "pages": 23
   },
   {
@@ -4738,7 +4768,7 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "routes": 42,
+   "routes": 51,
    "pages": 7
   },
   {
@@ -4768,7 +4798,7 @@
   }
  ],
  "census": {
-  "routes": 1101,
+  "routes": 1111,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4776,10 +4806,10 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 55,
+   "hold": 57,
    "layer": 7,
-   "library": 591,
-   "mcp_projection": 7,
+   "library": 594,
+   "mcp_projection": 11,
    "mcp_server_row": 9,
    "mcp_tool": 9,
    "outside_service": 2,
@@ -4788,10 +4818,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1101,
-   "route_group": 130,
+   "route": 1111,
+   "route_group": 131,
    "step": 29,
-   "store": 246,
+   "store": 250,
    "volume": 1
   }
  },
@@ -4806,10 +4836,10 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 28,
+   "boundaries": 30,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 9
+   "partitions_planned": 10
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
@@ -4818,8 +4848,9 @@
   }
  },
  "retention": {
-  "rows": 246,
+  "rows": 250,
   "erasure_hooks": [
+   "child_facts.json",
    "commissions.json",
    "economy_funding",
    "economy_obligations",

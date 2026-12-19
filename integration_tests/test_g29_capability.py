@@ -408,9 +408,12 @@ def test_w3008_the_capability_attacks_are_a_census_p15_holds_the_audit_and_its_c
     #  after launch. The key P15 names P15.1-P15.14 and P15.16-P15.19; P15.18 and P15.19 hold the audit by their
     #  briefs placed before it (AUDIT_GATE_PARTS), never by their after-launch briefs
     assert pf.AUDIT_GATE_ITEMS["P15"] == tuple(f"P15.{n}" for n in range(1, 20) if n != 15)
-    assert pf.AUDIT_GATE_PARTS == {"P15.18": ("W3016", "W3018", "W3019"), "P15.19": ("W3020",)}
-    assert pf.AFTER_LAUNCH_BRIEFS == {"P15.15": ("W3013",), "P15.18": ("W3017",),
-                                      "P15.19": ("W3021", "W3022", "W3023")}
+    #  CHANGED ON PURPOSE (merged round G34): the tables gain P14.10's briefs (W2917 before the audit; W2910, W2911 and
+    #  W2916 after launch); the P15 rows are as G29 left them
+    p15 = lambda d: {k: v for k, v in d.items() if k.startswith("P15.")}             # noqa: E731
+    assert p15(pf.AUDIT_GATE_PARTS) == {"P15.18": ("W3016", "W3018", "W3019"), "P15.19": ("W3020",)}
+    assert p15(pf.AFTER_LAUNCH_BRIEFS) == {"P15.15": ("W3013",), "P15.18": ("W3017",),
+                                           "P15.19": ("W3021", "W3022", "W3023")}
     fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     opened = re.sub(r"\n P15\.10 ✅ DONE W\d+ ", "\n P15.10 ", fable)
     got = {x.split(" ", 1)[0] for x in pf.audit_gate_refusals(opened, {"items": []}) if x.startswith("P15.")}
@@ -430,7 +433,8 @@ def test_w3008_the_capability_attacks_are_a_census_p15_holds_the_audit_and_its_c
         assert set(before) | set(after) == set(re.findall(r"\bW\d{4}\b", para(slot, "ROUNDS"))), slot
         when = para(slot, "WHEN")
         assert "never hold" in when and "after launch" in when and all(w in when for w in after), (slot, when)
-        assert all(w in when for w in before) and (slot in pf.AUDIT_GATE_ITEMS["P15"]) == bool(before), (slot, when)
+        assert all(w in when for w in before) and (slot in pf.AUDIT_GATE_ITEMS[slot.split(".")[0]]) == bool(before), (
+            slot, when)
     assert para("P15.15", "WHEN").startswith("after launch")
     assert "P15.15" not in got and "P15.15" in pf.ORDERED_AFTER_AUDIT["P5.22"]
     assert "P15.15" not in pf.ORDERED_AFTER_ITEMS["P5.22"]

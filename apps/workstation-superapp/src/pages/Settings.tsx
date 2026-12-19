@@ -17,6 +17,7 @@ import NotificationPreferences from '../components/NotificationPreferences';   /
 import SecurityPanel from '../components/SecurityPanel';   // W1900 - a second factor, and sign out everywhere
 import LearnerDeviceSettings from '../components/qep/LearnerDeviceSettings';   // W1776 (M29) - contrast and a reminder (hold H27)
 import LearningGoalSetting from '../components/qep/LearningGoalSetting';   // W1906 (P6.3) - the stated goal (held)
+import StatedSettings from '../components/StatedSettings';   // G47 (W1903, P6.2 clause 4) - settings from what is stated (held)
 import { useIdentity } from '../lib/useIdentity';   // W2407 first-impression pass: who is signed in
 import { seesAdminPages } from '../lib/roles';
 import {
@@ -269,6 +270,8 @@ export const Settings: React.FC = () => {
         <LearnerDeviceSettings prefs={prefs} update={update} />
         {/* W1906 (P6.3 clause 5) - the learner's stated goal, from a fixed list, saved with the preferences below */}
         <LearningGoalSetting prefs={prefs} update={update} />
+        {/* G47 (W1903, P6.2 clause 4) - settings worked out from the four things the adult states, held (H57) */}
+        <StatedSettings prefs={prefs} update={update} />
 
         <div className="flex items-center gap-3 flex-wrap">
           <Button type="button" onClick={save} className="bg-aura text-sovereign flex items-center gap-2 text-xs">

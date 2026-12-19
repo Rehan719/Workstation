@@ -26,7 +26,8 @@ question and one ruling question, the sourced search with one fixed query); 7 Se
 Each stop shows a large caption laid over the page (put there by this script and taken away after; no page of the
 app is changed), scrolls gently to what it shows and outlines it, and waits. A stop that fails (the page does not
 load, the seed is missing) says "Skipping this part" and the walk-through goes on. At the end one line says how many
-stops were shown and how many were skipped, naming no one.
+stops were reached: how many were shown in full, how many were passed by a key before their time was up, and how
+many were skipped, naming no one.
 
 WHAT IT NEVER DOES: it never signs in and never types a password (a password field is refused); it opens no page
 outside 127.0.0.1 (every request for another host is stopped in the browser) and none of the administrator's,
@@ -750,6 +751,7 @@ def run_stops(pilot: Pilot, start: int, loop: bool, out=None) -> dict:
     stopped answering ends the walk instead of failing every stop after it."""
     out = {} if out is None else out
     shown, skipped = out.setdefault("shown", set()), out.setdefault("skipped", set())
+    passed = out.setdefault("passed", set())                # left by a key before its time was up: not shown in full
     how = "finished"
     i = start
     while 0 <= i < len(STOPS):
@@ -760,7 +762,7 @@ def run_stops(pilot: Pilot, start: int, loop: bool, out=None) -> dict:
             getattr(pilot, f"stop_{stop['n']}")(stop["seconds"])
             shown.add(stop["n"])
         except Jump as j:
-            shown.add(stop["n"])
+            passed.add(stop["n"])
             if str(j) == "end":
                 how = "ended with Esc"
                 break
@@ -792,12 +794,22 @@ def run_stops(pilot: Pilot, start: int, loop: bool, out=None) -> dict:
             i = 0
     pilot.uncaption()
     out["how"] = how
-    return {"shown": sorted(shown), "skipped": sorted(skipped - shown), "how": how}
+    return _counts(shown, passed, skipped, how)
+
+
+def _counts(shown, passed, skipped, how) -> dict:
+    """Each stop counted once: shown in full outranks passed by a key, which outranks skipped (a stop met twice, with
+    Left arrow or --loop, counts as the best it was)."""
+    shown, passed, skipped = set(shown), set(passed), set(skipped)
+    return {"shown": sorted(shown), "passed": sorted(passed - shown), "skipped": sorted(skipped - shown - passed),
+            "how": how}
 
 
 def summary(out: dict) -> str:
-    sk = out["skipped"]
-    return (f"demo autopilot: {len(out['shown'])} of {len(STOPS)} stops shown, {len(sk)} skipped"
+    shown, passed, sk = out["shown"], out.get("passed", []), out["skipped"]
+    reached = len(set(shown) | set(passed) | set(sk))
+    return (f"demo autopilot: {reached} of {len(STOPS)} stops reached: {len(shown)} shown in full, "
+            f"{len(passed)} passed by key, {len(sk)} skipped"
             + (f" (stop {', '.join(str(n) for n in sk)})" if sk else "") + f"; {out['how']}")
 
 
@@ -907,9 +919,8 @@ def main(argv=None) -> int:
     except Exception as exc:                                # noqa: BLE001 - review 1: the browser or its driver went
         progress["how"] = f"the browser stopped ({exc.__class__.__name__})"        # away mid-walk
     if out is None:
-        out = {"shown": sorted(progress.get("shown", ())),
-               "skipped": sorted(set(progress.get("skipped", ())) - set(progress.get("shown", ()))),
-               "how": progress.get("how", "stopped")}
+        out = _counts(progress.get("shown", ()), progress.get("passed", ()), progress.get("skipped", ()),
+                      progress.get("how", "stopped"))
     print(summary(out), flush=True)
     return 0
 

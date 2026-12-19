@@ -40,6 +40,13 @@ then at EXECUTION: revalidate() (the perimeter's HEAD, the peer, the delegation 
 must be the peer admitted: a step admitted for peer A never runs with peer B's credential or scope), the step, and
 evidence() (one UEG fact: ids and digests only).
 
+G34 (W3323, AP-24, P17.23) - THE ACP AGENT'S FACE OVER STDIO (STDIO_FACE): an editor's reads and proposals through
+agentic_core/interop/acp_agent/ are admitted by this same order, ingress "stdio": the HEAD; the ACP agent's own switch
+ACP_AGENT exactly "true"; the editor a current peer on the one list, listed for ACP_CLIENT (read from the ledger, as a
+listener's caller is); its trust scoped by a person to ACP_CLIENT and that very operation; the entity in its listed
+scope; the data class peer_material. A face op only READS (MCP-A03's projections) or PROPOSES (MCP-A03's propose tool,
+which saves and runs nothing): no delegation is taken, no job is enqueued, nothing acts.
+
 Nothing here listens, connects, launches or reaches a model; nothing here approves anything."""
 from __future__ import annotations
 
@@ -73,9 +80,24 @@ INTEROP = "INTEROP"
 #  HEAD, the listener's switch, the peer, its scoped trust, the entity, the data class (peer_material), and for a new
 #  proposal the queues and the idempotency key; the delegation, clearance and budget steps are the ACT's, admitted
 #  again through this whole order with the person's delegation when the person decides (interop/a2a/tasks.take_up)
+#  G32 (W3309, P17.10): tasks/resubscribe reads the peer's own task's events again; push/set records a push
+#  configuration for the peer's own task (A2A_PUSH off; only the peer row's own loopback endpoint); push/receive takes a
+#  peer's signed push to this platform as peer_material. None of them runs anything or sends anything: a push this
+#  platform sends is an outbound act (push/send) with a person's delegation like every other
 PROPOSALS: Dict[str, Tuple[str, ...]] = {"A2A": ("message/send", "message/stream", "tasks/get", "tasks/list",
-                                                 "tasks/cancel")}
+                                                 "tasks/cancel", "tasks/resubscribe", "push/set", "push/receive")}
 PROPOSE_NEW = ("message/send", "message/stream")
+#  G34 (W3323, P17.23): the ACP agent's face over stdio - an editor's reads of MCP-A03's projections and its proposals
+#  through MCP-A03's propose tool (which saves and runs nothing). Admitted through this order without a delegation; the
+#  face's own switch is ACP_AGENT (off, a protected setting)
+STDIO_FACE: Dict[str, Tuple[str, ...]] = {"ACP_CLIENT": ("acp.read", "acp.propose")}
+STDIO_SWITCH = {"ACP_CLIENT": "ACP_AGENT"}
+
+
+def stdio_face(op: Dict[str, Any]) -> bool:
+    """Whether an op is the ACP agent face's read or proposal over stdio (STDIO_FACE): admitted without a delegation,
+    acting on nothing."""
+    return op.get("ingress") == "stdio" and op.get("operation") in STDIO_FACE.get(str(op.get("protocol")), ())
 #  review 1 of G26: the proposal lane's own backpressure, read BEFORE its row is written. A proposal holds no job, so the
 #  act's queues (PER_PEER, PER_PROTOCOL: live jobs) never count it, and the task store's caps are read only after this
 #  row is written: without these, a peer's signed proposals (60 a minute at the signature's rate) each added a row to
@@ -225,17 +247,25 @@ def admit(op: Dict[str, Any]) -> Any:
             return no("ingress", f"the listener switch for {proto} is not \"true\"; the Owner sets it")
     if ingress == "outbound" and os.environ.get(OUTBOUND_SWITCH) != "true":
         return no("ingress", f"the outbound switch {OUTBOUND_SWITCH} is not \"true\"; the Owner sets it")
+    face = stdio_face(op)
+    if face and os.environ.get(STDIO_SWITCH[str(proto)]) != "true":
+        return no("ingress", f"the ACP agent's switch {STDIO_SWITCH[str(proto)]} is not \"true\"; the Owner sets it")
     done.append("ingress")
     # principal
     acct = None
     label = None
-    if ingress in ("listener", "outbound"):
+    if ingress in ("listener", "outbound") or face:
         peer_rec = peers.peer(op.get("peer_id"))
         if peer_rec is None:
             return no("principal", "no current peer by that id on the one list", 401)
         if ingress == "listener" and not peers.listener_caller(peer_rec):
             return no("principal", "that caller is not a listener's caller", 401)
-    if op.get("principal") is not None or ingress in ("internal", "stdio"):
+        if face and (not peers.listener_caller(peer_rec) or proto not in (peer_rec.get("protocols") or [])):
+            return no("principal", "that caller is not listed for the ACP agent's face", 401)
+    if face and op.get("principal") is not None:
+        return no("principal", "the ACP agent's face reads and proposes for the editor's peer only; it carries no "
+                               "principal's authority")
+    if not face and (op.get("principal") is not None or ingress in ("internal", "stdio")):
         try:
             label, acct = delegation.principal_of(op.get("principal"))
         except delegation.Refused as r:
@@ -265,6 +295,11 @@ def admit(op: Dict[str, Any]) -> Any:
     done.append("capability")
     if read_only:
         return Admitted(op=op, key=idempotency_key(op, _who(op)), digest=op.get("payload_digest"), steps=done)
+    if face:                                              # G34 (W3323) - reads and inert proposals: nothing acts
+        if op.get("data_class") != "peer_material":
+            return no("data_class", "what a peer sends in is peer_material, and is declared so")
+        return Admitted(op=op, key=idempotency_key(op, _who(op)), digest=op.get("payload_digest"),
+                        steps=done + ["data_class", "face"])
     if proposal(op):
         return _admit_proposal(op, done)
     #  idempotency's CONFLICT is answered at its first reading (S-8): a key admitted before with another request
@@ -464,7 +499,9 @@ def revalidate(adm: Any, *, presented_peer: Any = None, payload_digest: Any = No
                                   outbound=op.get("ingress") == "outbound", read_only=op.get("operation") in READ_ONLY)
         if why:
             return Refused("revalidation", why)
-    if op.get("operation") not in READ_ONLY and not proposal(op):
+    if stdio_face(op) and os.environ.get(STDIO_SWITCH.get(str(op.get("protocol")), "")) != "true":
+        return Refused("revalidation", "the ACP agent's switch is not \"true\"")
+    if op.get("operation") not in READ_ONLY and not proposal(op) and not stdio_face(op):
         why = delegation.check(op.get("delegation_id"), payload_digest=adm.digest, protocol=op.get("protocol"),
                                operation=op.get("operation"), entity=op.get("entity"),
                                data_class=op.get("data_class"),

@@ -542,6 +542,9 @@ app.include_router(qep_children_api.router, dependencies=[_Depends(_get_current_
 #  W1958 (P6.19) - child mode and the guardian's page: a made-up child's review account and its guardian only
 from agentic_core.api import child_mode as child_mode_api
 app.include_router(child_mode_api.router, dependencies=[_Depends(_get_current_user)])
+#  G47 (W1903, P6.2 clause 4) - settings from what an adult states (age band, role, skill, preference), held (H57)
+from agentic_core.api import stated_settings as stated_settings_api
+app.include_router(stated_settings_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 45. IDBO Nervous System (signal routing, reflex arcs, arousal state)
 from agentic_core.organism import nervous as nervous_api

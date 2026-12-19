@@ -265,8 +265,12 @@ def test_w3306_the_json_rpc_binding_never_runs_an_unknown_method_and_reads_no_lo
         M["mp"].setitem(SV.METHODS, name, spy)
     peer = _peer(M)
     c = _on(M)
+    #  CHANGED ON PURPOSE by G32 (W3309, 2026-12-18): SubscribeToTask and CreateTaskPushNotificationConfig are served
+    #  now (resubscribe; push, off), so with this body they are invalid params (-32602), still running nothing; the
+    #  push configuration's read and delete stay UnsupportedOperation
     for method, code in (("message/send", -32601), ("tasks/delete", -32601), ("__import__", -32601),
-                         ("SubscribeToTask", -32004), ("CreateTaskPushNotificationConfig", -32004),
+                         ("SubscribeToTask", -32602), ("CreateTaskPushNotificationConfig", -32602),
+                         ("GetTaskPushNotificationConfig", -32004), ("DeleteTaskPushNotificationConfig", -32004),
                          ("GetExtendedAgentCard", -32004)):
         r = _rpc(c, peer, method, {"message": _msg()})
         assert r.status_code == 200 and r.json()["error"]["code"] == code, (method, r.text)

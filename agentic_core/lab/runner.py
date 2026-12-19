@@ -84,9 +84,12 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
     #  reaches it. With no slot the arm is on the floor
     configuration = "local_model" if model_tag else "floor"
     ts.make(box, 0, configuration, commit=setting, seed=seed)
-    made: Dict[str, Any] = {"root": box, "code": box / "code", "data": box / "data", "marker": ts.marker(box),
+    #  Owner Sitting 1 (fault 2, AE03) - the arm's data root is the one its server reads (tester_sandbox.env:
+    #  DATA_DIR is R/box/data, made by make), so an environment's initial stores are seeded where the server reads them
+    made: Dict[str, Any] = {"root": box, "code": box / "code", "data": box / "box" / "data", "marker": ts.marker(box),
                             "_ts": ts}
     if serve:                                               # its own loopback server, from the copy, no keys
+        person = _arm_person(made["data"])                  # Owner Sitting 1 (fault 2): before the server reads it
         prior = os.environ.get("OLLAMA_MODEL")
         if model_tag:
             os.environ["OLLAMA_MODEL"] = model_tag          # read by the sandbox's env() for this one server only
@@ -99,9 +102,44 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
                 else:
                     os.environ["OLLAMA_MODEL"] = prior
         send = ts.http_transport()
-        made.update(base=f"http://127.0.0.1:{port}",
-                    transport=lambda m, u, body, headers: ts._json(send, m, u, body, headers))
+        base = f"http://127.0.0.1:{port}"
+        try:
+            signed = _bearer(ts.sign_in(send, base, ARM_PERSON, person))
+        except Exception:
+            _default_teardown(made)                         # its server is stopped and its sandbox removed
+            raise
+        made.update(base=base, transport=lambda m, u, body, headers: ts._json(send, m, u, body, headers),
+                    headers={"first": signed})
     return made
+
+
+#  Owner Sitting 1 (fault 2) - an environment's request is sent "as" its person ("first"); with no headers every
+#  request was unauthenticated (401 on every case). The person is a synthetic account written into the arm's OWN
+#  users store before its server starts, as the in-process guards write theirs (_people in test_g09_lab.py): role
+#  user, a password made at random here and held in memory only, hashed as the platform hashes (pbkdf2_sha256); it
+#  signs in through the sandbox's own /api/v1/auth/token. The store is the arm's (R/box/data/users.json): no real key,
+#  account or password is read or named, and nothing is written outside the arm's sandbox.
+ARM_PERSON = "lab-arm-first"
+
+
+def _arm_person(data: pathlib.Path) -> str:
+    import json
+    import secrets as _secrets
+    from passlib.hash import pbkdf2_sha256
+    pw = _secrets.token_urlsafe(24)
+    store = pathlib.Path(data) / "users.json"
+    if store.exists():
+        raise Refused("the arm's sandbox already holds a users store: its person is not written over it")
+    store.parent.mkdir(parents=True, exist_ok=True)
+    store.write_text(json.dumps({ARM_PERSON: {
+        "user_id": f"{ARM_PERSON}-{uuid.uuid4().hex[:12]}", "username": ARM_PERSON, "role": "user",
+        "hashed_password": pbkdf2_sha256.hash(pw), "created_at": stamp(), "api_keys": [], "synthetic": True}}),
+        encoding="utf-8", newline="\n")
+    return pw
+
+
+def _bearer(signed: Dict[str, Any]) -> Dict[str, str]:
+    return {"Authorization": f"Bearer {signed['access_token']}"}
 
 
 def _default_teardown(arm: Dict[str, Any]) -> bool:
@@ -176,6 +214,10 @@ def run_experiment(exp_id: str, root: os.PathLike, *, owner: str = record.OWNER,
                             why = v["why"] if outcome != "timeout" else f"the trial took {took:.1f}s, past its cap"
                     except Refused:
                         raise
+                    except drives.NotRun as e:
+                        #  Owner Sitting 1 (fault 1) - a drive that could not run here: "not run" with the reason,
+                        #  never "fail", and outside the denominator (record.arm_summary counts pass and fail only)
+                        outcome, why, took = "not run", str(e)[:300], time.monotonic() - t0
                     except Exception as e:                  # noqa: BLE001 - an errored trial is kept, as error
                         outcome, why, took = "error", f"{e.__class__.__name__}: {str(e)[:200]}", time.monotonic() - t0
                     arm_trials.append(_trial(exp_id, arm["arm"], arm["setting"], seed, n, outcome, why,
@@ -208,6 +250,11 @@ def calibration(defn: Dict[str, Any], arms: Dict[str, Any]) -> tuple:
     candidate in none. Other experiments are not calibration runs."""
     if not defn.get("calibrates"):
         return None, "this experiment is not a calibration run"
+    #  Owner Sitting 1 (fault 1) - a verdict is never computed from an arm with a trial that did not run
+    idle = {k: ((arms.get(k) or {}).get("counts") or {}).get("not run", 0) for k in ("baseline", "candidate_1")}
+    if any(idle.values()):
+        return None, ("not computed: " + " and ".join(f"the {k} arm has {n} trial(s) not run" for k, n in idle.items()
+                                                      if n) + " on this machine, so no calibration is read from it")
     base = (arms.get("baseline") or {}).get("counts") or {}
     cand = (arms.get("candidate_1") or {}).get("counts") or {}
     if base.get("fail", 0) >= 1 and cand.get("fail", 0) == 0 and cand.get("pass", 0) >= 1:
@@ -292,6 +339,8 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
             v = verifiers.VERIFIERS[e["verifier"]["name"]](state)
             cases.append({"environment": e["id"], "outcome": "pass" if v["verdict"] == verifiers.PASS else "fail",
                           "why": v["why"]})
+        except drives.NotRun as x:                          # Owner Sitting 1 (fault 1): not run, never fail
+            cases.append({"environment": e["id"], "outcome": "not run", "why": str(x)[:300]})
         except Exception as x:                              # noqa: BLE001 - kept as error, never as pass
             cases.append({"environment": e["id"], "outcome": "error", "why": f"{x.__class__.__name__}: {str(x)[:160]}"})
         finally:

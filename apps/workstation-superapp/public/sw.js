@@ -12,6 +12,8 @@
  */
 const PACK = 'qep-offline-pack-v1';
 //  the editions the register's Tanzil row covers, as agentic_core/religious_domain/api.py _EDITION_ROWS names them
+//  G47 (W1903, P6.2 clause 6): exactly the editions whose register rows allow device storage (api.py
+//  device_storable_editions; test_w1903_ compares the two), so the copy holds no asset whose row forbids it
 const TEXT_EDITIONS = ['quran-uthmani', 'quran-simple', 'quran-simple-enhanced'];
 //  the text routes: a surah, a verse, and the list of surahs the text is read by
 const TEXT_ROUTES = [/^\/api\/v1\/qep\/surah\/\d{1,3}$/, /^\/api\/v1\/qep\/ayah\/\d{1,3}\/\d{1,3}$/, /^\/api\/v1\/qep\/suwar$/];

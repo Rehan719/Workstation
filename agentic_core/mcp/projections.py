@@ -16,6 +16,17 @@ privacy_exposure.screen_bytes over its bytes. One finding withholds the whole an
   entity.cascades         its cascade runs: ids, created_at, resource ids, outcome words, durations, digests; never
                           the mission, an output or a prompt
   plan.status             item ids and done states, and counts by phase: NEVER A TITLE (platform scope)
+  person.entities         (W2917, MCP-B04; person scope) the entities the grant's person owns NOW: id, name, stage,
+                          status and created_at (is_owner re-checked at every read; never may())
+  person.grants           (W2917; person scope) that person's own grants and the agreements naming an entity they own:
+                          ids, scopes, dates and state words (grants.of_owner)
+  agreed.overview,        (W2912, MCP-C01; an entity scope) a PROVIDER entity's overview or cascades, read by the
+  agreed.cascades         consumer entity's grant only while an agreement between exactly those two stands
+                          (federation.allows): the same projections as entity.overview and entity.cascades
+
+THE GOVERNANCE PANEL (W2917, P14.16): governance_panel(viewer) - the rows, the grants (scope and expiry) and the
+agreements as ids, counts and state words only, never a result's text, a percentage or a single score; held for the
+review accounts (holds.is_open on the panel's hold). Read by the one Centre page (merged round G41), not served here.
 
 Children's, care and religious material, and money, never appear: their forms and the privileged resources are
 excluded, the kept words withhold, and no projection reads a ledger, a person's record or a plan's text."""
@@ -37,10 +48,16 @@ _CONTRACT_FIELDS = ("id", "contract_version", "namespace", "side_effect_class", 
                     "schema_digest", "yields", "persists", "takes_no_input", "required", "capabilities")
 
 
-#  every projection, with the scope it is served in ("both": a platform grant and an entity grant)
+#  every projection, with the scope it is served in ("both": a platform grant and an entity grant; a person grant
+#  serves the resources, its own entities' overview and cascades, and its two person projections: W2917)
 PROJECTIONS = (("resources.list", "both"), ("resources.contract", "both"), ("resources.availability", "both"),
                ("compositions.propose", "platform"), ("entity.overview", "entity"), ("entity.cascades", "entity"),
-               ("plan.status", "platform"))
+               ("plan.status", "platform"), ("person.entities", "person"), ("person.grants", "person"),
+               ("agreed.overview", "entity"), ("agreed.cascades", "entity"))
+#  W2917 (P14.16) - the panel's hold: built, held from the public, open to the review accounts (docs/HOLDS_REGISTER.json)
+PANEL_HOLD = "H56"
+PANEL_HELD = ("held: the MCP governance panel is shown to the review accounts only while its hold stands "
+              "(docs/HOLDS_REGISTER.json)")
 
 
 class Withheld(Exception):
@@ -162,3 +179,66 @@ def plan_status() -> Dict[str, Any]:
         c["done"] += 1 if it.get("done") else 0
         out.append({"id": slot, "done": bool(it.get("done"))})
     return {"class": "platform_metadata", "items": out, "phases": by}
+
+
+# ── W2917 (MCP-B04): person scope ───────────────────────────────────────────────────────────────────────────────────
+def person_entities(grant: Dict[str, Any]) -> Dict[str, Any]:
+    """The entities the grant's person owns now (grants.person_owns at this read; never may()): named fields only."""
+    import pathlib
+    from agentic_core.config import data_path
+    from agentic_core.mcp import grants
+    out = []
+    folder = pathlib.Path(data_path("vsb_entities"))
+    for f in sorted(folder.glob("vsb-*.json")) if folder.is_dir() else []:
+        vid = f.stem
+        if not grants.person_owns(grant, vid):
+            continue
+        ent = grants._entity(vid) or {}
+        out.append({"vsb_id": vid, "name": ent.get("name"), "stage": ent.get("stage"), "status": ent.get("status"),
+                    "created_at": ent.get("created_at")})
+    return {"class": "entity_metadata", "entities": out}
+
+
+def person_grants(grant: Dict[str, Any]) -> Dict[str, Any]:
+    """That person's own grants and agreements (per-owner grants): ids, scopes, dates and state words."""
+    from agentic_core.mcp import grants
+    acct = grants._account_by_id(grant.get("account_id"))
+    mine = grants.of_owner(acct) if acct is not None else {"grants": [], "agreements": []}
+    return {"class": "platform_metadata", **mine}
+
+
+# ── W2917 (P14.16): the governance panel, held for the review accounts ─────────────────────────────────────────────
+def governance_panel(viewer: Any) -> Dict[str, Any]:
+    """The MCP governance panel: the rows of docs/MCP_SERVERS.json (ids and admission words), the grants (id, kind,
+    scope, expiry, state word) and the agreements (ids, tools, expiry, state word), and counts by state. Ids, counts
+    and words only: never a result's text, a percentage or a single score. Held: shown only to a viewer the panel's
+    hold opens for (the review accounts); anyone else gets the held sentence and nothing more."""
+    import pathlib
+    from agentic_core import holds
+    from agentic_core.mcp import federation, grants
+    if not holds.is_open("H56", viewer):                # PANEL_HOLD
+        return {"held": True, "said": PANEL_HELD}
+    root = pathlib.Path(__file__).resolve().parents[2]
+    try:
+        servers = json.loads((root / "docs" / "MCP_SERVERS.json").read_text(encoding="utf-8"))
+        rows_ = (servers.get("rows") or []) if isinstance(servers, dict) else []
+    except (OSError, ValueError):
+        rows_ = []
+    from agentic_core.ai import use_register
+    srv = [{"id": r.get("id"), "lifecycle": _word(r.get("lifecycle")) or "proposed",
+            "tools": len(r.get("tools") or []),
+            "admitted": "admitted" if use_register.mcp_admitted("mcp_reference_synthetic") else "not admitted"}
+           for r in rows_ if isinstance(r, dict) and isinstance(r.get("id"), str)]
+    ledger = grants.read()
+    gs = [{"id": r.get("id"), "scope": r.get("scope"), "expires_at": r.get("expires_at"),
+           "state": grants.state_word(r)} for r in ledger if r.get("kind") == grants.KIND_MCP]
+    ags = [{"id": r.get("id"), "provider": r.get("provider"), "consumer": r.get("consumer"),
+            "tools": list(r.get("tools") or []), "expires_at": r.get("expires_at"),
+            "state": federation.refusal(r, ledger) or "in_force"}
+           for r in ledger if r.get("kind") == grants.KIND_AGREEMENT]
+    counts: Dict[str, Dict[str, int]] = {"grants": {}, "agreements": {}}
+    for k, items in (("grants", gs), ("agreements", ags)):
+        for it in items:
+            counts[k][it["state"]] = counts[k].get(it["state"], 0) + 1
+    return {"held": False, "rows": srv, "grants": gs, "agreements": ags, "counts": counts,
+            "calls": "not recorded: the stdio server keeps no record of calls (FU-2871)"}
