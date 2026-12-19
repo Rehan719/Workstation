@@ -248,8 +248,27 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/admin/identity": "platform",
     #  G46 (W1922, P6.12) - integrations/lti_launch.py: a launch's answer is where the person lands, the platform's own
     f"POST {_Q}/launch": "platform",
+    #  G48 (W1902 + X11, W1904; P6.2 clauses 2, 5) - api/qep_moderation.py: moderation's cases, decisions and appeals are
+    #  the platform's record of people's acts; the translator workflow's strings are interface text, never sacred text
+    f"POST {_Q}/moderation/reports": "platform",
+    f"GET {_Q}/moderation/reports/mine": "platform",
+    f"GET {_Q}/moderation/queue": "platform",
+    f"POST {_Q}/moderation/cases/{{case_id}}/decision": "platform",
+    f"POST {_Q}/moderation/decisions/{{decision_id}}/appeal": "platform",
+    f"POST {_Q}/moderation/appeals/{{appeal_id}}/decision": "platform",
+    f"GET {_Q}/translations": "platform",
+    f"GET {_Q}/translations/{{locale}}/work": "platform",
+    f"POST {_Q}/translations/{{locale}}/proposals": "platform",
+    f"POST {_Q}/translations/{{locale}}/proposals/{{proposal_id}}/review": "platform",
+    f"GET {_Q}/admin/moderation": "platform",
+    f"GET {_Q}/admin/counts": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
+    #  G48 (W1910, P6.5 clauses 4-5) - counts are the platform's own computation, naming no one
+    "GET /api/qep/analytics/institution/{institution_id}": "platform",
+    "GET /api/qep/analytics/circle/{circle_id}": "platform",
+    "GET /api/qep/analytics/permission": "platform",
+    "POST /api/qep/analytics/permission": "platform",
 }
 
 

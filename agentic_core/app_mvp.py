@@ -531,6 +531,12 @@ app.include_router(qep_identity_api.router)
 #  G46 (W1922, P6.12) - launch from an institution's learning platform, launch only, held (H19) and off
 from agentic_core.integrations import lti_launch as lti_launch_api
 app.include_router(lti_launch_api.router)
+#  G48 (W1902 + X11, W1904; P6.2 clauses 2 and 5) - moderation by named people with the flag-only assist's door, a child's
+#  tell-someone report, and the volunteer translator workflow (held: H58, H60): agentic_core/api/qep_moderation.py
+from agentic_core.api import qep_moderation as qep_moderation_api
+app.include_router(qep_moderation_api.router)
+app.include_router(qep_moderation_api.child_router)
+app.include_router(qep_moderation_api.translations_router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api

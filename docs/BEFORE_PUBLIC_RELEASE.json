@@ -382,6 +382,36 @@
    ]
   },
   {
+   "what": "human moderation: the report control, a queue of named moderators, decisions under the moderator's name, an appeal to a different moderator and a takedown that keeps the thing (P6.2 clause 2)",
+   "where": "/api/v1/qep/moderation, child mode's tell-someone and the admin console's moderation queue (agentic_core/api/qep_moderation.py; AdminConsole.tsx)",
+   "condition": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H58"
+   ]
+  },
+  {
+   "what": "the flag-only AI assist on the moderation path: the platform's own local model adds a case to a named moderator's queue and never hides, removes or decides (X11)",
+   "where": "agentic_core/religious_domain/moderation_assist.py (no route; a kind's own writer calls it)",
+   "condition": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H59"
+   ]
+  },
+  {
+   "what": "the volunteer translator workflow: named translators propose interface strings and a named reviewer approves them, for the Bahasa dictionary (P6.2 clause 5)",
+   "where": "/api/v1/qep/translations (agentic_core/api/qep_moderation.py; no page)",
+   "condition": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H60"
+   ]
+  },
+  {
    "what": "a critical advisory open on the npm package tinypool",
    "kind": "supply_chain",
    "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",

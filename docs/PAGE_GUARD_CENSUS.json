@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 260,
-  "rendered_test_files": 372,
-  "testids_declared": 2508,
-  "testids_exercised": 1825,
-  "testids_not_exercised": 683,
-  "testid_templates": 136,
-  "testid_templates_exercised": 83
+  "pages": 262,
+  "rendered_test_files": 373,
+  "testids_declared": 2518,
+  "testids_exercised": 1827,
+  "testids_not_exercised": 691,
+  "testid_templates": 139,
+  "testid_templates_exercised": 85
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7002,6 +7002,16 @@
    "testids": 6,
    "testids_exercised": 5
   },
+  "apps/workstation-superapp/src/components/qep/IdentityRecords.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/qep/LearnerDeviceSettings.tsx": {
    "tests": 1,
    "seen": 0,
@@ -7051,6 +7061,16 @@
    "rendered_tests": 1,
    "testids": 7,
    "testids_exercised": 3
+  },
+  "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx": {
    "tests": 1,
@@ -27301,6 +27321,13 @@
     "apps/workstation-superapp/src/pages/Contribute.test.tsx"
    ]
   },
+  "counts-read-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "creator-nodes-template": {
    "pages": [
     "apps/workstation-superapp/src/pages/create/CreatorStudio.tsx"
@@ -31702,6 +31729,36 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx"
    ]
   },
+  "identity-no-institution": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/IdentityRecords.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "identity-no-teacher": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/IdentityRecords.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "identity-read-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/IdentityRecords.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "identity-records": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/IdentityRecords.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx"
+   ]
+  },
   "image-not-read": {
    "pages": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
@@ -34518,6 +34575,36 @@
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
    ]
   },
+  "moderation": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "moderation-empty": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "moderation-read-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "moderation-result": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx"
+   ]
+  },
   "my-feedback": {
    "pages": [
     "apps/workstation-superapp/src/components/MyFeedback.tsx"
@@ -36511,6 +36598,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx"
    ]
+  },
+  "platform-counts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "player-approved": {
    "pages": [
@@ -43651,6 +43745,12 @@
    ],
    "exercised": true
   },
+  "appeal-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": false
+  },
   "ask-choose-": {
    "pages": [
     "apps/workstation-superapp/src/components/AskPerson.tsx"
@@ -43728,6 +43828,12 @@
     "apps/workstation-superapp/src/components/CadencePanel.tsx"
    ],
    "exercised": false
+  },
+  "case-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
+   ],
+   "exercised": true
   },
   "channel-": {
    "pages": [
@@ -43822,6 +43928,12 @@
   "contract-": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx"
+   ],
+   "exercised": true
+  },
+  "count-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
    ],
    "exercised": true
   },

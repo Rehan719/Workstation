@@ -1492,6 +1492,82 @@
      "driven_by": "test_w1903_"
     }
    ]
+  },
+  "ADMINISTRATION_ATTACKS": {
+   "built_in": "G48 (W1902 + X11, P6.2 clause 2; W1910, P6.5 clauses 4-5; W1904, P6.2 clause 5)",
+   "about": "the administration round's attacks: moderation decided without a rostered moderator's name or by the wrong one, takedowns that delete, a model on the moderation path that does more than flag or reads a child's words, counts that reveal a person, and sacred text or a model in the translator workflow; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "ADM-01",
+     "boundary": "moderation",
+     "attack": "a moderation decision made by an account not on the roster (a reporter, the subject, a plain adult)",
+     "held": "refused 403 before anything is read; the store is unchanged",
+     "driven_by": "test_w1902_"
+    },
+    {
+     "id": "ADM-02",
+     "boundary": "moderation",
+     "attack": "a case decided by a rostered moderator it was not given to, or an appeal decided by the moderator who made the decision",
+     "held": "answered as an id that names nothing (404), or refused 403 SAME_MODERATOR; an appeal is given only to a different moderator or waits, said so",
+     "driven_by": "test_w1902_"
+    },
+    {
+     "id": "ADM-03",
+     "boundary": "moderation",
+     "attack": "a takedown that deletes, or an account taken down in place of a suspension",
+     "held": "a takedown marks the thing taken down and keeps it; an overturn lifts it with who and when; an account is refused (409) and suspended only from the console",
+     "driven_by": "test_w1902_"
+    },
+    {
+     "id": "ADM-04",
+     "boundary": "moderation",
+     "attack": "a plain adult, a child or a mistyped name rostered while access is review-only",
+     "held": "refused by the Owner's command (only the administrator or the Owner's review accounts while H58 is held); nothing written",
+     "driven_by": "test_w1902_"
+    },
+    {
+     "id": "ADM-05",
+     "boundary": "moderation-assist",
+     "attack": "a model that hides, removes, takes down or decides, or a second model call on the moderation path",
+     "held": "the assist reaches moderation only through open_flag; a census reads one gateway call (consider) and moderation.py none",
+     "driven_by": "test_x11_"
+    },
+    {
+     "id": "ADM-06",
+     "boundary": "moderation-assist",
+     "attack": "a child's words, or child mode's report, given to a model; a model outside the platform asked",
+     "held": "refused before anything is composed; the call is made only when the local model is reachable, inside data_class.by_rule, and an answer from the floor or an outside provider flags nothing",
+     "driven_by": "test_x11_"
+    },
+    {
+     "id": "ADM-07",
+     "boundary": "counts",
+     "attack": "a count that reveals one person: below the minimum group, a learner without permission, a child or a review account counted",
+     "held": "too few to show below MIN_GROUP; only people who gave permission; children, review accounts, the demo learner, testers and administrators never counted",
+     "driven_by": "test_w1910_"
+    },
+    {
+     "id": "ADM-08",
+     "boundary": "counts",
+     "attack": "differencing: an institution's count read beside its circle's when they differ by a few, or another's circle or institution counted",
+     "held": "nested groups differing by fewer than MIN_GROUP both say too few to show; another's id is the same 404 as none",
+     "driven_by": "test_w1910_"
+    },
+    {
+     "id": "ADM-09",
+     "boundary": "translations",
+     "attack": "sacred text entering the translator workflow (Arabic script, a verse marker, a sacred key) or a model translating",
+     "held": "refused 422 SACRED; the workflow imports no model and its source is the interface's English only",
+     "driven_by": "test_w1904_"
+    },
+    {
+     "id": "ADM-10",
+     "boundary": "translations",
+     "attack": "a translation reviewed by its own translator, or by someone who is not the locale's named reviewer",
+     "held": "refused 403; one person is not both translator and reviewer for one locale",
+     "driven_by": "test_w1904_"
+    }
+   ]
   }
  }
 }

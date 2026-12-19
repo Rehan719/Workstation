@@ -71003,7 +71003,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (G65 rider, 2026-12-18): the Owner's one-off selector, not a census; it refuses (exit 2,
         #  nothing written) a list of topics that does not name all 132, and prints counts only
         "scripts/hisn_select.py": "chooses the kept selection of Hisn al-Muslim by the Owner's criteria on the "
-                                  "development worker (exits 2, writing nothing, on a topic list it cannot read whole)"}
+                                  "development worker (exits 2, writing nothing, on a topic list it cannot read whole)",
+        #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
+        #  the interface's dictionaries; --check exits 1 when docs/LOCALE_COVERAGE.json is not what they give
+        "scripts/locale_coverage.py": "writes docs/LOCALE_COVERAGE.json from the interface's dictionaries (--check "
+                                      "exits 1 when it is stale)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -137758,6 +137762,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                      "no account's tester field is read",
         "agentic_core/interop/ap2/mandates.py": "G35 (W3328) - AP2 runs in the synthetic mode only (simulation); no "
                                                 "account's tester field is read",
+        #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
+        "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
+                                                   "never counted; it reads to leave out",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -138532,7 +138539,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47: W1920, FU-2838, W1903): H17 (the guardian link and parental
     #  insights) built and sited in child_accounts.py; H57 (settings from what an adult states), built
     #  and held as a gate (found by its id in test_g47_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 58)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G48: W1902 + X11, W1904): H58 (human moderation), H59 (the flag-only
+    #  assist) and H60 (the translator workflow; placeholders H90-H92 at the build), built and held as gates (found by
+    #  their ids in test_g48_the_holds_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 61)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -146941,6 +146951,38 @@ def _g08_w1719_grant(client, headers, full):
     return _AG.request(adm, vid, ["entity"], "read", _AG.PURPOSES[0], "w1719 a made-up support request", 1)["id"]
 
 
+def _g48_w1719_store(which):
+    """G48 (W1902, W1904) - the moderation or translations store test_w1719_'s recipes hold unchanged."""
+    from agentic_core.religious_domain import moderation as _mo, translations as _tr
+    return (_mo if which == "moderation" else _tr)._path()
+
+
+def _g48_w1719(kind, a_name, can):
+    """G48 (W1902, W1904) - A's record of a kind, made as the modules make them: A reports (a case); a decision on A's
+    case and an appeal of it are kept as decide() and appeal() keep them (no moderator is rostered in this test); A
+    proposes a translation as a named translator would. Returns its id."""
+    import uuid as _u
+    from agentic_core.religious_domain import moderation as _mo, translations as _tr
+    a = {"username": a_name, "user_id": a_name + "-id"}
+    if kind == "proposal":
+        pid = f"tp-{_u.uuid4().hex[:16]}"
+        _tr._change(lambda d: d["proposals"].append({
+            "id": pid, "locale": "ms", "key": "home.welcome", "text": f"w1719 {can}", "by": a_name,
+            "by_id": a["user_id"], "on": "2026-12-18", "status": "proposed", "reviewed_by": None,
+            "reviewed_by_id": None, "reviewed_on": None, "note": None}))
+        return pid
+    case = _mo.report(a, "account", f"w1719-{can}", "spam", f"w1719 {can}")
+    if kind == "case":
+        return case["id"]
+    did = f"md-{_u.uuid4().hex[:16]}"
+    _mo._change(lambda d: d["decisions"].append({"id": did, "case": case["id"], "outcome": "no_action",
+                                                 "words": f"w1719 {can}", "by": "w1719-mod", "by_id": "w1719-mod-id",
+                                                 "on": "2026-12-18"}))
+    if kind == "decision":
+        return did
+    return _mo.appeal(a, did, f"w1719 {can}")["appeal"]["id"]
+
+
 def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record(client, tmp_path,
                                                                                          monkeypatch):
     """W1719 (merged round M12; FU-1972; P4.1). No isolation census covered routes keyed on a record id, or the stores
@@ -147714,6 +147756,17 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "dispute_id": (_g35_w1719_dispute, None,
                        lambda i: digest(__import__("agentic_core.interop.commerce.checkout",
                                                    fromlist=["x"]).store_path())),
+        #  CHANGED ON PURPOSE (2026-12-18, merged round G48: W1902, W1904): A's report (a case), a decision on it and an
+        #  appeal of it (kept as the module keeps them), and A's proposed translation, each acted on as B (no moderator,
+        #  no party, no reviewer): answered as for no record; the stores' bytes held unchanged
+        "moderation_case_id": (lambda: _g48_w1719("case", full["a"], can), None,
+                               lambda i: digest(_g48_w1719_store("moderation"))),
+        "moderation_decision_id": (lambda: _g48_w1719("decision", full["a"], can), None,
+                                   lambda i: digest(_g48_w1719_store("moderation"))),
+        "moderation_appeal_id": (lambda: _g48_w1719("appeal", full["a"], can), None,
+                                 lambda i: digest(_g48_w1719_store("moderation"))),
+        "translation_proposal_id": (lambda: _g48_w1719("proposal", full["a"], can), None,
+                                    lambda i: digest(_g48_w1719_store("translations"))),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -147747,7 +147800,8 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                              "review_gates": ["w1719-no-such-stage"]},
     })
     #  W1974 - a path's other parameter, filled (a domain page's name, a child mode feature)
-    PATHS = {"{page}": "care", "{feature}": _ca1974.FEATURE_IDS[0], **PATHS_G25}
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G48, W1904): the translator workflow's locale, one of its fixed list
+    PATHS = {"{page}": "care", "{feature}": _ca1974.FEATURE_IDS[0], "{locale}": "ms", **PATHS_G25}
     #  W1974 - the second person a kind is driven as, where it is not B (T: a review account in no circle)
     B_OF = {"event_id": "t"}
 
@@ -184337,6 +184391,19 @@ W3101R2_NAME_COMPARES_JUDGED = {
     ("agentic_core/religious_domain/teachers.py", "_own_circles", "c.get('educator') == user.get('username')"):
         (1, _W3101R2_IDTOO),
     ("agentic_core/religious_domain/teachers.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G48): moderation's, the translator workflow's and the counts' compares,
+    #  each with the account id beside the name, or the erasure by the account's name
+    ("agentic_core/religious_domain/moderation.py", "_same", "entry.get(name_key) == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/moderation.py", "run", "a.get('by') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/moderation.py", "run", "m.get('account') == name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/moderation.py", "run", "x.get('by') == name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/translations.py", "_same", "entry.get('account') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/counts.py", "_ids", "who[str(e.get(id_key))].get('username') == e.get(name_key)"):
+        (1, "a counted person is found by the account id first; the name must also match, so a renamed record is "
+            "left out of a count, never let in"),
+    ("agentic_core/religious_domain/counts.py", "run", "x.get('account') != name"): (2, _W3101R2_ERASE),  # G48 landing: the circle consent too
     ("agentic_core/api/agent_hub.py", "_is_own", "owner == user.get('username')"):
         (1, "W3101 review 1: then owner_ids.is_mine over the name, the registration's time and its carried keys"),
     ("agentic_core/api/agent_hub.py", "_told", "r.get('username') == user.get('username')"): (1, _W3101R2_IDTOO),
@@ -189562,6 +189629,10 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/auth/outside_signin.py": 1,
     "agentic_core/integrations/lti_launch.py": 1,
     "agentic_core/religious_domain/institutions.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G48): moderation (H58), the flag-only assist (H59), translations (H60)
+    "agentic_core/religious_domain/moderation.py": 1,
+    "agentic_core/religious_domain/moderation_assist.py": 1,
+    "agentic_core/religious_domain/translations.py": 1,
     "agentic_core/auth/review_accounts.py": 1,
     #  G10 (W2904): the one outbound perimeter's last admission step, the hold "MCP connectors" for an outside row
     "agentic_core/mcp/perimeter.py": 1,

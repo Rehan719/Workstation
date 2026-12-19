@@ -45012,10 +45012,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1902",
       "note": "G47 (merged round, W1903) built clauses 4 and 6 (api/stated_settings.py, hold H57; device_storable_editions and lib/offlinePack.ts; test_w1903_), with FU-2878 and FU-2879 for their departures. The row stays open for clauses 2 and 5 (W1902, W1904: G48).",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.2)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.2)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G48's landing: with G47 (clauses 4 and 6, W1903) and G48 (clause 2, W1902 + X11; clause 5, W1904) on int-base, every clause this row names is built, each with its guard and hold (H57, H58, H59, H60); departures ride FU-2889..FU-2894 and FU-2878, FU-2879 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2823",
@@ -45725,11 +45730,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1902",
       "note": "",
       "tier": 3,
-      "slot_source": "G46 places it on P6.1, whose clauses 3-4 the console's read serves"
+      "slot_source": "G46 places it on P6.1, whose clauses 3-4 the console's read serves",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G48 (merged round, 2026-12-18) rode it: components/qep/IdentityRecords.tsx in AdminConsole.tsx draws GET /api/v1/qep/admin/identity in the server's own words (no member's name), on the semantic tokens (light and dark), with a rendered test (ModerationQueue.test.tsx) and a blind Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2861",
@@ -46127,22 +46137,17 @@
       "source": "G47 (W1903)",
       "found": "2026-12-18",
       "files": [
-        "apps/workstation-superapp/src/lib/offlinePack.ts"
+        "apps/workstation-superapp/src/lib/offlinePack.ts",
+        "agentic_core/auth/core.py"
       ],
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.2",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing ruling to go with the recommendation; recorded by G47 review 2, 2026-12-18): \"offline changes are queued only for the learner's own progress facts (an adult learner's, or a child's on the guardian's device); nothing else is queued; a queued change is applied only after the server re-checks sign-in, consent and holds\". Not built in G47: it needs an outbox on the device, a replay route that re-checks sign-in, consent and holds, the progress write sites in the hifz pages (outside G47's files) and W1776's rule changed in its guard - more than a small change in the round's files - so the row stays open and is slotted to G48 (W1904, P6.2's next round).",
+      "note": "OWNER RULING (the Owner's standing ruling to go with the recommendation; recorded by G47 review 2, 2026-12-18): \"offline changes are queued only for the learner's own progress facts (an adult learner's, or a child's on the guardian's device); nothing else is queued; a queued change is applied only after the server re-checks sign-in, consent and holds\". Not built in G47: it needs an outbox on the device, a replay route that re-checks sign-in, consent and holds, the progress write sites in the hifz pages (outside G47's files) and W1776's rule changed in its guard - more than a small change in the round's files - so the row stays open and is slotted to G48 (W1904, P6.2's next round). G48 (landing, 2026-12-19): not built in G48 either (no outbox on the device, no replay route); slotted to merged round G58 by the landing.",
       "tier": 3,
-      "slot_source": "the Owner's standing ruling (go with the recommendation), recorded by G47 review 2: P6.2 clause 6's offline queue of the learner's own progress facts; batched into G48 (W1904), the P6.2 round after G47",
-      "batched_into": {
-        "round": "W1904",
-        "file": "apps/workstation-superapp/src/lib/offlinePack.ts",
-        "by": "W1903",
-        "on": "2026-12-18"
-      }
+      "slot_source": "the Owner's standing ruling (go with the recommendation), recorded by G47 review 2: P6.2 clause 6's offline queue of the learner's own progress facts; G48 did not build it, so its landing slots it to merged round G58; it rides FU-2666 (G58) by agentic_core/auth/core.py, where the replay's re-check of sign-in, consent and holds reads"
     },
     {
       "id": "FU-2880",
@@ -46272,6 +46277,131 @@
       "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all).",
       "slot_source": "the Owner's ruling of 2026-12-18 (~17:10): the selection by stated criteria, adopted by the ruling; the scholar confirms before release",
       "tier": 2
+    },
+    {
+      "id": "FU-2889",
+      "title": "The flag-only assist has no caller yet: no posted words exist for it to read until G51's board posts",
+      "why": "G48 built moderation_assist.consider (X11: local model only, never a child's words, flags into a named moderator's queue, held H59) and guarded it with a stand-in model (test_x11_), but no kind of posted content exists before G51 (W1914), so nothing calls it. ACCEPT: G51's post writer calls consider for an adult's post (never a child's), its kind registered in moderation.KINDS with takedown true and its reader asking is_taken_down; test_x11_'s census still finds one model call on the path; a blind drives a post that skips the assist red.",
+      "source": "G48 (merged round, 2026-12-18: W1902 + X11, W1904, W1910; P6.2 cl 2, 5, P6.5 cl 4-5)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/moderation_assist.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G48: the assist's caller is G51's board post (P6.7 cl 1), which registers the post kind",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1914",
+        "file": "agentic_core/religious_domain/moderation_assist.py",
+        "by": "W1902",
+        "on": "2026-12-18"
+      }
+    },
+    {
+      "id": "FU-2890",
+      "title": "An appeal goes to a different moderator account, but while access is review-only every moderator is one of the Owner's own accounts",
+      "why": "G48 rosters only the administrator and the Owner's review accounts until H58's release (the item: while access is review-only the Owner moderates), and enforces 'an appeal goes to a different person' by account id. Until another person is rostered, an appeal heard by a second of the Owner's accounts is the Owner hearing it again. ACCEPT: the Owner answers question 50 (who moderates at public release); at H58's release the roster holds at least two people, and the appeal check reads a person, not an account, with a blind.",
+      "source": "G48 (merged round, 2026-12-18: W1902 + X11, W1904, W1910; P6.2 cl 2, 5, P6.5 cl 4-5)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/moderation.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W1902",
+      "note": "",
+      "slot_source": "the Owner's question 50, deferred to public release (P6.2 cl 2)",
+      "tier": 3,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "G48 review 2: question 50 is already ruled. The Owner's ruling of 28 Nov 2026 (~22:40 UK) deferred question 50 (who moderates) to public release, the Owner moderating during review; P6.2 clause 2 carries it as written ('while access is review-only the Owner moderates (question 50 deferred to public release)'), and this row's default is that ruling. Nothing is asked of the Owner now. What remains at release (the roster holds at least two people and the appeal check reads a person, not an account) is a condition of docs/BEFORE_PUBLIC_RELEASE.json's moderation row (hold H58). Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2891",
+      "title": "A teacher's 'common returns' are read as assignments marked done, by passage: the Owner confirms the reading",
+      "why": "P6.5 clause 5 says 'counts of common returns and trouble spots'. G48 counts trouble spots from the learners' own trouble-spot cards and reads 'returns' as assignments learners marked done (returned), by passage, since no other record of a return is kept. ACCEPT: the Owner confirms the reading or names another; if another, counts.circle_counts reads it, with a guard and a blind.",
+      "source": "G48 (merged round, 2026-12-18: W1902 + X11, W1904, W1910; P6.2 cl 2, 5, P6.5 cl 4-5)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/counts.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the clause's word needs the Owner's reading",
+      "tier": 3
+    },
+    {
+      "id": "FU-2892",
+      "title": "The Bahasa dictionary holds no string yet: its strings are people's work, through the translator workflow",
+      "why": "G48 built the workflow (named translators, a named reviewer, no model, no sacred text; H60) and the dictionary file locales/ms.json, which i18n.tsx offers only once it holds a string. No string was written by the round: a model writing Bahasa would be the machine translation the workflow exists to keep out. Coverage is stated as 0 of the interface's English strings (docs/LOCALE_COVERAGE.json). ACCEPT: the Owner names translators and a reviewer by the command; their approved strings are exported and committed to ms.json; scripts/locale_coverage.py --check passes with the new figure.",
+      "source": "G48 (merged round, 2026-12-18: W1902 + X11, W1904, W1910; P6.2 cl 2, 5, P6.5 cl 4-5)",
+      "found": "2026-12-18",
+      "files": [
+        "apps/workstation-superapp/src/locales/ms.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the volunteers are the Owner's to name (P6.2 cl 5, decision 24)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2893",
+      "title": "Counts change as people join over time: rounding to a step limits, and does not prevent, differencing between two days",
+      "why": "G48's counts take no filter, suppress nested groups whose difference is below the minimum, and round down to a step of 5, so one person's joining rarely moves a figure; a count read on two days can still move by a step when one person crosses it. ACCEPT: the Owner rules whether counts are published as a dated snapshot or with noise; the ruling is built in counts.py with a guard and a blind.",
+      "source": "G48 (merged round, 2026-12-18: W1902 + X11, W1904, W1910; P6.2 cl 2, 5, P6.5 cl 4-5)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/counts.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the isolation review's residual, for the Owner's ruling",
+      "tier": 3
+    },
+    {
+      "id": "FU-2894",
+      "title": "No page draws the report control, child mode's tell-someone or the translator workflow yet",
+      "why": "G48 built the routes (POST /api/v1/qep/moderation/reports, POST /api/v1/child-mode/moderation/tell-someone, /api/v1/qep/translations) and drew only the console's moderation queue, counts and identity records; no content page offers a report control (nothing reportable is shown before G51's boards), child mode has no tell-someone button, and no page lists a translator's strings. ACCEPT: a report control on each reportable thing (G51's posts), a tell-someone button on child mode's pages, and a translator's page, each read in light and dark with a rendered test and a blind.",
+      "source": "G48 (merged round, 2026-12-18: W1902 + X11, W1904, W1910; P6.2 cl 2, 5, P6.5 cl 4-5)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/api/qep_moderation.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the report control's place is G51's posts (P6.7 cl 1)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1914",
+        "file": "agentic_core/api/qep_moderation.py",
+        "by": "W1902",
+        "on": "2026-12-18"
+      }
     }
   ],
   "routes": [

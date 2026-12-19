@@ -7,6 +7,8 @@
 // asks once before it suspends and says what the route answered. With sign-in off the page says so.
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
+import { ModerationQueue, PlatformCounts } from '../../components/qep/ModerationQueue';   // G48 (W1902, W1910)
+import { IdentityRecords } from '../../components/qep/IdentityRecords';                 // G48 (rides FU-2860)
 
 type Account = {
   username: string; role: string; review_kind: string | null; review_mode: string | null;
@@ -162,6 +164,10 @@ export const AdminConsole: React.FC = () => {
           ))}
         </ul>
       </section>
+
+      <ModerationQueue />
+      <PlatformCounts />
+      <IdentityRecords />
 
       <section className="space-y-3">
         <h2 className="text-sm font-black text-white uppercase tracking-wide">Audit history</h2>

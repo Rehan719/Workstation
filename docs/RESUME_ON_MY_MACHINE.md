@@ -657,6 +657,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
     they become one. Default if you say nothing: two commands.
+  - FU-2891 (G48, W1910): a teacher's "common returns" are read as assignments marked done, by passage; confirm or
+    name another reading. Default if you say nothing: that reading.
+  - FU-2892 (G48, W1904): the Bahasa dictionary is empty; name translators and a reviewer. Default if you say nothing:
+    Bahasa shows English, coverage stated as none.
+  - FU-2893 (G48, W1910): rule whether counts are a dated snapshot or carry noise. Default if you say nothing:
+    rounding and the minimum group size only.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
