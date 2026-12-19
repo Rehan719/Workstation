@@ -5710,6 +5710,52 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "qep_teaching_sessions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/teaching_sessions.py:_path"
+   ],
+   "lives": [
+    "qep_teaching_sessions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the teaching circle's hold H28 and the live sessions' hold H15): every route answers 423 with sign-in off and to every account the holds do not open for, so the retention drive's made-up person writes nothing here; G52's guards open it in their own process and drive the erasure's hook row",
+   "holds": "each live teaching session: its circle's id, kind (one_to_one or group), title, the teacher's and each learner's account name and id, its day and time, its length, its state (scheduled or cancelled) and when it was scheduled",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person out of every session's learners; a session they taught kept, cancelled and shown with \"an erased account\"; the person out of every open live room (G52, W1916)",
+    "key": "the account's name and id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_teaching_records.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/teaching_sessions.py:_records_path"
+   ],
+   "lives": [
+    "qep_teaching_records.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (H28 and H15), and filled only by the Owner's command with made-up items: no route writes it, so the retention drive's made-up person writes nothing here; G52's guards seed it in their own folder and drive the erasure's hook row",
+   "holds": "per teaching session: MADE-UP recording and transcript items only (made by the Owner's command; capture and transcription are held for every account: no recording policy is approved): each item's kind, the participant's account id, a made-up signal's descriptor or a made-up English turn, and its expiry (the register's period: not decided: the Owner's)",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): every made-up item of the person taken out (G52, W1916)",
+    "key": "the account's id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

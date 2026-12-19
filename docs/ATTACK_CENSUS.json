@@ -1568,6 +1568,82 @@
      "driven_by": "test_w1904_"
     }
    ]
+  },
+  "LIVE_TEACHING_ATTACKS": {
+   "built_in": "G52 (W1916, W1917; P6.8; FU-2718)",
+   "about": "the live teaching round's attacks: isolation between sessions, circles, institutions and entities; children; the census of hosts; recordings and transcripts held and never fed to a model; the erasure; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "LT-01",
+     "boundary": "person-person",
+     "attack": "a person outside a session reads or joins it, its board, screen, lines, materials or records",
+     "held": "answered exactly as an id that names no session (404, the same words and headers) before anything is read",
+     "driven_by": "test_w1916_"
+    },
+    {
+     "id": "LT-02",
+     "boundary": "children-and-religious-release",
+     "attack": "a child's account joins a teaching session, or a child is left one-to-one with an adult in a room",
+     "held": "the circle's gate (or the child mode floor) answers 403 first; the live core refuses a child in any room with fewer than two adults or no recording, and none is approved; an AI never counts as an adult",
+     "driven_by": "test_w1916_"
+    },
+    {
+     "id": "LT-03",
+     "boundary": "person-person",
+     "attack": "a learner meets someone the Owner did not name as the teacher: a session whose teacher is no longer onboarded, or a learner joining before the teacher",
+     "held": "joined only while the teacher is the circle's onboarded teacher and once the teacher is in the room; 409 otherwise",
+     "driven_by": "test_w1916_"
+    },
+    {
+     "id": "LT-04",
+     "boundary": "entity-entity",
+     "attack": "a room or breakout mixing circles, institutions or entities",
+     "held": "each room carries one scope set by its first join; a join or a split from another scope is refused (403)",
+     "driven_by": "test_w1917_"
+    },
+    {
+     "id": "LT-05",
+     "boundary": "outbound-sources",
+     "attack": "media or chat leaving the approved environment: a STUN or TURN server, a relay, or a non-host candidate",
+     "held": "no ICE server, no relay; every candidate in a signal must be a host candidate; the census of hosts finds no outside address in the live core, the teaching routes or the pages",
+     "driven_by": "test_w1917_"
+    },
+    {
+     "id": "LT-06",
+     "boundary": "platform-outside-model",
+     "attack": "a recording or transcript fed to a model, or a machine transcription reaching anyone while H15 holds",
+     "held": "capture, transcription and live transcription answer 423 to every account; no module of the round imports a model, gateway or speech engine; captions are typed by people and an AI's seat types nothing",
+     "driven_by": "test_w1916_"
+    },
+    {
+     "id": "LT-07",
+     "boundary": "uploads",
+     "attack": "a real recording imported into the teaching records",
+     "held": "the import is always refused and nothing written; the store holds made-up items made by the Owner's command only",
+     "driven_by": "test_w1916_"
+    },
+    {
+     "id": "LT-08",
+     "boundary": "erasure-journal",
+     "attack": "an erased person's words or seat outliving the erasure",
+     "held": "the one journal's hook rows take them out of every session and record, and out of every open room with their own lines and drawings; a session they taught is kept, cancelled",
+     "driven_by": "test_w1916_"
+    },
+    {
+     "id": "LT-09",
+     "boundary": "person-person",
+     "attack": "the whiteboard or shared materials reaching outside the session: a link, a file, another circle's assignment",
+     "held": "a material is a passage id or an assignment of the session's own circle, else answered as none; board items are strokes and one-line notes checked field by field",
+     "driven_by": "test_w1917_"
+    },
+    {
+     "id": "LT-10",
+     "boundary": "entity-entity",
+     "attack": "the organisation's meeting reaching the board or screen of a meeting its caller is not invited to",
+     "held": "the shared routes ask the meeting's own gate chain (channels, the meeting's readers, H15) first; others are answered as for no meeting",
+     "driven_by": "test_fu2718_"
+    }
+   ]
   }
  }
 }

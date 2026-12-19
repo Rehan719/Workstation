@@ -42966,11 +42966,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1917",
       "note": "",
       "tier": 2,
-      "slot_source": "G17's own find (W2213): P9.8 clause 2 reuses W1917's screen share and whiteboard once they exist"
+      "slot_source": "G17's own find (W2213): P9.8 clause 2 reuses W1917's screen share and whiteboard once they exist",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G52 (W1917): the meeting page reuses components/live/ScreenShare.tsx and Whiteboard.tsx on the meeting's own routes (agentic_core/live/share_routes.py mounted once in api/org.py behind _live's gate chain and H15), host candidates only, no relay; rendered leg in components/live/LiveParts.test.tsx; guarded by test_fu2718_ Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2719",
@@ -45127,10 +45132,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1916",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.8)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.8)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G52 built P6.8 clauses 1-3 (W1916, W1917): religious_domain/teaching_sessions.py, api/qep_teaching.py, agentic_core/live/ screen.py, whiteboard.py, captions.py, breakout.py, share_routes.py; H15 sited a second time; guarded by test_w1916_ and test_w1917_ with blinds; departures FU-2895..FU-2898 Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2829",
@@ -46402,6 +46412,83 @@
         "by": "W1902",
         "on": "2026-12-18"
       }
+    },
+    {
+      "id": "FU-2895",
+      "title": "X16's live transcription is built only as its held answer: no transcription engine exists, so no made-up recording is transcribed even for a review account",
+      "why": "P6.8 clause 3 asks for X16's live transcription, held (H15) for a recording policy and on for review with made-up recordings only. G52 answers capture, transcription and live transcription 423 to every account, review accounts included (the round's rule: no AI transcription reaches anyone while H15 holds; never fed to a model), and its records are made up by the Owner's command, no engine run. ACCEPT: once a recording policy's dated record exists and the Owner rules on an engine, an on-machine engine transcribes made-up recordings for review accounts only, labelled machine transcription, guarded with a blind; until then the held answer stands.",
+      "source": "G52 (merged round, 2026-12-18: W1916, W1917, FU-2718; P6.8)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/teaching_sessions.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
+    },
+    {
+      "id": "FU-2896",
+      "title": "The teaching page has no breakout controls: the teacher's split and a learner's breakout room are served and guarded, and no page draws them",
+      "why": "G52 (W1917) built breakouts on the live core (agentic_core/live/breakout.py) and their routes (POST/GET /api/v1/qep/teaching/{teaching_id}/live/breakouts, /end, and ?room=breakout on join, signal, signals, leave, the board and the screen), guarded by test_w1917_; components/qep/TeachingSession.tsx draws the room, chat, captions, screen share, whiteboard and materials but no split or breakout room. ACCEPT: the teacher splits a group session and a learner moves into their breakout and back on the page, in the server's words, light and dark, with a rendered test and a blind.",
+      "source": "G52 (merged round, 2026-12-18: W1916, W1917, FU-2718; P6.8)",
+      "found": "2026-12-18",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
+    },
+    {
+      "id": "FU-2897",
+      "title": "Words typed in a live teaching session refuse all Arabic script, the circle's rule: the Owner rules whether Arabic other than a verse's words may be typed",
+      "why": "G52 applies the teaching circle's rule (circle.NO_ARABIC: a verse is shown only from its named source, so a passage is written by its id) to chat lines, captions, whiteboard text and a session's title. That also refuses Arabic that is not a verse (a word of grammar, a learner's name in Arabic script). ACCEPT: the Owner rules; if allowed, a scholar-approved rule tells a verse from other Arabic, and the guard drives both.",
+      "source": "G52 (merged round, 2026-12-18: W1916, W1917, FU-2718; P6.8)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/teaching_sessions.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W1917",
+      "note": "OWNER RULING (the Owner's standing ruling \"go with the recommendation\", applied 2026-12-18 in G52 review 2): people may type Arabic that is not a verse, as their own words, in a live teaching session's chat, captions and whiteboard; text typed there is labelled as typed by its author's role (\"the teacher\", \"a learner\") and \"not verified\", and is never presented as Qur'an text; a Qur'an verse shown in a session comes only from the verified source, through the existing path (a passage id shared as a material, shown from /api/v1/qep/ayah); no AI composes or alters Arabic (an AI's seat types nothing; no model is called). A session's title, listed with no such label, keeps circle.NO_ARABIC. (Recorded 2026-12-18.)",
+      "slot_source": "a ruling on religious text typed by people is the Owner's",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G52 review 2: the Owner's standing ruling applied (see note). Typed chat lines, captions and whiteboard text take Arabic as the typist's own words; each carries author_role (the teacher / a learner), verified false and the label 'typed by <role>; not verified: the typist's own words, never Qur'an text' (agentic_core/live/captions.label), drawn on the teaching page and listed under the whiteboard; content_role session_words; a verse only by passage id from the verified source; no AI types. Guarded by test_w1916_a_session_ (S7) and test_w1917_ (W2), with a blind seen red Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2898",
+      "title": "Shared materials in a live teaching session are references only (a passage id, an assignment of the session's circle): no file or document is shared",
+      "why": "P6.8 clause 2 names shared materials. G52 builds them as references inside the session's own scope (teaching_sessions.material, shown from the named source or the circle's own assignment); an uploaded file or document would need a store, a retention row, a scan and its scope, none built. ACCEPT: a file the teacher shares is kept in the session's scope only, scanned, listed in the retention register and erased with the session's people, with a guard and a blind, or the Owner rules references enough.",
+      "source": "G52 (merged round, 2026-12-18: W1916, W1917, FU-2718; P6.8)",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/live/whiteboard.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
     }
   ],
   "routes": [

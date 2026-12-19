@@ -1607,11 +1607,13 @@
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1916_",
+    "test_w1917_",
     "test_w1949_",
     "test_w2213_",
     "test_w2214_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P6.9",
@@ -2180,11 +2182,13 @@
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w1916_",
+    "test_w1917_",
     "test_w2213_",
     "test_w2214_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P9.9",
@@ -4804,7 +4808,7 @@
   },
   {
    "id": "religion",
-   "routes": 141,
+   "routes": 173,
    "pages": 0
   },
   {
@@ -4829,7 +4833,7 @@
   }
  ],
  "census": {
-  "routes": 1142,
+  "routes": 1174,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4849,10 +4853,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1142,
-   "route_group": 135,
+   "route": 1174,
+   "route_group": 137,
    "step": 29,
-   "store": 260,
+   "store": 262,
    "volume": 1
   }
  },
@@ -4879,7 +4883,7 @@
   }
  },
  "retention": {
-  "rows": 260,
+  "rows": 262,
   "erasure_hooks": [
    "agui_runs",
    "child_facts.json",
@@ -4902,6 +4906,8 @@
    "qep_institutions.json",
    "qep_moderation.json",
    "qep_teachers.json",
+   "qep_teaching_records.json",
+   "qep_teaching_sessions.json",
    "qep_translations.json",
    "reflection_private",
    "science_reviews",

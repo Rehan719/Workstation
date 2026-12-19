@@ -137765,6 +137765,11 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
         "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
                                                    "never counted; it reads to leave out",
+        #  CHANGED ON PURPOSE (merged round G52, W1916): the teaching records mark each item the Owner's seed command
+        #  makes "synthetic" (made-up recordings only); no account's tester field is read
+        "agentic_core/religious_domain/teaching_sessions.py": "G52 (W1916) - each teaching record item the Owner's seed "
+                                                              "command makes is marked synthetic; no account's tester "
+                                                              "field is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -147499,6 +147504,22 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         full["a"], full["b"])) if hid == _in46.HOLD_ID else _was46(hid, user))
     BODIES["/api/v1/qep/institutions/{institution_id}/members"] = {"account": full["b"]}
     BODIES["/api/v1/qep/institutions/{institution_id}/circles"] = {"circle_id": "c-w1719-none"}
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a teaching session made by the onboarded teacher's own
+    #  call (its gate is the circle's and H15's), for A alone
+    from agentic_core.auth import core as _core52
+    from agentic_core.religious_domain import teaching_sessions as _ts52
+
+    def _g52_w1719_session():
+        return _ts52.schedule(_core52._load_users_strict()[edu], "one_to_one", [full["a"]], "2026-12-21T10:00Z", 45,
+                              "w1719 a made-up session")["id"]
+    BODIES["/api/v1/qep/teaching/{teaching_id}/live/signal"] = {"to_peer": "pe-000000000000", "kind": "offer",
+                                                                "payload": "v=0"}
+    BODIES["/api/v1/qep/teaching/{teaching_id}/live/lines"] = {"kind": "chat", "text": "w1719"}
+    BODIES["/api/v1/qep/teaching/{teaching_id}/live/materials"] = {"kind": "passage", "ref": "1:1"}
+    BODIES["/api/v1/qep/teaching/{teaching_id}/live/breakouts"] = {"groups": [["pe-000000000000"]]}
+    BODIES["/api/v1/qep/teaching/{teaching_id}/live/connectivity"] = {"outcome": "connected"}
+    BODIES["/api/v1/qep/teaching/{teaching_id}/live/board"] = {"item": {"kind": "text", "text": "w1719",
+                                                                        "at": [0.1, 0.1]}}
 
     #  CHANGED ON PURPOSE (2026-12-18, review 2 of merged round G21, W3313): A's own AG-UI run, written into A's folder
     #  of the run log (as adapter.start writes a route's run), ended, so its replay ends
@@ -147767,6 +147788,10 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                  lambda i: digest(_g48_w1719_store("moderation"))),
         "translation_proposal_id": (lambda: _g48_w1719("proposal", full["a"], can), None,
                                     lambda i: digest(_g48_w1719_store("translations"))),
+        #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a live teaching session the circle's onboarded
+        #  teacher schedules for A alone, read, joined, signalled and changed as B (a learner of the same circle, not in
+        #  it); the sessions' store bytes held
+        "teaching_id": (_g52_w1719_session, None, lambda i: digest(_ts52._path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -152581,7 +152606,12 @@ _M29_APP = "apps/workstation-superapp"
 #  only, a child never in a room with one adult, held by H15; nothing records it (W2214's capture is held for every
 #  account). test_w2213_ holds each of these; it is named here as a file that listens, as G17 did not
 _M29_LISTENERS = {
-    "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "components/org/LiveMeeting.tsx"},
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): the live core's room hook (components/live/
+    #  useLiveRoom.ts), which a live teaching session uses, asks for the microphone when its teacher or learner joins and
+    #  sends it browser to browser only (no relay, no ICE server, host candidates only, never a child's account), held
+    #  by H15; nothing records or transcribes it; held by test_w1917_. The Quran platform's own files still never listen
+    "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "components/org/LiveMeeting.tsx",
+                     "components/live/useLiveRoom.ts"},
     "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
     "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
@@ -184404,6 +184434,13 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, "a counted person is found by the account id first; the name must also match, so a renamed record is "
             "left out of a count, never let in"),
     ("agentic_core/religious_domain/counts.py", "run", "x.get('account') != name"): (2, _W3101R2_ERASE),  # G48 landing: the circle consent too
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a teaching session's teacher and learners, each with
+    #  the account id beside the name, and the erasure by the account's name
+    ("agentic_core/religious_domain/teaching_sessions.py", "_role", "s.get('teacher') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/teaching_sessions.py", "_role", "x.get('account') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/teaching_sessions.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/api/agent_hub.py", "_is_own", "owner == user.get('username')"):
         (1, "W3101 review 1: then owner_ids.is_mine over the name, the registration's time and its carried keys"),
     ("agentic_core/api/agent_hub.py", "_told", "r.get('username') == user.get('username')"): (1, _W3101R2_IDTOO),

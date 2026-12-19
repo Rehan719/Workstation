@@ -43,6 +43,11 @@ ROLES: Dict[str, str] = {
                     "composed, never a score and never reviewed by a scholar"),
     #  W1905 - a lesson or an explanation a named author wrote, before a scholar approved that version
     "author_words": ("the words of an author the Owner named, a lesson or an explanation shown to its author and, marked 'draft, not approved by a scholar', to the Owner's review accounts: not approved teaching until a scholar on the roster approves that exact version"),
+    #  G52 (W1916, W1917) - a chat line or a caption typed in a live teaching session by its teacher or a learner
+    "session_words": ("the words a teacher or a learner typed in a live teaching session (a chat line, a caption or "
+                      "whiteboard text), shown as theirs to that session's people only and labelled with the typist's role "
+                      "and 'not verified' (it may be Arabic: G52 review 2, FU-2897): not scripture, a translation, a "
+                      "commentary or approved teaching, never composed and never reviewed by a scholar"),
     "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
                  "scripture, a translation, a commentary or teaching"),
 }
@@ -262,6 +267,35 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/translations/{{locale}}/proposals/{{proposal_id}}/review": "platform",
     f"GET {_Q}/admin/moderation": "platform",
     f"GET {_Q}/admin/counts": "platform",
+    #  G52 (W1916, W1917; P6.8) - api/qep_teaching.py: live teaching sessions, held (H15). A session, its room, its
+    #  materials (references only), its breakouts and its made-up records are the platform's own records; a typed line
+    #  and whiteboard text are the session's people's own words
+    f"GET {_Q}/teaching": "platform",
+    f"POST {_Q}/teaching": "platform",
+    f"GET {_Q}/teaching/{{teaching_id}}": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/cancel": "platform",
+    f"GET {_Q}/teaching/{{teaching_id}}/live": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/join": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/signal": "platform",
+    f"GET {_Q}/teaching/{{teaching_id}}/live/signals": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/leave": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/connectivity": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/lines": "session_words",
+    f"GET {_Q}/teaching/{{teaching_id}}/live/lines": ("platform", {"lines": "session_words"}),
+    f"GET {_Q}/teaching/{{teaching_id}}/live/materials": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/materials": "platform",
+    f"GET {_Q}/teaching/{{teaching_id}}/live/breakouts": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/breakouts": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/breakouts/end": "platform",
+    f"GET {_Q}/teaching/{{teaching_id}}/records": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/records/capture": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/records/transcribe": "platform",
+    f"GET {_Q}/teaching/{{teaching_id}}/live/screen": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/screen/start": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/screen/stop": "platform",
+    f"GET {_Q}/teaching/{{teaching_id}}/live/board": ("platform", {"items": "session_words"}),
+    f"POST {_Q}/teaching/{{teaching_id}}/live/board": "platform",
+    f"POST {_Q}/teaching/{{teaching_id}}/live/board/page": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
     #  G48 (W1910, P6.5 clauses 4-5) - counts are the platform's own computation, naming no one

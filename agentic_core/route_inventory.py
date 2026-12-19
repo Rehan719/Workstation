@@ -513,6 +513,11 @@ ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals")] = (CATALOGU
 ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals/{proposal_id}/review")] = (
     DRIVEN, "a proposal is reviewed only by its locale's named reviewer, never its translator; anyone else is refused "
             "before it is read (G48, W1904)", "translation_proposal_id")
+#  G52 (W1916, W1917; P6.8) - a live teaching session: anyone who is neither its teacher nor one of its learners, another
+#  session's people among them, reads and changes none of it, answered as an id that names no session (test_g52_)
+KINDS["teaching_id"] = (DRIVEN, "a live teaching session (G52, W1916): anyone who is neither its teacher nor one of "
+                                "its learners reads, joins and changes none of it (its room, board, screen, lines, "
+                                "materials, breakouts or records), answered as an id that names no session")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

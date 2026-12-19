@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 262,
-  "rendered_test_files": 373,
-  "testids_declared": 2518,
-  "testids_exercised": 1827,
-  "testids_not_exercised": 691,
+  "pages": 265,
+  "rendered_test_files": 375,
+  "testids_declared": 2523,
+  "testids_exercised": 1831,
+  "testids_not_exercised": 692,
   "testid_templates": 139,
   "testid_templates_exercised": 85
  },
@@ -6852,6 +6852,26 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/live/ScreenShare.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/components/live/Whiteboard.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
+  },
   "apps/workstation-superapp/src/components/org/Community.tsx": {
    "tests": 0,
    "seen": 0,
@@ -6888,7 +6908,7 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 1,
    "testids_exercised": 1
   },
@@ -7171,6 +7191,16 @@
    "rendered_tests": 2,
    "testids": 20,
    "testids_exercised": 14
+  },
+  "apps/workstation-superapp/src/components/qep/TeachingSession.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
    "tests": 1,
@@ -13428,6 +13458,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/live/LiveParts.test.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
@@ -40908,6 +40939,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "screen-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/live/ScreenShare.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/live/LiveParts.test.tsx"
+   ]
+  },
   "seats-basis": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
@@ -42338,6 +42378,22 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx"
    ]
   },
+  "teaching-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx"
+   ]
+  },
+  "teaching-relay": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "technical-details-toggle": {
    "pages": [
     "apps/workstation-superapp/src/components/TechnicalDetails.tsx"
@@ -43372,6 +43428,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx"
+   ]
+  },
+  "whiteboard-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/live/Whiteboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/live/LiveParts.test.tsx"
+   ]
+  },
+  "whiteboard-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/live/Whiteboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/live/LiveParts.test.tsx"
    ]
   },
   "wiring-census": {

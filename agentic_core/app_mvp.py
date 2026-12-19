@@ -537,6 +537,9 @@ from agentic_core.api import qep_moderation as qep_moderation_api
 app.include_router(qep_moderation_api.router)
 app.include_router(qep_moderation_api.child_router)
 app.include_router(qep_moderation_api.translations_router)
+#  G52 (W1916, W1917; P6.8 clauses 1-3) - live teaching sessions on the shared live core, held (H15; inside H28)
+from agentic_core.api import qep_teaching as qep_teaching_api
+app.include_router(qep_teaching_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api

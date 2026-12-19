@@ -193,6 +193,16 @@ HOOKS = {
     "qep_count_permissions.json": ("the person's permission to be counted, and a teacher's consent to their "
                                    "circle in an institution's counts, taken out: in no count from then (G48, W1910)",
                                    "the account's name", "agentic_core.religious_domain.counts:erase_hook"),
+    #  merged round G52 (W1916, W1917; P6.8): live teaching sessions and their MADE-UP records (held: H15, H28); a
+    #  session the person taught is kept (cancelled, "an erased account"), never deleted
+    "qep_teaching_sessions.json": ("the person taken out of every teaching session's learners; a session they taught "
+                                   "kept, cancelled if scheduled, its teacher shown as \"an erased account\"; and the "
+                                   "person taken out of every open live room of this process with their own typed "
+                                   "lines and drawings (G52, W1916)", "the account's name and id",
+                                   "agentic_core.religious_domain.teaching_sessions:erase_hook"),
+    "qep_teaching_records.json": ("every made-up recording and transcript item of the person taken out (G52, W1916; "
+                                  "the store holds made-up items only: capture is held)", "the account's id",
+                                  "agentic_core.religious_domain.teaching_sessions:erase_records_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

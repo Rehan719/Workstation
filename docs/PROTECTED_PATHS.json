@@ -736,6 +736,22 @@
   {
    "glob": "agentic_core/religious_domain/translations.py",
    "why": "the translator workflow: people translate, a named person reviews, no sacred text, no model (G48, P6.2 clause 5, hold H60)"
+  },
+  {
+   "glob": "agentic_core/live/breakout.py",
+   "why": "breakout rooms that never mix circles, institutions or entities, the children's safeguard in every group (G52, W1917, hold H15)"
+  },
+  {
+   "glob": "agentic_core/live/captions.py",
+   "why": "in-session chat and captions typed by people only: an AI's seat types nothing, nothing is transcribed (G52, W1916, W1917, hold H15)"
+  },
+  {
+   "glob": "agentic_core/live/share_routes.py",
+   "why": "the one set of screen share and whiteboard routes, each mounted behind its domain's own gate (G52, W1917, FU-2718)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/teaching_sessions.py",
+   "why": "live teaching sessions: a named teacher's own circle only, never a child's account, recording and transcription held for every account, made-up records only (G52, W1916, holds H15, H28)"
   }
  ],
  "settings": [
