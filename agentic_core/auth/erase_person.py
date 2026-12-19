@@ -218,6 +218,18 @@ HOOKS = {
     "teacher_vetting.json": ("a teacher's vetting records (type, date and reference as the Owner entered them) and "
                              "every link naming the person as teacher or child, taken out (G49, FU-2075)",
                              "the account's name", "agentic_core.auth.teacher_vetting:erase_hook"),
+    #  merged round G58 (FU-2315): the agent registry, whose deregister retires a record in place (W3101)
+    "agent_registry": ("the agent registry (agent_registry/): every registration of the person's, live or retired, "
+                       "de-named (registered_by \"an erased account\", its account binding taken out, a live one "
+                       "retired) and their name as a retirer of another's taken out; no file is deleted (G58)",
+                       "the account's id (the binding, or the migration's rule over registered_by and its time)",
+                       "agentic_core.api.agent_hub:erase_hook"),
+    #  merged round G58 (FU-2424): an administrator's offers of a record that is no one's
+    "record_returns.json": ("the offers of a record that is no one's: the person's account id, as the account offered "
+                            "to or the administrator who offered, becomes \"an erased account\", and an offer to them "
+                            "keeps none of the administrator's typed reason, here or in the admin actions history's "
+                            "line of it (G58 review 1); every offer is kept (G58)", "the account's id",
+                            "agentic_core.auth.record_returns:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids
@@ -282,6 +294,68 @@ SUBJECT_HOOKS = {
                             "the mandate's id and the subject's source references",
                             "agentic_core.migration.products:erase_hook"),
 }
+#  merged round G58 (FU-2859; the Owner's ruling: a self-service delete survives a restore, as an erasure does, MQ10
+#  widened) - A PERSON'S OWN DELETE OF EVERYTHING IN A STORE IS JOURNALLED TOO. Each self-service delete-everything
+#  appends one "self_deleted" line (journal_self_deleted: the store's key below, the account's name and id, the scope -
+#  a page's name for the kept questions - and the instant), and the replay runs the store's row again before anything
+#  is served: it takes out what the person had there AT OR BEFORE THAT INSTANT, so a restore of a snapshot taken
+#  before the delete never serves those records again, and anything they kept after the delete is left. Rows of this
+#  table, never steps of their own: "module:function" taking (name, user_id, at, part), returning the count removed
+#  (the line's "part": the page's name for the kept questions, "history" or "profile" for the workspace).
+SELF_DELETE_HOOKS = {
+    "reflection_private": ("an adult's private writing, Fitrah words and deeds log (DELETE /api/v1/qep/reflection/mine):"
+                           " every entry written at or before the delete taken out again, the file removed when none "
+                           "is left", "the account's id",
+                           "agentic_core.religious_domain.reflection.writing:replay_self_delete"),
+    "kept": ("a page's kept questions and the recall entries made from them (DELETE /api/v1/kept/{page}, "
+             "/api/v1/law/kept): every row the account wrote at or before the delete taken out again",
+             "the account's name and id (the account-id rule over each row's time)",
+             "agentic_core.api.kept:replay_self_delete"),
+    "user_workspace": ("the workspace's history or the profile (DELETE /api/v1/user/workspace, /api/v1/user/profile): "
+                       "a workspace file last written at or before the delete cleared again",
+                       "the account's own workspace file", "agentic_core.api.user_workspace:replay_self_delete"),
+}
+SELF_DELETED_SAID = ("journalled: a restore of a snapshot taken before this delete deletes these records again before "
+                     "anything is served")
+
+
+def journal_self_deleted(store: str, name: str, user_id, scope: str = "") -> str:
+    """G58 (FU-2859) - one "self_deleted" line for a person's own delete-everything (its store, the account's name and
+    id, the scope); the words the route answers with. With sign-in off (no account) nothing is journalled."""
+    if store not in SELF_DELETE_HOOKS:
+        raise ValueError(f"no self-service delete row for {store}")
+    if not (isinstance(user_id, str) and user_id and isinstance(name, str) and name):
+        return "not journalled: with sign-in off there is no account whose delete a restore would replay"
+    try:
+        j = _append({"event": "self_deleted", "store": store, "name": name, "user_id": user_id,
+                     "part": str(scope or "")[:40]})
+    except (OSError, ValueError) as exc:
+        return (f"NOT journalled ({type(exc).__name__}): a restore of a snapshot taken before this delete would bring "
+                "these records back; delete them again after any restore")
+    return SELF_DELETED_SAID + (f" (not written to: {', '.join(j['failed'])})" if j["failed"] else "")
+
+
+def _replay_self_deletes(lines, via: str, out: dict) -> None:
+    """G58 (FU-2859) - every self_deleted line run again (always: a restore of one store brings records back while
+    the account still exists). A row that cannot run stops the replay, which holds."""
+    import importlib
+    for e in lines:
+        if e.get("event") != "self_deleted":
+            continue
+        what, by, target = SELF_DELETE_HOOKS[e["store"]]
+        mod, fn = target.split(":", 1)
+        try:
+            n = getattr(importlib.import_module(mod), fn)(e["name"], e["user_id"], e["at"], e.get("part") or "")
+        except Exception as exc:                 # noqa: BLE001 - stopped, held
+            out["stopped"] = f"a self-service delete could not be replayed ({type(exc).__name__})"
+            return
+        if isinstance(n, int) and n:
+            _append({"event": "replayed", "of": e.get("id"), "user_id": e["user_id"], "via": str(via)[:40]})
+            out["replayed"] += 1
+            out["self_deletes_replayed"] = out.get("self_deletes_replayed", 0) + 1
+            out["erased_again"].append(e.get("id"))
+
+
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "
                "again")
 #  review 2 of G06 - THE HOLD: a replay that cannot finish (a journal line that is not whole, a journal that cannot be
@@ -562,6 +636,9 @@ def read_journal(strict: bool = False) -> list:
                 e = None
             bad = (not isinstance(e, dict) or contracts.check("ErasureJournalEntry", e) or
                    (e.get("event") == "erased" and not (e.get("name") and e.get("user_id"))) or
+                   (e.get("event") == "self_deleted" and not (                 # G58 (FU-2859): whole, a known row
+                       e.get("store") in SELF_DELETE_HOOKS and isinstance(e.get("user_id"), str) and e.get("user_id")
+                       and isinstance(e.get("name"), str) and e.get("name"))) or
                    (e.get("event") == "subject_erased" and not (               # FU-2712: a subject's line whole
                        isinstance(e.get("mandate_id"), str) and e.get("mandate_id") and
                        e.get("extent") in ("subject", "mandate") and isinstance(e.get("source_refs"), list) and
@@ -684,6 +761,9 @@ def _replay(via: str, full: bool, read_users) -> dict:
                 out["replayed"] += 1
                 out["subjects_replayed"] += 1
                 out["erased_again"].append(e.get("id"))
+    _replay_self_deletes(lines, via, out)        # G58 (FU-2859) - every person's own delete, again
+    if out["stopped"]:
+        return out
     if not latest and not pending:
         return out                               # no account journalled to replay
     try:

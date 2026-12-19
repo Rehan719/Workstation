@@ -246,12 +246,16 @@ async def wellbeing_one(entry_id: str, user: dict | None = Depends(get_current_u
 
 
 @router.delete("/entries/{entry_id}")
-async def wellbeing_delete(entry_id: str, user: dict | None = Depends(get_current_user)):
-    """One of the person's own entries, and its share, taken out."""
+async def wellbeing_delete(entry_id: str, user: dict | None = Depends(get_current_user),
+                           confirm: Optional[str] = None):
+    """One of the person's own entries, and its share, taken out. G58 (FU-2703): it cannot be undone, so it waits for
+    ENTRY_WORDS typed back, asked only once the entry is known to be the caller's (another's is 404 first)."""
+    from agentic_core.api._irreversible import ENTRY_WORDS, typed_back
     _caller(user if isinstance(user, dict) else None)
     with _lock():
         d = _read()
         e = _own(d, entry_id, user)
+        typed_back(confirm, ENTRY_WORDS, f"'{ENTRY_WORDS}'")
         d["entries"] = [x for x in d["entries"] if x is not e]
         _write(d)
     return {"deleted": e["id"], "said": "The entry and its share were deleted."}

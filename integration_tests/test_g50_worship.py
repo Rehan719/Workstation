@@ -196,7 +196,9 @@ def test_w1912_prompts_are_shown_only_as_approved_and_private_writing_is_the_adu
     ex = client.get(f"{Q}/reflection/mine/export", headers=LA).json()
     assert {x["text"] for x in ex["writing"]} == {marker, "made-up second"} and ex["said"] == w.EXPORT_SAID, ex
     assert set(ex) == {"format", "exported_at", "said", "writing", "fitrah", "deeds", "content_role"}, ex.keys()
-    assert client.delete(f"{Q}/reflection/writing/{e2['entry_id']}", headers=LA).status_code == 200
+    assert client.delete(f"{Q}/reflection/writing/{e2['entry_id']}", headers=LA).status_code == 409   # G58: asked
+    assert client.delete(f"{Q}/reflection/writing/{e2['entry_id']}", headers=LA,
+                         params={"confirm": "delete this entry"}).status_code == 200
     assert [x["entry_id"] for x in client.get(f"{Q}/reflection/writing", headers=LA).json()["writing"]] == [e1["entry_id"]]
     #  G50 review 2 (W1797): it cannot be undone, so it waits for its words typed back, and a refusal changes nothing
     from agentic_core.api import _irreversible as I
@@ -278,7 +280,7 @@ def test_w1912_the_fitrah_aid_is_the_learners_own_words_from_a_named_scholars_li
     assert row["built"] is True and row["what"] == R.FITRAH_WHAT and row["site"]["file"].endswith("reflection/__init__.py")
     eid = got["yours"][0]["entry_id"]
     assert client.delete(f"{Q}/reflection/fitrah/{eid}", headers=LB).status_code == 404
-    assert client.delete(f"{Q}/reflection/fitrah/{eid}", headers=LA).status_code == 200
+    assert client.delete(f"{Q}/reflection/fitrah/{eid}", headers=LA, params={"confirm": "delete this entry"}).status_code == 200
 
 
 # ── W1913 (P6.6 clause 5) - prayer times on the device ───────────────────────────────────────────────────────────────
@@ -366,7 +368,7 @@ def test_w1913_the_deeds_log_is_private_and_nothing_in_it_is_counted_or_watched(
     assert {d["words"] for d in ex["deeds"]} == {"made-up deed one", "made-up deed two"}
     eid = got["deeds"][0]["entry_id"]
     assert client.delete(f"{Q}/worship/deeds/{eid}", headers=LB).status_code == 404
-    assert client.delete(f"{Q}/worship/deeds/{eid}", headers=LA).status_code == 200
+    assert client.delete(f"{Q}/worship/deeds/{eid}", headers=LA, params={"confirm": "delete this entry"}).status_code == 200
     assert [d["words"] for d in client.get(f"{Q}/worship/deeds", headers=LA).json()["deeds"]] == ["made-up deed one"]
 
 

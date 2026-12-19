@@ -374,6 +374,11 @@ PROCESS_MEMORY = {
                                                           "restart; the erasure removes a person's drafts"),
     "agentic_core/api/v310/governance.py:PROPOSALS": _pm(False, "nothing appends to it: no route proposes, so it stays "
                                                                 "empty (W408)"),
+    #  G58 (FU-2582) - what each writer of an entity record read, for the three-way merge under the entity's lock
+    "agentic_core/api/vsb.py:_READ_AS": _pm(True, "per owner (per writer): the copy of an entity record a request "
+                                                  "read through _load_vsb, kept beside that record object only for its "
+                                                  "own write's "
+                                                  "merge (FU-2582); answered by no route; the last 512, then dropped"),
     "agentic_core/api/waiting.py:NOT_READ_YET": _pm(False, _COUNTS),
     "agentic_core/app_mvp.py:_ws": _pm(False, "open sockets and their held sign-in claims (W1712); no record"),
     "agentic_core/auth/child_accounts.py:SEAMS": _pm(False, "the child mode's named seams, fixed at import"),

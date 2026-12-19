@@ -122,7 +122,39 @@ class PlatformSurface:
     def tools(self) -> List[Dict[str, Any]]:
         return [dict(PROPOSE)] if "compositions.propose" in self.allowed and self._good() else []
 
+    # G58 (FU-2871) - every read and call is recorded by its outcome word and ids only (agentic_core/mcp/calls.py)
     def call(self, name: str, arguments: Dict[str, Any], cancelled: Callable[[], bool]) -> str:
+        return self._recorded("call", "compositions.propose", lambda: self._call(name, arguments, cancelled))
+
+    def read(self, uri: str) -> List[Dict[str, Any]]:
+        seen: List[Optional[str]] = [None]
+        return self._recorded("read", seen, lambda: self._read(uri, seen))
+
+    def _recorded(self, operation: str, projection, run):
+        """G58 (FU-2871) - the call answered as `run` answers it, then recorded. An UNKNOWN outcome (an id the grant does
+        not reach) opens no store at the call (S1: nothing is opened before the ids are checked, and nothing after a
+        refusal either): it is counted here and carried by the next entry written (unknown_before)."""
+        from agentic_core.mcp import calls
+        outcome = "error"
+        try:
+            out = run()
+            text = out if isinstance(out, str) else " ".join(str(x.get("text")) for x in out if isinstance(x, dict))
+            outcome = "withheld" if text == projections.WITHHELD else "answered"
+            return out
+        except dispatch.Unknown:
+            outcome = "unknown"
+            raise
+        except dispatch.BadArguments:
+            outcome = "bad arguments"
+            raise
+        finally:
+            word = projection[0] if isinstance(projection, list) else projection
+            if outcome == "unknown":
+                self._unknown = getattr(self, "_unknown", 0) + 1
+            elif calls.record(self.grant.get("id"), operation, word, outcome, getattr(self, "_unknown", 0)):
+                self._unknown = 0
+
+    def _call(self, name: str, arguments: Dict[str, Any], cancelled: Callable[[], bool]) -> str:
         if name != PROPOSE["name"] or "compositions.propose" not in self.allowed:
             raise dispatch.Unknown("tool")
         self._checked("compositions.propose")               # the grant first: a grant no longer good is unknown
@@ -164,8 +196,9 @@ class PlatformSurface:
                             "description": f"The granted person's own {part} (ids and words)."})
         return out
 
-    def read(self, uri: str) -> List[Dict[str, Any]]:
+    def _read(self, uri: str, seen: List[Optional[str]]) -> List[Dict[str, Any]]:
         projection, arg = self._route(uri)                  # ids first: nothing is opened before this
+        seen[0] = projection
         self._checked(projection, arg)
         try:
             if projection == "resources.list":

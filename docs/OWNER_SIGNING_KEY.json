@@ -1,0 +1,6 @@
+{
+ "about": "The Owner's one signing key's public half (merged round G58, FU-2710; the Owner's ruling of 2026-12-12 on FU-2453). Pending until the Owner makes the key on their laptop at Sitting 1 (python -m agentic_core.owner_signing new-key, outside any AI session) and pins its public half here by a reviewed commit; while pending, no record of the Owner's verifies and every reader that asks for a signature names nothing. The private half is never in this repository. agentic_core/owner_signing.py reads this file.",
+ "state": "pending",
+ "algorithm": "ed25519",
+ "public_key": null
+}

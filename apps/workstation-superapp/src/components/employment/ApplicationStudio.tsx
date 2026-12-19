@@ -11,6 +11,8 @@ import { provenanceBadge, provenanceLine } from '../../lib/api';
 import { ReviewOptions } from '../ReviewOptions';   // W925 (P5.15 release)
 import { describeReadFailure } from '../ReadFailures';   // W960 (FU-1181)
 import { errorMessage } from '../../lib/api';   // W1026 - a failure said as what it was
+import { AskPerson } from '../AskPerson';   // G58 (FU-2703) - a file's delete asked by its words
+import { FILE_WORDS } from '../../lib/deleteWords';
 import { RichText } from '../RichText';   // W1255 - a generated document is rendered, never raw markdown
 
 interface IngestedFile {
@@ -110,6 +112,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
   const [jobSearchError, setJobSearchError] = useState('');
   //  W1026 - an action's failure, said beside the action and by what it was: five were alert()s with a fixed
   //  sentence and no reason. Each action clears the last one when it starts
+  const [asking, setAsking] = useState<{ file_id: string; filename: string } | null>(null);   // G58 (FU-2703)
   const [actionErr, setActionErr] = useState<{ at: 'files' | 'listing' | 'generate'; text: string } | null>(null);
   const [usingListingUrl, setUsingListingUrl] = useState<string | null>(null);
   const [usedListingUrls, setUsedListingUrls] = useState<string[]>([]);
@@ -184,7 +187,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
   const handleDelete = async (fileId: string) => {
     setActionErr(null);
     try {
-      await axios.delete(`/api/v1/ingest/${fileId}`);
+      await axios.delete(`/api/v1/ingest/${fileId}`, { params: { confirm: FILE_WORDS } });   // G58 (FU-2703)
       await fetchUploads();
     } catch (err) {
       setActionErr({ at: 'files', text: `The file was not removed: ${errorMessage(err)}` });
@@ -305,6 +308,16 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
       <div id="input-materials-section" className="space-y-4">
         <label className="text-xs font-black text-ink-muted uppercase tracking-widest">Input Materials</label>
         {uploadsErr && <p role="alert" data-testid="uploads-read-failed" className="text-xs text-danger font-bold">{uploadsErr}</p>}
+        {asking && (
+        <AskPerson question={`Delete the file ${asking.filename}?`} kind="confirmation"
+          options={[
+            { id: 'delete', label: 'Delete it', differs: 'the uploaded file and its row are removed from this platform',
+              undo: 'it cannot be undone: nothing is kept to restore it' },
+            { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+          ]}
+          typeBack={{ optionId: 'delete', text: FILE_WORDS, label: `Type "${FILE_WORDS}" to delete it` }}
+          onChoose={id => { const f = asking; setAsking(null); if (id === 'delete') void handleDelete(f.file_id); }} />
+        )}
         {actionErr?.at === 'files' && <p role="alert" data-testid="studio-files-failed" className="text-xs text-danger font-bold">{actionErr.text}</p>}
         <div className="grid grid-cols-1 @lg:grid-cols-2 @3xl:grid-cols-3 gap-4">
           {INPUT_SLOTS.map(slot => {
@@ -336,7 +349,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                     {slotFiles.map(f => (
                       <li key={f.file_id} className="flex items-center justify-between gap-2 text-xs text-ink-muted font-bold">
                         <span className="truncate">{f.filename}</span>
-                        <button type="button" onClick={() => handleDelete(f.file_id)} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
+                        <button type="button" onClick={() => setAsking({ file_id: f.file_id, filename: f.filename })} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
                           <Trash2 size={11} />
                         </button>
                       </li>
@@ -406,7 +419,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                     {uncategorized.map(f => (
                       <li key={f.file_id} className="flex items-center justify-between gap-2 text-xs text-ink-muted font-bold">
                         <span className="truncate">{f.filename}</span>
-                        <button type="button" onClick={() => handleDelete(f.file_id)} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
+                        <button type="button" onClick={() => setAsking({ file_id: f.file_id, filename: f.filename })} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
                           <Trash2 size={11} />
                         </button>
                       </li>

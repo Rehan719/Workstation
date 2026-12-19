@@ -186,10 +186,16 @@ describe('SynthesisStudio, rendered against the routes it reads', () => {
       .mockImplementationOnce(async () => { throw axiosRefusal(429, '<html><body>W1028 made up: too many requests</body></html>'); });
     mount();
     const remove = await waitFor(() => screen.getByRole('button', { name: `Remove ${FILE.filename} from knowledge base` }));
-    fireEvent.click(remove);
+    //  G58 (FU-2703) - each delete is asked by its words typed back first, and sends them
+    const askAndDelete = () => {
+      fireEvent.click(remove);
+      fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'delete this file' } });
+      fireEvent.click(screen.getByTestId('ask-choose-delete'));
+    };
+    askAndDelete();
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(
       `Delete failed: Failed (HTTP 404): ${ingest.delete_refused.body.detail}`));
-    fireEvent.click(remove);
+    askAndDelete();
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Delete failed: Failed (HTTP 429): no reason given'));
     expect(screen.getByRole('alert').textContent).not.toMatch(/unreachable/);
     expect(del).toHaveBeenCalledTimes(2);

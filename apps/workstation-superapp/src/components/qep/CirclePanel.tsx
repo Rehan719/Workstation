@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { AskPerson } from '../AskPerson';   // G58 (FU-2703) - a delete asked by its words typed back
+import { NOTE_WORDS } from '../../lib/deleteWords';
 import { setCircleFound } from './circleFound';   // W2407 first-impression pass (D2): what this read found
 import { offerRecordingShare } from '../../lib/circleRecordingShare';   // G49 (FU-2140) - the take's share, where open
 import { CircleCoursework } from './CircleCoursework';   // G49 (W1909) - lessons, announcements, feedback; the board
@@ -26,6 +28,7 @@ const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e)
 export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string) => void }> = ({ signedIn, onPractise }) => {
   const [circle, setCircle] = useState<Circle | null>(null);
   const [held, setHeld] = useState('');
+  const [asking, setAsking] = useState<string | null>(null);   // G58 (FU-2703)
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [msg, setMsg] = useState('');
   const [account, setAccount] = useState('');
@@ -162,7 +165,17 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
             {notes.map(n => (
               <li key={n.id} data-testid="qep-note" className="text-[10px] text-white">
                 {n.passage} · {n.pinned_on} · {n.note}
-                <button data-testid="qep-note-delete" onClick={() => void act(`/api/v1/qep/notes/${n.id}`, 'DELETE', undefined, 'Your note is deleted.')}>Delete</button>
+                <button data-testid="qep-note-delete" onClick={() => setAsking(n.id)}>Delete</button>
+                {asking === n.id && (
+                  <AskPerson question="Delete this note?" kind="confirmation"
+                    options={[
+                      { id: 'delete', label: 'Delete it', differs: 'the note is removed from this platform',
+                        undo: 'it cannot be undone: nothing is kept to restore it' },
+                      { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+                    ]}
+                    typeBack={{ optionId: 'delete', text: NOTE_WORDS, label: `Type "${NOTE_WORDS}" to delete it` }}
+                    onChoose={id => { setAsking(null); if (id === 'delete') void act(`/api/v1/qep/notes/${n.id}?confirm=${encodeURIComponent(NOTE_WORDS)}`, 'DELETE', undefined, 'Your note is deleted.'); }} />
+                )}
               </li>
             ))}
           </ul>

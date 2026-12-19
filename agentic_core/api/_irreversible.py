@@ -21,6 +21,14 @@ PROFILE_WORDS = "delete my profile"
 HISTORY_WORDS = "clear all"
 RECORD_WORDS = "delete my record"
 REFLECTION_WORDS = "delete my records"        # G50 review 2: an adult's private reflection and worship records
+#  merged round G58 (FU-2703): the fixed words of the acts W1797 left in NOT_YET_ASKED
+CONVERSATION_WORDS = "clear this conversation"   # an avatar conversation's session, cleared from the server
+QUESTION_WORDS = "delete this question"          # one kept question and its answer
+QUESTIONS_WORDS = "delete my questions"          # every kept question on a page
+FEEDBACK_WORDS = "delete the feedback"           # a teacher's feedback for one child
+NOTE_WORDS = "delete this note"                  # a circle note or a word note
+ENTRY_WORDS = "delete this entry"                # a piece of private writing, a Fitrah entry, a deed, a week entry
+FILE_WORDS = "delete this file"                  # an uploaded file and its row
 
 #  "METHOD path" -> the parameter, what is typed back, the page that asks (through AskPerson, unless `asks` names the
 #  page's own type-back control), and who entered the row and when
@@ -63,32 +71,59 @@ IRREVERSIBLE_ACTS = {
     "DELETE /api/v1/qep/reflection/mine": {
         "param": "confirm", "typed": REFLECTION_WORDS, "page": "components/qep/Reflection.tsx",
         "by": "G50 (W1912; entered in this list by G50 review 2)", "on": "2026-12-13"},
+    #  merged round G58 (FU-2703): the acts W1797 left in NOT_YET_ASKED, each asked by name or fixed words
+    "DELETE /api/v1/avatar/session/{session_id}": {
+        "param": "confirm", "typed": CONVERSATION_WORDS, "page": "components/avatar/ClearConversationButton.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/ingest/{file_id}": {
+        "param": "confirm", "typed": FILE_WORDS, "page": "pages/synthesis/SynthesisStudio.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/kept/{page}": {
+        "param": "confirm", "typed": QUESTIONS_WORDS, "page": "components/KeptQuestions.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/kept/{page}/{rowid}": {
+        "param": "confirm", "typed": QUESTION_WORDS, "page": "components/KeptQuestions.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/law/kept": {
+        "param": "confirm", "typed": QUESTIONS_WORDS, "page": "components/KeptQuestions.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/law/kept/{rowid}": {
+        "param": "confirm", "typed": QUESTION_WORDS, "page": "components/KeptQuestions.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/qep/children/companion/{child}/feedback": {
+        "param": "confirm", "typed": FEEDBACK_WORDS, "page": "pages/children/TajwidCompanion.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/qep/circle/word-notes/{word_note_id}": {
+        "param": "confirm", "typed": NOTE_WORDS, "page": "components/qep/CircleTeaching.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/qep/notes/{note_id}": {
+        "param": "confirm", "typed": NOTE_WORDS, "page": "components/qep/CirclePanel.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/qep/reflection/fitrah/{entry_id}": {
+        "param": "confirm", "typed": ENTRY_WORDS, "page": "components/qep/Reflection.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/qep/reflection/writing/{entry_id}": {
+        "param": "confirm", "typed": ENTRY_WORDS, "page": "components/qep/Reflection.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/qep/worship/deeds/{entry_id}": {
+        "param": "confirm", "typed": ENTRY_WORDS, "page": "components/qep/Worship.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    "DELETE /api/v1/wellbeing/entries/{entry_id}": {
+        "param": "confirm", "typed": ENTRY_WORDS, "page": "pages/MyWeek.tsx",
+        "by": "G58 (FU-2703)", "on": "2026-12-19"},
 }
 
 #  every other mounted DELETE: why it is not asked by name here (an undoable act, or a row that carries it)
 _ROW = "FU-2703"
 NOT_YET_ASKED = {
     "DELETE /api/v1/auth/api-key/{key_id}": "revoking a key is undone by issuing a new one; nothing kept is lost",
-    "DELETE /api/v1/avatar/session/{session_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/hub/agents/{agent_id}": "a deregistered agent is registered again by the same call that made it",
-    "DELETE /api/v1/ingest/{file_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/kept/{page}": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/kept/{page}/{rowid}": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/law/kept": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/law/kept/{rowid}": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/qep/challenge": "stopping a challenge is undone by starting it again; its record is kept",
     "DELETE /api/v1/qep/children/challenge/{child}": "a challenge removed from a child is set again by the guardian",
     "DELETE /api/v1/qep/children/circle": "leaving a circle is undone by joining it again; the child's record is kept",
-    "DELETE /api/v1/qep/children/companion/{child}/feedback": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/qep/circle/events/{event_id}/entry": "leaving an event is undone by entering it again",
     "DELETE /api/v1/qep/circle/shares/{share_id}": "a share ended is shared again by its owner; nothing of theirs is lost",
-    "DELETE /api/v1/qep/circle/word-notes/{word_note_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": "a placement cleared is placed again (ids only)",
-    "DELETE /api/v1/qep/notes/{note_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/qep/reflection/fitrah/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/qep/reflection/writing/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/qep/worship/deeds/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
-    "DELETE /api/v1/wellbeing/entries/{entry_id}": f"cannot be undone and is not yet asked by name: {_ROW}",
     "DELETE /api/v1/wellbeing/entries/{entry_id}/share": "a share ended is shared again by its owner",
 }
 

@@ -128,6 +128,9 @@ describe('ApplicationStudio, rendered against its routes', () => {
     serve({}, refused(captured.delete_refused));
     await mount();
     fireEvent.click(screen.getByRole('button', { name: `Remove ${CV}` }));
+    //  G58 (FU-2703) - asked by its words typed back first
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'delete this file' } });
+    fireEvent.click(screen.getByTestId('ask-choose-delete'));
     await waitFor(() => expect(screen.getByTestId('studio-files-failed').textContent).toBe(
       `The file was not removed: Failed (HTTP 404): ${captured.delete_refused.body.detail}`));
     expect(alert).not.toHaveBeenCalled();

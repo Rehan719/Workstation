@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 16
+   "open_rows": 14
   },
   {
    "id": "P2.41",
@@ -1079,7 +1079,7 @@
     "test_w1712_",
     "test_w1740_"
    ],
-   "open_rows": 5
+   "open_rows": 3
   },
   {
    "id": "P4.2",
@@ -1279,7 +1279,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 7
+   "open_rows": 8
   },
   {
    "id": "P5.11",
@@ -1351,7 +1351,7 @@
     "test_w1146_",
     "test_w1234_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P5.15",
@@ -1544,7 +1544,7 @@
     "test_w1949_",
     "test_w2205_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P6.3",
@@ -2166,7 +2166,7 @@
     "test_w2205_",
     "test_w2600_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P9.6",
@@ -2832,7 +2832,7 @@
     "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 7
+   "open_rows": 8
   },
   {
    "id": "P12.7",
@@ -3018,7 +3018,7 @@
     "test_w2814_",
     "test_w2822_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P13.15",
@@ -3051,7 +3051,7 @@
     "test_w1950_",
     "test_w2822_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P13.18",
@@ -3274,7 +3274,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P14.17",
@@ -4831,8 +4831,8 @@
   },
   {
    "id": "platform",
-   "routes": 48,
-   "pages": 24
+   "routes": 52,
+   "pages": 25
   },
   {
    "id": "projects-and-workspace",
@@ -4846,7 +4846,7 @@
   },
   {
    "id": "religion",
-   "routes": 186,
+   "routes": 187,
    "pages": 0
   },
   {
@@ -4871,8 +4871,8 @@
   }
  ],
  "census": {
-  "routes": 1209,
-  "pages": 72,
+  "routes": 1214,
+  "pages": 73,
   "capability_kinds": {
    "check": 2,
    "domain": 108,
@@ -4886,15 +4886,15 @@
    "mcp_server_row": 9,
    "mcp_tool": 9,
    "outside_service": 2,
-   "page": 72,
+   "page": 73,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1209,
-   "route_group": 141,
+   "route": 1214,
+   "route_group": 142,
    "step": 29,
-   "store": 267,
+   "store": 268,
    "volume": 1
   }
  },
@@ -4921,8 +4921,9 @@
   }
  },
  "retention": {
-  "rows": 267,
+  "rows": 268,
   "erasure_hooks": [
+   "agent_registry",
    "agui_runs",
    "child_facts.json",
    "commissions.json",
@@ -4949,6 +4950,7 @@
    "qep_teaching_sessions.json",
    "qep_translations.json",
    "qep_trust",
+   "record_returns.json",
    "reflection_private",
    "science_reviews",
    "teacher_vetting.json",

@@ -95,6 +95,16 @@ class VectorMemory:
         # "this is shared platform memory". Platform memory is now written DELIBERATELY (platform=True,
         # which the organism's own beats pass); anything else with no id is UNATTRIBUTED and unrecallable.
         meta.setdefault("owner_id", owner_id or (self.PLATFORM_NS if platform else self.UNATTRIBUTED_NS))
+        # G58 (FU-2425) - an entry carries its writer's account id (owner_ids.binding over the owner's name) and the
+        # time it was made, so the kept-questions pages count and forget only the caller's own by the account-id rule
+        if owner_id and not platform:
+            meta.setdefault("made_at", __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))
+            try:
+                from agentic_core.auth import owner_ids as _oi2425
+                for _k, _v in _oi2425.binding(owner_id).items():
+                    meta.setdefault(_k, _v)
+            except Exception:   # noqa: BLE001 - unbound: read by the rule over its name and made_at
+                pass
         # W368 — the read→append→write cycle was UNSERIALISED: concurrent writers each loaded the
         # same list and wrote back their own copy, so all but one append was destroyed (measured:
         # 107 of 120 memories lost under 8 concurrent writers). The gateway writes here after every
@@ -171,9 +181,10 @@ class VectorMemory:
             return []
         return [m for m in self._load_strict() if self._mine(m, owner, agents, prompt)]
 
-    def forget(self, owner: str, agents, prompt=None) -> int:
+    def forget(self, owner: str, agents, prompt=None, keep_if=None) -> int:
         """The person's entries for the tools named (or those made from one prompt) taken out, under the store's
-        lock, from a strict read. Returns how many."""
+        lock, from a strict read. Returns how many. G58 (FU-2425): `keep_if(entry)` keeps an entry that matches but
+        is not the caller's own (an earlier holder's of the same name, by the account-id rule)."""
         if not owner or not agents:
             return 0
         from agentic_core.config import store_lock
@@ -181,7 +192,8 @@ class VectorMemory:
             if not os.path.exists(self.storage_path):
                 return 0
             rows = self._load_strict()
-            kept = [m for m in rows if not self._mine(m, owner, agents, prompt)]
+            kept = [m for m in rows if not (self._mine(m, owner, agents, prompt)
+                                            and not (keep_if is not None and keep_if(m)))]
             if len(kept) != len(rows):
                 self._write(kept)
             return len(rows) - len(kept)

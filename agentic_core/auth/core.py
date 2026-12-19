@@ -39,6 +39,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import secrets
 import time
 import uuid
@@ -673,6 +674,110 @@ def _refuse_what_a_reviewer_may_not(user: dict, request) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=REVIEWER_REFUSAL.format(what=what))
 
 
+#  merged round G58 (FU-2666; P13.17, the Owner's decision C18 of 11 Dec 2026) - AN OUTSIDE REVIEWER'S ACCESS EXPIRES
+#  AND IS SCOPED. A reviewer's account (role reviewer: made by an administrator's register or invitation, or by the
+#  Owner's review_accounts command) carries REVIEWER_ACCESS: when it expires (at most REVIEWER_DAYS_MOST days after it
+#  was granted; REVIEWER_DAYS_DEFAULT when none is stated) and the areas it may reach (the first segment of an API path
+#  after its version, e.g. "qep" for /api/v1/qep/...; "*" for every area a reviewer may try). Past the expiry, or on a
+#  path outside the scope, every route answers as for no account (401, "Not authenticated"); sign-in is refused past
+#  the expiry. A reviewer's account made before the record existed (none was made for an outside reviewer before G58:
+#  decision F4) is given the default record at its first use after it (sign-in or a request): it carries an expiry and a
+#  scope from then on, never none; a record that cannot be read or written answers as for no account (fail closed). The
+#  account's own details, its sign-out and its renewal are always in scope. The Owner's revoke (W1672) still ends it at once. A made-up AI
+#  tester's account (synthetic or ai_simulated: a tester sandbox's persona, W1673) is not an outside reviewer and is
+#  not asked. A made-up child under a reviewer guardian carries its guardian's access (review_accounts).
+REVIEWER_ACCESS = "reviewer_access"
+REVIEWER_DAYS_DEFAULT = 30
+REVIEWER_DAYS_MOST = 90
+REVIEWER_EVERY_AREA = "*"
+REVIEWER_AREA = re.compile(r"^(?:\*|[a-z0-9][a-z0-9_-]{0,39})$")
+REVIEWER_ALWAYS = ("/api/v1/auth/me", SIGN_OUT_EVERYWHERE_PATH, "/api/v1/auth/refresh")
+REVIEWER_EXPIRED = "This reviewer's access has expired; the platform's administrator may grant it again."
+
+
+def reviewer_access_record(days=None, scope=None, by: str | None = None, now: float | None = None) -> dict:
+    """FU-2666 - the access record a reviewer's account is made with: its expiry (DAYS, 1 to REVIEWER_DAYS_MOST; the
+    default when None) and its scope (a list of areas; every area when None). Raises ValueError for anything else."""
+    t = time.time() if now is None else float(now)
+    d = REVIEWER_DAYS_DEFAULT if days is None else days
+    if isinstance(d, bool) or not isinstance(d, int) or not 1 <= d <= REVIEWER_DAYS_MOST:
+        raise ValueError(f"a reviewer's access lasts 1 to {REVIEWER_DAYS_MOST} days")
+    areas = [REVIEWER_EVERY_AREA] if scope is None else scope
+    if (not isinstance(areas, list) or not areas or len(areas) > 40
+            or any(not isinstance(a, str) or not REVIEWER_AREA.match(a) for a in areas)):
+        raise ValueError("a reviewer's scope is a list of areas (the API path's first segment, e.g. qep), or *")
+    return {"granted_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+            "expires_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t + d * 86400)),
+            "scope": sorted(set(areas)), "granted_by": str(by or "-")[:80]}
+
+
+def _outside_reviewer(user) -> bool:
+    return is_reviewer(user) and user.get("synthetic") is not True and user.get("ai_simulated") is not True
+
+
+def _area_of(path: str) -> str | None:
+    #  G58 review 1 - an unversioned API path (/api/qep/analytics/..., /api/ai/query) is in the area of its first
+    #  segment too: it answered no area, so a reviewer scoped to qep reached every such route
+    m = re.match(r"^/api/(?:v[0-9]+/)?([^/]+)", str(path or ""))
+    return m.group(1) if m else None
+
+
+def reviewer_access_refusal(user, path: str | None = None, now: float | None = None) -> str | None:
+    """FU-2666 - why a reviewer's account answers as no account now (its access record missing or malformed, expired,
+    or PATH outside its scope), or None. Not a reviewer, or a made-up AI tester: None."""
+    if not _outside_reviewer(user):
+        return None
+    rec = user.get(REVIEWER_ACCESS)
+    exp = rec.get("expires_at") if isinstance(rec, dict) else None
+    scope = rec.get("scope") if isinstance(rec, dict) else None
+    if not (isinstance(exp, str) and isinstance(scope, list) and scope):
+        return "a reviewer's account with no expiry and scope recorded"
+    try:
+        import calendar
+        until = calendar.timegm(time.strptime(exp, "%Y-%m-%dT%H:%M:%SZ"))
+    except (ValueError, OverflowError):
+        return "a reviewer's account whose expiry cannot be read"
+    if (time.time() if now is None else now) >= until:
+        return REVIEWER_EXPIRED
+    if path is None or path in REVIEWER_ALWAYS or REVIEWER_EVERY_AREA in scope:
+        return None
+    area = _area_of(path)
+    if area not in scope:                       # G58 review 1 - a path in no area is outside a scoped reviewer's
+        return "outside this reviewer's scope"
+    return None
+
+
+LEGACY_REVIEWER_GRANT = ("the platform, at the account's first use after expiry and scope were recorded (G58): the "
+                         "default record")
+
+
+def _given_a_record(user):
+    """FU-2666 - a reviewer's account made before the record existed gets the default one (written whole under the
+    users store's lock), and the account read again is answered; any other account is answered as it is."""
+    if not _outside_reviewer(user) or REVIEWER_ACCESS in user:
+        return user
+    try:
+        with _users_mutation():
+            users = _load_users_strict()
+            held = users.get(str(user.get("username") or ""))
+            if not isinstance(held, dict) or held.get("user_id") != user.get("user_id"):
+                return user
+            if REVIEWER_ACCESS not in held:
+                held[REVIEWER_ACCESS] = reviewer_access_record(by=LEGACY_REVIEWER_GRANT)
+                _save_users(users)
+            return held
+    except Exception:                                   # noqa: BLE001 - not written: answered as no record (closed)
+        return user
+
+
+def _refuse_a_reviewer_outside_access(user, request) -> None:
+    """FU-2666 - at the caller dependency: past its expiry or outside its scope, a reviewer is answered as no account."""
+    path = str(getattr(getattr(request, "url", None), "path", "")) if request is not None else None
+    if reviewer_access_refusal(user, path):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated",
+                            headers={"WWW-Authenticate": "Bearer"})
+
+
 def _bound_owner_account(record):
     """W2703 review 2 - (True, the account) for a record bound to an account id (an entity's owner_account_id; the
     account is None for one bound to no account, or a store not read whole), read for its marks by that id, never by
@@ -1039,6 +1144,8 @@ def sign_in_refusal(held: dict, get=None) -> str | None:
         return ACCESS_REVOKED
     if is_suspended(held):
         return suspended_said(held)
+    if reviewer_access_refusal(held):                  # G58 (FU-2666) - a reviewer's access past its expiry
+        return REVIEWER_EXPIRED
     return guardian_refusal(held, get)
 
 
@@ -1136,6 +1243,8 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         _why1900 = _key_factor_refusal(user, _rec1900)  # W1900 review 1 - a key not made under the account's factor
         if _why1900:
             raise _ended(_why1900)
+        user = _given_a_record(user)                       # G58 (FU-2666) - an account made before the record
+        _refuse_a_reviewer_outside_access(user, request)   # G58 (FU-2666) - expired or outside its scope: no account
         _refuse_a_write_by_a_reader(user, request)
         _refuse_what_a_reviewer_may_not(user, request)     # W1672
         _refuse_outside_child_mode(user, request)          # W1958 - a child reaches only its own screens
@@ -1162,6 +1271,8 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     if _why1503:
         raise _ended(_why1503)
 
+    user = _given_a_record(user)                           # G58 (FU-2666) - an account made before the record
+    _refuse_a_reviewer_outside_access(user, request)       # G58 (FU-2666) - expired or outside its scope: no account
     _refuse_a_write_by_a_reader(user, request)
     _refuse_what_a_reviewer_may_not(user, request)         # W1672 - what no tester is given
     _refuse_outside_child_mode(user, request)              # W1958 - a child reaches only its own screens
@@ -1249,6 +1360,9 @@ class RegisterRequest(BaseModel):
     role: str = "user"
     #  W1711 (FU-1891) - an administrator gives a removed name back to the same person returning, and only so
     returning_person: bool = False
+    #  G58 (FU-2666) - a reviewer's access: how many days it lasts and the areas it reaches (defaults when not given)
+    reviewer_days: Optional[int] = None
+    reviewer_scope: Optional[list] = None
 
 
 class TokenResponse(BaseModel):
@@ -1348,6 +1462,10 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_REVOKED)
         if is_suspended(held):                        # W1900 - nor a suspended one (reversible; nothing removed)
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=suspended_said(held))
+        if _outside_reviewer(held) and REVIEWER_ACCESS not in held:     # G58 (FU-2666) - made before the record
+            held[REVIEWER_ACCESS] = reviewer_access_record(by=LEGACY_REVIEWER_GRANT)
+        if reviewer_access_refusal(held):             # G58 (FU-2666) - nor a reviewer past its access's expiry
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=REVIEWER_EXPIRED)
         _why1950 = guardian_refusal(held, users.get)  # W1950 - review 2: nor a child whose guardian's access ended
         if _why1950:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_why1950)
@@ -1574,6 +1692,16 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
     if req.returning_person:
         from agentic_core.auth import names as _names2703
         _gone2703 = (_names2703.removed_record(req.username) or {}).get("user_id")
+    _access2666 = None
+    if req.role == REVIEWER_ROLE:                # G58 (FU-2666) - a reviewer's access expires and is scoped
+        try:
+            _access2666 = reviewer_access_record(req.reviewer_days, req.reviewer_scope,
+                                                 by=(_admin or {}).get("username") if isinstance(_admin, dict) else None)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"{exc}; nothing was created.") from None
+    elif req.reviewer_days is not None or req.reviewer_scope is not None:
+        raise HTTPException(status_code=422, detail="Only a reviewer's account takes an expiry and a scope; nothing "
+                                                    "was created.")
     with _users_mutation():                      # W369
         users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
@@ -1585,6 +1713,7 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
             "role": req.role if req.role in ROLES else "user",          # W1672 - a reviewer too
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "api_keys": [],
+            **({REVIEWER_ACCESS: _access2666} if _access2666 else {}),
         }
         _save_users(users)
     #  W1711 - in one write of the names' history: the name given back (taken off the removed list) when the account
@@ -1597,6 +1726,7 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
         from agentic_core.auth import owner_ids as _oi2703
         _oi2703.given_back(_gone2703, _made["user_id"])
     return {"status": "created", "username": req.username, "role": _made["role"],
+            **({REVIEWER_ACCESS: _made[REVIEWER_ACCESS]} if REVIEWER_ACCESS in _made else {}),
             **({"given_back": _names1711.GIVEN_BACK} if _given else {})}
 
 

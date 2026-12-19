@@ -15,6 +15,8 @@ import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { calculate, clock, PRAYERS, readPlace, type Method, type Prayer } from '../../lib/prayerTimes';
 import { ArabicLabel } from './ArabicLabel';
 import { QuotedText } from './QuotedText';
+import { AskPerson } from '../AskPerson';   // G58 (FU-2703) - a deed's delete asked by its words typed back
+import { ENTRY_WORDS } from '../../lib/deleteWords';
 
 type Rule = { rule_id: string; name: string; factor: number };
 type Times = { methods: Method[]; asr_rules: Rule[]; calculated: string; reminders: string; not_calculable: string;
@@ -44,6 +46,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const [guidance, setGuidance] = useState<Guidance | null>(null);
   const [held, setHeld] = useState<Record<string, string>>({});
   const [methodId, setMethodId] = useState('');
+  const [deleting, setDeleting] = useState<string | null>(null);   // G58 (FU-2703)
   const [ruleId, setRuleId] = useState('standard');
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
@@ -188,7 +191,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
               {deeds.deeds.map(d => (
                 <li key={d.entry_id} data-testid="deed-entry" className="text-xs text-ink">
                   <span className="text-ink-muted">{d.day}</span> {d.words}{' '}
-                  <button type="button" className={act} onClick={() => void send(`/api/v1/qep/worship/deeds/${encodeURIComponent(d.entry_id)}`, 'DELETE')}>Delete</button>
+                  <button type="button" data-testid="deed-delete" className={act} onClick={() => setDeleting(d.entry_id)}>Delete</button>
                 </li>
               ))}
             </ul>
@@ -250,6 +253,16 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
           </>
         )}
       </div>
+      {deleting && (
+        <AskPerson question="Delete this entry of your deeds log?" kind="confirmation"
+          options={[
+            { id: 'delete', label: 'Delete it', differs: 'this entry is removed from this platform',
+              undo: 'it cannot be undone: nothing is kept to restore it' },
+            { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+          ]}
+          typeBack={{ optionId: 'delete', text: ENTRY_WORDS, label: `Type "${ENTRY_WORDS}" to delete it` }}
+          onChoose={id => { const at = deleting; setDeleting(null); if (id === 'delete') void send(`/api/v1/qep/worship/deeds/${encodeURIComponent(at)}?confirm=${encodeURIComponent(ENTRY_WORDS)}`, 'DELETE'); }} />
+      )}
       {msg && <p role="status" data-testid="worship-msg" className={small}>{msg}</p>}
     </section>
   );

@@ -28013,7 +28013,7 @@ def test_w507_fu167_a_removal_deletes_the_bytes_and_says_what_it_cannot_reach(cl
     assert path.exists(), "the upload wrote no bytes, so this test cannot show the leak it guards"
     assert str(body.get("extracted_text") or "").strip(), "nothing was extracted, so the memory leg is untested"
 
-    d = client.delete(f"/api/v1/ingest/{fid}")
+    d = client.delete(f"/api/v1/ingest/{fid}", params={"confirm": "delete this file"})     # G58 (FU-2703): asked
     assert d.status_code == 200, d.text[:200]
     out = d.json()
 
@@ -28040,7 +28040,7 @@ def test_w507_fu167_a_removal_deletes_the_bytes_and_says_what_it_cannot_reach(cl
     up2 = client.post("/api/v1/ingest/",
                       files={"file": ("w507_fu167.bin", b"\x00\x01\x02binary", "application/octet-stream")})
     if up2.status_code == 200 and not str(up2.json().get("extracted_text") or "").strip():
-        out2 = client.delete(f"/api/v1/ingest/{up2.json()['file_id']}").json()
+        out2 = client.delete(f"/api/v1/ingest/{up2.json()['file_id']}", params={"confirm": "delete this file"}).json()
         assert out2["extracted_text_may_still_be_recalled"] is False, out2
         assert "no text entered" in out2["what_remains"], out2["what_remains"]
 
@@ -77699,7 +77699,7 @@ def test_w885_with_sign_in_on_a_second_person_reaches_none_of_the_first_persons_
     from agentic_core.ai.memory import memory as _vm885
     assert not any(secret in m for m in _vm885.query_memory(secret, owner_id=who["two"])), "another person can recall it"
     #  5. its owner deletes it
-    assert client.delete(f"/api/v1/ingest/{fid}", headers=H["one"]).status_code == 200
+    assert client.delete(f"/api/v1/ingest/{fid}", headers=H["one"], params={"confirm": "delete this file"}).status_code == 200
     assert fid not in [x["file_id"] for x in listed("one").json()]
 
 
@@ -89834,7 +89834,10 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     #  one message at a time, under the conversation it was asked in
     assert "if (inFlight.current) {" in hook and "const asked = conversation.current;" in hook
     assert hook.count("inFlight.current = false;") == 3, "clearing, a change of person, and an answer end a message"
-    assert "if (asked !== conversation.current) {" in hook and "axios.delete(`/api/v1/avatar/session/${opened}`)" in hook
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2703): the close carries the words the person typed back
+    #  when they cleared the conversation (the server asks them)
+    assert "if (asked !== conversation.current) {" in hook and (
+        "axios.delete(`/api/v1/avatar/session/${opened}`, { params: { confirm: CONVERSATION_WORDS } })" in hook)
     #  a reply that did not come is said as that
     assert "setSendError(`No reply came: ${detail}`);" in hook
     assert "setMessages(prev => [...prev, { role: 'assistant', content: detail }]);" not in hook
@@ -102995,6 +102998,9 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
     from agentic_core import config as _config
     from agentic_core.auth import remove_account as rm
     from agentic_core.auth import set_password as sp
+    #  CHANGED ON PURPOSE (2026-12-20, G58's landing): the module R5's sign-in first imports takes its path at import,
+    #  so it is imported before the root moves (as 4122a56b did for w1711), or it keeps this test's root
+    from agentic_core.auth import sign_in_days as _sid_w1198  # noqa: F401
     here = tmp_path / "w1198-here"
     here.mkdir()
     mine = here / "users.json"
@@ -108842,9 +108848,9 @@ with TestClient(app) as c:
     out["chat"] = [r.status_code, r.text[:300]]
     u = c.post("/api/v1/ingest/", files={"file": ("w1196.txt", b"w1196 upload marker the platform can read", "text/plain")})
     out["upload"] = [u.status_code, (u.json() or {}).get("status") if u.status_code == 200 else u.text[:300]]
-    out["delete"] = c.delete("/api/v1/ingest/" + u.json()["file_id"]).json() if u.status_code == 200 else None
+    out["delete"] = c.delete("/api/v1/ingest/" + u.json()["file_id"], params={"confirm": "delete this file"}).json() if u.status_code == 200 else None
     b = c.post("/api/v1/ingest/", files={"file": ("w1196.bin", b"\x00\x01\x02binary", "application/octet-stream")})
-    out["delete_unread"] = c.delete("/api/v1/ingest/" + b.json()["file_id"]).json() if b.status_code == 200 else None
+    out["delete_unread"] = c.delete("/api/v1/ingest/" + b.json()["file_id"], params={"confirm": "delete this file"}).json() if b.status_code == 200 else None
     #  an unread row whose bytes are gone before its removal: the answer must not say the bytes were reached
     from agentic_core.ingestion.api import ingestion_manager as _im
     g = c.post("/api/v1/ingest/", files={"file": ("w1196-gone.bin", b"\x00\x01gone", "application/octet-stream")})
@@ -108852,7 +108858,7 @@ with TestClient(app) as c:
         _f = _im.upload_dir / g.json()["file_id"]          # W3100 - stored by its uuid; .bin is not an allowed extension
         if _f.exists():
             _f.unlink()
-        out["delete_gone"] = c.delete("/api/v1/ingest/" + g.json()["file_id"]).json()
+        out["delete_gone"] = c.delete("/api/v1/ingest/" + g.json()["file_id"], params={"confirm": "delete this file"}).json()
 out["outside"] = [t for t in tried if t[1] not in _LOCAL]
 out["cache"] = os.path.exists(os.path.join(os.path.expanduser("~"), ".cache", "chroma"))
 out["home"] = os.path.expanduser("~")
@@ -123302,7 +123308,10 @@ def test_w1687_a_sign_in_is_told_once_its_token_is_stored_and_the_workspace_is_r
     assert looping == [], ("a file that hears every change of a preference syncs the workspace, and the sync changes "
                            "the preferences", looping)
     oh = _code_only(read(FE + "lib/outputHistory.ts"))
-    assert "      setPrefs({ ...doc.prefs, ...getPrefs() });" in oh, "the adoption no longer fires 'ws:user-prefs': re-read this"
+    #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): the adoption takes the newcomer's stored preferences over
+    #  what the browser held for someone else, and still adopts through setPrefs (which fires 'ws:user-prefs')
+    assert ("      setPrefs(someoneElses ? { ...getPrefs(), ...doc.prefs } : { ...doc.prefs, ...getPrefs() }, now);"
+            in oh), "the adoption no longer fires 'ws:user-prefs': re-read this"
 
     #  4. THE RENDERED TEST
     spec = read(FE + "components/layout/WorkspaceSync.test.tsx")
@@ -124194,9 +124203,12 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     #  READ it (the sign-in this page load acts for) and stores or removes nothing; test_w1750 holds it
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): the guardian's hand-over stores the child's sign-in
     #  the server handed out, at the guardian's own click, as the sign-in page stores one (setToken, setRefreshToken)
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2862): outside sign-in's callback page stores the pair the
+    #  server handed out as the sign-in page stores one (setToken, setRefreshToken); held (H10), its switch off
     assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
                        "lib/pageSignIn.ts", "lib/useIdentity.ts",
-                       "pages/Login.tsx"], ("a token is stored or removed from a file this guard has not read", holders)
+                       "pages/Login.tsx", "pages/OutsideSignInCallback.tsx"], (
+        "a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
         "lib/pageSignIn.ts"] and not setters.search(code["lib/pageSignIn.ts"]), "lib/pageSignIn.ts stores a token"
     hook = code["lib/useIdentity.ts"]
@@ -124224,13 +124236,15 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
             and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
     assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
         "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
-    assert auth.count("localStorage.setItem(") == 3 and auth.count("localStorage.removeItem(") == 6, (
+    #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): one more removal, whose the browser's preferences
+    #  were (ws_user_prefs_for_v1), taken away with them at every change of who is signed in; it stores no token
+    assert auth.count("localStorage.setItem(") == 3 and auth.count("localStorage.removeItem(") == 7, (
         "lib/auth.ts stores or removes a token somewhere this guard has not counted",
         auth.count("localStorage.setItem("), auth.count("localStorage.removeItem("))
     clear = block(auth, "function _clearLocalUserData(): void {")
     srt = auth[auth.index("export const setRefreshToken = (r: string | null | undefined): void => {"):]
     srt = srt[:srt.index("\n};\n") + 4]
-    for b, sets, removes in ((clear, 0, 3), (srt, 1, 1), (ex, 1, 1)):
+    for b, sets, removes in ((clear, 0, 4), (srt, 1, 1), (ex, 1, 1)):      # G58 (FU-2190): the prefs' owner too
         assert (b.count("localStorage.setItem("), b.count("localStorage.removeItem(")) == (sets, removes), b[:80]
     e401 = block(auth, "function ended401(sentWith: string | null | undefined, url: string): void {")
     asks = e401.index("  if (!fires401(url) || getToken() !== (sentWith ?? null)) return;")
@@ -127456,9 +127470,11 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     #  stored token was issued to, through the one reader, for the key of that sign-in's recents (test_w2407)
     #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12, 2026-12-12): lib/layoutMemory.ts reads it the same way,
     #  through the one reader, for the key of that sign-in's shell layout (test_w2406)
+    #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): lib/userPrefs.ts reads it the same way, through the
+    #  one reader, for whose the browser's preferences are (the newcomer's stored ones win over someone else's)
     assert sorted(f for f, c in code.items() if re.search(r"\baccountOf\(", c)) == [
         "lib/drafts.ts", "lib/genesisIdea.ts", "lib/layoutMemory.ts", "lib/offlinePack.ts", "lib/recents.ts",
-        "lib/sameSignIn.ts"], (
+        "lib/sameSignIn.ts", "lib/userPrefs.ts"], (
         "the account is read somewhere this guard does not know")
     assert "import { accountOf } from './sameSignIn';" in _code_only(read(FE + "lib/offlinePack.ts"))
 
@@ -134760,17 +134776,30 @@ def _w1728_the_owner_releases_the_current_pack(monkeypatch):
     #  CHANGED ON PURPOSE (2026-12-11, W2808 review 1, FU-2451): the children's gate also asks the Owner's current
     #  release manifest for H01 (an additional refusal only), so the Owner's release here is the dated release AND a
     #  manifest naming H01, both through the Owner's writer; the manifest's own legs are test_w2808_review1_'s
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2710 and FU-2452): a manifest is read only when it carries
+    #  the Owner's signature by the pinned key (the test's throwaway key, pinned for this test) and names the running
+    #  build (stood in for this test as the one these manifests name)
+    from cryptography.hazmat.primitives import serialization as _ser2710
+    from agentic_core import owner_signing as _sg2710
+    monkeypatch.setattr(_sg2710, "pinned_key", lambda: _w2808_key().public_key().public_bytes(
+        _ser2710.Encoding.Raw, _ser2710.PublicFormat.Raw))
+    monkeypatch.setattr(_h1728, "running_build", lambda: {"commit": "0" * 40, "configuration": "w1728-test"})
+
+    def _signed1728(fields):
+        att = {"manifest_read_whole": {"answer": "yes", "on": today}}
+        return _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(
+            _or1728.prepared("release-manifest", "release", att, None, fields)))
+    _m1 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
-                   fields={"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
-                           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
-                           "data_classes": [], "documents": []})
+                   fields=_m1, signature=_signed1728(_m1))
     #  CHANGED ON PURPOSE (W2808 review 2): the manifest names H01 alone above; each children's tool with a row of its
     #  own (H02 the tajwid companion, H03 the circle total) needs its own entry, which the Owner's newer manifest adds,
     #  so the gate's tools all open as before (each row's own refusal is test_w2808_review2_'s)
+    _m2 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"],
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
-                   fields={"commit": "0" * 40, "configurations": ["w1728-test"],
-                           "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"], "audience": "public",
-                           "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []})
+                   fields=_m2, signature=_signed1728(_m2))
     return rec
 
 
@@ -134999,6 +135028,9 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     #     the command asks for the fingerprint again, and refuses one not typed again
     monkeypatch.setattr("builtins.input", lambda *_a: "0" * 32)
     argv = ["children-release", "release"] + [f"--attest={k}=yes:{today}" for k in ap.RELEASE_ATTESTATIONS]
+    #  G58 (FU-2605): the command refuses an AI agent's session before anything is read; the Owner's own terminal is
+    #  stood in for here as the typed fingerprint is (test_g58_fu2605_ drives the refusal)
+    monkeypatch.setattr(orec, "in_an_ai_session", lambda: False)
     assert orec.main(argv) == 2 and rel_store.read_bytes() == before
     monkeypatch.setattr("builtins.input", lambda *_a: gate()["pack_hash"])
     assert orec.main(argv) == 0 and len(json.loads(rel_store.read_text(encoding="utf-8"))) == len(
@@ -144140,7 +144172,11 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
             #  CHANGED ON PURPOSE (2026-12-05, W2701): ws_sign_in_ended_said (lib/auth.ts), in one tab's session storage:
             #  the server's own sentence for why a sign-in ended, kept for the sign-in page and removed once said; it
             #  names no one
-            "ws_sign_in_ended_said"} == keys, keys
+            "ws_sign_in_ended_said",
+            #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2190): ws_user_prefs_for_v1 (lib/userPrefs.ts): the
+            #  account id the browser's preferences were written for, so a newcomer's stored ones win over someone
+            #  else's; removed with them at each change of who is signed in
+            "ws_user_prefs_for_v1"} == keys, keys
     assert not any("not resolved" in k for k in keys)
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): outside sign-in (held, H10; off) binds its state to the
     #  starting browser by an httponly cookie of its own, a random value kept hashed, living ten minutes; it names no one
@@ -147020,6 +147056,19 @@ def _g08_w1719_grant(client, headers, full):
     return _AG.request(adm, vid, ["entity"], "read", _AG.PURPOSES[0], "w1719 a made-up support request", 1)["id"]
 
 
+def _g58_w1719_offer(a_name, can):
+    """G58 (FU-2424) - an administrator's offer to A of a record that is no one's, kept as record_returns keeps it."""
+    import uuid as _u
+    from agentic_core.auth import record_returns as _rr
+    oid = f"rr-{_u.uuid4().hex[:12]}"
+    rows = _rr._read_offers() if _rr._offers_path().exists() else []
+    rows.append({"id": oid, "store": "wellbeing_entries", "record_id": f"we-w1719-{can}", "account_id": a_name + "-id",
+                 "reason": f"w1719 a made-up reason {can}", "offered_by": "w1719-adm-id",
+                 "offered_at": "2026-12-19T00:00:00Z", "state": "offered", "answered_at": None})
+    _rr._write_offers(rows)
+    return oid
+
+
 def _g48_w1719_store(which):
     """G48 (W1902, W1904) - the moderation or translations store test_w1719_'s recipes hold unchanged."""
     from agentic_core.religious_domain import moderation as _mo, translations as _tr
@@ -147877,6 +147926,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "spend_id": (lambda: __import__("agentic_core.economy.qep_trust", fromlist=["x"]).propose_spend(
             {"purpose": "zakat", "amount_wst": 1.0, "what_for": f"w1719 made up {can}"}, full["a"] + "-id")["spend_id"],
             None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).ledger_path())),
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58: FU-2424): an offer to A of a record that is no one's,
+        #  confirmed and declined as B: answered as for no offer; the offers' bytes held unchanged
+        "record_return_offer_id": (lambda: _g58_w1719_offer(full["a"], can), None,
+                                   lambda i: digest(__import__("agentic_core.auth.record_returns",
+                                                               fromlist=["x"])._offers_path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -151640,7 +151694,7 @@ def test_w1745_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_law_que
         assert r.json()["detail"] == _kept.NOT_FOUND.format(label="the Law page"), r.json()
     assert _m18_stores() == (logs0, mem0), "L2: a refused delete changed a store"
     first = body["rows"][0]
-    d = client.delete(f"/api/v1/law/kept/{first['id']}", headers=ann)
+    d = client.delete(f"/api/v1/law/kept/{first['id']}", headers=ann, params={"confirm": "delete this question"})
     assert d.status_code == 200 and d.json()["deleted_rows"] == 1, d.text[:300]
     assert d.json()["not_touched"] == _kept.not_touched(), "L7: a delete's answer"
     logs1, mem1 = _m18_stores()
@@ -151651,7 +151705,7 @@ def test_w1745_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_law_que
     assert mem1 == [e for e in mem0 if e not in gone], "L2: a recall entry other than the row's changed"
 
     #  L3 all
-    d = client.delete("/api/v1/law/kept", headers=ann)
+    d = client.delete("/api/v1/law/kept", headers=ann, params={"confirm": "delete my questions"})
     assert d.status_code == 200 and d.json()["deleted_rows"] == 2, d.text[:300]
     logs2, mem2 = _m18_stores()
     assert not [x for x in logs2 if x[2] == "w1745-ann" and x[1].startswith("law_")], "L3: a Law row is left"
@@ -151768,14 +151822,15 @@ def test_w1758_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_questio
     b = client.delete("/api/v1/kept/care/no-such-row-id", headers=bo)
     assert a.status_code == b.status_code == 404 and a.json() == b.json(), ("L4", a.text, b.text)
     #  L2 one row, and the log's bytes
-    d = client.delete(f"/api/v1/kept/science/{rows['science'][0]['id']}", headers=bo)
+    d = client.delete(f"/api/v1/kept/science/{rows['science'][0]['id']}", headers=bo,
+                      params={"confirm": "delete this question"})
     assert d.status_code == 200 and d.json()["deleted_rows"] == 1, d.text[:300]
     with open(interaction_logger.db_path, "rb") as fh:
         raw = fh.read()
     assert can[("w1758-bo", "science")].encode() not in raw, "L2: the deleted row's canary is still in the log's bytes"
     assert can[("w1758-cy", "science")].encode() in raw, "L2: the other person's row went"
     #  L3 all of one page, the others kept
-    d = client.delete("/api/v1/kept/care", headers=bo)
+    d = client.delete("/api/v1/kept/care", headers=bo, params={"confirm": "delete my questions"})
     assert d.status_code == 200 and d.json()["deleted_rows"] >= 1, d.text[:300]
     assert client.get("/api/v1/kept/care", headers=bo).json()["rows"] == []
     for page in ("education", "employment", "religion"):
@@ -152973,7 +153028,9 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     offers = sorted(k for k, p in files.items() if "<OfflinePackOffer" in p.read_text(encoding="utf-8"))
     assert offers == ["components/QEPStudio.tsx"], offers
     #     the learner's own record: encrypted, its key not exportable, read back for the same uid and account only
-    keep = pack.split("export async function keepOwnRecord(", 1)[1].split("export async function readOwnRecord(", 1)[0]
+    #  CHANGED ON PURPOSE (merged round G58, FU-2879, 2026-12-19): the cut ends at readOwnRecord's own head (it is
+    #  generic: readOwnRecord<T = unknown>), so the offline queue's own write later in the module is not read as this one's
+    keep = pack.split("export async function keepOwnRecord(", 1)[1].split("export async function readOwnRecord<", 1)[0]
     assert "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain)" in keep
     assert "s.put({ uid, account, iv, sealed }, 'record')" in keep and keep.count(".put(") == 1
     assert "if (account === null) throw new Error(" in keep
@@ -157691,7 +157748,7 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
                                                                 if x.startswith("children's record")], dl.text[:300]
     files[0].write_bytes(snap)
     assert companion()["feedback_basis"] == qc.FEEDBACK_KEPT and "R7" in qc.FEEDBACK_KEPT and "R6" in qc.FEEDBACK_KEPT
-    gone = client.delete(fb_url, headers=H["adult"])
+    gone = client.delete(fb_url, headers=H["adult"], params={"confirm": "delete the feedback"})   # G58 (FU-2703)
     assert gone.status_code == 200 and gone.json()["removed"] == 1 and companion()["feedback"] == []
     answers.append(gone.json())
     for doc in answers:
@@ -157705,7 +157762,10 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     for sent in ("FormData", "Blob", "sendBeacon", "XMLHttpRequest", "WebSocket", "localStorage", "indexedDB",
                  "fetch(", "upload", "audio/", "score", "rank"):
         assert sent not in page, ("L3: the page", sent)
-    assert re.findall(r"apiJson\(([^,)]*)", page) == ["`${url}/feedback`"], "L3: the page sends something else"
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2703): the teacher's removal of their feedback, asked by its
+    #  words typed back (FEEDBACK_WORDS), is the page's one other call; it sends no recording either
+    assert re.findall(r"apiJson\(([^,)]*)", page) == ["`${url}/feedback?confirm=${encodeURIComponent(FEEDBACK_WORDS",
+                                                       "`${url}/feedback`"], "L3: the page sends something else"
     vt = (FE / "pages/children/TajwidCompanion.test.tsx").read_text(encoding="utf-8")
     assert "class StandInRecorder" in vt and "s.body instanceof Blob || s.body instanceof FormData" in vt
     assert "expect(sent.map(s => `${s.method} ${s.url}`)).toEqual([`GET ${OPEN.url}`]);" in vt
@@ -158591,7 +158651,7 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
     assert ev.status_code == 200 and D not in json.dumps(ev.json()["word_notes"]) and f"for D {can}" not in ev.text, (
         "L1: a withdrawn learner's note shown to the educator", ev.text[:300])
     answers.append(ev.json())
-    gone = client.delete(f"/api/v1/qep/circle/word-notes/{wn['id']}", headers=H[A])
+    gone = client.delete(f"/api/v1/qep/circle/word-notes/{wn['id']}", headers=H[A], params={"confirm": "delete this note"})
     assert gone.status_code == 200 and gone.json()["deleted"] == wn["id"], gone.text[:200]
     assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["word_notes"] == []
     assert wn["id"] not in ci._path().read_text(encoding="utf-8"), "L1: the deleted note is still kept"
@@ -160349,6 +160409,7 @@ def _w1905_setup(client, monkeypatch, tmp_path):
     users[N["ait"]][testers.SYNTHETIC] = True
     users[N["adm"]]["role"] = "admin"
     users[N["rvw"]]["role"] = core.REVIEWER_ROLE              # a W1671 reviewer's account (not a review account)
+    users[N["rvw"]][core.REVIEWER_ACCESS] = core.reviewer_access_record()   # G58 (FU-2666): as register makes it
     users["admin"] = {"user_id": f"w1905-admin-{run}", "username": "admin", "role": "admin",
                       "password_source": "owner-set", "created_at": "2026-12-04T00:00:00Z", "api_keys": [],
                       "hashed_password": core._pwd_ctx.hash(f"w1905 the admin's made-up password {run}")}
@@ -164667,8 +164728,11 @@ def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_
     #  L4 - nothing dynamic in the script; the rows this round found
     assert not re.search(r"\$\{|`|%[A-Z_]+%|\{\{|<%", script), "L4: a dynamic value in the pre-paint script"
     assert _d01_row("The SPA is served with no Content-Security-Policy")["status"] == "open"
-    assert _d01_row("On a shared browser, the previous person's locally kept preferences (the appearance among them) "
-                    "win over the next person's stored ones when the next person signs in")["status"] == "open"
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58): FU-2190 is built (the newcomer's stored preferences win over
+    #  what the browser held for someone else; lib/outputHistory.prefs.test.ts), so the row is closed
+    _r2190 = _d01_row("On a shared browser, the previous person's locally kept preferences (the appearance among them) "
+                      "win over the next person's stored ones when the next person signs in")
+    assert _r2190["status"] == "open" or (_r2190["status"] == "done" and _r2190.get("closed_by")), _r2190
 
     cases = _m02_vitest(root, "theme/ThemeContext.test.tsx", "", tmp_path)
     if cases is not None:
@@ -167338,7 +167402,8 @@ def test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_gen
     assert rb.status_code == 404 and same(rb, rn, sid, nsid), ("L3", rb.status_code, rn.status_code, rn.text)
     hist = client.get(f"/api/v1/avatar/session/{sid}/history", headers=H["a"])
     assert hist.status_code == 200 and can in hist.text, "L3: B's DELETE removed A's session"
-    assert client.delete(f"/api/v1/avatar/session/{sid}", headers=H["a"]).json() == {"cleared": True, "session_id": sid}
+    assert client.delete(f"/api/v1/avatar/session/{sid}", headers=H["a"], params={"confirm": "clear this conversation"}
+                         ).json() == {"cleared": True, "session_id": sid}
 
     #  L5 (review 1 of W1974). A NODE TWIN'S LABEL IS ITS MAKER'S: the label a person typed was listed to every account
     from agentic_core import retention as _rt
@@ -168551,7 +168616,10 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
         cut["board"]["directors"] = [d for d in cut["board"]["directors"] if d.get("id") != "dir_finance"]
         _vsb._save_vsb(cut)
         assert not _mb.is_member(U["bo"], ea) and _r02_same(client.get(base, headers=H["bo"]), nobody, ea)
-        _vsb._save_vsb(rec)
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2582): an entity's write is the three-way merge of what
+        #  its writer changed since it read the record, so writing back the record as it was read changes nothing; the
+        #  roster is put back by writing it whole as a new record (not one read through _load_vsb)
+        _vsb._save_vsb(json.loads(json.dumps(rec)))
         assert _mb.is_member(U["bo"], ea)
 
         #  L3 - THE HOLDER LEAVES; HISTORY IS KEPT; NOTHING REMOVED
@@ -178767,9 +178835,13 @@ def test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_an
         if H["c"]:
             assert client.get("/api/v1/notifications/count", headers=H["c"]).status_code == 403
         assert emit(N["ann_id"], "meeting_scheduled", facts, None) is None, "L1: an off kind stored a notice"
-        assert all(r["default"] == "off" for r in nt.KINDS.values())
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2711): the one kind the Owner ruled always on (12 Dec)
+        assert all(r["default"] == ("on, fixed" if k in nt.ALWAYS_ON else "off") for k, r in nt.KINDS.items())
         prefs = client.get("/api/v1/notifications/preferences", headers=H["ann"]).json()
-        assert prefs["kinds"] and not any(k["on"] for k in prefs["kinds"].values()), "L1: a kind was on by default"
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2711): the always-on kind is shown on, and fixed
+        assert prefs["kinds"] and not any(k["on"] for kid, k in prefs["kinds"].items() if kid not in nt.ALWAYS_ON), (
+            "L1: a kind was on by default")
+        assert all(prefs["kinds"][kid]["on"] and prefs["kinds"][kid]["fixed"] for kid in nt.ALWAYS_ON)
         for who in ("ann", "c"):
             nt.set_preferences(N[who + "_id"], {"kinds": {"meeting_scheduled": True}})
         assert emit(N["c_id"], "meeting_scheduled", facts, None) is None, "L1: a child's account was emitted to"
@@ -183940,7 +184012,7 @@ def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reache
     row = next(e for e in ia.ingestion_manager.registry if e["file_id"] == r.json()["file_id"])
     assert row["stored_name"] == row["file_id"] + ".txt" and (up / row["stored_name"]).read_bytes() == text
     assert r.json()["status"] == "EXTRACTED" and r.json()["filename"] == "w3100-within.txt"
-    assert client.delete("/api/v1/ingest/" + row["file_id"]).json()["uploaded_bytes_removed"] is True
+    assert client.delete("/api/v1/ingest/" + row["file_id"], params={"confirm": "delete this file"}).json()["uploaded_bytes_removed"] is True
     assert not (up / row["stored_name"]).exists()
 
     #  ── 6. the avatar route refuses at its switch having spooled nothing
@@ -183987,10 +184059,10 @@ def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reache
     assert ia.stored_path({"file_id": "w3100legacy", "filename": "old.txt"}) == up / "w3100legacy_old.txt"
     ia.ingestion_manager.registry.append({"file_id": "w3100legacy", "filename": "/../../w3100_victim.txt",
                                           "owner_id": None})
-    assert client.delete("/api/v1/ingest/w3100legacy").status_code == 200 and victim.read_text() == "keep"
+    assert client.delete("/api/v1/ingest/w3100legacy", params={"confirm": "delete this file"}).status_code == 200 and victim.read_text() == "keep"
     victim.unlink()
     for e in [e for e in ia.ingestion_manager.registry if e["file_id"] in {n.split(".")[0] for n in new}]:
-        client.delete("/api/v1/ingest/" + e["file_id"])
+        client.delete("/api/v1/ingest/" + e["file_id"], params={"confirm": "delete this file"})
 
     #  ── 8. FN4: the URL refusal names the route that exists
     r = client.post("/api/v1/ingest/url", json={"url": "https://example.org/x"})
@@ -187068,7 +187140,8 @@ def test_w3102_a_week_entry_is_its_writers_by_account_id_and_no_later_holder_of_
     A, aid, nobody = full["a"], f"{full['a']}-id", f"w3102none{run}"
     one = lambda h, i: client.get(f"/api/v1/wellbeing/entries/{i}", headers=h)  # noqa: E731
     calls = (lambda h, i: client.get(f"/api/v1/wellbeing/entries/{i}", headers=h),
-             lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=h),
+             lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=h,
+                                        params={"confirm": "delete this entry"}),
              lambda h, i: client.post(f"/api/v1/wellbeing/entries/{i}/share", headers=h,
                                       json={"account_id": full["b"]}),
              lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}/share", headers=h))
@@ -187542,7 +187615,8 @@ def test_w3102_review1_a_later_holder_of_a_name_cannot_move_a_shared_stores_time
                  lambda i: client.post(f"/api/v1/wellbeing/entries/{i}/share", headers=hn,
                                        json={"account_id": full["adm"]}),
                  lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}/share", headers=hn),
-                 lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=hn)):
+                 lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=hn,
+                                         params={"confirm": "delete this entry"})):
         _w2703_same(call(K["id"]), call(nobody), K["id"], nobody, "R1 route")
     assert json.loads(store.read_text(encoding="utf-8"))["entries"][0] == held == K, "R1: a's entry was changed"
     assert WB._mine(K, un) is False and WB._mine(K, ua) is False, "R1: an untimed entry in a shared store guessed"
@@ -187691,7 +187765,7 @@ def test_w3102_review1_a_later_holder_of_a_name_neither_lists_nor_deletes_the_ea
     _w2703_same(client.delete(f"/api/v1/kept/care/{ka}", headers=hn),
                 client.delete("/api/v1/kept/care/w3102r1none", headers=hn), ka, "w3102r1none", "K2")
     logs0, mem0 = _m18_stores()
-    r = client.delete("/api/v1/kept/care", headers=hn)
+    r = client.delete("/api/v1/kept/care", headers=hn, params={"confirm": "delete my questions"})
     assert r.status_code == 200 and r.json()["deleted_rows"] == 0 and r.json()["deleted_recall_entries"] == 0, r.text
     assert _m18_stores() == (logs0, mem0), "K2: N's delete took a's kept question"
     #  K3
@@ -187699,7 +187773,7 @@ def test_w3102_review1_a_later_holder_of_a_name_neither_lists_nor_deletes_the_ea
     MEM.add_memory(f"User: Plan the made-up care {can_n}", metadata={"agent": "care_planner"}, owner_id=A)
     got = client.get("/api/v1/kept/care", headers=hn).json()
     assert got["count"] == 1 and can_n in str(got["rows"]) and got["recall_entries_total"] == 1, got
-    r = client.delete("/api/v1/kept/care", headers=hn)
+    r = client.delete("/api/v1/kept/care", headers=hn, params={"confirm": "delete my questions"})
     assert r.json()["deleted_rows"] == 1 and r.json()["deleted_recall_entries"] == 1, r.text
     logs1, mem1 = _m18_stores()
     assert any(can_a in str(x) for x in logs1) and any(can_a in str(x) for x in mem1), "K3: a's row went"
@@ -189359,13 +189433,29 @@ def test_w2801_review1_a_seal_refusal_quotes_no_model_id_and_edition_18_renders_
 _W2808_TODAY_SAFE = ("2026-01-01", "2099-12-31")          # a document current today, whatever today is before 2100
 
 
+_W2808_KEY = []
+
+
+def _w2808_key():
+    """G58 (FU-2710) - a throwaway Ed25519 key made in this test process only (never written anywhere): the records
+    these guards build are signed with it, and _w2808_setup pins its public half for the test (the tree's pin is
+    pending, so no record of the Owner's verifies outside a test)."""
+    if not _W2808_KEY:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        _W2808_KEY.append(Ed25519PrivateKey.generate())
+    return _W2808_KEY[0]
+
+
 def _w2808_rec(H, kind, action, at="2026-12-01T10:00:00Z", **subject):
-    """A record exactly as agentic_core/owner_records.py writes it."""
+    """A record exactly as agentic_core/owner_records.py writes it (G58: a release signed by the test's key)."""
+    from agentic_core import owner_signing
     r = {"kind": kind, "action": action, **subject, "at": at}
     if action == "release":
         spec = H.MANIFEST_ATTESTATIONS if kind == H.MANIFEST_KIND else H.DOCUMENT_ATTESTATIONS
         r["attestations"] = {k: {"answer": "yes", "on": "2026-12-01"} for k in spec}
     r["by"] = H.OWNER_BY
+    if action == "release":
+        r["signature"] = owner_signing.sign_digest(_w2808_key(), owner_signing.signing_digest(r))
     return r
 
 
@@ -189407,6 +189497,12 @@ def _w2808_setup(monkeypatch, tmp_path):
     monkeypatch.setattr(H, "RELEASE_LIST", files["oth"])
     monkeypatch.setattr(H, "manifest_path", lambda: files["man"])
     monkeypatch.setattr(H, "document_path", lambda: files["doc"])
+    #  G58 (FU-2710, FU-2452) - the test's throwaway key pinned, and the running build the manifests here name
+    from cryptography.hazmat.primitives import serialization as _ser
+    from agentic_core import owner_signing as _os2710
+    monkeypatch.setattr(_os2710, "pinned_key", lambda: _w2808_key().public_key().public_bytes(
+        _ser.Encoding.Raw, _ser.PublicFormat.Raw))
+    monkeypatch.setattr(H, "running_build", lambda: {"commit": "c0ffee" + "0" * 34, "configuration": "w2808-config"})
 
     def write(which, data):
         p = files[which]
@@ -189594,14 +189690,22 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     assert "states its subject" in refused("external-document", "release", yes("document_read_whole"))
     assert "states no subject" in refused("children-release", "withdraw", fields={"pack_hash": "x"})
     assert "no document" in refused("external-document", "withdraw", fields={"digest": D})
-    w = O.record("external-document", "release", yes("document_read_whole"), fields=doc)
+    #  G58 (FU-2710): a release of either kind carries the Owner's signature (the test's throwaway key, pinned for it)
+    from agentic_core import owner_signing as _sg2710
+    signed = lambda k, a, att, f: _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(  # noqa: E731
+        O.prepared(k, a, att, None, f)))
+    assert "signature" in refused("external-document", "release", yes("document_read_whole"), fields=doc)
+    w = O.record("external-document", "release", yes("document_read_whole"), fields=doc,
+                 signature=signed("external-document", "release", yes("document_read_whole"), doc))
     assert w == {"kind": H.DOCUMENT_KIND, "action": "release", **doc, "at": w["at"],
-                 "attestations": {"document_read_whole": {"answer": "yes", "on": "2026-12-01"}}, "by": H.OWNER_BY}
+                 "attestations": {"document_read_whole": {"answer": "yes", "on": "2026-12-01"}}, "by": H.OWNER_BY,
+                 "signature": w["signature"]}
     assert "holds no" in refused("release-manifest", "release", yes("manifest_read_whole"),
                                  fields={**man, "holds": [target, "H-w2808-none"]})
     assert "audience" in refused("release-manifest", "release", yes("manifest_read_whole"),
                                  fields={**man, "audience": "review"})
-    m = O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man)
+    m = O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man,
+                 signature=signed("release-manifest", "release", yes("manifest_read_whole"), man))
     assert m["manifest_hash"] == H.manifest_hash(man) and H.manifest_records() == [m]
     assert H.manifest_state()["current"]["manifest_hash"] == m["manifest_hash"] and H.released(target) is True
     assert "carries no attestations" in refused("release-manifest", "withdraw", yes("manifest_read_whole"),
@@ -189611,7 +189715,8 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     assert "no release manifest" in refused("release-manifest", "withdraw", fields={"manifest_hash": m["manifest_hash"]})
     files["man"].write_text("[", encoding="utf-8")
     try:
-        O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man)
+        O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man,
+                 signature=signed("release-manifest", "release", yes("manifest_read_whole"), man))
         raise AssertionError("appended to a store not read whole")
     except Exception as why:                                                    # noqa: BLE001
         assert type(why).__name__ in ("StoreUnavailable", "Refused") and files["man"].read_text() == "["
@@ -189625,19 +189730,27 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
                    "manifest_read_whole=yes:2026-12-01"]) == 2 and not files["man"].exists()
     monkeypatch.setattr(O, "_typed_at_a_terminal", lambda: True)               # the Owner typing at the terminal
+    #  G58 (FU-2605): the command refuses an AI agent's session before anything is read; the Owner's own terminal is
+    #  stood in for here as the terminal check is above (test_g58_fu2605_ drives the refusal)
+    monkeypatch.setattr(O, "in_an_ai_session", lambda: False)
     shown = []
     monkeypatch.setattr("builtins.input", lambda prompt: shown.append(prompt) or "not it")
     assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
                    "manifest_read_whole=yes:2026-12-01"]) == 2 and not files["man"].exists()
     assert "Type the manifest's fingerprint again" in shown[0] and H.manifest_hash(man) in shown[0]
-    monkeypatch.setattr("builtins.input", lambda prompt: H.manifest_hash(man))
+    msig = signed("release-manifest", "release", yes("manifest_read_whole"), man)
+    monkeypatch.setattr("builtins.input", lambda prompt: msig if "signature" in prompt else H.manifest_hash(man))
     assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
                    "manifest_read_whole=yes:2026-12-01"]) == 0
     assert H.current_manifest()["manifest_hash"] == H.manifest_hash(man)
     assert O.main(["children-release", "release", "--manifest", str(mf)]) == 2
     df = tmp_path / "w2808-doc.bin"
     df.write_bytes(b"w2808 another document")
-    monkeypatch.setattr("builtins.input", lambda prompt: hashlib.sha256(b"w2808 another document").hexdigest())
+    ddoc = {"doc_kind": "w2808-certificate", "issuer": "w2808 issuer", "issued": "2026-12-01", "expiry": "2099-12-31",
+            "digest": hashlib.sha256(b"w2808 another document").hexdigest()}
+    dsig = signed("external-document", "release", yes("document_read_whole"), ddoc)
+    monkeypatch.setattr("builtins.input", lambda prompt: dsig if "signature" in prompt
+                        else hashlib.sha256(b"w2808 another document").hexdigest())
     assert O.main(["external-document", "release", "--file", str(df), "--doc-kind", "w2808-certificate", "--issuer",
                    "w2808 issuer", "--issued", "2026-12-01", "--expiry", "2099-12-31", "--attest",
                    "document_read_whole=yes:2026-12-01"]) == 0
@@ -189935,8 +190048,9 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
     assert ap.children_tools_open()["open"] is True
 
     #  (2) the reader: the store kept by the platform's user, 0600, a regular file. The owner and the mode are POSIX
-    #  only (on Windows st_uid is 0 and chmod sets only the read-only bit; a Windows ACL check is FU-2474's), so those
-    #  legs run where os.name is posix; the regular file, not a link, is asked everywhere
+    #  only (on Windows st_uid is 0 and chmod sets only the read-only bit; there G58's owner SID and DACL check stands in,
+    #  holds.windows_store_refusal, FU-2474, and its legs on Windows itself are FU-2929), so those legs run where
+    #  os.name is posix; the regular file, not a link, is asked everywhere
     posix = os.name == "posix"
     man = files_man = t["files"]["man"]
     assert H.manifest_allows("H01") is True
@@ -189976,23 +190090,27 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
            "expiry": "2099-12-31"}
     t["files"]["doc"].chmod(0o600)
     before = t["files"]["doc"].read_bytes()
+    #  G58 (FU-2710): each signed with the test's key, so what refuses below is the store's provenance, not the signature
+    from agentic_core import owner_signing as _sg2710
+    sig = _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(O.prepared("external-document", "release", yes, None,
+                                                                              doc)))
     if posix:
         monkeypatch.setattr(os, "geteuid", lambda: real + 1)
         with pytest.raises(O.Refused, match="owned by uid"):             # the store another user's
-            O.record("external-document", "release", yes, fields=doc)
+            O.record("external-document", "release", yes, fields=doc, signature=sig)
         aside = tmp_path / "w2808-r2-aside.json"
         t["files"]["doc"].rename(aside)
         with pytest.raises(O.Refused, match="belongs to uid"):           # no store yet, its folder another user's
-            O.record("external-document", "release", yes, fields=doc)
+            O.record("external-document", "release", yes, fields=doc, signature=sig)
         assert not t["files"]["doc"].exists()
         aside.rename(t["files"]["doc"])
         monkeypatch.setattr(os, "geteuid", lambda: real)
         t["files"]["doc"].chmod(0o666)
         with pytest.raises(O.Refused, match="another user may write"):
-            O.record("external-document", "release", yes, fields=doc)
+            O.record("external-document", "release", yes, fields=doc, signature=sig)
         assert t["files"]["doc"].read_bytes() == before
         t["files"]["doc"].chmod(0o600)
-    w = O.record("external-document", "release", yes, fields=doc)
+    w = O.record("external-document", "release", yes, fields=doc, signature=sig)
     assert H.document_records()[-1] == w
     if posix:
         assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600

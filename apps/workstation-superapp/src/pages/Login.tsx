@@ -7,6 +7,7 @@ import { endedSaid } from '../lib/auth';   // W2701 - why the sign-in ended, in 
 import { apiJson, axiosDetail, bodyOrNull, errorMessage } from '../lib/api';   // W927 - a read is used only on a 2xx
 import { silenceIsRight } from '../components/ReadFailures';   // W961 - a silence named with its reason (integration of W1900)
 import { ChildCodeSignIn } from '../components/ChildCodeSignIn';   // G47 (FU-2838)
+import { OutsideSignInStart } from '../components/OutsideSignIn';   // G58 (FU-2862) - drawn only once H10 is open
 
 // §14 (W296) — the FRONT DOOR: the multi-user journey can begin. Honest at every edge:
 //  - auth-off single-user mode says so (no fake login theatre);
@@ -231,6 +232,8 @@ export const Login: React.FC = () => {
 
       {/* G47 (FU-2838) - a child signs in only with the one-time code its guardian gave (or the guardian's device) */}
       {who?.mode !== 'authenticated' && !step && <ChildCodeSignIn onSignedIn={signedIn} />}
+      {/* G58 (FU-2862) - sign-in with an outside provider: drawn only when the server says it is open (hold H10) */}
+      {who?.mode !== 'authenticated' && !step && <OutsideSignInStart back={back} />}
 
       {/* W297 — self-serve signup: rendered ONLY when the Owner's flag is genuinely on */}
       {who?.mode !== 'authenticated' && cfg?.self_serve_signup_enabled && (

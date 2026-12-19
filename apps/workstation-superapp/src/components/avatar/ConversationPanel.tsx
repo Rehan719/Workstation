@@ -6,6 +6,7 @@ import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 //  not come are drawn by the one conversation view the header's assistant and the Output column draw too; this panel
 //  gives it the footer's composer and its first-use hint
 import { ConversationView } from '../conversation/ConversationView';
+import { ClearConversationButton } from './ClearConversationButton';   // G58 (FU-2703) - asked by its words
 
 interface ConversationPanelProps {
   avatar: UseAvatarSessionReturn;
@@ -104,9 +105,9 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
           <ArrowUp size={15} />
         </button>
         {messages.length > 0 && (
-          <button type="button" onClick={clearConversation} aria-label="Clear chat history" title="Clear chat history" className="flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-surface-raised text-ink-muted hover:text-red-400 hover:bg-red-500/10 transition-all">
+          <ClearConversationButton onClear={clearConversation} label="Clear chat history" className="flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-surface-raised text-ink-muted hover:text-red-400 hover:bg-red-500/10 transition-all">
             <Trash2 size={14} />
-          </button>
+          </ClearConversationButton>
         )}
       </div>
 

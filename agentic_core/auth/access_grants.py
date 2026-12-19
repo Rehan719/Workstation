@@ -328,8 +328,9 @@ def break_glass(user: Any, entity: Any, record_kinds: Any, purpose: Any, reason:
 
 
 def _alert(ent: Dict[str, Any], rec: Dict[str, Any]) -> None:
-    """The customer is alerted: the alert is the grant's own alerted_at, shown in their view; a notice is stored too
-    where their notification centre takes it (every kind is off until the person switches it on, R04)."""
+    """The customer is alerted: the alert is the grant's own alerted_at, shown in their view; a notice is stored too in
+    their notification centre, always (G58, FU-2711: the kind is always on and cannot be turned off, the Owner's ruling
+    of 2026-12-12; notifications.ALWAYS_ON registers it)."""
     from agentic_core import notifications as nt
     from agentic_core.auth import owner_ids
     try:

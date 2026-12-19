@@ -796,6 +796,14 @@
   {
    "glob": "agentic_core/customers/**",
    "why": "an entity's own customers (G56, W1926, P6.15): made-up parties only; a second entity reads none of them; a rating is only what the customer gave"
+  },
+  {
+   "glob": "docs/OWNER_SIGNING_KEY.json",
+   "why": "the Owner's one signing key's pinned public half: changed only by a reviewed commit (G58, FU-2710)"
+  },
+  {
+   "glob": "agentic_core/owner_signing.py",
+   "why": "how a record of the Owner's is verified against the pinned key (G58, FU-2710)"
   }
  ],
  "settings": [

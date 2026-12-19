@@ -315,7 +315,8 @@ async def list_ingested_content(category: Optional[str] = None, user: dict | Non
     return _lm1900(rows, IngestedFile)
 
 @router.delete("/{file_id}")
-async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_current_user)):
+async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_current_user),
+                                  confirm: Optional[str] = None):
     """Remove an ingested item: its registry row AND the uploaded bytes — and say what remains.
 
     W507 (FU-167, second half) — this used to remove the registry ROW and nothing else, then answer
@@ -340,6 +341,9 @@ async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_
     #  W885 (FU-1061) - another person's upload is not found, never forbidden: anyone signed in could delete it
     if row is None or not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user, row):          # W2707 - by the account id
         raise HTTPException(status_code=404, detail="File not found")
+    #  G58 (FU-2703) - the bytes go and nothing restores them: FILE_WORDS typed back, once it is the caller's
+    from agentic_core.api._irreversible import FILE_WORDS as _fw2703, typed_back as _tb2703
+    _tb2703(confirm, _fw2703, f"'{_fw2703}'")
 
     # the bytes first: if the row goes and this fails, the file is orphaned with no pointer to it
     removed_bytes, bytes_note = False, None

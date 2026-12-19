@@ -65,6 +65,7 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/translation/{{surah_number}}/{{ayah_number}}": "translation",
     f"POST {_Q}/hifz/schedule": "learner_record",
     f"POST {_Q}/hifz/review": "learner_record",
+    f"POST {_Q}/offline/replay": "learner_record",           # G58 (FU-2879) - a queued review, sent on reconnect
     f"GET {_Q}/learner/{{uid}}/export": ("learner_record", {"instruction": "educator_words",     # W1777 (M33)
                                                              #  M44: the notes pinned to a word, the attestations
                                                              "word_notes": "educator_words",

@@ -657,9 +657,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
-  - FU-2859 (G50 review 1; platform-wide): a person's own delete of everything is not journalled, so a disk restore
-    brings it back (only a whole erasure is replayed); rule whether self-service deletes survive a restore. Default
-    if you say nothing: a restore can bring back what a person deleted themselves.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether

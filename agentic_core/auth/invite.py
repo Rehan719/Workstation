@@ -127,6 +127,9 @@ class InviteRequest(BaseModel):
     #  W1673 - an AI tester's or a person's tester role (one of the eleven), and the mark of a synthetic AI tester
     tester_role: Optional[StrictStr] = None
     synthetic: StrictBool = False
+    #  G58 (FU-2666) - a reviewer's access: how many days it lasts and the areas it reaches (defaults when not given)
+    reviewer_days: Optional[int] = None
+    reviewer_scope: Optional[list] = None
 
 
 def _now_stamp(t: float) -> str:
@@ -231,6 +234,15 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
     why = core._reserved_name_refusal(email, admin_register=False)
     if why:
         raise _refused(409, why)
+    access = None
+    if role == core.REVIEWER_ROLE and not synthetic:     # G58 (FU-2666) - an outside reviewer's expiry and scope
+        try:
+            access = core.reviewer_access_record(req.reviewer_days, req.reviewer_scope,
+                                                 by=admin.get("username") if isinstance(admin, dict) else None)
+        except ValueError as exc:
+            raise _refused(422, f"{exc}; nothing was created.") from None
+    elif req.reviewer_days is not None or req.reviewer_scope is not None:
+        raise _refused(422, "Only an outside reviewer's invitation takes an expiry and a scope; nothing was created.")
     token = secrets.token_urlsafe(TOKEN_BYTES)
     now = time.time()
     exp = now + LINK_TTL_S
@@ -252,6 +264,10 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
             users[email] = acct
         acct.update(display_name=name, role=role, invited_at=_now_stamp(now),
                     invited_by=(admin.get("username") if isinstance(admin, dict) else None))
+        if access is not None:                           # G58 (FU-2666)
+            acct[core.REVIEWER_ACCESS] = access
+        else:
+            acct.pop(core.REVIEWER_ACCESS, None)
         #  W1673 - the tester role and the synthetic mark, kept on the account; an invitation again as a person takes
         #  them off (nothing is kept under an account before its password is set)
         if marked:

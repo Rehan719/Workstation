@@ -89,6 +89,12 @@ def ended(h: Any, accounts: Any, now: Optional[float] = None) -> Optional[str]:
         return _core.ACCESS_REVOKED
     if _core.is_suspended(acct):                   # W1900 review 1 - a suspension ends a held key as well as a token
         return _core.suspended_said(acct)
+    #  G58 review 1 (FU-2666) - a reviewer's access past its expiry (or a record that does not read) ends a held key or
+    #  token as it refuses every request: a stream opened on day 29 with a key was fed past the expiry. An account with
+    #  no record at all (one whose role became a reviewer's since; a reviewer's is given one when it opens the stream)
+    #  is left to the floor's own judgement of the stream (W1672), which says why in its words
+    if _core.REVIEWER_ACCESS in acct and _core.reviewer_access_refusal(acct):
+        return _core.REVIEWER_EXPIRED
     _why1900 = _core.enrol_first_refusal(acct)     # W1900 review 1 - an account that must have a factor and has none
     if _why1900:
         return _why1900

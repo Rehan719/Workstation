@@ -367,6 +367,7 @@
     "agentic_core.api.qep_admin",
     "agentic_core.api.appearance",
     "agentic_core.auth.outside_signin",
+    "agentic_core.auth.record_returns",
     "agentic_core.interop.agui.adapter",
     "agentic_core.api.a2ui"
    ],

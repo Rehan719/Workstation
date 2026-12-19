@@ -19,7 +19,7 @@ and an id that names nothing are answered alike (404, circle.NOT_FOUND).
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Iterable
+from typing import Any, Dict, Iterable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
@@ -88,10 +88,12 @@ async def qep_circle_word_note(request: Request, user: dict | None = Depends(get
 
 
 @router.delete("/circle/word-notes/{word_note_id}", dependencies=_ASKS)
-async def qep_circle_word_note_delete(word_note_id: str, user: dict | None = Depends(get_current_user)):
-    """W1828 - the learner takes a note pinned for them out of their view."""
+async def qep_circle_word_note_delete(word_note_id: str, user: dict | None = Depends(get_current_user),
+                                      confirm: Optional[str] = None):
+    """W1828 - the learner takes a note pinned for them out of their view. G58 (FU-2703): NOTE_WORDS typed back, asked
+    once the note is known to be the caller's."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return {**_do(_pinned.delete_word_note, who, word_note_id), "basis": "the note is deleted from your view"}
+    return {**_do(_pinned.delete_word_note, who, word_note_id, confirm), "basis": "the note is deleted from your view"}
 
 
 @router.post("/circle/attestations", dependencies=_ASKS)

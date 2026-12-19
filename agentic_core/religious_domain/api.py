@@ -1290,6 +1290,43 @@ class HifzReviewRequest(BaseModel):
     quality: int       # 0-5 (SM-2 quality: 0=total blackout, 5=perfect)
 
 
+#  merged round G58 (FU-2879; P6.2 clause 6; the Owner's standing ruling recorded by G47 review 2) - THE OFFLINE QUEUE'S
+#  REPLAY. A change made while the device was offline is queued on the device only when it is the learner's OWN
+#  PROGRESS FACT (OFFLINE_KINDS: a review of an ayah, the quality the learner gave; an adult learner's own, or a child's
+#  made on its guardian's device, signed in as the child) and nothing else (lib/offlinePack.ts queueOwnProgress). On reconnect each is
+#  sent here, and applied only through the review's own route after the server checks again, as at any request: the
+#  sign-in (this route's caller dependency: a token or key that no longer holds, a suspension, a revoke, a child's
+#  sitting, are refused here as anywhere), whose record it is (_learner_key: another learner's is not found), the
+#  religious-data opt-in (W1729), the role tables (RoledRoute) and the holds the review sits behind. A change refused is
+#  answered with its reason and dropped on the device, which tells the learner. Nothing else is taken: another kind,
+#  another field, or a fact dated in the future is refused (422) and nothing is written.
+OFFLINE_KINDS = ("hifz_review",)
+OFFLINE_REFUSED = ("Only your own progress facts made offline are sent here (a review of an ayah); this change was not "
+                   "applied, and nothing was written.")
+
+
+class OfflineChange(BaseModel):
+    model_config = {"extra": "forbid"}
+    kind: str = Field(max_length=40)
+    uid: str = Field(max_length=200)
+    ayah_ref: str = Field(max_length=16)
+    quality: int
+    made_at: str = Field(max_length=40)
+
+
+@router.post("/offline/replay", dependencies=_ASKS)
+async def offline_replay(req: OfflineChange, user: dict | None = Depends(get_current_user)):
+    """G58 (FU-2879) - one queued change of the learner's own progress, applied only after every check runs again."""
+    if req.kind not in OFFLINE_KINDS:
+        raise HTTPException(status_code=422, detail=OFFLINE_REFUSED)
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z", req.made_at) or \
+            req.made_at > time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "~":
+        raise HTTPException(status_code=422, detail="The change's time is a past UTC instant; nothing was written.")
+    out = await hifz_review(HifzReviewRequest(uid=req.uid, ayah_ref=req.ayah_ref, quality=req.quality), user)
+    return {"applied": True, "kind": req.kind, "made_at": req.made_at, "review": out,
+            "said": "Your review made offline was checked again and recorded."}
+
+
 @router.post("/hifz/review", dependencies=_ASKS)
 async def hifz_review(req: HifzReviewRequest, user: dict | None = Depends(get_current_user)):
     """Record a review session. Updates SM-2 interval for the ayah."""
@@ -2019,10 +2056,10 @@ async def qep_note(note_id: str, user: dict | None = Depends(get_current_user)):
 
 
 @router.delete("/notes/{note_id}", dependencies=_ASKS)
-async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_user)):
-    """W1778 - delete one of the learner's own notes."""
+async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
+    """W1778 - delete one of the learner's own notes. G58 (FU-2703): NOTE_WORDS typed back, once it is theirs."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return {**_circle_do(_circle.delete_note, who, note_id), "basis": "deleted at your request"}
+    return {**_circle_do(_circle.delete_note, who, note_id, confirm), "basis": "deleted at your request"}
 
 
 #  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras): one mount line

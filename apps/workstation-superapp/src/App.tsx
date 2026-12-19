@@ -124,6 +124,7 @@ import { TajwidCompanion } from './pages/children/TajwidCompanion';
 import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
+import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 (FU-2862) - outside sign-in's return (H10)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
 import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
@@ -274,6 +275,7 @@ function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/login"    element={<Login />} />
           <Route path="/set-password" element={<SetPassword />} />
+          <Route path="/signin/outside/callback" element={<OutsideSignInCallback />} />
 
           {/* ── Extended (wired, reachable by URL) ───────────────────── */}
           <Route path="/cognitive-introspection" element={<CognitiveIntrospection />} />

@@ -131,8 +131,19 @@ def census_of(template: str) -> List[str]:
     return [why for pat, why in TEMPLATE_CENSUS if re.search(pat, t, re.I)]
 
 
+#  merged round G58 (FU-2711; P9.5; the Owner's ruling of 2026-12-12 on FU-2641) - ONE KIND IS ALWAYS ON: a customer's
+#  emergency-access notice (customer_access_alert, emitted by agentic_core/auth/access_grants.py when an administrator
+#  opens emergency read access to the customer's business). It is stored whatever the person's switch, a request to
+#  switch it off is refused (422, nothing written), and the preferences show it on and fixed. It is the one exception
+#  to the ruling of 2026-10-12: every other kind stays off until the person switches it on.
+ALWAYS_ON = ("customer_access_alert",)
+ALWAYS_ON_DEFAULT = "on, fixed"
+ALWAYS_ON_REFUSED = ("{label} is always on and cannot be turned off (the Owner's ruling of 2026-12-12): an "
+                     "administrator's emergency access to your business is always told to you. Nothing was written.")
+
+
 def kind_record(template: str, emitters: Iterable[str], audience: str = "the person", asks_ack: bool = False,
-                label: str = "") -> Dict[str, Any]:
+                label: str = "", always_on: bool = False) -> Dict[str, Any]:
     """A kind's row, checked: a template that passes the census and names its fields, emitters named, an audience
     known, its default off."""
     found = census_of(template) + census_of(label)
@@ -149,7 +160,8 @@ def kind_record(template: str, emitters: Iterable[str], audience: str = "the per
     if audience not in AUDIENCES:
         raise ValueError(f"audience must be one of {', '.join(AUDIENCES)}")
     return {"template": template, "fields": sorted(set(_FIELD.findall(template))), "emitters": em,
-            "audience": audience, "asks_ack": bool(asks_ack), "default": DEFAULT,
+            "audience": audience, "asks_ack": bool(asks_ack),
+            "default": ALWAYS_ON_DEFAULT if always_on else DEFAULT, "always_on": bool(always_on),
             "label": label or template.split("{")[0].strip() or template}
 
 
@@ -175,6 +187,11 @@ def _builtin() -> Dict[str, Dict[str, Any]]:
                                           label="Seat state changed"),
         "mention": kind_record("Mentioned in {entity}, channel {channel}", (f"{org}.comms", "agentic_core.api.comms"),
                                label="Mentioned"),
+        #  G58 (FU-2711) - registered here, always on (its emitter registered it on first use before)
+        "customer_access_alert": kind_record(
+            "Emergency read access to {entity} was opened by an administrator until {until} (grant {grant})",
+            ("agentic_core.auth.access_grants",), label="Emergency access to your business",
+            always_on=True),
     }
 
 
@@ -265,8 +282,9 @@ def preferences_of(doc_prefs: Dict[str, Any]) -> Dict[str, Any]:
     kinds = doc_prefs.get("kinds") if isinstance(doc_prefs.get("kinds"), dict) else {}
     quiet = doc_prefs.get("quiet") if isinstance(doc_prefs.get("quiet"), dict) else None
     digest = doc_prefs.get("digest") if isinstance(doc_prefs.get("digest"), dict) else None
-    return {"kinds": {k: {"on": kinds.get(k) is True, "label": r["label"], "template": r["template"],
-                          "asks_ack": r["asks_ack"], "default": r["default"]}
+    return {"kinds": {k: {"on": kinds.get(k) is True or r.get("always_on") is True, "label": r["label"],
+                          "template": r["template"], "asks_ack": r["asks_ack"], "default": r["default"],
+                          "fixed": r.get("always_on") is True}          # G58 (FU-2711) - always on, fixed
                       for k, r in sorted(KINDS.items())},
             "quiet": quiet, "digest": digest or {"on": False, "time": None, "kinds": []}}
 
@@ -287,6 +305,9 @@ def check_preferences(p: Dict[str, Any]) -> Dict[str, Any]:
         kinds = p["kinds"]
         if not isinstance(kinds, dict) or any(k not in KINDS or not isinstance(v, bool) for k, v in kinds.items()):
             raise Refused(422, "kinds: each a registered kind switched true or false; nothing was written")
+        for k, v in kinds.items():                      # G58 (FU-2711) - an always-on kind is never switched off
+            if v is False and KINDS[k].get("always_on"):
+                raise Refused(422, ALWAYS_ON_REFUSED.format(label=KINDS[k]["label"]))
         out["kinds"] = dict(kinds)
     if "quiet" in p:
         q = p["quiet"]
@@ -447,8 +468,8 @@ def emit(account_id: str, kind: str, facts: Dict[str, Any], link: Optional[str] 
     with _lock(account_id):
         doc = _read(account_id)
         prefs = doc["prefs"]
-        if (prefs.get("kinds") or {}).get(kind) is not True:
-            return None                                 # off until the person switches it on
+        if (prefs.get("kinds") or {}).get(kind) is not True and not row.get("always_on"):
+            return None                                 # off until the person switches it on (G58: but ALWAYS_ON)
         n = {"notice_id": f"nt-{uuid.uuid4().hex[:12]}", "account": account_id, "kind": kind, "facts": clean,
              "link": link, "generated_at": _iso(now), "state": "generated", "channel": "in_app"}
         record = _deliver(n, prefs, now)

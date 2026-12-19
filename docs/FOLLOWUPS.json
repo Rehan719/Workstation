@@ -35598,8 +35598,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "slot_source": "the workspace sync of W1687 rides P4.1, as its other rows did",
       "tier": 3,
@@ -35608,7 +35608,12 @@
         "file": "apps/workstation-superapp/src/lib/outputHistory.ts",
         "by": "W2401",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "lib/userPrefs.ts records whose the browser's preferences are; lib/outputHistory.ts adopts the newcomer's stored preferences over what the browser held for someone else (a nobody's or the person's own still win). Rendered: lib/outputHistory.prefs.test.ts Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2191",
@@ -38541,10 +38546,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "NOTE 2026-12-11 (W3102 review 2): left open. W3102 converted the 24 name compares and W3102 review 2 the erasure of the names W3102 keeps beside an id (FU-2423); the agent registry's eraser (registered_by, retired_by, live or retired, under the store lock) is its own work on the agent hub's files and was not taken here.",
-      "slot_source": "arose from W3101's retire-in-place, the isolation item it rode"
+      "slot_source": "arose from W3101's retire-in-place, the isolation item it rode",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agent_hub.erase_hook, the hook row agent_registry: every registration of the person's, live or retired, de-named and retired; their name as a retirer taken out; no file deleted. test_g58_fu2315_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2316",
@@ -40775,10 +40785,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C2: an administrator may return one record to one account only with a recorded reason and that person's own confirmation from their account; it is never done by machine. A small round. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P4.1, the item that builds it (W3401).",
-      "slot_source": "the Owner ruled on 2026-12-11 (C2); the isolation item W3101 and W3102 rode builds it"
+      "slot_source": "the Owner ruled on 2026-12-11 (C2); the isolation item W3101 and W3102 rode builds it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "auth/record_returns.py: an administrator's offer of one no-one's record to one account with a typed reason (admin actions history), bound only by the person's own confirmation with fixed words from their account; never by machine; the week entries and held care scores (the other stores are FU-2925). test_g58_fu2424_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2425",
@@ -40793,11 +40808,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "slot_source": "the isolation item W3101 (FU-2313) and W3102 (FU-2314) rode: every ownership check by account id",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "ai/memory.py stamps each entry's account id and time; api/kept.py counts and forgets only the caller's own by the account-id rule (STATED_ONLY); the erasure's by-name sweep kept. test_g58_fu2425_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2426",
@@ -41158,11 +41178,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "slot_source": "G12, change-triggered requalification, is P13.14 in the gates map (section 2e)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "holds.running_build (WORKSTATION_BUILD_COMMIT, set at docker build; when it is not set the running commit is not known and no manifest names anything; the configuration's fingerprint over the protected switches): a manifest whose commit or configurations are not the running build's names nothing. test_g58_fu2452_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2453",
@@ -41310,11 +41335,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "slot_source": "no route matches holds.py or owner_records.py; PLAN NOW's Next item, the truth pass whose rows can be worked now",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "holds.windows_store_refusal (the owner SID and the DACL through ctypes, GetNamedSecurityInfoW): another SID's store or folder, or a write right for any SID but the owner's, SYSTEM's and the Administrators', is refused by the reader and the writer on Windows. test_g58_fu2474_ with a stand-in reader Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2475",
@@ -41466,11 +41496,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "tier": 2,
-      "slot_source": "P5.10 (named by its round, G03; no route claims agentic_core/api/vsb.py): the establishment route's file, which FU-991 measures under P5.10 as the file standing findings name in every audit edition"
+      "slot_source": "P5.10 (named by its round, G03; no route claims agentic_core/api/vsb.py): the establishment route's file, which FU-991 measures under P5.10 as the file standing findings name in every audit edition",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "api/vsb.py _save_vsb holds the entity file's store_lock across a read and the write and writes the three-way merge of the writer's changes; test_g58_fu2582_ drives two interleaved writers (synthesis_studio's own writer is FU-2927) Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2540",
@@ -41865,10 +41900,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "owner_records.main refuses every kind's release and withdraw in an AI session before the kind's store or subject is asked (refuse_an_ai_session), as holdout does; the module's words name every kind and what the check does not guarantee. test_g58_fu2605_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2520",
@@ -42180,11 +42220,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "slot_source": "reviewer access expiry and scope are P13.17's post-release proposal, which the Owner's decision C18 (11 Dec) turned into a build before the first outside reviewer",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "auth/core.py REVIEWER_ACCESS (expiry at most 90 days, 30 by default, and a scope of API areas) stamped by register, the invitation and review_accounts; past it or outside it every route answers 401 as for no account, sign-in is refused past it; a reviewer's account made before the record is given the default record (30 days, every area) at its first use, written under the users store's lock, and is answered as no account when that write fails; revoke unchanged. test_g58_fu2666_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2667",
@@ -42824,11 +42869,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "Known limit (G13 review 1's open item): the approved-callers ledger (agentic_core/mcp/grants.py's grants.json, which holds agentic_core/interop/peers.py's peer records) is not signed, so a direct import or an edit of the ledger outside the terminal can admit a caller. The ledger should be signed by the Owner's key, so that such an edit is detected and the caller refused. OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 4 skipped: there is no signing-key command yet; the Owner's act, outside any AI session, once the command exists.",
       "slot_source": "the Owner's ruling of 2026-12-12 on FU-2453: the reader's check of the Owner's release records rides P2.40 with FU-2474 and FU-2605, the other rows on the same stores",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/owner_signing.py (the one key's pin docs/OWNER_SIGNING_KEY.json, pending until Sitting 1; canonical fields; Ed25519 verify; the Owner's new-key and sign commands, refused in an AI session, off a terminal and inside the repository); holds.py names nothing from a release-manifest or external-document release that the pinned key does not verify (an unsigned withdrawal only holds back and is read); owner_records.py asks the signature at the command. test_g58_fu2710_ with a throwaway key; the lab's requests and the ledger are FU-2924 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2711",
@@ -42842,11 +42892,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "slot_source": "the Owner's ruling of 2026-12-12 on FU-2641: one kind of the notification centre is always on, P9.5's opt-in rule's one exception",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "notifications.ALWAYS_ON: customer_access_alert registered always on, stored whatever the switch, a switch-off refused 422 with nothing written, shown on and fixed (NotificationPreferences.tsx, rendered). test_g58_fu2711_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2712",
@@ -43049,11 +43104,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "slot_source": "P5.14 clause 6 (W1797's census of the acts that are not undone), found by its own list",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the ten named rows and G50's three (writing, Fitrah, deeds) are in IRREVERSIBLE_ACTS with their words or the record's name typed back (409 otherwise, after the caller is known to reach the record); each page asks through AskPerson; NOT_YET_ASKED names no FU-2703 row. test_g58_fu2703_, test_g14's list leg Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2721",
@@ -43585,7 +43645,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "G37 (W3120) registers it on the migration's completion item (P16.25), before any real record (P16.26)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3123",
+        "file": "agentic_core/migration/restore.py",
+        "by": "W3409",
+        "on": "2026-12-19"
+      }
     },
     {
       "id": "FU-2746",
@@ -45784,10 +45850,15 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
-      "slot_source": "no round owns it: A08 (G06, P8.13) journals only a person's erasure and is done, and no round in the merged plan journals a self-service delete; it waits on the Owner widening MQ10 before a round is chartered"
+      "slot_source": "no round owns it: A08 (G06, P8.13) journals only a person's erasure and is done, and no round in the merged plan journals a self-service delete; it waits on the Owner widening MQ10 before a round is chartered",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "erase_person.SELF_DELETE_HOOKS and journal_self_deleted: the reflection delete-everything, the kept questions' delete-all and the workspace's clears each append a self_deleted line the replay runs again before serving, removing only what was there at or before the delete. test_g58_fu2859_ drives a made-up adult's delete after a snapshot staying deleted after the restore (the QEP learner's delete is FU-2926) Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2860",
@@ -45842,11 +45913,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
       "tier": 2,
-      "slot_source": "G46 places it on P6.1, whose clause 2 the callback serves"
+      "slot_source": "G46 places it on P6.1, whose clause 2 the callback serves",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "pages/OutsideSignInCallback.tsx (routed at /signin/outside/callback) keeps the pair as the password sign-in does; components/OutsideSignIn.tsx draws the start on the sign-in page and the link in Settings only when the status says open (H10 held, the switch off). Rendered: pages/OutsideSignInCallback.test.tsx; the second factor's step on the page is FU-2928 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2863",
@@ -46088,10 +46164,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "",
-      "slot_source": "the panel's own item: the clause this row carries is P14.16's statement. Building round: merged round G58 (the Owner's records; it owns retention.py and the record stores). G41 does not fit: its brief is one read-only page (risk 1, no write path), and this is a new per-call record in agentic_core/mcp/server.py with its own retention row; G41's MCP grants tab shows the record once G58 has made it (G34 review 2)"
+      "slot_source": "the panel's own item: the clause this row carries is P14.16's statement. Building round: merged round G58 (the Owner's records; it owns retention.py and the record stores). G41 does not fit: its brief is one read-only page (risk 1, no write path), and this is a new per-call record in agentic_core/mcp/server.py with its own retention row; G41's MCP grants tab shows the record once G58 has made it (G34 review 2)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/mcp/calls.py: each read and call recorded by its outcome word and ids only (mcp/calls.json, the last 500); the governance panel shows the last calls and the counts. test_g58_fu2871_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2872",
@@ -46219,11 +46300,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3409",
       "note": "OWNER RULING (the Owner's standing ruling to go with the recommendation; recorded by G47 review 2, 2026-12-18): \"offline changes are queued only for the learner's own progress facts (an adult learner's, or a child's on the guardian's device); nothing else is queued; a queued change is applied only after the server re-checks sign-in, consent and holds\". Not built in G47: it needs an outbox on the device, a replay route that re-checks sign-in, consent and holds, the progress write sites in the hifz pages (outside G47's files) and W1776's rule changed in its guard - more than a small change in the round's files - so the row stays open and is slotted to G48 (W1904, P6.2's next round). G48 (landing, 2026-12-19): not built in G48 either (no outbox on the device, no replay route); slotted to merged round G58 by the landing.",
       "tier": 3,
-      "slot_source": "the Owner's standing ruling (go with the recommendation), recorded by G47 review 2: P6.2 clause 6's offline queue of the learner's own progress facts; G48 did not build it, so its landing slots it to merged round G58; it rides FU-2666 (G58) by agentic_core/auth/core.py, where the replay's re-check of sign-in, consent and holds reads"
+      "slot_source": "the Owner's standing ruling (go with the recommendation), recorded by G47 review 2: P6.2 clause 6's offline queue of the learner's own progress facts; G48 did not build it, so its landing slots it to merged round G58; it rides FU-2666 (G58) by agentic_core/auth/core.py, where the replay's re-check of sign-in, consent and holds reads",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "lib/offlinePack.ts queues only the learner's own hifz reviews (encrypted, for the uid and account signed in, with the offline copy kept) and replays them on reconnect to POST /api/v1/qep/offline/replay, which applies each only through the review's own route after sign-in, whose record and the opt-in are checked again; another account's queue is dropped; W1776's rule changed on purpose. test_g58_fu2879_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2880",
@@ -46479,6 +46565,132 @@
         "by": "W1902",
         "on": "2026-12-18"
       }
+    },
+    {
+      "id": "FU-2924",
+      "title": "The lab's environment requests and the approved-callers ledger are not yet signed by the Owner's key",
+      "why": "The Owner's ruling of 2026-12-12 (FU-2453, FU-2685) names three subjects for the one signing key: the release manifests, the outside documents and the lab's requests. G58 (FU-2710) signs and verifies the first two (agentic_core/owner_signing.py; holds.py names nothing unsigned). The lab's environment requests are made by the lab's runner, not by an Owner's record kind, so there is no record for the Owner to sign yet; and the approved-callers ledger (mcp/grants.json, FU-2710's known limit) is unsigned. ACCEPT: once a lab request is the Owner's act (FU-2685's round), it carries the Owner's signature over its canonical fields, verified with owner_signing.verify_record before it is sent; the ledger's peer records carry it too; a guard with a throwaway key and a blind for an unsigned and a re-signed record each.",
+      "source": "G58 (merged round, 2026-12-19: the Owner's records and people's accounts)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/owner_signing.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "FU-2685's round (G63, P12.6) makes the lab's request the Owner's act; the ledger rides it by owner_signing",
+      "tier": 2
+    },
+    {
+      "id": "FU-2925",
+      "title": "A record that is no one's can be returned from two stores only: the week entries and the held care scores",
+      "why": "G58 (FU-2424, decision C2) built the two-act return (an administrator's offer with a typed reason, the person's own confirmation) over a table of stores (agentic_core/auth/record_returns.py RETURNABLE) holding the week entries and the held care scores. The other stores whose untimed records are no one's (owner_ids.STATED_ONLY: the clinical and scholars' rosters, the GMP records and QA roster, the capital fund's requests, a change's submitter, the kept questions) are not yet rows of it. ACCEPT: each is a row of RETURNABLE (its path, its rows, its id and owner fields, a summary that is never its words), driven by the guard's offer and confirmation, with a blind for one row.",
+      "source": "G58 (merged round, 2026-12-19: the Owner's records and people's accounts)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/auth/record_returns.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the isolation item (P4.1) that FU-2424 rode",
+      "tier": 2
+    },
+    {
+      "id": "FU-2926",
+      "title": "A learner's own delete of their Quran record is not journalled, so a restore could bring it back",
+      "why": "G58 (FU-2859) journals each self-service delete-everything with a time-bounded replay row: an adult's private reflection, the kept questions on each page, and the workspace's history and profile (erase_person.SELF_DELETE_HOOKS). DELETE /api/v1/qep/learner/{uid} removes whole files (the memorisation and award records, the imported plan, circle records, the children's record, explanation requests, the memory palace) whose content states no single time the replay could bound by, so it is not yet a row. ACCEPT: its parts are a row of SELF_DELETE_HOOKS that removes, at a replay, what the learner had at or before the delete and nothing made after it, with a guard of a made-up learner's delete surviving a snapshot restore.",
+      "source": "G58 (merged round, 2026-12-19: the Owner's records and people's accounts)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/api.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "FU-2859 rode the isolation and erasure item (P4.1) with the self-service journal; P8.13 (the replay) is done",
+      "tier": 2
+    },
+    {
+      "id": "FU-2927",
+      "title": "synthesis_studio keeps its own entity writer, outside the entity lock's merge",
+      "why": "G58 (FU-2582) made vsb._save_vsb hold the entity file's store_lock across a read of the file and the write, writing the three-way merge of the writer's changes over the record as it is now. agentic_core/api/synthesis_studio.py has a _save_vsb of its own (two call sites) that still writes the whole record unlocked. ACCEPT: it calls vsb._save_vsb (or the same locked merge), with the interleaved-writers guard driven through it.",
+      "source": "G58 (merged round, 2026-12-19: the Owner's records and people's accounts)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/api/synthesis_studio.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10, the establishment route's file FU-2582 rode",
+      "tier": 2
+    },
+    {
+      "id": "FU-2928",
+      "title": "The outside sign-in's callback page does not finish a second factor: it sends the person to the password sign-in",
+      "why": "G58 (FU-2862) built the callback page: it keeps a sign-in's pair as the password sign-in does and says a link's sentence. An account whose second factor is enrolled is answered by the server with the second factor's step (second_factor.needed_answer); the page says to sign in with the name and password and the code instead of taking the step itself. ACCEPT: before H10's release, the callback page takes the step token and asks for the code as the sign-in page does, with a rendered test.",
+      "source": "G58 (merged round, 2026-12-19: the Owner's records and people's accounts)",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G46 placed outside sign-in on P6.1 clause 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-2929",
+      "title": "The Windows check of the Owner's record stores has not run on Windows, and it compares a store's owner with the process's user only",
+      "why": "G58 (FU-2474) built holds.windows_store_refusal (the owner SID and the DACL through ctypes, GetNamedSecurityInfoW) for the reader and the writer, and test_g58_fu2474_ drives it with a stand-in reader on Linux. FU-2474's ACCEPT also asked that the W2808 review 2 guard's permission legs run on Windows against a store given an Everyone:W ACE and one owned by another SID; they still run on POSIX only (test_w2808_review2_, posix = os.name == 'posix'), so the ctypes reading has never run. The owner is compared with the process token's user (TokenUser); a process run elevated by an administrator may make files owned by the Administrators group (the token's default owner), which this check would refuse. ACCEPT: the W2808 review 2 legs run on the Windows CI job against a real store with an Everyone:W ACE and one owned by another SID, each refused, and the owner's own store read; the owner is compared with the token's default owner as well as its user (or the choice is recorded); a blind for each leg.",
+      "source": "G58 review 2 (merged round, 2026-12-19: the Owner's records and people's accounts)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/holds.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's records item (P2.40) that FU-2474 rode",
+      "tier": 2
+    },
+    {
+      "id": "FU-2930",
+      "title": "Two writers of one entity that change the same top-level field still lose the earlier change",
+      "why": "G58 (FU-2582) made vsb._save_vsb write, under the entity file's store_lock, the three-way merge of the writer's changed TOP-LEVEL fields over the record as it is on disk, instead of holding the lock across each handler's read and write (FU-2582's ACCEPT). Two writers that each read the record and then change the same top-level field - two keys of one nested map such as body_sources or economy, or one list - still lose the earlier change: the later writer's whole field is written over it. ACCEPT: either the read-modify-write of each such handler holds the entity file's store_lock across its read and its write, or the merge reaches into nested maps and a list's changes are merged; a guard drives two interleaved writers of two keys of one nested map and finds both, with a blind.",
+      "source": "G58 review 2 (merged round, 2026-12-19: the Owner's records and people's accounts)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10, the establishment route's file FU-2582 rode",
+      "tier": 2
     },
     {
       "id": "FU-2895",

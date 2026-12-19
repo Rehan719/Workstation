@@ -530,6 +530,14 @@ KINDS["lesson_assignment_id"] = (DRIVEN, "a lesson or quiz assigned to one learn
 #  account before the spend is looked up, driven by test_w1719_'s recipe and test_w1921_
 KINDS["spend_id"] = (DRIVEN, "a spend of QEP's trust (G56, W1921): the administrator's alone; every other account is "
                              "answered as for an id that names no spend, before anything is read")
+#  G58 (FU-2424, decision C2) - an offer of a record that is no one's: answered (confirmed or declined) only by the
+#  account it was offered to; anyone else is answered as for an offer that names nothing (test_w1719_'s recipe)
+_RR58 = ("an administrator's offer of a record that is no one's (G58, FU-2424): {what} only by the account it was "
+         "offered to, from their own sign-in; anyone else is answered as for an id that names no offer")
+ROUTE_CLASS[("POST", "/api/v1/auth/record-returns/{offer_id}/confirm")] = (
+    DRIVEN, _RR58.format(what="confirmed"), "record_return_offer_id")
+ROUTE_CLASS[("POST", "/api/v1/auth/record-returns/{offer_id}/decline")] = (
+    DRIVEN, _RR58.format(what="declined"), "record_return_offer_id")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

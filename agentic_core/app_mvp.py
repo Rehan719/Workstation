@@ -530,6 +530,10 @@ app.include_router(qep_admin_api.router)
 #  (OUTSIDE_SIGNIN_ENABLED): agentic_core/auth/outside_signin.py
 from agentic_core.auth import outside_signin as outside_signin_api
 app.include_router(outside_signin_api.router)
+#  merged round G58 (FU-2424, the Owner's decision C2): a record that is no one's, offered back by an administrator with
+#  a recorded reason and bound only on the person's own confirmation (agentic_core/auth/record_returns.py)
+from agentic_core.auth import record_returns as record_returns_api
+app.include_router(record_returns_api.router)
 #  G46 (W1901, P6.1 clauses 3-4) - the teacher's own view and an institution's own space (held: H28, H55)
 from agentic_core.api import qep_identity as qep_identity_api
 app.include_router(qep_identity_api.router)
@@ -1123,6 +1127,7 @@ async def claude_status():
 #  its account, its generation and chain, access revoked), so one whose sign-in ends while it is open is closed then.
 #  With sign-in off nothing is asked, as before.
 STREAM_PROTOCOL = "workstation.streams.v1"
+STREAM_PATH = "/api/v154/ws/streams"           # G58 review 1 - the socket's path, asked of a reviewer's scope
 
 
 def _offered_protocols(websocket) -> list[str]:
@@ -1142,6 +1147,10 @@ async def _stream_listener(token):
     if _core.is_child_account(user):                   # W1958 - review 1: the socket is outside child mode
         return None
     if _core.enrol_first_refusal(user):                 # W1900 review 1 - nor for an account that must enrol first
+        return None
+    #  G58 review 1 (FU-2666) - get_current_user was asked with no request, so no path: the socket's own path is asked
+    #  of a reviewer's scope here (a reviewer scoped to other areas opened it)
+    if _core.reviewer_access_refusal(user, STREAM_PATH):
         return None
     return user if isinstance(user, dict) else None
 

@@ -905,12 +905,15 @@ def note_of(user: dict, nid: str) -> Dict[str, Any]:
     return _note_shown(n)
 
 
-def delete_note(user: dict, nid: str) -> Dict[str, Any]:
+def delete_note(user: dict, nid: str, confirm=None) -> Dict[str, Any]:
+    from agentic_core.api._irreversible import NOTE_WORDS, typed_back     # G58 (FU-2703)
+
     def run(d):
         n = next((n for n in d["notes"] if n.get("id") == str(nid) and _same(n, user, "learner", "learner_id")),
                  None)
         if n is None:
             raise Refusal(404, NOT_FOUND)
+        typed_back(confirm, NOTE_WORDS, f"'{NOTE_WORDS}'")
         d["notes"] = [x for x in d["notes"] if x is not n]
         return {"deleted": n["id"]}
     return _change(run)

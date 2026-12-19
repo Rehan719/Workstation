@@ -376,14 +376,25 @@ cross-region data transfer costs" [registry-pricing].
 **Step 4. Build the release and push it** [registry]
 
 ```bash
-docker build -t workstation:TAG .
+docker build --build-arg WORKSTATION_BUILD_COMMIT=$(git rev-parse HEAD) -t workstation:TAG .
 docker tag workstation:TAG us-central1-docker.pkg.dev/PROJECT_ID/workstation/workstation:TAG
 docker push us-central1-docker.pkg.dev/PROJECT_ID/workstation/workstation:TAG
 ```
 
 The image is built from this tree's Dockerfile, as the dry run built it; the tag and the push are the page's. TAG is
 the commit's short hash (`git rev-parse --short HEAD`), so a release names the code it carries, and every earlier
-release stays in the repository to roll back to.
+release stays in the repository to roll back to. G58 (FU-2452): the build argument WORKSTATION_BUILD_COMMIT gives the
+image the full commit it is built from; the Owner's release manifest names nothing unless it names that commit and the
+running configuration's fingerprint (`python -m agentic_core.owner_records release-manifest show` prints both). An
+image built without it releases nothing (fail closed).
+
+**The Owner's signing key (G58, FU-2710; the Owner's Sitting 1, FU-2453).** On the Owner's laptop only, outside any AI
+session: `python -m agentic_core.owner_signing new-key --into FOLDER_OUTSIDE_THE_REPOSITORY` makes the one key (the
+private half encrypted under a passphrase, never in the repository or on the platform machine) and prints its public
+half, which is pinned in docs/OWNER_SIGNING_KEY.json by a reviewed commit. Each release manifest and outside document is
+then signed there: the platform's command shows a digest, `python -m agentic_core.owner_signing sign --key KEY --digest
+HEX` prints the signature, and it is typed back into the command. Until the key is pinned no manifest or document is
+read, so nothing is released to the public.
 
 **Step 5. The backup: a daily snapshot of the data disk, kept 14 days** [snapshots] [disk-pricing]
 

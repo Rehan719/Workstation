@@ -15,6 +15,7 @@ import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4)
 import { RecitationScoring } from './qep/RecitationScoring';   // W1951 (P6.16) - recitation scoring (held)
 import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitationScoring';   // W1951 - the server's answer
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
+import { queueOwnProgress, replayOwnProgressWhenOnline } from '../lib/offlinePack';   // G58 (FU-2879) - the offline queue
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 import { QuotedText } from './qep/QuotedText';   // W1956 (P6.18) - an AI's quote drawn from the licensed dataset's bytes
@@ -250,9 +251,33 @@ export const QEPStudio: React.FC = () => {
       const d = await apiJson('/api/v1/qep/hifz/review', { method: 'POST', body: { uid: uid ?? LOCAL_UID, ayah_ref: forRef, quality } });
       if (reviewing.current === forRef) setReviewResult(d);
       loadCore();
-    } catch (e) { if (reviewing.current === forRef) setReviewErr(`The review of ${forRef} was not recorded: ${errorMessage(e)}`); }
+    } catch (e) {
+      //  G58 (FU-2879) - offline, the learner's own review is kept on this device (with the offline copy kept) and sent
+      //  when the browser is back online, where the server checks it again; anything else is said as before
+      const own = uid ?? LOCAL_UID;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        try {
+          await queueOwnProgress(own, { kind: 'hifz_review', uid: own, ayah_ref: forRef, quality, made_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') });
+          if (reviewing.current === forRef) setReviewErr(`You are offline: the review of ${forRef} is kept on this device and sent when you are back online, where it is checked again before it is recorded.`);
+        } catch (q) {
+          if (reviewing.current === forRef) setReviewErr(`The review of ${forRef} was not recorded: you are offline, and ${errorMessage(q)}.`);
+        }
+      } else if (reviewing.current === forRef) setReviewErr(`The review of ${forRef} was not recorded: ${errorMessage(e)}`);
+    }
     setBusy('');
   };
+  //  G58 (FU-2879) - back online, the queued reviews are sent, each checked again by the server, and the learner told
+  const [queueSaid, setQueueSaid] = useState('');
+  useEffect(() => {
+    if (!uid) return undefined;
+    return replayOwnProgressWhenOnline(uid, async c => {
+      await apiJson('/api/v1/qep/offline/replay', { method: 'POST', body: c });
+    }, r => {
+      setQueueSaid(`${r.applied} review(s) made offline were checked again and recorded`
+        + (r.refused.length ? `; ${r.refused.length} were refused and not recorded (${r.refused.join('; ')})` : '') + '.');
+      loadCore();
+    });
+  }, [uid]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── written-recall check (TEXT only — never a recitation judgement) ──
   const [recallText, setRecallText] = useState('');
@@ -506,6 +531,7 @@ export const QEPStudio: React.FC = () => {
             )}
           </div>
           {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-vital text-[10px] font-bold mb-2">{reviewErr}</p>}
+          {queueSaid && <p role="status" data-testid="qep-queue-said" className="text-[10px] font-bold mb-2">{queueSaid}</p>}
           {reviewRef && reviewAyah && (
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
               {/* W717 - the same fetched text in both branches: split on spaces and joined with spaces, never altered */}

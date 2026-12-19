@@ -131,14 +131,17 @@ def _live_assignment(d: Dict[str, Any], n: Dict[str, Any]) -> bool:
                and a.get("learner") == n.get("learner") for a in d["assignments"])
 
 
-def delete_word_note(user: dict, nid: str) -> Dict[str, Any]:
+def delete_word_note(user: dict, nid: str, confirm=None) -> Dict[str, Any]:
     """The learner takes a note pinned for them out of their view (and out of the store). Any other account, and an
-    id that names no note, are answered alike."""
+    id that names no note, are answered alike. G58 (FU-2703): NOTE_WORDS typed back, asked once the note is theirs."""
+    from agentic_core.api._irreversible import NOTE_WORDS, typed_back
+
     def run(d):
         n = next((n for n in d["word_notes"] if n.get("id") == str(nid) and _ci._same(n, user, "learner", "learner_id")),
                  None)
         if n is None:
             raise _ci.Refusal(404, _ci.NOT_FOUND)
+        typed_back(confirm, NOTE_WORDS, f"'{NOTE_WORDS}'")
         d["word_notes"] = [x for x in d["word_notes"] if x is not n]
         return {"deleted": n["id"]}
     return _ci._change(run)
