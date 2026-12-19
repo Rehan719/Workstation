@@ -68,14 +68,14 @@ export const DescribeMedia: React.FC<{ onText: (block: string) => void }> = ({ o
         tabIndex={-1} data-testid="describe-media-input" />
       <div className="flex items-center gap-2 flex-wrap">
         <button type="button" onClick={() => fileRef.current?.click()} disabled={busy}
-          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-subtle text-ink-muted hover:text-ink disabled:opacity-50 flex items-center gap-1.5">
+          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-subtle text-ink-muted hover:text-ink disabled:cursor-not-allowed flex items-center gap-1.5">
           <Film size={11} /> {busy ? 'Reading…' : 'Describe audio, video, data or an artefact'}
         </button>
         <label className="sr-only" htmlFor="describe-address">A web page's address</label>
         <input id="describe-address" value={address} onChange={e => setAddress(e.target.value)} placeholder="or a web page's address"
           className="text-xs px-2 py-1.5 rounded-lg bg-surface border border-subtle text-ink placeholder:text-ink-muted min-w-[12rem]" />
         <button type="button" onClick={onAddress} disabled={busy || !address.trim()}
-          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-subtle text-ink-muted hover:text-ink disabled:opacity-50 flex items-center gap-1.5">
+          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-subtle text-ink-muted hover:text-ink disabled:cursor-not-allowed flex items-center gap-1.5">
           <Globe size={11} /> Read the page
         </button>
       </div>
