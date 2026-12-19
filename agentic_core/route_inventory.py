@@ -171,6 +171,12 @@ KINDS["commission_id"] = (DRIVEN, "a commission (W2004): the platform's, read an
                                   "loop's principals; an entity's (W2013), by its founder only - every other account, "
                                   "an administrator who is not its founder among them, meets the answer of an id that "
                                   "names nothing (test_w1719_ and test_w2013_ drive it as a second person)")
+#  W3325, W3326 (merged round G35; P17.25, P17.26) - the Agentic Commerce facade's records: a person's checkout session
+#  (its buyer's, or the agent's that prepared it for them), a person's order (its buyer's, and its merchant entity's
+#  owner's) and a dispute on it: each DRIVEN by test_w1719_'s recipes (A's record, reached as B, answered as no record)
+KINDS["checkout_session_id"] = (DRIVEN, "a person's Agentic Commerce checkout session (W3325)")
+KINDS["order_id"] = (DRIVEN, "a person's Agentic Commerce order, its buyer's and its merchant entity's owner's (W3326)")
+KINDS["dispute_id"] = (DRIVEN, "a person's dispute on their Agentic Commerce order (W3326)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("POST", "/api/v1/ops/approvals"): (PLATFORM, _OPS2111),

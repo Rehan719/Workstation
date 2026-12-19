@@ -50,9 +50,11 @@
   },
   {
    "id": "marketplace",
-   "holds": "listings and purchases",
+   "holds": "listings and purchases; the Agentic Commerce facade over the purchase (checkout, orders, refunds, disputes, the feed) and the trusted surface's AP2 signing route (W3325, W3326, W3328, merged round G35)",
    "modules": [
-    "agentic_core.api.marketplace"
+    "agentic_core.api.marketplace",
+    "agentic_core.api.agent_commerce",
+    "agentic_core.api.ap2_surface"
    ],
    "pages": [
     "./pages/marketplace"

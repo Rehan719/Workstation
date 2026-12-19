@@ -730,9 +730,17 @@ def test_w3302_static_the_writers_are_the_terminals_alone_nothing_connects_out_a
     # nothing under interop/ connects outward, and no money path: no client library, no socket, no payment module
     outward = {"socket", "http.client", "urllib.request", "httpx", "requests", "aiohttp", "websockets", "smtplib",
                "ftplib", "ssl"}
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326): the Agentic Commerce facade under
+    #  interop/commerce/ completes a WST checkout through the marketplace's own purchase, refunds through its
+    #  _refund_or_record, reads the economy's existing materiality hold and books a refund as a cost; those three modules
+    #  and no other money module are named there (no payment module anywhere); every other file under interop/ names none
+    COMMERCE_MONEY = {"agentic_core.api.marketplace", "agentic_core.economy.governance", "agentic_core.economy.revenue"}
     for f in interop.rglob("*.py"):
+        in_commerce = f.parent.name == "commerce"
         for mod, name in _imports(f):
             assert mod.split(".")[0] not in outward and mod not in outward, (f.name, mod)
+            if in_commerce and (mod in COMMERCE_MONEY or f"{mod}.{name}" in COMMERCE_MONEY):
+                continue
             assert "payments" not in mod and "economy" not in mod and "marketplace" not in mod, (f.name, mod)
         src = f.read_text(encoding="utf-8")
         assert "REAL_MONEY" not in src and "stripe" not in src.lower(), f.name

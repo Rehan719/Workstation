@@ -3463,6 +3463,69 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#GET /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census checkout_session_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/interop/commerce/feed",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#GET /api/v1/interop/commerce/feed",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/commerce/feed",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/interop/commerce/orders/{order_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#GET /api/v1/interop/commerce/orders/{order_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census order_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/commerce/orders/{order_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/kept/{page}",
    "kind": "route",
    "owner": "agentic_core.api.kept",
@@ -14545,6 +14608,157 @@
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
    "nature": "real",
    "nature_basis": "the endpoint of resource:spi: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+  },
+  {
+   "id": "route:POST /api/v1/interop/ap2/mandates/sign",
+   "kind": "route",
+   "owner": "agentic_core.api.ap2_surface",
+   "sources": [
+    "agentic_core/api/ap2_surface.py#POST /api/v1/interop/ap2/mandates/sign",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/ap2/mandates/sign",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/commerce/checkout_sessions",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#POST /api/v1/interop/commerce/checkout_sessions",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/commerce/checkout_sessions",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census checkout_session_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/cancel",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/cancel",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census checkout_session_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/cancel",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/complete",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/complete",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census checkout_session_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/complete",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/commerce/disputes",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#POST /api/v1/interop/commerce/disputes",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/commerce/disputes",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/commerce/disputes/{dispute_id}/state",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#POST /api/v1/interop/commerce/disputes/{dispute_id}/state",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census dispute_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/commerce/disputes/{dispute_id}/state",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/commerce/orders/{order_id}/refunds",
+   "kind": "route",
+   "owner": "agentic_core.api.agent_commerce",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#POST /api/v1/interop/commerce/orders/{order_id}/refunds",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census order_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/commerce/orders/{order_id}/refunds",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
   },
   {
    "id": "route:POST /api/v1/law/analyse",
@@ -51697,7 +51911,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 5 more",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 8 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51727,6 +51941,9 @@
     "agentic_core/interop/a2a/card.py",
     "agentic_core/interop/a2a/push.py",
     "agentic_core/interop/acp_agent/handlers.py",
+    "agentic_core/interop/ap2/sdjwt.py",
+    "agentic_core/interop/ap2/trust.py",
+    "agentic_core/interop/commerce/webhooks.py",
     "agentic_core/interop/peer_auth.py",
     "agentic_core/interop/peers.py"
    ],
@@ -52300,7 +52517,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 155 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 158 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52330,10 +52547,12 @@
     "agentic_core/api/_review_misses.py",
     "agentic_core/api/access_grants.py",
     "agentic_core/api/agent_card.py",
+    "agentic_core/api/agent_commerce.py",
     "agentic_core/api/agent_hub.py",
     "agentic_core/api/agreements.py",
     "agentic_core/api/ai_orchestration.py",
     "agentic_core/api/ai_query.py",
+    "agentic_core/api/ap2_surface.py",
     "agentic_core/api/appearance.py",
     "agentic_core/api/assets.py",
     "agentic_core/api/attestation.py",
@@ -52447,6 +52666,7 @@
     "agentic_core/ingestion/api.py",
     "agentic_core/integrations/lti_launch.py",
     "agentic_core/interop/agui/adapter.py",
+    "agentic_core/interop/commerce/checkout.py",
     "agentic_core/legal/specialist.py",
     "agentic_core/network/planetary.py",
     "agentic_core/org/meetings.py",
@@ -56912,14 +57132,14 @@
    "sources": [
     "docs/PROTOCOL_REGISTER.json#ACP_COMMERCE"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMUNICATION_LEGACY",
@@ -56963,14 +57183,14 @@
    "sources": [
     "docs/PROTOCOL_REGISTER.json#AP2"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 0 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:MCP",
@@ -58391,6 +58611,161 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/interop/ap2/mandates.py:seen",
+   "kind": "store",
+   "owner": "agentic_core/interop/ap2/mandates.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/ap2/mandates.py:seen"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/ap2/mandates.py:seen"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/ap2/trust.py:_dir",
+   "kind": "store",
+   "owner": "agentic_core/interop/ap2/trust.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/ap2/trust.py:_dir"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/ap2/trust.py:_dir"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/ap2/trust.py:test_root_public",
+   "kind": "store",
+   "owner": "agentic_core/interop/ap2/trust.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/ap2/trust.py:test_root_public"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/ap2/trust.py:test_root_public"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/commerce/checkout.py:store_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/commerce/checkout.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/commerce/checkout.py:store_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/commerce/checkout.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/commerce/webhooks.py:_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/commerce/webhooks.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/commerce/webhooks.py:_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/commerce/webhooks.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/interop/peer_auth.py:nonce_path",
    "kind": "store",
    "owner": "agentic_core/interop/peer_auth.py",
@@ -59465,6 +59840,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/digital_twin.py:<module>"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:duas_hisn/entries.json",
+   "kind": "store",
+   "owner": "agentic_core/religious_domain/worship/hisn.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#duas_hisn/entries.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/religious_domain/worship/hisn.py:store_path"
     ]
    },
    "exists": true,
@@ -61022,7 +61428,7 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/genesis.py:journey_summary1825",
-     "agentic_core/api/marketplace.py:purchase_listing"
+     "agentic_core/api/marketplace.py:purchase"
     ]
    },
    "exists": true,
@@ -64420,7 +64826,8 @@
     "guards": "none",
     "register": "in the register",
     "writers": [
-     "agentic_core/commercial/token_ledger.py:__init__"
+     "agentic_core/commercial/token_ledger.py:__init__",
+     "agentic_core/interop/commerce/refunds.py:_wst"
     ]
    },
    "exists": true,
@@ -65068,6 +65475,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/agent_commerce.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.agent_commerce",
+   "what": "9 route path(s) whose handlers are written in agentic_core/api/agent_commerce.py",
+   "sources": [
+    "agentic_core/api/agent_commerce.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/config.py",
+     "module:agentic_core/interop/commerce/checkout.py",
+     "module:agentic_core/interop/commerce/disputes.py",
+     "module:agentic_core/interop/commerce/feed.py",
+     "module:agentic_core/interop/commerce/modes.py",
+     "module:agentic_core/interop/commerce/orders.py",
+     "module:agentic_core/interop/commerce/refunds.py",
+     "module:agentic_core/interop/commerce/types.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/agent_commerce.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/agent_hub.py",
    "kind": "route_group",
    "owner": "agentic_core.api.agent_hub",
@@ -65200,6 +65645,38 @@
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/api/ai_query.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/api/ap2_surface.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.ap2_surface",
+   "what": "1 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
+   "sources": [
+    "agentic_core/api/ap2_surface.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/config.py",
+     "module:agentic_core/interop/ap2/mandates.py",
+     "module:agentic_core/interop/commerce/types.py",
+     "route_group:agentic_core/api/agent_commerce.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/ap2_surface.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -69042,10 +69519,12 @@
      "route_group:agentic_core/ai/use_register.py",
      "route_group:agentic_core/api/access_grants.py",
      "route_group:agentic_core/api/agent_card.py",
+     "route_group:agentic_core/api/agent_commerce.py",
      "route_group:agentic_core/api/agent_hub.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/api/ai_orchestration.py",
      "route_group:agentic_core/api/ai_query.py",
+     "route_group:agentic_core/api/ap2_surface.py",
      "route_group:agentic_core/api/appearance.py",
      "route_group:agentic_core/api/assets.py",
      "route_group:agentic_core/api/attestation.py",
@@ -72751,6 +73230,22 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/agent_commerce.py",
+    "is": "route_group:agentic_core/api/agent_commerce.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/commerce/disputes.py",
+     "agentic_core/interop/commerce/feed.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/orders.py",
+     "agentic_core/interop/commerce/refunds.py",
+     "agentic_core/interop/commerce/types.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/agent_hub.py",
     "is": "route_group:agentic_core/api/agent_hub.py",
     "imports": [
@@ -72812,6 +73307,18 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
      "agentic_core/legal/specialist.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/api/ap2_surface.py",
+    "is": "route_group:agentic_core/api/ap2_surface.py",
+    "imports": [
+     "agentic_core/api/agent_commerce.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/ap2/mandates.py",
+     "agentic_core/interop/commerce/types.py"
     ],
     "stores": []
    },
@@ -74713,11 +75220,13 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/access_grants.py",
      "agentic_core/api/agent_card.py",
+     "agentic_core/api/agent_commerce.py",
      "agentic_core/api/agent_hub.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/agui.py",
      "agentic_core/api/ai_orchestration.py",
      "agentic_core/api/ai_query.py",
+     "agentic_core/api/ap2_surface.py",
      "agentic_core/api/appearance.py",
      "agentic_core/api/assets.py",
      "agentic_core/api/attestation.py",
@@ -77158,6 +77667,166 @@
      "agentic_core/ops/approvals.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/interop/ap2/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/ap2/closer.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/ap2/mandates.py",
+     "agentic_core/interop/ap2/sdjwt.py",
+     "agentic_core/interop/ap2/trust.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/ap2/mandates.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/ap2/sdjwt.py",
+     "agentic_core/interop/ap2/trust.py",
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/ap2/mandates.py:seen"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/ap2/sdjwt.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/ap2/trust.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/ap2/sdjwt.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/ap2/trust.py:_dir",
+     "store:computed:agentic_core/interop/ap2/trust.py:test_root_public"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/commerce/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/commerce/checkout.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/marketplace.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/economy/governance.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/orders.py",
+     "agentic_core/interop/commerce/types.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/commerce/checkout.py:store_path"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/commerce/disputes.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/orders.py",
+     "agentic_core/interop/commerce/types.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/commerce/feed.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/marketplace.py",
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/types.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/commerce/modes.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/commerce/orders.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/types.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/commerce/refunds.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/marketplace.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/commercial/token_ledger.py",
+     "agentic_core/config.py",
+     "agentic_core/economy/revenue.py",
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/orders.py",
+     "agentic_core/interop/commerce/types.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": [
+     "store:token_ledger_snapshot.json"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/commerce/types.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/versions.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/commerce/webhooks.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/types.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/commerce/webhooks.py:_path"
+    ]
    },
    {
     "file": "agentic_core/interop/delegation.py",
@@ -80198,7 +80867,9 @@
     "is": null,
     "imports": [
      "agentic_core/ai/quran_arabic_gate.py",
-     "agentic_core/religious_domain/reflection/__init__.py"
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/worship/hisn.py"
     ],
     "stores": []
    },
@@ -80207,6 +80878,27 @@
     "is": null,
     "imports": [
      "agentic_core/religious_domain/reflection/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/worship/hisn.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/use_register.py",
+     "agentic_core/config.py",
+     "agentic_core/science/egress.py"
+    ],
+    "stores": [
+     "store:duas_hisn/entries.json"
+    ]
+   },
+   {
+    "file": "agentic_core/religious_domain/worship/hisn_fetch.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/worship/hisn.py",
+     "agentic_core/science/egress.py"
     ],
     "stores": []
    },

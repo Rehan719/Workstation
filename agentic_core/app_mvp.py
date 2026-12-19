@@ -838,6 +838,15 @@ app.include_router(agent_card_api.router, dependencies=[_Depends(_get_current_us
 from agentic_core.api import agui as agui_api
 app.include_router(agui_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  W3325, W3326, W3328 (merged round G35; P17.25, P17.26, P17.28) - the Agentic Commerce facade (checkout, orders,
+#  refunds, disputes, the entity's feed) and the trusted surface's AP2 signing route, inside this instance only: an agent
+#  prepares, a person completes with an exact approval; virtual WST or synthetic; real money refused; every POST on the
+#  reviewer's floor (scripts/reviewer_money_census.py)
+from agentic_core.api import agent_commerce as agent_commerce_api
+app.include_router(agent_commerce_api.router, dependencies=[_Depends(_get_current_user)])
+from agentic_core.api import ap2_surface as ap2_surface_api
+app.include_router(ap2_surface_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime

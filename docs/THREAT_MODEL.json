@@ -1089,6 +1089,53 @@
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
    ]
+  },
+  {
+   "id": "agent-commerce",
+   "from": "a person, an internal agent, a review account, or a listed peer's inbound webhook",
+   "to": "the Agentic Commerce facade over the marketplace's purchase (virtual WST, synthetic) and AP2 mandates in simulation",
+   "crosses": "a checkout session and its completion with a person's exact approval; a refund (HIGH); a dispute; a signed inbound event; an SD-JWT mandate chain",
+   "threats": [
+    "an agent or a review account moving money",
+    "real money reached by a setting",
+    "a price or a mandate wider than what a person approved",
+    "a refund above the order, or a dispute moving money",
+    "a replayed or forged webhook",
+    "a forged or replayed mandate, or a real trust root"
+   ],
+   "controls": [
+    "agentic_core/interop/commerce/checkout.py (prepare by an agent, complete by a person with an exact approval; idempotency)",
+    "agentic_core/interop/commerce/modes.py (real refused; XWS and XTS; the one float conversion)",
+    "agentic_core/api/marketplace.py (purchase(): the one purchase sequence; the approved amount checked inside the lock)",
+    "agentic_core/auth/core.py (REVIEWER_REFUSED: every write under interop/commerce and interop/ap2)",
+    "scripts/reviewer_money_census.py (a write route there neither on the floor nor declared read-only fails)",
+    "agentic_core/interop/commerce/refunds.py (commerce.refund, HIGH; never above the captured amount)",
+    "agentic_core/interop/commerce/disputes.py (records and states only; no money)",
+    "agentic_core/interop/commerce/webhooks.py (inbound only, off; signed, 5-minute window, a replay refused)",
+    "agentic_core/interop/commerce/feed.py (one entity's own listings, from an allow-list of fields)",
+    "agentic_core/interop/ap2/ (sdjwt.py, trust.py, mandates.py, closer.py)"
+   ],
+   "guards": [
+    "test_w3325_",
+    "test_w3326_",
+    "test_w3328_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G35 (AP-26, AP-27, AP-29)",
+    "legs": [
+     "PROTO-55",
+     "PROTO-56",
+     "PROTO-57",
+     "PROTO-58",
+     "PROTO-59",
+     "PROTO-60",
+     "PROTO-61"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API6 Unrestricted Access to Sensitive Business Flows"
+   ]
   }
  ]
 }

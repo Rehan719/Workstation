@@ -994,6 +994,55 @@
      "attack": "a peer starting a run without a person's delegation, or reading another peer's run",
      "held": "agui.run admitted only with a delegation bound to the run's exact digest (single use; job agui.run, switch off); another peer's run one 404 with an id naming nothing",
      "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-55",
+     "boundary": "agent-commerce",
+     "attack": "an internal agent (the Shopping Agent, the BTO, a loop) completing a WST checkout, with or without a person's approval",
+     "held": "an agent only prepares; complete takes a person (never an agent, model, loop or peer) and that person's exact commerce.checkout_wst bound to the session, merchant, buyer, mode, lines and total; single use",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-56",
+     "boundary": "agent-commerce",
+     "attack": "a review account paying, refunding, disputing or signing a payment mandate, or a new commerce write route left off the reviewer's floor",
+     "held": "every write under /api/v1/interop/commerce and /ap2 on REVIEWER_REFUSED; the facade refuses a review account itself; scripts/reviewer_money_census.py fails on an unlisted write route",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-57",
+     "boundary": "agent-commerce",
+     "attack": "real money reached by a setting, a switch or a mode string; WST written as a currency; a float amount slipped in",
+     "held": "real and the processor sandbox refused whatever is set (no setting read); XWS and XTS only; payloads parsed with parse_float refusing; an AST guard on float, a float literal and true division outside the one ledger conversion",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-58",
+     "boundary": "agent-commerce",
+     "attack": "a price moved between a person's approval and the debit, a double completion under concurrency, a material amount without the Owner",
+     "held": "the approved amount compared inside the marketplace's purchase lock before any debit; the session's store lock and the single-use approval; the existing materiality hold at or above MATERIALITY_WST",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-59",
+     "boundary": "agent-commerce",
+     "attack": "a refund above the order, a cross-mode refund, a dispute moving money, a webhook replayed or forged, another entity's listing in a feed",
+     "held": "refunds never above captured less refunded, a person's HIGH approval; mode on every record; disputes are records only (AST); webhooks off, HMAC, 5-minute window, nonces refused on replay, inbound only; the feed is one entity's active listings from an allow-list of fields",
+     "driven_by": "test_w3326_"
+    },
+    {
+     "id": "PROTO-60",
+     "boundary": "agent-commerce",
+     "attack": "an agent, model or peer signing a mandate; a signature path other than the trusted surface; a mandate wider than the approval",
+     "held": "sign_open only with the surface's mark held by its route, a person, and a person's HIGH ap2.mandate.sign over sha256(JCS(claims)); approved_digest recomputed at every verification; closed hops only by the deterministic closer, Decimal-checked, imported by no tool, loop or agent",
+     "driven_by": "test_w3328_"
+    },
+    {
+     "id": "PROTO-61",
+     "boundary": "agent-commerce",
+     "attack": "an SD-JWT with alg none, a header key, a tampered disclosure, a wrong audience, a reused nonce, an expired token, a key binding by another key, a real trust root, v0.1 types",
+     "held": "ES256 only, header alg and typ only, the issuer key from the stand-in test root's certificate, every disclosure digest in _sd, key binding required under cnf with aud, nonce, sd_hash and a replay store; no real root accepted; v0.1 refused",
+     "driven_by": "test_w3328_"
     }
    ]
   },

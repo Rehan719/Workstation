@@ -44453,10 +44453,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3325",
       "note": "",
-      "slot_source": "W3301 charters P17.25 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.25 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G35 (W3325); held by test_w3325_ in integration_tests/test_g35_commerce.py, blinds red (S/plan/g35.blinds.md) Learned: nothing new was learned"
     },
     {
       "id": "FU-2793",
@@ -44470,10 +44473,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.26",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3326",
       "note": "",
-      "slot_source": "W3301 charters P17.26 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.26 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G35 (W3326); held by test_w3326_ in integration_tests/test_g35_commerce.py, blinds red (S/plan/g35.blinds.md) Learned: nothing new was learned"
     },
     {
       "id": "FU-2794",
@@ -44504,10 +44510,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.28",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3328",
       "note": "",
-      "slot_source": "W3301 charters P17.28 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.28 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G35 (W3328); held by test_w3328_ in integration_tests/test_g35_commerce.py, blinds red (S/plan/g35.blinds.md) Learned: nothing new was learned"
     },
     {
       "id": "FU-2796",
@@ -45778,6 +45787,77 @@
       "slot_source": "G46 review 2: its ACCEPT is the Owner's ruling (whether naming and onboarding become one command), so it waits on the Owner (slot OWNER), not on P6.1"
     },
     {
+      "id": "FU-2885",
+      "title": "P17.30: the Agentic Commerce wire schema read once vendored",
+      "why": "G35 (W3325) built the facade's types by hand to the 2026-04-17 specification's shapes because the schema is pending (the Owner's sitting (1) vendors it). When it is vendored: read whether its currency constraint accepts the private-use code XWS and the testing code XTS (if it demands a real ISO 4217 code, WST sessions stay internal only), check every type against it, and build types.wire() for synthetic sessions (it refuses now); the ACP to AP2 mapping (P17.30) needs the same reading.",
+      "source": "W3325",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/commerce/types.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the round that builds P17.30 (G36, transaction safety and the ACP to AP2 mapping), which reads the vendored commerce schema"
+    },
+    {
+      "id": "FU-2886",
+      "title": "P17.29: the AP2 SDK as oracle in its own pinned environment",
+      "why": "The design asks the v0.2 repository SDK, at a pinned commit, to be the oracle for the mandate types in its own worker environment (locks/worker/). G35 (W3328) fetched nothing, so no environment was made and no comparison ran; the types follow the design's text. Make the environment from the repository SDK at a pinned commit (never the package index's ap2) and compare an issued chain both ways, before the flows (P17.29) rely on them.",
+      "source": "W3328",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/ap2/mandates.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.29",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the round that builds P17.29 (G36, the trusted payment surface and flows), before the flows rely on the mandate types"
+    },
+    {
+      "id": "FU-2887",
+      "title": "P17.30: erasure reaches the commerce records store",
+      "why": "interop/commerce/records.json (G35, W3326) names a buyer by an account id label (sessions, orders, disputes) and keeps a dispute's words. The erasure of a person (auth/erase_person.py) does not yet reach it: replace the label with the erased mark and blank the dispute's words, keeping amounts and modes for the books.",
+      "source": "W3326",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/commerce/checkout.py",
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the round that builds P17.30 (G36, transaction safety across commerce and AP2), where the commerce records' erasure belongs"
+    },
+    {
+      "id": "FU-2888",
+      "title": "P17.42: commerce webhook peers scoped to ACP_COMMERCE, and mounted on the listener",
+      "why": "webhooks.receive (G35, W3326) accepts a current peer that is not revoked, suspended or degraded, because the one list of peers (interop/peers.py PROTOCOLS) does not take ACP_COMMERCE yet, and no route mounts it (inbound only, off). When the outside engagement admits a commerce peer: add the namespace to the list, require the peer's trust to name ACP_COMMERCE and the event's operation, and mount receive on the protocol listener behind the peer signature.",
+      "source": "W3326",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/commerce/webhooks.py",
+        "agentic_core/interop/peers.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.42",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P17.42, the Owner's act (merchant onboarding with a commerce platform only as an outside engagement): no commerce peer is admitted before that gate"
+    },
+    {
       "id": "FU-2864",
       "title": "a2ui-agent-sdk's licence is unknown: not used by the product; confirm before any use",
       "why": "At Sitting 1 the Owner installed a2ui-agent-sdk 0.14.0 into its own worker folder and pinned locks/worker/a2ui.txt; its installed metadata names no licence and carries no licence file, so its licence is unknown. It lives only in a worker environment (never the product's lock, image or process: ext_runner refuses its import in the product). OWNER RULING 2026-12-18 (via the laptop; the Owner's words: \"Apply all five\"), item 5: it stays unused; its published licence is checked when G22 (A2UI) is built; if no licence is published, G22 removes the lock and keeps the hand-written stand-in. ACCEPT: G22 records the package's published licence with where it was read, or removes locks/worker/a2ui.txt's a2ui-agent-sdk pin and keeps the hand-written stand-in; until then nothing in the product or a round's guard uses it.",
@@ -45883,11 +45963,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.25",
+      "slot": "P17.30",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the commerce round (G35, P17.25, P17.26, P17.28), which first reads ACP's commerce schema",
+      "slot_source": "G35 (P17.25) landed before the several-files form of the register (G22, FU-2868), so it named the one pending file and read no schema; naming the seven files and reading them moves to the round that reads the vendored commerce schema (G36, P17.30), beside the wire schema's read",
       "tier": 3
     },
     {

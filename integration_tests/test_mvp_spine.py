@@ -70896,7 +70896,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (merged round G43, W2809, W2814 and W2821a): the regulatory register's check and
                     #  the Owner briefing refuse a register with no row, and the staleness map a call naming no file
                     #  ("examined nothing", exit 2)
-                    "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py"]
+                    "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py",
+                    #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
+                    #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
+                    "scripts/reviewer_money_census.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -119038,7 +119041,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1) 46 -> 51: a reviewer is refused the admin console's five acts
     #  here (a role, a suspension and its lifting, a second factor's reset, a platform setting); its reads are refused
     #  by the console itself (qep_admin.REVIEWER_READS_NOT), since a reviewer reads only its own
-    assert len(floor) == 51 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326, W3328; B-5) 51 -> 59: every write under
+    #  /api/v1/interop/commerce and /api/v1/interop/ap2 (a checkout made, changed, completed or cancelled, a refund, a
+    #  dispute and its moves, an AP2 mandate signed) is refused to a reviewer, held by scripts/reviewer_money_census.py
+    assert len(floor) == 59 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -133085,12 +133091,14 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3306-W3307 (merged round G26, 2026-12-13), ON PURPOSE: G26's entry (Phase 17's A2A) is above G19's, later too
     #  W3308-W3312 (merged round G32, 2026-12-18), ON PURPOSE: G32's entry (Phase 17's A2A client) is above G26's, later
     #  too
+    #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
                or "(W3016, W3018, W3019, W3117; merged round G39)" in h
                or "(W3306, W3307; merged round G26)" in h
                or "(W3308, W3309, W3312; merged round G32)" in h
+               or "(W3325, W3326, W3328; merged round G35)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -137742,6 +137750,14 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G46, P6.1 clause 2): outside sign-in refuses a tester's account (adults' own accounts only)
         "agentic_core/auth/outside_signin.py": "G46 (P6.1 clause 2) - an AI tester's or a tester-role account is never "
                                                "linked or signed in to by an outside provider; it reads to refuse",
+        #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3328): "synthetic" is a money MODE of the Agentic
+        #  Commerce facade and of AP2's simulation (fixture balances, XTS), never an account's tester field
+        "agentic_core/interop/commerce/modes.py": "G35 (W3325) - the synthetic money mode (XTS, fixture balances); no "
+                                                  "account's tester field is read",
+        "agentic_core/interop/commerce/checkout.py": "G35 (W3325) - a session's synthetic mode and its fixture prices; "
+                                                     "no account's tester field is read",
+        "agentic_core/interop/ap2/mandates.py": "G35 (W3328) - AP2 runs in the synthetic mode only (simulation); no "
+                                                "account's tester field is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -147366,6 +147382,45 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     #  CHANGED ON PURPOSE (2026-12-13, merged round G25: W2314, W2320, W2321): A's library collection and a note on A's
     #  span (made through the library module as A), A's dossier (assembled from A's own source as A), and A's record's
     #  export through the deliverables route (A's collection), each read, changed or taken as B; A's file's bytes held
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326): A's Agentic Commerce records - a synthetic
+    #  checkout session A prepared on A's entity (through the facade as A), and an order and a dispute of A's written
+    #  into the facade's store as its own writers write them - each read, changed, completed, refunded or moved as B;
+    #  the store's bytes held unchanged
+    def _g35_w1719_session():
+        from agentic_core.auth import core as _c35
+        from agentic_core.interop.commerce import checkout as _co35
+        lab = "account:" + full["a"] + "-id"
+        lid = "x-w1719-" + uuid.uuid4().hex[:8]
+        _co35.synthetic_fixture(merchant=ents()[0], listing_id=lid, price_minor=100, buyer=lab, balance_minor=1000)
+        return _co35.create(json.dumps({"mode": "synthetic", "merchant": ents()[0], "items": [{"id": lid,
+                                        "quantity": 1}], "idempotency_key": "w1719-" + uuid.uuid4().hex}),
+                            principal=_c35._get_user(full["a"]))["id"]
+
+    def _g35_w1719_order():
+        from agentic_core.interop.commerce import checkout as _co35
+        oid = "ord_w1719" + uuid.uuid4().hex[:16]
+        with _co35.lock():
+            d = _co35.read()
+            d["orders"][oid] = {"id": oid, "mode": "synthetic", "session_id": "cs_w1719", "merchant": ents()[0],
+                                "buyer": "account:" + full["a"] + "-id", "currency": "XTS", "line_items": [],
+                                "totals": [{"type": "total", "display_text": "Total (XTS)", "amount": 100}],
+                                "captured": 100, "refunded": 0, "status": "confirmed", "receipt_id": "syn_w1719",
+                                "ledger": "synthetic", "approval_id": None, "made_at": "2026-12-18T00:00:00Z"}
+            _co35.write(d)
+        return oid
+
+    def _g35_w1719_dispute():
+        from agentic_core.interop.commerce import checkout as _co35
+        oid = _g35_w1719_order()
+        did = "dp_w1719" + uuid.uuid4().hex[:16]
+        with _co35.lock():
+            d = _co35.read()
+            d["disputes"][did] = {"id": did, "mode": "synthetic", "order_id": oid, "merchant": ents()[0],
+                                  "buyer": "account:" + full["a"] + "-id", "state": "opened", "history": [],
+                                  "reason": f"w1719 made up {can}"}
+            _co35.write(d)
+        return did
+
     def _g25_w1719_collection():
         from agentic_core.science import library as _lb_g25
         return _lb_g25.create_collection(full["a"] + "-id", None, f"w1719 a made-up shelf {can}")["id"]
@@ -147649,6 +147704,16 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  (its canary in a frame), replayed, stopped and re-checked as B; A's log's bytes held unchanged
         "agui_run_id": (_g21_w1719_run, lambda i: f"/api/v1/agui/runs/{i}/events",
                         lambda i: digest(_ag21w1719.L._path(_ag21w1719.L.account_folder(full["a"] + "-id"), i))),
+        #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326): A's checkout session, order and dispute
+        "checkout_session_id": (_g35_w1719_session, lambda i: f"/api/v1/interop/commerce/checkout_sessions/{i}",
+                                lambda i: digest(__import__("agentic_core.interop.commerce.checkout",
+                                                            fromlist=["x"]).store_path())),
+        "order_id": (_g35_w1719_order, lambda i: f"/api/v1/interop/commerce/orders/{i}",
+                     lambda i: digest(__import__("agentic_core.interop.commerce.checkout",
+                                                 fromlist=["x"]).store_path())),
+        "dispute_id": (_g35_w1719_dispute, None,
+                       lambda i: digest(__import__("agentic_core.interop.commerce.checkout",
+                                                   fromlist=["x"]).store_path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))

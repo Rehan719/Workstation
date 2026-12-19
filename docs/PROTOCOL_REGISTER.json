@@ -207,7 +207,7 @@
     {
       "namespace": "ACP_COMMERCE",
       "name": "Agentic Commerce Protocol",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "2026-04-17",
       "accepted": [
         "2026-04-17"
@@ -229,14 +229,24 @@
         "agentic-commerce-protocol"
       ],
       "downgrade_policy": "2026-04-17 only (beta upstream); 2026-01-30 and earlier are refused",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/commerce/types.py",
+        "agentic_core/interop/commerce/modes.py",
+        "agentic_core/interop/commerce/checkout.py",
+        "agentic_core/interop/commerce/orders.py",
+        "agentic_core/interop/commerce/refunds.py",
+        "agentic_core/interop/commerce/disputes.py",
+        "agentic_core/interop/commerce/feed.py",
+        "agentic_core/interop/commerce/webhooks.py",
+        "agentic_core/api/agent_commerce.py"
+      ],
       "activation_item": "P17.41, P17.42 (outside engagements); real money is refused (P17.45, OD-P7)",
-      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field"
+      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); the schema pending, so nothing is serialised to the wire"
     },
     {
       "namespace": "AP2",
       "name": "Agent Payments Protocol",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "0.2.0",
       "accepted": [
         "0.2",
@@ -251,15 +261,21 @@
         ],
         "environment": "AP-29's (merged round G35), from the repository at a pinned commit",
         "role": "oracle",
-        "state": "not yet made: AP-29's round names it; the package index's ap2 is third-party and refused"
+        "state": "not made: no SDK environment is made in this tree (nothing is fetched); the oracle comparison waits for the Owner's sitting (FU row of G35); the package index's ap2 is third-party and refused"
       },
       "refused_packages": [
         "ap2"
       ],
       "downgrade_policy": "0.2 only; the 0.1 Intent and Cart types are refused",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/ap2/sdjwt.py",
+        "agentic_core/interop/ap2/trust.py",
+        "agentic_core/interop/ap2/mandates.py",
+        "agentic_core/interop/ap2/closer.py",
+        "agentic_core/api/ap2_surface.py"
+      ],
       "activation_item": "P17.44; real money is refused (P17.45, OD-P7)",
-      "note": "test trust roots only, made per test under data/, never tracked (AP-29)"
+      "note": "test trust roots only, made per test under data/, never tracked (AP-29); built off by merged round G35 (W3328): SD-JWT chains in simulation (synthetic, XTS) on stand-in test roots"
     },
     {
       "namespace": "ACP_COMMUNICATION_LEGACY",
