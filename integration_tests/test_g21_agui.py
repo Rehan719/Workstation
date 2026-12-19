@@ -44,7 +44,7 @@ def _in(hours: float = 1.0) -> str:
 
 
 @pytest.fixture
-def g21(monkeypatch, tmp_path):
+def g21(monkeypatch, tmp_path, request):
     """Every store under tmp; sign-in off; every protocol switch off; no real connection possible (a socket spy); the
     terminal check passes (the faked console of the Owner)."""
     from agentic_core import config
@@ -54,7 +54,14 @@ def g21(monkeypatch, tmp_path):
     from agentic_core.ops import approvals as A
     from agentic_core.organism import jobs as J
     (tmp_path / "data").mkdir(exist_ok=True)
-    monkeypatch.setattr(config, "data_path", lambda *parts: (tmp_path / "data").joinpath(*parts))
+    #  the data root, not config.data_path: a module first imported while data_path is replaced (from agentic_core.config
+    #  import data_path) keeps the replacement after the test, so a later test in the same process wrote into this
+    #  test's tmp (test_w1974_an_erased_..., -n 2: its forecast kept under an earlier G21 test's folder)
+    #  (the one settings object, changed in place as conftest corrects it, and put back when the test ends: a
+    #  replaced settings object would be kept by a module that imports it first, the same way)
+    _root = config.settings.data_dir
+    object.__setattr__(config.settings, "data_dir", str(tmp_path / "data"))
+    request.addfinalizer(lambda: object.__setattr__(config.settings, "data_dir", _root))
     monkeypatch.setattr(A, "store_path", lambda: tmp_path / "g21_approvals.json")
     monkeypatch.setattr(J, "jobs_dir", lambda: tmp_path / "g21_jobs")
     (tmp_path / "g21_jobs").mkdir()
@@ -860,3 +867,16 @@ def test_g21_review1_a_run_past_30_days_is_no_one_s_and_is_swept_whoever_opens_t
     M["mp"].setattr(L, "_LAST_SWEEP_ALL", [0.0])
     L.open_run(L.peer_owner("another-owner"), route="/interop/v1/agui/run")
     assert not p.exists()                                     # another owner's opening swept it
+
+
+def test_g21_fixture_moves_the_data_root_and_leaves_config_data_path_the_real_one(g21):
+    """The fixture puts every store under tmp by the data root (settings.data_dir, put back after), never by replacing
+    config.data_path: a module imported first under a replaced data_path (agentic_core.api.products, by the
+    G21 routes) kept the replacement, and test_w1974_an_erased_... then wrote its forecast into this test's tmp."""
+    import importlib
+    import inspect
+    from agentic_core import config
+    assert inspect.getsourcefile(config.data_path) == inspect.getsourcefile(config) and \
+        config.data_path.__qualname__ == "data_path", "the fixture replaced config.data_path"
+    assert config.data_path("x.json") == g21["tmp"] / "data" / "x.json"
+    assert importlib.import_module("agentic_core.config").data_path is config.data_path
