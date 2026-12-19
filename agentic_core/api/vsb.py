@@ -30,6 +30,7 @@ from pathlib import Path
 from agentic_core.config import atomic_write_json, data_path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from fastapi.responses import StreamingResponse, HTMLResponse
 from pydantic import BaseModel
@@ -4194,7 +4195,7 @@ SPAWN_ROUTE_RETIRED_REASON = (
 
 
 @router.post("/spawn")
-async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_user)):
+async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_user), request: Request = None):
     """
     Full VSB spawn as SSE stream. Each stage emits a progress event.
     The cognitive cascade, MJM, GaaS gate, and genome encoding happen
@@ -4529,11 +4530,7 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
             "elapsed_seconds": vsb_entity["elapsed_seconds"],
         })
 
-    return StreamingResponse(
-        _stream(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, _stream(), route="/api/v1/vsb/spawn", user=user)
 
 
 class EvolveRequest(BaseModel):

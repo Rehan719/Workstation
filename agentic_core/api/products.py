@@ -17,7 +17,8 @@ import time
 import uuid
 from typing import AsyncIterator, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access   # F04 (W1974)
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from fastapi.responses import StreamingResponse
@@ -128,7 +129,8 @@ async def run_reactor_sim(domain: str = "general", params: Optional[dict] = None
 
 
 @router.post("/api/v1/reactor/run")
-async def reactor_run(req: ReactorRunRequest) -> StreamingResponse:
+async def reactor_run(req: ReactorRunRequest, request: Request = None,
+                      user: dict | None = Depends(get_current_user)) -> StreamingResponse:
     """
     Stream a real AI simulation of a domain reactor — driven by the OWNED native swarm (§6).
     SSE events:
@@ -154,11 +156,7 @@ async def reactor_run(req: ReactorRunRequest) -> StreamingResponse:
         except Exception as exc:
             yield f'data: {{"error": {json.dumps(str(exc))}}}\n\n'
 
-    return StreamingResponse(
-        stream(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, stream(), route="/api/v1/reactor/run", user=user)
 
 
 # ── Factory ───────────────────────────────────────────────────────────────────
@@ -199,7 +197,8 @@ async def run_factory_produce(name: str, product_type: str = "business_model", d
 
 
 @router.post("/api/v1/factory/produce")
-async def factory_produce(req: ProductionRequest, user: dict | None = Depends(get_current_user)) -> StreamingResponse:
+async def factory_produce(req: ProductionRequest, user: dict | None = Depends(get_current_user),
+                          request: Request = None) -> StreamingResponse:
     """
     Stream production of a real AI-generated artefact — driven by the OWNED native swarm (§6).
     SSE format same as reactor/run (done event carries served_by / is_external provenance).
@@ -245,11 +244,7 @@ async def factory_produce(req: ProductionRequest, user: dict | None = Depends(ge
         except Exception as exc:
             yield f'data: {{"error": {json.dumps(str(exc))}}}\n\n'
 
-    return StreamingResponse(
-        stream(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return agui_respond(request, stream(), route="/api/v1/factory/produce", user=user)
 
 
 # ── Generator ─────────────────────────────────────────────────────────────────

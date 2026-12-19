@@ -1,14 +1,15 @@
-import { silenceIsRight } from '../../components/ReadFailures';   // W961 (FU-1181)
 import React, { useState, useRef, useCallback } from 'react';
 import { WORKSPACE_DOMAINS } from '../../lib/taxonomy';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@workstation/ui';
 import { Play, Square, Terminal, Zap, Bug, Share2, Download, Loader2, CheckCircle2 } from 'lucide-react';
-import { errorMessage, provenanceBadge, provenanceLine } from '../../lib/api';
-import { refusalOf } from '../../lib/stream';   // W1009
+import { provenanceBadge, provenanceLine } from '../../lib/api';
+import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1009's refusal sentence with it)
 
 const DOMAINS = WORKSPACE_DOMAINS;   // §17.1 (W321) — one shared workspace list
 type Domain = typeof DOMAINS[number];
+//  W3314 - a frame of the reactor's own answer, as its route writes it (each in a CUSTOM ws.frame event)
+type ReactorEvent = { token?: string; done?: boolean; run_id?: string; duration_ms?: number; served_by?: string | null; is_external?: boolean; error?: string };
 
 // W495 (FU-127, S8.7) — THE FOUR SIMULATION-PARAMETER TOGGLES ARE GONE. They were switches wired
 // to nothing: a repo-wide grep for their keys hit only this file. They were serialised into a prompt,
@@ -44,7 +45,7 @@ export const DigitalReactor: React.FC = () => {
   const [runId,       setRunId]       = useState('');
   const [durationMs,  setDurationMs]  = useState(0);
   const logRef  = useRef<HTMLDivElement>(null);
-  const readerRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
+  const stopRef = useRef<AbortController | null>(null);   // W3314 - the running run's stop
 
   const appendLog = useCallback((line: string) => {
     setLog(prev => {
@@ -60,8 +61,8 @@ export const DigitalReactor: React.FC = () => {
 
   const handleLaunch = async () => {
     if (isRunning) {
-      // Stop
-      readerRef.current?.cancel();
+      // Stop (W3314: the client's AbortSignal ends the read and asks the server to stop the run)
+      stopRef.current?.abort();
       setIsRunning(false);
       appendLog('[SYSTEM] Stopped by user - the trace is incomplete.');
       return;
@@ -74,72 +75,56 @@ export const DigitalReactor: React.FC = () => {
     setIsExternal(false);
     appendLog(`[SYSTEM] Asking the ${servingLabel.toLowerCase()} to narrate a ${domain.toUpperCase()} pipeline. Nothing is executed.`);
 
-    try {
-      const response = await fetch('/api/v1/reactor/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        // W495 (FU-127, S8.7) — `model` is the one parameter this endpoint honours (it reaches
-        // orchestrator.complete as `prefer`). `params` used to carry four switches nothing read.
-        body: JSON.stringify({ domain, params: {}, label: `${domain} narrative`, model: serving }),
-      });
-      //  W1009 - a refusal says the server's status and reason (it said "HTTP 422" alone), in lib/stream.ts's sentence
-      if (!response.ok) { appendLog(`[ERROR] ${await refusalOf(response)}`); return; }
-      if (!response.body) { appendLog('[ERROR] The server answered without a stream, so nothing ran here.'); return; }
-
-      const reader = response.body.getReader();
-      readerRef.current = reader;
-      const dec = new TextDecoder();
-      let buf = '';
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split('\n');
-        buf = lines.pop() ?? '';
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          try {
-            const ev = JSON.parse(line.slice(6));
-            if (ev.token) {
-              const text = ev.token.replace(/\\n/g, '\n');
-              // Break token stream into log lines at actual newlines
-              const parts = text.split('\n');
-              parts.forEach((part: string, i: number) => {
-                if (i === 0) {
-                  setLog(prev => {
-                    const next = [...prev];
-                    if (next.length === 0) next.push(part);
-                    else next[next.length - 1] += part;
-                    return next;
-                  });
-                } else {
-                  appendLog(part);
-                }
+    //  W3314 (AP-15) - the one AG-UI client reads the run (the page kept its own reader so a run could be stopped;
+    //  the client's AbortSignal is that stop now, and a dropped connection resumes from the last event read).
+    //  W1009 - a refusal is said by the server's status and reason (refusalOf, lib/agui.ts's sentence) and an
+    //  unreachable server as one (errorMessage): the client says both, and the log shows them after "[ERROR]"
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    await aguiPost<ReactorEvent>('/api/v1/reactor/run',
+      // W495 (FU-127, S8.7) — `model` is the one parameter this endpoint honours (it reaches
+      // orchestrator.complete as `prefer`). `params` used to carry four switches nothing read.
+      { domain, params: {}, label: `${domain} narrative`, model: serving },
+      ev => {
+        if (ev.token) {
+          const text = ev.token.replace(/\\n/g, '\n');
+          // Break token stream into log lines at actual newlines
+          const parts = text.split('\n');
+          parts.forEach((part: string, i: number) => {
+            if (i === 0) {
+              setLog(prev => {
+                const next = [...prev];
+                if (next.length === 0) next.push(part);
+                else next[next.length - 1] += part;
+                return next;
               });
-            } else if (ev.done) {
-              setRunId(ev.run_id ?? '');
-              setDurationMs(ev.duration_ms ?? 0);
-              // W495 (FU-127, S8.7) — the done frame has carried served_by and is_external all along and
-              // the page dropped both, so nothing named what produced the trace; and "Simulation
-              // complete" described an execution that never happened. The duration is real — it is the
-              // time taken to WRITE the trace, which is what it now says.
-              setServedBy(ev.served_by ?? null);
-              setIsExternal(Boolean(ev.is_external));
-              setIsDone(true);
-              appendLog(`\n[SYSTEM] Narrative complete — run ${ev.run_id}, written in ${ev.duration_ms}ms by ${ev.served_by ?? 'an unrecorded resource'}. Nothing was executed: no data entered a node, no latency was injected and no gate ran.`);
-            } else if (ev.error) {
-              appendLog(`[ERROR] ${ev.error}`);
+            } else {
+              appendLog(part);
             }
-          } catch { silenceIsRight('a stream frame that is not JSON, a heartbeat or a cut line, carries nothing to show')(); }
+          });
+        } else if (ev.done) {
+          setRunId(ev.run_id ?? '');
+          setDurationMs(ev.duration_ms ?? 0);
+          // W495 (FU-127, S8.7) — the done frame has carried served_by and is_external all along and
+          // the page dropped both, so nothing named what produced the trace; and "Simulation
+          // complete" described an execution that never happened. The duration is real — it is the
+          // time taken to WRITE the trace, which is what it now says.
+          setServedBy(ev.served_by ?? null);
+          setIsExternal(Boolean(ev.is_external));
+          setIsDone(true);
+          appendLog(`\n[SYSTEM] Narrative complete — run ${ev.run_id}, written in ${ev.duration_ms}ms by ${ev.served_by ?? 'an unrecorded resource'}. Nothing was executed: no data entered a node, no latency was injected and no gate ran.`);
+        } else if (ev.error) {
+          appendLog(`[ERROR] ${ev.error}`);
         }
         requestAnimationFrame(() => logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' }));
-      }
-    } catch (err) {
-      appendLog(`[ERROR] ${errorMessage(err)}`);   // W1009 - an unreachable server, as one
-    } finally {
+      },
+      () => undefined,
+      e => appendLog(`[ERROR] ${e}`),
+      { signal: ctl.signal, onProblem: e => appendLog(`[ERROR] ${e}`) },
+    );
+    if (stopRef.current === ctl) {
       setIsRunning(false);
-      readerRef.current = null;
+      stopRef.current = null;
     }
   };
 

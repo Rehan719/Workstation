@@ -92,6 +92,8 @@ TERMS_NOT_CURRENT = "the provider's terms are not read as current, or permit not
 HOST_OUTSIDE = "the provider's address is not one of the hosts its terms row names: it is not admitted"
 CIRCUIT_OPEN = "the provider failed repeatedly and is resting (its circuit is open): nothing is sent"
 DAILY_CAP = "the day's cap of requests to this provider is reached: nothing more is sent today"
+OP_DAILY_CAP = ("the day's cap of this operation of the source is reached (or it declares none): nothing more is sent "
+                "today")
 COUNTS_UNREAD = "the request counts could not be read whole, so nothing is sent"
 HELD = "built, held from the public, ON for review-access accounts"
 NO_PRINCIPAL = "a scheduled request names no principal, so nothing is sent"
@@ -128,6 +130,21 @@ _sleep = time.sleep
 _wall = time.time                                   # review 2: the persisted pace is in wall-clock seconds
 
 
+#  G65 (FU-1188's source record of 2026-12-18; P6.6 clause 5) - THE SOURCE-FETCH LANE. A source the platform keeps a
+#  SELECTION of (a stored copy of named entries, by reference) is fetched through this same gate, in a lane of its own:
+#  its operating row says "lane": "source_fetch"; its own setting, SOURCE_FETCH, is read here and only here, at each
+#  call, false unless the machine says exactly "true" (no tracked file sets it); its rows are never admitted by the
+#  scholarly lane (request) nor a scholarly row by this one (fetch_source). fetch_source sends NO person's words: every
+#  parameter is a whole number or one word of a list, never text, so the one rule's screens have nothing to read.
+SCHOLARLY_LANE = "scholarly"
+SOURCE_LANE = "source_fetch"
+SOURCE_SETTING = "SOURCE_FETCH"
+SOURCE_OFF = "source fetching is off on this machine"
+SOURCE_PARAMS_ONLY = "a source fetch sends only whole numbers and words of a list, never text"
+SOURCE_LEARNER = "a source is never fetched at a learner's request or in a learner-facing process"
+SOURCE_DATA_CLASS = "platform_metadata"
+
+
 class Refusal(Exception):
     """A request not sent (or an answer refused), with its fixed sentence and kind."""
 
@@ -141,6 +158,16 @@ def retrieval_on() -> bool:
     """The Owner's setting, read at each call: True only for the exact word "true" - lower case, nothing around it, as
     deploy/gcp/startup.sh passes it (review 1, 2026-12-06: "TRUE", "True " or " true" leave it off; fail closed)."""
     return os.environ.get(SETTING) == "true"
+
+
+def source_fetch_on() -> bool:
+    """G65 - the Owner's setting for the source-fetch lane, read at each call: True only for the exact word "true"."""
+    return os.environ.get(SOURCE_SETTING) == "true"
+
+
+def lane_of(op_row: Any) -> str:
+    """The operating row's lane: "source_fetch" where it says so, the scholarly lane otherwise."""
+    return SOURCE_LANE if isinstance(op_row, dict) and op_row.get("lane") == SOURCE_LANE else SCHOLARLY_LANE
 
 
 # ── the rows ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -334,10 +361,12 @@ def _take_count(provider: str, cap: int) -> bool:
 
 
 # ── admission ─────────────────────────────────────────────────────────────────────────────────────────────────────
-def admitted(provider: Any) -> Tuple[bool, str]:
-    """(True, "admitted") or (False, the fixed sentence of the first reason, in the module's order)."""
-    if not retrieval_on():
-        return False, OFF
+def admitted(provider: Any, lane: str = SCHOLARLY_LANE) -> Tuple[bool, str]:
+    """(True, "admitted") or (False, the fixed sentence of the first reason, in the module's order). G65: `lane` is the
+    row's lane (its operating row's "lane"; none is the scholarly lane): the scholarly lane needs SCHOLARLY_RETRIEVAL,
+    the source-fetch lane needs SOURCE_FETCH, and a row is admitted only in its own lane."""
+    if not (retrieval_on() if lane == SCHOLARLY_LANE else lane == SOURCE_LANE and source_fetch_on()):
+        return False, OFF if lane == SCHOLARLY_LANE else SOURCE_OFF
     if not isinstance(provider, str) or not re.fullmatch(r"[a-z0-9_]{1,64}", provider):
         return False, NO_ROW
     use, why = _use_row(provider)
@@ -347,7 +376,7 @@ def admitted(provider: Any) -> Tuple[bool, str]:
         op = operating_rows().get(provider)
     except (OSError, ValueError, UnicodeDecodeError):
         return False, REGISTERS_UNREAD
-    if op is None:
+    if op is None or lane_of(op) != lane:
         return False, NO_ROW
     if not decided(use):
         return False, NO_DECISION
@@ -768,6 +797,87 @@ def request(provider: str, operation: str, params: Dict[str, Any], priority: str
         return _answer(False, "unavailable", UNAVAILABLE.format(what=exc.__class__.__name__))
 
 
+def learner_facing_process() -> bool:
+    """G65 - whether this process serves learners: the web application is loaded in it (agentic_core.app_mvp, which
+    uvicorn serves). A source is fetched only by a command run on the development worker or the server, never here."""
+    import sys
+    return "agentic_core.app_mvp" in sys.modules
+
+
+def fetch_source(provider: str, operation: str, params: Dict[str, Any], *, principal: Any) -> Dict[str, Any]:
+    """G65 - the source-fetch lane's one function that sends: one entry of a kept selection, by reference. The same
+    answers as request(). In order: never in a learner-facing process; SOURCE_FETCH exactly "true"; the one admission
+    order's outbound rule (the Owner's stop of everything); a principal named (the person who ran the command), never a
+    child's account; admission in this lane (the PERMITTED_USE row with the Owner's dated decision, the terms row current
+    and naming the base host, the circuit, the day's cap); the data class (platform metadata: a reference); every
+    parameter a whole number or a word of a list. The key, where the row needs one, is read from the environment at the
+    call and sent in its header to the row's hosts only; it is never logged, kept or said."""
+    started = _clock()
+    try:
+        if learner_facing_process():
+            raise Refusal("refused", SOURCE_LEARNER)
+        if not source_fetch_on():
+            raise Refusal("refused", SOURCE_OFF)
+        from agentic_core.interop import admit as _admit_g65
+        _why = _admit_g65.outbound_refusal()
+        if _why:
+            raise Refusal("refused", _why)
+        who = _who(None, principal, "scheduled")
+        from agentic_core.auth import core as _core
+        if _core.is_child_account(who):
+            raise Refusal("refused", SOURCE_LEARNER)
+        ok, why = admitted(provider, SOURCE_LANE)
+        if not ok:
+            raise Refusal("refused", why)
+        from agentic_core.ai import data_class as _dc
+        pre = _dc.preflight(f"source:{provider}", SOURCE_DATA_CLASS)
+        if not pre.get("send"):
+            raise Refusal("refused", pre.get("why") or "not sent: no data class was declared")
+        op_row = operating_rows()[provider]
+        spec0 = (op_row.get("operations") or {}).get(operation)
+        if isinstance(spec0, dict):
+            kinds = list((spec0.get("path_params") or {}).values()) + list((spec0.get("query") or {}).values())
+            if [k for k in kinds if not (str(k).startswith("int:") or str(k).startswith("enum:"))]:
+                raise Refusal("refused", SOURCE_PARAMS_ONLY)
+        url, query, spec = build(op_row, operation, params)
+        headers = {"Accept": str(spec.get("accept") or "application/json")}
+        #  G65 review 1: the operating row's base host only, never the other hosts its terms row names (the
+        #  publisher's own site among them)
+        hosts = [h for h in _hosts(provider) if h == base_host(op_row)]
+        if not hosts:
+            raise Refusal("refused", HOST_OUTSIDE)
+        if (op_row.get("auth") or "none") == "key_from_secret":
+            key = os.environ.get(str(op_row.get("key_env") or ""), "")
+            if not key or not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{1,40}", str(op_row.get("key_header") or "")):
+                raise Refusal("refused", NO_KEY)
+            headers[str(op_row["key_header"])] = key
+        elif op_row.get("auth") not in (None, "none"):
+            raise Refusal("refused", NO_KEY)
+        _wait_turn(provider, op_row, "scheduled")
+        sh = _breaker(provider, op_row)
+        if sh.is_open(f"scholarly:{provider}"):
+            raise Refusal("refused", CIRCUIT_OPEN)
+        #  G65 review 2: each operation of a source carries its own day's cap (its "daily"), counted apart from the
+        #  provider's, so the gate itself, not only its caller, bounds what is read in a day (no more topics' text than
+        #  the selector's core topics); an operation that declares none is refused
+        op_cap = spec.get("daily")
+        if not (isinstance(op_cap, int) and not isinstance(op_cap, bool) and op_cap >= 1) or not _take_count(
+                f"{provider}:{operation}", op_cap):
+            raise Refusal("refused", OP_DAILY_CAP)
+        if not _take_count(provider, int((op_row.get("rate_limit") or {}).get("platform_daily") or 0)):
+            raise Refusal("refused", DAILY_CAP)
+        out = _send(provider, op_row, url, query, headers, hosts, spec, sh, "scheduled", follow=False)
+        _fact(provider, operation, out["kind"], "scheduled", out.get("status"), out.get("bytes", 0),
+              int((_clock() - started) * 1000))
+        return out
+    except Refusal as r:
+        _fact(provider, operation, r.kind, "scheduled", None, 0, int((_clock() - started) * 1000))
+        return _answer(False, r.kind, r.said)
+    except Exception as exc:                    # noqa: BLE001 - said by its class only: no address or key in a message
+        _fact(provider, operation, "unavailable", "scheduled", None, 0, int((_clock() - started) * 1000))
+        return _answer(False, "unavailable", UNAVAILABLE.format(what=exc.__class__.__name__))
+
+
 def _next_hop(current: httpx.URL, location: str, hosts: list) -> Optional[httpx.URL]:
     """The redirect's next address, or None when it may not be followed. Review 1: read by httpx's own parser (the one
     that sends), from plain printable ASCII with no backslash; https, the default port, and no user or password of any
@@ -823,7 +933,8 @@ def _decoded(resp: httpx.Response, cap: int, started: float, total: float, sh, e
     return bytes(body)
 
 
-def _send(provider, op_row, url, query, headers, hosts, spec, sh, priority="interactive") -> Dict[str, Any]:
+def _send(provider, op_row, url, query, headers, hosts, spec, sh, priority="interactive",
+          follow: bool = True) -> Dict[str, Any]:
     t = op_row.get("timeouts") or {}
     connect, read, total = float(t.get("connect_s") or 5), float(t.get("read_s") or 15), float(t.get("total_s") or 30)
     cap = int(op_row.get("max_bytes") or 2_000_000)
@@ -857,7 +968,9 @@ def _send(provider, op_row, url, query, headers, hosts, spec, sh, priority="inte
                     with _closing(client.send(client.build_request("GET", send_to, headers=hop_headers,
                                                                    extensions=ext), stream=True)) as resp:
                         if resp.status_code in (301, 302, 303, 307, 308):
-                            nxt = _next_hop(target, str(resp.headers.get("location") or ""), hosts)
+                            #  G65 review 1: the source-fetch lane follows NO redirect (follow False): its key, in a
+                            #  header, would otherwise go wherever the answer points among the terms row's hosts
+                            nxt = _next_hop(target, str(resp.headers.get("location") or ""), hosts) if follow else None
                             if nxt is None:
                                 sh.record_failure(ep)
                                 return _answer(False, "refused", REDIRECT_REFUSED, status=resp.status_code)
@@ -922,6 +1035,8 @@ def status() -> Dict[str, Any]:
         rows = {}
     providers = []
     for pid, op in sorted(rows.items()):
+        if lane_of(op) != SCHOLARLY_LANE:           # G65: a source-fetch row is not a scholarly provider
+            continue
         ok, why = admitted(pid)
         try:
             today = count_today(pid)

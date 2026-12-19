@@ -57,7 +57,7 @@
     {
       "namespace": "AG_UI",
       "name": "Agent-User Interaction",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "1.0",
       "accepted": [
         "1.0"
@@ -80,13 +80,18 @@
         ],
         "environment": "locks/worker/agui.txt",
         "role": "oracle",
-        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock"
+        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed ag-ui-protocol 1.0.0 into its own worker environment (locks/worker/agui.txt), never the product's lock or process. The oracle was run by the landing of G21 on 2026-12-18 in that version's own environment (its own process): every case of the guard test_w3313_every_emitted_event_is_accepted_by_ag_ui_1_0_s_sdk_and_its_vendored_schema (21 events, every family emitted; cases sha256 582fd5ea70acb3014be9d00bdeb86d543f74708418c4a0c4c97cd2915eecc12e) accepted by its Event union, after RUN_FINISHED's outcome was moved to 1.0's object, which both the SDK and the vendored schema had refused"
       },
       "refused_packages": [],
       "downgrade_policy": "only the frozen 1.0 specification is accepted; 0.x is refused",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/agui/events.py",
+        "agentic_core/interop/agui/log.py",
+        "agentic_core/interop/agui/adapter.py",
+        "agentic_core/interop/agui/remote.py"
+      ],
       "activation_item": "P17.37 (AGUI_LISTEN)",
-      "note": "built by AP-14, AP-15, AP-16 and AP-18 (merged rounds G21 and G31)"
+      "note": "AP-14, AP-15 and AP-18 built by merged round G21 (W3313, W3314, W3317): the event families written here from the published 1.0 shapes (no reasoning event; S-4's delta rules), the per-owner run log with Last-Event-ID replay, the one adapter every streaming route answers through, the app's client (lib/agui.ts), and the remote endpoint on the listener, OFF (AGUI_LISTEN), loopback only, where a run starts only under a peer's delegation and an interrupt waits for a person. The oracle (ag-ui-protocol 1.0.0 in its own worker environment, and the vendored 1.0 schema) accepts every emitted family (P17.14 ACCEPT (1), run at the landing of G21). AP-16 (merged round G31) moves the remaining readers"
     },
     {
       "namespace": "A2UI",
@@ -202,7 +207,7 @@
     {
       "namespace": "ACP_COMMERCE",
       "name": "Agentic Commerce Protocol",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "2026-04-17",
       "accepted": [
         "2026-04-17"
@@ -224,14 +229,24 @@
         "agentic-commerce-protocol"
       ],
       "downgrade_policy": "2026-04-17 only (beta upstream); 2026-01-30 and earlier are refused",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/commerce/types.py",
+        "agentic_core/interop/commerce/modes.py",
+        "agentic_core/interop/commerce/checkout.py",
+        "agentic_core/interop/commerce/orders.py",
+        "agentic_core/interop/commerce/refunds.py",
+        "agentic_core/interop/commerce/disputes.py",
+        "agentic_core/interop/commerce/feed.py",
+        "agentic_core/interop/commerce/webhooks.py",
+        "agentic_core/api/agent_commerce.py"
+      ],
       "activation_item": "P17.41, P17.42 (outside engagements); real money is refused (P17.45, OD-P7)",
-      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field"
+      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); the schema pending, so nothing is serialised to the wire"
     },
     {
       "namespace": "AP2",
       "name": "Agent Payments Protocol",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "0.2.0",
       "accepted": [
         "0.2",
@@ -246,15 +261,21 @@
         ],
         "environment": "AP-29's (merged round G35), from the repository at a pinned commit",
         "role": "oracle",
-        "state": "not yet made: AP-29's round names it; the package index's ap2 is third-party and refused"
+        "state": "not made: no SDK environment is made in this tree (nothing is fetched); the oracle comparison waits for the Owner's sitting (FU row of G35); the package index's ap2 is third-party and refused"
       },
       "refused_packages": [
         "ap2"
       ],
       "downgrade_policy": "0.2 only; the 0.1 Intent and Cart types are refused",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/ap2/sdjwt.py",
+        "agentic_core/interop/ap2/trust.py",
+        "agentic_core/interop/ap2/mandates.py",
+        "agentic_core/interop/ap2/closer.py",
+        "agentic_core/api/ap2_surface.py"
+      ],
       "activation_item": "P17.44; real money is refused (P17.45, OD-P7)",
-      "note": "test trust roots only, made per test under data/, never tracked (AP-29)"
+      "note": "test trust roots only, made per test under data/, never tracked (AP-29); built off by merged round G35 (W3328): SD-JWT chains in simulation (synthetic, XTS) on stand-in test roots"
     },
     {
       "namespace": "ACP_COMMUNICATION_LEGACY",

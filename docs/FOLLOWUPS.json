@@ -44263,10 +44263,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.14",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "slot_source": "W3301 charters P17.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "status": "done",
+      "closed_by": "W3313",
+      "note": "G21 (W3313, 2026-12-18) built the item: agentic_core/interop/agui/events.py (the families written here, a reasoning event refused by make() and the log's writer, S-4's delta rules), log.py (the per-owner run log: 10,000 events, 16 MB, 30 days; removed whole by a person's erasure, the hook row agui_runs) and adapter.py (the one call of every streaming route; Last-Event-ID replay, no loss and no duplicate after a drop or a kill; a gap answered with the run's STATE_SNAPSHOT; another account's or entity's run one 404), held by test_w3313_ in integration_tests/test_g21_agui.py. It stays open on clause (1) alone: the oracle, ag-ui-protocol 1.0 in its own worker environment, waits for the Owner's sitting (1) (FU-2768), so that leg is not run; it closes when test_w3313_ reads it. The agui.run runner is FU-2881 (P17.16).",
+      "slot_source": "W3301 charters P17.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Clause (1) closed at the landing of G21 (2026-12-18), after the Owner's Sitting 1 pinned ag-ui-protocol 1.0.0 (locks/worker/agui.txt) and vendored the AG-UI 1.0 schema: the guard test_w3313_every_emitted_event_is_accepted_by_ag_ui_1_0_s_sdk_and_its_vendored_schema validates one event of every family emitted (21 cases) against the vendored schema, and the SDK's Event union accepted every case in its own environment (the run recorded in docs/PROTOCOL_REGISTER.json with the cases' sha256, which the guard holds). The oracle first refused RUN_FINISHED's outcome (a string with a separate interrupt field); events.make now writes 1.0's outcome object ({type success} or {type interrupt, interrupts [{id, reason}]}). Clauses (2) to (6) were built by G21 (see the row's note). Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2783",
@@ -44280,10 +44285,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3314",
       "note": "",
-      "slot_source": "W3301 charters P17.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G21 (W3314): apps/workstation-superapp/src/lib/agui.ts (typed reader, abort, resume with Last-Event-ID and capped backoff, dedupe by id, gap to the server's snapshot, a frame it cannot read said as an error event); the five streamPost pages and the Factory's and the Digital Reactor's own readers read through it, each with a stop; refusalOf moved to agui.ts and its importers repointed (S-18); lib/stream.ts a re-export shim until AP-16; held by test_w3314_ in integration_tests/test_g21_agui.py and vitest's src/lib/agui.test.ts and src/lib/agui.pages.test.tsx, blinds red (S/plan/g21.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2784",
@@ -44314,10 +44324,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3317",
       "note": "",
-      "slot_source": "W3301 charters P17.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G21 (W3317): agentic_core/interop/agui/remote.py on G13's listener app, mounted only while AGUI_LISTEN is exactly \"true\" (off), loopback only while on, every route signed (401 unsigned with sign-in off) and @admitted; a run only under the peer's delegation bound to its exact digest (the job agui.run, switch off); client tools refused, only the newest user message taken (earlier turns from the server's log), context, forwardedProps and state dropped; interrupts resume only on a person's decision of the run's W2111 agui.interrupt approval, claimed exactly (adapter.recheck); held by test_w3317_ in integration_tests/test_g21_agui.py, blinds red (S/plan/g21.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2786",
@@ -44438,10 +44453,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3325",
       "note": "",
-      "slot_source": "W3301 charters P17.25 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.25 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G35 (W3325); held by test_w3325_ in integration_tests/test_g35_commerce.py, blinds red (S/plan/g35.blinds.md) Learned: nothing new was learned"
     },
     {
       "id": "FU-2793",
@@ -44455,10 +44473,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.26",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3326",
       "note": "",
-      "slot_source": "W3301 charters P17.26 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.26 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G35 (W3326); held by test_w3326_ in integration_tests/test_g35_commerce.py, blinds red (S/plan/g35.blinds.md) Learned: nothing new was learned"
     },
     {
       "id": "FU-2794",
@@ -44489,10 +44510,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.28",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3328",
       "note": "",
-      "slot_source": "W3301 charters P17.28 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.28 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "closed_on": "2026-12-18",
+      "learned": "nothing new was learned",
+      "close_note": "Built in G35 (W3328); held by test_w3328_ in integration_tests/test_g35_commerce.py, blinds red (S/plan/g35.blinds.md) Learned: nothing new was learned"
     },
     {
       "id": "FU-2796",
@@ -45338,11 +45362,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.14",
+      "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts.",
-      "slot_source": "G19 placed it on P17.8; G26 reslotted it to P17.14 (AG-UI), the next round serving acts through the order, its A2A part done or carried by FU-2851"
+      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23).",
+      "slot_source": "G19 placed it on P17.8; G26 reslotted it to P17.14 (AG-UI), the next round serving acts through the order, its A2A part done or carried by FU-2851; G21 reslotted it to P17.22 (ACP, AP-23), its A2A and AG-UI parts done or carried by FU-2851 and FU-2881"
     },
     {
       "id": "FU-2842",
@@ -45597,12 +45621,14 @@
     },
     {
       "id": "FU-2855",
-      "title": "No licensed source of duas is recorded, so the duas of P6.6 clause 5 fail closed",
+      "title": "The duas of P6.6 clause 5 come from a kept selection of Hisn al-Muslim, which is empty and unapproved, so none is shown yet",
       "why": "Found in G50 (W1913): duas come only from a licensed source of duas recorded in docs/SOURCES.json (row duas-licensed-source) with its file pinned by sha256, and none exists; religious_domain/worship/duas.py shows no dua and says so (NO_SOURCE), and no dua is written or bundled. ACCEPT: the Owner names and licenses a source of duas, a person reads its terms and records the row current with the file's pin and its format, a reader of that format is built (duas.py source_state answers NO_READER until then) and a scholar on the roster confirms it; until then none is shown.",
       "source": "G50",
       "found": "2026-12-13",
       "files": [
         "agentic_core/religious_domain/worship/duas.py",
+        "agentic_core/religious_domain/worship/hisn.py",
+        "docs/HISN_SELECTION.json",
         "docs/SOURCES.json"
       ],
       "severity": "medium",
@@ -45610,7 +45636,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G65 (2026-12-18) replaced this row's design on the Owner's source record of that day: the source is named and its terms read (docs/SOURCES.json row sunnah-com-hisn-al-muslim, current: the sunnah.com API maintainer, by email, read by the Owner), and in place of a pinned file a kept SELECTION of Hisn al-Muslim (docs/HISN_SELECTION.json, references only) is fetched by reference on the development worker or the server and its text kept in the data store with its digest; the reader is built (worship/duas.py, worship/hisn.py). Still failing closed: the selection is empty (FU-2884) and no scholar on the roster has approved any entry's exact text (H09), so NOT closed: the ACCEPT's scholar confirmation is not met. RETITLED by G65 from 'No licensed source of duas is recorded, so the duas of P6.6 clause 5 fail closed'.",
       "slot_source": "G50's own find: content only the Owner (and a named scholar or licensor) can supply"
     },
     {
@@ -45761,6 +45787,77 @@
       "slot_source": "G46 review 2: its ACCEPT is the Owner's ruling (whether naming and onboarding become one command), so it waits on the Owner (slot OWNER), not on P6.1"
     },
     {
+      "id": "FU-2885",
+      "title": "P17.30: the Agentic Commerce wire schema read once vendored",
+      "why": "G35 (W3325) built the facade's types by hand to the 2026-04-17 specification's shapes because the schema is pending (the Owner's sitting (1) vendors it). When it is vendored: read whether its currency constraint accepts the private-use code XWS and the testing code XTS (if it demands a real ISO 4217 code, WST sessions stay internal only), check every type against it, and build types.wire() for synthetic sessions (it refuses now); the ACP to AP2 mapping (P17.30) needs the same reading.",
+      "source": "W3325",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/commerce/types.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the round that builds P17.30 (G36, transaction safety and the ACP to AP2 mapping), which reads the vendored commerce schema"
+    },
+    {
+      "id": "FU-2886",
+      "title": "P17.29: the AP2 SDK as oracle in its own pinned environment",
+      "why": "The design asks the v0.2 repository SDK, at a pinned commit, to be the oracle for the mandate types in its own worker environment (locks/worker/). G35 (W3328) fetched nothing, so no environment was made and no comparison ran; the types follow the design's text. Make the environment from the repository SDK at a pinned commit (never the package index's ap2) and compare an issued chain both ways, before the flows (P17.29) rely on them.",
+      "source": "W3328",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/ap2/mandates.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.29",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the round that builds P17.29 (G36, the trusted payment surface and flows), before the flows rely on the mandate types"
+    },
+    {
+      "id": "FU-2887",
+      "title": "P17.30: erasure reaches the commerce records store",
+      "why": "interop/commerce/records.json (G35, W3326) names a buyer by an account id label (sessions, orders, disputes) and keeps a dispute's words. The erasure of a person (auth/erase_person.py) does not yet reach it: replace the label with the erased mark and blank the dispute's words, keeping amounts and modes for the books.",
+      "source": "W3326",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/commerce/checkout.py",
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the round that builds P17.30 (G36, transaction safety across commerce and AP2), where the commerce records' erasure belongs"
+    },
+    {
+      "id": "FU-2888",
+      "title": "P17.42: commerce webhook peers scoped to ACP_COMMERCE, and mounted on the listener",
+      "why": "webhooks.receive (G35, W3326) accepts a current peer that is not revoked, suspended or degraded, because the one list of peers (interop/peers.py PROTOCOLS) does not take ACP_COMMERCE yet, and no route mounts it (inbound only, off). When the outside engagement admits a commerce peer: add the namespace to the list, require the peer's trust to name ACP_COMMERCE and the event's operation, and mount receive on the protocol listener behind the peer signature.",
+      "source": "W3326",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/interop/commerce/webhooks.py",
+        "agentic_core/interop/peers.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.42",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P17.42, the Owner's act (merchant onboarding with a commerce platform only as an outside engagement): no commerce peer is admitted before that gate"
+    },
+    {
       "id": "FU-2864",
       "title": "a2ui-agent-sdk's licence is unknown: not used by the product; confirm before any use",
       "why": "At Sitting 1 the Owner installed a2ui-agent-sdk 0.14.0 into its own worker folder and pinned locks/worker/a2ui.txt; its installed metadata names no licence and carries no licence file, so its licence is unknown. It lives only in a worker environment (never the product's lock, image or process: ext_runner refuses its import in the product). OWNER RULING 2026-12-18 (via the laptop; the Owner's words: \"Apply all five\"), item 5: it stays unused; its published licence is checked when G22 (A2UI) is built; if no licence is published, G22 removes the lock and keeps the hand-written stand-in. ACCEPT: G22 records the package's published licence with where it was read, or removes locks/worker/a2ui.txt's a2ui-agent-sdk pin and keeps the hand-written stand-in; until then nothing in the product or a round's guard uses it.",
@@ -45866,11 +45963,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.25",
+      "slot": "P17.30",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the commerce round (G35, P17.25, P17.26, P17.28), which first reads ACP's commerce schema",
+      "slot_source": "G35 (P17.25) landed before the several-files form of the register (G22, FU-2868), so it named the one pending file and read no schema; naming the seven files and reading them moves to the round that reads the vendored commerce schema (G36, P17.30), beside the wire schema's read",
       "tier": 3
     },
     {
@@ -46095,6 +46192,86 @@
         "by": "W1903",
         "on": "2026-12-18"
       }
+    },
+    {
+      "source": "G21 (merged round, 2026-12-18: W3313, W3314, W3317)",
+      "found": "2026-12-18",
+      "severity": "medium",
+      "owner_gated": false,
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "id": "FU-2881",
+      "title": "AG-UI's run runner: the agui.run job names its fabric registration and carries the delegation's ceilings into its limits and the spend ledger",
+      "why": "G21 (W3317) admits a remote AG-UI run under the peer's delegation and enqueues the N04 job agui.run, whose switch is off and which has no runner, so a run waits in its log (CUSTOM ws.queued) and nothing runs. ACCEPT: a runner for agui.run that revalidates the admission before each side effect (admit.run), names the fabric registration it runs (the capability and appraisal steps read it), carries the chain's ceilings into the job's limits and the gateway's spend ledger (the 20 pound cap untouched), writes the run's events through log.append (TEXT_MESSAGE_*, a tool call only as this platform declares it) and reaches a model only through the gateway, which refuses peer material; each driven red by its guard.",
+      "files": [
+        "agentic_core/interop/agui/remote.py",
+        "agentic_core/interop/agui/adapter.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "slot": "P17.16",
+      "slot_source": "the next AG-UI round (AP-16, merged round G31) moves the remaining readers onto AG-UI and is where a run's own events are first produced"
+    },
+    {
+      "source": "G21 (merged round, 2026-12-18: W3313, W3314, W3317)",
+      "found": "2026-12-18",
+      "severity": "medium",
+      "owner_gated": false,
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "id": "FU-2882",
+      "title": "The routes' frames reach AG-UI as CUSTOM ws.frame events: project their text onto the TEXT_MESSAGE family once no page reads the frames",
+      "why": "G21 (W3313) answers every streaming route through adapter.respond: in AG-UI each frame of the route's own answer is a CUSTOM ws.frame event (the pages read those frames as before), and the two live feeds (the agent hub's and a channel's stream) are answered as feeds, with ids for the connection and nothing kept, in the pages' form unchanged. ACCEPT: once lib/stream.ts is removed and every reader reads AG-UI (AP-16), each route's text frames are TEXT_MESSAGE_START/CONTENT/END (the same text, a fixture compared), stages as STEP_STARTED/FINISHED, the pages' form retired; driven red by its guard.",
+      "files": [
+        "agentic_core/interop/agui/adapter.py",
+        "apps/workstation-superapp/src/lib/agui.ts"
+      ],
+      "slot": "P17.16",
+      "slot_source": "AP-16 (W3315) moves the last readers and removes lib/stream.ts, after which no page reads a route's own frames"
+    },
+    {
+      "id": "FU-2883",
+      "title": "OWNER: before the duas' public release, and not before (no further questions to sunnah.com until then), ask the sunnah.com API maintainer who translated Hisn al-Muslim's English and who holds its rights (question 3)",
+      "why": "Found in G65: the sunnah.com API maintainer's answer, by email of 2026-12-18 (docs/SOURCES.json row sunnah-com-hisn-al-muslim), answered three of the Owner's four questions about Hisn al-Muslim and not the third: who translated the English text and who holds its rights; the publisher's about page says only 'various translators'. OWNER RULINGS 2026-12-18: the question is asked again before the duas' public release, not now; and (~17:10, the G65 rider) no further questions go to sunnah.com until before the public release, and the English is included now. So the English is stored with the Arabic and shown to REVIEW ACCOUNTS beside it (the selection's english.review_accounts gate, the Owner's dated ruling); the PUBLIC's gate (english.public with public_ruling {by: the Owner, on: a date, basis}) stays CLOSED until this row's answer is recorded in the source row, or the Owner rules on it, and until then the public is shown the Arabic and the reference only (duas.ENGLISH_HELD). Opening it changes each entry's approval key (the Arabic with its English), so each entry is approved again by a rostered scholar. Release waits on H09 in any case. WHEN ASKED (the Owner's ruling of 2026-12-18, 'utilise all as appropriate'): the same question also asks whether the whole collection may be stored; if the answer is yes, the selection's cap (150 of 268, docs/HISN_SELECTION.json) is lifted to all 268 through a round. ACCEPT: before the duas' public release, the question asked and the answers (the translator and rights holder, and whether the whole collection may be stored) recorded in the source row with their date (or the Owner's ruling), the cap lifted to 268 if the answer is yes, and the public gate set in docs/HISN_SELECTION.json through a reviewed commit.",
+      "source": "G65",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/worship/hisn.py",
+        "docs/HISN_SELECTION.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's rulings of 2026-12-18: question 3 is asked before public release, and no further questions to sunnah.com until then",
+      "tier": 2
+    },
+    {
+      "id": "FU-2884",
+      "title": "OWNER: run scripts/hisn_select.py at the Owner's next laptop sitting; the selection is adopted by the Owner's ruling of 2026-12-18; a scholar on the roster confirms it before the public release",
+      "why": "Found in G65 (the duas of P6.6 clause 5 from a kept selection of Hisn al-Muslim); changed by the Owner's rulings of 2026-12-18 (~17:10, the G65 rider, and 'utilise all as appropriate'): the selection is chosen by stated criteria and adopted by that ruling, and the scholar's input moves to before the public release. The criteria (docs/HISN_SELECTION.json \"criteria\", the Owner's rulings; the source permits a selection, not the whole collection; this covers every topic): every one of the source's 132 topics gets at least its single most commonly used entry; the daily-essentials topics (waking and sleeping, morning and evening, entering and leaving the home, the mosque and the call to prayer, after prayer, eating and drinking, dressing, the toilet, travel, distress and anxiety, illness and visiting the sick, seeking forgiveness, parents and family, guidance (istikhara)) up to 3 entries each; at most 150 of the 268 in all (about 56 per cent); within a topic the shorter, commonly used entries first. AT THE NEXT LAPTOP SITTING, on the development worker (WS_LOOP_WORKER=on), for that one run: the key in the machine's environment as SUNNAH_API_KEY, SOURCE_FETCH=true in that run's environment only, and fetching admitted by the Owner's dated decision in docs/PERMITTED_USE.json (retrieval_sunnah_hisn, admission false as shipped); then `python scripts/hisn_select.py --as <the Owner's account>`. It reads the collection's list of topics once and one request per daily-essentials topic only (never the full text of the whole book), chooses by the criteria, writes the references only into docs/HISN_SELECTION.json for a reviewed commit, and fetches only the chosen entries into the data store (never the repository). The API's paths and answer shapes were entered as known, not read (nothing connects outward from a round): if the run says the list could not be read in the shape expected, the shapes are checked against the API's documentation (not a question to sunnah.com). Review accounts then see every entry, each labelled 'awaiting scholar approval'; the public sees nothing until H09. No further questions go to sunnah.com until before the public release (FU-2883). ACCEPT: the run done and its selection committed; before the public release a scholar on the roster confirms the selection (naming themself on each topic) and approves each entry's exact text at its digest-bound key (H09).",
+      "source": "G65",
+      "found": "2026-12-18",
+      "files": [
+        "agentic_core/religious_domain/worship/hisn.py",
+        "docs/HISN_SELECTION.json",
+        "docs/SOURCES.json",
+        "agentic_core/religious_domain/worship/hisn_fetch.py",
+        "docs/PERMITTED_USE.json",
+        "scripts/hisn_select.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all).",
+      "slot_source": "the Owner's ruling of 2026-12-18 (~17:10): the selection by stated criteria, adopted by the ruling; the scholar confirms before release",
+      "tier": 2
     }
   ],
   "routes": [

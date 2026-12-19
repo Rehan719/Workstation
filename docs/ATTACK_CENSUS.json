@@ -938,6 +938,111 @@
      "attack": "a conformance run reaching the network or the SDK installed in the product",
      "held": "the SDK legs wait for its own environment (not recorded until the Owner's step); the stand-in legs run in-process with a socket spy; no a2a-sdk in the product's lock",
      "driven_by": "test_w3312_"
+    },
+    {
+     "id": "PROTO-47",
+     "boundary": "agui-run-log",
+     "attack": "replaying another account's AG-UI run, or a run naming an entity the caller may no longer reach, by its id",
+     "held": "each run kept in its owner's own folder (a digest of the account id); another owner's run, another entity's and an id naming nothing one 404, byte for byte, on replay, stop and re-check",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-48",
+     "boundary": "agui-events",
+     "attack": "a model's reasoning streamed to a page or a peer as an AG-UI event",
+     "held": "REASONING_* and THINKING_* (and RAW) refused by events.make and the log's writer; a thinking field taken out of a route's frame",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-49",
+     "boundary": "agui-state",
+     "attack": "a state delta that pollutes a prototype, moves or copies state, or reaches outside the run's declared schema",
+     "held": "add, replace and remove only; __proto__, constructor and prototype segments refused; the schema's keys only; 64 KB, depth 8, 200 operations, on the server and in lib/agui.ts",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-50",
+     "boundary": "agui-resume",
+     "attack": "a resumed read that loses or repeats events, or a reconnect that starts the run again",
+     "held": "Last-Event-ID replay from the log, each event once; a gap answered with STATE_SNAPSHOT; the client dedupes by id and never resends the request",
+     "driven_by": "test_w3313_"
+    },
+    {
+     "id": "PROTO-51",
+     "boundary": "agui-remote-listener",
+     "attack": "an outside frontend reaching AG-UI while it is off, unsigned, or on a non-loopback address",
+     "held": "routes only while AGUI_LISTEN is exactly \"true\"; every route peer_checked (401 unsigned with sign-in off) and @admitted; with AGUI_LISTEN on the listener binds 127.0.0.1 or ::1 only",
+     "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-52",
+     "boundary": "agui-inbound-fields",
+     "attack": "a client declaring tools, fabricating earlier assistant or tool turns, or passing context and forwardedProps into a run",
+     "held": "client tools refused (400) before admission; only the newest user message taken, earlier turns from the server's log; context, forwardedProps and state dropped",
+     "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-53",
+     "boundary": "agui-interrupt",
+     "attack": "an interrupt resolved by a peer's or a model's \"approved\"",
+     "held": "a resume is a re-check; only a person's decision of the run's agui.interrupt approval, claimed exactly once, resumes it; a machine's decision refused at the claim",
+     "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-54",
+     "boundary": "agui-remote-run",
+     "attack": "a peer starting a run without a person's delegation, or reading another peer's run",
+     "held": "agui.run admitted only with a delegation bound to the run's exact digest (single use; job agui.run, switch off); another peer's run one 404 with an id naming nothing",
+     "driven_by": "test_w3317_"
+    },
+    {
+     "id": "PROTO-55",
+     "boundary": "agent-commerce",
+     "attack": "an internal agent (the Shopping Agent, the BTO, a loop) completing a WST checkout, with or without a person's approval",
+     "held": "an agent only prepares; complete takes a person (never an agent, model, loop or peer) and that person's exact commerce.checkout_wst bound to the session, merchant, buyer, mode, lines and total; single use",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-56",
+     "boundary": "agent-commerce",
+     "attack": "a review account paying, refunding, disputing or signing a payment mandate, or a new commerce write route left off the reviewer's floor",
+     "held": "every write under /api/v1/interop/commerce and /ap2 on REVIEWER_REFUSED; the facade refuses a review account itself; scripts/reviewer_money_census.py fails on an unlisted write route",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-57",
+     "boundary": "agent-commerce",
+     "attack": "real money reached by a setting, a switch or a mode string; WST written as a currency; a float amount slipped in",
+     "held": "real and the processor sandbox refused whatever is set (no setting read); XWS and XTS only; payloads parsed with parse_float refusing; an AST guard on float, a float literal and true division outside the one ledger conversion",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-58",
+     "boundary": "agent-commerce",
+     "attack": "a price moved between a person's approval and the debit, a double completion under concurrency, a material amount without the Owner",
+     "held": "the approved amount compared inside the marketplace's purchase lock before any debit; the session's store lock and the single-use approval; the existing materiality hold at or above MATERIALITY_WST",
+     "driven_by": "test_w3325_"
+    },
+    {
+     "id": "PROTO-59",
+     "boundary": "agent-commerce",
+     "attack": "a refund above the order, a cross-mode refund, a dispute moving money, a webhook replayed or forged, another entity's listing in a feed",
+     "held": "refunds never above captured less refunded, a person's HIGH approval; mode on every record; disputes are records only (AST); webhooks off, HMAC, 5-minute window, nonces refused on replay, inbound only; the feed is one entity's active listings from an allow-list of fields",
+     "driven_by": "test_w3326_"
+    },
+    {
+     "id": "PROTO-60",
+     "boundary": "agent-commerce",
+     "attack": "an agent, model or peer signing a mandate; a signature path other than the trusted surface; a mandate wider than the approval",
+     "held": "sign_open only with the surface's mark held by its route, a person, and a person's HIGH ap2.mandate.sign over sha256(JCS(claims)); approved_digest recomputed at every verification; closed hops only by the deterministic closer, Decimal-checked, imported by no tool, loop or agent",
+     "driven_by": "test_w3328_"
+    },
+    {
+     "id": "PROTO-61",
+     "boundary": "agent-commerce",
+     "attack": "an SD-JWT with alg none, a header key, a tampered disclosure, a wrong audience, a reused nonce, an expired token, a key binding by another key, a real trust root, v0.1 types",
+     "held": "ES256 only, header alg and typ only, the issuer key from the stand-in test root's certificate, every disclosure digest in _sd, key binding required under cnf with aud, nonce, sd_hash and a replay store; no real root accepted; v0.1 refused",
+     "driven_by": "test_w3328_"
     }
    ]
   },

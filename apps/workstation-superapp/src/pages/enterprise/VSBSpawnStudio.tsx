@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { streamPost } from '../../lib/stream';   // W1008 - one reader of a streamed answer
+import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
 import { provenanceBadge, provenanceMapBadge, provenanceMapFromTrace } from '../../lib/api';
 import { errorMessage } from '../../lib/api';   // W1025 - a failure said as what it was
 import { ReadFailures, useReadFailures, describeReadFailure, silenceIsRight } from '../../components/ReadFailures';   // W928, W960
@@ -10,10 +10,10 @@ import { Card, Button } from '@workstation/ui';
 import {
   Sparkles, Loader2, CheckCircle2, Circle, AlertCircle,
   Brain, Dna, Bot, ShieldCheck, ChevronRight, ListTree, Clock,
-  RefreshCw, Network, Play, FileText,
+  RefreshCw, Network, Play, FileText, Square,
 } from 'lucide-react';
 
-//  W1008 - the stream reader is lib/stream.ts, one for the five pages that each carried a copy
+//  W1008 - the stream reader is one for the five pages that each carried a copy: lib/agui.ts from W3314
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -90,6 +90,9 @@ export const VSBSpawnStudio: React.FC = () => {
   const [domain, setDomain] = useState('enterprise');
   const [scope, setScope] = useState('build');
   const [spawning, setSpawning] = useState(false);
+  //  W3314 (AP-15) - the run's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
+  const stopRun = () => { stopRef.current?.abort(); stopRef.current = null; setSpawning(false); };
   const [events, setEvents] = useState<SpawnEvent[]>([]);
   const [error, setError] = useState('');
   const [entities, setEntities] = useState<VSBEntity[]>([]);
@@ -167,7 +170,9 @@ export const VSBSpawnStudio: React.FC = () => {
     setEvents([]);
     setError('');
 
-    await streamPost<SpawnEvent>(
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    await aguiPost<SpawnEvent>(
       '/api/v1/vsb/spawn',
       { challenge, domain, scope, owner_id: 'default' },
       (ev) => setEvents(prev => [...prev, ev]),
@@ -176,6 +181,7 @@ export const VSBSpawnStudio: React.FC = () => {
         fetchEntities();
       },
       (e) => { setError(e); setSpawning(false); },
+      { signal: ctl.signal },
     );
   };
 
@@ -290,6 +296,12 @@ export const VSBSpawnStudio: React.FC = () => {
             {spawning ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
             {spawning ? 'Spawning VSB...' : 'Continue in Genesis'}
           </Button>
+          {spawning && (
+            <Button type="button" onClick={stopRun} aria-label="Stop the run"
+                    className="flex items-center gap-2 bg-surface text-ink border border-subtle">
+              <Square size={14} fill="currentColor" /> Stop
+            </Button>
+          )}
           {error && (
             <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}

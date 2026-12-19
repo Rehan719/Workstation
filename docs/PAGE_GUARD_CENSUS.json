@@ -4,8 +4,8 @@
   "tests_naming_a_page": 586,
   "of_them_driving_no_route": 120,
   "seen": 356,
-  "source": 86,
-  "unclassified": 144,
+  "source": 87,
+  "unclassified": 143,
   "overridden": 11,
   "scan_only_seen_claims": 61,
   "held_by_render": 590,
@@ -14,10 +14,10 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 260,
-  "rendered_test_files": 371,
-  "testids_declared": 2503,
-  "testids_exercised": 1819,
-  "testids_not_exercised": 684,
+  "rendered_test_files": 372,
+  "testids_declared": 2508,
+  "testids_exercised": 1825,
+  "testids_not_exercised": 683,
   "testid_templates": 136,
   "testid_templates_exercised": 83
  },
@@ -7169,8 +7169,8 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 35,
-   "testids_exercised": 14
+   "testids": 40,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx": {
    "tests": 0,
@@ -7395,10 +7395,10 @@
   "apps/workstation-superapp/src/pages/IntelligenceLab.tsx": {
    "tests": 3,
    "seen": 2,
-   "source": 0,
-   "unclassified": 1,
+   "source": 1,
+   "unclassified": 0,
    "driving_a_route": 3,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -7655,10 +7655,10 @@
   "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx": {
    "tests": 4,
    "seen": 3,
-   "source": 0,
-   "unclassified": 1,
+   "source": 1,
+   "unclassified": 0,
    "driving_a_route": 4,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 1,
    "testids_exercised": 1
   },
@@ -7668,7 +7668,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -7688,7 +7688,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -7955,8 +7955,8 @@
   "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx": {
    "tests": 16,
    "seen": 9,
-   "source": 1,
-   "unclassified": 6,
+   "source": 2,
+   "unclassified": 5,
    "driving_a_route": 13,
    "rendered_tests": 1,
    "testids": 8,
@@ -8175,10 +8175,10 @@
   "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx": {
    "tests": 4,
    "seen": 2,
-   "source": 1,
-   "unclassified": 1,
+   "source": 2,
+   "unclassified": 0,
    "driving_a_route": 4,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -8245,10 +8245,10 @@
   "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx": {
    "tests": 4,
    "seen": 3,
-   "source": 0,
-   "unclassified": 1,
+   "source": 1,
+   "unclassified": 0,
    "driving_a_route": 4,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 2,
    "testids_exercised": 2
   },
@@ -9324,8 +9324,9 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx"
    ],
    "drives_route": true,
-   "kind": "unclassified",
+   "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx",
@@ -9977,6 +9978,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx"
    ]
   },
@@ -9987,6 +9989,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.test.tsx"
    ],
    "held_by_render": [
@@ -10038,6 +10041,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
    ],
    "held_by_render": [
@@ -13924,6 +13928,7 @@
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.test.tsx",
@@ -15744,6 +15749,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
@@ -16387,6 +16393,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.failures.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.history.test.tsx",
@@ -16961,6 +16968,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.staletab.test.tsx",
@@ -43397,8 +43405,46 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/Worship.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-awaiting": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-credit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-english": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
+  "worship-dua-topic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
   },
   "worship-duas": {
    "pages": [
@@ -43406,6 +43452,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "worship-duas-english": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
   },
   "worship-duas-held": {
    "pages": [

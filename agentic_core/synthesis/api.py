@@ -4,7 +4,8 @@ import re
 import os
 from typing import List, Dict, Any, Optional, AsyncIterator
 from agentic_core import design_tokens as _dt2411     # W2411 (G14; P11.19 clause 4)
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from agentic_core.auth.core import get_current_user, user_can_access     # W886 (FU-995, FU-1061)
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
@@ -506,7 +507,8 @@ async def generate_synthesis(request: SynthesisRequest, user: dict | None = Depe
 
 
 @router.post("/stream")
-async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depends(get_current_user)):
+async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depends(get_current_user),
+                           http_request: Request = None):
     """
     Server-Sent Events endpoint that streams the synthesis token-by-token.
     On completion emits a final JSON event with the full output_id and download URL.
@@ -636,7 +638,7 @@ async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depend
                  'model_tokens': fin.get('model_tokens'), 'model_tokens_basis': fin.get('model_tokens_basis')}   # W776
         yield f"data: {json.dumps(_done)}\n\n"
 
-    return StreamingResponse(event_stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return agui_respond(http_request, event_stream(), route="/api/v1/synthesis/stream", user=user)
 
 
 @router.get("/history", response_model=List[SynthesisOutput])

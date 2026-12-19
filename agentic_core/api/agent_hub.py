@@ -56,7 +56,8 @@ import uuid
 from pathlib import Path
 from typing import Any, AsyncIterator, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -847,6 +848,7 @@ async def stream_messages(
     channel: Optional[str] = Query(default=None),
     user: dict | None = Depends(get_current_user),
     token: Optional[str] = Depends(held_sign_in.bearer),
+    request: Request = None,
 ) -> StreamingResponse:
     """Server-Sent Events stream of new hub messages (single-process scope).
 
@@ -905,15 +907,8 @@ async def stream_messages(
             except ValueError:
                 pass
 
-    return StreamingResponse(
-        event_generator(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",
-            "Connection": "keep-alive",
-        },
-    )
+    return agui_respond(request, event_generator(), route="/api/v1/hub/stream", user=user, feed=True,
+                        headers={"Connection": "keep-alive"})
 
 
 # ── Agent registry ────────────────────────────────────────────────────────────

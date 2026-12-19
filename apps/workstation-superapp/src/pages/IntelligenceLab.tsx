@@ -1,10 +1,10 @@
-import { streamPost } from '../lib/stream';   // W1008 - one reader of a streamed answer
+import { aguiPost } from '../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
 import React, { useState, useRef, useEffect } from 'react';
 import { DOMAINS as CANON_DOMAINS } from '../lib/taxonomy';
 import { Card, Button } from '@workstation/ui';
 import {
   TrendingUp, Microscope, Loader2, Circle,
-  AlertCircle, Brain, Zap, ChevronDown, ChevronUp,
+  AlertCircle, Brain, Zap, ChevronDown, ChevronUp, Square,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../components/StageOutcome';
 import { RichText } from '../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
@@ -18,7 +18,7 @@ interface IntelEvent {
   data?: Record<string, any>;
 }
 
-//  W1008 - the stream reader is lib/stream.ts, one for the five pages that each carried a copy
+//  W1008 - the stream reader is one for the five pages that each carried a copy: lib/agui.ts from W3314
 
 // ── Stage display ─────────────────────────────────────────────────────────────
 
@@ -44,6 +44,9 @@ export const IntelligenceLab: React.FC = () => {
   const [rigor, setRigor] = useState<'standard' | 'rigorous' | 'exhaustive'>('standard');
   const [focus, setFocus] = useState('');
   const [running, setRunning] = useState(false);
+  //  W3314 (AP-15) - the run's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
+  const stopRun = () => { stopRef.current?.abort(); stopRef.current = null; setRunning(false); };
   const [events, setEvents] = useState<IntelEvent[]>([]);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -66,10 +69,13 @@ export const IntelligenceLab: React.FC = () => {
     const url = `/api/v1/intelligence/${mode}`;
     const body = { challenge: input, domain, rigor, focus };
 
-    await streamPost<IntelEvent>(url, body,
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    await aguiPost<IntelEvent>(url, body,
       ev => setEvents(prev => [...prev, ev]),
       () => setRunning(false),
       e => { setError(e); setRunning(false); },
+      { signal: ctl.signal },
     );
   };
 
@@ -239,6 +245,12 @@ export const IntelligenceLab: React.FC = () => {
             {running ? <Loader2 size={16} className="animate-spin" /> : <Brain size={16} />}
             {running ? 'Running Intelligence Pipeline...' : `Run ${isBDP ? 'BDP' : 'SPI'} Engine`}
           </Button>
+          {running && (
+            <Button type="button" onClick={stopRun} aria-label="Stop the run"
+                    className="flex items-center gap-2 bg-surface text-ink border border-subtle">
+              <Square size={14} fill="currentColor" /> Stop
+            </Button>
+          )}
           {error && (
             <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}

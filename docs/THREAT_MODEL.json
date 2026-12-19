@@ -532,11 +532,14 @@
    "controls": [
     "agentic_core/science/egress.py (SCHOLARLY_RETRIEVAL off; PERMITTED_USE admission)",
     "agentic_core/religious_domain/rendering_fetch.py (the Owner's command; terms current)",
+    "agentic_core/religious_domain/worship/hisn_fetch.py (G65: through agentic_core/science/egress.py fetch_source, the source-fetch lane, SOURCE_FETCH off, admission false; worker or server only; one entry by reference; the key never kept)",
+    "scripts/hisn_select.py (G65 rider: through the same fetch_source; development worker only, the topic list once and one request per daily-essentials topic, references only written, its text never kept; review 2: each operation of the source held to its own day's cap by the gate)",
     "agentic_core/ai/data_class.py (preflight)"
    ],
    "guards": [
     "test_w2304_",
-    "test_w1957b_"
+    "test_w1957b_",
+    "test_g65_fetch_"
    ],
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
@@ -1085,6 +1088,53 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "agent-commerce",
+   "from": "a person, an internal agent, a review account, or a listed peer's inbound webhook",
+   "to": "the Agentic Commerce facade over the marketplace's purchase (virtual WST, synthetic) and AP2 mandates in simulation",
+   "crosses": "a checkout session and its completion with a person's exact approval; a refund (HIGH); a dispute; a signed inbound event; an SD-JWT mandate chain",
+   "threats": [
+    "an agent or a review account moving money",
+    "real money reached by a setting",
+    "a price or a mandate wider than what a person approved",
+    "a refund above the order, or a dispute moving money",
+    "a replayed or forged webhook",
+    "a forged or replayed mandate, or a real trust root"
+   ],
+   "controls": [
+    "agentic_core/interop/commerce/checkout.py (prepare by an agent, complete by a person with an exact approval; idempotency)",
+    "agentic_core/interop/commerce/modes.py (real refused; XWS and XTS; the one float conversion)",
+    "agentic_core/api/marketplace.py (purchase(): the one purchase sequence; the approved amount checked inside the lock)",
+    "agentic_core/auth/core.py (REVIEWER_REFUSED: every write under interop/commerce and interop/ap2)",
+    "scripts/reviewer_money_census.py (a write route there neither on the floor nor declared read-only fails)",
+    "agentic_core/interop/commerce/refunds.py (commerce.refund, HIGH; never above the captured amount)",
+    "agentic_core/interop/commerce/disputes.py (records and states only; no money)",
+    "agentic_core/interop/commerce/webhooks.py (inbound only, off; signed, 5-minute window, a replay refused)",
+    "agentic_core/interop/commerce/feed.py (one entity's own listings, from an allow-list of fields)",
+    "agentic_core/interop/ap2/ (sdjwt.py, trust.py, mandates.py, closer.py)"
+   ],
+   "guards": [
+    "test_w3325_",
+    "test_w3326_",
+    "test_w3328_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G35 (AP-26, AP-27, AP-29)",
+    "legs": [
+     "PROTO-55",
+     "PROTO-56",
+     "PROTO-57",
+     "PROTO-58",
+     "PROTO-59",
+     "PROTO-60",
+     "PROTO-61"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API6 Unrestricted Access to Sensitive Business Flows"
    ]
   }
  ]

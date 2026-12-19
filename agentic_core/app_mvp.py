@@ -832,6 +832,20 @@ app.include_router(access_grants_api.router, dependencies=[_Depends(_get_current
 #  Only the card's read is here: the protocol listener is its own app, never mounted in this one (W3302)
 from agentic_core.api import agent_card as agent_card_api
 app.include_router(agent_card_api.router, dependencies=[_Depends(_get_current_user)])
+#  W3313 (merged round G21; P17.14) - a person's own AG-UI runs: read again from Last-Event-ID, stopped, re-checked
+#  after an interrupt (a person's decision only). Each route answers the caller's own run log only; the remote AG-UI
+#  endpoint is the separate listener's, never mounted here
+from agentic_core.api import agui as agui_api
+app.include_router(agui_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W3325, W3326, W3328 (merged round G35; P17.25, P17.26, P17.28) - the Agentic Commerce facade (checkout, orders,
+#  refunds, disputes, the entity's feed) and the trusted surface's AP2 signing route, inside this instance only: an agent
+#  prepares, a person completes with an exact approval; virtual WST or synthetic; real money refused; every POST on the
+#  reviewer's floor (scripts/reviewer_money_census.py)
+from agentic_core.api import agent_commerce as agent_commerce_api
+app.include_router(agent_commerce_api.router, dependencies=[_Depends(_get_current_user)])
+from agentic_core.api import ap2_surface as ap2_surface_api
+app.include_router(ap2_surface_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 

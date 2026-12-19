@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Bot, User, ThumbsUp, ThumbsDown, MoreHorizontal, X, WifiOff, RefreshCw, ChevronLeft, FolderPlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { provenanceBadge } from '../lib/api';
-import { refusalOf } from '../lib/stream';   // W1024 - a refused answer, said by its status and reason
+import { refusalOf } from '../lib/agui';   // W1024 - a refused answer, said by its status and reason
 import { RichText } from '../components/RichText';   // W1238 - a reply is shown as formatted text, not raw markdown
 
 // W451 (P1.3) — the CEO answers from the owned fabric, grounded in the Board + living plan; the pill

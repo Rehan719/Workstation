@@ -29,6 +29,10 @@ What merged round G26 adds (W3306, W3307; AP-07, AP-08):
   a2a/             A2A 1.0: the core types and both bindings (JSON-RPC, HTTP+JSON), the internal Agent Card, and the
                    A2A server on the listener (A2A_LISTEN off), where a peer only proposes: each task waits for a
                    person's root delegation bound to its digest (a2a/__init__.py lists the files).
+What merged round G21 adds (W3313, W3314, W3317; AP-14, AP-15, AP-18):
+  agui/            AG-UI 1.0: the events, the per-owner run log with Last-Event-ID replay, the one adapter every
+                   streaming route answers through, interrupts a person decides (W2111 agui.interrupt), and the remote
+                   endpoint on the listener (AGUI_LISTEN off, loopback only) (agui/__init__.py lists the files).
 
 Standing rules (FABLE, Phase 17): nothing here connects outward; nothing approves anything (a peer's scope is a
 ceiling, never a standing permission: each act is a person's exact approval, once, for at most 24 hours, decision

@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { useIdentity } from '../../lib/useIdentity';
 import { asClause, errorMessage } from '../../lib/api';
-import { refusalOf } from '../../lib/stream';
+import { refusalOf } from '../../lib/agui';
 
 type Exp = { id: string; kind?: string; hypothesis?: string; runs: number };
 type Arm = { values: Record<string, { value: number | string; units?: string }>; hard: Record<string, string>;

@@ -4007,18 +4007,20 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3313_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P17.15",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3314",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3314_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.16",
@@ -4027,17 +4029,18 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.17",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3317",
    "guards": [
     "test_w2111_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3317_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.18",
@@ -4084,7 +4087,7 @@
     "test_w3000_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.23",
@@ -4100,22 +4103,24 @@
   {
    "id": "P17.25",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3325",
    "guards": [
     "test_w2111_",
     "test_w3200_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3325_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.26",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3326",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3326_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.27",
@@ -4130,12 +4135,13 @@
   {
    "id": "P17.28",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3328",
    "guards": [
     "test_w3200_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3328_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.29",
@@ -4145,7 +4151,7 @@
     "test_w2111_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.30",
@@ -4154,7 +4160,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P17.31",
@@ -4262,7 +4268,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.43",
@@ -4738,7 +4744,7 @@
   },
   {
    "id": "marketplace",
-   "routes": 8,
+   "routes": 19,
    "pages": 1
   },
   {
@@ -4758,7 +4764,7 @@
   },
   {
    "id": "platform",
-   "routes": 41,
+   "routes": 44,
    "pages": 23
   },
   {
@@ -4798,7 +4804,7 @@
   }
  ],
  "census": {
-  "routes": 1111,
+  "routes": 1125,
   "pages": 71,
   "capability_kinds": {
    "check": 2,
@@ -4818,10 +4824,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1111,
-   "route_group": 131,
+   "route": 1125,
+   "route_group": 134,
    "step": 29,
-   "store": 250,
+   "store": 257,
    "volume": 1
   }
  },
@@ -4829,14 +4835,14 @@
   "docs/PERMITTED_USE.json": {
    "changed_by": "a value",
    "quotes_from": "a value",
-   "rows": 16,
+   "rows": 17,
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 30,
+   "boundaries": 31,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 10
@@ -4848,8 +4854,9 @@
   }
  },
  "retention": {
-  "rows": 250,
+  "rows": 257,
   "erasure_hooks": [
+   "agui_runs",
    "child_facts.json",
    "commissions.json",
    "economy_funding",
@@ -5346,7 +5353,9 @@
   },
   {
    "slice": "marketplace",
-   "requirements": [],
+   "requirements": [
+    "P17.25"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"

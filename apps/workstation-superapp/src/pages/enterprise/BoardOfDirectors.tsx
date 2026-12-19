@@ -1,5 +1,5 @@
 import { provenanceMapBadge, apiJson, errorMessage } from '../../lib/api';
-import { refusalOf } from '../../lib/stream';   // W1025 - a refused instruction by its reason
+import { refusalOf } from '../../lib/agui';   // W1025 - a refused instruction by its reason
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14)
 import { getPrefs } from '../../lib/userPrefs';
 import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes

@@ -330,6 +330,11 @@ PROCESS_MEMORY = {
                                                     "open room"),
     "agentic_core/live/rooms.py:ICE_SERVERS": _pm(False, "always empty: no STUN or TURN server is given to a browser "
                                                          "(W2213, MQ15); no person's data"),
+    #  W3313 (merged round G21; P17.14) - the AG-UI runs this process is producing: run id -> its task, owner folder
+    #  (a digest, never an account id) and reader count; what a run streams is kept in its owner's log on disk only
+    "agentic_core/interop/agui/adapter.py:_LIVE": _pm(False, "per owner (W3313): each live run's id, its producing "
+                                                             "task, its owner's log folder (a digest of the account "
+                                                             "id) and how many readers it has; " + _COUNTS),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "

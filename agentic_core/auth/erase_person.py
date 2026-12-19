@@ -176,6 +176,11 @@ HOOKS = {
     "child_facts.json": ("a child's facts, limits and theme (child_facts.json) taken out whole, and every one-time code "
                          "issued for the child or by the guardian (child_codes.json) with the guardian's count of "
                          "codes issued (G47)", "the account's id", "agentic_core.auth.child_accounts:erase_hook"),
+    #  merged round G21 (W3313, AP-14; P17.14; S-13 of the design's critique): the AG-UI run logs hold streamed text,
+    #  a care or a children's page's answer included, so they join the walk as a row of this table
+    "agui_runs": ("the person's AG-UI run logs (data/agui/<their folder>/, a digest of their account id names it): the "
+                  "folder removed whole, its runs being theirs alone; no entity is touched (W3313, G21)",
+                  "the account's id", "agentic_core.interop.agui.log:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

@@ -1,10 +1,10 @@
-import { streamPost } from '../../lib/stream';   // W1008 - one reader of a streamed answer
+import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, Button } from '@workstation/ui';
 import {
   Sparkles, Loader2, AlertCircle,
   ChevronDown, ChevronUp, Brain, Eye, Layers,
-  Code2, BookOpen, FlaskConical, Briefcase, Network,
+  Code2, BookOpen, FlaskConical, Briefcase, Network, Square,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../../components/StageOutcome';
 import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
@@ -35,7 +35,7 @@ interface NexusEvent {
   };
 }
 
-//  W1008 - the stream reader is lib/stream.ts, one for the five pages that each carried a copy
+//  W1008 - the stream reader is one for the five pages that each carried a copy: lib/agui.ts from W3314
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -102,6 +102,9 @@ export const SynthesisNexus: React.FC = () => {
   const [domain, setDomain] = useState('enterprise');
   const [activity, setActivity] = useState('auto');
   const [running, setRunning] = useState(false);
+  //  W3314 (AP-15) - the run's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
+  const stopRun = () => { stopRef.current?.abort(); stopRef.current = null; setRunning(false); };
   const [events, setEvents] = useState<NexusEvent[]>([]);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -118,12 +121,15 @@ export const SynthesisNexus: React.FC = () => {
     setError('');
     setExpanded(null);
 
-    await streamPost<NexusEvent>(
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    await aguiPost<NexusEvent>(
       '/api/v1/intelligence/nexus',
       { challenge, domain, activity },
       ev => setEvents(prev => [...prev, ev]),
       () => setRunning(false),
       e => { setError(e); setRunning(false); },
+      { signal: ctl.signal },
     );
   };
 
@@ -312,6 +318,12 @@ export const SynthesisNexus: React.FC = () => {
               : <Sparkles size={16} />}
             {running ? 'Nexus Running...' : 'Activate Synthesis Nexus'}
           </Button>
+          {running && (
+            <Button type="button" onClick={stopRun} aria-label="Stop the run"
+                    className="flex items-center gap-2 bg-surface text-ink border border-subtle">
+              <Square size={14} fill="currentColor" /> Stop
+            </Button>
+          )}
           {error && (
             <p className="text-danger text-xs font-bold flex items-center gap-2">
               <AlertCircle size={14} /> {error}

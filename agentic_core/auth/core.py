@@ -633,6 +633,21 @@ REVIEWER_REFUSED = (
         ("POST", "/api/v1/qep/admin/accounts/{username}/second-factor/reset"),
         ("POST", "/api/v1/qep/admin/settings"),
     )),
+    #  W3325, W3326, W3328 (merged round G35; B-5) - AGENT COMMERCE: every money-moving P17 route, and every other write
+    #  under /api/v1/interop/commerce and /api/v1/interop/ap2. A review account never pays, refunds, disputes or signs a
+    #  payment mandate (virtual WST or synthetic); scripts/reviewer_money_census.py fails when a POST, PUT or DELETE there
+    #  is neither here nor declared read-only (the routers' READ_ONLY)
+    ("take part in agent commerce (a checkout made, changed, completed or cancelled, a refund, a dispute, or an AP2 "
+     "payment mandate signed), in virtual WST or synthetic money", (
+        ("POST", "/api/v1/interop/commerce/checkout_sessions"),
+        ("POST", "/api/v1/interop/commerce/checkout_sessions/{checkout_session_id}"),
+        ("POST", "/api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/complete"),
+        ("POST", "/api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/cancel"),
+        ("POST", "/api/v1/interop/commerce/orders/{order_id}/refunds"),
+        ("POST", "/api/v1/interop/commerce/disputes"),
+        ("POST", "/api/v1/interop/commerce/disputes/{dispute_id}/state"),
+        ("POST", "/api/v1/interop/ap2/mandates/sign"),
+    )),
 )
 _REVIEWER_REFUSED_AT = {(m, p): what for what, routes in REVIEWER_REFUSED for m, p in routes}
 #  review 1 - W1671's single-use set-password link (invite.LINK_FIELD), taken off the record at a revocation

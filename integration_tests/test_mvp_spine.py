@@ -43269,11 +43269,16 @@ def test_w594_the_owners_rulings_of_2026_10_05b_hold_in_code_and_in_canon(client
               if r.get("owner_gated") or str(r.get("slot") or "") == "OWNER"]
     _open_gated = [r["id"] for r in _gated if r.get("status") == "open"]
     _closed_gated = [r["id"] for r in _gated if r.get("status") != "open"]
-    _missing594 = [i for i in _open_gated if i not in _still]
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): a row is on the list by its whole id, not as text inside another id - the
+    #  open FU-2883 held the closed FU-288 as a substring and read it as still asked (and an open row could have been
+    #  "listed" inside a longer id)
+    import re as _re594
+    _on594 = lambda i, text: _re594.search(_re594.escape(i) + r"(?!\d)", text) is not None      # noqa: E731
+    _missing594 = [i for i in _open_gated if not _on594(i, _still)]
     assert _missing594 == [], (
         "an owner-gated row is OPEN in the register and absent from the plan's open-decisions list, so the "
         "Owner is never asked for a decision the register is waiting on", _missing594)
-    _stale594 = [i for i in _closed_gated if i in _still]
+    _stale594 = [i for i in _closed_gated if _on594(i, _still)]
     assert _stale594 == [], (
         "the list still asks the Owner about a row that has been RULED and closed - which is how a ruling "
         "gets quietly undone, and is exactly what W594 found this list doing for thirty-odd rounds",
@@ -70891,7 +70896,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (merged round G43, W2809, W2814 and W2821a): the regulatory register's check and
                     #  the Owner briefing refuse a register with no row, and the staleness map a call naming no file
                     #  ("examined nothing", exit 2)
-                    "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py"]
+                    "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py",
+                    #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
+                    #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
+                    "scripts/reviewer_money_census.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -70991,7 +70999,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  check exits 1 on a file that is not its record or a case with no result, and run records nothing while the
         #  SDK's environment is pending
         "scripts/a2a_conformance.py": "renders and checks docs/A2A_CONFORMANCE.json (check exits 1 on a file that is "
-                                      "not its record or a case with no result or reason)"}
+                                      "not its record or a case with no result or reason)",
+        #  CHANGED ON PURPOSE (G65 rider, 2026-12-18): the Owner's one-off selector, not a census; it refuses (exit 2,
+        #  nothing written) a list of topics that does not name all 132, and prints counts only
+        "scripts/hisn_select.py": "chooses the kept selection of Hisn al-Muslim by the Owner's criteria on the "
+                                  "development worker (exits 2, writing nothing, on a topic list it cannot read whole)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -82943,13 +82955,20 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-12, W2406, merged round G12): lib/layoutMemory.ts names three silences, each a catch
     #  holding only it: with browser storage refused, no other sign-in's layout can be removed, none is kept, and no
     #  kept one is there to reset (43 -> 46, 48 -> 51)
-    assert len(in_catch) == 46, (len(in_catch), sorted({f for f, _ in in_catch}))
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314): the three stream readers' silences on a frame that is not
+    #  JSON (lib/stream.ts, the Factory, the Digital Reactor) are gone: lib/agui.ts says such a frame as an error event
+    #  (ACCEPT P17.15 (3)), and names two silences of its own, each .catch(silenceIsRight(...)): a stop the server did
+    #  not take and a read already ended (46 -> 43, 51 -> 50; frames 6 -> 3)
+    #  CHANGED ON PURPOSE (2026-12-18, landing of G21): lib/agui.ts names one more, a .catch(silenceIsRight(...)): a
+    #  stop pressed before RUN_STARTED named the run reads on only for that name, and that read cut by the stop itself
+    #  has nothing for the page (50 -> 51)
+    assert len(in_catch) == 43, (len(in_catch), sorted({f for f, _ in in_catch}))
     assert len(named) == 51 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
     seen = {k: sum(1 for _, w in in_catch if v in w) for k, v in kinds.items()}
-    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 6}, seen
+    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 3}, seen
     #  each file that names a silence imports the helper from the one place it is defined
     for rel in {f for f, _ in in_catch}:
         t = (src / rel).read_text(encoding="utf-8")
@@ -85794,24 +85813,29 @@ def test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachabl
 
     root = pathlib.Path(__file__).resolve().parents[1]
     src = root / "apps/workstation-superapp/src"
-    reader = _code_only((src / "lib/stream.ts").read_text(encoding="utf-8"))
-    assert "export async function streamPost<E>(" in reader
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314): the one reader is lib/agui.ts's aguiPost (the AG-UI
+    #  client: resume, dedupe, stop, a frame it cannot read said); lib/stream.ts re-exports it for one round (AP-16)
+    reader = _code_only((src / "lib/agui.ts").read_text(encoding="utf-8"))
+    assert "export async function aguiPost<E>(" in reader
+    assert "return aguiPost<E>(url, body, onChunk, onDone, onError);" in (src / "lib/stream.ts").read_text(
+        encoding="utf-8")
     #  W1009 - the refusal is one sentence, refusalOf, which the pages that keep their own reader say too
     assert "if (!res.ok) { onError(await refusalOf(res)); return; }" in reader
     assert "return `Failed (HTTP ${res.status}): ${axiosDetail({ response: { data: d } }, 'no reason given')}`;" in reader
-    assert "onError('The server answered without a stream, so nothing ran here.');" in reader
+    assert "export const NO_STREAM = 'The server answered without a stream, so nothing ran here.';" in reader
+    assert "if (!res.body) { onError(NO_STREAM); return; }" in reader
     assert "onError(errorMessage(e));" in reader and "e?.message ?? String(e)" not in reader
     #  one reader: no page defines its own, and the five that stream import the one, naming the events they read
     defining = [f.relative_to(src).as_posix() for f in src.rglob("*.tsx")
-                if re.search(r"^async function streamPost\(", f.read_text(encoding="utf-8"), re.M)]
+                if re.search(r"^async function (streamPost|aguiPost)\(", f.read_text(encoding="utf-8"), re.M)]
     assert defining == [], defining
-    for rel, imp, event in (("pages/IntelligenceLab.tsx", "'../lib/stream'", "IntelEvent"),
-                            ("pages/developers/DesignDevEngine.tsx", "'../../lib/stream'", "DDEvent"),
-                            ("pages/synthesis/AuthorshipEngine.tsx", "'../../lib/stream'", "APEvent"),
-                            ("pages/synthesis/SynthesisNexus.tsx", "'../../lib/stream'", "NexusEvent"),
-                            ("pages/enterprise/VSBSpawnStudio.tsx", "'../../lib/stream'", "SpawnEvent")):
+    for rel, imp, event in (("pages/IntelligenceLab.tsx", "'../lib/agui'", "IntelEvent"),
+                            ("pages/developers/DesignDevEngine.tsx", "'../../lib/agui'", "DDEvent"),
+                            ("pages/synthesis/AuthorshipEngine.tsx", "'../../lib/agui'", "APEvent"),
+                            ("pages/synthesis/SynthesisNexus.tsx", "'../../lib/agui'", "NexusEvent"),
+                            ("pages/enterprise/VSBSpawnStudio.tsx", "'../../lib/agui'", "SpawnEvent")):
         page = (src / rel).read_text(encoding="utf-8")
-        assert f"import {{ streamPost }} from {imp};" in page and f"await streamPost<{event}>(" in page, rel
+        assert f"import {{ aguiPost }} from {imp};" in page and f"await aguiPost<{event}>(" in page, rel
     t = (src / "pages/IntelligenceLab.test.tsx").read_text(encoding="utf-8")
     assert "import { IntelligenceLab } from './IntelligenceLab';" in t and "new ReadableStream(" in t
     fx = json.loads((src / "pages/IntelligenceLab.fixture.json").read_text(encoding="utf-8"))
@@ -85836,15 +85860,19 @@ def test_w1009_fu399_the_factory_and_the_reactor_say_a_refused_run_s_reason_in_t
 
     root = pathlib.Path(__file__).resolve().parents[1]
     src = root / "apps/workstation-superapp/src"
-    reader = _code_only((src / "lib/stream.ts").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314): the Factory and the Reactor read through lib/agui.ts's
+    #  aguiPost (its AbortSignal is their stop), which says a refusal in refusalOf's sentence and an unreachable
+    #  server as one (errorMessage); each page shows the client's sentence after "[ERROR]"
+    reader = _code_only((src / "lib/agui.ts").read_text(encoding="utf-8"))
     assert "export async function refusalOf(res: Response): Promise<string> {" in reader
-    for name, said in (("Factory", "updateLine(id, { status: 'error', output: `[ERROR] ${await refusalOf(response)}` }); return;"),
-                       ("DigitalReactor", "appendLog(`[ERROR] ${await refusalOf(response)}`); return;")):
+    assert "if (!res.ok) { onError(await refusalOf(res)); return; }" in reader and "onError(errorMessage(e));" in reader
+    for name, said in (("Factory", "const failed = (said: string) => updateLine(id, { status: 'error', output: accumulated ? `${accumulated}\\n\\n[ERROR] ${said}` : `[ERROR] ${said}` });"),
+                       ("DigitalReactor", "e => appendLog(`[ERROR] ${e}`),")):
         rel = f"pages/developers/{name}"
         code = _code_only((src / f"{rel}.tsx").read_text(encoding="utf-8"))
-        assert "import { refusalOf } from '../../lib/stream';" in code and said in code, name
+        assert "import { aguiPost } from '../../lib/agui';" in code and said in code, name
         assert "throw new Error(`HTTP ${response.status}`)" not in code and "${err.message}" not in code, name
-        assert "${errorMessage(err)}" in code, (name, "an unreachable server is not said as one")
+        assert "getReader" not in code, (name, "a page reads a stream itself")
         t = (src / f"{rel}.test.tsx").read_text(encoding="utf-8")
         assert f"import {{ {name} }} from './{name}';" in t and "new ReadableStream(" in t, name
         fx = json.loads((src / f"{rel}.fixture.json").read_text(encoding="utf-8"))
@@ -86010,7 +86038,8 @@ def test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object(client):
     cockpit = _code_only((src / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8"))
     assert cockpit.count("${String((r.data as any)?.detail?.basis ?? bodyDetail(r.data, 'no reason given'))}`);") == 2
     hub = _code_only((src / "pages/projects/ProjectsHub.tsx").read_text(encoding="utf-8"))
-    assert "import { refusalOf } from '../../lib/stream';" in hub and "await response.json()" not in hub
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
+    assert "import { refusalOf } from '../../lib/agui';" in hub and "await response.json()" not in hub
 
     #  tree-wide: a whole `.detail` value turned into text as it came
     whole = re.compile(r"\.detail\b(?!\s*\??\.\w)(?!\s*\[)")
@@ -86877,7 +86906,8 @@ def test_w1024_fu399_the_ceo_chat_is_rendered_and_says_a_refusal_by_its_reason(c
     assert "const why = await refusalOf(response);" in block and "return;" in block, block
     assert "setAiStatus" not in block, "a refusal says the AI is offline"
     assert "throw new Error(`HTTP ${response.status}`)" not in chat
-    assert "import { refusalOf } from '../lib/stream';" in chat
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
+    assert "import { refusalOf } from '../lib/agui';" in chat
     assert "setSentiment" not in chat and "getAvatarColor" not in chat, "a colour is chosen from the person's words"
     assert '<Bot size={28} className="text-aura relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
     t = (src / "CEOChat.test.tsx").read_text(encoding="utf-8")
@@ -86937,7 +86967,8 @@ def test_w1025_a_refusal_is_said_by_its_reason_never_by_its_status_alone(client)
 
     #  a few of the seventeen, read where they are
     hist = _code_only((src / "lib/outputHistory.ts").read_text(encoding="utf-8"))
-    assert hist.count("await refusalOf(res)") == 3 and "import { refusalOf } from './stream';" in hist
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
+    assert hist.count("await refusalOf(res)") == 3 and "import { refusalOf } from './agui';" in hist
     gj = _code_only((src / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8"))
     assert gj.count("await refusalOf(res)") == 4, gj.count("await refusalOf(res)")
     spawn = _code_only((src / "pages/enterprise/VSBSpawnStudio.tsx").read_text(encoding="utf-8"))
@@ -119010,7 +119041,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1) 46 -> 51: a reviewer is refused the admin console's five acts
     #  here (a role, a suspension and its lifting, a second factor's reset, a platform setting); its reads are refused
     #  by the console itself (qep_admin.REVIEWER_READS_NOT), since a reviewer reads only its own
-    assert len(floor) == 51 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326, W3328; B-5) 51 -> 59: every write under
+    #  /api/v1/interop/commerce and /api/v1/interop/ap2 (a checkout made, changed, completed or cancelled, a refund, a
+    #  dispute and its moves, an AP2 mandate signed) is refused to a reviewer, held by scripts/reviewer_money_census.py
+    assert len(floor) == 59 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -119135,7 +119169,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     NOT_AN_ACCOUNTS_ROLE = {("agentic_core/reactor/religion/qep_flagship.py", "Learner"),   # a circle member's role
                             #  G07: a replay's model role (agentic_core/ai/transcript_client.ROLES), the client
                             #  that answers the loop; no account's role is read there and no route opens by it
-                            ("agentic_core/sandbox/replay.py", "live")}
+                            ("agentic_core/sandbox/replay.py", "live"),
+                            #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3317): an AG-UI message's role (the
+                            #  newest "user" message is the only one taken from a frontend); no account's role is read
+                            ("agentic_core/interop/agui/remote.py", "user")}
     compared, tested = set(), []
     for p in sorted((root / "agentic_core").rglob("*.py")):
         rel = p.relative_to(root).as_posix()
@@ -120963,9 +121000,12 @@ def test_w1683_the_owners_words_of_27_and_28_november_are_recorded_where_the_wor
         assert not re.search(r"\bFU-\d+\b", p), (k, "the paragraph names a row")
     written += [l70, l43] + list(paras.values())
     gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
-    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row is " \
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): by the whole id (FU-2883 is not FU-288), both ways
+    import re as _re1683
+    _on1683 = lambda i: _re1683.search(_re1683.escape(i) + r"(?!\d)", raw_still) is not None      # noqa: E731
+    assert [r["id"] for r in gated if r["status"] == "open" and not _on1683(r["id"])] == [], "an open owner row is " \
         "not on the list"
-    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+    assert [r["id"] for r in gated if r["status"] != "open" and _on1683(r["id"])] == [], "a closed owner row is " \
         "still on the list"
 
     #  3. FU-1942 in either state: before the chain's close step, or after it and its after-close step
@@ -128271,9 +128311,12 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
     assert still.index("(The consolidated report of your local session of 28 November") < at["07:30"] < at["10:55"] < (
         still.index("(Six that stood here were RULED on 2026-11-19")), "the paragraphs' order"
     gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
-    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row is " \
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): by the whole id (FU-2883 is not FU-288), both ways
+    import re as _re1696
+    _on1696 = lambda i: _re1696.search(_re1696.escape(i) + r"(?!\d)", raw_still) is not None      # noqa: E731
+    assert [r["id"] for r in gated if r["status"] == "open" and not _on1696(r["id"])] == [], "an open owner row is " \
         "not on the list"
-    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+    assert [r["id"] for r in gated if r["status"] != "open" and _on1696(r["id"])] == [], "a closed owner row is " \
         "still on the list"
 
     #  4. the local notes
@@ -132992,9 +133035,12 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
         assert still.count(says[0]) == 1, (head, "a dated line is under another entry too")
         written.append(e[first - 60:])
     gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
-    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row " \
+    #  CHANGED ON PURPOSE (G65, 2026-12-19): by the whole id (FU-2883 is not FU-288), both ways
+    import re as _re1740
+    _on1740 = lambda i: _re1740.search(_re1740.escape(i) + r"(?!\d)", raw_still) is not None      # noqa: E731
+    assert [r["id"] for r in gated if r["status"] == "open" and not _on1740(r["id"])] == [], "an open owner row " \
         "is not on the list"
-    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+    assert [r["id"] for r in gated if r["status"] != "open" and _on1740(r["id"])] == [], "a closed owner row is " \
         "still on the list"
 
     #  4. the local notes
@@ -133045,12 +133091,14 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3306-W3307 (merged round G26, 2026-12-13), ON PURPOSE: G26's entry (Phase 17's A2A) is above G19's, later too
     #  W3308-W3312 (merged round G32, 2026-12-18), ON PURPOSE: G32's entry (Phase 17's A2A client) is above G26's, later
     #  too
+    #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
                or "(W3016, W3018, W3019, W3117; merged round G39)" in h
                or "(W3306, W3307; merged round G26)" in h
                or "(W3308, W3309, W3312; merged round G32)" in h
+               or "(W3325, W3326, W3328; merged round G35)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -137702,6 +137750,14 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G46, P6.1 clause 2): outside sign-in refuses a tester's account (adults' own accounts only)
         "agentic_core/auth/outside_signin.py": "G46 (P6.1 clause 2) - an AI tester's or a tester-role account is never "
                                                "linked or signed in to by an outside provider; it reads to refuse",
+        #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3328): "synthetic" is a money MODE of the Agentic
+        #  Commerce facade and of AP2's simulation (fixture balances, XTS), never an account's tester field
+        "agentic_core/interop/commerce/modes.py": "G35 (W3325) - the synthetic money mode (XTS, fixture balances); no "
+                                                  "account's tester field is read",
+        "agentic_core/interop/commerce/checkout.py": "G35 (W3325) - a session's synthetic mode and its fixture prices; "
+                                                     "no account's tester field is read",
+        "agentic_core/interop/ap2/mandates.py": "G35 (W3328) - AP2 runs in the synthetic mode only (simulation); no "
+                                                "account's tester field is read",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -147326,6 +147382,45 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     #  CHANGED ON PURPOSE (2026-12-13, merged round G25: W2314, W2320, W2321): A's library collection and a note on A's
     #  span (made through the library module as A), A's dossier (assembled from A's own source as A), and A's record's
     #  export through the deliverables route (A's collection), each read, changed or taken as B; A's file's bytes held
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326): A's Agentic Commerce records - a synthetic
+    #  checkout session A prepared on A's entity (through the facade as A), and an order and a dispute of A's written
+    #  into the facade's store as its own writers write them - each read, changed, completed, refunded or moved as B;
+    #  the store's bytes held unchanged
+    def _g35_w1719_session():
+        from agentic_core.auth import core as _c35
+        from agentic_core.interop.commerce import checkout as _co35
+        lab = "account:" + full["a"] + "-id"
+        lid = "x-w1719-" + uuid.uuid4().hex[:8]
+        _co35.synthetic_fixture(merchant=ents()[0], listing_id=lid, price_minor=100, buyer=lab, balance_minor=1000)
+        return _co35.create(json.dumps({"mode": "synthetic", "merchant": ents()[0], "items": [{"id": lid,
+                                        "quantity": 1}], "idempotency_key": "w1719-" + uuid.uuid4().hex}),
+                            principal=_c35._get_user(full["a"]))["id"]
+
+    def _g35_w1719_order():
+        from agentic_core.interop.commerce import checkout as _co35
+        oid = "ord_w1719" + uuid.uuid4().hex[:16]
+        with _co35.lock():
+            d = _co35.read()
+            d["orders"][oid] = {"id": oid, "mode": "synthetic", "session_id": "cs_w1719", "merchant": ents()[0],
+                                "buyer": "account:" + full["a"] + "-id", "currency": "XTS", "line_items": [],
+                                "totals": [{"type": "total", "display_text": "Total (XTS)", "amount": 100}],
+                                "captured": 100, "refunded": 0, "status": "confirmed", "receipt_id": "syn_w1719",
+                                "ledger": "synthetic", "approval_id": None, "made_at": "2026-12-18T00:00:00Z"}
+            _co35.write(d)
+        return oid
+
+    def _g35_w1719_dispute():
+        from agentic_core.interop.commerce import checkout as _co35
+        oid = _g35_w1719_order()
+        did = "dp_w1719" + uuid.uuid4().hex[:16]
+        with _co35.lock():
+            d = _co35.read()
+            d["disputes"][did] = {"id": did, "mode": "synthetic", "order_id": oid, "merchant": ents()[0],
+                                  "buyer": "account:" + full["a"] + "-id", "state": "opened", "history": [],
+                                  "reason": f"w1719 made up {can}"}
+            _co35.write(d)
+        return did
+
     def _g25_w1719_collection():
         from agentic_core.science import library as _lb_g25
         return _lb_g25.create_collection(full["a"] + "-id", None, f"w1719 a made-up shelf {can}")["id"]
@@ -147362,6 +147457,17 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         full["a"], full["b"])) if hid == _in46.HOLD_ID else _was46(hid, user))
     BODIES["/api/v1/qep/institutions/{institution_id}/members"] = {"account": full["b"]}
     BODIES["/api/v1/qep/institutions/{institution_id}/circles"] = {"circle_id": "c-w1719-none"}
+
+    #  CHANGED ON PURPOSE (2026-12-18, review 2 of merged round G21, W3313): A's own AG-UI run, written into A's folder
+    #  of the run log (as adapter.start writes a route's run), ended, so its replay ends
+    from agentic_core.interop.agui import adapter as _ag21w1719
+
+    def _g21_w1719_run():
+        L, own = _ag21w1719.L, _ag21w1719.L.account_folder(full["a"] + "-id")
+        h = L.open_run(own, route="/api/v1/w1719", entity=None)
+        L.append(own, h["run_id"], "CUSTOM", name="ws.frame", value={"token": f"w1719 a made-up answer {can}"})
+        L.append(own, h["run_id"], "RUN_FINISHED", threadId=h["thread_id"], runId=h["run_id"])
+        return h["run_id"]
 
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
@@ -147594,6 +147700,20 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                       lambda i: digest(ci._path())),
         "institution_id": (lambda: _in46.make(f"w1719 a made-up institution {can}", full["a"], True)["id"],
                            lambda i: f"/api/v1/qep/institutions/{i}", lambda i: digest(_in46._path())),
+        #  CHANGED ON PURPOSE (2026-12-18, review 2 of merged round G21, W3313): A's own AG-UI run, kept in A's folder
+        #  (its canary in a frame), replayed, stopped and re-checked as B; A's log's bytes held unchanged
+        "agui_run_id": (_g21_w1719_run, lambda i: f"/api/v1/agui/runs/{i}/events",
+                        lambda i: digest(_ag21w1719.L._path(_ag21w1719.L.account_folder(full["a"] + "-id"), i))),
+        #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326): A's checkout session, order and dispute
+        "checkout_session_id": (_g35_w1719_session, lambda i: f"/api/v1/interop/commerce/checkout_sessions/{i}",
+                                lambda i: digest(__import__("agentic_core.interop.commerce.checkout",
+                                                            fromlist=["x"]).store_path())),
+        "order_id": (_g35_w1719_order, lambda i: f"/api/v1/interop/commerce/orders/{i}",
+                     lambda i: digest(__import__("agentic_core.interop.commerce.checkout",
+                                                 fromlist=["x"]).store_path())),
+        "dispute_id": (_g35_w1719_dispute, None,
+                       lambda i: digest(__import__("agentic_core.interop.commerce.checkout",
+                                                   fromlist=["x"]).store_path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))

@@ -10,7 +10,7 @@
 import React, { useEffect, useState } from 'react';
 import { useIdentity } from '../../lib/useIdentity';
 import { asClause, errorMessage } from '../../lib/api';
-import { refusalOf } from '../../lib/stream';
+import { refusalOf } from '../../lib/agui';
 
 type Latest = { run_id: string; passing?: number | null; denominator?: number | null; of?: number | null;
                 set_calibrated?: boolean | null; set_version?: { version?: number | string | null; digest?: string } | null };
