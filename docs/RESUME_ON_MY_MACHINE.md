@@ -630,6 +630,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     FILE --sha256 HEX --commit COMMIT --source-path PATH`, then `check`) and install the four SDK environments into
     their own worker sites, re-pinning each lock with `scripts/worker_lock.py`. Default if you say nothing: every
     schema stays pending and everything that needs one refuses.
+  - FU-2868 (G22, W3318): at a sitting, vendor A2UI 1.0's eleven schema files one by one (`python
+    scripts/protocol_register.py vendor A2UI FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH`, NAME
+    its name in agentic_core/interop/schemas/a2ui/1.0/, every file from one commit), then `check`. Default if you say
+    nothing: A2UI's schema stays pending; the surfaces keep to the catalogue's own rules.
+  - FU-2910 (G22, W3318): a2ui-agent-sdk 0.14.0 publishes no licence, so G22 removed its pin (and a2ui-a2a's, which
+    needs it), as you ruled on 18 December. Re-pin it at a sitting only if a release publishes a licence. Default if
+    you say nothing: no A2UI SDK is installed, and the hand-written stand-in is the only reader.
   - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.

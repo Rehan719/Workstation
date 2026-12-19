@@ -2,6 +2,18 @@
  "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows. G20 (W2507, W2508, W3006) adds the model pool and the dated register's module. G29 (W3007, W3020, W2509, W2510) adds the licence scope, the training-data gate, the lab's scenario map and the hardware record. W3000 (F1) adds the supply chain (the lock and manifest files, the image and CI builds) and the sandbox's own block files; an extensionless file name with no wildcard (Dockerfile) is matched in a body by its bare name too.",
  "paths": [
   {
+   "glob": "packages/ui/src/catalogue.ts",
+   "why": "the A2UI catalogue and the client's validator with its trusted-surface guard (merged round G22, P17.18): a loop that could edit it could let a surface draw an approval, payment or sign-in control"
+  },
+  {
+   "glob": "packages/ui/src/a2ui_rules.json",
+   "why": "the client's byte-for-byte copy of A2UI's one rules file (merged round G22, P17.18): the components, the forbidden props, the action registry and the trusted kinds"
+  },
+  {
+   "glob": "apps/workstation-superapp/src/components/a2ui/**",
+   "why": "the A2UI surface's page-drawn frame, its fixed band and its runtime check on trusted pages (merged round G22, P17.18)"
+  },
+  {
    "glob": "agentic_core/auth/**",
    "why": "who signs in, every role and the loop's principals (loop_principals.py)"
   },

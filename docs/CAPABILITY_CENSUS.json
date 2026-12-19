@@ -11649,6 +11649,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/a2ui/action",
+   "kind": "route",
+   "owner": "agentic_core.api.a2ui",
+   "sources": [
+    "agentic_core/api/a2ui.py#POST /api/v1/a2ui/action",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/a2ui/action",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/a2ui/surface",
+   "kind": "route",
+   "owner": "agentic_core.api.a2ui",
+   "sources": [
+    "agentic_core/api/a2ui.py#POST /api/v1/a2ui/surface",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/a2ui/surface",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/access-grants/break-glass",
    "kind": "route",
    "owner": "agentic_core.api.access_grants",
@@ -27342,6 +27376,35 @@
    }
   },
   {
+   "id": "page:/composed",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/ComposedViews.tsx",
+   "what": "ComposedViews",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/composed\" element={<ComposedViews />}>",
+    "apps/workstation-superapp/src/pages/ComposedViews.tsx#ComposedViews"
+   ],
+   "exists": true,
+   "reached": "page route /composed",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/a2ui.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
    "id": "page:/contribute",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/Contribute.tsx",
@@ -39054,7 +39117,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 376 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 378 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -39143,6 +39206,7 @@
     "apps/workstation-superapp/src/components/ValueView.test.tsx",
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
@@ -39244,6 +39308,7 @@
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
+    "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
@@ -48078,7 +48143,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 653 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 657 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -48242,6 +48307,8 @@
     "apps/workstation-superapp/src/components/WaitingPanel.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.tsx",
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarFace.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx",
@@ -48445,6 +48512,8 @@
     "apps/workstation-superapp/src/pages/CEOChat.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.tsx",
+    "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
+    "apps/workstation-superapp/src/pages/ComposedViews.tsx",
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
     "apps/workstation-superapp/src/pages/Contribute.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
@@ -49119,7 +49188,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 219 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 221 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49197,6 +49266,8 @@
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
+    "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
+    "apps/workstation-superapp/src/pages/ComposedViews.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.tsx",
@@ -51804,7 +51875,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 392 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 395 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51899,6 +51970,8 @@
     "apps/workstation-superapp/src/components/ValueView.test.tsx",
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
+    "apps/workstation-superapp/src/components/a2ui/catalogue.parity.test.ts",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
@@ -52011,6 +52084,7 @@
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
+    "apps/workstation-superapp/src/pages/ComposedViews.test.tsx",
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
@@ -53851,7 +53925,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 161 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 162 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53879,6 +53953,7 @@
     "agentic_core/ai/use_register.py",
     "agentic_core/api/_irreversible.py",
     "agentic_core/api/_review_misses.py",
+    "agentic_core/api/a2ui.py",
     "agentic_core/api/access_grants.py",
     "agentic_core/api/agent_card.py",
     "agentic_core/api/agent_commerce.py",
@@ -58439,14 +58514,14 @@
    "sources": [
     "docs/PROTOCOL_REGISTER.json#A2UI"
    ],
-   "exists": false,
+   "exists": true,
    "reached": "not reached",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status not_built: pinned; its rounds have not built it; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_CLIENT",
@@ -66941,6 +67016,37 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/a2ui.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.a2ui",
+   "what": "2 route path(s) whose handlers are written in agentic_core/api/a2ui.py",
+   "sources": [
+    "agentic_core/api/a2ui.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/interop/a2ui/compose.py",
+     "module:agentic_core/interop/a2ui/trusted.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/a2ui.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/access_grants.py",
    "kind": "route_group",
    "owner": "agentic_core.api.access_grants",
@@ -71124,6 +71230,7 @@
      "module:agentic_core/site_hosts.py",
      "route_group:agentic_core/ai/spend_ledger.py",
      "route_group:agentic_core/ai/use_register.py",
+     "route_group:agentic_core/api/a2ui.py",
      "route_group:agentic_core/api/access_grants.py",
      "route_group:agentic_core/api/agent_card.py",
      "route_group:agentic_core/api/agent_commerce.py",
@@ -74857,6 +74964,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/a2ui.py",
+    "is": "route_group:agentic_core/api/a2ui.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/interop/a2ui/compose.py",
+     "agentic_core/interop/a2ui/trusted.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/access_grants.py",
     "is": "route_group:agentic_core/api/access_grants.py",
     "imports": [
@@ -76897,6 +77015,7 @@
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/ai/use_register.py",
      "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/a2ui.py",
      "agentic_core/api/access_grants.py",
      "agentic_core/api/agent_card.py",
      "agentic_core/api/agent_commerce.py",
@@ -79257,6 +79376,54 @@
     "imports": [
      "agentic_core/interop/versions.py",
      "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2ui/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2ui/compose.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2ui/generate.py",
+     "agentic_core/interop/a2ui/trusted.py",
+     "agentic_core/interop/a2ui/validate.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2ui/generate.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/gateway.py",
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/a2ui/compose.py",
+     "agentic_core/interop/a2ui/trusted.py",
+     "agentic_core/interop/a2ui/validate.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2ui/trusted.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2ui/validate.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2ui/validate.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2ui/trusted.py",
+     "agentic_core/interop/versions.py"
     ],
     "stores": []
    },

@@ -4063,30 +4063,33 @@
   {
    "id": "P17.18",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3318",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3318_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P17.19",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3319",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3319_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.20",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3320",
    "guards": [
     "test_w2909_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3320_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.21",
@@ -4095,7 +4098,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P17.22",
@@ -4818,8 +4821,8 @@
   },
   {
    "id": "platform",
-   "routes": 46,
-   "pages": 23
+   "routes": 48,
+   "pages": 24
   },
   {
    "id": "projects-and-workspace",
@@ -4858,8 +4861,8 @@
   }
  ],
  "census": {
-  "routes": 1187,
-  "pages": 71,
+  "routes": 1189,
+  "pages": 72,
   "capability_kinds": {
    "check": 2,
    "domain": 108,
@@ -4873,13 +4876,13 @@
    "mcp_server_row": 9,
    "mcp_tool": 9,
    "outside_service": 2,
-   "page": 71,
+   "page": 72,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1187,
-   "route_group": 137,
+   "route": 1189,
+   "route_group": 138,
    "step": 29,
    "store": 263,
    "volume": 1

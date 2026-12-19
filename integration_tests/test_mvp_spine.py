@@ -51075,6 +51075,9 @@ def test_w651_every_gateway_call_says_what_the_person_wrote_or_is_named_as_havin
         ("transformation.py", "assess"): "composed from computed realisation figures",
         ("native_ai.py", "evaluate_model"): "the fixed probe set",
         ("native_ai.py", "_baseline_record"): "the pinned public and held-out case sets; no person typed a prompt",
+        #  CHANGED ON PURPOSE (merged round G22, W3320, 2026-12-19): A2UI generation's prompt is the catalogue, the
+        #  action registry's ids and the platform's own words for the page section; no person typed any of it
+        ("generate.py", "_ask"): "the A2UI catalogue, the registry's action ids and the platform's own words; no person typed a prompt",
         ("ceo_generate.py", "debug_creation"): "a posted blueprint object, not prose the person wrote",
         ("care_reviewer.py", "review"): "reviews an answer the tree gave, against the checklist and the register; "
                                          "no person typed it (W1100)",
@@ -71013,7 +71016,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
         #  the interface's dictionaries; --check exits 1 when docs/LOCALE_COVERAGE.json is not what they give
         "scripts/locale_coverage.py": "writes docs/LOCALE_COVERAGE.json from the interface's dictionaries (--check "
-                                      "exits 1 when it is stale)"}
+                                      "exits 1 when it is stale)",
+        #  CHANGED ON PURPOSE (merged round G22, W3318, 2026-12-19): a generator, not a census: it copies A2UI's one
+        #  rules file to the client and writes the parity fixture; its check exits 1 when either is not current
+        "scripts/a2ui_rules.py": "copies agentic_core/interop/a2ui/rules.json to packages/ui and writes the parity "
+                                 "fixture (check exits 1 when either is not current)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"

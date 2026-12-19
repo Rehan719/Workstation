@@ -856,6 +856,12 @@ app.include_router(agent_commerce_api.router, dependencies=[_Depends(_get_curren
 from agentic_core.api import ap2_surface as ap2_surface_api
 app.include_router(ap2_surface_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  Merged round G22 (W3318-W3320; P17.18-P17.20) - A2UI surfaces for the platform's own pages: the composition cascade
+#  (a page's link, a reviewed template, local generation through the gateway when asked, a composition, the static
+#  fallback), each surface validated with the trusted-surface guard; a button's action opens a page, nothing executes
+from agentic_core.api import a2ui as a2ui_api
+app.include_router(a2ui_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime

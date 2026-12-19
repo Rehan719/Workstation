@@ -319,7 +319,9 @@ def test_w3301_the_register_is_rows_of_the_one_capability_register_and_the_backb
     assert proto["protocol:MCP"]["exists"] is True and proto["protocol:A2A"]["exists"] is True
     #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3313-W3317): AG-UI is built and off (built_off), so its row
     #  exists; a namespace still not built (A2UI) does not
-    assert proto["protocol:AG_UI"]["exists"] is True and proto["protocol:A2UI"]["exists"] is False
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G22 W3318-W3320): A2UI is built and off (built_off), so its row
+    #  exists too
+    assert proto["protocol:AG_UI"]["exists"] is True and proto["protocol:A2UI"]["exists"] is True
     assert not (ROOT / "docs" / "PROTOCOL_COMPATIBILITY.json").exists()                # no second register
     # /backbone/register and /backbone/health compute `implemented` from the register: none built here
     assert V.implemented() == []

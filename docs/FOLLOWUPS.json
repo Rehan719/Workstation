@@ -44376,10 +44376,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3318",
       "note": "",
-      "slot_source": "W3301 charters P17.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.18 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "AP-19 built in merged round G22: rules.json (the one rules file) read by validate.py and, through its byte-for-byte copy, by packages/ui/src/catalogue.ts, with the parity fixture replayed through both; trusted.py's guard; A2UISurface.tsx's frame, band and runtime check; the shell marker on every trusted page. Every ACCEPT clause driven red by integration_tests/test_g22_a2ui.py (test_w3318_) and the vitest legs, with blinds. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2787",
@@ -44393,10 +44398,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3319",
       "note": "",
-      "slot_source": "W3301 charters P17.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.19 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "AP-20 built in merged round G22: compose.py's cascade (an existing page, a reviewed template, generation when asked, a composition, the static fallback); every catalogue component's legs: contrast on both themes (scripts/contrast_census.py's A2UI leg, docs/CONTRAST_CENSUS.json a2ui) and name, role, focus order, focus ring, target size 24x24 and RTL in A2UISurface.test.tsx; not assessed only for 1.1.1, 2.4.6 and 3.1.2, each named (compose.accessibility_evidence). Driven red by test_w3319_ with blinds. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2788",
@@ -44410,10 +44420,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3320",
       "note": "",
-      "slot_source": "W3301 charters P17.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.20 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "AP-21 built in merged round G22: generate.py through ai/gateway.governed on the local model only (prefer local; an answer served by any outside model refused whatever the switch says), listed in data_class.NEEDS_NO_CLASS (no person's material); one deterministic repair then the static fallback (a guard refusal is never repaired); P6.18's gate on every string; never on the children's, religion, care, law, education or trusted pages, a child's account or a kept entity. Driven red by test_w3320_ with blinds. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2789",
@@ -45925,11 +45940,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3318",
       "note": "",
       "slot_source": "the Owner's ruling of 2026-12-18 (item 5): the licence is checked when G22 (A2UI, P17.18-P17.20) is built, not at an Owner sitting",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G22 applied the Owner's ruling of 2026-12-18 (item 5): a2ui-agent-sdk 0.14.0's published licence was read on 2026-12-19 from the package index's record for 0.14.0, its wheel and its source archive: no licence field, no licence expression, no licence classifier and no licence file, so no licence is published. Its pin is removed from locks/worker/a2ui.txt, and a2ui-a2a 0.5.0's with it (Apache-2.0 on its record, but it requires a2ui-agent-sdk); the lock stays, pending, so the a2ui module is still refused in the product's process; docs/PROTOCOL_REGISTER.json's A2UI row names no SDK package. The product keeps its hand-written stand-in (agentic_core/interop/a2ui/). A re-pin, if a licence is ever published, is FU-2910 (the Owner's). Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2865",
@@ -45998,11 +46018,11 @@
         "scripts/protocol_register.py"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P17.18",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G22 (2026-12-19): the register now carries a release of several files: the A2UI row declares schema_release {folder agentic_core/interop/schemas/a2ui/1.0/, eleven files} and names none until each is read; `python scripts/protocol_register.py vendor A2UI FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` vendors one at the Owner's terminal with every single-file check (sha256, JSON, no model-name shape, 8 MB) plus the release's own (inside its folder, at most the declared count, one commit, no path twice); check lists it pending and schema() refuses it until it is whole. Left: the eleven names and files, vendored at a sitting (the Owner's act).",
       "slot_source": "the A2UI round (G22, P17.18-P17.20), which first reads A2UI's schema",
       "tier": 3
     },
@@ -46729,6 +46749,97 @@
         "round": "W1953",
         "file": "agentic_core/auth/teacher_vetting.py",
         "by": "W1909",
+        "on": "2026-12-19"
+      }
+    },
+    {
+      "id": "FU-2910",
+      "title": "a2ui-agent-sdk publishes no licence: re-pin it as the A2UI oracle only if its maintainers publish one",
+      "why": "On the Owner's ruling of 2026-12-18 (item 5) G22 read a2ui-agent-sdk 0.14.0's published licence (the package index's record, its wheel and its source archive, read 2026-12-19): no licence field, expression, classifier or file. Its pin was removed from locks/worker/a2ui.txt (and a2ui-a2a 0.5.0's, which requires it); the lock stays pending so the module stays refused in the product, and the hand-written stand-in is the only reader. ACCEPT: if a later release publishes a licence the register allows, the Owner installs it at a sitting into its own worker folder and scripts/worker_lock.py writes the lock; its licence is recorded in docs/PROTOCOL_REGISTER.json with where it was read; otherwise nothing.",
+      "source": "G22 (merged round, 2026-12-19: AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20)",
+      "found": "2026-12-19",
+      "files": [
+        "locks/worker/a2ui.txt"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's ruling of 2026-12-18 (item 5): a package with no published licence is not used; a re-pin is the Owner's act at a sitting",
+      "tier": 3
+    },
+    {
+      "id": "FU-2909",
+      "title": "A2UI's vendored-schema leg: once the Owner has vendored the 1.0 release, validate.py checks each surface against it as well",
+      "why": "G22 built A2UI's validator from the catalogue rules (narrower than the schema: this platform's components, props and limits) and a schema leg that reads the release's state from the register (validate.schema_leg; versions.release_state). The eleven files are pending the Owner's sitting (FU-2868), so no surface is checked against the published schema yet, and which file is the message root is not known until the release is read. ACCEPT: with the release whole, validate.py validates each surface against the release's message schema (jsonschema, offline, every reference resolved inside the release folder; nothing fetched); a surface the schema refuses is refused with the code schema; a guard plants one the catalogue rules pass and the schema refuses, and a blind drives it red.",
+      "source": "G22 (merged round, 2026-12-19: AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/interop/a2ui/validate.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the schema leg matters first where an outside party's A2UI arrives (AP-22, P17.21), and it waits for the Owner's vendoring (FU-2868)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3321",
+        "file": "agentic_core/interop/a2ui/validate.py",
+        "by": "W3318",
+        "on": "2026-12-19"
+      }
+    },
+    {
+      "id": "FU-2911",
+      "title": "An A2UI button only opens a page: an action that acts would go through the one admission order",
+      "why": "G22's action registry maps each A2UI action id to an ordinary page; POST /api/v1/a2ui/action answers the page and executes nothing (executes: false), and an action of a trusted kind is refused. No A2UI action performs an operation, so none is admitted through agentic_core/interop/admit.py. ACCEPT: before any A2UI action performs an operation (AP-22's delegated operations among them), it is admitted by interop/admit.py's order (ingress internal, the person as principal, the operation's clearance), with a guard that an unadmitted action is refused and a blind.",
+      "source": "G22 (merged round, 2026-12-19: AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/interop/a2ui/trusted.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the first A2UI action that would act is a peer's delegated operation (AP-22, P17.21)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3321",
+        "file": "agentic_core/interop/a2ui/trusted.py",
+        "by": "W3318",
+        "on": "2026-12-19"
+      }
+    },
+    {
+      "id": "FU-2912",
+      "title": "A2UI's catalogue draws fourteen of its sixteen components with native elements, not packages/ui primitives",
+      "why": "P17.18's statement (W3318, AP-19) maps each A2UI component to a packages/ui primitive. G22's rules named a primitive for each, but packages/ui exports only Button among them (and Card, which the surface does not use): Text, Heading, Image, List, Card, Row, Column, Tabs, Tab, TextField, CheckBox, Select, DateField and Divider are drawn in A2UISurface.tsx by native semantic elements with the design tokens, and Chart by the app's ChartFrame. Review 2 of G22 made the rules say so (each primitive is packages/ui:<Export>, app:<Component> or element:<name>, a guard holding each packages/ui name to an export the surface imports); the drawing itself is unchanged. ACCEPT: each catalogue component's primitive is packages/ui:<Export> (a primitive packages/ui exports, the surface drawing through it), with the guard in integration_tests/test_g22_a2ui.py holding every name to an export and a blind driven red; the vitest legs and the contrast census stay green.",
+      "source": "G22 review 2",
+      "found": "2026-12-19",
+      "files": [
+        "packages/ui/src/catalogue.ts",
+        "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "AP-22 (P17.21) is the next round over the A2UI catalogue and its surface",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3321",
+        "file": "packages/ui/src/catalogue.ts",
+        "by": "W3318",
         "on": "2026-12-19"
       }
     }

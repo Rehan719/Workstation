@@ -1,0 +1,25 @@
+{
+ "id": "help",
+ "about": "W3319 (AP-20): a reviewed template - getting around and getting help, in two tabs. No data, no person's words.",
+ "intents": ["help"],
+ "surface": {
+  "version": "1.0",
+  "surfaceId": "help",
+  "root": "card",
+  "components": [
+   {"id": "card", "component": "Card", "title": "Help", "children": ["tabs"]},
+   {"id": "tabs", "component": "Tabs", "children": ["t1", "t2"]},
+   {"id": "t1", "component": "Tab", "title": "Getting around", "children": ["t1text", "t1list"]},
+   {"id": "t1text", "component": "Text", "text": "Each area of the workstation has its own page in the menu."},
+   {"id": "t1list", "component": "List", "children": ["l1", "l2"]},
+   {"id": "l1", "component": "Text", "text": "My work gathers what is waiting for you."},
+   {"id": "l2", "component": "Text", "text": "Notifications say what changed since you last looked."},
+   {"id": "t2", "component": "Tab", "title": "Getting help", "children": ["t2text", "t2row"]},
+   {"id": "t2text", "component": "Text", "text": "Support answers questions; feedback tells the team what to improve."},
+   {"id": "t2row", "component": "Row", "gap": "small", "children": ["b1", "b2"]},
+   {"id": "b1", "component": "Button", "action": "open.support", "variant": "primary"},
+   {"id": "b2", "component": "Button", "action": "open.feedback", "variant": "secondary"}
+  ],
+  "dataModel": {}
+ }
+}

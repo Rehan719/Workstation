@@ -13,10 +13,10 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 266,
-  "rendered_test_files": 377,
-  "testids_declared": 2557,
-  "testids_exercised": 1840,
+  "pages": 268,
+  "rendered_test_files": 379,
+  "testids_declared": 2558,
+  "testids_exercised": 1841,
   "testids_not_exercised": 717,
   "testid_templates": 139,
   "testid_templates_exercised": 85
@@ -6521,6 +6521,16 @@
    "rendered_tests": 1,
    "testids": 12,
    "testids_exercised": 11
+  },
+  "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx": {
    "tests": 2,
@@ -22248,6 +22258,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "a2ui-fallback-why": {
+   "pages": [
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx"
+   ]
   },
   "account-ai-simulated": {
    "pages": [
