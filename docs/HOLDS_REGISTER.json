@@ -266,14 +266,18 @@
   {
    "id": "H17",
    "what": "the guardian link and parental insights",
-   "built_by": "P6.10",
-   "built": false,
-   "site": null,
+   "built_by": "P6.10; W1958 (the guardian link and consent record), W1920 and FU-2838 (merged round G47: the guardian's view, limits, theme and digest; the child's sign-in through its guardian)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/auth/child_accounts.py",
+    "check": "holds.is_open(\"H17\", user)",
+    "asked_by": "agentic_core/api/child_mode.py (GET /api/v1/child-mode/guardian/digest, GET /guardian/{child}/view, POST /guardian/{child}/portions, /limits, /theme, /code and /hand-over, through child_accounts._own_child), read by components/GuardianPanel.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "as H01",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "made-up children only",
+   "review_note": "made-up children only; the guardian sees its own children's facts only (portions it noted, minutes of each sitting), never a score, a rank or a comparison; limits and theme are the guardian's; the digest is in the app only, never emailed or pushed; a child signs in only through its guardian's device session or a one-time code its guardian issues (H24 asked for the child)",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -921,6 +925,40 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "institutions are made only by the Owner's command; a made-up institution for review; one institution's people read nothing of another's (the same 404 as for no institution); never a child's or a reviewer's account; nothing is deleted",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H56",
+   "what": "the MCP governance panel: the rows, the grants and the agreements as ids, counts and words",
+   "built_by": "P14.16; W2917 (MCP-B04, merged round G34)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/mcp/projections.py",
+    "check": "holds.is_open(\"H56\", viewer)",
+    "asked_by": "the one Centre page's MCP grants tab (merged round G41) reads projections.governance_panel"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the panel's page built and reviewed, the calls' outcome record (FU-2871) built, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "ids, counts and state words only: never a result's text, a percentage or a single score; read-only",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H57",
+   "what": "settings from what an adult states: themes, density, pacing, layout and navigation by a stated adult age band, role, skill and learning preference",
+   "built_by": "P6.2 clause 4; W1903 (merged round G47)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/stated_settings.py",
+    "check": "holds.is_open(\"H57\", user)",
+    "asked_by": "agentic_core/api/stated_settings.py (GET /api/v1/settings/stated/options, POST /api/v1/settings/stated/adapt), read by components/StatedSettings.tsx in pages/Settings.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the privacy notice says that settings are worked out only from what a person states and nothing is kept, an accessibility review of the five settings, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "adult age bands only, never a child's account; worked out only from the four stated fields, nothing inferred (X6) and nothing kept by the server; the person applies the settings on their own click",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

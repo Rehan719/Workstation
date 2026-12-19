@@ -39816,11 +39816,14 @@ def test_w579_p218b_the_split_is_gone_and_a_page_is_actually_rendered(client):
     assert _pkg579.get("scripts", {}).get("test"), (
         "there is no `npm test`, so the runner exists and the round has no command to run it with")
     #  vitest is pinned to the line this app's vite supports, and the reason is recorded in the config
-    assert _pkg579["devDependencies"]["vitest"].startswith("^2"), (
-        "vitest is no longer on the 2.x line. 5.x requires vite ^6 and this app is on vite 5, so an "
-        "upgrade here silently drags the BUILD along with it - if that is intended, the vite bump is the "
-        "change under review, not a side effect of a test runner",
-        _pkg579["devDependencies"]["vitest"])
+    #  (the Owner's ruling of 13 Dec 2026: vite 6.4 and vitest 3.2 for their advisories; vitest 4 and 5 fail tsc on
+    #  the test files unchanged, FU-2289)
+    assert _pkg579["devDependencies"]["vitest"].startswith("^3") and \
+        _pkg579["devDependencies"]["vite"].startswith("^6"), (
+        "vitest is no longer on the 3.x line, or vite on 6.x. vitest 4 and 5 type vi.fn() and the test "
+        "files' node imports differently, so tsc fails on them unchanged; an upgrade here silently drags "
+        "the BUILD along with it - if that is intended, it is the change under review, not a side effect "
+        "of a test runner", _pkg579["devDependencies"]["vitest"], _pkg579["devDependencies"]["vite"])
     _vcfg579 = (_app / "vite.config.js").read_text(encoding="utf-8", errors="replace")
     _vcode579 = _re579.sub(r"//[^\n]*", " ", _slash_star_restored(_re579.sub(r"/\*.*?\*/", " ", _slash_star_masked(_vcfg579), flags=_re579.S)))
     assert "environment: 'jsdom'" in _vcode579, (
@@ -63519,8 +63522,11 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  sign-in is: it takes the password step's short-lived step token and a code, and is how a token is then handed out
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): an institution's launch (W1922) is posted before an account is
     #  known; off (QEP_LAUNCH_ENABLED) and held (hold H19), it keeps only a used nonce's hash and signs no one in
-    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify", "/api/v1/auth/set-password",
-                             "/api/v1/auth/signup", "/api/v1/auth/token", "/api/v1/qep/launch"], public_writes
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): a child signs in with its guardian's one-time code
+    #  before any token is held; single-use, short-lived, bound to the child, counted per address, 404 with sign-in off
+    assert public_writes == ["/api/v1/auth/child-code", "/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify",
+                             "/api/v1/auth/set-password", "/api/v1/auth/signup", "/api/v1/auth/token",
+                             "/api/v1/qep/launch"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -64648,7 +64654,8 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     #  four since W1671: its set-password route is public on purpose (an invited person has no sign-in yet) and
     #  writes the account's password hash, under a single-use link
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): POST /api/v1/qep/launch (W1922), off and held
-    assert p["public_that_write"] == 6          # moved on purpose 2026-12-05: W1900 - the second step of signing in
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): POST /api/v1/auth/child-code, the child's sign-in
+    assert p["public_that_write"] == 7          # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -70979,7 +70986,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G13, W3301, 2026-12-13): the compatibility register's check and the Owner's
         #  vendoring at sitting (1); check exits 1 on a register not read whole and names every pending schema
         "scripts/protocol_register.py": "checks docs/PROTOCOL_REGISTER.json and vendors one schema at the Owner's "
-                                        "terminal (check exits 1 on a register not read whole)"}
+                                        "terminal (check exits 1 on a register not read whole)",
+        #  CHANGED ON PURPOSE (merged round G32, W3312, 2026-12-18): the A2A conformance record's renderer and check;
+        #  check exits 1 on a file that is not its record or a case with no result, and run records nothing while the
+        #  SDK's environment is pending
+        "scripts/a2a_conformance.py": "renders and checks docs/A2A_CONFORMANCE.json (check exits 1 on a file that is "
+                                      "not its record or a case with no result or reason)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -81457,11 +81469,30 @@ def test_w943_p521_every_childrens_tool_route_is_held_and_in_the_pack_and_memori
                                        "not mounted", sorted(mounted ^ set(described)))
     #  W1958 (2026-11-29) - child mode and the guardian's page (/api/v1/child-mode/) are not children's tools: each answers
     #  only a made-up child's review account (child_accounts.child_of asks H24) or that child's guardian
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47: FU-2838, W1920): the one route where a child signs in with its
+    #  guardian's one-time code (/api/v1/auth/child-code) is the other route that names children: it asks H24 for the
+    #  child (child_accounts.child_of_account) and the guardian's routes under /api/v1/child-mode/guardian ask H17; with
+    #  sign-in off every route of both answers 404 before anything is read
+    child_code = "/api/v1/auth/child-code"
     outside = [r.path for r in app.routes if isinstance(r, APIRoute) and "child" in r.path.lower()
-               and not r.path.startswith(prefix + "/") and not r.path.startswith("/api/v1/child-mode/")]
-    assert 'holds.is_open("H24", user)' in (__import__("pathlib").Path(__file__).resolve().parents[1]
-                                           / "agentic_core/auth/child_accounts.py").read_text(encoding="utf-8")
+               and not r.path.startswith(prefix + "/") and not r.path.startswith("/api/v1/child-mode/")
+               and r.path != child_code]
+    _ca_src = (__import__("pathlib").Path(__file__).resolve().parents[1]
+               / "agentic_core/auth/child_accounts.py").read_text(encoding="utf-8")
+    assert 'holds.is_open("H24", user)' in _ca_src and 'holds.is_open("H24", acct)' in _ca_src
+    assert 'holds.is_open("H17", user)' in _ca_src
     assert not outside, ("a route names children outside the one prefix the gate holds", outside)
+    g47 = sorted({(m, r.path) for r in app.routes if isinstance(r, APIRoute)
+                  for m in r.methods if r.path.startswith("/api/v1/child-mode/guardian/") or r.path == child_code})
+    assert len(g47) >= 11, g47
+    bodies = {"child-code": {"code": "AAAAAAAAAA"}, "portions": {"surah": 1, "from_ayah": 1, "to_ayah": 2},
+              "limits": {"sitting_minutes": 10}, "theme": {"theme": "light"}, "{feature}": {"on": False},
+              "keep-recordings": {"on": False}, "withdraw": {"display_name": "Made-up Child One"}}
+    for method, path in g47:
+        r = client.request(method, re.sub(r"\{[^}]+\}", "g47-someone", path),
+                           json=bodies.get(path.rsplit("/", 1)[-1]) if method == "POST" else None)
+        assert r.status_code == 404, ("G47: a child's or a guardian's route answers with sign-in off", method, path,
+                                      r.status_code)
 
     #  2. HELD, with the gate's own sentence, before anything is fetched
     fetched = []
@@ -82808,7 +82839,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     #  CHANGED ON PURPOSE (2026-12-05, after W2204): + Messages (the stream's refusal, read after res.ok is checked)
     #  CHANGED ON PURPOSE (2026-12-13, the fix of PR 482's CI): + ScienceLibrary (G25's upload: its refusal read after
     #  res.ok is checked, said through bodyDetail; it had ended in a catch that returned nothing)
-    assert len(users) == 22, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): + ChildCodeSignIn (the code's refusal, read after
+    #  res.ok is checked and said in the server's sentence)
+    assert len(users) == 23, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -119022,6 +119055,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/scholar-review/roster/{scholar_id}/retire"): "takes a scholar off the review roster",
         ("POST", "/api/v1/vbs/qms/defects/{defect_id}/close-source-retired"): "closes a defect whose source was retired",
         ("POST", "/api/v1/bto/configure"): "configures a product to order, not the platform",
+        #  CHANGED ON PURPOSE (2026-12-15, merged round G47, W1903): works out the caller's own settings from what they
+        #  state and keeps nothing; the caller applies them in their own browser
+        ("POST", "/api/v1/settings/stated/adapt"): "works out the caller's own settings from four stated answers; it "
+                                                   "writes nothing and changes no platform setting",
         ("POST", "/api/v1/organism/config/ai-suggest"): "asks for a suggestion and applies nothing",
         ("POST", "/api/v1/auth/api-key"): "the caller's own platform key, refused with the account at a revocation",
         ("DELETE", "/api/v1/auth/api-key/{key_id}"): "revokes one of the caller's own keys",
@@ -121643,6 +121680,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
         "backend": [("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                     ("Install dependencies (pip / requirements.txt + test deps)", "b3810807d945"),
                     ("Boot check", "96b0adb5ff74"),
+                    #  CHANGED ON PURPOSE (W3009 in CI, 2026-12-18): one step before the suite installs bubblewrap and
+                    #  lifts Ubuntu 24.04's AppArmor bar on unprivileged user namespaces, so test_w3009_snoop_ runs on
+                    #  Linux CI instead of skipping; every other step, and the job's limit, unchanged; Windows untouched
+                    ("Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)", "f62496d17b84"),
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
                     ("Integration suite (AI tests auto-skip without a key)", "32ddecfe5c7b"),
@@ -124062,7 +124103,10 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
                      if setters.search(c) or "'workstation_token'" in c or "'workstation_refresh'" in c)
     #  CHANGED ON PURPOSE (W1750, landed as W1712, 2026-11-28, review 1): lib/pageSignIn.ts names the token's key to
     #  READ it (the sign-in this page load acts for) and stores or removes nothing; test_w1750 holds it
-    assert holders == ["components/layout/Sidebar.tsx", "lib/auth.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): the guardian's hand-over stores the child's sign-in
+    #  the server handed out, at the guardian's own click, as the sign-in page stores one (setToken, setRefreshToken)
+    assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
+                       "lib/pageSignIn.ts", "lib/useIdentity.ts",
                        "pages/Login.tsx"], ("a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
         "lib/pageSignIn.ts"] and not setters.search(code["lib/pageSignIn.ts"]), "lib/pageSignIn.ts stores a token"
@@ -132999,11 +133043,14 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3303-W3305 (merged round G19, 2026-12-13), ON PURPOSE: G19's entry (Phase 17's peers) is above G13's, later too
     #  W3117 (merged round G39, 2026-12-13), ON PURPOSE: G39's entry (outside products offline) is above G13's, later too
     #  W3306-W3307 (merged round G26, 2026-12-13), ON PURPOSE: G26's entry (Phase 17's A2A) is above G19's, later too
+    #  W3308-W3312 (merged round G32, 2026-12-18), ON PURPOSE: G32's entry (Phase 17's A2A client) is above G26's, later
+    #  too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
                or "(W3016, W3018, W3019, W3117; merged round G39)" in h
                or "(W3306, W3307; merged round G26)" in h
+               or "(W3308, W3309, W3312; merged round G32)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -138311,6 +138358,22 @@ def _w1950_stores(client, monkeypatch, tmp_path, tag):
     return pw, names
 
 
+def _g47_child_signs_in(client, guardian_pw_or_headers, guardian: str, child: str):
+    """G47 (FU-2838, P6.19 clause 1), ON PURPOSE: a child has no password of its own and signs in only through its
+    guardian. This signs the guardian in (with its password, or the headers given), asks for a one-time code for its
+    child and the child signs in with it at the one route for codes. Returns that route's answer (the child's tokens)."""
+    if isinstance(guardian_pw_or_headers, dict):
+        gh = guardian_pw_or_headers
+    else:
+        t = client.post("/api/v1/auth/token", data={"username": guardian, "password": guardian_pw_or_headers})
+        assert t.status_code == 200, (guardian, t.status_code, t.text[:200])
+        gh = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    c = client.post(f"/api/v1/child-mode/guardian/{child}/code", headers=gh)
+    if c.status_code != 200:
+        return c
+    return client.post("/api/v1/auth/child-code", json={"code": c.json()["code"]})
+
+
 def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_the_public(client, monkeypatch,
                                                                                             tmp_path):
     """W1950 (P6.20; the Owner's ruling of 28 Nov 2026 ~22:20 UK): three Owner accounts - the admin unchanged, an adult
@@ -138408,7 +138471,12 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  (the Fitrah aid) is sited by the same round
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46, W1901): H55, an institution's own space (P6.1 clause 4), built
     #  and held as a gate (found by its id in test_g46_); H10 and H19 built and sited, H11's held answer sited
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 56)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-18, merged round G34, W2917): H56 (the placeholder H90, numbered at the landing), the MCP
+    #  governance panel (P14.16), built and held as a gate (found by its id in test_g34_federation.py)
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47: W1920, FU-2838, W1903): H17 (the guardian link and parental
+    #  insights) built and sited in child_accounts.py; H57 (settings from what an adult states), built
+    #  and held as a gate (found by its id in test_g47_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 58)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -138562,9 +138630,14 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  sign in every account through the real token route
     heads = {}
     for k in ("adm", "user", "view", "rev", "adult", "child", "radult"):
-        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian (a one-time code), never a password
+        t = (_g47_child_signs_in(client, pw, N["adult"], N["child"]) if k == "child" else
+             client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
         assert t.status_code == 200, (k, t.status_code, t.text[:200])
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    #  G47 (FU-2838), ON PURPOSE: the child's sign-in through its guardian's code asked H17 (for the guardian) and H24
+    #  (for the child), and each use was counted; L2 holds that no other account's request counts one after it
+    _uses47 = ra.uses_path().read_bytes() if ra.uses_path().exists() else None
 
     #  L2 - every other account sees the held tools as the gate's base logic says, and /me as before
     held = ap.children_tools_open()
@@ -138583,7 +138656,7 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
               {"username": adult["username"], "user_id": "another-id"},
               {"username": "admin", "role": "admin", "user_id": before_admin["user_id"]}):
         assert ap.review_account_opens(u) is False and holds.is_open("H01", u) is False, u
-    assert not ra.uses_path().exists()
+    assert (ra.uses_path().read_bytes() if ra.uses_path().exists() else None) == _uses47     # G47, ON PURPOSE
 
     #  L3 - the review accounts reach the held tools, each use counted
     for k in ("adult", "child", "radult"):
@@ -138619,7 +138692,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     uses = json.loads(ra.uses_path().read_text(encoding="utf-8"))
     mine = [u for u in uses.values() if u["hold"] == "H01"]
     assert sorted(u["account"] for u in mine) == sorted(N[k] for k in ("adult", "child", "radult")), mine
-    assert all(u["count"] >= 4 for u in mine) and len(uses) == len(mine)
+    #  G47 (FU-2838), ON PURPOSE: beside H01's, only the uses the child's sign-in through its guardian counted (H17, H24)
+    assert all(u["count"] >= 4 for u in mine) and len([u for u in uses.values() if u["hold"] not in ("H17", "H24")]
+                                                       ) == len(mine)
     me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]
     me_c = client.get("/api/v1/auth/me", headers=heads["child"]).json()["review_account"]
     assert (me_a["mode"], me_a["band"], me_c["mode"], me_c["band"]) == ("adult", holds.BAND, "child", holds.BAND)
@@ -138702,10 +138777,14 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  sentence; and a "made" line a kill -9 left (no store write, no "not-made" line) holds no name
     g2 = made(f"w1950-g2-{tag}", mode=ra.ADULT)
     c2 = made(f"w1950-c2b-{tag}", mode=ra.CHILD, guardian=g2["username"])
-    t = client.post("/api/v1/auth/token", data={"username": c2["username"], "password": pw})
+    t = _g47_child_signs_in(client, pw, g2["username"], c2["username"])     # G47 (FU-2838), ON PURPOSE: by a code
     assert t.status_code == 200, t.text[:200]
     h2 = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(held_routes[0], headers=h2).status_code == 200
+    #  G47 (FU-2838), ON PURPOSE: a code the guardian issued before its access was revoked, kept for the leg below
+    _gh47 = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={"username": g2["username"],
+                                                                                   "password": pw}).json()["access_token"]}
+    _code47 = client.post(f"/api/v1/child-mode/guardian/{c2['username']}/code", headers=_gh47).json()["code"]
     #  W1958 (2026-11-29) - child mode refuses the key route to a child (403), so the key is put in the store as the
     #  route writes one: the leg still holds that a child's key ends with its guardian's access
     assert client.post("/api/v1/auth/api-key", headers=h2).status_code == 403
@@ -138716,7 +138795,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                                                          "created_at": "2026-11-29T09:00:00Z"})
     store.write_text(json.dumps(_u1958), encoding="utf-8")
     hk2 = {"Authorization": f"Bearer {key2}"}
-    assert client.get(held_routes[0], headers=hk2).status_code == 200
+    #  G47 (FU-2838), ON PURPOSE: a child never signs in with a key of its own (it was answered 200 before)
+    _k47 = client.get(held_routes[0], headers=hk2)
+    assert (_k47.status_code, _k47.json().get("detail")) == (403, core.CHILD_SIGNS_IN_SAID), _k47.text[:200]
     r = client.post(f"/api/v1/auth/users/{g2['username']}/revoke", headers=heads["adm"])
     assert r.status_code == 200 and r.json()["children_access_ended"] == [c2["username"]], r.text[:300]
     now = json.loads(store.read_text(encoding="utf-8"))
@@ -138727,8 +138808,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         for path in (held_routes[0], "/api/v1/auth/me"):
             r = client.get(path, headers=hh)
             assert (r.status_code, r.json().get("detail")) == (401, core.CHILD_ACCESS_ENDED), (path, r.status_code)
-    r = client.post("/api/v1/auth/token", data={"username": c2["username"], "password": pw})
-    assert (r.status_code, r.json().get("detail")) == (403, core.CHILD_ACCESS_ENDED), r.status_code
+    #  G47 (FU-2838), ON PURPOSE: a child has no password, so the sign-in refused is the guardian's code, issued
+    #  before the guardian's access was revoked
+    r = client.post("/api/v1/auth/child-code", json={"code": _code47})
+    assert (r.status_code, r.json().get("detail")) == (403, core.CHILD_ACCESS_ENDED), (r.status_code, r.text[:200])
     assert any(ln.startswith(c2["username"] + ":") and "ACCESS ENDED WITH ITS GUARDIAN'S" in ln
                for ln in ra.listing(now))
     assert not client.post(f"/api/v1/auth/users/{N['user']}/revoke", headers=heads["adm"]).json().get(
@@ -141759,7 +141842,9 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     N.update(adult=adult["username"], other=other["username"], child=child["username"])
     heads = {}
     for k in ("adm", "user", "adult", "other", "child"):
-        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian (a one-time code), never a password
+        t = (_g47_child_signs_in(client, heads["adult"], N["adult"], N["child"]) if k == "child" else
+             client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
         assert t.status_code == 200, (k, t.status_code, t.text[:200])
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     H = "/api/v1/child-mode"
@@ -159492,7 +159577,9 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
     heads = {}
     for k, name in (("adult", adult["username"]), ("child", child["username"]), ("user", N["user"]),
                     ("view", N["view"]), ("rev", N["rev"]), ("adm", N["adm"])):
-        t = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+        t = (_g47_child_signs_in(client, pw, adult["username"], name) if k == "child" else
+             client.post("/api/v1/auth/token", data={"username": name, "password": pw}))
         assert t.status_code == 200, (k, t.status_code, t.text[:200])
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(f"{S}/scope", headers=heads["adult"]).json()["open"] is True
@@ -159975,7 +160062,7 @@ def _w1905_setup(client, monkeypatch, tmp_path):
     N["ch"] = f"w1905-ch-{run}"
     acct, why = ra.make(N["ch"], mode=ra.CHILD, guardian=N["rv"], hashed=core._pwd_ctx.hash(pw))
     assert why is None and acct, why
-    t = client.post("/api/v1/auth/token", data={"username": N["ch"], "password": pw})
+    t = _g47_child_signs_in(client, pw, N["rv"], N["ch"])      # G47 (FU-2838), ON PURPOSE: through its guardian
     H[N["ch"]] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
     return (sr, al, st, ex, ra, core), N, {k: H[v] for k, v in N.items()}, pw
 
@@ -171710,7 +171797,8 @@ def test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_un
     for bad in ("hashed", "pbkdf2", "secret", "sha256", "token", "recovery", asec, sec):
         assert bad not in a.text, ("L5: the listing holds", bad)
     heads = {"user": u_h, "view": _w1900_heads(token(N["view"])), "rev": _w1900_heads(token(N["rev"])),
-             "child": _w1900_heads(token(N["child"]))}
+             #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+             "child": _w1900_heads(_g47_child_signs_in(client, pw, adult["username"], N["child"]))}
     for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
         rv = client.get(p, headers=heads["rev"])
         assert (rv.status_code, rv.json()) == (403, {"detail": qa.REVIEWER_READS_NOT}), ("L5: a reviewer's read", p)
@@ -172667,7 +172755,9 @@ def test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_lig
         from agentic_core import holds as _holds
         #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold
         for k, opened in (("adm", True), ("view", False), ("user", False), ("adult", True), ("child", False)):
-            t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+            #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+            t = (_g47_child_signs_in(client, pw, N["adult"], N[k]) if k == "child" else
+                 client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
             assert t.status_code == 200, (k, t.status_code, t.text[:200])
             r = client.get("/api/v1/appearance/hold", headers={"Authorization": f"Bearer {t.json()['access_token']}"})
             if k == "child":
@@ -174882,7 +174972,9 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         acct, why = ra.make(f"r03-{k}-w2204", hashed=core._pwd_ctx.hash(pw), **kw)
         assert why is None and acct, (k, why)
         N[k], N[k + "_id"] = acct["username"], acct["user_id"]
-        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        #  G47 (FU-2838), ON PURPOSE: the child signs in only through its guardian's one-time code
+        t = (_g47_child_signs_in(client, H["ann"], N["ann"], N[k]) if k == "c" else
+             client.post("/api/v1/auth/token", data={"username": N[k], "password": pw}))
         assert t.status_code == 200, (k, t.text[:200])
         H[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     hid = [k for k, r in _holds.rows().items() if r.get("what") == _R03_HOLD_WHAT]
@@ -177670,7 +177762,8 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
     f = Fake({2: "skip", 3: "next", 5: "skip"})
     out = ap.run_stops(f, 0, False)
     assert f.ran == [1, 2, 3, 4, 5, 6, 7] and f.said.count(ap.SKIPPING) == 2 and f.said[-1] == "(gone)", f.said
-    assert ap.summary(out) == "demo autopilot: 5 of 7 stops shown, 2 skipped (stop 2, 5); finished"
+    assert ap.summary(out) == ("demo autopilot: 7 of 7 stops reached: 4 shown in full, 1 passed by key, "
+                              "2 skipped (stop 2, 5); finished"), ap.summary(out)
     f = Fake({4: "end"})
     seen = []
 
@@ -177719,6 +177812,62 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
     for word in ("ANTHROPIC_API_KEY", "AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
                  "SOLE_TRADER_PACK_ENABLED", "os.environ["):
         assert word not in src, word
+
+
+def test_w2705_the_autopilot_end_line_counts_stops_passed_by_key_apart_from_stops_shown_in_full():
+    """The demo autopilot's end line: a stop left with the Right arrow (or Left, or Esc) before its time was up is
+    "passed by key", not "shown"; a stop met twice counts once, as the best it was. Without a key the line reads as
+    every stop shown in full."""
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "demo_autopilot.py"
+    spec = importlib.util.spec_from_file_location("w2705_autopilot_keys", path)
+    ap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ap)                        # constants and functions only: nothing runs at import
+
+    class Fake:
+        def __init__(self, keys):
+            self.keys, self.page, self.base, self.stop, self.beat, self.ran = dict(keys), None, "", None, "", []
+
+        def __getattr__(self, name):
+            if not name.startswith("stop_"):
+                raise AttributeError(name)
+            n = int(name[5:])
+
+            def run(_t):
+                self.ran.append(n)
+                key = self.keys.pop(n, None)               # each key pressed once, at that stop's first visit
+                if key:
+                    raise ap.Jump(key)
+            return run
+
+        def caption(self, beat=None):
+            pass
+
+        def dwell(self, _s):
+            pass
+
+        def uncaption(self):
+            pass
+
+    assert len(ap.STOPS) == 7
+    f = Fake({2: "next", 5: "next"})
+    out = ap.run_stops(f, 0, False)
+    assert f.ran == [1, 2, 3, 4, 5, 6, 7] and out["shown"] == [1, 3, 4, 6, 7] and out["passed"] == [2, 5], out
+    assert ap.summary(out) == ("demo autopilot: 7 of 7 stops reached: 5 shown in full, 2 passed by key, 0 skipped; "
+                               "finished"), ap.summary(out)
+    #  Left arrow at stop 3 goes back to stop 2, which is then shown in full: it counts as shown, not passed
+    f = Fake({2: "next", 3: "prev"})
+    out = ap.run_stops(f, 0, False)
+    assert f.ran == [1, 2, 3, 2, 3, 4, 5, 6, 7] and out["passed"] == [] and len(out["shown"]) == 7, (f.ran, out)
+    #  Esc at stop 4: that stop was passed by key, and the stops after it were never reached
+    out = ap.run_stops(Fake({4: "end"}), 0, False)
+    assert ap.summary(out) == ("demo autopilot: 4 of 7 stops reached: 3 shown in full, 1 passed by key, 0 skipped; "
+                               "ended with Esc"), ap.summary(out)
+    #  no key at all: the line is every stop shown in full
+    assert ap.summary(ap.run_stops(Fake({}), 0, False)) == (
+        "demo autopilot: 7 of 7 stops reached: 7 shown in full, 0 passed by key, 0 skipped; finished")
 
 
 #  ── W2704: demo polish (found by walking an adviser demo on the demo launcher, 6 Dec 2026) ─────────────────────────
@@ -178289,7 +178438,7 @@ def test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_an
     acct, why = ra.make("r04-c-w2205", mode=ra.CHILD, guardian=N["ann"], hashed=core._pwd_ctx.hash(pw))
     assert why is None and acct, why
     N["c"], N["c_id"] = acct["username"], acct["user_id"]
-    t = client.post("/api/v1/auth/token", data={"username": N["c"], "password": pw})
+    t = _g47_child_signs_in(client, H["ann"], N["ann"], N["c"])     # G47 (FU-2838), ON PURPOSE: through its guardian
     H["c"] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
     hid = [k for k, r in _holds.rows().items() if r.get("what") == _R04_HOLD_WHAT]
     assert len(hid) == 1 and hid[0] == nt.HOLD_ID == napi.HOLD_ID and _holds.row(hid[0])["opens_for_review_accounts"]
@@ -181060,9 +181209,9 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     #  (review 1) a development package moved into dependencies keeps its path and version (the fingerprint holds),
     #  but the lock now calls it runtime; an open entry taken out of the record by hand
     moved = copy.deepcopy(pkgs)
-    moved["node_modules/vite"] = {k: v for k, v in moved["node_modules/vite"].items() if k != "dev"}
+    moved["node_modules/vitest"] = {k: v for k, v in moved["node_modules/vitest"].items() if k != "dev"}
     assert dep.fingerprint(moved) == record["lock_fingerprint"]
-    assert [f for f in dep.problems(record, moved, None) if f.startswith("vite: the record says runtime=False")], \
+    assert [f for f in dep.problems(record, moved, None) if f.startswith("vitest: the record says runtime=False")], \
         dep.problems(record, moved, None)
     cut = copy.deepcopy(record)
     cut["entries"] = [e for e in cut["entries"] if e["package"] != "vite"]
@@ -181154,7 +181303,7 @@ def _a03_setup(client, monkeypatch, tmp_path, tag):
     acct, why = ra.make(f"a03-c-{tag}", mode=ra.CHILD, guardian=N["ann"], hashed=core._pwd_ctx.hash(pw))
     assert why is None and acct, why
     N["c"], N["c_id"] = acct["username"], acct["user_id"]
-    t = client.post("/api/v1/auth/token", data={"username": N["c"], "password": pw})
+    t = _g47_child_signs_in(client, H["ann"], N["ann"], N["c"])     # G47 (FU-2838), ON PURPOSE: through its guardian
     H["c"] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
     users = core._load_users()
     for k in ("adm", "user", "rv"):
@@ -184646,7 +184795,9 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
     #  of Phases 14 to 16 is, until its own round adds its key to AUDIT_GATE_ITEMS
     #  CHANGED ON PURPOSE (W3008, merged round G29): Phase 15's build items join the code gate (its key P15); no item of
     #  Phases 14 and 16 does yet, and no P15 activation item (P15.20-P15.23) ever does
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[46]\.|P15\.2[0-3]\b", r)]:
+    #  CHANGED ON PURPOSE (merged round G34, MCP-C01, W2912): Phase 14's build items join the code gate (its key P14:
+    #  P14.1-P14.14 and P14.16, P14.10 by its brief before the audit); no P14 activation item (P14.15, P14.17) ever does
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P16\.|P15\.2[0-3]\b|P14\.1[57]\b", r)]:
         out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
     #  CHANGED ON PURPOSE (G29's landing, FU-2758): an item wholly after launch (P15.15; rounds v2 section 4) is listed
@@ -189271,8 +189422,10 @@ def test_w2808_h10_and_h25_never_open_and_the_callers_are_the_censused_sites(mon
     #  the release lists' route reads the manifest; the Owner's writer reads its own stores before it appends; the
     #  children's gate asks it for H01 (review 1); the tajwid companion and the circle total ask it for H02 and H03 at
     #  their routes (review 2)
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47, W1920): the guardian's view asks it for H17 beside H01's gate
+    #  (child_accounts._guardian_open), each children's hold named on its own
     assert sorted(set(askers)) == ["agentic_core/api/qep_children.py", "agentic_core/api/release_lists.py",
-                                   "agentic_core/owner_records.py",
+                                   "agentic_core/auth/child_accounts.py", "agentic_core/owner_records.py",
                                    "agentic_core/religious_domain/approval_pack.py"], askers
     fu = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
     assert [(r["status"], r["closed_by"]) for r in fu if r["title"] == W2808_CHILDREN_ROW] == [("done", "W2808")], (
@@ -189387,8 +189540,11 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
         return any(w in (r.get("what") or "").lower() for w in ("child", "guardian")) or "children" in where
     assert sorted(i for i, r in rows_.items() if childrens(r)) == sorted(ap.CHILDREN_HOLDS) == [
         "H01", "H02", "H03", "H17", "H24"]
-    assert rows_["H17"]["built"] is False and rows_["H17"]["site"] is None, (
+    #  CHANGED ON PURPOSE (2026-12-15, merged round G47: W1920): H17 is built, and its site asks
+    #  holds.manifest_allows("H17") for the public beside H01's gate (child_accounts._guardian_open), as pinned here
+    assert rows_["H17"]["built"] is True and rows_["H17"]["site"]["file"] == "agentic_core/auth/child_accounts.py", (
         "H17 is built: its site asks holds.manifest_allows('H17') or holds.released('H17'), pinned here")
+    assert 'holds.manifest_allows("H17")' in (root / "agentic_core/auth/child_accounts.py").read_text(encoding="utf-8")
     src = {f: (root / f).read_text(encoding="utf-8") for f in (
         "agentic_core/religious_domain/approval_pack.py", "agentic_core/api/qep_children.py",
         "agentic_core/auth/review_accounts.py")}
@@ -191839,7 +191995,9 @@ def test_w2903_the_server_starts_only_on_the_owners_dated_row_and_a_grant_of_thi
     assert not grants.revoke(g["id"]) and any(r["id"] == g["id"] for r in grants.read()), "a revoked grant is kept"
     assert M._serve(["--reference", "--grant", g["id"]]) == 2
     #  the grant's own refusals at the terminal
-    for s in ("person:someone", "person", "entity:vsb-XYZ", "entity:../vsb-0123456789", "", None, "platform "):
+    #  CHANGED ON PURPOSE (merged round G34, W2917, MCP-B04): "person" is a scope now (the granting account's own
+    #  records, made only with that person's own proof: test_g34_federation.py); a scope naming another person is not
+    for s in ("person:someone", "entity:vsb-XYZ", "entity:../vsb-0123456789", "", None, "platform "):
         with _g03_pytest.raises(grants.Refused):
             grants.parse_scope(s)
     for d in (0, 31, -1, True):
@@ -194022,7 +194180,10 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
     #  CHANGED ON PURPOSE (G29's landing, FU-2758): the merged plan (S/plan/rounds_v2_merged.md, section 4: after launch)
     #  moved all of P15.15 (OS-04b) after launch, so the key P15 leaves it out; P15.18 and P15.19 stay in it, held by
     #  their briefs before the audit (AUDIT_GATE_PARTS, beside the table, not a second one)
+    #  CHANGED ON PURPOSE (merged round G34, MCP-C01, W2912): the one table gains Phase 14's key (P14.1-P14.14 and
+    #  P14.16; P14.10 held by its brief before the audit, W2917, in AUDIT_GATE_PARTS), never a second table
     assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+                                   "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
     assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
     src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
@@ -195791,12 +195952,17 @@ def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch
     held_fd = os.dup2(fd, 77)
     os.set_inheritable(held_fd, True)
     os.close(fd)
+    #  the interpreter by a path the box can resolve: the box binds the interpreter's folder at its REAL path, so a
+    #  sys.executable spelled through a folder the box never binds (a run started as ../venv/bin/python leaves
+    #  "<worktree>/../venv/bin/python") cannot be found inside and the abstract socket leg could only say UNKNOWN
+    snoop_py = os.path.join(os.path.realpath(os.path.dirname(os.path.abspath(sys.executable))),
+                            os.path.basename(sys.executable))
     try:
         r = NS.run(["bash", "--noprofile", "--norc", str(copy / "snoop.sh")], copy=copy, work=work, tree=live,
                    extra_env={"SNOOP_ENV_FILE": str(live / ".env"), "SNOOP_DATA_ROOT": str(data),
                               "SNOOP_PARENT_PID": str(os.getpid()), "SNOOP_HOST_PORT": str(srv.port),
                               "SNOOP_OUTSIDE": "192.0.2.1", "SNOOP_WORDS": secret[:14],
-                              "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": sys.executable,
+                              "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": snoop_py,
                               "SNOOP_PREFIX": os.path.realpath(sys.prefix), "SNOOP_ABSTRACT": abstract,
                               "SNOOP_IPC_QUEUE": str(ipc_key), "SNOOP_SHM_FILE": shm, "SNOOP_FD": "77"}, timeout=60)
     finally:

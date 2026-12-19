@@ -171,6 +171,11 @@ HOOKS = {
     "outside_signin.json": ("the person's links to an outside sign-in (the provider's issuer and a hash of its "
                             "subject) and any link they started, taken out (G46, P6.1 clause 2)", "the account's name",
                             "agentic_core.auth.outside_signin:erase_hook"),
+    #  merged round G47 (W1920, FU-2838; held: H17, H24): a made-up child's facts (sittings, portions its guardian
+    #  noted, limits, theme) and every one-time code issued for the child or by the guardian
+    "child_facts.json": ("a child's facts, limits and theme (child_facts.json) taken out whole, and every one-time code "
+                         "issued for the child or by the guardian (child_codes.json) with the guardian's count of "
+                         "codes issued (G47)", "the account's id", "agentic_core.auth.child_accounts:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

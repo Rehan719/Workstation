@@ -48,7 +48,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # Auth crypto deps (python-jose, passlib) are OPTIONAL. Auth is opt-in
 # (AUTH_ENABLED=false by default), so a missing crypto dep must NEVER take the
@@ -1114,6 +1114,8 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         _why1950 = guardian_refusal(user)               # W1950 - review 2: a child's keys end with its guardian's access
         if _why1950:
             raise _ended(_why1950)
+        if is_child_account(user):                      # G47 (FU-2838) - a child never signs in with a key of its own
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=CHILD_SIGNS_IN_SAID)
         if is_suspended(user):                          # W1900 - a suspended account's keys are refused
             raise _ended(suspended_said(user))
         _why1900 = _key_factor_refusal(user, _rec1900)  # W1900 review 1 - a key not made under the account's factor
@@ -1148,6 +1150,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     _refuse_a_write_by_a_reader(user, request)
     _refuse_what_a_reviewer_may_not(user, request)         # W1672 - what no tester is given
     _refuse_outside_child_mode(user, request)              # W1958 - a child reaches only its own screens
+    _sitting_refusal_g47(user, payload, request)           # G47 (FU-2838, W1920) - a child's sitting and its limits
     _refuse_until_second_factor(user, request)             # W1900 - an account that must have a factor enrols first
     _mark_second_factor(request, payload.get("sf") is True)
     _note_loop_acting(user)                                # W2006 - the acting loop principal, for the whole request
@@ -1333,6 +1336,8 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
         _why1950 = guardian_refusal(held, users.get)  # W1950 - review 2: nor a child whose guardian's access ended
         if _why1950:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_why1950)
+        if is_child_account(held):                    # G47 (FU-2838) - nor any child: never a password of its own
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=CHILD_SIGNS_IN_SAID)
         #  W1900 (P6.1 clause 1) - an enrolled account's password alone yields no pair: a step token that opens only
         #  the second factor's verify route (agentic_core/auth/second_factor.py)
         from agentic_core.auth import second_factor as _sf1900
@@ -1346,6 +1351,80 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
         _save_users(users)
     _sign_in_day(held)                            # W1710 - the day, once; a failure to record it refuses nothing
     return _pair(held, chain, jti)
+
+
+#  G47 (FU-2838, P6.19 clause 1) - A CHILD SIGNS IN ONLY THROUGH ITS GUARDIAN. The password route above and an issued
+#  key refuse every child account (CHILD_SIGNS_IN_SAID); child_pair is the one place a child's sign-in is made, called
+#  from the guardian's hand-over (agentic_core/api/child_mode.py, the guardian's own session on the device) and from
+#  the one route here for the guardian's one-time code. Each starts a sitting (child_accounts.start_sitting) that
+#  get_current_user asks of every request the child's token makes (_sitting_refusal_g47): a chain no guardian path
+#  started is refused, and so is a sitting past the guardian's limits (child mode's /me and ending its sign-ins still
+#  answer). Failed codes are counted per address as failed sign-ins are (CHILD_CODE_FAILS_PER_ADDRESS).
+CHILD_SIGNS_IN_SAID = ("A child signs in only through its guardian's device session or a one-time code its guardian "
+                       "issues, never with a password or a key of its own.")
+CHILD_CODE_FAILS_PER_ADDRESS = 10
+CHILD_CODE_PATH = "/api/v1/auth/child-code"
+
+
+def _sitting_refusal_g47(user, payload: dict, request) -> None:
+    #  the account's own record, read here (a child mode record or a child record): every child account's token
+    if not (isinstance(user, dict) and (user.get("review_mode") == "child" or isinstance(user.get("child"), dict))):
+        return
+    from agentic_core.auth import child_accounts as _ca47
+    why = _ca47.sitting_refusal(user, payload.get("chain"), getattr(getattr(request, "url", None), "path", ""))
+    if why == _ca47.NOT_A_SITTING:
+        raise _ended(why)
+    if why:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=why)
+
+
+def child_pair(acct: dict, via: str) -> "TokenResponse":
+    """The one place a child's sign-in is made (G47): the child's account read again, whole, under the store's lock,
+    checked as at every request (its guardian, its consent, its hold), a chain started and a sitting begun."""
+    from agentic_core.auth import child_accounts as _ca47
+    if via not in ("code", "device"):
+        raise ValueError("a child signs in through the guardian's device session or the guardian's code")
+    with _users_mutation():
+        users = _load_users_strict()
+        held = users.get(acct.get("username")) if isinstance(acct, dict) else None
+        if (not isinstance(held, dict) or held.get("user_id") != acct.get("user_id") or not is_child_account(held)
+                or access_revoked(held) or is_suspended(held)):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_ca47.CODE_REFUSED)
+        why = guardian_refusal(held, users.get)
+        if why:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=why)
+        chain, jti = _start_chain(held)
+        _save_users(users)
+    _ca47.start_sitting(held, chain, via)
+    return _pair(held, chain, jti)
+
+
+class ChildCodeRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    code: str = Field(..., min_length=1, max_length=40)
+
+
+@router.post("/child-code", response_model=TokenResponse)
+async def child_code_sign_in(req: ChildCodeRequest, request: Request):
+    """A child signs in with the one-time code its guardian issued (G47, FU-2838): single-use, short-lived, bound to
+    that child; failed codes are counted per address. With sign-in off there is no child account (404)."""
+    _require_auth_deps()
+    if not auth_enabled():
+        raise HTTPException(status_code=404, detail="With sign-in off there is no child account.")
+    from agentic_core.auth import child_accounts as _ca47
+    addr = "childcode:addr:" + _attempt_address(request)
+    wait = _attempt_wait(addr, CHILD_CODE_FAILS_PER_ADDRESS)
+    if wait:
+        raise _too_many("codes that did not work from this address", wait)
+    try:
+        acct = _ca47.take_code(req.code)
+    except _ca47.NotChildMode as exc:
+        _attempt_count(addr)
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from None
+    except (OSError, ValueError):
+        raise HTTPException(status_code=503, detail="The codes could not be read whole, so no one was signed in.") \
+            from None
+    return child_pair(acct, "code")
 
 
 @router.post("/refresh", response_model=TokenResponse)

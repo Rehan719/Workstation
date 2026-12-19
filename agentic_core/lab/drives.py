@@ -43,10 +43,16 @@ ts = [threading.Thread(target=go, args=(v,)) for v in roster]
 '''
 
 
+class NotRun(Exception):
+    """Owner Sitting 1 (fault 1) - the trial's drive could not run here, so nothing was driven: the runner keeps the
+    trial "not run" with this reason, never "fail" (a verifier reading an end state nothing made would score it)."""
+
+
 def _contained_child(arm: Dict[str, Any], script: str, extra: Dict[str, str], seconds: float) -> Dict[str, Any]:
     from agentic_core.sandbox import contain, runner
     if not contain.POSIX:
-        return {"exit": None, "why": "the lab's contained child runs on POSIX only: nothing was run"}
+        #  Owner Sitting 1 (fault 1): on Windows nothing ran, yet E1's verifier read the empty store and scored "fail"
+        raise NotRun("the lab's contained child runs on POSIX only: nothing was run on this machine")
     work = pathlib.Path(tempfile.mkdtemp(prefix="lab-child-", dir=str(arm["root"])))
     try:
         block = work / "block"

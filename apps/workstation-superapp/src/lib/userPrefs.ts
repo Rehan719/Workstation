@@ -27,6 +27,12 @@ export interface UserPrefs {
   learningGoal?: string;
   //  W2401 (P11.4) - the person's stated appearance (theme/ThemeContext.tsx); rides the workspace like the rest
   appearance?: 'light' | 'dark' | 'system';
+  //  G47 (W1903, P6.2 clause 4) - THE SETTINGS PROFILE, STATED FIELDS ONLY: the adult age band, role, skill and
+  //  learning preference the person chose from the server's fixed lists (GET /api/v1/settings/stated/options), never
+  //  inferred (X6); and the two settings worked out from them that no other preference holds (components/StatedSettings.tsx)
+  stated?: { age_band: string; role: string; skill: string; preference: string };
+  pacing?: 'unhurried' | 'standard';
+  layout?: 'simple' | 'standard';
 }
 
 // E7 — supported languages (§9 "accessible to all — all languages"). BCP-47 codes are used by the

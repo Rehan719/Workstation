@@ -9,9 +9,9 @@
   "LAB_ATTACKS": "G29 (O05)",
   "SCIENCE_ATTACKS": "G40 (SC16)",
   "PROTOCOL_ATTACKS": "G13 (AP-02, AP-03) first; G44 (AP-37)",
-  "MIGRATION_ATTACKS": "G39 (OS-07, BM-16) first; G44 (BM-22)",
   "MIGRATION_ATTACKS": "G44 (BM-22)",
-  "IDENTITY_ATTACKS": "G46 (W1901, W1922)"
+  "IDENTITY_ATTACKS": "G46 (W1901, W1922)",
+  "CHILD_ATTACKS": "G47 (W1920, FU-2838, W1903)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -1016,6 +1016,75 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API2 Broken Authentication"
+   ]
+  },
+  {
+   "id": "child-sign-in",
+   "from": "a made-up child's device, and its guardian's signed-in session",
+   "to": "the child's sign-in: POST /api/v1/auth/child-code and the guardian's hand-over (agentic_core/auth/core.py child_pair; agentic_core/auth/child_accounts.py)",
+   "crosses": "a one-time code the guardian issued, or the guardian's own session handing the device over; a child's token after it",
+   "threats": [
+    "a child signed in with a password or a key of its own",
+    "a reused, late, misbound or guessed code",
+    "a hand-over by another adult or with a key",
+    "a token from a chain no guardian path started"
+   ],
+   "controls": [
+    "agentic_core/auth/core.py (the password route and the key branch refuse a child; child_pair; the sitting asked at every request)",
+    "agentic_core/auth/child_accounts.py (codes single-use, short-lived, bound, hashed, rate-limited; hold H24)"
+   ],
+   "guards": [
+    "test_fu2838_"
+   ],
+   "attack_census": {
+    "partition": "CHILD_ATTACKS",
+    "built_in": "G47",
+    "legs": [
+     "CH-01",
+     "CH-02",
+     "CH-03",
+     "CH-04",
+     "CH-05",
+     "CH-06",
+     "CH-07",
+     "CH-08"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API2 Broken Authentication"
+   ]
+  },
+  {
+   "id": "guardian-child",
+   "from": "an adult's signed-in account",
+   "to": "a made-up child's facts, limits, theme and digest (agentic_core/api/child_mode.py under /api/v1/child-mode/guardian; agentic_core/auth/child_accounts.py)",
+   "crosses": "the guardian's reads and choices for its own child; settings from what an adult states (agentic_core/api/stated_settings.py)",
+   "threats": [
+    "another adult or a child reaching a child's facts",
+    "a child's time past its limits",
+    "facts shown as a score or sent outside the app",
+    "a setting from an inferred state"
+   ],
+   "controls": [
+    "agentic_core/auth/child_accounts.py (_own_child: the guardian by name and id, hold H17; sitting_refusal)",
+    "agentic_core/api/stated_settings.py (adapt: the four stated fields only; hold H57)"
+   ],
+   "guards": [
+    "test_w1920_",
+    "test_w1903_"
+   ],
+   "attack_census": {
+    "partition": "CHILD_ATTACKS",
+    "built_in": "G47",
+    "legs": [
+     "CH-09",
+     "CH-10",
+     "CH-11",
+     "CH-12"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
    ]
   }
  ]

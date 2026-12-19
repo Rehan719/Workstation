@@ -91,6 +91,20 @@ def _protocol(question: str, terms, providers=("madeup",)) -> Dict[str, Any]:
             "extraction_template": [{"name": "finding", "type": "text"}], "reason_codes": ["wrong_topic"]}
 
 
+def _pending_copy(src: pathlib.Path, dest: pathlib.Path) -> None:
+    """A copy of a tracked worker lock with its status pending: every header kept, its pins written as pending."""
+    from agentic_core.lab import ext_runner
+    head = ext_runner.read_lock(src)
+    text = src.read_text(encoding="utf-8")
+    if head["status"] == "pinned":
+        keep = [ln for ln in text.splitlines() if ln.startswith("#") and not ln.startswith("# status:")]
+        keep.insert(2, "# status: pending")
+        keep += ["# why: a pending copy of the tracked lock, made by this demonstration"] + \
+            [f"# pending: {r.split('==', 1)[0]}" for r in head["requirements"]]
+        text = "\n".join(keep) + "\n"
+    dest.write_text(text, encoding="utf-8", newline="\n")
+
+
 def drive() -> Dict[str, Any]:
     """Every demonstration, in this process's data root (the caller made it). Answers {demo: outcome}."""
     from agentic_core.api import vsb as vsb_api
@@ -151,16 +165,26 @@ def drive() -> Dict[str, Any]:
                 "assumptions": len(f["outputs"]["assumptions"]), "units": sorted(f["outputs"]["units"]),
                 "limits": len(f["outputs"]["limits"]), "rerun": again["compared"], "label": again["label"]}
 
-    # H - the governance refusals
+    # H - the governance refusals. Owner Sitting 1 (18 Dec 2026) pinned SimPy on the Owner's laptop, so the "not
+    # installed" refusal is shown against a pending copy of its tracked lock (the demonstration is of the refusal,
+    # whichever state the tracked lock is in)
     h: Dict[str, Any] = {}
-    for name, req in (("qpu", {"kind": "qpu", "question": "H: run this on a quantum processor"}),
-                      ("not_installed", {"kind": "engine", "question": "H: the queue", "case": "queue_fixed_times",
-                                         "engine": "primary"})):
+    from agentic_core.lab import ext_runner
+    real_locks = ext_runner.LOCKS
+    with tempfile.TemporaryDirectory(prefix="science-demo-locks-") as td:
+        ext_runner.LOCKS = pathlib.Path(td)
+        _pending_copy(real_locks / "simpy.txt", ext_runner.LOCKS / "simpy.txt")
         try:
-            runs.start(None, None, req)
-            h[name] = "ran"
-        except runs.Refused as e:
-            h[name] = "refused: " + str(e)[:60]
+            for name, req in (("qpu", {"kind": "qpu", "question": "H: run this on a quantum processor"}),
+                              ("not_installed", {"kind": "engine", "question": "H: the queue",
+                                                 "case": "queue_fixed_times", "engine": "primary"})):
+                try:
+                    runs.start(None, None, req)
+                    h[name] = "ran"
+                except runs.Refused as e:
+                    h[name] = "refused: " + str(e)[:60]
+        finally:
+            ext_runner.LOCKS = real_locks
     try:
         genesis_reads.read(None, None, f["id"])
         h["genesis_given_a_run"] = "read"

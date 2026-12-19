@@ -373,6 +373,21 @@ def task_params(v: Any) -> Dict[str, Any]:
     return out
 
 
+def push_params(v: Any) -> Dict[str, Any]:
+    """G32 (W3309, P17.10) - CreateTaskPushNotificationConfig's params, read as {taskId, pushNotificationConfig {url,
+    id}} (this round's reading; its reconciliation with the vendored schema and the SDK is FU-2852's). The URL is DATA
+    here: push.configure() accepts only the peer row's own loopback endpoint. A token or authentication the caller
+    offers is dropped: the key is made here, never the caller's."""
+    p = _obj(v, "params")
+    out: Dict[str, Any] = {"taskId": _id(p.get("taskId"), "taskId")}
+    c = _obj(p.get("pushNotificationConfig"), "pushNotificationConfig")
+    u = _text(c.get("url"), LIMITS["url"], "a push receiver's url")
+    if any(ord(ch) < 0x21 for ch in u):
+        raise Invalid("invalid_params", "a url holds no space or control character")
+    out["pushNotificationConfig"] = {"url": u}
+    return out
+
+
 def list_params(v: Any) -> Dict[str, Any]:
     """ListTasksRequest's params: {contextId, status, pageSize (1 to 50), pageToken}."""
     p = _obj(v if v is not None else {}, "params")
@@ -423,7 +438,9 @@ def agent_card(v: Any) -> Dict[str, Any]:
 
 
 # ── the vendored schema's check ───────────────────────────────────────────────────────────────────────────────────
-DEFS = ("Message", "Part", "Task", "Artifact", "AgentCard", "SendMessageRequest")
+DEFS = ("Message", "Part", "Task", "Artifact", "AgentCard", "SendMessageRequest",
+        #  G32 (W3309): a stream's update events and a push configuration
+        "TaskStatusUpdateEvent", "TaskArtifactUpdateEvent", "TaskPushNotificationConfig")
 
 
 def vendored_refusal(defname: str, v: Any, root: Any = None) -> Optional[str]:

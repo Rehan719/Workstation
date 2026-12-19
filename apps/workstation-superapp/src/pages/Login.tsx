@@ -6,6 +6,7 @@ import { clearToken, returnPath, setRefreshToken, setToken, whoami, WhoAmI } fro
 import { endedSaid } from '../lib/auth';   // W2701 - why the sign-in ended, in the server's sentence
 import { apiJson, axiosDetail, bodyOrNull, errorMessage } from '../lib/api';   // W927 - a read is used only on a 2xx
 import { silenceIsRight } from '../components/ReadFailures';   // W961 - a silence named with its reason (integration of W1900)
+import { ChildCodeSignIn } from '../components/ChildCodeSignIn';   // G47 (FU-2838)
 
 // §14 (W296) — the FRONT DOOR: the multi-user journey can begin. Honest at every edge:
 //  - auth-off single-user mode says so (no fake login theatre);
@@ -227,6 +228,9 @@ export const Login: React.FC = () => {
               : 'Accounts are Owner-curated — ask the Owner for access. There is no self-serve signup unless the Owner enables it.'}</p>
         </Card>
       )}
+
+      {/* G47 (FU-2838) - a child signs in only with the one-time code its guardian gave (or the guardian's device) */}
+      {who?.mode !== 'authenticated' && !step && <ChildCodeSignIn onSignedIn={signedIn} />}
 
       {/* W297 — self-serve signup: rendered ONLY when the Owner's flag is genuinely on */}
       {who?.mode !== 'authenticated' && cfg?.self_serve_signup_enabled && (

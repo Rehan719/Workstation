@@ -14,8 +14,9 @@ tree default changes. Run over SSH on the machine, inside the platform's contain
     sudo docker exec -it workstation python -m agentic_core.auth.review_accounts revoke-all
 
 make-adult takes --reviewer for a reviewer's adult account (role reviewer, so W1672's refusals hold: it never approves
-anything); make-child takes --age-band (one of AGE_BANDS) and makes the child of the guardian's kind. The password is
-read twice without being shown (getpass, at least set_password.MIN_LENGTH characters); a password on the command line
+anything); make-child takes --age-band (one of AGE_BANDS) and makes the child of the guardian's kind; a child has no password
+(G47, FU-2838: it signs in only through its guardian's device session or a one-time code its guardian issues). An
+adult's password is read twice without being shown (getpass, at least set_password.MIN_LENGTH characters); a password on the command line
 is refused, and none is ever printed, logged or written anywhere but as its hash in the users store. The name is asked
 for again before anything is written (and the guardian's too, for make-child; the words revoke-all, for revoke-all).
 
@@ -72,6 +73,7 @@ CONSENT_FIELDS = frozenset({"by", "guardian_id", "at", "how"})
 CONSENT_HOW = ("attested at the Owner's command on the machine for a made-up child under review (the Owner's "
                "question 56); no real child's consent is taken here")
 REVOKE_ALL_WORDS = "revoke-all"
+CHILD_NO_PASSWORD = "none: a child signs in through its guardian's device session or the guardian's one-time code (G47)"
 USAGE = ("usage: python -m agentic_core.auth.review_accounts make-adult NAME [--reviewer] | make-child NAME --guardian "
          "ADULT [--age-band " + "|".join(AGE_BANDS) + "] | list | revoke-all (passwords are asked for, twice, and "
          "never taken from the command line)")
@@ -322,9 +324,12 @@ def make(name: str, *, mode: str, kind: str = OWNER_KIND, guardian: str | None =
                     return None, why
             if kind not in KINDS:
                 return None, f"the kind is one of {', '.join(KINDS)}"
+            #  G47 (FU-2838, P6.19 clause 1) - a child has no password of its own: it signs in only through its
+            #  guardian's device session or a one-time code its guardian issues (child_accounts; core.login refuses it)
+            pw = ({"hashed_password": None, "password_source": CHILD_NO_PASSWORD} if mode == CHILD else
+                  {"hashed_password": hashed, "password_source": "owner-set", "password_set_at": _stamp()})
             acct = {"user_id": str(uuid.uuid4()), "username": name,
-                    "role": core.REVIEWER_ROLE if kind == REVIEWER_KIND else "user",
-                    "hashed_password": hashed, "password_source": "owner-set", "password_set_at": _stamp(),
+                    "role": core.REVIEWER_ROLE if kind == REVIEWER_KIND else "user", **pw,
                     "created_at": _stamp(), "api_keys": [], "account_kind": kind, "review_made_by": COMMAND,
                     "review_mode": mode}
             if child is not None:
@@ -482,15 +487,21 @@ def main(argv=None) -> int:
         why = _ask(f"Type the guardian's name again ({name}'s guardian): ", opts["--guardian"])
     if why:
         return _refuse(why)
-    password, why = _password(name)
-    if why:
-        return _refuse(why)
+    if mode == CHILD:                       # G47 (FU-2838) - no password is asked for a child: it has none
+        hashed = None
+    else:
+        password, why = _password(name)
+        if why:
+            return _refuse(why)
+        hashed = core._pwd_ctx.hash(password)
     acct, why = make(name, mode=mode, kind=kind, guardian=opts["--guardian"], band=opts["--age-band"],
-                     hashed=core._pwd_ctx.hash(password))
+                     hashed=hashed)
     if why:
         return _refuse(why)
     of_kind = f", of kind {acct['account_kind']}" if mode == CHILD else ""
-    print(f"Made {name}: {said}{of_kind}. Only its password's hash is stored. Every feature built "
+    stored = ("It has no password: it signs in only through its guardian's device session or a one-time code its "
+              "guardian issues." if mode == CHILD else "Only its password's hash is stored.")
+    print(f"Made {name}: {said}{of_kind}. {stored} Every feature built "
           f"and held from the public is on for it, as that kind of user would see it; nothing is released, and its "
           f"records are marked and left out of totals. Revoke every review account with: python -m "
           f"agentic_core.auth.review_accounts revoke-all")

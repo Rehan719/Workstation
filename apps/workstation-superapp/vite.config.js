@@ -36,10 +36,12 @@ export default defineConfig(({ mode }) => {
       // correctly. Keep the warning limit generous since the SPA is large.
       chunkSizeWarningLimit: 1600,
     },
-    // W579 (FU-352) — the frontend test runner. vitest is pinned to the 2.x line DELIBERATELY: 5.x
-    // requires vite ^6, this app is on vite 5.4, and upgrading the build to satisfy a test runner is a
-    // change nobody asked for and the one most likely to break the bundle (see the chunking note above
-    // for what that costs). `environment: jsdom` is what makes a render real rather than a text scan.
+    // W579 (FU-352) — the frontend test runner. vitest is pinned to the 3.x line DELIBERATELY (the Owner's
+    // ruling of 13 Dec 2026 took vite to 6.4 and vitest to 3.2 for their advisories): vitest 4 and 5 type
+    // vi.fn() and the test files' node imports differently, so tsc fails on the test files unchanged
+    // (FU-2289 holds what remains). Upgrading the build to satisfy a test runner is the change most likely
+    // to break the bundle (see the chunking note above for what that costs). `environment: jsdom` is what
+    // makes a render real rather than a text scan.
     test: {
       environment: 'jsdom',
       globals: true,

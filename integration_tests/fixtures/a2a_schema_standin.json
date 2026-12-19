@@ -303,6 +303,119 @@
      "type": "object"
     }
    }
+  },
+  "TaskStatusUpdateEvent": {
+   "type": "object",
+   "required": [
+    "taskId",
+    "contextId",
+    "status"
+   ],
+   "properties": {
+    "taskId": {
+     "type": "string"
+    },
+    "contextId": {
+     "type": "string"
+    },
+    "status": {
+     "type": "object",
+     "required": [
+      "state"
+     ],
+     "properties": {
+      "state": {
+       "enum": [
+        "TASK_STATE_SUBMITTED",
+        "TASK_STATE_WORKING",
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_AUTH_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_FAILED",
+        "TASK_STATE_CANCELED",
+        "TASK_STATE_REJECTED"
+       ]
+      },
+      "timestamp": {
+       "type": "string"
+      }
+     }
+    },
+    "final": {
+     "type": "boolean"
+    },
+    "metadata": {
+     "type": "object"
+    }
+   }
+  },
+  "TaskArtifactUpdateEvent": {
+   "type": "object",
+   "required": [
+    "taskId",
+    "contextId",
+    "artifact"
+   ],
+   "properties": {
+    "taskId": {
+     "type": "string"
+    },
+    "contextId": {
+     "type": "string"
+    },
+    "artifact": {
+     "$ref": "#/$defs/Artifact"
+    },
+    "append": {
+     "type": "boolean"
+    },
+    "lastChunk": {
+     "type": "boolean"
+    },
+    "metadata": {
+     "type": "object"
+    }
+   }
+  },
+  "TaskPushNotificationConfig": {
+   "type": "object",
+   "required": [
+    "taskId",
+    "pushNotificationConfig"
+   ],
+   "properties": {
+    "taskId": {
+     "type": "string"
+    },
+    "pushNotificationConfig": {
+     "type": "object",
+     "required": [
+      "url"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      },
+      "token": {
+       "type": "string"
+      },
+      "authentication": {
+       "type": "object",
+       "properties": {
+        "scheme": {
+         "type": "string"
+        },
+        "credentials": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  }
 }

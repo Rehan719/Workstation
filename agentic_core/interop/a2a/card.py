@@ -9,8 +9,9 @@ build() makes this platform's A2A Agent Card:
     registration's id and its label (the registration's own name: a slot label, never a model id);
   * securitySchemes: the peer signature (RFC 9421 over Ed25519, the key the Owner issued at the terminal: G13's
     peer_auth), and securityRequirements naming it;
-  * capabilities: streaming read from A2A_LISTEN (exactly "true"; false while off); pushNotifications false (push is
-    AP-10's, merged round G32, and A2A_PUSH is off); no extended card;
+  * capabilities: streaming read from A2A_LISTEN (exactly "true"; false while off); pushNotifications read from
+    A2A_LISTEN and A2A_PUSH both exactly "true" (AP-10, merged round G32: the receiver and push/set are served only
+    then; false while either is off); no extended card;
   * supportedInterfaces: the listener's PATHS only. The card names no host, address, port, person, account, entity's
     private data, provider or model id (problems() refuses a card that does; a model-id shape fails the build).
 It is served INTERNALLY ONLY: GET /api/v1/interop/a2a/card, an administrator's route (the Owner and the reviewers'
@@ -85,7 +86,9 @@ def build(environ: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         "supportedInterfaces": [{"url": RPC_PATH, "protocolBinding": "JSONRPC", "protocolVersion": T.PROTOCOL_VERSION},
                                 {"url": REST_PATH, "protocolBinding": "HTTP+JSON",
                                  "protocolVersion": T.PROTOCOL_VERSION}],
-        "capabilities": {"streaming": str(env.get("A2A_LISTEN") or "") == "true", "pushNotifications": False,
+        "capabilities": {"streaming": str(env.get("A2A_LISTEN") or "") == "true",
+                         "pushNotifications": str(env.get("A2A_LISTEN") or "") == "true"
+                         and str(env.get("A2A_PUSH") or "") == "true",
                          "extendedAgentCard": False},
         "securitySchemes": {SCHEME: {"httpAuthSecurityScheme": {
             "scheme": "Signature",

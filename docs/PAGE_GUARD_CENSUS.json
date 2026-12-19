@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 258,
-  "rendered_test_files": 370,
-  "testids_declared": 2481,
-  "testids_exercised": 1803,
-  "testids_not_exercised": 678,
-  "testid_templates": 134,
-  "testid_templates_exercised": 82
+  "pages": 260,
+  "rendered_test_files": 371,
+  "testids_declared": 2503,
+  "testids_exercised": 1819,
+  "testids_not_exercised": 684,
+  "testid_templates": 136,
+  "testid_templates_exercised": 83
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -5952,6 +5952,16 @@
    "testids": 14,
    "testids_exercised": 13
   },
+  "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 3
+  },
   "apps/workstation-superapp/src/components/ChildModeGate.tsx": {
    "tests": 2,
    "seen": 0,
@@ -6083,14 +6093,14 @@
    "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/GuardianPanel.tsx": {
-   "tests": 1,
+   "tests": 2,
    "seen": 0,
-   "source": 0,
+   "source": 1,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 11,
-   "testids_exercised": 6
+   "rendered_tests": 2,
+   "testids": 24,
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/components/HearYourself.tsx": {
    "tests": 6,
@@ -6411,6 +6421,16 @@
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/StatedSettings.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/StatutePanel.tsx": {
    "tests": 7,
@@ -12148,12 +12168,14 @@
   },
   "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody": {
    "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
     "apps/workstation-superapp/src/pages/Login.tsx"
    ],
    "drives_route": false,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -12162,6 +12184,7 @@
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
   },
@@ -12582,6 +12605,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
@@ -25381,6 +25405,40 @@
    "exercised": false,
    "queried_by": []
   },
+  "child-code": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "child-code-go": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "child-code-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "child-code-sign-in": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "child-feature": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
@@ -30556,6 +30614,24 @@
    "exercised": false,
    "queried_by": []
   },
+  "guardian-code": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "guardian-code-shown": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
   "guardian-consent": {
    "pages": [
     "apps/workstation-superapp/src/components/GuardianPanel.tsx"
@@ -30563,6 +30639,38 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
+  "guardian-daily": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "guardian-days": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "guardian-digest": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "guardian-digest-line": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
    ]
   },
   "guardian-feature": {
@@ -30592,6 +30700,42 @@
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
+  "guardian-hand-over": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "guardian-insights": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "guardian-insights-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "guardian-not-a-score": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
   "guardian-notice": {
    "pages": [
     "apps/workstation-superapp/src/components/ReviewBand.tsx"
@@ -30608,12 +30752,28 @@
    "exercised": false,
    "queried_by": []
   },
+  "guardian-portion-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "guardian-said": {
    "pages": [
     "apps/workstation-superapp/src/components/GuardianPanel.tsx"
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "guardian-sitting": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
   },
   "guardian-switch": {
    "pages": [
@@ -30623,6 +30783,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
+  },
+  "guardian-theme": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "guardian-withdraw": {
    "pages": [
@@ -41269,6 +41436,49 @@
    "exercised": false,
    "queried_by": []
   },
+  "stated-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/StatedSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "stated-settings": {
+   "pages": [
+    "apps/workstation-superapp/src/components/StatedSettings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "stated-use": {
+   "pages": [
+    "apps/workstation-superapp/src/components/StatedSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "stated-work": {
+   "pages": [
+    "apps/workstation-superapp/src/components/StatedSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "stated-worked": {
+   "pages": [
+    "apps/workstation-superapp/src/components/StatedSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
   "studio-chart": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
@@ -43650,6 +43860,12 @@
    ],
    "exercised": true
   },
+  "guardian-portion-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": false
+  },
   "hifz-pair-": {
    "pages": [
     "apps/workstation-superapp/src/components/HifzPractice.tsx"
@@ -44153,6 +44369,12 @@
     "apps/workstation-superapp/src/components/EntitySpecialists.tsx"
    ],
    "exercised": false
+  },
+  "stated-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/StatedSettings.tsx"
+   ],
+   "exercised": true
   },
   "support-rate-": {
    "pages": [

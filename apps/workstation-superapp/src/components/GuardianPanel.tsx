@@ -5,8 +5,114 @@
 // each feature and for keeping recordings, and withdrawal (the child's display name typed again). Below, the UK
 // Children's Code's fifteen standards as headings, each with what is built and its test, and no claim that they are met.
 // An answer not in this shape (no children list) draws nothing.
+//
+// G47 (W1920, P6.10 clause 2; FU-2838, P6.19 clause 1; hold H17) - THE GUARDIAN'S VIEW (GuardianInsights, one per
+// child): the child's facts by day (the sittings and their minutes, the portions the guardian noted with the child),
+// never a score, a rank or a comparison; the session limits (minutes a sitting, and a day if wanted); child mode's
+// theme; a portion noted; and the child's sign-in, only through the guardian: a one-time code, or handing this
+// device to the child (the child's sign-in replaces the guardian's on this device). Above, the in-app digest of the
+// last seven days, never emailed or pushed. A refusal (the hold closed, another's child) draws its sentence only.
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
+import { setRefreshToken, setToken } from '../lib/auth';
+
+type Day = { day: string; sittings: number; minutes: number; portions: { surah: number; from_ayah: number; to_ayah: number }[] };
+type Insights = {
+  child: string; display_name: string; days: Day[]; theme: string; digest: string[]; not_a_score: string; sent: string;
+  limits: { sitting_minutes: number; daily_minutes: number | null };
+  choices: { sitting_minutes: number[]; daily_minutes: (number | null)[]; themes: string[] };
+};
+type Digest = { children: { child: string; display_name: string; lines: string[] }[]; not_a_score: string; sent: string };
+
+function insightsOf(d: any): Insights | null {
+  return d && Array.isArray(d.days) && d.limits && d.choices ? d : null;
+}
+
+export function GuardianDigest() {
+  const [digest, setDigest] = useState<Digest | null>(null);
+  useEffect(() => {
+    apiJson<Digest>('/api/v1/child-mode/guardian/digest')
+      .then(d => setDigest(d && Array.isArray(d.children) ? d : null)).catch(() => setDigest(null));
+  }, []);
+  if (!digest || digest.children.length === 0) return null;
+  return (
+    <section data-testid="guardian-digest" className="p-3 rounded-lg border border-slate-700 space-y-1">
+      <p className="font-bold">The last seven days, as facts</p>
+      {digest.children.map(c => c.lines.map((l, i) => <p key={`${c.child}-${i}`} data-testid="guardian-digest-line">{l}</p>))}
+      <p className="text-slate-400">{digest.not_a_score} {digest.sent}</p>
+    </section>
+  );
+}
+
+export function GuardianInsights({ child }: { child: string }) {
+  const [v, setV] = useState<Insights | null>(null);
+  const [said, setSaid] = useState('');
+  const [code, setCode] = useState('');
+  const [portion, setPortion] = useState({ surah: '', from_ayah: '', to_ayah: '' });
+  const base = `/api/v1/child-mode/guardian/${encodeURIComponent(child)}`;
+  const load = useCallback(async () => {
+    try { setV(insightsOf(await apiJson(`${base}/view`))); } catch (e) { setV(null); setSaid(errorMessage(e)); }
+  }, [base]);
+  useEffect(() => { void load(); }, [load]);
+  const post = async (path: string, body?: unknown) => {
+    try { const r = await apiJson(`${base}/${path}`, { method: 'POST', body }); setSaid(''); const got = insightsOf(r); if (got) setV(got); return r; }
+    catch (e) { setSaid(errorMessage(e)); return null; }
+  };
+  const issue = async () => { const r: any = await post('code'); if (r && r.code) { setCode(r.code); setSaid(r.said); } };
+  const handOver = async () => {
+    const r: any = await post('hand-over');
+    if (r && r.access_token) { setToken(r.access_token); setRefreshToken(r.refresh_token); }
+  };
+  if (!v) return said ? <p role="alert" data-testid="guardian-insights-said">{said}</p> : null;
+  const n = (x: string) => Number.parseInt(x, 10);
+  return (
+    <div data-testid="guardian-insights" className="space-y-2 pt-2 border-t border-slate-700">
+      <p className="font-semibold">What {v.display_name} did, day by day</p>
+      <table data-testid="guardian-days" className="text-[11px] w-full">
+        <thead><tr><th className="text-left">Day</th><th className="text-left">Sittings</th><th className="text-left">Minutes</th><th className="text-left">Portions you noted</th></tr></thead>
+        <tbody>
+          {v.days.map(d => (
+            <tr key={d.day}><td>{d.day}</td><td>{d.sittings}</td><td>{d.minutes}</td>
+              <td>{d.portions.map(p => `surah ${p.surah}, ${p.from_ayah}-${p.to_ayah}`).join('; ')}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-slate-400" data-testid="guardian-not-a-score">{v.not_a_score} {v.sent}</p>
+      <div className="flex flex-wrap gap-2 items-center">
+        <label className="text-xs">Minutes a sitting
+          <select data-testid="guardian-sitting" value={v.limits.sitting_minutes} className="ml-1 bg-slate-900 border border-slate-700 rounded text-slate-300"
+            onChange={e => { void post('limits', { sitting_minutes: n(e.target.value), daily_minutes: v.limits.daily_minutes }); }}>
+            {v.choices.sitting_minutes.map(m => <option key={m} value={m}>{m}</option>)}
+          </select></label>
+        <label className="text-xs">Minutes a day
+          <select data-testid="guardian-daily" value={v.limits.daily_minutes ?? ''} className="ml-1 bg-slate-900 border border-slate-700 rounded text-slate-300"
+            onChange={e => { void post('limits', { sitting_minutes: v.limits.sitting_minutes, daily_minutes: e.target.value ? n(e.target.value) : null }); }}>
+            {v.choices.daily_minutes.map(m => <option key={String(m)} value={m ?? ''}>{m ?? 'no daily limit'}</option>)}
+          </select></label>
+        <label className="text-xs">Theme
+          <select data-testid="guardian-theme" value={v.theme} className="ml-1 bg-slate-900 border border-slate-700 rounded text-slate-300"
+            onChange={e => { void post('theme', { theme: e.target.value }); }}>
+            {v.choices.themes.map(t => <option key={t} value={t}>{t}</option>)}
+          </select></label>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        {(['surah', 'from_ayah', 'to_ayah'] as const).map(k => (
+          <input key={k} data-testid={`guardian-portion-${k}`} aria-label={k.replace('_', ' ')} inputMode="numeric" value={portion[k]}
+            onChange={e => setPortion(p => ({ ...p, [k]: e.target.value }))} className="w-20 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300" />
+        ))}
+        <button type="button" data-testid="guardian-portion-note" className="px-2 py-1 rounded bg-slate-800 text-sky-300"
+          onClick={() => { void post('portions', { surah: n(portion.surah), from_ayah: n(portion.from_ayah), to_ayah: n(portion.to_ayah) }); }}>
+          Note a portion practised today</button>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <button type="button" data-testid="guardian-code" onClick={() => { void issue(); }} className="px-2 py-1 rounded bg-slate-800 text-sky-300">Give a one-time code</button>
+        <button type="button" data-testid="guardian-hand-over" onClick={() => { void handOver(); }} className="px-2 py-1 rounded bg-slate-800 text-sky-300">Hand this device to {v.display_name}</button>
+        {code && <span data-testid="guardian-code-shown" className="font-mono text-base">{code}</span>}
+      </div>
+      {said && <p role="status" data-testid="guardian-insights-said">{said}</p>}
+    </div>
+  );
+}
 
 type Notice = { feature: string; name: string; does: string; ai?: string; calibrated?: string; now?: string; switch: string; on: boolean };
 type Child = {
@@ -34,6 +140,7 @@ export function GuardianPanel() {
   };
   return (
     <div data-testid="guardian-panel" className="mt-3 space-y-4 text-slate-200">
+      <GuardianDigest />
       {page.children.map(c => (
         <section key={c.child} data-testid="guardian-child" className="p-3 rounded-lg border border-slate-700 space-y-2">
           <p className="font-bold">{c.display_name} (a made-up child, age band {c.age_band})</p>
@@ -53,6 +160,7 @@ export function GuardianPanel() {
                 className="mt-1 px-2 py-1 rounded bg-slate-800 text-sky-300">{n.on ? 'Switch off' : 'Switch on'}</button>
             </div>
           ))}
+          <GuardianInsights child={c.child} />
           <div className="flex gap-2 items-center">
             <input data-testid="guardian-withdraw-name" value={typed[c.child] || ''} aria-label="Type the child's display name to withdraw consent"
               onChange={e => setTyped(m => ({ ...m, [c.child]: e.target.value }))} className="px-2 py-1 rounded text-slate-900" />

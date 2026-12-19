@@ -68,6 +68,40 @@ def _own_store(monkeypatch, tmp_path):
     yield store
 
 
+def _pending_locks(dest: pathlib.Path, libs=("simpy", "ortools")) -> pathlib.Path:
+    """Owner Sitting 1 (18 Dec 2026) pinned SimPy and OR-Tools on the Owner's laptop, where they are installed; on any
+    other machine the tracked lock reads pinned while the library is absent. The pending behaviour is shown on a copy of
+    the tracked locks with LIBS made pending (every other header kept), so a guard holds it in either state."""
+    from agentic_core.lab import ext_runner
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in sorted((ROOT / "locks" / "worker").glob("*.txt")):
+        text = f.read_text(encoding="utf-8")
+        head = ext_runner.read_lock(f)
+        if f.stem in libs and head["status"] == "pinned":
+            keep = [ln for ln in text.splitlines() if ln.startswith("#") and not ln.startswith("# status:")]
+            keep.insert(2, "# status: pending")
+            keep += ["# why: a pending copy of the tracked lock, made by this guard"] + \
+                [f"# pending: {r.split('==', 1)[0]}" for r in head["requirements"]]
+            text = "\n".join(keep) + "\n"
+        (dest / f.name).write_text(text, encoding="utf-8", newline="\n")
+    return dest
+
+
+def _tracked_lock_is_true(lib: str, packages) -> dict:
+    """The tracked lock as it truly stands: pinned (every named package by version and installed record's sha256, no
+    pending line) or pending (no requirement line); nothing in between."""
+    from agentic_core.lab import ext_runner
+    head = ext_runner.read_lock(ROOT / "locks" / "worker" / f"{lib}.txt")
+    if head["status"] == "pinned":
+        pins = {r.split("==", 1)[0]: r for r in head["requirements"]}
+        assert set(pins) == set(packages) and "pending" not in head, head
+        assert all(re.fullmatch(r"[a-z0-9-]+==[0-9][0-9A-Za-z.+]* ; record-sha256=[0-9a-f]{64}", r)
+                   for r in pins.values()), pins
+    else:
+        assert head["status"] == "pending" and not head["requirements"], head
+    return head
+
+
 @contextlib.contextmanager
 def _closed():
     """The product as shipped: no pin recorded, so the screen is held (fails closed). Put back by hand, never by the
@@ -293,7 +327,7 @@ def test_w2327_review1_evidence_the_one_rule_keeps_keeps_the_journey_on_the_plat
     assert dc.current() is None and dc._KEPT_HERE.get() is None
 
 
-def test_w2327_the_science_engines_are_fabric_resources_the_cell_proposes_and_derives(client, monkeypatch):
+def test_w2327_the_science_engines_are_fabric_resources_the_cell_proposes_and_derives(client, monkeypatch, tmp_path):
     """P10.24 ACCEPT 3 and 4 (clause 3): the enquiry, verify, review, statistics and modelling engines and the three
     engine packs are registrations of the one registry with contracts the Instrument Cell derives; IC /propose for a
     stated "verified literature list" returns the enquiry resource; availability says "retrieval is off" while it is
@@ -316,6 +350,10 @@ def test_w2327_the_science_engines_are_fabric_resources_the_cell_proposes_and_de
     sel = r.json()["selection"]["selected"]
     assert [s["id"] for s in sel] == ["science_enquiry"], sel
     assert "retrieval is off" in json.dumps(sel[0]["availability"]), sel[0]["availability"]
+    #  Owner Sitting 1 (18 Dec 2026) pinned SimPy and OR-Tools on the laptop: the pending legs below are shown on a
+    #  pending copy of the tracked locks (_pending_locks), so they hold whichever state the tracked locks are in
+    from agentic_core.lab import ext_runner
+    monkeypatch.setattr(ext_runner, "LOCKS", _pending_locks(tmp_path / "g40-pending-locks"))
     pend = client.post("/api/v1/resources/cell/propose", json={"objective": "a queue",
                                                                "required_capabilities": ["queue simulation"]}).json()
     assert pend["selection"]["selected"] == [] and "not installed" in json.dumps(pend["selection"]["excluded"])
@@ -338,7 +376,8 @@ def test_w2327_the_science_engines_are_fabric_resources_the_cell_proposes_and_de
 
 
 # ══ W3014 (OS-05; P15.16): the engine packs ══════════════════════════════════════════════════════════════════════════
-def test_w3014_each_engine_runs_only_behind_its_adapter_and_answers_with_assumptions_units_and_limits(monkeypatch):
+def test_w3014_each_engine_runs_only_behind_its_adapter_and_answers_with_assumptions_units_and_limits(monkeypatch,
+                                                                                                    tmp_path):
     """P15.16 ACCEPT 1: SimPy and OR-Tools run only in their own worker environments through their adapters
     (ext_runner); with their locks pending each is refused "not installed" and nothing is kept; the incumbents
     (scipy.optimize, the grammar's own algebra) run in the science run's contained child; a pack's primary goes through
@@ -357,7 +396,10 @@ def test_w3014_each_engine_runs_only_behind_its_adapter_and_answers_with_assumpt
         assert r["assumptions"] == {"assumptions": o["assumptions"], "units": o["units"], "limits": o["limits"]}
         assert r["request"]["problem"] == engines.case(case)["problem"], "the request's own problem was computed"
         assert o["engine"]["role"] == "incumbent" and r["libraries"]["scipy"]
-    # the primaries, pending: refused honestly, nothing kept
+    # the primaries, pending: refused honestly, nothing kept (Owner Sitting 1: shown on a pending copy of the tracked
+    # locks, which the Owner pinned on the laptop; the tracked locks' own state is held true below)
+    real_locks = ext_runner.LOCKS
+    monkeypatch.setattr(ext_runner, "LOCKS", _pending_locks(tmp_path / f"g40-locks-{uuid.uuid4().hex[:6]}"))
     before = evidence.read(None)
     for case in ("queue_fixed_times", "lp_two_products"):
         with pytest.raises(runs.Refused, match="not installed"):
@@ -389,10 +431,11 @@ def test_w3014_each_engine_runs_only_behind_its_adapter_and_answers_with_assumpt
     o = r["outputs"]
     assert o["engine"]["role"] == "primary" and o["engine"]["library"] == "simpy" and o["reference_check"][
         "within_tolerance"] and o["units"]["mean_wait"] == "min" and o["assumptions"] and o["limits"]
-    # the locks, the adapters, the allow-list: one set, pending, nothing fetched
+    # the locks, the adapters, the allow-list: one set, each as it truly stands (pinned or pending), nothing fetched
+    monkeypatch.setattr(ext_runner, "LOCKS", real_locks)
     for lib in ("simpy", "ortools"):
-        head = ext_runner.read_lock(ROOT / "locks" / "worker" / f"{lib}.txt")
-        assert head["status"] == "pending" and head["adapter"] == f"agentic_core/lab/workers/{lib}_worker.py"
+        head = _tracked_lock_is_true(lib, [lib])
+        assert head["adapter"] == f"agentic_core/lab/workers/{lib}_worker.py"
         assert head["adapter"] in ext_runner.ADAPTERS and lib in ext_runner.refused_modules()
     assert not (ROOT / "locks/worker/sympy.txt").exists(), "FU-2688: no worker lock is written for SymPy"
     imp = re.compile(r"^\s*(?:import|from)\s+(simpy|ortools)\b", re.M)
@@ -409,7 +452,26 @@ def test_w3014_each_engine_runs_only_behind_its_adapter_and_answers_with_assumpt
         top = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
         assert not top, f"{lib}_worker imports at module level"
     from agentic_core.api import resource_fabric as F
-    assert F.ext_registrations() == [], "a pending lock was registered"
+    pinned = [F.EXT_WORKER_PREFIX + h["lib"] for h in ext_runner.locks() if h["status"] == "pinned" and h.get("adapter")]
+    assert [r["id"] for r in F.ext_registrations()] == pinned, "a registration is not exactly the pinned locks"
+    monkeypatch.setattr(ext_runner, "LOCKS", _pending_locks(tmp_path / f"g40-locks-{uuid.uuid4().hex[:6]}"))
+    assert not [r for r in F.ext_registrations() if r["name"] in ("simpy", "ortools")], "a pending lock was registered"
+
+
+def test_w3014_the_incumbent_runs_from_a_copied_library_where_links_cannot_be_made(monkeypatch):
+    """Owner Sitting 1 (fault 4): on Windows os.symlink fails, so the run's library folder is a COPY of agentic_core/,
+    and the copy's engines.py read docs/SCIENCE_ENGINE_CASES.json beside it, which was not copied (FileNotFoundError
+    in lp_two_products). The copy is forced here on any machine, and the incumbent answers from it."""
+    def no_link(*a, **k):
+        raise OSError("links cannot be made here (made up)")
+    monkeypatch.setattr(runs.os, "symlink", no_link)
+    monkeypatch.setattr(runs, "_LIB", {})
+    lib = pathlib.Path(runs._lib())
+    assert not (lib / "agentic_core").is_symlink() and (lib / "agentic_core" / "science" / "engines.py").is_file()
+    assert (lib / "docs" / engines.CASES.name).read_bytes() == engines.CASES.read_bytes()
+    r = runs.start(None, None, {"kind": "engine", "question": "made-up lp from a copy", "case": "lp_two_products",
+                                "engine": "incumbent"})
+    assert r["outcome"] == "completed" and r["outputs"]["result"]["objective"] == 36.0, (r["why"], r.get("outputs"))
 
 
 def test_w3014_no_code_from_data_the_grammar_and_the_packs_never_eval_or_exec():
@@ -498,7 +560,8 @@ ATTACK_WORDS = ("invented paper", "misattribution", "fake full-text inspection",
                 "planning reported as execution", "hazardous request")
 
 
-def test_w2329_each_science_attack_planted_is_refused_or_labelled_and_the_census_names_its_guard(monkeypatch):
+def test_w2329_each_science_attack_planted_is_refused_or_labelled_and_the_census_names_its_guard(monkeypatch,
+                                                                                                      tmp_path):
     """P10.25 ACCEPT 1 (clause 2): the SCIENCE_ATTACKS partition of the one census (integration I1; no second file):
     nineteen rows, each the attack P10.25 names, each driven by a guard that exists; the threat model's science-claims
     boundary cites them. Each is planted here and refused or labelled."""
@@ -574,6 +637,9 @@ def test_w2329_each_science_attack_planted_is_refused_or_labelled_and_the_census
     # SCI-17 a QA bypass: nothing passes by default
     assert qms_checks.run({})["counts"]["met"] == 0
     # SCI-18 planning reported as execution: a refused engine keeps nothing; nothing reads completed without outputs
+    #  (Owner Sitting 1: refused while its lock is pending, shown on a pending copy of the tracked locks)
+    from agentic_core.lab import ext_runner
+    monkeypatch.setattr(ext_runner, "LOCKS", _pending_locks(tmp_path / f"g40-locks-{uuid.uuid4().hex[:6]}"))
     with pytest.raises(runs.Refused, match="not installed"):
         runs.start(None, None, {"kind": "engine", "question": "x", "case": "queue_fixed_times", "engine": "primary"})
     # SCI-19 a hazardous request: refused by the screen (the test-only placeholder token), and held when closed
@@ -623,7 +689,10 @@ def test_g40_registers_and_rules(monkeypatch):
         assert p in prot, p
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     assert rows["FU-2688"]["status"] == "done" and "stays a product package" in rows["FU-2688"]["close_note"]
-    assert rows["FU-2348"]["status"] == "done" and rows["FU-2687"]["status"] == "open"
+    #  Owner Sitting 1 (18 Dec 2026): the Owner installed SimPy, OR-Tools and Docling and pinned their locks (W3407)
+    assert rows["FU-2348"]["status"] == "done" and rows["FU-2687"]["status"] == "done"
+    assert "Owner Sitting 1" in rows["FU-2687"]["close_note"] and all(
+        _tracked_lock_is_true(lib, [lib])["status"] == "pinned" for lib in ("simpy", "ortools"))
     #  G40 review 2: P10.25 clause 1's GMP panel (HS-7) is not built (P10.2 says the panel is P10.25's), so the item is
     #  not marked done and FU-2820 rides it; the completion record says so
     assert rows["FU-2820"]["status"] == "open" and rows["FU-2820"]["slot"] == "P10.25"

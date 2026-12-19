@@ -164,13 +164,14 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "holds": "the children's tools, the Quran platform's intelligence and the scholar's review, and each children's tool's screen, held behind the gate, and child mode with the guardian's page (W1958)",
+   "holds": "the children's tools, the Quran platform's intelligence and the scholar's review, and each children's tool's screen, held behind the gate, and child mode with the guardian's page (W1958); the guardian's view, limits, theme and digest, the child's sign-in through its guardian, and settings from what an adult states (G47)",
    "modules": [
     "agentic_core.api.qep_children",
     "agentic_core.api.qep_intelligence",
     "agentic_core.api.qep_analytics",
     "agentic_core.api.scholar_review",
-    "agentic_core.api.child_mode"
+    "agentic_core.api.child_mode",
+    "agentic_core.api.stated_settings"
    ],
    "pages": [
     "./pages/children"

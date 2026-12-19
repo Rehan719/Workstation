@@ -394,6 +394,13 @@ for _p in ("/api/v1/qep/children/challenge/{child}/practised", "/api/v1/qep/chil
 for _p in ("/api/v1/child-mode/guardian/{child}/feature/{feature}", "/api/v1/child-mode/guardian/{child}/keep-recordings",
            "/api/v1/child-mode/guardian/{child}/withdraw"):
     ROUTE_CLASS[("POST", _p)] = (DRIVEN, _F04_DRIVEN["guardian_child"], "guardian_child")
+#  G47 (W1920, FU-2838): the guardian's view, limits, theme, portions, one-time code and hand-over, each its own
+#  child's only (child_accounts._own_child): another guardian's child is answered as none, driven by test_w1719_
+for _m, _p in (("GET", "/api/v1/child-mode/guardian/{child}/view"), ("POST", "/api/v1/child-mode/guardian/{child}/portions"),
+               ("POST", "/api/v1/child-mode/guardian/{child}/limits"), ("POST", "/api/v1/child-mode/guardian/{child}/theme"),
+               ("POST", "/api/v1/child-mode/guardian/{child}/code"),
+               ("POST", "/api/v1/child-mode/guardian/{child}/hand-over")):
+    ROUTE_CLASS[(_m, _p)] = (DRIVEN, _F04_DRIVEN["guardian_child"], "guardian_child")
 for _m, _p in (("GET", "/api/v1/assets/{aid}"), ("POST", "/api/v1/assets/{aid}/evidence"),
                ("POST", "/api/v1/assets/{aid}/use")):
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _F04_DRIVEN["asset_aid"], "asset_aid")

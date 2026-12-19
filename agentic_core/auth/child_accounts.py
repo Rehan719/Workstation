@@ -371,6 +371,9 @@ def withdraw(user, child_name: str) -> dict:
     if p.exists():
         p.unlink()
         erased.append("the child's practice record")
+    #  G47 (W1920, FU-2838) - the child's facts (sittings, portions noted, limits, theme) and any code issued for it
+    if erase_hook(acct["username"], {"user_id": acct["user_id"]}):
+        erased.append("the child's facts, limits and theme, and any code issued for it")
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
                      "safeguarding record kept for the safeguarding lead")}
@@ -399,7 +402,8 @@ def home(acct: dict) -> dict:
             "tools": [{"id": t["id"], "path": TOOL_PAGES[t["id"]][0], "name": TOOL_PAGES[t["id"]][1]}
                       for t in ap.CHILDREN_TOOLS if t["id"] in TOOL_PAGES],
             "learning": [_feature_now(acct, f) for f in FEATURES],
-            "tell_someone": tell_someone_said(), "no_ranking": NO_RANKING, "privacy": PRIVACY}
+            "tell_someone": tell_someone_said(), "no_ranking": NO_RANKING, "privacy": PRIVACY,
+            "theme": child_theme(acct)}        # G47 (W1920) - the theme the guardian chose; the child cannot change it
 
 
 def _feature(fid: str) -> dict:
@@ -464,3 +468,443 @@ def guardian_page(user) -> dict:
 def headings() -> list:
     p = pathlib.Path(__file__).resolve().parents[2] / "docs" / "CHILDRENS_CODE_HEADINGS.json"
     return json.loads(p.read_text(encoding="utf-8"))["headings"]
+
+
+#  ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  G47 (merged round "The guardian and the child"): W1920 (P6.10 clause 2) and FU-2838 (P6.19 clause 1), held under
+#  H17 (the guardian link and parental insights) and H24 (child accounts), made-up children only.
+#
+#  THE CHILD'S SIGN-IN (FU-2838). A child never signs in with a password of its own: the Owner's command makes a child
+#  with none (review_accounts.make), the password route refuses every child account (core.login: CHILD_SIGNS_IN_SAID)
+#  and so does an issued key. A child signs in only (a) through its guardian's device session: the guardian, signed in
+#  on this device with its own session (never a key), hands the device to the child (POST
+#  /api/v1/child-mode/guardian/{child}/hand-over), or (b) with a one-time code its guardian issued (POST
+#  /api/v1/child-mode/guardian/{child}/code), which the child types at the one route for it (POST
+#  /api/v1/auth/child-code, core.child_code_sign_in). A code is single-use (taken from the store at its first use,
+#  whatever then follows), short-lived (CODE_MINUTES), bound to that child's account id, kept only as its digest,
+#  issued only by that child's own guardian, and rate-limited (CODES_PER_HOUR issued per guardian; core counts failed
+#  uses per address). Each sign-in is a SITTING (the sign-in chain's id, its start and its last request): a child's
+#  token whose chain is not a sitting started here is refused at every request, so no other way in works.
+#
+#  THE GUARDIAN'S VIEW (W1920). For its own children only (children_of: the guardian's account by name and id), and
+#  never as a score, a rank or a comparison: the child's facts (the portions practised, as the guardian notes them
+#  with the child, and the time spent, each sitting's minutes by day), the session limits (minutes a sitting and,
+#  if set, minutes a day: past either, the child's requests are refused with TIME_UP until the guardian hands over
+#  again or issues a new code, and on a new day), the theme of child mode (light by default, or dark; the child cannot
+#  change it), and an in-app digest of the last DIGEST_DAYS days in sentences of facts. Nothing is emailed or pushed.
+#  Withdrawal erases the facts and any code with the rest (withdraw), and an erasure of the child's or the guardian's
+#  account takes them out (erase_hook, a row of erase_person.HOOKS).
+#  ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+import hashlib as _hashlib
+import secrets as _secrets
+import time as _time
+
+FACTS_NAME = "child_facts.json"
+CODES_NAME = "child_codes.json"
+GUARDIAN_HOLD = "H17"
+CODE_MINUTES = 10                       # a code lasts this long
+CODES_PER_HOUR = 5                      # codes one guardian may issue in an hour
+CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"     # no 0/O, 1/I/L: a child reads it out without mistakes
+CODE_LENGTH = 10
+SITTING_MINUTES = (10, 15, 20, 30, 45, 60)
+SITTING_DEFAULT = 30
+DAILY_MINUTES = (None, 30, 45, 60, 90, 120)
+THEMES = ("light", "dark")
+THEME_DEFAULT = "light"
+DIGEST_DAYS = 7
+PORTIONS_KEPT = 500                     # the guardian's notes of portions kept for a child, the newest
+SITTINGS_KEPT = 200
+CHILD_SIGNS_IN_SAID = ("A child signs in only through its guardian's device session or a one-time code its guardian "
+                       "issues, never with a password or a key of its own.")
+NOT_A_SITTING = ("This sign-in did not start through the guardian's device session or the guardian's one-time code, so "
+                 "it is refused. Ask your grown-up to sign you in.")
+TIME_UP = "Your time for now is up. Your grown-up can sign you in again later."
+DAY_UP = "Your time for today is up. You can come back tomorrow with your grown-up."
+CODE_REFUSED = "That code does not work. Ask your grown-up for a new one."
+CODE_SAID = ("A one-time code for {name}: it works once, for this child only, for {minutes} minutes. The child types it "
+             "at Sign in with a code from your grown-up. No one else can use it after that.")
+HAND_OVER_SAID = ("This device is now signed in as {name}, the child, for one sitting of at most {minutes} minutes. "
+                  "Your own sign-in on this device has ended here: sign in again when you take the device back.")
+DEVICE_SESSION_ONLY = ("A hand-over is made from the guardian's own sign-in on this device, never with a key, so nothing "
+                       "was handed over.")
+CODE_SESSION_ONLY = ("A one-time code is issued from the guardian's own sign-in, never with a key, so nothing was "
+                     "issued.")
+TOO_MANY_CODES = ("You have issued {n} codes in the last hour, the most allowed: wait a little and try again. Nothing "
+                  "was issued.")
+NOT_A_SCORE = ("These are facts of what happened, not a score, a grade or a judgement of your child, and they are "
+               "compared with nobody.")
+NOTHING_SENT = "Shown here only, in the app: nothing is emailed, pushed or sent anywhere."
+NOT_HELD_OPEN = "The guardian's view is held from the public (H17): it opens only for the Owner's review accounts."
+
+
+def facts_path() -> pathlib.Path:
+    return _dir() / FACTS_NAME
+
+
+def codes_path() -> pathlib.Path:
+    return _dir() / CODES_NAME
+
+
+def _read_store(p: pathlib.Path) -> dict:
+    """A store beside the users store read whole; one that cannot be read raises (its readers fail closed)."""
+    if not p.exists():
+        return {}
+    d = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(d, dict):
+        raise ValueError(f"{p.name} is not a JSON object")
+    return d
+
+
+def _write_store(p: pathlib.Path, d: dict) -> None:
+    from agentic_core.config import atomic_write_json
+    p.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(p, d)
+
+
+def _mutate(p: pathlib.Path, how):
+    from agentic_core.config import store_lock
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        d = _read_store(p)
+        out = how(d)
+        _write_store(p, d)
+    return out
+
+
+def _digest(code: str) -> str:
+    return _hashlib.sha256(("g47-child-code:" + code).encode("utf-8")).hexdigest()
+
+
+def _day(iso: str) -> str:
+    return str(iso or "")[:10]
+
+
+def _secs(iso: str) -> float:
+    return _dt.datetime.fromisoformat(str(iso).replace("Z", "+00:00")).timestamp()
+
+
+def _guardian_open(user) -> None:
+    """H17, asked for the guardian before anything of a child is shown or changed: for a review account the row opens
+    (is_open); for the public only once the children's gate is open (H01's conditions: sign-in, the approved pack,
+    the Owner's children-release record) AND the Owner's current release manifest names H17 itself (W2808 review 2:
+    each children's hold named on its own), which nothing in this tree records."""
+    from agentic_core import holds
+    if holds.is_open("H17", user):
+        return
+    from agentic_core.religious_domain import approval_pack as ap
+    g = ap.children_tools_open(user if isinstance(user, dict) else None)
+    if g.get("open") and not g.get("review_account") and holds.manifest_allows("H17"):
+        return
+    raise NotChildMode(NOT_HELD_OPEN)
+
+
+def _own_child(user, child_name: str) -> dict:
+    """The guardian's own child (by name, under the guardian's account name AND id), with H17 open for the guardian
+    and the child's consent standing; anything else is refused with one sentence, whoever's child it is."""
+    _guardian_open(user)
+    acct = _guardians_child(user, child_name)
+    if withdrawn(acct["user_id"]):
+        raise NotChildMode("Consent for this child was withdrawn; nothing can be done for it.")
+    return acct
+
+
+def _facts_of(d: dict, child_id: str) -> dict:
+    f = d.get(child_id)
+    return f if isinstance(f, dict) else {}
+
+
+def limits_of(child_id: str, d: dict | None = None) -> dict:
+    f = _facts_of(_read_store(facts_path()) if d is None else d, child_id)
+    lim = f.get("limits") if isinstance(f.get("limits"), dict) else {}
+    s = lim.get("sitting_minutes")
+    day = lim.get("daily_minutes")
+    return {"sitting_minutes": s if s in SITTING_MINUTES else SITTING_DEFAULT,
+            "daily_minutes": day if day in DAILY_MINUTES else None, "changed_at": lim.get("at")}
+
+
+def theme_of(child_id: str, d: dict | None = None) -> str:
+    f = _facts_of(_read_store(facts_path()) if d is None else d, child_id)
+    t = (f.get("theme") or {}).get("theme") if isinstance(f.get("theme"), dict) else None
+    return t if t in THEMES else THEME_DEFAULT
+
+
+#  ── THE CHILD'S SIGN-IN: the code, the hand-over and the sitting ─────────────────────────────────────────────────
+def issue_code(user, child_name: str) -> dict:
+    """The guardian issues a one-time code for its own child: single-use, CODE_MINUTES long, bound to the child's
+    account id, kept as its digest only, at most CODES_PER_HOUR an hour for one guardian."""
+    from agentic_core.auth import owner_ids
+    acct = _own_child(user, child_name)
+    if owner_ids.request_via_key():
+        #  review 1: a code is a sign-in as the child, as a hand-over is; a key refused at the hand-over minted a code
+        #  and signed in as the child with it (driven), so a code too is issued only from the guardian's own session
+        raise NotChildMode(CODE_SESSION_ONLY)
+    code = "".join(_secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+    now = _time.time()
+    gid = user.get("user_id")
+
+    def run(d):
+        codes = d.setdefault("codes", {})
+        for k in [k for k, v in codes.items() if not isinstance(v, dict) or v.get("exp", 0) <= now]:
+            codes.pop(k)                                 # a code past its time is gone: it was never used
+        issued = d.setdefault("issued", {})
+        mine = [t for t in issued.get(gid, []) if isinstance(t, (int, float)) and now - t < 3600]
+        if len(mine) >= CODES_PER_HOUR:
+            raise NotChildMode(TOO_MANY_CODES.format(n=len(mine)))
+        for k in [k for k, v in codes.items() if v.get("child_id") == acct["user_id"]]:
+            codes.pop(k)                                 # one live code for a child: a new one retires the last
+        codes[_digest(code)] = {"child_id": acct["user_id"], "child": acct["username"], "guardian_id": gid,
+                                "issued_at": _now(), "exp": now + CODE_MINUTES * 60}
+        issued[gid] = mine + [now]
+    _mutate(codes_path(), run)
+    return {"child": acct["username"], "code": code, "minutes": CODE_MINUTES,
+            "expires_at": _dt.datetime.fromtimestamp(now + CODE_MINUTES * 60, _dt.timezone.utc).replace(
+                microsecond=0).isoformat().replace("+00:00", "Z"),
+            "said": CODE_SAID.format(name=acct["child"]["display_name"], minutes=CODE_MINUTES)}
+
+
+def take_code(code: str) -> dict:
+    """The child's code, taken from the store at its first use (single-use whatever follows): the child's account,
+    checked again as at every request (its guardian, its consent, its hold), or NotChildMode with CODE_REFUSED."""
+    code = "".join(str(code or "").split()).upper()
+    if len(code) != CODE_LENGTH or any(c not in CODE_ALPHABET for c in code):
+        raise NotChildMode(CODE_REFUSED)
+    key, now = _digest(code), _time.time()
+
+    def run(d):
+        return (d.get("codes") or {}).pop(key, None)
+    rec = _mutate(codes_path(), run) if codes_path().exists() else None
+    if not isinstance(rec, dict) or rec.get("exp", 0) <= now:
+        raise NotChildMode(CODE_REFUSED)
+    acct = _account(rec.get("child"))
+    if not acct or acct.get("user_id") != rec.get("child_id") or acct.get("review_mode") != "child":
+        raise NotChildMode(CODE_REFUSED)
+    if (acct.get("child") or {}).get("guardian_id") != rec.get("guardian_id"):
+        raise NotChildMode(CODE_REFUSED)               # the guardian who issued it is no longer this child's
+    child_of_account(acct)
+    return acct
+
+
+def child_of_account(acct: dict) -> dict:
+    """The checks child_of makes of a signed-in child, made of a child's account before it is signed in."""
+    from agentic_core import holds
+    from agentic_core.auth import core
+    why = core.guardian_refusal(acct)
+    if why:
+        raise NotChildMode(why)
+    if OwnerCommandAttests().refuses(acct, _account(acct["child"].get("guardian"))):
+        raise NotChildMode("This child account has no verified guardian's consent, so it cannot be signed in.")
+    if not holds.is_open("H24", acct):
+        raise NotChildMode("Child accounts are held from the public (H24).")
+    return acct
+
+
+def hand_over(user, child_name: str) -> dict:
+    """The guardian's device session hands the device to its own child: refused for a key (a person's session only)."""
+    from agentic_core.auth import owner_ids
+    acct = _own_child(user, child_name)
+    if owner_ids.request_via_key():
+        raise NotChildMode(DEVICE_SESSION_ONLY)
+    return child_of_account(acct)
+
+
+def start_sitting(acct: dict, chain: str, via: str) -> None:
+    """A child's sign-in begins a sitting (core.child_pair calls this once its chain is written)."""
+    now = _now()
+
+    def run(d):
+        f = d.setdefault(acct["user_id"], {})
+        s = f.setdefault("sittings", {})
+        s[chain] = {"start": now, "last": now, "via": via, "day": _day(now)}
+        while len(s) > SITTINGS_KEPT:
+            s.pop(min(s, key=lambda k: s[k].get("start", "")))
+    _mutate(facts_path(), run)
+
+
+def _minutes(s: dict) -> int:
+    try:
+        return max(0, int((_secs(s["last"]) - _secs(s["start"])) // 60))
+    except (KeyError, TypeError, ValueError):
+        return 0
+
+
+def sitting_refusal(user, chain, path: str = "") -> str | None:
+    """Asked of every request a child's token makes (core.get_current_user): NOT_A_SITTING for a chain no guardian
+    path started; TIME_UP past the sitting's minutes and DAY_UP past the day's (but /me and ending its sign-ins still
+    answer, so the page can say so). A request within the limits notes the sitting's last moment. A store that cannot
+    be read refuses (fail closed)."""
+    from agentic_core.auth import core
+    try:
+        d = _read_store(facts_path())
+    except (OSError, ValueError):
+        return "The child's sittings could not be read, so nothing is shown."
+    f = _facts_of(d, user.get("user_id"))
+    s = (f.get("sittings") or {}).get(chain) if isinstance(chain, str) else None
+    if not isinstance(s, dict):
+        return NOT_A_SITTING
+    lim = limits_of(user.get("user_id"), d)
+    now_iso = _now()
+    own = str(path) in {p for _m, p in core.CHILD_MODE_CALLS}     # /me and ending its sign-ins answer past the time
+    if _secs(now_iso) - _secs(s["start"]) >= lim["sitting_minutes"] * 60:
+        return None if own else TIME_UP
+    today = _day(now_iso)
+    spent = sum(_minutes(x) for k, x in (f.get("sittings") or {}).items() if isinstance(x, dict)
+                and x.get("day") == today and k != chain) + int((_secs(now_iso) - _secs(s["start"])) // 60)
+    if lim["daily_minutes"] is not None and spent >= lim["daily_minutes"]:
+        return None if own else DAY_UP
+    if s.get("last") != now_iso:
+        def run(d2):
+            s2 = ((d2.get(user.get("user_id")) or {}).get("sittings") or {}).get(chain)
+            if isinstance(s2, dict):
+                s2["last"] = now_iso
+        try:
+            _mutate(facts_path(), run)
+        except Exception:                               # noqa: BLE001 - a moment not noted refuses nothing
+            pass
+    return None
+
+
+#  ── THE GUARDIAN'S VIEW: facts, limits, theme and the digest ─────────────────────────────────────────────────────
+class NotKeptWithoutOptIn(NotChildMode):
+    """G47 review 1: a portion is religious data, kept only after the guardian's own opt-in (the route answers 409)."""
+
+
+PORTIONS_WHAT = "the portions you note for this child"
+
+
+def _portions_after_opt_in(user) -> None:
+    """G47 review 1 (W1729's rule, religious_domain/consent.py): which portion a child practised, and on which day, is
+    religious data. It is kept here under the guardian's account, so it waits for the guardian's own opt-in, as the
+    children's challenge does (api/qep_children.py children_challenge_practised); a record that cannot be read whole
+    is no opt-in. With sign-in off (the Owner's local preview) nothing about a person is kept, so nothing is asked."""
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled():
+        return
+    from agentic_core.religious_domain import consent as _rc
+    key = _rc.key_of(user) if isinstance(user, dict) else None
+    ok, why = _rc.stands(key, user) if key else (False, "your account's record cannot be read")
+    if not ok:
+        raise NotKeptWithoutOptIn(_rc.refusal(PORTIONS_WHAT, why))
+
+
+def note_portion(user, child_name: str, surah: int, from_ayah: int, to_ayah: int) -> dict:
+    """The guardian notes a portion its child practised today (with the guardian): a fact, never a mark."""
+    acct = _own_child(user, child_name)
+    if not (isinstance(surah, int) and 1 <= surah <= 114 and isinstance(from_ayah, int) and isinstance(to_ayah, int)
+            and 1 <= from_ayah <= to_ayah <= 286):
+        raise NotChildMode("A portion is a surah (1 to 114) and its first and last verse, the last not before the first.")
+    _portions_after_opt_in(user)
+    at = _now()
+
+    def run(d):
+        f = d.setdefault(acct["user_id"], {})
+        ps = f.setdefault("portions", [])
+        ps.append({"surah": surah, "from_ayah": from_ayah, "to_ayah": to_ayah, "on": _day(at), "at": at})
+        del ps[:-PORTIONS_KEPT]
+    _mutate(facts_path(), run)
+    return view(user, child_name)
+
+
+def set_limits(user, child_name: str, sitting_minutes: int, daily_minutes) -> dict:
+    acct = _own_child(user, child_name)
+    if sitting_minutes not in SITTING_MINUTES or daily_minutes not in DAILY_MINUTES:
+        raise NotChildMode(f"A sitting is one of {', '.join(map(str, SITTING_MINUTES))} minutes, and a day none or one "
+                           f"of {', '.join(str(x) for x in DAILY_MINUTES if x)} minutes.")
+
+    def run(d):
+        d.setdefault(acct["user_id"], {})["limits"] = {"sitting_minutes": sitting_minutes,
+                                                       "daily_minutes": daily_minutes, "at": _now()}
+    _mutate(facts_path(), run)
+    return view(user, child_name)
+
+
+def set_theme(user, child_name: str, theme: str) -> dict:
+    acct = _own_child(user, child_name)
+    if theme not in THEMES:
+        raise NotChildMode(f"Child mode's theme is one of {', '.join(THEMES)}.")
+
+    def run(d):
+        d.setdefault(acct["user_id"], {})["theme"] = {"theme": theme, "at": _now()}
+    _mutate(facts_path(), run)
+    return view(user, child_name)
+
+
+def _days(f: dict, today: _dt.date) -> list:
+    """Each of the last DIGEST_DAYS days: the minutes of the child's sittings and the portions noted, as facts."""
+    out = []
+    for i in range(DIGEST_DAYS - 1, -1, -1):
+        day = (today - _dt.timedelta(days=i)).isoformat()
+        sits = [x for x in (f.get("sittings") or {}).values() if isinstance(x, dict) and x.get("day") == day]
+        ps = [p for p in (f.get("portions") or []) if isinstance(p, dict) and p.get("on") == day]
+        out.append({"day": day, "sittings": len(sits), "minutes": sum(_minutes(x) for x in sits),
+                    "portions": [{"surah": p["surah"], "from_ayah": p["from_ayah"], "to_ayah": p["to_ayah"]}
+                                 for p in ps]})
+    return out
+
+
+def _digest_lines(name: str, days: list) -> list:
+    active = [d for d in days if d["sittings"]]
+    minutes = sum(d["minutes"] for d in days)
+    portions = [p for d in days for p in d["portions"]]
+    lines = [f"In the {DIGEST_DAYS} days to {days[-1]['day']}, {name} signed in on {len(active)} day(s), "
+             f"for {minutes} minute(s) in all."]
+    if portions:
+        lines.append(f"You noted {len(portions)} portion(s) practised: " + "; ".join(
+            f"surah {p['surah']}, verses {p['from_ayah']} to {p['to_ayah']}" for p in portions) + ".")
+    else:
+        lines.append("You noted no portion practised in these days.")
+    return lines
+
+
+def view(user, child_name: str) -> dict:
+    """The guardian's view of its own child: the facts, the limits, the theme and the digest. No score."""
+    acct = _own_child(user, child_name)
+    d = _read_store(facts_path())
+    f = _facts_of(d, acct["user_id"])
+    days = _days(f, _dt.datetime.now(_dt.timezone.utc).date())
+    return {"child": acct["username"], "display_name": acct["child"]["display_name"], "days": days,
+            "limits": limits_of(acct["user_id"], d), "theme": theme_of(acct["user_id"], d),
+            "choices": {"sitting_minutes": list(SITTING_MINUTES), "daily_minutes": list(DAILY_MINUTES),
+                        "themes": list(THEMES)},
+            "digest": _digest_lines(acct["child"]["display_name"], days),
+            "not_a_score": NOT_A_SCORE, "sent": NOTHING_SENT, "band": GUARDIAN_HOLD}
+
+
+def digest(user) -> dict:
+    """The in-app digest: one entry per child of this guardian's, the last DIGEST_DAYS days as facts. Never sent."""
+    _guardian_open(user)
+    out = []
+    for acct in children_of(user):
+        if withdrawn(acct["user_id"]):
+            continue
+        v = view(user, acct["username"])
+        out.append({"child": v["child"], "display_name": v["display_name"], "lines": v["digest"]})
+    return {"children": out, "not_a_score": NOT_A_SCORE, "sent": NOTHING_SENT}
+
+
+def child_theme(acct: dict) -> str:
+    try:
+        return theme_of(acct["user_id"])
+    except (OSError, ValueError):
+        return THEME_DEFAULT
+
+
+def erase_hook(name, acct) -> int:
+    """The erasure hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's child facts (as a child)
+    and every code issued for them or by them (as a guardian) taken out."""
+    uid = acct.get("user_id") if isinstance(acct, dict) else None
+    if not isinstance(uid, str) or not uid:
+        return 0
+    n = 0
+    if facts_path().exists():
+        n += _mutate(facts_path(), lambda d: 1 if d.pop(uid, None) is not None else 0)
+    if codes_path().exists():
+        def run(d):
+            codes = d.get("codes") or {}
+            gone = [k for k, v in codes.items() if isinstance(v, dict) and uid in (v.get("child_id"),
+                                                                                    v.get("guardian_id"))]
+            for k in gone:
+                codes.pop(k)
+            (d.get("issued") or {}).pop(uid, None)
+            return len(gone)
+        n += _mutate(codes_path(), run)
+    return n

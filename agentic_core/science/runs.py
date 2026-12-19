@@ -326,9 +326,12 @@ def _lib() -> str:
         except (OSError, NotImplementedError):
             shutil.copytree(str(ROOT / "agentic_core"), str(lib / "agentic_core"),
                             ignore=shutil.ignore_patterns("__pycache__"))
-            from agentic_core.science import model    # a copy's model.py reads its benchmarks beside it
+            #  a copy's modules read their tables beside it (lib/docs/): model.py its benchmarks and, Owner Sitting 1
+            #  (fault 4, Windows), engines.py the engine packs' cases, which the copy lacked
+            from agentic_core.science import engines, model
             (lib / "docs").mkdir()
-            shutil.copyfile(str(model.BENCHMARKS), str(lib / "docs" / model.BENCHMARKS.name))
+            for table in (model.BENCHMARKS, engines.CASES):
+                shutil.copyfile(str(table), str(lib / "docs" / table.name))
         _LIB["dir"] = str(lib)
         return str(lib)
 
