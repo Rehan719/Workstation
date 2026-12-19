@@ -452,7 +452,9 @@ def test_w2505_an_env_arms_requests_are_signed_in_as_its_own_sandbox_person(monk
     served = {}
     fake = types.SimpleNamespace(make=make, marker=lambda box: {"synthetic": True},
                                  serve=lambda box: served.update(box=box) or {"port": 1},
-                                 http_transport=lambda: server(served["box"]), _json=real._json, sign_in=real.sign_in,
+                                 #  CHANGED ON PURPOSE (W3408): the arm's transport is made with its case's cap
+                                 http_transport=lambda timeout=60.0: server(served["box"]), _json=real._json,
+                                 sign_in=real.sign_in,
                                  stop=lambda box: None)
     monkeypatch.setattr(registers, "_script", lambda name: fake)
     envs = {e["id"]: e for e in fixtures.environments()}

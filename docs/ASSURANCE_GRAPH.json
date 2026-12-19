@@ -2816,7 +2816,7 @@
     "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 7
   },
   {
    "id": "P12.7",
@@ -2837,7 +2837,8 @@
     "test_w841_",
     "test_w1203_",
     "test_w2508_",
-    "test_w2600_"
+    "test_w2600_",
+    "test_w3408_"
    ],
    "open_rows": 0
   },

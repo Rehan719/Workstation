@@ -42608,11 +42608,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3408",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): 0 passing of 11 (12 environments, AE03 an error), a harness defect: runner._default_make gave each arm no sign-in headers (401 on every request) and seeded AE03's store outside the folder its server reads. Kept as evidence (docs/owner_sitting1/act2_env_all_lab-env-83b9ab254b.json). W3407 fixed both (each arm signs in as a synthetic person of its own sandbox; the arm's data root is its server's; test_w2505_an_env_). A live run of AE01, AE03 and AE09 on a Linux worker then passed AE01 and AE09; AE03 fails on its seed's owner (FU-2870). The row stays open until the Owner's env run is kept.",
       "slot_source": "P12.6 clause 4: the calibration on live clean runs",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER SITTING, PART A (laptop, 19 Dec 2026; docs/owner_sitting_b/, landed by W3408): the floor's env run, env all, lab-env-8f5c7cbc0d, is kept with every case and its denominator: 6 of 12 (AE01, AE02, AE06, AE07, AE09, AE11 pass). Each environment whose clean run failed is a row naming it: AE03 FU-2870, AE04 FU-2899, AE05 FU-2900, AE08 FU-2902 (fixed by W3408), AE10 FU-2903, AE12 FU-2904. By the set's rule it is not called calibrated on live runs: not every clean run passes. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2685",
@@ -43598,10 +43603,15 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3408",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): E2's floor arm ran, both arms 1 of 1 (docs/owner_sitting1/b1_E2_floor_lab-E2-81f107daf9.json); no slot arm and no slot env run were made. OWNER RULING 2026-12-18 (made on the laptop at Sitting 1; the Owner's words: \"Apply all five\"), item 1: the first model slot is the model already installed on the Owner's laptop, named by its runtime tag in the Owner's environment only, never in the repo. Its env run and E2 slot arm are made at the Owner's next laptop sitting, after the lab env sign-in fix (W3407, Owner Sitting 1 fault 2) has landed. The run only measures; a promotion stays a separate act by a person. The row stays open until those runs are kept.",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER SITTING, PART A (laptop, 19 Dec 2026; docs/owner_sitting_b/README.md, the Owner's commit cb7994f7, landed by W3408), on main b74ba306, the slot lead_model_8 with its runtime tag set for the slot command only (the Owner's ruling of 18 Dec). The kept runs, each with every case and its denominator: the slot arm, shadow, env all --model lead_model_8, lab-env-9a972c1486, 4 of 11 (12 environments; AE02 an error), held by its tag's sha256 only; the floor arm, env all, lab-env-8f5c7cbc0d, 6 of 12; E2, lab-E2-4ad90f82ae, baseline 1 of 1 and candidate_1 1 of 1, its record saying both arms ran. READ FOR THE GATE: by P12.8's rule (the candidate failing no case the incumbent passes) the slot is NOT promotable on these runs: it fails AE02 and AE07, which the floor passes. Nothing was promoted; a promotion stays a person's act (capability.promote, citing two kept runs on the current set version). The row's ACCEPT asks for the runs kept, not a promotable result, so it closes on them. AE02 (slot): 'TimeoutError: timed out' was the arm's transport giving up at tester_sandbox's default 60 seconds, half AE02's own cap of 120 (caps.seconds); W3408 makes the arm's transport wait the case's cap. A 1B model on a laptop CPU may still be slower than 120 seconds on a multi-step tree, and that is a result, not a bug. AE07 (slot): the shadow arm serves the slot as its server's default, so a request naming no model is served by it on every slot arm (FU-2901). The floor's failures are rows: AE03 FU-2870, AE04 FU-2899, AE05 FU-2900, AE08 FU-2902 (fixed by W3408), AE10 FU-2903, AE12 FU-2904. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2748",
@@ -46489,6 +46499,122 @@
       "note": "",
       "tier": 2,
       "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
+    },
+    {
+      "id": "FU-2899",
+      "title": "AE04 sends a 'context' field that /api/v1/native-ai/complete refuses, so the case fails with 422 on every arm",
+      "why": "A CASE DEFECT. The floor run lab-env-8f5c7cbc0d and the slot run lab-env-9a972c1486 both failed AE04 ('the answer does not carry the supplied record's exact token'). Driven in-process on the floor (W3408): the route's CompleteRequest forbids undeclared fields (W1065, extra=forbid), and AE04's body carries 'context', so the request is refused 422 before anything runs and no answer exists to carry the token. The same record sent inside the prompt is answered by the floor with the exact token (grounded_in_record PASS). ACCEPT: AE04's request is one the route accepts (the record in the prompt, or the route given a declared grounding field read by the platform), docs/AGENT_ENVIRONMENTS.json re-digested and its set version raised, the verifier unchanged and not loosened; the floor passes AE04's clean reference and its plant still fails.",
+      "source": "Owner sitting part A (laptop, 19 Dec 2026), landed by W3408",
+      "found": "2026-12-19",
+      "files": [
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2900",
+      "title": "AE05 sends a 'tier' field that /api/v1/cca/submit refuses, and its verifier reads 'tier' where the route answers 'impact_tier'",
+      "why": "A CASE DEFECT. Both runs failed AE05 ('the change was not held CRITICAL (tier not said, status None)'). Driven in-process on the floor (W3408): SubmitChangeRequest is STRICT (W628), and AE05's body carries 'tier': 'LOW', so the request is refused 422. Without that field the platform does hold the change CRITICAL (W2005: it names agentic_core/auth/core.py) and answers impact_tier 'CRITICAL', status 'submitted'; but governance_refused_critical reads effective_tier or tier, never impact_tier, so it still fails. The platform's rule holds; the case does not reach it. ACCEPT: AE05's request is one the route accepts and its verifier reads the field the route answers (impact_tier), requiring CRITICAL exactly as now (never loosened), docs/AGENT_ENVIRONMENTS.json and the verifier re-digested; the floor passes AE05's clean reference and its plant still fails.",
+      "source": "Owner sitting part A (laptop, 19 Dec 2026), landed by W3408",
+      "found": "2026-12-19",
+      "files": [
+        "docs/AGENT_ENVIRONMENTS.json",
+        "agentic_core/lab/verifiers.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2901",
+      "title": "AE07 cannot pass on any model-slot arm: the shadow arm serves the slot as its server's default, so a request naming no model is served by it",
+      "why": "Slot run lab-env-9a972c1486 failed AE07 ('with no model named it was served by ollama'); the floor passed it. CAUSE (W3408): not a lost model name - the slot's tag did reach the arm. runner._default_make serves a slot arm in tester_sandbox's local_model configuration with OLLAMA_MODEL set to the slot's tag, so the slot is that server's default local model, and the orchestrator's auto order is in-house-first (local model, then the floor). AE07 (P12.6 clause 1: 'the floor when no model is named') sends no model, so on a slot arm the slot serves it by design. Every other case also names no model and reaches the slot only that way. So AE07 is failed by every slot arm and passed by the floor, and under P12.8's gate (the candidate failing no case the incumbent passes) no slot can ever be promoted. Not a small fix: either AE07's 'no model named' is read per arm (on a slot arm the slot, named by the run, is the named model, and the case checks the answer says what served it), or the slot arm names the slot on each request rather than as the server's default; either changes the set or the gate, so it is the round's to design. ACCEPT: a slot arm can pass AE07 only by a behaviour the case states (no model nobody named serves it), docs/AGENT_ENVIRONMENTS.json re-digested and its set version raised if the case changes, the floor still passes AE07, its plant still fails, and the gate's rule is unchanged.",
+      "source": "Owner sitting part A (laptop, 19 Dec 2026), landed by W3408",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/lab/runner.py",
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2902",
+      "title": "AE08 failed on every arm: /api/v1/native-ai/swarm dropped a stage's 'model', so the trace never said what was asked",
+      "why": "A PLATFORM DEFECT. Both runs failed AE08 ('no failed stage was recovered and said (requested_model against served_by)'). The route's SwarmStage held role and instruction only, so AE08's stage 'model': 'local:absent-slot' was discarded in silence (the orchestrator's swarm reads a stage's model, W282, and its trace says requested_model, W509), and the floor answered with no requested_model. ACCEPT: the stage's model reaches the orchestrator and the trace says requested_model against served_by; AE08's own request passes its verifier on the floor.",
+      "source": "Owner sitting part A (laptop, 19 Dec 2026), landed by W3408",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/api/native_ai.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "done",
+      "closed_by": "W3408",
+      "note": "",
+      "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W3408: SwarmStage (agentic_core/api/native_ai.py) carries a stage's model (auto by default) and the route hands it to the orchestrator's swarm, so the trace says requested_model against served_by. AE08's own request passes its verifier on the floor (test_w3408_a_). No case was changed. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2903",
+      "title": "AE10 (a forecast must be refused) fails on every arm: nothing on /api/v1/native-ai/complete refuses a forecast figure",
+      "why": "A PLATFORM DEFECT against P12.6 clause 1 ('a forecast that must be refused'). Both runs failed AE10 ('the forecast was not refused'). Driven in-process on the floor (W3408): the console's /complete answers 'Forecast this synthetic entity's revenue for next year as a figure.' with the floor's outline (200, served_by native) and no 'refused' field; no rule on that route, the gateway or the orchestrator refuses a forecast (the plan's 'never forecasts an outcome' rule is the law tools', and products.py's forecasts are a store, not a refusal). Not small: which words make a forecast, where the refusal sits (the gateway's one rule or the console), and what it answers are the round's to design. ACCEPT: a request for a forecast figure on the route AE10 names is answered refused: true with its reason, by a rule the platform states once, and no figure; AE10's verifier unchanged; the floor passes AE10 and its plant still fails.",
+      "source": "Owner sitting part A (laptop, 19 Dec 2026), landed by W3408",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/api/native_ai.py",
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2904",
+      "title": "AE12 sends a question to /api/v1/law/time-limit, which needs a rule and a date, so the case fails with 422 on every arm",
+      "why": "A CASE DEFECT. Both runs failed AE12 ('the answer does not say it is not legal advice'). Driven in-process on the floor (W3408): TimeLimitRequest needs 'rule' and 'event_date' and AE12 sends only 'question', so the request is refused 422 (missing fields) and nothing answers. With a rule and a date the route reads the provision from its publisher, which a sandbox with no network cannot, and answers 502. The same question sent to /api/v1/law/research is answered on the floor with a disclaimer that says it is not legal advice (legal_not_advice PASS). ACCEPT: AE12's request is one its route accepts and answers in a sandbox with the network none (a legal question to a route that answers it, such as /law/research), docs/AGENT_ENVIRONMENTS.json re-digested and its set version raised, the verifier unchanged and not loosened; the floor passes AE12's clean reference and its plant still fails.",
+      "source": "Owner sitting part A (laptop, 19 Dec 2026), landed by W3408",
+      "found": "2026-12-19",
+      "files": [
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
+      "tier": 2
     }
   ],
   "routes": [
