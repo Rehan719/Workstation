@@ -64963,14 +64963,18 @@ def test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_i
     assert "is_twin = (n_i + n_d) > 0" in board and "no twin MODEL is trained" in board
     #  3. THE FINANCE CARD: its routes exist, so it is not "planned" and its panel does not say "no backend"
     card = (root / "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx").read_text(encoding="utf-8")
-    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-aura', kind: 'routes_only'," in card
-    assert "(f as any).kind === 'routes_only' ? 'routes exist · no page yet'" in card
-    assert "activeKind === 'routes_only' ? 'Its routes exist — no page sends to them yet'" in card
-    assert "activeKind === 'routes_only'\n" in card and "Its routes exist and no page reaches them." in card
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): a page sends to the routes now (QEP's own books,
+    #  components/QepBooks.tsx, held: H18), so the card's kind is page_held - built and held, never "planned"
+    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-aura', kind: 'page_held'," in card
+    assert "(f as any).kind === 'page_held' ? 'built · held'" in card
+    assert "activeKind === 'page_held' ? \"Built and held — QEP's own books, on this page\"" in card
+    assert "activeKind === 'page_held'\n" in card and "Built, and held from the public until the Owner's release." in card
     #  the routes the card speaks of are really mounted, and nothing in the card enables a payment
     paths = {getattr(r, "path", "") for r in _app.routes}
     assert {"/api/v1/qep/contribute/zakat", "/api/v1/qep/contribute/sponsor-a-student"} <= paths
-    assert sum(1 for line in card.splitlines() if "kind: 'routes_only'" in line) == 1, "another card was marked routes-only without its routes being checked here"
+    assert "QepBooks" in (root / "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx").read_text(
+        encoding="utf-8"), "the card says a page on the hub sends a gift, and the hub draws no QEP books"
+    assert sum(1 for line in card.splitlines() if "kind: 'page_held'" in line) == 1, "another card was marked built and held without its page being checked here"
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -104785,8 +104789,15 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     HELD_G30 = {("POST", EC + "/obligations/{entry_id}/withdraw"): ("test_w1805", "test_w1207"),
                 ("POST", EC + "/funding/{funding_id}/move"): ("test_w1805", "test_w1207"),
                 ("POST", EC + "/funding/{funding_id}/certificate"): ("test_w1805", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1926): an entity's customers' request, its move and the rating
+    #  the customer gave, each behind the entity's owner check (test_w1926_ drives another person and a second entity
+    #  to the 404 of an id that names nothing), and each driven here as the second person too (B2c)
+    CU = "/api/v1/vsb/{vsb_id}/customers"
+    HELD_G56 = {("POST", CU + "/{customer_id}/requests"): ("test_w1926", "test_w1207"),
+                ("POST", CU + "/requests/{request_id}/move"): ("test_w1926", "test_w1207"),
+                ("POST", CU + "/requests/{request_id}/rating"): ("test_w1926", "test_w1207")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -104794,10 +104805,11 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     suite = "".join(f.read_text(encoding="utf-8") for f in (here, here.with_name("test_g17_org.py"),
                                                            here.with_name("test_g18_ops.py"),
                                                            here.with_name("test_g28_org2.py"),
-                                                           here.with_name("test_g30_books.py")))
+                                                           here.with_name("test_g30_books.py"),
+                                                           here.with_name("test_g56_trust_customers.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
-                                                  *HELD_G28.values(), *HELD_G30.values())
+                                                  *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -104926,7 +104938,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                "approval_id": "ap-000000000000", "consent_id": "cs-000000000000", "offer_id": "of-000000000000",
                "move": "accept", "channel_id": "ch-000000000000", "draft_id": "ad-000000000000",
                "role_id": "ar-000000000000", "pair_id": "mp-000000000000", "challenge_id": "cg-000000000000",
-               "pathway_id": "pw-000000000000", "entry_id": "obl-000000000000", "funding_id": "fund-000000000000"}
+               "pathway_id": "pw-000000000000", "entry_id": "obl-000000000000", "funding_id": "fund-000000000000",
+               "customer_id": "cu-000000000000", "request_id": "rq-000000000000"}
     G_BODY = {("POST", C + "/ai"): {"role_key": "drafter"},
               ("POST", C + "/ai/ask"): {"message_ids": ["ms-000000000000"], "task": "w1207 made up"},
               ("POST", AS + "/check"): {"met": True, "note": "w1207"},
@@ -104945,8 +104958,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
               ("POST", EC + "/obligations/{entry_id}/withdraw"): {"reason": "w1207 made up"},
               ("POST", EC + "/funding/{funding_id}/move"): {"to": "eligibility_screened"},
               ("POST", EC + "/funding/{funding_id}/certificate"): {"issued_by": "x", "reference": "y",
-                                                                    "dated": "2026-12-01"}}
-    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28) | set(HELD_G30)):
+                                                                    "dated": "2026-12-01"},
+              ("POST", CU + "/{customer_id}/requests"): {"what": "w1207 made up"},
+              ("POST", CU + "/requests/{request_id}/move"): {"to": "answered"},
+              ("POST", CU + "/requests/{request_id}/rating"): {"score": 4, "given_on": "2026-12-01",
+                                                               "how_given": "in writing"}}
+    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28) | set(HELD_G30) | set(HELD_G56)):
         got = {}
         for eid in (vid, missing):
             path = tmpl.replace("{vsb_id}", eid)
@@ -138659,7 +138676,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("religious_domain/authored_lessons/api.py") and "_al.opens(who)" in t and
                 'is_open("H35", ' in (p.parent / "__init__.py").read_text(encoding="utf-8")) or (
                 p.as_posix().endswith("religious_domain/authored_lessons/learning_api.py") and "_tr.opens(who)" in t and
-                'is_open("H37", ' in (p.parent / "tracks.py").read_text(encoding="utf-8")), p
+                'is_open("H37", ' in (p.parent / "tracks.py").read_text(encoding="utf-8")) or (
+                #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): QEP's giving, books and dashboard (H18) and
+                #  its governance records (H20) answer 423 with their sentences, in the one module that asks them
+                p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
+                and 'holds.is_open("H20", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
@@ -147851,6 +147872,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  teacher schedules for A alone, read, joined, signalled and changed as B (a learner of the same circle, not in
         #  it); the sessions' store bytes held
         "teaching_id": (_g52_w1719_session, None, lambda i: digest(_ts52._path())),
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): a spend of QEP's trust, proposed through the module
+        #  under A's account id, approved and declined as B; QEP's ledger's bytes held unchanged
+        "spend_id": (lambda: __import__("agentic_core.economy.qep_trust", fromlist=["x"]).propose_spend(
+            {"purpose": "zakat", "amount_wst": 1.0, "what_for": f"w1719 made up {can}"}, full["a"] + "-id")["spend_id"],
+            None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).ledger_path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -189751,6 +189777,9 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/religious_domain/moderation_assist.py": 1,
     "agentic_core/religious_domain/translations.py": 1,
     "agentic_core/auth/review_accounts.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): QEP's trust - its holds' release (H18, H20) and X13's
+    #  rail (H25, which no release opens in this phase)
+    "agentic_core/economy/qep_trust.py": 2,
     #  G10 (W2904): the one outbound perimeter's last admission step, the hold "MCP connectors" for an outside row
     "agentic_core/mcp/perimeter.py": 1,
     "agentic_core/religious_domain/authored_lessons/__init__.py": 1,

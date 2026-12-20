@@ -788,6 +788,14 @@
   {
    "glob": "agentic_core/simulation/stage2.py",
    "why": "the stage-2 simulation: every figure labelled modelled, an assumption nobody stated refused, nothing committed (W1925, G55, P6.14 clause 1); a loop that could edit it could make a modelled figure read as measured or a model decide"
+  },
+  {
+   "glob": "agentic_core/economy/qep_trust.py",
+   "why": "QEP's own books as a trust (G56, W1921, P6.11; holds H18, H20, H25): its own ledger, never the Workstation's books or the Capital Fund; each gift spent on its purpose alone, a person approving each spend; the published books aggregate only; the real-money rail held"
+  },
+  {
+   "glob": "agentic_core/customers/**",
+   "why": "an entity's own customers (G56, W1926, P6.15): made-up parties only; a second entity reads none of them; a rating is only what the customer gave"
   }
  ],
  "settings": [

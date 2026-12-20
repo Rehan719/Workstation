@@ -3,12 +3,13 @@
  "slices": [
   {
    "id": "entities",
-   "holds": "an entity's record, its systems and its repository, a customer's migration mandate and its files (W3129, W3103; merged round G08), and an administrator's access grants to a customer business's records (W3104, P16.33)",
+   "holds": "an entity's record, its systems and its repository, a customer's migration mandate and its files (W3129, W3103; merged round G08), and an administrator's access grants to a customer business's records (W3104, P16.33), and an entity's own customers, its request queue and the ratings its customers gave (W1926, merged round G56)",
    "modules": [
     "agentic_core.api.vsb",
     "agentic_core.api.vbs_systems",
     "agentic_core.api.migrations",
-    "agentic_core.api.access_grants"
+    "agentic_core.api.access_grants",
+    "agentic_core.customers.api"
    ],
    "pages": [
     "./pages/enterprise"
@@ -39,12 +40,13 @@
   },
   {
    "id": "capital-pricing-payments",
-   "holds": "the capital fund, a price in WST and the payment rail's simulation, and the Owner's own sole-trader pack (a ledger and a self-employment summary)",
+   "holds": "the capital fund, a price in WST and the payment rail's simulation, and the Owner's own sole-trader pack (a ledger and a self-employment summary), and QEP's own books kept as a trust: its published books, its governance records, the Owner's spends a person approves and X13's real-money rail held (W1921, merged round G56)",
    "modules": [
     "agentic_core.api.capital_fund",
     "agentic_core.api.pricing",
     "agentic_core.api.v310.payments",
-    "agentic_core.api.sole_trader"
+    "agentic_core.api.sole_trader",
+    "agentic_core.economy.qep_trust"
    ],
    "pages": []
   },

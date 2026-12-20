@@ -526,6 +526,10 @@ KINDS["teaching_id"] = (DRIVEN, "a live teaching session (G52, W1916): anyone wh
 #  test_w1909_
 KINDS["lesson_assignment_id"] = (DRIVEN, "a lesson or quiz assigned to one learner of a circle (G49, W1909): another "
                                          "learner's token marks none of it done, answered as an id that names nothing")
+#  G56 (W1921, P6.11 clause 5) - a spend of QEP's trust: the Owner's (the administrator's) alone, refused to every other
+#  account before the spend is looked up, driven by test_w1719_'s recipe and test_w1921_
+KINDS["spend_id"] = (DRIVEN, "a spend of QEP's trust (G56, W1921): the administrator's alone; every other account is "
+                             "answered as for an id that names no spend, before anything is read")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

@@ -18,6 +18,9 @@ import captured from './QEPReligionHub.fixture.json';
 vi.mock('../../components/QEPStudio', () => ({ QEPStudio: () => <p>studio stand-in</p> }));
 vi.mock('../../components/qep/QEPIntelligence', () => ({ default: () => <p>intelligence stand-in</p> }));
 vi.mock('../../components/QepDonorStatement', () => ({ default: () => <p>donor statement stand-in</p> }));
+//  G56 (W1921) - QEP's own books and its governance, each a stand-in here (QepBooks.test.tsx renders them)
+vi.mock('../../components/QepBooks', () => ({ default: () => <p>qep books stand-in</p> }));
+vi.mock('../../components/QepGovernance', () => ({ default: () => <p>qep governance stand-in</p> }));
 vi.mock('../../components/qep/ScholarReviewPanel', () => ({ default: () => <p>scholar review stand-in</p> }));
 
 import { QEPReligionHub } from './QEPReligionHub';

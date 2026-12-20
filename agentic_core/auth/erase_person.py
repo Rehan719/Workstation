@@ -168,6 +168,16 @@ HOOKS = {
                               "kept (never deleted), its administrator shown as \"an erased account\" (G46, W1901)",
                               "the account's name (members; administrator)",
                               "agentic_core.religious_domain.institutions:erase_hook"),
+    #  merged round G56 (W1921, P6.11; W1926, P6.15): QEP's own ledger (a giver's account id, and who proposed or decided a
+    #  spend; the money stays in QEP's books) and an entity's customers (who recorded a record, a move or a rating; the
+    #  records are the entity's, kept with it, decision 19)
+    "qep_trust": ("a giver's account id taken out of each gift to QEP's trust, kept under one fresh erased key so a closed "
+                  "month's published figures do not change; who proposed or decided a spend shown as \"an erased "
+                  "account\"; the gifts stay in QEP's books (G56, W1921)", "the account's id",
+                  "agentic_core.economy.qep_trust:erase_hook"),
+    "customers": ("who recorded an entity's customer record, a request's move or a customer's rating, shown as \"an erased "
+                  "account\"; the records are the entity's, kept with it (decision 19; G56, W1926)",
+                  "the account's id and name", "agentic_core.customers.records:erase_hook"),
     "outside_signin.json": ("the person's links to an outside sign-in (the provider's issuer and a hash of its "
                             "subject) and any link they started, taken out (G46, P6.1 clause 2)", "the account's name",
                             "agentic_core.auth.outside_signin:erase_hook"),

@@ -496,6 +496,11 @@ app.include_router(fund_api.router, dependencies=[_Depends(_get_current_user)])
 # 40. VSB Full Spawn Pipeline (Cascade → MJM → Genomic Registry → Agent Swarm)
 from agentic_core.api import vsb as vsb_api
 app.include_router(vsb_api.router, dependencies=[_Depends(_get_current_user)])
+#  merged round G56 (W1926, P6.15) - AN ENTITY'S CUSTOMERS, under the entity routes' prefix (/api/v1/vsb/{vsb_id}/
+#  customers), mounted here as every router is: the entity's own records, request queue and the ratings customers
+#  gave (agentic_core/customers/); a second entity reads none of them
+from agentic_core.customers import api as customers_api
+app.include_router(customers_api.router, prefix="/api/v1/vsb", dependencies=[_Depends(_get_current_user)])
 
 # 41. Nine Cognitive Engines + MJM HTTP surface
 from agentic_core.api import cognitive as cognitive_api
@@ -540,6 +545,10 @@ app.include_router(qep_moderation_api.translations_router)
 #  G52 (W1916, W1917; P6.8 clauses 1-3) - live teaching sessions on the shared live core, held (H15; inside H28)
 from agentic_core.api import qep_teaching as qep_teaching_api
 app.include_router(qep_teaching_api.router)
+#  G56 (W1921, P6.11) - QEP's own books as a trust: its published books, its governance records (held: H18, H20),
+#  the Owner's spends a person approves, and X13's real-money rail built and held (H25): agentic_core/economy/qep_trust.py
+from agentic_core.economy import qep_trust as qep_trust_api
+app.include_router(qep_trust_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api

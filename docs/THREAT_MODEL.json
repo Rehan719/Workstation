@@ -14,7 +14,8 @@
   "CHILD_ATTACKS": "G47 (W1920, FU-2838, W1903)",
   "ADMINISTRATION_ATTACKS": "G48 (W1902, X11, W1910, W1904)",
   "CURRICULUM_ATTACKS": "G49 (W1907, X4, W1909, FU-2075)",
-  "DESCRIBE_ATTACKS": "G55 (W1923, W1925)"
+  "DESCRIBE_ATTACKS": "G55 (W1923, W1925)",
+  "MONEY_ATTACKS": "G56 (W1921, W1926)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -1368,6 +1369,127 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery"
+   ]
+  },
+  {
+   "id": "qep-trust-books",
+   "from": "a giver, a reader of QEP's books, or any Workstation ledger, cycle or fund",
+   "to": "QEP's own ledger, kept as a trust (agentic_core/economy/qep_trust.py; data qep_trust/ledger.json)",
+   "crosses": "a gift through the existing Zakat and Sponsor-a-Student routes; the published books and a giver's own statement (hold H18)",
+   "threats": [
+    "a posting crossing between QEP's ledger and the Workstation's books or the Capital Fund",
+    "a donor or learner identified from the published books",
+    "a registered status claimed"
+   ],
+   "controls": [
+    "agentic_core/economy/qep_trust.py (_post: its own chart and sources; published: closed months, MIN_COUNT, grouped withholding)",
+    "agentic_core/economy/ledger.py (posting_refusal: QEP_TRUST_ROOTS; the trust's id)",
+    "agentic_core/api/capital_fund.py (never_joins)"
+   ],
+   "guards": [
+    "test_w1921_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "QT-01",
+     "QT-02",
+     "QT-03",
+     "QT-07",
+     "QT-08",
+     "QT-09",
+     "QT-11"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API3 Broken Object Property Level Authorization"
+   ]
+  },
+  {
+   "id": "qep-trust-spend",
+   "from": "an account or a machine's principal",
+   "to": "a spend of QEP's money (POST /api/v1/qep/trust/spends and its approval)",
+   "crosses": "the Owner's proposal and a person's approval, each booked to its purpose",
+   "threats": [
+    "money spent off its purpose",
+    "a spend booked by a machine or without approval",
+    "a draw beyond what a purpose holds"
+   ],
+   "controls": [
+    "agentic_core/economy/qep_trust.py (person_of(user, admin=True); propose_spend; approve_spend; _post)"
+   ],
+   "guards": [
+    "test_w1921_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "QT-04",
+     "QT-05",
+     "QT-06"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
+   ]
+  },
+  {
+   "id": "qep-trust-rail",
+   "from": "any account, or a setting",
+   "to": "real money (X13's rail, hold H25)",
+   "crosses": "POST /api/v1/qep/trust/real-gift",
+   "threats": [
+    "real money taken while REAL_MONEY_ENABLED is off, or by a setting"
+   ],
+   "controls": [
+    "agentic_core/economy/qep_trust.py (real_money_gift: REAL_MONEY_ENABLED, then H25's release, then no provider: refused in every case)"
+   ],
+   "guards": [
+    "test_w1921_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "QT-10"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API6 Unrestricted Access to Sensitive Business Flows"
+   ]
+  },
+  {
+   "id": "entity-customers",
+   "from": "a signed-in account, or a second entity of the same owner",
+   "to": "an entity's customers, requests and ratings (agentic_core/customers/; /api/v1/vsb/{vsb_id}/customers)",
+   "crosses": "the entity owner's records of made-up customers",
+   "threats": [
+    "a second entity or another person reading an entity's customers",
+    "a rating inferred",
+    "a real person kept as a customer"
+   ],
+   "controls": [
+    "agentic_core/customers/records.py (one file an entity; read refuses a file naming another entity; made_up only)",
+    "agentic_core/customers/ratings.py (give: the customer's own score, once)",
+    "agentic_core/api/vsb.py (_require_vsb_access)"
+   ],
+   "guards": [
+    "test_w1926_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "CU-09",
+     "CU-10",
+     "CU-11",
+     "CU-12"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
    ]
   }
  ]

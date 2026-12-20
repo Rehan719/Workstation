@@ -45245,10 +45245,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1921",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.11)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.11)",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
     },
     {
       "id": "FU-2832",
@@ -45321,10 +45324,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1926",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.15)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.15)",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
     },
     {
       "id": "FU-2836",
@@ -46959,6 +46965,99 @@
       "note": "",
       "slot_source": "review 2 of G55 places it on P6.13, whose clause 2 the Chief by voice serves",
       "tier": 3
+    },
+    {
+      "id": "FU-2919",
+      "title": "QEP's contributor expression of interest by invitation (P6.11 clause 2) is not built",
+      "why": "G56 built QEP's governance records labelled proposed (H20) but not a contributor's expression of interest by invitation: no invitation, no form and no store. ACCEPT: an invitation by the Owner's command, the invited adult's expression kept for the Owner only, erasable, held under H20; a row, a guard and a blind.",
+      "source": "G56",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/economy/qep_trust.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57.",
+      "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2920",
+      "title": "New gifts through P3.23's channel to an entity of QEP's form are not yet redirected into QEP's trust",
+      "why": "P3.23's channel (POST /api/v1/qep/contribute/zakat and /sponsor-a-student with an entity's vsb_id) still credits a qep_waqf_trust entity's revenue in its Workstation ledger. G56 books a gift to QEP's trust (vsb_id qep-trust) in QEP's own ledger and stops such an entity's cycle paying into the Capital Fund (capital_fund.never_joins). A build row, paired with FU-2921. ACCEPT: a new gift sent through P3.23's channel to an entity of form qep_waqf_trust is redirected into qep-trust and booked to the channel's purpose (zakat or sponsor-a-student), never posted in the entity's Workstation books; existing virtual balances stay where they are until FU-2921's approved grants exist; a row, a guard and a blind.",
+      "source": "G56",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/api.py",
+        "agentic_core/economy/qep_trust.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist.",
+      "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): paired with FU-2921, it rides merged round G57 as a rider with it (P6.11's unbuilt part)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2921",
+      "title": "No approved, purpose-named grant or charge can move money between QEP's trust and the Workstation",
+      "why": "The ruling of 2026-11-29 (13:10 UTC) allows movements between the trust and the Workstation only as approved, purpose-named grants or charges. G56 builds neither, so no movement can be made at all (the stricter state). ACCEPT: a grant (Workstation to trust, booked to a purpose) and a charge (trust to Workstation, a spend of a purpose), each approved by a person, posted in both books with the other's reference, never co-mingled; a row, a guard and a blind.",
+      "source": "G56",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/economy/qep_trust.py",
+        "agentic_core/economy/ledger.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57.",
+      "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2922",
+      "title": "An entity's customers are made-up only; a customer cannot give a rating through their own account or ask for their record to be erased",
+      "why": "P6.15 says made-up parties only until sign-in is on. G56 keeps customer records made-up only whatever sign-in says, the entity's owner records the rating the customer gave (never inferred), and no route erases one customer's record (a typed-back delete under W1797 would be needed). ACCEPT: the Owner's ruling on real customers after sign-in, a customer's own rating route, and a customer's erasure with the typed-back confirmation; rows, guards and blinds.",
+      "source": "G56",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/customers/records.py",
+        "agentic_core/customers/ratings.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): slotted to merged round G58.",
+      "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G58 (P6.15's unbuilt part)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2923",
+      "title": "QEP's dashboard shows no impact figure",
+      "why": "P6.11 clause 1 names a public dashboard of aggregate allocation and impact. G56's dashboard shows income and spending by purpose and says no impact figure is recorded, so none is shown or inferred. ACCEPT: impact figures (learners active, courses completed) measured, aggregate only with the same minimum count, labelled measured, never naming a learner; a row, a guard and a blind.",
+      "source": "G56",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/economy/qep_trust.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57.",
+      "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
+      "tier": 2
     }
   ],
   "routes": [

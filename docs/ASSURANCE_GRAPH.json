@@ -1647,9 +1647,10 @@
    "done_by": null,
    "guards": [
     "test_w1786_",
+    "test_w1921_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P6.12",
@@ -1691,6 +1692,7 @@
    "guards": [
     "test_w1716_",
     "test_w1717_",
+    "test_w1926_",
     "test_w1949_"
    ],
    "open_rows": 1
@@ -4442,7 +4444,7 @@
   },
   {
    "id": "H18",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4454,7 +4456,7 @@
   },
   {
    "id": "H20",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4729,7 +4731,7 @@
   },
   {
    "id": "capital-pricing-payments",
-   "routes": 30,
+   "routes": 39,
    "pages": 0
   },
   {
@@ -4779,7 +4781,7 @@
   },
   {
    "id": "entities",
-   "routes": 77,
+   "routes": 83,
    "pages": 7
   },
   {
@@ -4869,7 +4871,7 @@
   }
  ],
  "census": {
-  "routes": 1194,
+  "routes": 1209,
   "pages": 72,
   "capability_kinds": {
    "check": 2,
@@ -4889,10 +4891,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1194,
-   "route_group": 139,
+   "route": 1209,
+   "route_group": 141,
    "step": 29,
-   "store": 263,
+   "store": 267,
    "volume": 1
   }
  },
@@ -4907,10 +4909,10 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 38,
+   "boundaries": 42,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 13
+   "partitions_planned": 14
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
@@ -4919,11 +4921,12 @@
   }
  },
  "retention": {
-  "rows": 263,
+  "rows": 267,
   "erasure_hooks": [
    "agui_runs",
    "child_facts.json",
    "commissions.json",
+   "customers",
    "economy_funding",
    "economy_obligations",
    "ingestion_adapter",
@@ -4945,6 +4948,7 @@
    "qep_teaching_records.json",
    "qep_teaching_sessions.json",
    "qep_translations.json",
+   "qep_trust",
    "reflection_private",
    "science_reviews",
    "teacher_vetting.json",
@@ -5416,7 +5420,9 @@
   },
   {
    "slice": "capital-pricing-payments",
-   "requirements": [],
+   "requirements": [
+    "P6.11"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"

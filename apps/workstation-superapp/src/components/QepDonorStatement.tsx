@@ -8,6 +8,10 @@ type Dict = Record<string, any>;
  * FU-467 (P3.23) — A.8's transparent donor view. What came in, by channel, read from the entity's own books;
  * and what its waterfall WOULD allocate, which is NOT a distribution and is labelled so. A silent template
  * fallback and untagged postings are shown, not hidden.
+ *
+ * G56 (W1921, P6.11): this statement is of an entity of QEP's form on the living roster, read from that entity's own
+ * books. QEP's trust keeps its OWN books (QepBooks, beside this view): a gift to the trust is booked there by purpose,
+ * never in an entity's books or the Capital Fund. The line below says which is which.
  */
 export const QepDonorStatement: React.FC = () => {
   //  W1070 - the QEP entities, by id and name, and null until the roster's read answers: an unread roster was said
@@ -41,6 +45,7 @@ export const QepDonorStatement: React.FC = () => {
   return (
     <div className="space-y-2 text-[11px]" data-testid="qep-donor-statement">
       <h3 className="text-sm font-black text-white uppercase tracking-wide">Donor statement</h3>
+      <p className="text-[10px] text-slate-500" data-testid="qep-statement-which">This statement reads an entity of QEP's form on the living roster. QEP's trust keeps its own books, shown in QEP's own books beside this view.</p>
       {rosterErr && <p role="alert" className="text-vital" data-testid="qep-roster-unread">{rosterErr}</p>}
       {!rosterErr && ids === null && <p className="text-slate-500">Reading the living roster…</p>}
       {ids && ids.length === 0 && <p className="text-slate-500">No QEP entity is on the living roster, so there is no statement to show.</p>}

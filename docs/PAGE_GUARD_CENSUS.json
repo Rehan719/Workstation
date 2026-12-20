@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 269,
-  "rendered_test_files": 381,
-  "testids_declared": 2567,
-  "testids_exercised": 1849,
-  "testids_not_exercised": 718,
-  "testid_templates": 139,
-  "testid_templates_exercised": 85
+  "pages": 271,
+  "rendered_test_files": 382,
+  "testids_declared": 2582,
+  "testids_exercised": 1858,
+  "testids_not_exercised": 724,
+  "testid_templates": 140,
+  "testid_templates_exercised": 86
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6292,6 +6292,16 @@
    "testids": 40,
    "testids_exercised": 26
   },
+  "apps/workstation-superapp/src/components/QepBooks.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 10,
+   "testids_exercised": 7
+  },
   "apps/workstation-superapp/src/components/QepDonorStatement.tsx": {
    "tests": 4,
    "seen": 2,
@@ -6299,8 +6309,18 @@
    "unclassified": 2,
    "driving_a_route": 3,
    "rendered_tests": 1,
-   "testids": 7,
+   "testids": 8,
    "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/QepGovernance.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/QuranCompanion.tsx": {
    "tests": 4,
@@ -7873,10 +7893,10 @@
    "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx": {
-   "tests": 21,
+   "tests": 22,
    "seen": 15,
    "source": 0,
-   "unclassified": 6,
+   "unclassified": 7,
    "driving_a_route": 16,
    "rendered_tests": 5,
    "testids": 9,
@@ -19380,13 +19400,18 @@
   },
   "test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_is_not_called_planned": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx"
+    "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
    ],
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx"
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.cited.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
    ]
   },
   "test_w695_the_spawn_route_is_retired_behind_a_switch_and_its_code_is_kept": {
@@ -37971,6 +37996,72 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-books": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-impact": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-books-mine": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-books-status": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-books-table": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-totals": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
   "qep-challenge": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
@@ -38550,6 +38641,56 @@
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
    ]
   },
+  "qep-give-amount": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-give-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-governance": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-governance-body": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-governance-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-governance-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-hub-stage": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
@@ -38923,6 +39064,13 @@
    ]
   },
   "qep-statement-entity": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepDonorStatement.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-statement-which": {
    "pages": [
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx"
    ],
@@ -44769,6 +44917,12 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx"
    ],
    "exercised": false
+  },
+  "qep-give-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true
   },
   "rail-state-": {
    "pages": [

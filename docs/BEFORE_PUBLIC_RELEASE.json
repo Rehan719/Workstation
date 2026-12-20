@@ -135,9 +135,9 @@
   },
   {
    "what": "donations and the donor dashboard in virtual WST",
-   "where": "not built yet: nothing shows",
+   "where": "QEPReligionHub's QEP's own books (components/QepBooks.tsx); GET /api/v1/qep/trust, /books, /mine and a gift to qep-trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student (agentic_core/economy/qep_trust.py); X13's rail POST /api/v1/qep/trust/real-gift held (H25)",
    "condition": "no real rail exists",
-   "built": false,
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H18",
@@ -156,9 +156,9 @@
   },
   {
    "what": "governance records labelled proposed",
-   "where": "not built yet: nothing shows",
+   "where": "QEPReligionHub's QEP's governance (components/QepGovernance.tsx); GET /api/v1/qep/trust/governance (agentic_core/economy/qep_trust.py)",
    "condition": "stays labelled",
-   "built": false,
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H20"

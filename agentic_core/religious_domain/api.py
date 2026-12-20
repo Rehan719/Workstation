@@ -2759,6 +2759,16 @@ def _record_contribution(vsb_id: str, amount_wst: float, channel: str, donor_ref
     'recorded' while persisting nothing". A channel that returns the figure it was given cannot tell a
     caller whether anything was persisted, so the balance below is re-read from the books after the write.
     """
+    #  merged round G56 (W1921, P6.11 clauses 1, 4 and 5) - A GIFT TO QEP'S TRUST is booked to this channel's purpose in
+    #  QEP's OWN ledger (agentic_core/economy/qep_trust.py), never in a Workstation ledger; held (H18), virtual WST only
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import qep_trust as _qt
+    if str(vsb_id) == _qt.TRUST_ID:
+        _qt.require_giving_open(user)
+        try:
+            return _qt.give(channel, amount_wst, user)
+        except (_qt.TrustRefused, StoreUnavailable) as err:
+            raise _qt.http(err) from None
     ent = _contribution_entity(vsb_id, user)
     safe = ent["vsb_id"]
     from agentic_core.economy.ledger import VirtualLedger
@@ -2832,6 +2842,14 @@ async def contribute_sponsor_a_student(req: ContributionRequest, user: dict | No
         "it. What this contribution does is fund the entity itself, whose waterfall directs the largest "
         "shares to learner projects and charity, with no owner share at all. Because QEP is free at the "
         "point of use, no learner is waiting on a sponsor to be able to study.")
+    #  G56 review 2 (W1921 clauses 4-5) - a gift to QEP's trust funds no entity and runs through no waterfall: it is
+    #  held in QEP's own ledger for Sponsor-a-Student and spent on that purpose alone, a person approving each spend
+    if out.get("trust_id") == "qep-trust":
+        out["sponsorship_basis"] = (
+            "NO LEARNER IS NAMED OR MATCHED to this contribution: no mechanism exists in this platform that pairs a "
+            "donation with an individual learner. It is held in QEP's own ledger for Sponsor-a-Student and spent on "
+            "that purpose alone, a person approving each spend; it funds no Workstation entity and no waterfall. "
+            "Because QEP is free at the point of use, no learner is waiting on a sponsor to be able to study.")
     return out
 
 
@@ -2843,6 +2861,15 @@ async def contribution_statement(vsb_id: str, user: dict | None = Depends(get_cu
     the entity's cycle is what actually distributes, so the two are reported separately rather than one
     presented as the other.
     """
+    #  merged round G56 (W1921) - QEP's trust: the caller's own gifts, by purpose, read from QEP's own ledger (H18)
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import qep_trust as _qt
+    if str(vsb_id) == _qt.TRUST_ID:
+        _qt.require_giving_open(user)
+        try:
+            return _qt.mine(user)
+        except (_qt.TrustRefused, StoreUnavailable) as err:
+            raise _qt.http(err) from None
     ent = _contribution_entity(vsb_id, user)
     safe = ent["vsb_id"]
     from agentic_core.economy.ledger import VirtualLedger

@@ -8,7 +8,7 @@
 // QEPReligionHub.test.tsx. The roadmap (components/QEPFlagshipFeatures.tsx, rendered on the Religion hub's QEP tab) is
 // mounted with the app's own route table as captured (QEPFlagshipFeatures.fixture.json, captured by w1761_capture.py:
 // the mounted contribution routes): the card says a contribution "is recorded by its route" exactly when both routes
-// are mounted, and its chip reads "routes exist · no page yet" by the card's own kind.
+// are mounted, and its chip reads "built · held" by the card's own kind (G56: QEP's own books sends to them, held, H18).
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -20,6 +20,9 @@ import routes from '../../components/QEPFlagshipFeatures.fixture.json';
 vi.mock('../../components/QEPStudio', () => ({ QEPStudio: () => <p>studio stand-in</p> }));
 vi.mock('../../components/qep/QEPIntelligence', () => ({ default: () => <p>intelligence stand-in</p> }));
 vi.mock('../../components/QepDonorStatement', () => ({ default: () => <p>donor statement stand-in</p> }));
+//  G56 (W1921) - QEP's own books and its governance, each a stand-in here (QepBooks.test.tsx renders them)
+vi.mock('../../components/QepBooks', () => ({ default: () => <p>qep books stand-in</p> }));
+vi.mock('../../components/QepGovernance', () => ({ default: () => <p>qep governance stand-in</p> }));
 vi.mock('../../components/qep/ScholarReviewPanel', () => ({ default: () => <p>scholar review stand-in</p> }));
 
 import { QEPReligionHub } from './QEPReligionHub';
@@ -74,19 +77,19 @@ describe('the Quran platform\'s disclosures, rendered (P3.30: the header, the Re
     expect(screen.getByText(/Recitation is not scored here, by ruling \(A\.9\.1\)\./)).toBeTruthy();
   });
 
-  it('the roadmap\'s finance card says what the route table holds: recorded by its route, no screen sends one, no real rails', () => {
+  it('the roadmap\'s finance card says what the route table holds: recorded by its route, QEP\'s own books sends one (held), no real rails', () => {
     render(<MemoryRouter><QEPFlagshipFeatures /></MemoryRouter>);
     const card = screen.getByText('Islamic Finance').closest('div.p-6, [class*="p-6"]') as HTMLElement;
     expect(card).toBeTruthy();
     const mounted = routes.contribution_routes.length === 2;
     expect(mounted).toBe(true);    // the state this capture is in
     expect(within(card).getByText(/is recorded by its route/)).toBeTruthy();
-    expect(within(card).getByText(/No screen sends one yet/)).toBeTruthy();
+    expect(within(card).getByText(/shown in QEP's own books on this page, held from the public/)).toBeTruthy();
     expect(within(card).getByText(/no real payment rails are enabled/)).toBeTruthy();
-    expect(within(card).getByTestId('qep-feature-chip').textContent).toBe('routes exist · no page yet');
+    expect(within(card).getByTestId('qep-feature-chip').textContent).toBe('built · held');
     //  the card's panel says the same, on a click
     fireEvent.click(card);
-    expect(screen.getByText('Its routes exist — no page sends to them yet')).toBeTruthy();
+    expect(screen.getByText("Built and held — QEP's own books, on this page")).toBeTruthy();
     //  and the coach is not offered, by ruling: its chip is never "planned"
     const coach = screen.getByText('AI Tajwīd Coach').closest('[class*="p-6"]') as HTMLElement;
     expect(within(coach).getByTestId('qep-feature-chip').textContent).toBe('not offered');
@@ -102,7 +105,7 @@ describe('the Quran platform\'s disclosures, rendered (P3.30: the header, the Re
     await waitFor(() => expect(chip('AI Tajwīd Coach')).toBe('not offered'));
     expect(chip('Certifications')).toBe('not offered');
     expect(chip('Memorization Suite')).toBe('live');
-    expect(chip('Islamic Finance')).toBe('routes exist · no page yet');
+    expect(chip('Islamic Finance')).toBe('built · held');
     const all = screen.getAllByTestId('qep-feature-chip').map(c => c.textContent);
     expect(all.filter(t => t === 'not offered')).toHaveLength(2);
     expect(all).toContain('planned');      // the other cards, so "never planned" above is not vacuous

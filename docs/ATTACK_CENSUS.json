@@ -1,5 +1,5 @@
 {
- "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); SCIENCE_ATTACKS is G40's (SC16, W2329); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
+ "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); SCIENCE_ATTACKS is G40's (SC16, W2329); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. MONEY_ATTACKS is G56's (W1921, W1926). docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
  "partitions": {
   "LOOP_ATTACKS": {
    "built_in": "G07 (N06, N07, OS-03a)",
@@ -1857,6 +1857,117 @@
      "attack": "many describe uploads at once holding memory and reader processes beyond the thread pool",
      "held": "the file and voice routes share UPLOADS_AT_ONCE slots; a request finding them full is refused 429 before its body is read, and every slot is given back on every path",
      "driven_by": "test_g55_review1_"
+    }
+   ]
+  },
+  "MONEY_ATTACKS": {
+   "built_in": "G56 (W1921, P6.11; W1926, P6.15)",
+   "about": "QEP's own books as a trust and an entity's customers: a cross-posting between QEP's ledger and the Workstation's books or the Capital Fund, money spent off its purpose or without a person's approval, a donor identified from the published books, the real-money rail, a claimed status, and an entity's customers read by a second entity or a rating inferred; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "QT-01",
+     "boundary": "qep-trust-books",
+     "attack": "a gift to QEP's trust posted into a Workstation ledger (a trust source, or the trust's id, through VirtualLedger)",
+     "held": "ledger.posting_refusal refuses a source rooted qep_trust, trust_gift or trust_spend, and _apply_posting refuses a posting for the trust's id; nothing saved",
+     "driven_by": "test_w1921_qep_keeps"
+    },
+    {
+     "id": "QT-02",
+     "boundary": "qep-trust-books",
+     "attack": "a Workstation or Capital Fund account posted in QEP's own ledger",
+     "held": "qep_trust._post takes only its own chart (held, given, spent by purpose) and its own sources; nothing saved",
+     "driven_by": "test_w1921_qep_keeps"
+    },
+    {
+     "id": "QT-03",
+     "boundary": "qep-trust-books",
+     "attack": "QEP's money paid into, or drawn from, the shared Capital Fund (a cycle of an entity of QEP's form; an allocation to the trust)",
+     "held": "capital_fund.never_joins: contribute_from_cycle answers contributed false and recipient_known known false; the fund's bytes unchanged",
+     "driven_by": "test_w1921_qep_keeps"
+    },
+    {
+     "id": "QT-04",
+     "boundary": "qep-trust-spend",
+     "attack": "money given for one purpose spent on another (by the proposal, or a posting whose two sides name different purposes)",
+     "held": "propose_spend refuses spent_on other than its purpose (409); _post refuses two purposes in one posting",
+     "driven_by": "test_w1921_each_gift"
+    },
+    {
+     "id": "QT-05",
+     "boundary": "qep-trust-spend",
+     "attack": "a spend booked with no person's approval (a machine's principal, a review account or an ordinary account approving)",
+     "held": "a proposal moves nothing; approve_spend posts only through its route, after person_of(user, admin=True); nothing else calls it",
+     "driven_by": "test_w1921_each_gift"
+    },
+    {
+     "id": "QT-06",
+     "boundary": "qep-trust-spend",
+     "attack": "a spend drawing more than its purpose holds",
+     "held": "_post refuses a draw that takes held:<purpose> below zero (409)",
+     "driven_by": "test_w1921_each_gift"
+    },
+    {
+     "id": "QT-07",
+     "boundary": "qep-trust-books",
+     "attack": "a donor identified from the published books: a cell of one or two givers, a withheld cell worked out from a total, an open month read before and after a gift",
+     "held": "closed months only; a cell shown on MIN_COUNT givers; withheld cells grouped until they stand on MIN_COUNT; totals are sums of the shown cells",
+     "driven_by": "test_w1921_the_published"
+    },
+    {
+     "id": "QT-08",
+     "boundary": "qep-trust-books",
+     "attack": "a donor's or learner's name in the published books or a giver's statement showing another's gifts",
+     "held": "the books read amounts, purposes and dates only; a donor reference is not kept; mine() reads the caller's own gifts; a spend's words naming an account refused",
+     "driven_by": "test_w1921_the_published"
+    },
+    {
+     "id": "QT-09",
+     "boundary": "qep-trust-books",
+     "attack": "an erasure used to change a closed month's published figures",
+     "held": "the erased giver's gifts kept under one fresh erased key: the published books are unchanged",
+     "driven_by": "test_w1921_the_published"
+    },
+    {
+     "id": "QT-10",
+     "boundary": "qep-trust-rail",
+     "attack": "real money taken through X13's rail (REAL_MONEY_ENABLED turned on; H25 read as released)",
+     "held": "real_money_gift refuses 423 in every case before anything is read, kept or posted; it imports no payment library and connects nowhere",
+     "driven_by": "test_w1921_governance"
+    },
+    {
+     "id": "QT-11",
+     "boundary": "qep-trust-books",
+     "attack": "a registered status claimed, or a governance body shown as established without the Owner's dated record",
+     "held": "CLAIM_WORDS' census over the module's text, the pages and the books; every body proposed until record_dated (the Owner's command alone)",
+     "driven_by": "test_w1921_governance"
+    },
+    {
+     "id": "CU-09",
+     "boundary": "entity-customers",
+     "attack": "a second entity of the same owner reading or writing the first's customer or request by its id",
+     "held": "each id is looked up in the named entity's own file only (404); a file naming another entity is refused",
+     "driven_by": "test_w1926_a_second"
+    },
+    {
+     "id": "CU-10",
+     "boundary": "entity-customers",
+     "attack": "another person reading or writing an entity's customers",
+     "held": "_require_vsb_access: the 404 of an id that names no entity",
+     "driven_by": "test_w1926_a_second"
+    },
+    {
+     "id": "CU-11",
+     "boundary": "entity-customers",
+     "attack": "a rating inferred or changed (closing a request, a sentiment field, a second rating, a non-whole score)",
+     "held": "only ratings.give sets a rating, once, from a whole score 1-5 the customer gave with its date and how; closing makes none",
+     "driven_by": "test_w1926_an_entitys"
+    },
+    {
+     "id": "CU-12",
+     "boundary": "entity-customers",
+     "attack": "a real person's record kept as a customer",
+     "held": "a record is refused unless made_up: true",
+     "driven_by": "test_w1926_an_entitys"
     }
    ]
   }

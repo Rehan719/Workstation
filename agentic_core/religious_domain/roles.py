@@ -221,6 +221,17 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/contribute/zakat": "platform",
     f"POST {_Q}/contribute/sponsor-a-student": "platform",
     f"GET {_Q}/contribute/statement/{{vsb_id}}": "platform",
+    #  G56 (W1921, P6.11): QEP's own books as a trust (held: H18, H20, H25) - the trust, its published books and its
+    #  governance, a giver's own statement of their gifts and the Owner's spends answer the platform's words only
+    f"GET {_Q}/trust": "platform",
+    f"GET {_Q}/trust/books": "platform",
+    f"GET {_Q}/trust/mine": "platform",
+    f"GET {_Q}/trust/governance": "platform",
+    f"GET {_Q}/trust/ledger": "platform",
+    f"POST {_Q}/trust/spends": "platform",
+    f"POST {_Q}/trust/spends/{{spend_id}}/approve": "platform",
+    f"POST {_Q}/trust/spends/{{spend_id}}/decline": "platform",
+    f"POST {_Q}/trust/real-gift": "platform",
     # api/qep_intelligence.py
     f"GET {_Q}/xai/explanations": "platform",
     f"POST {_Q}/recommendation/update": "platform",

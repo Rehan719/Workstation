@@ -75,7 +75,9 @@ RELIGIOUS = ("hifz_progress", "qep_", "quran_", "scholar_", "children_practice",
 #  children's tools, the Owner's release record) is written by the religious domain, and was left out by its name alone
 RELIGIOUS_WRITERS = ("agentic_core/religious_domain/", "agentic_core/api/qep_", "agentic_core/api/scholar_review.py",
                      "agentic_core/reactor/religion/", "agentic_core/ai/quran_arabic_gate.py",
-                     "agentic_core/auth/child_accounts.py")
+                     "agentic_core/auth/child_accounts.py",
+                     #  G56 (W1921) - QEP's own ledger: a gift through the Zakat channel says something of the giver's faith
+                     "agentic_core/economy/qep_trust.py")
 #  FU-1974 - an entity record's fields that carry its founder's words, each kept whole by the erasure
 ENTITY_FIELDS = ("challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
                  "owner_account_id",     # W2703 - the account id the record's owner is bound to (owner_id: the name)

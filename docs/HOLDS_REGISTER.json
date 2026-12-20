@@ -287,14 +287,18 @@
   {
    "id": "H18",
    "what": "donations and the donor dashboard in virtual WST",
-   "built_by": "P6.11",
-   "built": false,
-   "site": null,
+   "built_by": "P6.11; W1921 (merged round G56)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/economy/qep_trust.py",
+    "check": "holds.is_open(\"H18\", u)",
+    "asked_by": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement)"
+   },
    "how": "gate",
    "opens_to_the_public_when": "no real rail exists",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "virtual WST only",
+   "review_note": "virtual WST only; QEP's own ledger, never the Workstation's books or the Capital Fund; the published books aggregate only, closed months, at least five givers behind each figure shown; no donor or learner named; no registered status claimed",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -317,14 +321,18 @@
   {
    "id": "H20",
    "what": "governance records labelled proposed",
-   "built_by": "P6.11",
-   "built": false,
-   "site": null,
+   "built_by": "P6.11; W1921 (merged round G56)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/economy/qep_trust.py",
+    "check": "holds.is_open(\"H20\", u)",
+    "asked_by": "agentic_core/economy/qep_trust.py (GET /api/v1/qep/trust/governance)"
+   },
    "how": "gate",
    "opens_to_the_public_when": "stays labelled",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "labelled proposed",
+   "review_note": "labelled proposed, not established, until the Owner's dated record (the Owner's command alone); no body or division names a person",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -406,7 +414,7 @@
    "opens_to_the_public_when": "its own authorisation (never this phase)",
    "released_on": null,
    "opens_for_review_accounts": false,
-   "review_note": "never opened here: a tree switch, off; money is reviewed in virtual WST",
+   "review_note": "never opened here: a tree switch, off; money is reviewed in virtual WST; QEP's real-money rail (X13, W1921, merged round G56: agentic_core/economy/qep_trust.py real_money_gift) is built and held behind it and refuses in every case",
    "held_text": "built or to be built, held from the public and from review accounts"
   },
   {
