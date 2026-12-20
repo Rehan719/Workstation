@@ -46,13 +46,23 @@ class Refused(ValueError):
     """Nothing was launched or changed."""
 
 
+def _words(tool_name: Any) -> List[str]:
+    """The name's words: NFKC-folded, split at every non-alphanumeric and at each lower-to-upper case change."""
+    import unicodedata
+    name = unicodedata.normalize("NFKC", str(tool_name or ""))
+    name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name)
+    return [w for w in re.split(r"[^0-9a-z]+", name.casefold()) if w]
+
+
 def shape_class(tool_name: Any) -> Optional[str]:
     """S4 for a tool shaped as a create, update or send; S0 for a read; None when its verb is neither (the person's
-    pinned class stands)."""
-    verb = str(tool_name or "").split("_", 1)[0].lower()
-    if verb in WRITE_VERBS:
+    pinned class stands). review 1 of G23 - a write's verb ANYWHERE in the name is S4 (a namespaced
+    "mail_send_message", a verb-last "messages_send", "sendMessage"): only the first word was read, so those were
+    appraisable below S4. Fail closed: a noun spelled as a write verb ("get_book") is S4 too."""
+    words = _words(tool_name)
+    if any(w in WRITE_VERBS for w in words):
         return OWNER_RESERVED
-    if verb in READ_VERBS:
+    if words and words[0] in READ_VERBS:
         return "S0"
     return None
 
@@ -125,11 +135,17 @@ def _quarantined(row_id: str, tools: Dict[str, str], how: str) -> Dict[str, Any]
 def first_contact(row_id: Any) -> Dict[str, Any]:
     """A first contact with a row's server: listed once, contained, nothing called; the row quarantined."""
     from agentic_core.mcp import ceilings, client
+    from agentic_core.mcp import lifecycle
     row = _contact_admission(row_id)
-    with ceilings.child(client.new_token()):
-        got = client.list_tools(row, seconds=ceilings.call_seconds(row), result_cap=ceilings.result_bytes(row))
+    #  review 1 of G23 - A FIRST CONTACT ALWAYS QUARANTINES: an end other than the listing's own (a slot refused, a
+    #  launch or read that raised) quarantines the row before the error goes on
+    try:
+        with ceilings.child(client.new_token()):
+            got = client.list_tools(row, seconds=ceilings.call_seconds(row), result_cap=ceilings.result_bytes(row))
+    except BaseException:
+        lifecycle.quarantine(row["id"], FIRST_CONTACT + " (its listing ended in an error)")
+        raise
     if not got["ok"]:
-        from agentic_core.mcp import lifecycle
         lifecycle.quarantine(row["id"], FIRST_CONTACT + " (its listing could not be read)")
         return {"row": row["id"], "quarantined": True, "live_digests": {}, "why": got["why"]}
     return _quarantined(row["id"], got["tools"], "listed by its contained server")
@@ -164,9 +180,20 @@ def recorded_answer(recording_path: Any, tool: str, arguments: Dict[str, Any]) -
     return [str(c.get("text")) for c in body["content"] if isinstance(c, dict) and c.get("type") == "text"]
 
 
-_KEY_SHAPE = re.compile(r"\b(?:sk|rk|pk|ghp|gho|ghs|xox[abprs]|AKIA)[-_]?[A-Za-z0-9]{12,}"
+#  review 1 of G23 - the common shapes the first pattern missed: a prefixed key with more dashes ("sk-...-..."), a
+#  fine-grained GitHub token, a Slack token's dashed parts, a Google API key, a JWT, a bearer header, and an unquoted
+#  "key: value" / KEY=value assignment
+_KEY_SHAPE = re.compile(r"\b(?:sk|rk|pk|ghp|gho|ghs|ghu|ghr|glpat|xox[abeoprs]|AKIA|ASIA)[-_]?[A-Za-z0-9]{12,}"
+                        r"|\b(?:sk|rk|pk)-[A-Za-z0-9]{2,12}-[A-Za-z0-9_-]{16,}"
+                        r"|\bgithub_pat_[A-Za-z0-9_]{20,}"
+                        r"|\bxox[abeoprs]-(?:[A-Za-z0-9]+-){1,4}[A-Za-z0-9]{6,}"
+                        r"|\bAIza[0-9A-Za-z_-]{30,}"
+                        r"|\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
                         r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
-                        r"|(?i:(?:api[_-]?key|secret|token|password|credential)\s*[\"']?\s*[:=]\s*[\"'][^\"'\s]{12,}[\"'])")
+                        r"|(?i:\bbearer\s+[A-Za-z0-9._~+/-]{20,}=*)"
+                        r"|(?i:(?:api[_-]?key|secret|token|password|passwd|credential)[\"']?\s*[:=]\s*"
+                        r"(?:[\"'][^\"'\s]{12,}[\"']|(?=[A-Za-z0-9_+/.~-]*[0-9])(?=[A-Za-z0-9_+/.~-]*[A-Za-z])"
+                        r"[A-Za-z0-9_+/.~-]{16,}(?![A-Za-z0-9_(.\[])))")
 
 
 def credential_scan(texts: Dict[str, str]) -> List[Dict[str, Any]]:

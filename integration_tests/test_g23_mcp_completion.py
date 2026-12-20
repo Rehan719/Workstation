@@ -559,3 +559,72 @@ def test_w2914_no_credential_value_is_in_a_tracked_file_and_a_connector_row_come
     for rid, r in read["rows"].items():
         assert U.mcp_admitted(f"mcp_server_{rid}") is False
     assert U.mcp_admitted(REF) is False
+
+
+#  ═══ review 1 of G23 (security) ════════════════════════════════════════════════════════════════════════════════════
+
+def test_w2914_review1_a_write_verb_anywhere_in_the_name_is_s4_and_common_key_shapes_are_found():
+    """review 1 of G23: a create, update or send is S4 wherever its verb stands in the name (namespaced, verb-last,
+    camelCase, full-width): only the first word was read, so "mail_send_message" could be appraised S1. And the
+    credential scan finds the common key shapes it missed (dashed prefixed keys, fine-grained tokens, chat tokens, a
+    cloud API key, a JWT, a bearer header, an unquoted assignment), by path and line only."""
+    from agentic_core.mcp import connectors as X, servers as SV
+    for n in ("mail_send_message", "messages_send", "issue_delete", "drafts_create", "sendMessage",
+              "\uff53\uff45\uff4e\uff44_x"):
+        assert X.shape_class(n) == "S4", n
+        assert X.at_least("S1", n) == "S4", n
+    for n in ("list_messages", "count_items", "search_docs", "lookup"):
+        assert X.shape_class(n) == "S0", n
+    doc = json.loads((ROOT / "docs" / "MCP_SERVERS.json").read_text(encoding="utf-8"))
+    row = [r for r in doc["rows"] if r["id"] == "ref_mail"][0]
+    row["lifecycle"] = "appraised"
+    row["tools"] = [{"name": "mail_send_message", "input_schema": row["tools"][1]["input_schema"],
+                     "side_effect_class": "S1", "live_digest": "0" * 64,
+                     "pinned_description": {"text": PINNED, "written_by": "the Owner", "written_on": "2026-12-20"}}]
+    with pytest.raises(SV.Malformed):
+        SV.check(doc)
+    filler = "Ab1" * 12
+    for shape in ("sk-" + "ant" + "-api03-" + filler, "sk-" + "proj-" + filler, "github" + "_pat_" + filler,
+                  "xo" + "xb-1234567890-1234567890-" + filler, "AI" + "za" + filler,
+                  "ey" + "JhbGciOiJIUzI1NiJ9.ey" + "JzdWIiOiIxMjM0NTY3ODkwIn0." + filler,
+                  "api" + "_key: " + filler, "API" + "_TOKEN=" + filler, "Authorization: Be" + "arer " + filler):
+        assert X.credential_scan({"planted.txt": "ok\n" + shape + "\n"}) == [{"path": "planted.txt", "line": 2}], shape
+
+
+@pytest.mark.skipif(not POSIX, reason="the outbound client launches its servers on POSIX only")
+def test_w2913_review1_a_task_re_pinned_above_s0_never_runs_without_approval_and_a_failed_contact_quarantines(
+        monkeypatch, tmp_path):
+    """review 1 of G23: an S0 task holds no approval, and its class was read only when it was recorded; re-pinned S2
+    (or S4) before its job ran, it dispatched with no approval. The class is now read again at run. And a first
+    contact whose listing raised (a slot refused, a launch that failed) left the row unquarantined."""
+    from agentic_core.mcp import connectors as X, tasks as T
+    m = _g23(monkeypatch, tmp_path, {"ref_tracker": {"count_items": "S0", "slow_report": "S0", "create_item": "S4"}})
+    P, J, SV, C = m["P"], m["J"], m["SV"], m["C"]
+    real_read = SV.read
+    for cls in ("S2", "S4"):
+        q = T.record("ref_tracker", "count_items", {"board": "main"})
+        T.start(q["intent"], **TTY)
+
+        def repinned(cls=cls):
+            out = real_read()
+            out["rows"]["ref_tracker"] = copy.deepcopy(out["rows"]["ref_tracker"])
+            for t in out["rows"]["ref_tracker"]["tools"]:
+                if t["name"] == "count_items":
+                    t["side_effect_class"] = cls
+            return out
+        monkeypatch.setattr(SV, "read", repinned)
+        out = asyncio.run(J.RUNNERS["mcp_task"]({"commission_id": q["intent"]}, lambda *a, **kw: None))
+        assert out.endswith("refused"), out
+        rec = [r for r in P._intents() if r["id"] == q["intent"]][0]
+        assert "dispatched" not in [h["to"] for h in rec["history"]] and rec.get("result") is None
+        monkeypatch.setattr(SV, "read", real_read)
+
+    m = _g23(monkeypatch, tmp_path, {})
+    L = m["L"]
+
+    def boom(*a, **kw):
+        raise OSError("the launch failed")
+    monkeypatch.setattr(m["K"], "list_tools", boom)
+    with pytest.raises(OSError):
+        X.first_contact("ref_mail")
+    assert L.state("ref_mail")["state"] == "quarantined"

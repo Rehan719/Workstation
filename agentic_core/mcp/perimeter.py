@@ -592,6 +592,17 @@ def run_intent(intent_id: Any) -> Dict[str, Any]:
         return _move_from_intent(intent_id, "expired", "its approval expired before it ran") or _current(intent_id)
     row = adm["row"]
     tool = _tool(row, rec["tool"])
+    #  review 1 of G23 - THE CLASS IS READ AGAIN WHEN IT RUNS: a tool re-pinned (or shaped, connectors.at_least) as S4
+    #  or S5 since its intent was recorded is refused; an approval-less S0 task whose tool is no longer S0 is refused
+    #  (it would otherwise run a now-approved class with no approval)
+    from agentic_core.mcp import connectors as _cx
+    now_cls = _cx.at_least(tool.get("side_effect_class"), tool["name"])
+    if TIERS.get(now_cls) in (None, "owner_reserved", "not served"):
+        return _move_from_intent(intent_id, "refused", f"{rec['tool']} is now {now_cls}: not run") \
+            or _current(intent_id)
+    if rec.get("mode") == "task" and rec.get("approval_id") is None and now_cls != "S0":
+        return _move_from_intent(intent_id, "refused", f"{rec['tool']} is now {now_cls}, which needs an approval this "
+                                                       "task does not hold: not run") or _current(intent_id)
     try:
         ceilings.take(row)
     except ceilings.Over as o:
