@@ -1,88 +1,440 @@
 {
- "run_id": "lab-E1-not-run",
- "kind": "calibration",
- "experiment": "E1",
- "definition_digest": "1c817319f9aa999dd42908d82693e22624b5930039a538e00bb7fc0569b92e6b",
- "register_digest": "074dd9b9c5df7296a9017bcaed4f85966d6ca1807ffd749ac47992709966c10b",
- "owner": "the Owner",
- "data": "synthetic",
- "nondeterminism": "nondeterministic",
- "trials": [
-  {
-   "experiment": "E1",
-   "arm": "baseline",
-   "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
-   "seed": null,
-   "trial": 0,
-   "outcome": "not run",
-   "why": "not run: E1 is run by the Owner's command on the development worker (python -m agentic_core.lab run E1 --root DIR); no route, no CI job and no builder runs it (P12.4 consolidated, MQ35-MQ36)",
-   "measures": {},
-   "verifier": "e1_no_lost_update",
-   "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
-   "drive": "e1_overlapping_screens",
-   "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
-   "started_at": "2026-12-12T00:00:00Z",
-   "ended_at": "2026-12-12T00:00:00Z"
+  "run_id": "lab-E1-86335a9115",
+  "kind": "experiment",
+  "experiment": "E1",
+  "definition_digest": "1c817319f9aa999dd42908d82693e22624b5930039a538e00bb7fc0569b92e6b",
+  "register_digest": "074dd9b9c5df7296a9017bcaed4f85966d6ca1807ffd749ac47992709966c10b",
+  "owner": "the Owner",
+  "data": "synthetic",
+  "nondeterminism": "nondeterministic",
+  "trials": [
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 0,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 6.678
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:44Z",
+      "ended_at": "2026-12-20T17:28:44Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 1,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 1.212
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:45Z",
+      "ended_at": "2026-12-20T17:28:45Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 2,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 1.165
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:46Z",
+      "ended_at": "2026-12-20T17:28:46Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 3,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 1.061
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:47Z",
+      "ended_at": "2026-12-20T17:28:47Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 4,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 1.012
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:48Z",
+      "ended_at": "2026-12-20T17:28:48Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 0,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 1.111
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:50Z",
+      "ended_at": "2026-12-20T17:28:50Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 1,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 1.11
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:51Z",
+      "ended_at": "2026-12-20T17:28:51Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 2,
+      "outcome": "fail",
+      "why": "an update was lost: no entry for vsb-g09-b",
+      "measures": {
+        "seconds": 1.112
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:52Z",
+      "ended_at": "2026-12-20T17:28:52Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 3,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.065
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:53Z",
+      "ended_at": "2026-12-20T17:28:53Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "baseline",
+      "commit_or_setting": "294a586aeef22f557453882102fd620da1418108",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 4,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.114
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:54Z",
+      "ended_at": "2026-12-20T17:28:54Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 0,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 2.362
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:57Z",
+      "ended_at": "2026-12-20T17:28:57Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 1,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.068
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:28:58Z",
+      "ended_at": "2026-12-20T17:28:58Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 2,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.167
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:00Z",
+      "ended_at": "2026-12-20T17:29:00Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 3,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.163
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:01Z",
+      "ended_at": "2026-12-20T17:29:01Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000001",
+      "trial": 4,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.063
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:02Z",
+      "ended_at": "2026-12-20T17:29:02Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 0,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.063
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:03Z",
+      "ended_at": "2026-12-20T17:29:03Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 1,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.113
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:04Z",
+      "ended_at": "2026-12-20T17:29:04Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 2,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.116
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:05Z",
+      "ended_at": "2026-12-20T17:29:05Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 3,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.164
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:06Z",
+      "ended_at": "2026-12-20T17:29:06Z"
+    },
+    {
+      "experiment": "E1",
+      "arm": "candidate_1",
+      "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "seed": "e1000000000000000000000000000002",
+      "trial": 4,
+      "outcome": "pass",
+      "why": "every screened entity's entry is kept (2)",
+      "measures": {
+        "seconds": 1.113
+      },
+      "verifier": "e1_no_lost_update",
+      "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
+      "drive": "e1_overlapping_screens",
+      "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
+      "started_at": "2026-12-20T17:29:07Z",
+      "ended_at": "2026-12-20T17:29:07Z"
+    }
+  ],
+  "arms": {
+    "baseline": {
+      "setting": "294a586aeef22f557453882102fd620da1418108",
+      "trials": 10,
+      "counts": {
+        "pass": 2,
+        "fail": 8,
+        "error": 0,
+        "timeout": 0,
+        "stopped": 0,
+        "not run": 0
+      },
+      "passing": 2,
+      "denominator": 10,
+      "denominator_basis": "trials that reached a verdict (pass or fail)",
+      "interval": {
+        "low": 0.05668215145437519,
+        "high": 0.5098375284633583,
+        "level": 0.95,
+        "of": "the proportion (Wilson score)",
+        "method": "proportion_wilson"
+      },
+      "sandbox_removed": true,
+      "measures": {
+        "passing_fraction": 0.2
+      }
+    },
+    "candidate_1": {
+      "setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
+      "trials": 10,
+      "counts": {
+        "pass": 10,
+        "fail": 0,
+        "error": 0,
+        "timeout": 0,
+        "stopped": 0,
+        "not run": 0
+      },
+      "passing": 10,
+      "denominator": 10,
+      "denominator_basis": "trials that reached a verdict (pass or fail)",
+      "interval": {
+        "low": 0.7224672001371107,
+        "high": 0.9999999999999999,
+        "level": 0.95,
+        "of": "the proportion (Wilson score)",
+        "method": "proportion_wilson"
+      },
+      "sandbox_removed": true,
+      "measures": {
+        "passing_fraction": 1.0
+      }
+    }
   },
-  {
-   "experiment": "E1",
-   "arm": "candidate_1",
-   "commit_or_setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
-   "seed": null,
-   "trial": 0,
-   "outcome": "not run",
-   "why": "not run: E1 is run by the Owner's command on the development worker (python -m agentic_core.lab run E1 --root DIR); no route, no CI job and no builder runs it (P12.4 consolidated, MQ35-MQ36)",
-   "measures": {},
-   "verifier": "e1_no_lost_update",
-   "verifier_digest": "f3a3dd4f8ba1de2225d088195cecb9a45778e3779d13c5489c2fe9858f6bb330",
-   "drive": "e1_overlapping_screens",
-   "drive_digest": "587a5eeb3be1de23c79586f0f71728a3188f1fec71f64c824f1851645fc32853",
-   "started_at": "2026-12-12T00:00:00Z",
-   "ended_at": "2026-12-12T00:00:00Z"
-  }
- ],
- "arms": {
-  "baseline": {
-   "setting": "294a586aeef22f557453882102fd620da1418108",
-   "trials": 1,
-   "counts": {
-    "pass": 0,
-    "fail": 0,
-    "error": 0,
-    "timeout": 0,
-    "stopped": 0,
-    "not run": 1
-   },
-   "passing": 0,
-   "denominator": 0,
-   "denominator_basis": "trials that reached a verdict (pass or fail)",
-   "interval": "not computed: no trial reached a verdict",
-   "measures": {}
+  "data_root_digest_before": {
+    "files": 13,
+    "digest": "a2cf4d44696d27e25359c7364909f1611a2e9e75bcdf71ff696588984423945e"
   },
-  "candidate_1": {
-   "setting": "74413f4488c29b4a2f2c3faab270b804f393684d",
-   "trials": 1,
-   "counts": {
-    "pass": 0,
-    "fail": 0,
-    "error": 0,
-    "timeout": 0,
-    "stopped": 0,
-    "not run": 1
-   },
-   "passing": 0,
-   "denominator": 0,
-   "denominator_basis": "trials that reached a verdict (pass or fail)",
-   "interval": "not computed: no trial reached a verdict",
-   "measures": {}
-  }
- },
- "data_root_digest_before": null,
- "data_root_digest_after": null,
- "data_root_unchanged": null,
- "stopped": false,
- "started_at": "2026-12-12T00:00:00Z",
- "ended_at": "2026-12-12T00:00:00Z",
- "calibrated": false,
- "calibrated_why": "not calibrated: E1 has not been run, so whether the lab reproduces the known defect is not known; the Owner's run on the development worker replaces this record (FOLLOWUPS)"
+  "data_root_digest_after": {
+    "files": 13,
+    "digest": "a2cf4d44696d27e25359c7364909f1611a2e9e75bcdf71ff696588984423945e"
+  },
+  "data_root_unchanged": true,
+  "stopped": false,
+  "started_at": "2026-12-20T17:28:37Z",
+  "ended_at": "2026-12-20T17:29:07Z",
+  "calibrated": true,
+  "calibrated_why": "the baseline reproduced the known defect in at least one trial and the candidate in none"
 }
