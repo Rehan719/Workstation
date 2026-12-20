@@ -331,3 +331,17 @@ def test_g66_admission_refuses_a_linked_or_foreign_owned_register(monkeypatch, t
     before = p.read_bytes()
     assert adm.main(["admit", PROVIDER]) == 2 and "another Windows account" in capsys.readouterr().out
     assert p.read_bytes() == before and asked == [use_register.PERMITTED_USE]
+
+
+def test_g66_landing_a_null_text_in_another_language_does_not_refuse_the_list():
+    """G66 landing (review 2's risk): the source leaves a language's name or body null where it has none; one null
+    Arabic name keeps the topic (its English title is read), one null Arabic body leaves that entry unranked, and a
+    missing key, or a null English title, still refuses."""
+    sel = _mod("hisn_select")
+    assert sel._langs([{"lang": "en", "name": "Morning"}, {"lang": "ar", "name": None}], "name")
+    assert not sel._langs([{"lang": "en", "name": "Morning"}, {"lang": "ar"}], "name")
+    assert sel._en([{"lang": "en", "name": None}, {"lang": "ar", "name": "x"}], "name") is None
+    ans = {"data": [{"hadithNumber": "1", "hadith": [{"lang": "en", "body": "e"}, {"lang": "ar", "body": None}]},
+                    {"hadithNumber": "2", "hadith": [{"lang": "en", "body": "e"}, {"lang": "ar", "body": "x"}]}],
+           "next": None}
+    assert sel.entries_of(ans, 1, 5) == [2]

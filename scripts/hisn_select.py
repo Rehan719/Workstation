@@ -75,9 +75,13 @@ def _whole(v: Any) -> bool:
 
 
 def _langs(items: Any, key: str) -> bool:
-    """Whether `items` is the published source's list of [{lang, <key>, ...}], each a string."""
+    """Whether `items` is the published source's list of [{lang, <key>, ...}]: each names its language, and each
+    carries the key, a string or null (G66 landing: the source leaves a language's text null where it has none, so one
+    null Arabic name or body does not refuse the whole list; the English title is still required, and an entry with no
+    Arabic is not ranked)."""
     return isinstance(items, list) and bool(items) and all(
-        isinstance(i, dict) and isinstance(i.get("lang"), str) and isinstance(i.get(key), str) for i in items)
+        isinstance(i, dict) and isinstance(i.get("lang"), str) and key in i
+        and (i[key] is None or isinstance(i[key], str)) for i in items)
 
 
 def next_page(answer: Any, page: int) -> Tuple[bool, Optional[int]]:
@@ -146,7 +150,7 @@ def entries_of(answer: Any, lo: int, hi: int) -> Optional[List[int]]:
         if not (isinstance(h, dict) and isinstance(h.get("hadithNumber"), str) and _langs(h.get("hadith"), "body")):
             return None
         num = h["hadithNumber"]
-        ar = [i["body"] for i in h["hadith"] if i["lang"] == "ar" and i["body"].strip()]
+        ar = [i["body"] for i in h["hadith"] if i["lang"] == "ar" and isinstance(i["body"], str) and i["body"].strip()]
         if re.fullmatch(r"[1-9][0-9]{0,2}", num) and lo <= int(num) <= hi and ar:
             out.append((len(ar[0]), int(num)))
     return [n for _l, n in sorted(out)]
