@@ -47869,6 +47869,22 @@
       "closed_by": null,
       "note": "",
       "slot_source": "merged round G27: the clause this row carries is P17.22's"
+    },
+    {
+      "id": "FU-2954",
+      "title": "G27's coding agents (and the voice transcriber) can run on the Owner's laptop only through WSL, where the Linux box exists; on Windows itself they refuse",
+      "why": "G27's agent kit and the ACP client run only inside the bubblewrap namespace box, which is Linux-only, so on Windows they fail closed (the PR 490 Windows fix). The Owner's laptop now has Ubuntu 24.04 under WSL (2026-12-20, installed for E1). Running the agents there needs the box's tools installed in that distribution and a sitting step; no native Windows sandbox is planned (the Owner's question of 20 Dec, answered: Linux-only for launch).",
+      "source": "W3411 (the Owner's laptop sitting of 2026-12-20; PR 490)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
     }
   ],
   "routes": [
