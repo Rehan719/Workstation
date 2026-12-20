@@ -65,7 +65,10 @@ KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domai
          "protocol",
          #  merged round G39 (OS-07a W3016; P15.18; I3): each separate AGPL or GPL service, its licence class and the
          #  licence boundary, read from agentic_core/adapters/service.py SERVICES
-         "outside_service")
+         "outside_service",
+         #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14; I3): each coding-agent adapter of the kit,
+         #  read from agentic_core/adapters/agents/kit.py AGENTS: a lead, not promoted, its switch off
+         "agent_adapter")
 #  W2102 (P8.3; merged round A02) - the services ATS watches are rows of this census too, each with an operations block
 SERVICE_KINDS = ("volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 NOT_REACHED = "not reached"
@@ -664,6 +667,25 @@ def _build() -> Dict[str, Any]:
         e.update({"licence_declared": svc.licence, "licence_class": lic["class"],
                   "licence_boundary": outside.LICENCE_BOUNDARY, "switch": svc.switch, "switch_default": "off",
                   "endpoints": [f"{m} {p}" for m, p in svc.allowed]})
+        caps.append(e)
+
+    #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14; I3) - EACH CODING-AGENT ADAPTER IS A ROW OF
+    #  THIS ONE REGISTER, kind agent_adapter: its transport, its licence as its project states it (from memory, read at
+    #  sitting (1)) and V11's class for those words, its switch (off), its pin's status and, for a hosted client, its
+    #  permitted-use row (admission false). A lead, never promoted here: promotion is a person's after OS-02a
+    from agentic_core.adapters.agents import kit as agent_kit
+    _pins = agent_kit.read_pins()
+    for name, ag in sorted(agent_kit.AGENTS.items()):
+        e = _entry(f"agent_adapter:{name}", "agent_adapter", "agentic_core.adapters.agents.kit",
+                   ["agentic_core/adapters/agents/kit.py#AGENTS " + name, "locks/worker/agents.json#" + name],
+                   what=f"{ag.product}: run only inside OS-03a's box against the stub local endpoint",
+                   exists=(ROOT / "agentic_core/adapters/agents/kit.py").is_file(), nature=NOT_CLASSIFIED,
+                   nature_basis=(f"built, off: {ag.switch} is off; a lead, not promoted; its program's pin is "
+                                 f"{(_pins.get(name) or {}).get('status', 'absent')} (the Owner's sitting (1))"))
+        lic = cl.classify_licence(ag.licence)
+        e.update({"transport": ag.transport, "hosted": ag.hosted, "licence_declared": ag.licence,
+                  "licence_class": lic["class"], "switch": ag.switch, "switch_default": "off",
+                  "use_row": ag.use_row, "state": "lead: not promoted"})
         caps.append(e)
 
     services = _services(caps, route_rows, unread)

@@ -3451,9 +3451,11 @@
     "test_w2008_",
     "test_w2907_",
     "test_w3009_",
+    "test_w3010_",
+    "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P15.15",
@@ -3511,6 +3513,8 @@
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3010_",
+    "test_w3011_",
     "test_w3016_",
     "test_w3020_",
     "test_w3024_"
@@ -4135,9 +4139,10 @@
    "done_by": null,
    "guards": [
     "test_w3000_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3322_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P17.23",
@@ -4905,6 +4910,7 @@
   "routes": 1236,
   "pages": 73,
   "capability_kinds": {
+   "agent_adapter": 5,
    "check": 2,
    "domain": 108,
    "engine": 23,
@@ -4925,7 +4931,7 @@
    "route": 1236,
    "route_group": 144,
    "step": 29,
-   "store": 270,
+   "store": 271,
    "volume": 1
   }
  },
@@ -4933,7 +4939,7 @@
   "docs/PERMITTED_USE.json": {
    "changed_by": "a value",
    "quotes_from": "a value",
-   "rows": 17,
+   "rows": 20,
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
@@ -4952,7 +4958,7 @@
   }
  },
  "retention": {
-  "rows": 270,
+  "rows": 271,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

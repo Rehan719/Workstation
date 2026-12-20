@@ -16,7 +16,8 @@ built from nothing, its limits and process group) and W2907's refusals (a Python
     /proc/<pid>/environ is not there) and a minimal /dev. Never the live tree, the data root, the four data roots or
     the real home: none is bound, and a bind that would reach one (a folder holding it) is refused.
   * ENVIRONMENT: --clearenv, then only contain.scrubbed_env's names (no key, no secret, no switch, no proxy setting),
-    HOME and TMPDIR pointed inside the box.
+    HOME and TMPDIR pointed inside the box, and the box's marker WS_IN_BOX=1 (merged round G27: a marker, never a
+    proof on its own; a fixture that tries a way out also reads its user namespace and no-new-privileges flag).
   * PROCESSES: its own PID, IPC, UTS and user namespaces, no capability (--cap-drop ALL), its own session, ended with
     its parent (--die-with-parent). Review 2 (G07): NO NESTED USER NAMESPACE (--unshare-user --disable-userns): run as
     an ordinary account, a process in the box could otherwise make a user namespace of its own and be root in it
@@ -175,6 +176,7 @@ def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[s
     port = stub_port()
     inner = {k: v for k, v in env.items() if not contain.forbidden_name(k)}
     inner.update(HOME=HOME_IN_BOX, TMPDIR="/tmp", TEMP="/tmp", TMP="/tmp", WS_STUB_PORT=str(port),
+                 WS_IN_BOX="1",
                  WS_STUB_ENDPOINT=f"http://127.0.0.1:{port}")
     for k in sorted(inner):
         out += ["--setenv", k, inner[k]]

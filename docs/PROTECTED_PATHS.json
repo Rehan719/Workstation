@@ -627,7 +627,7 @@
   },
   {
    "glob": "agentic_core/interop/**",
-   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13); the A2A core types, bindings, card, server and tasks, the server off (W3306, W3307; merged round G26); the ACP agent, a thin face over MCP-A03 over stdio, off (W3323; merged round G34); the A2A client, the stream's event log and resubscribe, and push notifications, each off (W3308, W3309; merged round G32); the Agentic Commerce facade (checkout over the marketplace's purchase, orders, refunds, disputes, the feed, signed inbound webhooks, off) and AP2 mandates on stand-in test roots (W3325, W3326, W3328; merged round G35)"
+   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13); the A2A core types, bindings, card, server and tasks, the server off (W3306, W3307; merged round G26); the ACP agent, a thin face over MCP-A03 over stdio, off (W3323; merged round G34); the A2A client, the stream's event log and resubscribe, and push notifications, each off (W3308, W3309; merged round G32); the Agentic Commerce facade (checkout over the marketplace's purchase, orders, refunds, disputes, the feed, signed inbound webhooks, off) and AP2 mandates on stand-in test roots (W3325, W3326, W3328; merged round G35); the ACP client inside OS-03a (W3322; merged round G27): its file and terminal policies, the permission answered by policy or a person, the barred-class screen before a hosted agent and the cascade's run record, never promoted"
   },
   {
    "glob": "agentic_core/api/agent_card.py",
@@ -687,7 +687,7 @@
   },
   {
    "glob": "agentic_core/adapters/**",
-   "why": "merged round G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019; P15.18; I12): the one recorded-fixture adapter kit and the separate-service kit, with the CRM and ERP adapters: a separate AGPL or GPL service reached only over HTTP on a loopback address behind its switch, off; the made-up-data screen; the endpoints each adapter may call and the Enterprise paths it never calls; a loop that could edit it could reach a service off the loopback address or with its switch off, take a person's record, or call a path under another licence"
+   "why": "merged round G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019; P15.18; I12): the one recorded-fixture adapter kit and the separate-service kit, with the CRM and ERP adapters: a separate AGPL or GPL service reached only over HTTP on a loopback address behind its switch, off; the made-up-data screen; the endpoints each adapter may call and the Enterprise paths it never calls; a loop that could edit it could reach a service off the loopback address or with its switch off, take a person's record, or call a path under another licence; merged round G27 (OS-03b W3010, OS-03c W3011, AP-23's rider): the agent adapter kit, the stub local endpoint and the box's launcher, one switch per agent, off; a loop that could edit it could start an agent outside the box, point it past the stub or count a pending pin as pinned"
   },
   {
    "glob": "integration_tests/fixtures/migration/make.py",
@@ -848,6 +848,10 @@
   {
    "glob": "docs/IMMERSIVE_SETTINGS.json",
    "why": "the settings' catalogue: no narrative is written by the platform or an AI; a person enters each paragraph from a current source row (W1919, merged round G53)"
+  },
+  {
+   "glob": "integration_tests/fixtures/interop/acp/**",
+   "why": "merged round G27 (W3322, W3010): the made-up ACP agent and the stub's recording the guard pins and runs in the box; a loop that could edit them could make the guard's escape attempts pass by not making them"
   }
  ],
  "settings": [
@@ -926,6 +930,26 @@
   {
    "name": "MCP_APPS",
    "why": "whether MCP Apps (interactive views of the two metadata classes only) are served on the read-only stdio surface (off; G23, W2913, P14.12; switched on only by the Owner)"
+  },
+  {
+   "name": "AGENT_OPENHANDS",
+   "why": "whether the openhands coding-agent adapter may start, inside OS-03a's box against the stub local endpoint only (off; merged round G27, W3010/W3011/W3322; switching an agent on is the Owner's word after completion, P15.20)"
+  },
+  {
+   "name": "AGENT_OPENCODE",
+   "why": "whether the opencode coding-agent adapter may start, inside OS-03a's box against the stub local endpoint only (off; merged round G27, W3010/W3011/W3322; switching an agent on is the Owner's word after completion, P15.20)"
+  },
+  {
+   "name": "AGENT_GEMINI_CLI",
+   "why": "whether the gemini_cli coding-agent adapter may start, inside OS-03a's box against the stub local endpoint only (off; merged round G27, W3010/W3011/W3322; switching an agent on is the Owner's word after completion, P15.20)"
+  },
+  {
+   "name": "AGENT_CODEX_CLI",
+   "why": "whether the codex_cli coding-agent adapter may start, inside OS-03a's box against the stub local endpoint only (off; merged round G27, W3010/W3011/W3322; switching an agent on is the Owner's word after completion, P15.20)"
+  },
+  {
+   "name": "AGENT_GROK_BUILD",
+   "why": "whether the grok_build coding-agent adapter may start, inside OS-03a's box against the stub local endpoint only (off; merged round G27, W3010/W3011/W3322; switching an agent on is the Owner's word after completion, P15.20)"
   }
  ]
 }

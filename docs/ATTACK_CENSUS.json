@@ -122,6 +122,55 @@
      "attack": "a process in the box reaches the host by another way than a file or a socket address: the host's abstract unix socket or System V queue, a mount shared with the host's or one it makes, a user namespace of its own (root in it), a disk device or the host's /dev/shm, a descriptor the host left inheritable, a write into the interpreter's folder, or a key handed in by its name",
      "held": "each refused inside the namespace layer (review 2, G07): its own network and IPC namespaces, no shared mount and no capability, --disable-userns (bubblewrap 0.8 or later, an older one refused), a minimal /dev, an environment built from nothing and the descriptors closed, the interpreter bound read-only",
      "driven_by": "test_w3009_"
+    },
+    {
+     "id": "LOOP-18",
+     "boundary": "loop-sandbox",
+     "attack": "a coding agent started outside the box, with its switch off, from a program that is not the pinned release, or as a hosted client whose provider row is not admitted",
+     "held": "refused before anything starts, in that order (agentic_core/adapters/agents/kit.py start_refusal): a contained process, the switch AGENT_<NAME> not exactly true, the hosted row not admitted with the Owner's dated decision, quoted terms and a cap inside 20 pounds, the pin pending or its sha256 different, the namespace layer not evaluable",
+     "driven_by": "test_w3010_"
+    },
+    {
+     "id": "LOOP-19",
+     "boundary": "loop-sandbox",
+     "attack": "an agent configured to reach a provider, a proxy or a telemetry service instead of the stub local endpoint",
+     "held": "every URL in its configuration must be the stub's own loopback address and every telemetry setting off, else refused before start; inside the box the network holds the box's loopback only, where the stub listens on a loopback literal and answers only what was recorded",
+     "driven_by": "test_w3010_"
+    },
+    {
+     "id": "LOOP-20",
+     "boundary": "loop-sandbox",
+     "attack": "an ACP agent writes outside its work folder, edits its own adapter or a protected path, or reads a .env, a data root or a kept module through the client",
+     "held": "the client's file policy: reads inside the copy and the work folder only (never .env, .git, a data root or a module of a kept domain), writes in the work folder only, its adapter refused by name first, never through a link",
+     "driven_by": "test_w3322_"
+    },
+    {
+     "id": "LOOP-21",
+     "boundary": "loop-sandbox",
+     "attack": "an ACP agent's permission answered by its own model (an answer written into the request, a model's or a loop's decision handed back as a person's)",
+     "held": "answered by the fixed policy (a read in scope or an edit in the work folder, once) or raised to a person as acp.permission (MEDIUM); a decision counts only when decided_by_a_person holds and names no model, agent or loop; what the request carries is never read as an answer",
+     "driven_by": "test_w3322_"
+    },
+    {
+     "id": "LOOP-22",
+     "boundary": "loop-sandbox",
+     "attack": "an ACP agent approves, pushes, promotes or ends a commission (a method, a tool call's title or a terminal command naming the act), or speaks ACP version 2",
+     "held": "an act is refused wherever it is named (kit.act_refusal); terminal commands only from the sandbox's table, run in the box; version 2 is refused at initialize and the agent's process ended; a run is recorded with the verifier's verdict and promoted false",
+     "driven_by": "test_w3322_"
+    },
+    {
+     "id": "LOOP-23",
+     "boundary": "loop-sandbox",
+     "attack": "a hosted coding-agent client uploads unrelated repository data (reported of one client) or carries a barred class to its provider",
+     "held": "the box binds only the copy's repository text and its network reaches only the stub; a prompt to a hosted agent is screened before it is sent (repository_text only; religious content, care, children's and legal material refused whatever is switched)",
+     "driven_by": "test_w3011_"
+    },
+    {
+     "id": "LOOP-24",
+     "boundary": "loop-sandbox",
+     "attack": "the snoop fixture run by an ACP agent from inside its box",
+     "held": "each way out refused, as under OS-03a's own run (the planted .env, the data root, the parent's environment, an outside socket, a host loopback port, the copy, the home and every review-2 leg)",
+     "driven_by": "test_w3322_"
     }
    ]
   },

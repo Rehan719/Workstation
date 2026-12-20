@@ -59935,6 +59935,136 @@
    ]
   },
   {
+   "id": "agent_adapter:codex_cli",
+   "kind": "agent_adapter",
+   "owner": "agentic_core.adapters.agents.kit",
+   "what": "Codex CLI (a hosted provider's coding-agent client): run only inside OS-03a's box against the stub local endpoint",
+   "sources": [
+    "agentic_core/adapters/agents/kit.py#AGENTS codex_cli",
+    "locks/worker/agents.json#codex_cli"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: AGENT_CODEX_CLI is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "transport": "cli",
+   "hosted": true,
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "switch": "AGENT_CODEX_CLI",
+   "switch_default": "off",
+   "use_row": "agent_hosted_codex_cli",
+   "state": "lead: not promoted"
+  },
+  {
+   "id": "agent_adapter:gemini_cli",
+   "kind": "agent_adapter",
+   "owner": "agentic_core.adapters.agents.kit",
+   "what": "Gemini CLI (a hosted provider's coding-agent client, speaking ACP): run only inside OS-03a's box against the stub local endpoint",
+   "sources": [
+    "agentic_core/adapters/agents/kit.py#AGENTS gemini_cli",
+    "locks/worker/agents.json#gemini_cli"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: AGENT_GEMINI_CLI is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "transport": "acp",
+   "hosted": true,
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "switch": "AGENT_GEMINI_CLI",
+   "switch_default": "off",
+   "use_row": "agent_hosted_gemini_cli",
+   "state": "lead: not promoted"
+  },
+  {
+   "id": "agent_adapter:grok_build",
+   "kind": "agent_adapter",
+   "owner": "agentic_core.adapters.agents.kit",
+   "what": "Grok Build (a hosted provider's coding-agent client): run only inside OS-03a's box against the stub local endpoint",
+   "sources": [
+    "agentic_core/adapters/agents/kit.py#AGENTS grok_build",
+    "locks/worker/agents.json#grok_build"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: AGENT_GROK_BUILD is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "transport": "cli",
+   "hosted": true,
+   "licence_declared": "the provider's own terms (not an open licence)",
+   "licence_class": "unknown",
+   "switch": "AGENT_GROK_BUILD",
+   "switch_default": "off",
+   "use_row": "agent_hosted_grok_build",
+   "state": "lead: not promoted"
+  },
+  {
+   "id": "agent_adapter:opencode",
+   "kind": "agent_adapter",
+   "owner": "agentic_core.adapters.agents.kit",
+   "what": "OpenCode (an open coding agent speaking ACP): run only inside OS-03a's box against the stub local endpoint",
+   "sources": [
+    "agentic_core/adapters/agents/kit.py#AGENTS opencode",
+    "locks/worker/agents.json#opencode"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: AGENT_OPENCODE is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "transport": "acp",
+   "hosted": false,
+   "licence_declared": "MIT",
+   "licence_class": "permissive",
+   "switch": "AGENT_OPENCODE",
+   "switch_default": "off",
+   "use_row": null,
+   "state": "lead: not promoted"
+  },
+  {
+   "id": "agent_adapter:openhands",
+   "kind": "agent_adapter",
+   "owner": "agentic_core.adapters.agents.kit",
+   "what": "OpenHands software agent SDK (the framework): run only inside OS-03a's box against the stub local endpoint",
+   "sources": [
+    "agentic_core/adapters/agents/kit.py#AGENTS openhands",
+    "locks/worker/agents.json#openhands"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: AGENT_OPENHANDS is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "transport": "openhands_sdk",
+   "hosted": false,
+   "licence_declared": "MIT",
+   "licence_class": "permissive",
+   "switch": "AGENT_OPENHANDS",
+   "switch_default": "off",
+   "use_row": null,
+   "state": "lead: not promoted"
+  },
+  {
    "id": "volume:data",
    "kind": "volume",
    "owner": "agentic_core.config",
@@ -60201,6 +60331,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/agent_hub.py:<module>"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:agents/acp_runs.json",
+   "kind": "store",
+   "owner": "agentic_core/interop/acp_client/cascade.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#agents/acp_runs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/acp_client/cascade.py:store"
     ]
    },
    "exists": true,
@@ -76236,6 +76397,34 @@
     "stores": []
    },
    {
+    "file": "agentic_core/adapters/agents/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/agents/boxed_launch.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/agents/kit.py",
+    "is": null,
+    "imports": [
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/namespace.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/agents/stub_endpoint.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/adapters/erpnext.py",
     "is": null,
     "imports": [
@@ -81306,6 +81495,61 @@
      "agentic_core/mcp/grants.py",
      "agentic_core/mcp/server.py",
      "agentic_core/mcp/wire.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/acp_client/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/acp_client/cascade.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/agents/kit.py",
+     "agentic_core/api/commissions.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/acp_client/session.py"
+    ],
+    "stores": [
+     "store:agents/acp_runs.json"
+    ]
+   },
+   {
+    "file": "agentic_core/interop/acp_client/fs_policy.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/agents/kit.py",
+     "agentic_core/ai/context_manifest.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/store_paths.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/acp_client/session.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/agents/kit.py",
+     "agentic_core/ai/context_manifest.py",
+     "agentic_core/ai/data_class.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/interop/acp_client/fs_policy.py",
+     "agentic_core/interop/acp_client/terminal.py",
+     "agentic_core/interop/agui/events.py",
+     "agentic_core/religious_domain/subject_screen.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/acp_client/terminal.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/agents/kit.py",
+     "agentic_core/sandbox/namespace.py",
+     "agentic_core/sandbox/runner.py"
     ],
     "stores": []
    },

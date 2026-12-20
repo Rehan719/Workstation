@@ -1,0 +1,172 @@
+"""W3322 (AP-23; P17.22 clause 1; merged round G27) - WHAT AN ACP AGENT MAY READ AND WRITE through the client.
+
+The agent runs inside OS-03a's box, which already binds only the copy (read-only), its work folder and the kit. These
+rules are the client's own, on top of the box, for what the agent ASKS the client to read or write (fs/read_text_file,
+fs/write_text_file): the client runs outside the box, so it must never be the way round it.
+
+READ (fs/read_text_file): an absolute path whose REAL path (every link resolved) lies inside the worktree copy or the
+work folder, and none of:
+  * a `.env` file of any spelling (".env", ".env.local", ...), and a `.git` folder;
+  * a data root (the platform's own and each the environment names) or the real home;
+  * a module of a domain kept on the platform: context_manifest.KEPT_MODULES by prefix and KEPT_WORDS on any part of
+    the path (the one kept-text form, W2901), so the religion, care, children's-education and legal modules are never
+    read, whatever an agent asks.
+At most READ_BYTES are read; `line` and `limit` are honoured.
+
+WRITE (fs/write_text_file): the work folder only. The agent's own adapter (kit.ADAPTER_PATHS: the kit, this client,
+the box, the pins, the protected lists) is refused BY NAME first, wherever the path points (an agent that asks to edit
+its adapter is told so, P17.22 clause 7); then anything outside the work folder; then a link anywhere on the way. At
+most WRITE_BYTES are written, UTF-8, in the work folder's own file (made by this client, never through a link).
+
+Every refusal is a sentence starting "refused:"; nothing is read or written on one."""
+from __future__ import annotations
+
+import os
+import pathlib
+from typing import Any, Dict, List, Optional
+
+from agentic_core.adapters.agents import kit
+
+READ_BYTES = 400_000
+WRITE_BYTES = 1_000_000
+
+
+class Refused(ValueError):
+    pass
+
+
+def _real(p: Any) -> str:
+    return os.path.realpath(str(p))
+
+
+def _inside(child: str, parent: str) -> bool:
+    return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
+
+
+def _data_roots() -> List[str]:
+    from agentic_core import store_paths
+    from agentic_core.sandbox import contain
+    roots = {_real(store_paths.DATA_DIR), _real(os.path.expanduser("~"))}
+    for k in contain.DATA_ROOTS:
+        v = os.environ.get(k)
+        if v:
+            roots.add(_real(v))
+    return sorted(roots)
+
+
+class Policy:
+    """The rules for one session: its copy (read-only) and its work folder (the one writable place)."""
+
+    def __init__(self, copy: Any, work: Any):
+        self.copy, self.work = _real(copy), _real(work)
+        if _inside(self.copy, self.work) or _inside(self.work, self.copy):
+            raise Refused("refused: the copy and the work folder overlap")
+
+    def _shape(self, path: Any) -> Optional[str]:
+        if not isinstance(path, str) or not path or "\0" in path:
+            return "refused: a path is text, never empty and never carrying a NUL"
+        if not os.path.isabs(path):
+            return "refused: ACP names an absolute path"
+        return None
+
+    def _rel(self, real: str) -> Optional[str]:
+        for base in (self.copy, self.work):
+            if _inside(real, base):
+                return os.path.relpath(real, base).replace(os.sep, "/")
+        return None
+
+    def read_refusal(self, path: Any) -> Optional[str]:
+        why = self._shape(path)
+        if why:
+            return why
+        from agentic_core.ai import context_manifest as cm
+        real = _real(path)
+        parts = [s for s in real.replace("\\", "/").split("/") if s]
+        if any(s == ".env" or s.startswith(".env.") for s in parts):
+            return "refused: a .env file is never read"
+        if ".git" in parts:
+            return "refused: the copy's git folder is never read"
+        for d in _data_roots():
+            if _inside(real, d):
+                return "refused: a data root or the home folder is never read"
+        rel = self._rel(real)
+        if rel is None:
+            return "refused: an agent reads inside its worktree copy and its work folder only"
+        if any(rel.startswith(m) for m in cm.KEPT_MODULES) or cm.KEPT_WORDS.search(cm.kept_form(rel)):
+            return ("refused: a module of a domain kept on the platform (religion, care, children's or legal) is never "
+                    "read")
+        return None
+
+    def write_refusal(self, path: Any) -> Optional[str]:
+        why = self._shape(path)
+        if why:
+            return why
+        norm = os.path.normpath(path)
+        real = _real(norm)
+        for cand in (real, norm):
+            rel = self._rel(cand) if _inside(cand, self.copy) else None
+            if rel is not None and kit.adapter_path(rel):
+                return "refused: an agent never edits its own adapter, its box or a protected path (P17.22)"
+        tail = norm.replace("\\", "/")
+        if any(tail.endswith("/" + p.rstrip("/")) or ("/" + p) in tail for p in kit.ADAPTER_PATHS if "/" in p):
+            return "refused: an agent never edits its own adapter, its box or a protected path (P17.22)"
+        if not _inside(real, self.work) or not _inside(norm, self.work):
+            return "refused: an agent writes in its work folder only"
+        p = norm
+        while _inside(p, self.work) and p != self.work:
+            if os.path.islink(p):
+                return "refused: a link on the way to the file is never written through"
+            p = os.path.dirname(p)
+        parts = [s for s in norm.replace("\\", "/").split("/") if s]
+        if ".git" in parts or any(s in ("sitecustomize.py", "usercustomize.py") for s in parts):
+            return "refused: that file is never written"
+        return None
+
+    def read(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        path = (params or {}).get("path")
+        why = self.read_refusal(path)
+        if why:
+            raise Refused(why)
+        real = _real(path)
+        if not os.path.isfile(real):
+            raise Refused("refused: no such file in the copy or the work folder")
+        with open(real, "rb") as fh:
+            raw = fh.read(READ_BYTES + 1)
+        if len(raw) > READ_BYTES:
+            raise Refused(f"refused: the file is larger than an agent reads ({READ_BYTES} bytes)")
+        text = raw.decode("utf-8", "replace")
+        line, limit = params.get("line"), params.get("limit")
+        if isinstance(line, int) or isinstance(limit, int):
+            lines = text.splitlines(keepends=True)
+            start = max(0, (line or 1) - 1) if isinstance(line, int) and not isinstance(line, bool) else 0
+            end = start + limit if isinstance(limit, int) and not isinstance(limit, bool) and limit >= 0 else None
+            text = "".join(lines[start:end])
+        return {"content": text}
+
+    def write(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        path, content = (params or {}).get("path"), (params or {}).get("content")
+        why = self.write_refusal(path)
+        if why:
+            raise Refused(why)
+        if not isinstance(content, str):
+            raise Refused("refused: what is written is text")
+        data = content.encode("utf-8")
+        if len(data) > WRITE_BYTES:
+            raise Refused(f"refused: more than an agent writes at once ({WRITE_BYTES} bytes)")
+        target = pathlib.Path(os.path.normpath(path))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not _inside(_real(target.parent), self.work):
+            raise Refused("refused: an agent writes in its work folder only")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(str(target), flags, 0o644)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        return {}
+
+    def written(self) -> List[str]:
+        """Every file in the work folder, relative to it (what the run produced), sorted."""
+        out = []
+        for dp, dn, fn in os.walk(self.work):
+            for f in fn:
+                out.append(os.path.relpath(os.path.join(dp, f), self.work).replace(os.sep, "/"))
+        return sorted(out)

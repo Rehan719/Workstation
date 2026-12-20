@@ -164939,7 +164939,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "protocol",
              #  CHANGED ON PURPOSE (merged round G39, W3016, integration I3): each separate AGPL or GPL service, its
              #  licence class and the licence boundary, is a row of the ONE capability register (test_w3016_)
-             "outside_service")
+             "outside_service",
+             #  CHANGED ON PURPOSE (merged round G27, W3010/W3011/W3322, integration I3): each coding-agent adapter, a
+             #  lead not promoted with its switch off, is a row of the ONE capability register (test_w3010_)
+             "agent_adapter")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")

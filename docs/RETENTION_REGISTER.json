@@ -89,6 +89,25 @@
    }
   },
   {
+   "store": "agents/acp_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/interop/acp_client/cascade.py:store"
+   ],
+   "lives": [
+    "agents/acp_runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows starts a coding agent (every agent's switch is off; G27's guard writes runs in its own data root); whether a person's data reaches it in another flow is not measured",
+   "kept": "kept by rule as the engineering cascade's record of each ACP agent's run (W3322, merged round G27): ids (the run's, the commission's), the cascade leg, the agent's name, the stop reason, the environment verifier's verdict and why, the legs the client refused, the permission kinds and who answered them (policy, a person, refused; never a name), the files the run made by name and sha256, promoted false; never the prompt's or the agent's text, and no person's name. The last 500 runs are kept",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "assembly_specifications.json",
    "kind": "data_path",
    "writer": [

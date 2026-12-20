@@ -39238,7 +39238,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2971 and FU-2972.",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -44646,7 +44646,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G27 (W3322, 2026-12-20) built the ACP client: clauses (1)-(7) driven by test_w3322_ (integration_tests/test_g27_agents.py); the item stays open on FU-2840, FU-2973 and FU-2974.",
       "slot_source": "W3301 charters P17.22 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -47777,6 +47777,93 @@
         "by": "W2906",
         "on": "2026-12-20"
       }
+    },
+    {
+      "id": "FU-2970",
+      "title": "Sitting (1): the five agent programs fetched and pinned, and the framework's environment written",
+      "why": "locks/worker/agents.json names each agent's release artifact with status pending, and locks/worker/openhands.txt is pending: no agent can start (kit.pin_refusal, environment_refusal). The Owner fetches each pinned release at the development machine (downloads only, never a piped install script), records its version, sha256 and date in agents.json through a round, and writes the framework's lock with scripts/worker_lock.py. Nothing is switched on by this.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "locks/worker/agents.json",
+        "locks/worker/openhands.txt"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the Owner's step at sitting (1)"
+    },
+    {
+      "id": "FU-2971",
+      "title": "The agents' stub configuration names are from memory: check them against the pinned releases and drive each real agent in the box",
+      "why": "kit.stub_config gives each agent environment names that point it at the stub (base URL, telemetry off), written from memory (each agent's basis says so); the guard drives a made-up ACP agent, not the real programs. Once FU-2970's pins exist: read each release's own configuration names, correct stub_config, and run each agent once in the box against the stub (no switch left on), recording the run.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P15.14's"
+    },
+    {
+      "id": "FU-2972",
+      "title": "The framework adapter's own run and its evaluation against N05's native loop",
+      "why": "OS-03b names the OpenHands SDK in its own environment with its terminal inside the box, evaluated against N05's native loop on O03's environments. G27 built its row, switch, configuration (telemetry and its model library's outside providers off) and refusal; its SDK entry (the script the box runs) and its evaluation through OS-02a are not built, because the SDK is not present (FU-2970). It may propose (submit_proposal, held) and never approve.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P15.14's"
+    },
+    {
+      "id": "FU-2973",
+      "title": "acp.permission raised to a person has no page: answer it through the one approvals path",
+      "why": "session.Session raises a permission the fixed policy does not cover as acp.permission (MEDIUM) to an ask_person callback, whose answer counts only when decided_by_a_person holds; no route or page offers it to a person, so with no caller it is rejected. Add the kind to the one approvals path (W2111) with its level and a page, and let the session wait for the person's decision.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/interop/acp_client/session.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P17.22's"
+    },
+    {
+      "id": "FU-2974",
+      "title": "An ACP run recorded by the cascade is not yet named by its commission's delivered move, and no page lists the runs",
+      "why": "cascade.run records each run (data/agents/acp_runs.json: ids, the leg, the verdict, the made files' sha256, promoted false) but the builder's delivered move (api/commissions.py) does not read it as an artefact, and nothing shows the runs. Name the run as the delivered move's artefact (its verdict read again), and list the runs on the commission's trace.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/interop/acp_client/cascade.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P17.22's"
     }
   ],
   "routes": [
