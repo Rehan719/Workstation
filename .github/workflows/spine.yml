@@ -147,6 +147,20 @@ jobs:
       #  TOO: Windows has no _posixsubprocess, so the leg loads one of the interpreter's own .pyd files fresh, under the
       #  refused names, through _imp.create_dynamic under the real sandbox block. Run by name before the suite, and a
       #  skip fails it here (WS_REQUIRE_SHARED_LIB_LEG): the leg must hold on this job, not pass by not running.
+      #  PR 488 (Windows leg of G58's FU-2474) - THE SUITE'S DATA UNDER THE RUNNER ACCOUNT'S OWN PROFILE. The Owner's
+      #  record stores are read only when no other Windows account may write them or their folder; a folder in the
+      #  checkout on the runner's work drive inherits that drive's access list, which lets other accounts write. The
+      #  isolated-run recipe's roots are pointed at the account's own temp folder, as a laptop's are under its profile.
+      - name: Put the suite's data under the runner account's profile
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:TEMP "ws_data"
+          New-Item -ItemType Directory -Force -Path $d | Out-Null
+          "DATA_DIR=$d" >> $env:GITHUB_ENV
+          "WORKSTATION_DATA_DIR=$d" >> $env:GITHUB_ENV
+          "WORKSTATION_UEG_PATH=$(Join-Path $d 'ueg.json')" >> $env:GITHUB_ENV
+          "LISTINGS_DIR=$(Join-Path $d 'l')" >> $env:GITHUB_ENV
+          "PROJECTS_DIR=$(Join-Path $d 'pj')" >> $env:GITHUB_ENV
       - name: The sandbox block's fresh-copy refusal through a real shared library (FU-2421)
         run: python -m pytest integration_tests/test_g59_ops_org.py -q -k test_fu2421_
         env:
