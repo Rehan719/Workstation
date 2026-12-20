@@ -296,3 +296,38 @@ def test_g66_admission_census_the_command_reads_no_key_sends_nothing_and_is_docu
     assert rows["FU-2914"]["status"] == "done" and "2026-12-20" in rows["FU-2914"]["close_note"]
     assert rows["FU-2884"]["status"] == "open" and "G66" in rows["FU-2884"]["note"] and \
         "2026-12-20" in rows["FU-2884"]["note"]
+
+def test_g66_admission_refuses_a_linked_or_foreign_owned_register(monkeypatch, tmp_path, capsys):
+    """review 1 - the command writes the register only when it is a regular file, not a link, kept by this process's
+    user and writable by no other (holds.store_kept_by_the_owners_user: POSIX uid and mode, Windows owner SID and DACL);
+    anything else refuses and writes nothing, the link's target untouched."""
+    import os
+    from agentic_core import holds
+    from agentic_core.ai import use_register
+    #  a link to the register
+    adm, p, _a = _admission(monkeypatch, tmp_path)
+    real = tmp_path / "elsewhere.json"
+    real.write_bytes(p.read_bytes())
+    p.unlink()
+    p.symlink_to(real)
+    before = real.read_bytes()
+    assert adm.main(["admit", PROVIDER]) == 2 and "not one this command writes" in capsys.readouterr().out
+    assert p.is_symlink() and real.read_bytes() == before
+    #  another user may write it
+    adm, p, _a = _admission(monkeypatch, tmp_path)
+    os.chmod(p, 0o666)
+    before = p.read_bytes()
+    assert adm.main(["admit", PROVIDER]) == 2 and "not one this command writes" in capsys.readouterr().out
+    assert p.read_bytes() == before
+    #  owned by another account (the platform's check, Windows' owner SID and DACL included, is the one asked)
+    adm, p, _a = _admission(monkeypatch, tmp_path)
+    os.chmod(p, 0o600)
+    asked = []
+
+    def foreign(path):
+        asked.append(pathlib.Path(path))
+        raise ValueError("a store of the Owner's records owned by another Windows account (S-1-5-21-x)")
+    monkeypatch.setattr(holds, "store_kept_by_the_owners_user", foreign)
+    before = p.read_bytes()
+    assert adm.main(["admit", PROVIDER]) == 2 and "another Windows account" in capsys.readouterr().out
+    assert p.read_bytes() == before and asked == [use_register.PERMITTED_USE]

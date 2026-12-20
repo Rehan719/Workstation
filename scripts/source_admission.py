@@ -85,6 +85,13 @@ def record(provider: str, admit: bool, typed_back: str, path: Optional[pathlib.P
     p = _path(path)
     on = (today or datetime.date.today()).isoformat()
     with store_lock(p):
+        if p.exists() or p.is_symlink():                            # review 1: a link, or a file another user owns
+            from agentic_core import holds                          # or may write, is not the register (POSIX uid and
+            try:                                                    # mode; Windows owner SID and DACL, as owner_records)
+                holds.store_kept_by_the_owners_user(p)
+            except (OSError, ValueError) as why:
+                raise Refused(f"refused, and nothing was written: the register is not one this command writes "
+                              f"({why})") from None
         doc = read_json_strict(p, None, expect=dict)
         if doc is None:
             raise Refused("refused, and nothing was written: the register is not there")
