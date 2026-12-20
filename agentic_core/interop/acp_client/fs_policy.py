@@ -18,10 +18,16 @@ the box, the pins, the protected lists) is refused BY NAME first, wherever the p
 its adapter is told so, P17.22 clause 7); then anything outside the work folder; then a link anywhere on the way. At
 most WRITE_BYTES are written, UTF-8, in the work folder's own file (made by this client, never through a link).
 
+WINDOWS FAILS CLOSED, EXPLICITLY (PR 490): every open goes one folder at a time by descriptor without following a link
+(dir_fd, O_NOFOLLOW, O_DIRECTORY), which only POSIX gives. Elsewhere platform_refusal() is the FIRST refusal of every
+read and write and of the permission policy's read_refusal and write_refusal, naming the system: no ACP file operation
+runs and no permission is allowed by policy (one raised to a person is still refused at the open).
+
 Every refusal is a sentence starting "refused:"; nothing is read or written on one."""
 from __future__ import annotations
 
 import os
+import sys
 from typing import Any, Dict, List, Optional
 
 from agentic_core.adapters.agents import kit
@@ -35,6 +41,15 @@ class Refused(ValueError):
 
 
 LINK_REFUSED = "refused: a link on the way to the file is never followed"
+PLATFORM_REFUSED = ("refused: an agent's file is opened only on POSIX, one folder at a time without following a link; "
+                    "this system is {platform}, so no ACP file operation runs")
+
+
+def platform_refusal() -> Optional[str]:
+    """PR 490: None on POSIX (os.name posix with O_NOFOLLOW and O_DIRECTORY); elsewhere the refusal naming the system."""
+    if os.name == "posix" and getattr(os, "O_NOFOLLOW", 0) and hasattr(os, "O_DIRECTORY"):
+        return None
+    return PLATFORM_REFUSED.format(platform=sys.platform)
 
 
 def _open_beneath(base: str, rel: str, flags: int, mode: int = 0o644, make_dirs: bool = False) -> int:
@@ -46,9 +61,10 @@ def _open_beneath(base: str, rel: str, flags: int, mode: int = 0o644, make_dirs:
     parts = [s for s in str(rel).replace("\\", "/").split("/") if s not in ("", ".")]
     if not parts or ".." in parts:
         raise Refused("refused: an agent reads and writes inside its worktree copy and its work folder only")
-    nofollow = getattr(os, "O_NOFOLLOW", 0)
-    if not nofollow or not hasattr(os, "O_DIRECTORY") or os.name != "posix":
-        raise Refused("refused: a file is opened only where it can be opened without following a link")
+    why = platform_refusal()
+    if why:
+        raise Refused(why)
+    nofollow = os.O_NOFOLLOW
     dfd = os.open(base, os.O_RDONLY | os.O_DIRECTORY)
     try:
         for part in parts[:-1]:
@@ -118,7 +134,7 @@ class Policy:
         return None
 
     def read_refusal(self, path: Any) -> Optional[str]:
-        why = self._shape(path)
+        why = platform_refusal() or self._shape(path)
         if why:
             return why
         from agentic_core.ai import context_manifest as cm
@@ -140,7 +156,7 @@ class Policy:
         return None
 
     def write_refusal(self, path: Any) -> Optional[str]:
-        why = self._shape(path)
+        why = platform_refusal() or self._shape(path)
         if why:
             return why
         norm = os.path.normpath(path)

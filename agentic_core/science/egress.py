@@ -439,9 +439,15 @@ def _param(kind: str, value: Any, name: str) -> str:
             raise Refusal("refused", BAD_PARAM.format(why=f"{name} names a host or an address"))
         return s
     if kind.startswith("int:"):
-        lo, hi = (int(x) for x in kind[4:].split("-"))
+        #  G67 (FU-2884): "int:LO-HI+A|B" also takes the named ids A, B exactly as written (the source's entry "75a"),
+        #  and nothing else beyond the range: no other suffix, case or padding
+        rng, _plus, extra = kind[4:].partition("+")
+        if extra and s in extra.split("|"):
+            return s
+        lo, hi = (int(x) for x in rng.split("-"))
         if not re.fullmatch(r"[0-9]{1,6}", s) or not lo <= int(s) <= hi:
-            raise Refusal("refused", BAD_PARAM.format(why=f"{name} is a whole number from {lo} to {hi}"))
+            raise Refusal("refused", BAD_PARAM.format(why=f"{name} is a whole number from {lo} to {hi}" + (
+                f" or one of {extra.replace('|', ', ')}" if extra else "")))
         return str(int(s))
     if kind == "doi":
         from agentic_core.science.evidence import Refused, normalise_doi

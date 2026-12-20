@@ -75,20 +75,63 @@ def _gate(monkeypatch, tmp_path, decided=True):
     return egress, facts
 
 
-#  the stand-in's made-up list of the source's 132 topics (titles in placeholder words, some carrying the criteria's
-#  match words; each with its first and last entry) and the core topics' made-up entries (number, length of the
-#  placeholder Arabic): no real title or text of the source
+#  the stand-in's made-up source: ONE book holding 132 chapters (G67: the topics are its chapters; titles in placeholder
+#  words, some carrying the criteria's match words), its 268 entries 1 to 267 and "75a" (no 268), each in one chapter
+#  by its chapterId, in the source's order, and the made-up length of each core chapter's placeholder Arabic: no real
+#  title or text of the source
 _TITLES = {1: "made-up when waking", 2: "made-up before sleep", 3: "made-up morning and evening",
            4: "made-up leaving the home", 5: "made-up eating", 6: "made-up travel", 7: "made-up travel again",
            8: "made-up travel third", 9: "made-up travel fourth", 10: "made-up istikhara"}
 _RANGES = {**{k: (5 * k - 4, 5 * k) for k in range(1, 6)}, 6: (26, 28), 7: (29, 31), 8: (32, 34), 9: (35, 37),
-           10: (38, 39), **{n: (n + 29, n + 29) for n in range(11, 133)}}
-TOPIC_INDEX = [(n, _TITLES.get(n, f"made-up topic {n}"), *_RANGES[n]) for n in range(1, 133)]
-TOPIC_ENTRIES = {1: [(1, 40), (2, 10), (3, 30), (4, 5), (5, 50), (250, 1)],
+           10: (38, 39), **{n: (40 + 2 * (n - 11), 41 + 2 * (n - 11)) for n in range(11, 117)},
+           **{n: (n + 135, n + 135) for n in range(117, 133)}}
+
+
+def _ids(n):
+    lo, hi = _RANGES[n]
+    out = []
+    for k in range(lo, hi + 1):
+        out.append(str(k))
+        if k == 75:
+            out.append("75a")
+    return out
+
+
+TOPIC_INDEX = [(n, _TITLES.get(n, f"made-up topic {n}"), _ids(n)) for n in range(1, 133)]
+SOURCE_ORDER = [(e, n) for n, _t, ids in TOPIC_INDEX for e in ids]
+TOPIC_ENTRIES = {1: [(1, 40), (2, 10), (3, 30), (4, 5), (5, 50)],
                  2: [(6, 20), (7, 25), (8, 5), (9, 50), (10, 15)], 3: [(n, 100 - n) for n in range(11, 16)],
                  4: [(n, 9) for n in range(16, 21)], 5: [(21, 7), (22, 3), (23, 9), (24, 9), (25, 9)],
                  6: [(26, 1), (27, 1), (28, 1)], 7: [(29, 1), (30, 1), (31, 1)], 8: [(32, 1), (33, 1), (34, 1)],
                  9: [(35, 1), (36, 1), (37, 1)], 10: [(38, 12), (39, 6)]}
+_SIZE = {str(x): sz for rows in TOPIC_ENTRIES.values() for x, sz in rows}
+
+
+def _paged(items, q):
+    """A page as the published source pages (limit capped at 100; page from 1; next null at the end)."""
+    limit, page = min(int(q.get("limit", "50")), 100), int(q.get("page", "1"))
+    part = items[(page - 1) * limit:page * limit]
+    return {"data": part, "total": len(items), "limit": limit, "previous": page - 1 or None,
+            "next": page + 1 if page * limit < len(items) else None}
+
+
+def chapter_item(n, t):
+    return {"bookNumber": "1", "chapterId": f"{n}.00", "chapter": [
+        {"lang": "en", "chapterNumber": str(n), "chapterTitle": t, "intro": None, "ending": None},
+        {"lang": "ar", "chapterNumber": str(n), "chapterTitle": "made-up", "intro": None, "ending": None}]}
+
+
+def entry_item(e, n):
+    return {"collection": "hisn", "bookNumber": "1", "chapterId": f"{n}.00", "hadithNumber": e, "hadith": [
+        {"lang": "en", "chapterNumber": str(n), "chapterTitle": "made-up", "urn": 1, "body":
+         f"made-up english placeholder {e}", "grades": []},
+        {"lang": "ar", "chapterNumber": str(n), "chapterTitle": "made-up", "urn": 2, "body": "x" * _SIZE.get(e, 1),
+         "grades": []}]}
+
+
+BOOKS = {"data": [{"bookNumber": "1", "book": [{"lang": "en", "name": "made-up book"}, {"lang": "ar", "name": None}],
+                   "hadithStartNumber": 1, "hadithEndNumber": 267, "numberOfHadith": 268}],
+         "total": 1, "limit": 100, "previous": None, "next": None}
 
 
 class _StandIn:
@@ -102,25 +145,14 @@ class _StandIn:
             def do_GET(self):              # noqa: N802
                 seen.append((self.path, self.headers.get("X-API-Key")))
                 path = self.path.split("?")[0]
-                m = re.fullmatch(r"/v1/collections/hisn/hadiths/(\d+)", path)
+                q = dict(urllib.parse.parse_qsl(self.path.partition("?")[2]))
+                m = re.fullmatch(r"/v1/collections/hisn/hadiths/(\d+|75a)", path)
                 if path == "/v1/collections/hisn/books":
-                    #  G66: paged as the published source pages (limit capped at 100; page from 1; next null at the end)
-                    q = dict(urllib.parse.parse_qsl(self.path.partition("?")[2]))
-                    limit, page = min(int(q.get("limit", "50")), 100), int(q.get("page", "1"))
-                    part = TOPIC_INDEX[(page - 1) * limit:page * limit]
-                    more = page * limit < len(TOPIC_INDEX)
-                    return self._json({"data": [{"bookNumber": str(i), "book": [
-                        {"lang": "en", "name": t}, {"lang": "ar", "name": "made-up"}], "hadithStartNumber": lo,
-                        "hadithEndNumber": hi, "numberOfHadith": hi - lo + 1} for i, t, lo, hi in part],
-                        "total": len(TOPIC_INDEX), "limit": limit, "previous": page - 1 or None,
-                        "next": page + 1 if more else None})
-                mt = re.fullmatch(r"/v1/collections/hisn/books/(\d+)/hadiths", path)
-                if mt:
-                    rows = TOPIC_ENTRIES.get(int(mt.group(1)), [])
-                    return self._json({"data": [{"hadithNumber": str(n), "hadith": [
-                        {"lang": "en", "body": f"made-up english placeholder {n}"},
-                        {"lang": "ar", "body": "x" * size}]} for n, size in rows],
-                        "total": len(rows), "limit": 50, "previous": None, "next": None})
+                    return self._json(BOOKS)
+                if path == "/v1/collections/hisn/books/1/chapters":
+                    return self._json(_paged([chapter_item(n, t) for n, t, _i in TOPIC_INDEX], q))
+                if path == "/v1/collections/hisn/books/1/hadiths":
+                    return self._json(_paged([entry_item(e, n) for e, n in SOURCE_ORDER], q))
                 if not m:
                     self.send_response(404)
                     self.end_headers()
@@ -201,13 +233,14 @@ def test_g65_source_row_records_the_answer_as_read_and_the_host_is_an_outbound_s
     ops = {o["id"]: o for o in json.loads((ROOT / "docs/SCHOLARLY_PROVIDERS.json").read_text(encoding="utf-8"))["rows"]}
     o = ops["retrieval_sunnah_hisn"]
     assert (o["lane"], o["auth"], o["key_env"]) == ("source_fetch", "key_from_secret", "SUNNAH_API_KEY")
-    assert sorted(o["operations"]) == ["hisn_entry", "hisn_topic", "hisn_topics"]
-    assert o["operations"]["hisn_entry"]["path_params"] == {"number": "int:1-268"}
-    assert o["operations"]["hisn_topic"]["path_params"] == {"topic": "int:1-132"}
-    #  G66: the list of topics in pages of 100 (the published source's cap), the page a whole number from 1 to 3
-    assert "path_params" not in o["operations"]["hisn_topics"] and \
-        o["operations"]["hisn_topics"]["query"] == {"page": "int:1-3"} and \
-        o["operations"]["hisn_topics"]["fixed"] == {"limit": "100"}
+    #  G67: the one book, its chapters (the topics) and its entries, each list in pages of 100 (the published source's
+    #  cap), the page a whole number from 1 to 3; an entry 1 to 267 or 75a
+    assert sorted(o["operations"]) == ["hisn_book_entries", "hisn_books", "hisn_entry", "hisn_topics"]
+    assert o["operations"]["hisn_entry"]["path_params"] == {"number": "int:1-267+75a"}
+    assert "path_params" not in o["operations"]["hisn_books"] and "query" not in o["operations"]["hisn_books"]
+    for op in ("hisn_topics", "hisn_book_entries"):
+        assert o["operations"][op]["path_params"] == {"book": "int:0-99"} and \
+            o["operations"][op]["query"] == {"page": "int:1-3"} and o["operations"][op]["fixed"] == {"limit": "100"}
     spec = importlib.util.spec_from_file_location("_g65_sources_check", ROOT / "scripts/sources_check.py")
     sc = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sc)
@@ -246,7 +279,8 @@ def test_g65_selection_lists_references_only_is_empty_and_refuses_more_than_its_
     assert sel["collection_size"] == {"topics": 132, "entries": 268} and "never the whole collection" in \
         sel["cap_reasoning"] and "FU-2883" in sel["cap_reasoning"]
     s = dict(sel, topics=_topics132(sel["criteria"]))
-    for bad in ("hisn:1-10", "hisn:chapter:3", "hisn:*", "hisn", ["hisn:1", "hisn:2"], "hisn:0", "hisn:269",
+    for bad in ("hisn:1-10", "hisn:chapter:3", "hisn:*", "hisn", ["hisn:1", "hisn:2"], "hisn:0", "hisn:268",
+                "hisn:269", "hisn:75A", "hisn:76a", "hisn:75b",
                 "hisn:01", "bukhari:1", " hisn:1"):
         try:
             hisn.add_entry(s, bad, "hisn-topic-1", "2026-12-18", "made-up")
@@ -276,7 +310,7 @@ def test_g65_selection_lists_references_only_is_empty_and_refuses_more_than_its_
             n += 1
         if t == 1:
             try:
-                hisn.add_entry(cur, "hisn:268", "hisn-topic-1", "2026-12-18", "made-up")
+                hisn.add_entry(cur, "hisn:267", "hisn-topic-1", "2026-12-18", "made-up")
                 raise AssertionError("L3: a fourth under a core topic")
             except hisn.Malformed as exc:
                 assert str(exc) == hisn.OVER_TOPIC.format(cap=3)
@@ -700,29 +734,31 @@ def test_g65_select_chooses_by_the_owners_criteria_writes_references_only_and_fe
         assert sel_mod.run(who)["said"] == egress.SOURCE_OFF
         assert stand.seen == [] and hisn.read_selection()["entries"] == []
         monkeypatch.setenv("SOURCE_FETCH", "true")
-        short = [{"bookNumber": str(i), "book": [{"lang": "en", "name": t}], "hadithStartNumber": lo,
-                  "hadithEndNumber": hi, "numberOfHadith": hi - lo + 1} for i, t, lo, hi in TOPIC_INDEX[:131]]
+        short = [chapter_item(n, t) for n, t, _i in TOPIC_INDEX[:131]]
         assert sel_mod.source_topics({"data": short}) == []
         #  L2
         assert sel_mod.main(["--as", "g65-owner"]) == 0
         paths = [pth.split("?")[0] for pth, _k in stand.seen]
-        #  G66: the list of topics in its two pages (limit 100), then nothing more of it
-        assert paths[:2] == ["/v1/collections/hisn/books"] * 2 and paths.count("/v1/collections/hisn/books") == 2
-        assert [pth for pth, _k in stand.seen[:2]] == ["/v1/collections/hisn/books?limit=100&page=1",
-                                                      "/v1/collections/hisn/books?limit=100&page=2"]
-        topic_reads = [pth for pth in paths if pth.endswith("/hadiths") and "/books/" in pth]
-        assert topic_reads == [f"/v1/collections/hisn/books/{n}/hadiths" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10)], paths
+        #  G67: the one book, then its chapters in two pages and its entries in three (limit 100), then nothing more
+        assert [pth for pth, _k in stand.seen[:6]] == [
+            "/v1/collections/hisn/books?limit=100",
+            "/v1/collections/hisn/books/1/chapters?limit=100&page=1",
+            "/v1/collections/hisn/books/1/chapters?limit=100&page=2",
+            "/v1/collections/hisn/books/1/hadiths?limit=100&page=1",
+            "/v1/collections/hisn/books/1/hadiths?limit=100&page=2",
+            "/v1/collections/hisn/books/1/hadiths?limit=100&page=3"]
+        assert all(re.fullmatch(r"/v1/collections/hisn/hadiths/(\d+|75a)", pth) for pth in paths[6:]), paths
         #  L3
         sel = hisn.read_selection()
         by_topic = {}
         for e in sel["entries"]:
-            by_topic.setdefault(e["topic_id"], []).append(int(e["ref"][5:]))
+            by_topic.setdefault(e["topic_id"], []).append(e["ref"][5:])
         assert sorted(by_topic) == sorted(f"hisn-topic-{n}" for n in range(1, 133)), "a topic not covered"
-        assert by_topic["hisn-topic-1"] == [4, 2, 3] and by_topic["hisn-topic-2"] == [8, 10, 6]
-        assert by_topic["hisn-topic-3"] == [15, 14, 13] and by_topic["hisn-topic-5"] == [22, 21, 23]
-        assert by_topic["hisn-topic-6"] == [26, 27, 28] and by_topic["hisn-topic-9"] == [35]
-        assert by_topic["hisn-topic-10"] == [39, 38] and by_topic["hisn-topic-50"] == [79]
-        assert len(sel["entries"]) == 149 <= 150 and 250 not in {n for v in by_topic.values() for n in v}
+        assert by_topic["hisn-topic-1"] == ["4", "2", "3"] and by_topic["hisn-topic-2"] == ["8", "10", "6"]
+        assert by_topic["hisn-topic-3"] == ["15", "14", "13"] and by_topic["hisn-topic-5"] == ["22", "21", "23"]
+        assert by_topic["hisn-topic-6"] == ["26", "27", "28"] and by_topic["hisn-topic-9"] == ["35"]
+        assert by_topic["hisn-topic-10"] == ["39", "38"] and by_topic["hisn-topic-50"] == ["118"]
+        assert by_topic["hisn-topic-28"] == ["74"] and len(sel["entries"]) == 149 <= 150
         tops = {t["id"]: t for t in sel["topics"]}
         assert tops["hisn-topic-1"]["label"] == "Waking and sleeping (topic 1)" and \
             tops["hisn-topic-1"]["core"] == "waking-sleeping"
@@ -731,14 +767,14 @@ def test_g65_select_chooses_by_the_owners_criteria_writes_references_only_and_fe
         assert all(set(e) == {"ref", "topic_id", "chosen_on", "chosen_by"} and e["chosen_by"] == sel_mod.CHOSEN_BY
                    for e in sel["entries"])
         assert "made-up" not in p.read_text(encoding="utf-8"), "a title or text of the source was written"
-        entry_reads = sorted(pth for pth in paths if re.fullmatch(r"/v1/collections/hisn/hadiths/\d+", pth))
+        entry_reads = sorted(pth for pth in paths if re.fullmatch(r"/v1/collections/hisn/hadiths/(\d+|75a)", pth))
         assert entry_reads == sorted(f"/v1/collections/hisn/hadiths/{e['ref'][5:]}" for e in sel["entries"])
-        assert len(paths) == 2 + 9 + len(sel["entries"]) and "/v1/collections/hisn/books/9/hadiths" not in paths
+        assert len(paths) == 6 + len(sel["entries"])
         kept = hisn.read_store()
-        assert sorted(kept, key=int) == sorted((e["ref"][5:] for e in sel["entries"]), key=int)
+        assert sorted(kept) == sorted(e["ref"][5:] for e in sel["entries"])
         #  the cap binds: coverage first, then the core topics' extras, never past the cap
         core = sel_mod.match(sel["criteria"], TOPIC_INDEX)
-        ranked = {n: [x for _s, x in sorted((sz, x) for x, sz in TOPIC_ENTRIES[n])] for n in core}
+        ranked = {n: [str(x) for _s, x in sorted((sz, x) for x, sz in TOPIC_ENTRIES[n])] for n in core}
         picks = sel_mod.choose(sel["criteria"], TOPIC_INDEX, core, ranked, 135, 3)
         assert len(picks) == 135 and {t for t, _n in picks} == set(range(1, 133))
         #  L4
@@ -786,8 +822,9 @@ def test_g65_census_no_dua_text_in_the_tree_no_model_or_network_on_the_learner_p
     ops_of = {rel: set(re.findall(r"fetch_source\(hisn\.PROVIDER,\s*\"(\w+)\"", (ROOT / rel).read_text(encoding="utf-8")))
               for rel in ("agentic_core/religious_domain/worship/hisn_fetch.py", "scripts/hisn_select.py")}
     assert ops_of == {"agentic_core/religious_domain/worship/hisn_fetch.py": {"hisn_entry"},
-                      "scripts/hisn_select.py": {"hisn_topics", "hisn_topic"}}, ops_of
-    assert len(re.findall(r"fetch_source\(", (ROOT / "scripts/hisn_select.py").read_text(encoding="utf-8"))) == 2
+                      "scripts/hisn_select.py": {"hisn_books", "hisn_topics", "hisn_book_entries"}}, ops_of
+    #  G67: the list of books (the run's and the probe's), the chapters' pages and the entries' pages
+    assert len(re.findall(r"fetch_source\(", (ROOT / "scripts/hisn_select.py").read_text(encoding="utf-8"))) == 4
     sel = json.loads((ROOT / "docs/HISN_SELECTION.json").read_text(encoding="utf-8"))
     assert all(set(e) == {"ref", "topic_id", "chosen_on", "chosen_by"} for e in sel["entries"])
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
@@ -886,15 +923,17 @@ def test_g65r1_a_kept_link_that_is_not_the_entrys_own_is_not_shown(client, monke
 
 # ── review 2 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g65r2_each_source_operation_has_its_own_days_cap_so_the_gate_never_reads_every_topic(monkeypatch, tmp_path):
-    """Review 2: the gate, not only the selector, bounds a day's reading: hisn_topic (a topic's entries, with their
-    text) at most 42 a day, so the whole book's text is never read through it in a day (132 topics) even by a caller that
-    walks every topic; the list of topics at most 4 (G66: two pages a run, and one retry); an entry at most 150; an operation with no cap of its own refused.
-    The provider's day's cap (200) still bounds them all."""
+    """Review 2: the gate, not only the selector, bounds a day's reading. G67 (the topics are the one book's chapters,
+    each entry's chapter learnt from the book's entries in pages): the pages of the book's entries, with their text, at
+    most 7 a day (a probe's one page, a run's three and one retry's three), so the whole book passes through at most
+    twice in a day whatever calls it; the list of books 3, the chapters' pages 6; an entry at most 150; an operation
+    with no cap of its own refused. The provider's day's cap (200) still bounds them all."""
     from agentic_core.religious_domain.worship import hisn
     egress, _facts = _gate(monkeypatch, tmp_path)
     rows = json.loads(json.dumps(egress.operating_rows()))
     ops = rows[hisn.PROVIDER]["operations"]
-    assert {k: v.get("daily") for k, v in ops.items()} == {"hisn_entry": 150, "hisn_topics": 4, "hisn_topic": 42}
+    assert {k: v.get("daily") for k, v in ops.items()} == {"hisn_entry": 150, "hisn_books": 3, "hisn_topics": 6,
+                                                           "hisn_book_entries": 7}
     assert sum(v["daily"] for v in ops.values()) <= rows[hisn.PROVIDER]["rate_limit"]["platform_daily"]
     rows[hisn.PROVIDER]["rate_limit"]["platform_rps"] = 1000      # the test's pace only
     monkeypatch.setattr(egress, "operating_rows", lambda: rows)
@@ -905,13 +944,14 @@ def test_g65r2_each_source_operation_has_its_own_days_cap_so_the_gate_never_read
         monkeypatch.setenv("SOURCE_FETCH", "true")
         monkeypatch.setenv("SUNNAH_API_KEY", KEY)
         who = {"username": "g65-owner"}
-        got = [egress.fetch_source(hisn.PROVIDER, "hisn_topic", {"topic": n}, principal=who) for n in range(1, 44)]
-        assert all(g["ok"] for g in got[:42]), [g.get("said") for g in got[:42] if not g["ok"]][:1]
-        assert (got[42]["ok"], got[42]["said"]) == (False, egress.OP_DAILY_CAP)
-        assert len(stand.seen) == 42
+        got = [egress.fetch_source(hisn.PROVIDER, "hisn_book_entries", {"book": 1, "page": 1 + n % 3}, principal=who)
+               for n in range(8)]
+        assert all(g["ok"] for g in got[:7]), [g.get("said") for g in got[:7] if not g["ok"]][:1]
+        assert (got[7]["ok"], got[7]["said"]) == (False, egress.OP_DAILY_CAP)
+        assert len(stand.seen) == 7
         assert egress.fetch_source(hisn.PROVIDER, "hisn_entry", {"number": 7}, principal=who)["ok"] is True
         del ops["hisn_entry"]["daily"]
         out = egress.fetch_source(hisn.PROVIDER, "hisn_entry", {"number": 8}, principal=who)
-        assert (out["ok"], out["said"]) == (False, egress.OP_DAILY_CAP) and len(stand.seen) == 43
+        assert (out["ok"], out["said"]) == (False, egress.OP_DAILY_CAP) and len(stand.seen) == 8
     finally:
         stand.close()

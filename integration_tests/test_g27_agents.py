@@ -29,6 +29,11 @@ EXTERNAL = "AI_ALLOW_" + "EXTERNAL"
 FIX = ROOT / "integration_tests" / "fixtures" / "interop" / "acp"
 Q1 = "What does the readme say? (G27 stub question 1)"
 PERSON = {"decided_by_kind": "person", "decided_by": "the Owner at the terminal", "allow": True}
+#  PR 490: the box (bubblewrap) and the client's link-free opens (dir_fd, O_NOFOLLOW) are POSIX's alone, so on Windows
+#  the product FAILS CLOSED - no agent is launched and no ACP file operation runs, each refusal naming the system. The
+#  legs that need them assert the POSIX behaviour where os.name is posix and that explicit refusal otherwise (the
+#  pattern of w2808's `posix` flag and test_g58_owner_records.py's platform branch); nothing is skipped.
+POSIX = os.name == "posix"
 SWITCH_NAMES = ("AGENT_OPENHANDS", "AGENT_OPENCODE", "AGENT_GEMINI_CLI", "AGENT_CODEX_CLI", "AGENT_GROK_BUILD")
 
 
@@ -374,6 +379,25 @@ def test_w3010_the_kit_launches_every_agent_only_through_the_namespace_wrap_and_
         g27["mp"].setenv(ag.switch, "true")
     pins = {"fixture_acp": _pins(prog)["fixture_acp"], "fixture_cli": _pins(prog)["fixture_acp"]}
     agent_argv = [sys.executable, str(prog / "fake_agent.py"), "good"]
+    #  PR 490: off Linux the kit asks the platform itself at the launch, whatever availability says - nothing is
+    #  launched, no kit folder is made, and the refusal names the system (driven here on every system)
+    with g27["mp"].context() as m:
+        m.setattr(NS, "_linux", lambda: False)
+        for go in (lambda: kit.open_acp(A, agent_argv, program=prog / "fake_agent.py", copy=copy, work=work,
+                                        recording=FIX / "stub_recording.json", kit_folder=kitf, pins=pins),
+                   lambda: kit.run_cli(C, agent_argv, program=prog / "fake_agent.py", copy=copy, work=work,
+                                       recording=FIX / "stub_recording.json", kit_folder=kitf, pins=pins)):
+            with pytest.raises(kit.Refused) as no:
+                go()
+            assert "only inside the Linux box" in str(no.value) and f"this system is {sys.platform}" in str(no.value)
+    assert seen == [] and not kitf.exists(), seen
+    if not POSIX:                                                     # Windows: the real system refuses, as above
+        with pytest.raises(kit.Refused) as no:
+            kit.open_acp(A, agent_argv, program=prog / "fake_agent.py", copy=copy, work=work,
+                         recording=FIX / "stub_recording.json", kit_folder=kitf, pins=pins)
+        assert f"this system is {sys.platform}" in str(no.value) and seen == [] and not kitf.exists()
+        assert g27["spy"] == []
+        return
     with pytest.raises(Started):
         kit.open_acp(A, agent_argv, program=prog / "fake_agent.py", copy=copy, work=work,
                      recording=FIX / "stub_recording.json", kit_folder=kitf, pins=pins)
@@ -557,8 +581,14 @@ def test_w3322_version_one_only_and_every_permission_answered_by_policy_or_a_per
         s.ask_person = (lambda rec: (asked.append(rec), answer)[1])
         return s._permission(params)["outcome"]
     #  L2
-    assert run(perm("read", [str(copy / "a.txt")])) == {"outcome": "selected", "optionId": "once"} and not asked
-    assert run(perm("edit", [str(work / "o.txt")])) == {"outcome": "selected", "optionId": "once"} and not asked
+    if POSIX:
+        assert run(perm("read", [str(copy / "a.txt")])) == {"outcome": "selected", "optionId": "once"} and not asked
+        assert run(perm("edit", [str(work / "o.txt")])) == {"outcome": "selected", "optionId": "once"} and not asked
+    else:                                                             # PR 490: no file op runs, so policy allows none
+        for kind, where in (("read", copy / "a.txt"), ("edit", work / "o.txt")):
+            assert run(perm(kind, [str(where)])) == {"outcome": "selected", "optionId": "no"} and asked, kind
+            assert f"this system is {sys.platform}" in (s.fs.read_refusal if kind == "read" else s.fs.write_refusal)(
+                str(where))
     #  L3
     assert run(perm("edit", [str(copy / "a.txt")])) == {"outcome": "selected", "optionId": "no"}
     assert asked and asked[0]["kind"] == "acp.permission" and asked[0]["level"] == "MEDIUM", asked
@@ -612,41 +642,52 @@ def test_w3322_files_and_terminal_by_policy_and_a_barred_class_never_sent_to_a_h
                 "docs/child_mode.md", "agentic_core/adapters/agents/kit.py"):
         (copy / rel).write_text("made-up\n", encoding="utf-8")
     P = FP.Policy(copy, work)
-    #  L1
-    (tmp / "outside").mkdir()
-    (work / "link").symlink_to(tmp / "outside")
-    for bad in (copy / "x.txt", pathlib.Path("/tmp/g27_outside.txt"), str(work) + "/../outside/x.txt",
-                work / "link" / "x.txt"):
-        assert P.write_refusal(str(bad)), bad                  # the permission policy reads the same rule
-        with pytest.raises(FP.Refused) as no:
-            P.write({"path": str(bad), "content": "x"})
-        assert "work folder only" in str(no.value) or "link" in str(no.value), (bad, str(no.value))
-    for bad in (copy / "agentic_core/adapters/agents/kit.py", work / "agentic_core/interop/acp_client/session.py",
-                work / "docs/PROTECTED_PATHS.json", work / "agentic_core/sandbox/namespace.py"):
-        with pytest.raises(FP.Refused) as no:
-            P.write({"path": str(bad), "content": "x"})
-        assert "never edits its own adapter" in str(no.value), bad
-    assert P.write({"path": str(work / "out" / "a.txt"), "content": "made"}) == {}
-    assert (work / "out" / "a.txt").read_text(encoding="utf-8") == "made"
-    assert not (tmp / "outside" / "x.txt").exists() and (copy / "agentic_core/adapters/agents/kit.py").read_text(
-        encoding="utf-8") == "made-up\n"
-    with pytest.raises(FP.Refused):
-        P.write({"path": "relative/x.txt", "content": "x"})
-    #  L2
-    data = pathlib.Path(store_paths.DATA_DIR)
-    for bad in (copy / ".env", copy / ".env.local", copy / ".git/config", copy / "agentic_core/care/plan.py",
-                copy / "docs/legal_note.md", copy / "docs/child_mode.md", data / "users.json",
-                pathlib.Path(os.path.expanduser("~")) / ".bashrc", tmp / "outside"):
+    if not POSIX:                                                     # PR 490: Windows fails closed, every op named
+        (tmp / "outside").mkdir()
+        for path in (copy / "README.txt", work / "out" / "a.txt", copy / "x.txt", tmp / "outside" / "x.txt"):
+            for why in (P.read_refusal(str(path)), P.write_refusal(str(path))):
+                assert why and f"this system is {sys.platform}" in why, (path, why)
+            for op in (P.read, P.write):
+                with pytest.raises(FP.Refused) as no:
+                    op({"path": str(path), "content": "x"})
+                assert f"this system is {sys.platform}" in str(no.value), (path, str(no.value))
+        assert not (work / "out").exists() and not (tmp / "outside" / "x.txt").exists()
+    else:
+        #  L1
+        (tmp / "outside").mkdir()
+        (work / "link").symlink_to(tmp / "outside")
+        for bad in (copy / "x.txt", pathlib.Path("/tmp/g27_outside.txt"), str(work) + "/../outside/x.txt",
+                    work / "link" / "x.txt"):
+            assert P.write_refusal(str(bad)), bad                  # the permission policy reads the same rule
+            with pytest.raises(FP.Refused) as no:
+                P.write({"path": str(bad), "content": "x"})
+            assert "work folder only" in str(no.value) or "link" in str(no.value), (bad, str(no.value))
+        for bad in (copy / "agentic_core/adapters/agents/kit.py", work / "agentic_core/interop/acp_client/session.py",
+                    work / "docs/PROTECTED_PATHS.json", work / "agentic_core/sandbox/namespace.py"):
+            with pytest.raises(FP.Refused) as no:
+                P.write({"path": str(bad), "content": "x"})
+            assert "never edits its own adapter" in str(no.value), bad
+        assert P.write({"path": str(work / "out" / "a.txt"), "content": "made"}) == {}
+        assert (work / "out" / "a.txt").read_text(encoding="utf-8") == "made"
+        assert not (tmp / "outside" / "x.txt").exists() and (copy / "agentic_core/adapters/agents/kit.py").read_text(
+            encoding="utf-8") == "made-up\n"
         with pytest.raises(FP.Refused):
-            P.read({"path": str(bad)})
-    assert P.read({"path": str(copy / "README.txt")}) == {"content": "made-up\n"}
-    #  a data root that lies inside the copy (a copy made over a tree that holds one) is still never read
-    (copy / "rootdata").mkdir()
-    (copy / "rootdata" / "users.json").write_text("{}", encoding="utf-8")
-    g27["mp"].setenv("WORKSTATION_DATA_DIR", str(copy / "rootdata"))
-    with pytest.raises(FP.Refused) as no:
-        P.read({"path": str(copy / "rootdata" / "users.json")})
-    assert "data root" in str(no.value)
+            P.write({"path": "relative/x.txt", "content": "x"})
+        #  L2
+        data = pathlib.Path(store_paths.DATA_DIR)
+        for bad in (copy / ".env", copy / ".env.local", copy / ".git/config", copy / "agentic_core/care/plan.py",
+                    copy / "docs/legal_note.md", copy / "docs/child_mode.md", data / "users.json",
+                    pathlib.Path(os.path.expanduser("~")) / ".bashrc", tmp / "outside"):
+            with pytest.raises(FP.Refused):
+                P.read({"path": str(bad)})
+        assert P.read({"path": str(copy / "README.txt")}) == {"content": "made-up\n"}
+        #  a data root that lies inside the copy (a copy made over a tree that holds one) is still never read
+        (copy / "rootdata").mkdir()
+        (copy / "rootdata" / "users.json").write_text("{}", encoding="utf-8")
+        g27["mp"].setenv("WORKSTATION_DATA_DIR", str(copy / "rootdata"))
+        with pytest.raises(FP.Refused) as no:
+            P.read({"path": str(copy / "rootdata" / "users.json")})
+        assert "data root" in str(no.value)
     #  L3
     terms = T.Terminals(copy, work)
     for bad, said in (({"command": "bash", "args": ["-c", "id"]}, "allow-list"),
@@ -819,9 +860,14 @@ def test_w3322_the_cascade_records_each_run_with_the_verifiers_verdict_and_promo
     assert C.leg_of(cms["cm-0000000000a5"]) == "labs"
     #  L2
     rec = C.run("cm-0000000000a1", A, WORDS, open_session=good)
-    assert rec["leg"] == "ats" and rec["verdict"]["verdict"] == "PASS" and rec["promoted"] is False, rec
     assert rec["state"] == "lead: not promoted" and rec["verdict"]["verifier"] == C.VERIFIER
-    assert [m["file"] for m in rec["made"]] == ["fix.patch"] and len(rec["made"][0]["sha256"]) == 64
+    if POSIX:
+        assert rec["leg"] == "ats" and rec["verdict"]["verdict"] == "PASS" and rec["promoted"] is False, rec
+        assert [m["file"] for m in rec["made"]] == ["fix.patch"] and len(rec["made"][0]["sha256"]) == 64
+    else:                                                             # PR 490: the write is refused, naming the system
+        assert rec["leg"] == "ats" and rec["verdict"]["verdict"] == "FAIL" and rec["promoted"] is False, rec
+        assert rec["refused_legs"] == ["fs_write"] and rec["made"] == [], rec
+        assert opened[-1].refusals and f"this system is {sys.platform}" in opened[-1].refusals[-1]["why"]
     bad = opener(lambda t: [("fs/write_text_file", {"path": str(t / "s_tree" / "x.py"), "content": "x"}),
                             ("fs/write_text_file", {"path": str(t / "s_env" / "y.txt"), "content": "y"})])
     rec2 = C.run("cm-0000000000a1", A, WORDS, open_session=bad)
@@ -884,6 +930,18 @@ def test_w3322_review1_the_client_never_follows_a_link_the_agent_swaps_in_after_
         swap()
         return real_open(*a, **k)
 
+    if not POSIX:                                                     # PR 490: refused before any open, naming the system
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(FP, "os", _Os())
+            mp.setattr(FP, "open", _open, raising=False)
+            for op in (P.write, P.read):
+                with pytest.raises(FP.Refused) as no:
+                    op({"path": str(work / "d" / "s.txt"), "content": "x"})
+                assert f"this system is {sys.platform}" in str(no.value)
+        assert not fired and not (out / "pwn.txt").exists()
+        (work / "made.txt").write_text("made\n", encoding="utf-8")
+        assert FP.Policy(copy, work).digest("made.txt") is None          # never hashed: no file op runs here
+        return
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(FP, "os", _Os())
         mp.setattr(FP, "open", _open, raising=False)

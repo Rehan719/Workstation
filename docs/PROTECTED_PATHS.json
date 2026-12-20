@@ -735,11 +735,11 @@
   },
   {
    "glob": "scripts/hisn_select.py",
-   "why": "the selector by the Owner's criteria: development worker only, through the one gate, the topic list once (G66: in pages of 100, at most 3, the whole list checked on the joined pages) and one request per daily-essentials topic, references only written, then only the chosen entries fetched; the published source's shapes exactly (G65 rider, G66, FU-2884)"
+   "why": "the selector by the Owner's criteria: development worker only, through the one gate, the topic list once (G66: in pages of 100, at most 3, the whole list checked on the joined pages) and one request per daily-essentials topic, references only written, then only the chosen entries fetched; the published source's shapes exactly (G65 rider, G66, FU-2884) G67: the topics are the 132 chapters of the ONE book (the list of books once, the chapters and the entries each in pages of 100, at most 3; each entry's chapter by its chapterId; entries 1 to 267 and 75a), any departure refusing whole; --probe prints structure only (no text, no title) and writes nothing."
   },
   {
    "glob": "scripts/source_admission.py",
-   "why": "the Owner's terminal command that records the dated fetch-admission decision egress.decided() reads: refuses an AI session and a stdin that is not a terminal, the source's name typed again, only the admission fields of one source-fetch row written whole under store_lock, never a key (G66, FU-2884)"
+   "why": "the Owner's terminal command that records the dated fetch-admission decision egress.decided() reads: refuses an AI session and a stdin that is not a terminal, the source's name typed again, only the admission fields of one source-fetch row written whole under store_lock, never a key (G66, FU-2884) G67: written in the file's own convention (indent 1, LF, one final newline) on Windows and POSIX, so the only change is the admission fields."
   },
   {
    "glob": "agentic_core/religious_domain/worship/duas.py",
@@ -815,7 +815,7 @@
   },
   {
    "glob": "docs/OWNER_SIGNING_KEY.json",
-   "why": "the Owner's one signing key's pinned public half: changed only by a reviewed commit (G58, FU-2710)"
+   "why": "the Owner's one signing key's pinned public half: changed only by a reviewed commit (G58, FU-2710) G67: pinned with the Owner's public key (made by the Owner's own new-key on 2026-12-20)."
   },
   {
    "glob": "agentic_core/owner_signing.py",

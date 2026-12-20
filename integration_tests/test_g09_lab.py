@@ -401,7 +401,16 @@ def test_w2503_experiments_are_data_run_on_isolated_copies_repeated_and_kept_who
     e1 = json.loads((ROOT / "docs" / "lab_runs" / "E1.json").read_text(encoding="utf-8"))
     assert not defects(e1) and e1["experiment"] == "E1" and e1["data"] == "synthetic"
     assert e1["register_digest"] == reg["digest"] and e1["definition_digest"] == record.digest_of(d)
-    assert e1["calibrated"] is False and {t["outcome"] for t in e1["trials"]} == {"not run"}
+    #  FU-2683 (the Owner's run of 2026-12-20, on the development worker under WSL; landed after the Owner's sitting):
+    #  the record is the Owner's calibrated run. It is held to the runner's own calibration rule, recomputed here from
+    #  its arms and its trials, so a hand edit that says "calibrated" without the trials behind it fails
+    assert e1["calibrated"] is True and e1["data_root_unchanged"] is True and e1["stopped"] is False, e1["calibrated_why"]
+    assert {t["outcome"] for t in e1["trials"]} <= {"pass", "fail"} and len(e1["trials"]) == 20
+    assert runner.calibration(d, e1["arms"])[0] is True, runner.calibration(d, e1["arms"])
+    for arm in ("baseline", "candidate_1"):
+        assert e1["arms"][arm]["counts"]["fail"] == sum(
+            1 for t in e1["trials"] if t["arm"] == arm and t["outcome"] == "fail"), arm
+    assert e1["arms"]["baseline"]["counts"]["fail"] >= 1 and e1["arms"]["candidate_1"]["counts"]["fail"] == 0
     assert d["baseline"]["commit"] != d["candidates"][0]["commit"]
     # no route runs the lab, and the command refuses off a worker
     for f in (ROOT / "agentic_core" / "api").glob("*.py"):

@@ -6,7 +6,8 @@ selection (docs/HISN_SELECTION.json), ONE BY ONE AND BY REFERENCE, and keeps wha
 (hisn.put_entries): the reference, the link, the time it was fetched, and the Arabic and the English each exactly as
 answered (the Owner's ruling of 2026-12-18: the English is included; who sees it is decided at display by the
 selection's two English gates, never here). Nothing outside the selection is asked for: no list, topic or collection is
-ever fetched by this command (the topic list is read only by scripts/hisn_select.py, one topic at a time).
+ever fetched by this command (the book, its chapters and its entries' pages are read only by scripts/hisn_select.py,
+G67). An entry's id is 1 to 267, or "75a" exactly as the source writes it (hisn.number_of; the gate takes no other).
 
 REFUSED: in a learner-facing process (the web application loaded in it); on a machine that is neither the development
 worker (WS_LOOP_WORKER=on) nor the server (WS_MACHINE_ROLE=release); and by every step of the one gate it sends through
