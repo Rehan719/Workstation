@@ -9,6 +9,9 @@
                off; nothing of its code is imported, linked, copied or installed here
   twenty.py    the CRM adapter (OS-07c, W3018): synthetic contacts only; no path under the product's Enterprise
                licence is ever called
+  agents/      THE AGENT ADAPTER KIT (merged round G27: OS-03b W3010, OS-03c W3011, AP-23's rider): coding agents run
+               only inside OS-03a's box against a stub local endpoint, one switch each (AGENT_<NAME>), off; the hosted
+               providers' rows admission false; the programs pinned by the Owner's sitting (1)
   erpnext.py   the ERP adapter (OS-07d, W3019): a synthetic company only, its figures checked against the native
                ledger's own reading (the incumbent), never cut over
 

@@ -1223,6 +1223,12 @@ NEEDS_NO_CLASS: Dict[tuple, str] = {
     ("agentic_core/interop/a2ui/generate.py", "_ask"): (
         SENDS_NO_PERSONS_MATERIAL + " (the A2UI catalogue, the action registry's ids and the page section's title in "
         "the platform's own words; never a record, a name or anything a person typed); and generation is local only"),
+    #  W2906 (MCP-A06, P14.8; merged round G23) - an MCP result is hostile content from an outside server: fenced in
+    #  agentic_core/mcp/material.py, never memory, never logged as text, and every call made inside it kept on the platform
+    ("agentic_core/mcp/material.py", "ask"): (
+        SENDS_NO_PERSONS_MATERIAL + " (an MCP result: what an outside MCP server answered, hostile content fenced as "
+        "material with a random tag); and it is kept on the platform: no outside model is given an MCP result before "
+        "the audit (P14.8)"),
     ("agentic_core/api/refine.py", "refine"): (
         "kept by W1708 (test_w1708: no refine sends anything outside): its draft may be any tool's output (a Care or "
         "Religion tool's, or a Law tool's composed from the legal matter) and does not say which, so it is not "

@@ -31,6 +31,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from agentic_core.mcp import dispatch, grants, projections
 
 SCHEME = "workstation://"
+APP_SCHEME = "ui://"
 ENTITY_ID = re.compile(r"^vsb-[0-9a-f]{10}\Z")
 RESOURCE_ID = re.compile(r"^[a-z0-9_]{1,64}\Z")
 SEGMENT = re.compile(r"^[a-z0-9_-]{1,64}\Z")
@@ -68,6 +69,21 @@ class PlatformSurface:
     # what may be asked ------------------------------------------------------------------------------------------------
     def _route(self, uri: Any) -> Tuple[str, Optional[str]]:
         """(projection, argument) for a URI in this grant's scope, checked before any store; else Unknown."""
+        #  W2913 (MCP-D01, merged round G23) - an App's ui:// URI, only while MCP_APPS is on: it draws ONE projection of
+        #  the two metadata classes (apps.registry), routed and checked exactly as that read would be
+        if isinstance(uri, str) and uri.startswith(APP_SCHEME):
+            from agentic_core.mcp import apps
+            if not apps.enabled():
+                raise dispatch.Unknown("uri")
+            try:
+                app = apps.by_uri(uri)
+            except KeyError:
+                raise dispatch.Unknown("uri") from None
+            if app["projection"] == "resources.list":
+                return "app:resources.list", None
+            if self.kind == "entity" and app["projection"].startswith("entity."):
+                return "app:" + app["projection"], self.vsb_id
+            raise dispatch.Unknown("uri")
         p = segments(uri)
         if p is None:
             raise dispatch.Unknown("uri")
@@ -189,6 +205,9 @@ class PlatformSurface:
                                 "mimeType": "application/json",
                                 "description": f"An agreed entity's {part} (entity metadata), while the agreement "
                                                "stands."})
+        from agentic_core.mcp import apps                      # W2913 - none unless MCP_APPS is on
+        out += [a for a in apps.resources(sorted(self.allowed))
+                if a["uri"].endswith("/platform/resources") or self.kind == "entity"]
         if self.kind == grants.PERSON:
             for part in ("entities", "grants"):
                 out.append({"uri": f"{SCHEME}person/{part}", "name": f"person {part}",
@@ -198,6 +217,9 @@ class PlatformSurface:
 
     def _read(self, uri: str, seen: List[Optional[str]]) -> List[Dict[str, Any]]:
         projection, arg = self._route(uri)                  # ids first: nothing is opened before this
+        app = projection.startswith("app:")
+        if app:
+            projection = projection[len("app:"):]
         seen[0] = projection
         self._checked(projection, arg)
         try:
@@ -225,4 +247,7 @@ class PlatformSurface:
             text = projections.screen(body)
         except projections.Withheld:
             text = projections.WITHHELD
+        if app:
+            from agentic_core.mcp import apps
+            return [{"uri": uri, "mimeType": apps.MIME, "text": apps.page(apps.by_uri(uri), text)}]
         return [{"uri": uri, "mimeType": "application/json", "text": text}]

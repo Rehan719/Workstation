@@ -13,8 +13,10 @@ def _write(obj):
     sys.stdout.flush()
 
 
-def serve(tools, call):
-    """tools(): the tools/list answer's list; call(name, arguments): a tools/call result object."""
+def serve(tools, call, other=None):
+    """tools(): the tools/list answer's list; call(name, arguments): a tools/call result object. other(method, params,
+    task): an answer's result for any other method (G23: tasks/get, tasks/result), or None for "Method not found"; a
+    tools/call carrying params.task hands it to call as call(name, arguments, task) when other is given."""
     for raw in sys.stdin:
         raw = raw.strip()
         if not raw:
@@ -31,8 +33,17 @@ def serve(tools, call):
         if method == "tools/list":
             _write({"jsonrpc": "2.0", "id": mid, "result": {"tools": tools()}})
         elif method == "tools/call":
-            _write({"jsonrpc": "2.0", "id": mid,
-                    "result": call(params.get("name"), params.get("arguments") or {})})
+            if other is not None:
+                res = call(params.get("name"), params.get("arguments") or {}, params.get("task"))
+            else:
+                res = call(params.get("name"), params.get("arguments") or {})
+            _write({"jsonrpc": "2.0", "id": mid, "result": res})
+        elif other is not None and method != "tools/list":
+            res = other(method, params)
+            if res is None:
+                _write({"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": "Method not found"}})
+            else:
+                _write({"jsonrpc": "2.0", "id": mid, "result": res})
         else:
             _write({"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": "Method not found"}})
 

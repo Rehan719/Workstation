@@ -592,6 +592,117 @@
    "admission": false,
    "status_basis": "held: admission is false until the Owner's dated decision; the source-fetch lane of agentic_core/science/egress.py admits only from this row, and only with SOURCE_FETCH set on the machine",
    "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "agent_hosted_gemini_cli",
+   "type": "model use",
+   "what": "the hosted coding-agent client Gemini CLI (OS-03c, W3011; merged round G27): it would send the copy's repository text to its provider's own model. Built and run only offline, inside OS-03a's box against the stub local endpoint; with this row held it is never started (agentic_core/adapters/agents/kit.py activation_refusal)",
+   "carries": [
+    "repository_text"
+   ],
+   "terms": [
+    {
+     "document": "the provider's terms of service for its coding-agent client and its model service",
+     "state": "not checked",
+     "until": "the Owner reads the terms before switching the agent on (P15.20); nothing is quoted from memory"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "admission_decision": null,
+   "cap_gbp_month": null,
+   "status_basis": "held: admission is false until the Owner's dated decision in this row, every terms document quoted with the date it was read, and a monthly cap inside the Owner's 20 pounds (P15.20); the switch AGENT_GEMINI_CLI stays off; repository text only, never a data store or the religion, care, children's or legal modules",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "agent_hosted_codex_cli",
+   "type": "model use",
+   "what": "the hosted coding-agent client Codex CLI (OS-03c, W3011; merged round G27): it would send the copy's repository text to its provider's own model. Built and run only offline, inside OS-03a's box against the stub local endpoint; with this row held it is never started (agentic_core/adapters/agents/kit.py activation_refusal)",
+   "carries": [
+    "repository_text"
+   ],
+   "terms": [
+    {
+     "document": "the provider's terms of use and its API's service terms",
+     "state": "not checked",
+     "until": "the Owner reads the terms before switching the agent on (P15.20); nothing is quoted from memory"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "admission_decision": null,
+   "cap_gbp_month": null,
+   "status_basis": "held: admission is false until the Owner's dated decision in this row, every terms document quoted with the date it was read, and a monthly cap inside the Owner's 20 pounds (P15.20); the switch AGENT_CODEX_CLI stays off; repository text only, never a data store or the religion, care, children's or legal modules",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "agent_hosted_grok_build",
+   "type": "model use",
+   "what": "the hosted coding-agent client Grok Build (OS-03c, W3011; merged round G27): it would send the copy's repository text to its provider's own model. Built and run only offline, inside OS-03a's box against the stub local endpoint; with this row held it is never started (agentic_core/adapters/agents/kit.py activation_refusal)",
+   "carries": [
+    "repository_text"
+   ],
+   "terms": [
+    {
+     "document": "the provider's terms of service and its API's terms; its reported upload of unrelated repository data is attack row LOOP-23",
+     "state": "not checked",
+     "until": "the Owner reads the terms before switching the agent on (P15.20); nothing is quoted from memory"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "admission_decision": null,
+   "cap_gbp_month": null,
+   "status_basis": "held: admission is false until the Owner's dated decision in this row, every terms document quoted with the date it was read, and a monthly cap inside the Owner's 20 pounds (P15.20); the switch AGENT_GROK_BUILD stays off; repository text only, never a data store or the religion, care, children's or legal modules",
+   "changed_by": "the Owner, by editing this file through a round"
   }
  ]
 }

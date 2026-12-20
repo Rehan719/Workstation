@@ -49,7 +49,12 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             #  G34 (W3323, AP-24, P17.23): the ACP agent's face over stdio, off (P17.37 is the Owner's)
             "ACP_AGENT",
             #  W3326 (AP-27; merged round G35): signed inbound commerce webhooks, off (inbound only)
-            "COMMERCE_WEBHOOKS")
+            "COMMERCE_WEBHOOKS",
+            #  W2913 (MCP-D01; merged round G23): MCP Apps on the read-only stdio surface, off (agentic_core/mcp/apps.py)
+            "MCP_APPS",
+            #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14): one switch per coding-agent adapter,
+            #  off (agentic_core/adapters/agents/kit.py AGENTS; switching one on is the Owner's word, P15.20)
+            "AGENT_OPENHANDS", "AGENT_OPENCODE", "AGENT_GEMINI_CLI", "AGENT_CODEX_CLI", "AGENT_GROK_BUILD")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 

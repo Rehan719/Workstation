@@ -27,6 +27,9 @@ own terminal. Nothing here listens on a port, connects outward, launches a proce
   python -m agentic_core.mcp agreement-revoke <agr-id> [--account NAME]
                                                         either side's owner revokes it, at once; nothing is deleted
   python -m agentic_core.mcp agreements                 ids, entities, tools, dates and state words (no account)
+  W2913 (MCP-D01): python -m agentic_core.mcp task-start <intent-id> [--account NAME]
+                                                        a person starts a recorded MCP task (tasks.py), once, at this
+                                                        terminal; it queues one mcp_task job (its switch the Owner's)
   With sign-in on, --account names the deciding owner, whose own password is asked (unshown); with sign-in off, the
   one person at the terminal decides. Each act types its agreement's words again before anything is written.
 
@@ -40,7 +43,7 @@ from typing import Any, Callable, List, Optional
 USAGE = ("usage: python -m agentic_core.mcp serve --reference | serve --grant ID | grant --scope "
          "platform|entity:VSB_ID|person --days N [--account NAME] | revoke ID | list | agree --provider VSB "
          "--consumer VSB --tools T[,T] --days N --side provider|consumer [--account NAME] | decide AGR --side "
-         "provider|consumer [--account NAME] | agreement-revoke AGR [--account NAME] | agreements")
+         "provider|consumer [--account NAME] | agreement-revoke AGR [--account NAME] | agreements | task-start INTENT [--account NAME]")
 HOST_ROW = "mcp_host_owner_machine"
 REFUSE_TTY = "mcp: refused: serve is started by an MCP host over pipes, never at a terminal"
 REFUSE_ADMISSION = ("mcp: refused: the Owner's dated decision does not admit an MCP host on this machine "
@@ -252,6 +255,21 @@ def _agreements(cmd: str, rest: List[str], ask: Callable[[str], str] = input,
     return 0
 
 
+def _task_start(intent_id: str, account: Optional[str]) -> int:
+    """W2913 (MCP-D01, merged round G23) - a PERSON starts a recorded MCP task (tasks.start): at this terminal, never in
+    an agent session; with sign-in on, the named person's own password is asked (unshown)."""
+    import getpass
+    from agentic_core.mcp import grants, tasks
+    password = getpass.getpass("your password (not shown): ") if grants.signin_mode() == "on" else None
+    try:
+        out = tasks.start(intent_id, account_name=account, password=password)
+    except tasks.Refused as r:
+        print(str(r), file=sys.stderr)
+        return 2
+    print(f"started {out['intent']} as job {out['job']}: {out['said']}")
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     cmd, rest = (args[0], args[1:]) if args else ("", [])
@@ -266,6 +284,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0 if ok else 2
     if cmd in ("agree", "decide", "agreement-revoke", "agreements"):
         return _agreements(cmd, rest)
+    if cmd == "task-start" and rest and len(rest) in (1, 3) and (len(rest) == 1 or rest[1] == "--account"):
+        return _task_start(rest[0], rest[2] if len(rest) == 3 else None)
     if cmd == "list" and not rest:
         from agentic_core.mcp import grants
         for r in grants.read():

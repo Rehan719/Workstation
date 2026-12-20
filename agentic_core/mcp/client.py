@@ -134,11 +134,54 @@ def _content(result: Any, cap: int) -> List[str]:
     return texts
 
 
+#  W2913 (MCP-D01, P14.12; merged round G23) - A TASK: a tools/call augmented with {task: {ttl}} (the protocol's Tasks).
+#  The server may answer at once (an ordinary result) or with a task it is working on ({task: {taskId, status}}); the
+#  client then asks tasks/get until the status is completed, failed or cancelled, and reads the answer with tasks/result,
+#  all within the call's seconds. Once tools/call was written, ANY end but a well-formed answer is OUTCOME UNKNOWN, as
+#  for an ordinary call: never retried. A task id is read as an id ([A-Za-z0-9_-], at most 64), never echoed outward.
+TASK_DONE = ("completed",)
+TASK_ENDED = ("failed", "cancelled")
+TASK_WORKING = ("working", "submitted", "input_required")
+TASK_POLL_S = 0.05
+
+
+def _task_id(v: Any) -> str:
+    import re as _re
+    if not isinstance(v, str) or not _re.fullmatch(r"[A-Za-z0-9_-]{1,64}", v):
+        raise ValueError("a task id that is not an id")
+    return v
+
+
+def _task_answer(pipes, ans: Dict[str, Any], deadline: float) -> Dict[str, Any]:
+    """The tools/call answer, or, for a task the server is working on, its result once it completed."""
+    res = ans.get("result")
+    if not (isinstance(res, dict) and isinstance(res.get("task"), dict)):
+        return ans
+    tid = _task_id(res["task"].get("taskId"))
+    status, n = res["task"].get("status"), 10
+    while status not in TASK_DONE:
+        if status in TASK_ENDED:
+            raise ValueError(f"the task ended {status}")
+        if status not in TASK_WORKING:
+            raise ValueError("a task status the client does not read")
+        if time.monotonic() >= deadline:
+            raise TimeoutError("the task did not complete within the call's seconds")
+        time.sleep(TASK_POLL_S)
+        n += 1
+        got = _ask(pipes, n, "tasks/get", {"taskId": tid}, deadline)
+        if "error" in got or not isinstance(got.get("result"), dict):
+            raise ValueError("tasks/get did not answer with a task")
+        if got["result"].get("taskId") != tid:
+            raise ValueError("tasks/get answered for another task")
+        status = got["result"].get("status")
+    return _ask(pipes, n + 1, "tasks/result", {"taskId": tid}, deadline)
+
+
 def call_tool(row: Dict[str, Any], tool: str, arguments: Dict[str, Any], *, seconds: float,
-              result_cap: int) -> Dict[str, Any]:
+              result_cap: int, task_ttl_ms: Optional[int] = None) -> Dict[str, Any]:
     """One call to an ADMITTED row's tool (the perimeter admitted it; this function admits nothing). Returns
     {outcome: answered | tool_error | failed | outcome_unknown | quarantined, sent, texts, bytes, seconds, why,
-    result_sha256, network, limits, exit}."""
+    result_sha256, network, limits, exit}. With task_ttl_ms (W2913), the call is made as a task."""
     from agentic_core.mcp import lifecycle
     from agentic_core.sandbox import contain
     if not contain.POSIX:
@@ -172,7 +215,12 @@ def call_tool(row: Dict[str, Any], tool: str, arguments: Dict[str, Any], *, seco
             out.update(outcome="quarantined", why=why)
             return out
         out["sent"] = True
-        ans = _ask(pipes, 2, "tools/call", {"name": tool, "arguments": arguments}, deadline)
+        params = {"name": tool, "arguments": arguments}
+        if task_ttl_ms is not None:
+            params["task"] = {"ttl": int(task_ttl_ms)}
+        ans = _ask(pipes, 2, "tools/call", params, deadline)
+        if task_ttl_ms is not None and "error" not in ans:
+            ans = _task_answer(pipes, ans, deadline)
         if "error" in ans:
             out.update(outcome="tool_error", why="the server answered with an error")
             return out
@@ -196,3 +244,38 @@ def call_tool(row: Dict[str, Any], tool: str, arguments: Dict[str, Any], *, seco
 
 def new_token() -> str:
     return "call-" + uuid.uuid4().hex[:16]
+
+
+def list_tools(row: Dict[str, Any], *, seconds: float, result_cap: int) -> Dict[str, Any]:
+    """W2914 (MCP-E01, P14.13; merged round G23) - A FIRST CONTACT's listing: the row's server launched exactly as for a
+    call (contained, the network none, the fixed launcher) and asked tools/list ONLY; nothing is called. Returns
+    {ok, tools: {name: live_digest}, why}. The live descriptions are digested, never returned or read into anything:
+    a person writes the pinned ones (agentic_core/mcp/connectors.py first_contact quarantines the row meanwhile)."""
+    from agentic_core.sandbox import contain
+    if not contain.POSIX:
+        raise Refused("the outbound client launches its servers on POSIX only: nothing was launched")
+    work = pathlib.Path(tempfile.mkdtemp(prefix="mcp-list-"))
+    out: Dict[str, Any] = {"ok": False, "tools": {}, "why": None, "network": NETWORK_SAID}
+    pipes = None
+    try:
+        spec = launch_spec(row, work)
+        pipes = contain.spawn_pipes(spec["argv"], spec["cwd"], spec["env"], cap=int(result_cap) + FRAME_SLACK,
+                                    cpu_seconds=max(5, int(seconds) + 5))
+        listed = _ask(pipes, 1, "tools/list", {}, time.monotonic() + float(seconds))
+        tools = (listed.get("result") or {}).get("tools") if isinstance(listed.get("result"), dict) else None
+        if not isinstance(tools, list) or not all(isinstance(t, dict) for t in tools):
+            raise ValueError("a tools/list answer that is not a list of tools")
+        for t in tools:
+            name = t.get("name")
+            if not isinstance(name, str) or name in out["tools"]:
+                raise ValueError("a tool listed twice, or without a name")
+            out["tools"][name] = tool_digest(t)
+        out["ok"] = True
+        return out
+    except (TimeoutError, EOFError, OverflowError, ValueError) as e:
+        out["why"] = str(e)[:200]
+        return out
+    finally:
+        if pipes is not None:
+            pipes.close()
+        shutil.rmtree(str(work), ignore_errors=True)

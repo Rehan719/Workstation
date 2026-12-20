@@ -1,0 +1,79 @@
+{
+ "kit": "recorded-fixture/1",
+ "service": "ref_mail",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "licence_boundary": "the platform's own (a synthetic reference connector, merged round G23)",
+ "exchanges": [
+  {
+   "method": "POST",
+   "path": "/tools/list",
+   "query": [],
+   "status": 200,
+   "body": {
+    "tools": [
+     {
+      "name": "list_messages",
+      "description": "Lists the mailbox's newest message subjects.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "folder": {
+         "type": "string",
+         "maxLength": 20
+        }
+       },
+       "required": [
+        "folder"
+       ],
+       "additionalProperties": false
+      }
+     },
+     {
+      "name": "send_message",
+      "description": "Sends a message.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "subject": {
+         "type": "string",
+         "maxLength": 80
+        },
+        "body": {
+         "type": "string",
+         "maxLength": 400
+        }
+       },
+       "required": [
+        "subject",
+        "body"
+       ],
+       "additionalProperties": false
+      }
+     }
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/tools/list_messages",
+   "query": [
+    [
+     "folder",
+     "inbox"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Joinery order ready (made up); Bike service booked (made up)"
+     }
+    ],
+    "isError": false
+   }
+  }
+ ]
+}

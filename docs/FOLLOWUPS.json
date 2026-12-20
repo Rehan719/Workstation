@@ -38757,10 +38757,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2906",
       "note": "",
-      "slot_source": "W3024 charters P14.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "material.py: the random fence, recall and keep_text off, pinned descriptions only, mcp_result barred, no product caller; MCP_ATTACKS (35 rows) in the one census; merged round G23; test_w2906_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2324",
@@ -38774,10 +38778,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2906",
       "note": "",
-      "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the two V04 plants (isolation KI03, religion KR03), the entities slice, the completion record by state; the counted calibration that catches them is the Owner's run at M48; merged round G23; test_w2906_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2325",
@@ -38830,10 +38838,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2913",
       "note": "",
-      "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "tasks.py (a person starts it; mcp_task off, no retry; an unknown outcome never retried) and apps.py (MCP_APPS off, protected; the two metadata classes only); built on 2026-07-28 (FU-2946); merged round G23; test_w2913_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2328",
@@ -38847,10 +38859,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
-      "slot_source": "W3024 charters P14.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "connectors.py: the template, the shapes (a write is S4, refused), first contact quarantines, the credential scan; three reference connectors; merged round G23; test_w2914_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2329",
@@ -39222,7 +39238,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951.",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -42648,10 +42664,10 @@
       "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
       "tier": 3,
       "batched_into": {
-        "round": "W2914",
+        "round": "W2914a",
         "file": "agentic_core/mcp/perimeter.py",
-        "by": "W2501",
-        "on": "2026-12-12"
+        "by": "W2914",
+        "on": "2026-12-20"
       }
     },
     {
@@ -42673,10 +42689,10 @@
       "slot_source": "a credential is needed only by a named connector (P14.13)",
       "tier": 3,
       "batched_into": {
-        "round": "W2914",
+        "round": "W2914a",
         "file": "agentic_core/mcp/client.py",
-        "by": "W2904",
-        "on": "2026-12-12"
+        "by": "W2914",
+        "on": "2026-12-20"
       }
     },
     {
@@ -42702,7 +42718,20 @@
         "file": "agentic_core/mcp/perimeter.py",
         "by": "W2904",
         "on": "2026-12-12"
-      }
+      },
+      "reopened": [
+        {
+          "on": "2026-12-20",
+          "by": "W2914",
+          "because": "G23 built the perimeter's refusal at the hold, but adding the register row H92 needs its BEFORE_PUBLIC_RELEASE item and the holds guards' pinned lists, which the round left; the hold's row is still not in docs/HOLDS_REGISTER.json",
+          "was": "done",
+          "closed_by": "W2914",
+          "closed_on": "2026-12-20",
+          "closed_because": "built",
+          "because_means": "the work this row asked for was done in this round, not found already done",
+          "close_note": "the hold MCP connectors is H92 (numbered at the landing), its site perimeter.py _hold_released, released only by the Owner's dated record; merged round G23; test_w2914_"
+        }
+      ]
     },
     {
       "id": "FU-2683",
@@ -44617,7 +44646,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G27 (W3322, 2026-12-20) built the ACP client: clauses (1)-(7) driven by test_w3322_ (integration_tests/test_g27_agents.py); the item stays open on FU-2840, FU-2952 and FU-2953.",
       "slot_source": "W3301 charters P17.22 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -45740,8 +45769,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
       "slot_source": "Integration I12 of rounds v2: MCP-E01's connector kit (P14.13, merged round G23) reuses the one recorded-fixture kit G39 built",
       "tier": 3,
@@ -45750,7 +45779,11 @@
         "file": "agentic_core/adapters/recorded.py",
         "by": "W3016",
         "on": "2026-12-13"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "connectors.first_contact_recorded and recorded_answer read through recorded.load and recorded.Replay and screen through recorded.synthetic_refusal; the contained reference servers answer fixed made-up text (they cannot import the kit under the block); merged round G23; test_w2914_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2849",
@@ -47676,6 +47709,161 @@
       "note": "",
       "slot_source": "P9.13, the AI CEO's item: the scheduled reading kept and shown",
       "tier": 2
+    },
+    {
+      "id": "FU-2946",
+      "title": "MCP Tasks were built on the 2026-07-28 revision: when the revision move lands, the Task methods are re-checked against the pinned types",
+      "why": "G23 (MCP-D01, W2913) built P14.12's Tasks (tools/call with a task, tasks/get, tasks/result; agentic_core/mcp/client.py) on the 2026-07-28 revision, because P14.14 (MCP-F01, merged round G61) has not landed and P14.12 depends on it. ACCEPT: when G61 records the 2026-12-15 revision as published or not, the client's Task messages and the tracker reference server are checked against that revision's pinned types (or the record says not published and nothing changes), and test_w2913_ is changed on purpose with a dated line if the shape moved.",
+      "source": "G23 (merged round, 2026-12-20: W2906, W2913, W2914)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/mcp/client.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.14 is the revision move these Task messages wait for",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2915",
+        "file": "agentic_core/mcp/client.py",
+        "by": "W2913",
+        "on": "2026-12-20"
+      }
+    },
+    {
+      "id": "FU-2947",
+      "title": "MCP_CONFORMANCE.json's test-matrix section is not written: test_matrix is still null, so V09 has no MCP test matrix to read",
+      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the A06 brief asks for the conformance record's test-matrix section, read by V09. G23 left docs/MCP_CONFORMANCE.json's test_matrix null (scripts/mcp_conformance.py writes None) and listed it as remaining in its notes, with no row. ACCEPT: scripts/mcp_conformance.py writes a test_matrix that names each MCP guard (test_w2901_ to test_w2907_, test_w2912_ to test_w2914_, test_w2917_) against the protocol surface it drives, the render is checked, and a guard goes red when a row names a guard no test defines.",
+      "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
+      "found": "2026-12-20",
+      "files": [
+        "docs/MCP_CONFORMANCE.json",
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9 is the completion record this section belongs to (MCP-A06)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2948",
+      "title": "The audit's slices have no place for agentic_core/mcp/*: the MCP server's own-entity check is cited by file, not by a slice",
+      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the round row lists docs/AUDIT_SLICES.json, and the isolation plant KI03 is on agentic_core/mcp/server.py. Putting agentic_core.mcp.server in the entities slice failed W970 and W977 (a slice names route modules, and the census holds no MCP route), so G23 left AUDIT_SLICES.json unchanged and cited the file in the plant instead, listed as remaining with no row. ACCEPT: AUDIT_SLICES.json gains a place for the MCP modules that W970 and W977 read (changed on purpose with a dated line), and the isolation plant names that slice.",
+      "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
+      "found": "2026-12-20",
+      "files": [
+        "docs/AUDIT_SLICES.json",
+        "agentic_core/mcp/server.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9 puts MCP in the final audit's census, which these slices partition",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914a",
+        "file": "agentic_core/mcp/server.py",
+        "by": "W2906",
+        "on": "2026-12-20"
+      }
+    },
+    {
+      "id": "FU-2949",
+      "title": "Sitting (1): the five agent programs fetched and pinned, and the framework's environment written",
+      "why": "locks/worker/agents.json names each agent's release artifact with status pending, and locks/worker/openhands.txt is pending: no agent can start (kit.pin_refusal, environment_refusal). The Owner fetches each pinned release at the development machine (downloads only, never a piped install script), records its version, sha256 and date in agents.json through a round, and writes the framework's lock with scripts/worker_lock.py. Nothing is switched on by this.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "locks/worker/agents.json",
+        "locks/worker/openhands.txt"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the Owner's step at sitting (1)"
+    },
+    {
+      "id": "FU-2950",
+      "title": "The agents' stub configuration names are from memory: check them against the pinned releases and drive each real agent in the box",
+      "why": "kit.stub_config gives each agent environment names that point it at the stub (base URL, telemetry off), written from memory (each agent's basis says so); the guard drives a made-up ACP agent, not the real programs. Once FU-2949's pins exist: read each release's own configuration names, correct stub_config, and run each agent once in the box against the stub (no switch left on), recording the run.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P15.14's"
+    },
+    {
+      "id": "FU-2951",
+      "title": "The framework adapter's own run and its evaluation against N05's native loop",
+      "why": "OS-03b names the OpenHands SDK in its own environment with its terminal inside the box, evaluated against N05's native loop on O03's environments. G27 built its row, switch, configuration (telemetry and its model library's outside providers off) and refusal; its SDK entry (the script the box runs) and its evaluation through OS-02a are not built, because the SDK is not present (FU-2949). It may propose (submit_proposal, held) and never approve.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P15.14's"
+    },
+    {
+      "id": "FU-2952",
+      "title": "acp.permission raised to a person has no page: answer it through the one approvals path",
+      "why": "session.Session raises a permission the fixed policy does not cover as acp.permission (MEDIUM) to an ask_person callback, whose answer counts only when decided_by_a_person holds; no route or page offers it to a person, so with no caller it is rejected. Add the kind to the one approvals path (W2111) with its level and a page, and let the session wait for the person's decision.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/interop/acp_client/session.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P17.22's"
+    },
+    {
+      "id": "FU-2953",
+      "title": "An ACP run recorded by the cascade is not yet named by its commission's delivered move, and no page lists the runs",
+      "why": "cascade.run records each run (data/agents/acp_runs.json: ids, the leg, the verdict, the made files' sha256, promoted false) but the builder's delivered move (api/commissions.py) does not read it as an artefact, and nothing shows the runs. Name the run as the delivered move's artefact (its verdict read again), and list the runs on the commission's trace.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/interop/acp_client/cascade.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P17.22's"
     }
   ],
   "routes": [
