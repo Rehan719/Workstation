@@ -20,7 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "integration_tests"))
 
-from test_g65_hisn_duas import KEY, TOPIC_INDEX, _gate, _StandIn  # noqa: E402
+from test_g65_hisn_duas import (BOOKS, KEY, SOURCE_ORDER, TOPIC_INDEX, _gate, _StandIn, chapter_item,  # noqa: E402
+                                entry_item)
 
 PROVIDER = "retrieval_sunnah_hisn"
 
@@ -32,16 +33,16 @@ def _mod(name: str):
     return mod
 
 
-def _book(i, t, lo, hi, **over):
-    b = {"bookNumber": str(i), "book": [{"lang": "en", "name": t}, {"lang": "ar", "name": "made-up"}],
-         "hadithStartNumber": lo, "hadithEndNumber": hi, "numberOfHadith": hi - lo + 1}
-    b.update(over)
-    return {k: v for k, v in b.items() if v is not None}
+def _book(n, t, _ids=None, **over):
+    """G67: a topic is a chapter of the one book (G65's stand-in shape), with fields overridden or (None) removed."""
+    c = chapter_item(n, t)
+    c.update(over)
+    return {k: v for k, v in c.items() if v is not None}
 
 
 def _selector_against(monkeypatch, tmp_path, pages):
-    """The selector with the gate replaced by a stand-in answering `pages` (page -> the answer) for the list of topics,
-    and nothing for a topic: returns (the selector, the pages asked)."""
+    """The selector with the gate replaced by a stand-in answering the one book for the list of books, `pages` (page ->
+    the answer) for the book's chapters, and a refusal for its entries: returns (the selector, the pages asked)."""
     from agentic_core.religious_domain.worship import hisn
     from agentic_core.science import egress
     sel = _mod("hisn_select")
@@ -51,7 +52,12 @@ def _selector_against(monkeypatch, tmp_path, pages):
     asked = []
 
     def fake(provider, operation, params, *, principal):
-        assert provider == hisn.PROVIDER and operation == "hisn_topics", (provider, operation)
+        assert provider == hisn.PROVIDER, provider
+        if operation == "hisn_books":
+            return {"ok": True, "json": BOOKS}
+        if operation == "hisn_book_entries":
+            return {"ok": False, "said": "made-up: the entries are not answered here"}
+        assert operation == "hisn_topics" and params["book"] == 1, (operation, params)
         asked.append(params["page"])
         return {"ok": True, "json": pages(params["page"])}
     monkeypatch.setattr(egress, "fetch_source", fake)
@@ -62,10 +68,11 @@ def _selector_against(monkeypatch, tmp_path, pages):
 
 # ── the list in pages ────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g66_pages_the_list_is_read_in_pages_of_100_following_next_and_never_past_three(monkeypatch, tmp_path):
-    """L1 the operating row asks limit 100 (the published source's cap) and a page from 1 to 3; the list of 132 topics is
-    read as page 1 then page 2, each one request. L2 a "next" that is not the following page, a "next" that runs past 3
-    pages, a missing "next" or a wrong "total" refuses the run whole and writes nothing; a malformed "next" never
-    loops (at most 3 pages are asked). L3 joined pages that miss or repeat a topic refuse whole, as before."""
+    """L1 the operating row asks limit 100 (the published source's cap) and a page from 1 to 3; the list of 132 topics
+    (G67: the one book's chapters) is read as page 1 then page 2, each one request. L2 a "next" that is not the
+    following page, a "next" that runs past 3 pages, a missing "next" or a wrong "total" refuses the run whole and writes
+    nothing; a malformed "next" never loops (at most 3 pages are asked). L3 joined pages that miss or repeat a topic
+    refuse whole, as before."""
     from agentic_core.science import egress
     o = egress.operating_rows()[PROVIDER]["operations"]["hisn_topics"]
     assert (o["fixed"], o["query"], o["required"]) == ({"limit": "100"}, {"page": "int:1-3"}, ["page"])
@@ -75,7 +82,7 @@ def test_g66_pages_the_list_is_read_in_pages_of_100_following_next_and_never_pas
         part = books[(page - 1) * 100:page * 100] if data is None else data
         return {"data": part, "total": total, "limit": 100, "previous": page - 1 or None,
                 "next": (page + 1 if page * 100 < 132 else None) if nxt is None else nxt}
-    #  L1 - through a stand-in for the gate: the selector stops after the list (no core topic is answered here)
+    #  L1 - through a stand-in for the gate: the selector stops after the list (no entry is answered here)
     before = None
     for pages, want in (
             (lambda pg: paged(pg, nxt=7), [1]),                                    # a next that skips
@@ -88,19 +95,22 @@ def test_g66_pages_the_list_is_read_in_pages_of_100_following_next_and_never_pas
         sel, asked, p = _selector_against(monkeypatch, tmp_path, pages)
         before = p.read_text(encoding="utf-8")
         out = sel.run({"username": "g66-owner"})
-        assert out["said"] == sel.NO_INDEX and asked == want and out["requests"] == len(want), (out, asked, want)
+        assert out["said"] == sel.NO_INDEX and asked == want and out["requests"] == 1 + len(want), (out, asked, want)
         assert p.read_text(encoding="utf-8") == before, "something was written"
-    #  L2's good case: two pages joined name all 132 once, and the run goes on to the core topics
+    #  L2's good case: two pages joined name all 132 once, and the run goes on to the entries
     sel, asked, p = _selector_against(monkeypatch, tmp_path, paged)
     good, nxt = sel.next_page(paged(1), 1)
     assert (good, nxt) == (True, 2) and sel.next_page(paged(2), 2) == (True, None)
     assert len(sel.source_topics({"data": paged(1)["data"] + paged(2)["data"]})) == 132
     assert sel.next_page(paged(3, nxt=4), 3) == (False, None) and sel.MAX_PAGES == 3
+    out = sel.run({"username": "g66-owner"})
+    assert asked == [1, 2] and out["said"] == "made-up: the entries are not answered here", out
 
 
 def test_g66_pages_through_the_one_gate_against_the_stand_in_two_counted_requests(monkeypatch, tmp_path):
-    """Against G65's stand-in on the loopback, through the real gate: the list is asked as limit=100&page=1 and
-    limit=100&page=2, each counted against the list's own day's cap; the key reaches the stand-in only."""
+    """Against G65's stand-in on the loopback, through the real gate: the list (G67: the book's chapters) is asked as
+    limit=100&page=1 and limit=100&page=2, each counted against the list's own day's cap; the key reaches the stand-in
+    only."""
     from agentic_core.religious_domain.worship import hisn
     egress, _facts = _gate(monkeypatch, tmp_path)
     rows = json.loads(json.dumps(egress.operating_rows()))
@@ -113,16 +123,17 @@ def test_g66_pages_through_the_one_gate_against_the_stand_in_two_counted_request
         monkeypatch.setenv("SOURCE_FETCH", "true")
         monkeypatch.setenv("SUNNAH_API_KEY", KEY)
         who = {"username": "g66-owner"}
-        got = [egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": n}, principal=who) for n in (1, 2)]
+        got = [egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"book": 1, "page": n}, principal=who) for n in (1, 2)]
         assert [g["ok"] for g in got] == [True, True]
-        assert [p for p, _k in stand.seen] == ["/v1/collections/hisn/books?limit=100&page=1",
-                                               "/v1/collections/hisn/books?limit=100&page=2"]
+        assert [p for p, _k in stand.seen] == ["/v1/collections/hisn/books/1/chapters?limit=100&page=1",
+                                               "/v1/collections/hisn/books/1/chapters?limit=100&page=2"]
         assert (len(got[0]["json"]["data"]), got[0]["json"]["next"], len(got[1]["json"]["data"]),
                 got[1]["json"]["next"]) == (100, 2, 32, None)
         assert egress.count_today(f"{hisn.PROVIDER}:hisn_topics") == 2
-        bad = egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": 4}, principal=who)
+        bad = egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"book": 1, "page": 4}, principal=who)
         assert bad["ok"] is False and len(stand.seen) == 2, "a page past 3 was asked"
         assert egress.fetch_source(hisn.PROVIDER, "hisn_topics", {}, principal=who)["ok"] is False
+        assert egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"book": 1}, principal=who)["ok"] is False
         assert {k for _p, k in stand.seen} == {KEY}
     finally:
         stand.close()
@@ -130,13 +141,14 @@ def test_g66_pages_through_the_one_gate_against_the_stand_in_two_counted_request
 
 # ── the day's cap of the list ────────────────────────────────────────────────────────────────────────────────────────
 def test_g66_cap_the_list_has_room_for_a_run_of_two_pages_and_one_retry_and_no_more(monkeypatch, tmp_path):
-    """hisn_topics' own day's cap is 4 (two pages a run, and one retry), the operations' caps together within the
-    provider's 200; the fifth request of the list in a day is refused by the gate before it is sent."""
+    """hisn_topics' own day's cap (G67: 6, the probe's two pages, a run's two and one retry's two), the operations' caps
+    together within the provider's 200; the seventh request of the list in a day is refused by the gate before it is
+    sent."""
     from agentic_core.religious_domain.worship import hisn
     egress, _facts = _gate(monkeypatch, tmp_path)
     rows = json.loads(json.dumps(egress.operating_rows()))
     ops = rows[hisn.PROVIDER]["operations"]
-    assert ops["hisn_topics"]["daily"] == 4 and ops["hisn_topic"]["fixed"] == {"limit": "50"}
+    assert ops["hisn_topics"]["daily"] == 6 and ops["hisn_book_entries"]["fixed"] == {"limit": "100"}
     assert sum(v["daily"] for v in ops.values()) <= rows[hisn.PROVIDER]["rate_limit"]["platform_daily"]
     rows[hisn.PROVIDER]["rate_limit"]["platform_rps"] = 1000
     monkeypatch.setattr(egress, "operating_rows", lambda: rows)
@@ -147,38 +159,48 @@ def test_g66_cap_the_list_has_room_for_a_run_of_two_pages_and_one_retry_and_no_m
         monkeypatch.setenv("SOURCE_FETCH", "true")
         monkeypatch.setenv("SUNNAH_API_KEY", KEY)
         who = {"username": "g66-owner"}
-        got = [egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": n}, principal=who) for n in (1, 2, 1, 2, 1)]
-        assert [g["ok"] for g in got] == [True, True, True, True, False]
-        assert got[4]["said"] == egress.OP_DAILY_CAP and len(stand.seen) == 4
+        got = [egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"book": 1, "page": n}, principal=who)
+               for n in (1, 2, 1, 2, 1, 2, 1)]
+        assert [g["ok"] for g in got] == [True] * 6 + [False]
+        assert got[6]["said"] == egress.OP_DAILY_CAP and len(stand.seen) == 6
     finally:
         stand.close()
 
 
 # ── the shapes ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g66_shapes_the_published_sources_topic_and_entry_shapes_are_taken_exactly_and_others_refused():
-    """A topic: {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith (whole
-    numbers)}; an entry: {hadithNumber (a string), hadith [{lang, body, ...}]}, the topic's answer one page (next null).
-    Each departure refuses the whole list, or the topic, rather than reading past it."""
+    """G67: a topic is a chapter {chapterId (1 to 132, as a whole number, a number with no fraction or digits with an
+    optional ".0..."), chapter [{lang, chapterTitle, ...}] with an English title}; an entry {hadithNumber (1 to 267 or
+    75a, a string), chapterId (one of the chapters), hadith [{lang, body, ...}]}, every entry once and every chapter
+    holding one. Each departure refuses the whole list, or the entries, rather than reading past it."""
     sel = _mod("hisn_select")
     books = [_book(*t) for t in TOPIC_INDEX]
     assert len(sel.source_topics({"data": books})) == 132
-    for over in ({"bookNumber": 1}, {"numberOfHadith": None}, {"numberOfHadith": "5"}, {"hadithStartNumber": "1"},
-                 {"hadithEndNumber": True}, {"book": {"lang": "en", "name": "made-up"}}, {"book": [{"lang": "en"}]},
-                 {"book": []}, {"book": [{"lang": "ar", "name": "made-up"}]}, {"numberOfHadith": 0}):
+    for form in (1, 1.0, "1", "1.00"):
+        assert len(sel.source_topics({"data": [_book(*TOPIC_INDEX[0], chapterId=form)] + books[1:]})) == 132, form
+    for over in ({"chapterId": True}, {"chapterId": "1.5"}, {"chapterId": 1.5}, {"chapterId": "01"}, {"chapterId": 0},
+                 {"chapterId": 133}, {"chapterId": "one"}, {"chapter": {"lang": "en", "chapterTitle": "made-up"}},
+                 {"chapter": [{"lang": "en"}]}, {"chapter": []},
+                 {"chapter": [{"lang": "ar", "chapterTitle": "made-up"}]}, {"chapterId": None}):
         bad = [_book(*TOPIC_INDEX[0], **over)] + books[1:]
         assert sel.source_topics({"data": bad}) == [], over
-    good = {"data": [{"hadithNumber": "4", "hadith": [{"lang": "en", "body": "made-up", "grades": []},
-                                                      {"lang": "ar", "body": "xx"}]},
-                     {"hadithNumber": "2", "hadith": [{"lang": "ar", "body": "x"}]}], "total": 2, "next": None}
-    assert sel.entries_of(good, 1, 5) == [2, 4]
-    for bad in ({"data": [{"hadithNumber": 4, "hadith": [{"lang": "ar", "body": "x"}]}], "next": None},
-                {"data": [{"hadithNumber": "4", "hadith": {"lang": "ar", "body": "x"}}], "next": None},
-                {"data": [{"hadithNumber": "4", "hadith": [{"lang": "ar", "text": "x"}]}], "next": None},
-                {"data": [{"hadithNumber": "4"}], "next": None},
-                {"data": good["data"], "next": 2}, {"data": good["data"]}, {"data": None, "next": None}):
-        assert sel.entries_of(bad, 1, 5) is None, bad
+    items = [entry_item(e, n) for e, n in SOURCE_ORDER]
+    nums = list(range(1, 133))
+    got = sel.source_entries({"data": items}, nums)
+    assert got is not None and len(got) == 268 and got[75][:2] == ("75a", 28)
+    for i, over in ((0, {"hadithNumber": 1}), (0, {"hadithNumber": "268"}), (75, {"hadithNumber": "75A"}),
+                    (0, {"chapterId": "133"}), (0, {"chapterId": None}), (0, {"hadith": {"lang": "ar", "body": "x"}}),
+                    (0, {"hadith": [{"lang": "ar", "text": "x"}]}), (1, {"hadithNumber": "1"})):
+        bad = list(items)
+        bad[i] = dict(bad[i], **over)
+        assert sel.source_entries({"data": bad}, nums) is None, (i, over)
+    assert sel.source_entries({"data": items[:-1]}, nums) is None                           # one short
+    assert sel.source_entries({"data": items}, nums[:-1]) is None                           # a chapter not listed
+    moved = [dict(x, chapterId="1.00") if x["chapterId"] == "132.00" else x for x in items]
+    assert sel.source_entries({"data": moved}, nums) is None                                # a chapter left empty
+    assert sel.source_entries({"data": None}, nums) is None
     src = (ROOT / "scripts/hisn_select.py").read_text(encoding="utf-8")
-    assert "got_entries is None" in src and "NO_TOPIC" in src
+    assert "entries is None" in src and "NO_TOPIC" in src
 
 
 # ── the Owner's admission command ────────────────────────────────────────────────────────────────────────────────────
@@ -282,7 +304,7 @@ def test_g66_admission_census_the_command_reads_no_key_sends_nothing_and_is_docu
     src = (ROOT / "scripts/source_admission.py").read_text(encoding="utf-8")
     assert not re.search(r"import (httpx|requests|urllib|socket)|fetch_source\(|os\.environ|getenv", src)
     assert src.index("ot.in_an_ai_session()") < src.index("ot.typed_at_a_terminal()") < src.index("input(")
-    assert "with store_lock(p):" in src and "atomic_write_json(p, doc, indent=1)" in src
+    assert "with store_lock(p):" in src and "atomic_write_json(p, doc, indent=1, newline=\"\\n\", final_newline=True)" in src
     assert "use_register.check_uses(doc)" in src
     callers = [p for d in ("agentic_core", "scripts") for p in (ROOT / d).rglob("*.py")
                if p.name != "source_admission.py" and re.search(
@@ -341,7 +363,8 @@ def test_g66_landing_a_null_text_in_another_language_does_not_refuse_the_list():
     assert sel._langs([{"lang": "en", "name": "Morning"}, {"lang": "ar", "name": None}], "name")
     assert not sel._langs([{"lang": "en", "name": "Morning"}, {"lang": "ar"}], "name")
     assert sel._en([{"lang": "en", "name": None}, {"lang": "ar", "name": "x"}], "name") is None
-    ans = {"data": [{"hadithNumber": "1", "hadith": [{"lang": "en", "body": "e"}, {"lang": "ar", "body": None}]},
-                    {"hadithNumber": "2", "hadith": [{"lang": "en", "body": "e"}, {"lang": "ar", "body": "x"}]}],
-           "next": None}
-    assert sel.entries_of(ans, 1, 5) == [2]
+    #  G67: an entry with a null Arabic body is still one of the collection, but is not ranked
+    items = [entry_item(e, n) for e, n in SOURCE_ORDER]
+    items[0] = dict(items[0], hadith=[{"lang": "en", "body": "e"}, {"lang": "ar", "body": None}])
+    got = sel.source_entries({"data": items}, list(range(1, 133)))
+    assert got is not None and got[0] == ("1", 1, None) and "1" not in sel.ranked_of(got, 1)

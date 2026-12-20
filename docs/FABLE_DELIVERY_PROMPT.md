@@ -515,6 +515,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     release manifests, outside documents and the lab's requests (with FU-2685, which comes with G09); you set it up at
     Sitting 1 (about Tuesday 22 December; docs/OWNER_SITTINGS.md), free, with no outside account. Checking the
     signatures is a round's (FU-2710, P2.40). Creating the key is your act; the row stays open until it is made.
+    Made by you on 2026-12-20 (sitting C) and pinned by G67 in docs/OWNER_SIGNING_KEY.json; still yours: confirm how
+    the key is backed up.
     FU-2601 (merged round G02, W2802): the holdout the final audit is checked against is yours, as you ruled on 11
     December (decision F2, OD-V1): at your own terminal, run python -m agentic_core.owner_records holdout new (k 1 is
     enough), keep the printed recovery sheet (the seed and the commitment's digest) in your password manager, and
@@ -641,6 +643,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     most commonly used entry, the daily essentials up to 3 each, at most 150 of 268, the shorter commonly used entries)
     is adopted by your rulings of 2026-12-18; a scholar on the roster confirms it
     before the public release. Default if you say nothing: the selection stays empty and no dua is shown.
+    G67: at the retry, first `python scripts/hisn_select.py --probe --as <your account>` (structure only, no text,
+    writes nothing); the run only once every check passes.
     FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list, the topics of ayat and the
     rights and relationships guidance are empty. Name the sources and the scholar who supplies the aspect list; a
     person enters each record word for word and a rostered scholar approves it. Default if you say nothing: each list

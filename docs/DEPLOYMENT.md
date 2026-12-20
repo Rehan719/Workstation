@@ -1140,7 +1140,19 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   `python scripts/source_admission.py withdraw retrieval_sunnah_hisn` to withdraw it (admission false, dated). It refuses
   in an AI agent's session and when its input is not typed at a terminal. The selector
   (`python scripts/hisn_select.py --as <account>`, WS_LOOP_WORKER=on and SOURCE_FETCH=true for that one run) reads the
-  list of topics in pages of 100 (two requests for the 132 topics; the list's own day's cap is 4, a run and one retry).
+  list of topics in pages of 100. G67 (the same sitting, its second failure): Hisn al-Muslim is ONE book holding 132
+  chapters, and the topics are those chapters; its entries are 1 to 267 and 75a. THE FIRST STEP OF THE OWNER'S NEXT
+  RETRY is the structure-only probe, under the same gate (the admission, SOURCE_FETCH=true, WS_LOOP_WORKER=on):
+  `python scripts/hisn_select.py --probe --as <account>`. It asks the list of books once, the book's chapters (two
+  pages) and the first page of its entries, each counted against the same day's caps, and prints ONLY structure
+  (counts, numbers, key names, each page's total, limit, previous and next, and which expected-shape checks PASS or
+  FAIL); it prints no text of any entry and no title, and writes nothing. Only when every check passes, the run
+  (`python scripts/hisn_select.py --as <account>`) reads the one book, its chapters in pages of 100 and its entries in
+  pages of 100 (each entry's chapter from its chapterId; the text passes through in transit only and is never kept),
+  then chooses and fetches as before. The day's caps: the list of books 3, the chapters' pages 6, the entries' pages
+  7 (a probe, a run and one retry), an entry 150; 166 of the provider's 200. When a check FAILS, the probe's output
+  (structure only) is brought to a round; nothing else is tried that day. The admission command writes the file in its
+  own convention (indent 1, LF, one final newline) on Windows too, so `git diff` shows the admission fields only.
   Afterwards the decision is committed through a round, or the file restored as shipped
   (`git checkout docs/PERMITTED_USE.json`).
 - `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.

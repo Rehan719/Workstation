@@ -587,8 +587,8 @@
     "agentic_core/science/egress.py (SCHOLARLY_RETRIEVAL off; PERMITTED_USE admission)",
     "agentic_core/religious_domain/rendering_fetch.py (the Owner's command; terms current)",
     "agentic_core/religious_domain/worship/hisn_fetch.py (G65: through agentic_core/science/egress.py fetch_source, the source-fetch lane, SOURCE_FETCH off, admission false; worker or server only; one entry by reference; the key never kept)",
-    "scripts/hisn_select.py (G65 rider: through the same fetch_source; development worker only, the topic list once and one request per daily-essentials topic, references only written, its text never kept; review 2: each operation of the source held to its own day's cap by the gate; G66: the list in pages of 100, at most 3, its cap 4, the published shapes exactly)",
-    "scripts/source_admission.py (G66: the Owner's dated admission decision, typed at their own terminal; refuses an AI session; only the admission fields written, never a key; admission alone sends nothing)",
+    "scripts/hisn_select.py (G65 rider: through the same fetch_source; development worker only, the topic list once and one request per daily-essentials topic, references only written, its text never kept; review 2: each operation of the source held to its own day's cap by the gate; G66: the list in pages of 100, at most 3, its cap 4, the published shapes exactly; G67: the one book's chapters and entries in pages of 100, each entry's chapter by its chapterId, the book's text in transit only (never kept or printed), its caps 3/6/7 of 200; --probe prints structure only and writes nothing)",
+    "scripts/source_admission.py (G66: the Owner's dated admission decision, typed at their own terminal; refuses an AI session; only the admission fields written, never a key; admission alone sends nothing; G67: written LF with one final newline, the admission fields the only change)",
     "agentic_core/ai/data_class.py (preflight)"
    ],
    "guards": [
@@ -596,7 +596,8 @@
     "test_w1957b_",
     "test_g65_fetch_",
     "test_g66_pages_",
-    "test_g66_admission_"
+    "test_g66_admission_",
+    "test_g67_"
    ],
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",

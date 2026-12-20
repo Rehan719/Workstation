@@ -1,6 +1,6 @@
 {
- "about": "The Owner's one signing key's public half (merged round G58, FU-2710; the Owner's ruling of 2026-12-12 on FU-2453). Pending until the Owner makes the key on their laptop at Sitting 1 (python -m agentic_core.owner_signing new-key, outside any AI session) and pins its public half here by a reviewed commit; while pending, no record of the Owner's verifies and every reader that asks for a signature names nothing. The private half is never in this repository. agentic_core/owner_signing.py reads this file.",
- "state": "pending",
+ "about": "The Owner's one signing key's public half (merged round G58, FU-2710; the Owner's ruling of 2026-12-12 on FU-2453). Pinned by merged round G67 from the public half the Owner's own `python -m agentic_core.owner_signing new-key` printed on their laptop on 2026-12-20 (Owner sitting C, outside any AI session; the private half kept encrypted outside the repository, never here). Changed only by a reviewed commit (a protected path); a new key is a new pin. agentic_core/owner_signing.py reads this file.",
+ "state": "pinned",
  "algorithm": "ed25519",
- "public_key": null
+ "public_key": "024e4cdeb2d6ffd6aaa90b187b633e7dce58f2ece7ef546e703a1601dce2c4df"
 }

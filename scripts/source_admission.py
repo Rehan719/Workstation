@@ -16,7 +16,9 @@ docs/SCHOLARLY_PROVIDERS.json is in the source-fetch lane is taken. It writes ON
 `admission` (true to admit, false to withdraw) and `admission_decision` {"by": "the Owner", "on": today}; nothing else
 in the file changes, and it never reads or writes a key (the key stays in the machine's environment). The file is
 checked whole by the register's own check (agentic_core/ai/use_register.py check_uses) before it is written, and is
-written whole, under store_lock, by the whole-file replace writer (config.atomic_write_json, W1517). Admission alone
+written whole, under store_lock, by the whole-file replace writer (config.atomic_write_json, W1517), in the file's own
+convention on Windows and POSIX alike (G67: indent 1, LF line ends, one final newline), so the only change git shows is
+the admission fields. Admission alone
 sends nothing: the gate also needs SOURCE_FETCH=true for the run, the key, the terms row current and the day's caps.
 A decision written on a machine is a change to a tracked file: it is committed through a round (or restored as shipped,
 `git checkout docs/PERMITTED_USE.json`, when the Owner keeps it for one sitting only).
@@ -103,7 +105,9 @@ def record(provider: str, admit: bool, typed_back: str, path: Optional[pathlib.P
         except (ValueError, TypeError, AttributeError) as why:      # Malformed is a ValueError
             raise Refused(f"refused, and nothing was written: the register would not read well formed ({why})") \
                 from None
-        atomic_write_json(p, doc, indent=1)                         # replaced whole, never half-written
+        #  G67 (the Owner's laptop sitting of 2026-12-20): written in the file's own convention, byte for byte (indent
+        #  1, LF on Windows too, one final newline), so the only change is the admission fields
+        atomic_write_json(p, doc, indent=1, newline="\n", final_newline=True)   # replaced whole, never half-written
     return {"id": provider, "admission": admit, "admission_decision": {"by": BY, "on": on}}
 
 
