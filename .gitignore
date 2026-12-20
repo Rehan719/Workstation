@@ -82,6 +82,8 @@ meta/ueg_graph.json
 *.tsbuildinfo
 # W462 — the follow-up CLI's lock file and atomic-write temps (transient; never commit)
 docs/FOLLOWUPS.json.lock
+# G66 - the Owner's admission command (scripts/source_admission.py) writes the register under store_lock
+docs/PERMITTED_USE.json.lock
 docs/*.tmp
 *.anchor
 genome/

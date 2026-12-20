@@ -1,0 +1,298 @@
+"""G66 (the fix of the Owner's laptop sitting of 2026-12-20, FU-2884): the list of Hisn al-Muslim's topics read in pages,
+the published source's shapes taken exactly, and the Owner's terminal command that records the dated fetch-admission
+decision egress.decided() reads.
+
+Guards: the list in pages (test_g66_pages_), the shapes (test_g66_shapes_), the day's cap of the list (test_g66_cap_) and
+the Owner's admission command (test_g66_admission_). NOTHING CONNECTS OUTWARD: the source is G65's stand-in on the
+loopback (127.0.0.1) answering made-up placeholder words, or a stand-in for the gate itself; no real dua text, Arabic or
+English, is in this file. The admission is never written to the tree: the command is driven against a tmp copy of the
+register, through monkeypatched stand-ins for the terminal, the AI-session markers and the typed answer."""
+from __future__ import annotations
+
+import datetime
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "integration_tests"))
+
+from test_g65_hisn_duas import KEY, TOPIC_INDEX, _gate, _StandIn  # noqa: E402
+
+PROVIDER = "retrieval_sunnah_hisn"
+
+
+def _mod(name: str):
+    spec = importlib.util.spec_from_file_location(f"_g66_{name}", ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _book(i, t, lo, hi, **over):
+    b = {"bookNumber": str(i), "book": [{"lang": "en", "name": t}, {"lang": "ar", "name": "made-up"}],
+         "hadithStartNumber": lo, "hadithEndNumber": hi, "numberOfHadith": hi - lo + 1}
+    b.update(over)
+    return {k: v for k, v in b.items() if v is not None}
+
+
+def _selector_against(monkeypatch, tmp_path, pages):
+    """The selector with the gate replaced by a stand-in answering `pages` (page -> the answer) for the list of topics,
+    and nothing for a topic: returns (the selector, the pages asked)."""
+    from agentic_core.religious_domain.worship import hisn
+    from agentic_core.science import egress
+    sel = _mod("hisn_select")
+    p = tmp_path / "g66_selection.json"
+    p.write_text(hisn.SELECTION.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(hisn, "SELECTION", p)
+    asked = []
+
+    def fake(provider, operation, params, *, principal):
+        assert provider == hisn.PROVIDER and operation == "hisn_topics", (provider, operation)
+        asked.append(params["page"])
+        return {"ok": True, "json": pages(params["page"])}
+    monkeypatch.setattr(egress, "fetch_source", fake)
+    monkeypatch.setattr(egress, "learner_facing_process", lambda: False)
+    monkeypatch.setenv("WS_LOOP_WORKER", "on")
+    return sel, asked, p
+
+
+# ── the list in pages ────────────────────────────────────────────────────────────────────────────────────────────────
+def test_g66_pages_the_list_is_read_in_pages_of_100_following_next_and_never_past_three(monkeypatch, tmp_path):
+    """L1 the operating row asks limit 100 (the published source's cap) and a page from 1 to 3; the list of 132 topics is
+    read as page 1 then page 2, each one request. L2 a "next" that is not the following page, a "next" that runs past 3
+    pages, a missing "next" or a wrong "total" refuses the run whole and writes nothing; a malformed "next" never
+    loops (at most 3 pages are asked). L3 joined pages that miss or repeat a topic refuse whole, as before."""
+    from agentic_core.science import egress
+    o = egress.operating_rows()[PROVIDER]["operations"]["hisn_topics"]
+    assert (o["fixed"], o["query"], o["required"]) == ({"limit": "100"}, {"page": "int:1-3"}, ["page"])
+    books = [_book(*t) for t in TOPIC_INDEX]
+
+    def paged(page, nxt=None, total=132, data=None):
+        part = books[(page - 1) * 100:page * 100] if data is None else data
+        return {"data": part, "total": total, "limit": 100, "previous": page - 1 or None,
+                "next": (page + 1 if page * 100 < 132 else None) if nxt is None else nxt}
+    #  L1 - through a stand-in for the gate: the selector stops after the list (no core topic is answered here)
+    before = None
+    for pages, want in (
+            (lambda pg: paged(pg, nxt=7), [1]),                                    # a next that skips
+            (lambda pg: paged(pg, nxt=pg + 1, data=books[:10]), [1, 2, 3]),        # a next that never ends
+            (lambda pg: {"data": books[:100], "total": 132}, [1]),                 # no next at all
+            (lambda pg: paged(pg, total=131), [1]),                                # a wrong total
+            (lambda pg: paged(pg, nxt="2"), [1]),                                  # a next that is not a number
+            (lambda pg: paged(pg, data=books[:100] if pg == 1 else books[100:131]), [1, 2]),   # one topic short
+            (lambda pg: paged(pg, data=books[:100] if pg == 1 else books[99:131]), [1, 2])):   # one twice
+        sel, asked, p = _selector_against(monkeypatch, tmp_path, pages)
+        before = p.read_text(encoding="utf-8")
+        out = sel.run({"username": "g66-owner"})
+        assert out["said"] == sel.NO_INDEX and asked == want and out["requests"] == len(want), (out, asked, want)
+        assert p.read_text(encoding="utf-8") == before, "something was written"
+    #  L2's good case: two pages joined name all 132 once, and the run goes on to the core topics
+    sel, asked, p = _selector_against(monkeypatch, tmp_path, paged)
+    good, nxt = sel.next_page(paged(1), 1)
+    assert (good, nxt) == (True, 2) and sel.next_page(paged(2), 2) == (True, None)
+    assert len(sel.source_topics({"data": paged(1)["data"] + paged(2)["data"]})) == 132
+    assert sel.next_page(paged(3, nxt=4), 3) == (False, None) and sel.MAX_PAGES == 3
+
+
+def test_g66_pages_through_the_one_gate_against_the_stand_in_two_counted_requests(monkeypatch, tmp_path):
+    """Against G65's stand-in on the loopback, through the real gate: the list is asked as limit=100&page=1 and
+    limit=100&page=2, each counted against the list's own day's cap; the key reaches the stand-in only."""
+    from agentic_core.religious_domain.worship import hisn
+    egress, _facts = _gate(monkeypatch, tmp_path)
+    rows = json.loads(json.dumps(egress.operating_rows()))
+    rows[hisn.PROVIDER]["rate_limit"]["platform_rps"] = 1000      # the test's pace only
+    monkeypatch.setattr(egress, "operating_rows", lambda: rows)
+    stand = _StandIn()
+    try:
+        monkeypatch.setattr(egress, "_TRANSPORT", stand.transport())
+        monkeypatch.setattr(egress, "learner_facing_process", lambda: False)
+        monkeypatch.setenv("SOURCE_FETCH", "true")
+        monkeypatch.setenv("SUNNAH_API_KEY", KEY)
+        who = {"username": "g66-owner"}
+        got = [egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": n}, principal=who) for n in (1, 2)]
+        assert [g["ok"] for g in got] == [True, True]
+        assert [p for p, _k in stand.seen] == ["/v1/collections/hisn/books?limit=100&page=1",
+                                               "/v1/collections/hisn/books?limit=100&page=2"]
+        assert (len(got[0]["json"]["data"]), got[0]["json"]["next"], len(got[1]["json"]["data"]),
+                got[1]["json"]["next"]) == (100, 2, 32, None)
+        assert egress.count_today(f"{hisn.PROVIDER}:hisn_topics") == 2
+        bad = egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": 4}, principal=who)
+        assert bad["ok"] is False and len(stand.seen) == 2, "a page past 3 was asked"
+        assert egress.fetch_source(hisn.PROVIDER, "hisn_topics", {}, principal=who)["ok"] is False
+        assert {k for _p, k in stand.seen} == {KEY}
+    finally:
+        stand.close()
+
+
+# ── the day's cap of the list ────────────────────────────────────────────────────────────────────────────────────────
+def test_g66_cap_the_list_has_room_for_a_run_of_two_pages_and_one_retry_and_no_more(monkeypatch, tmp_path):
+    """hisn_topics' own day's cap is 4 (two pages a run, and one retry), the operations' caps together within the
+    provider's 200; the fifth request of the list in a day is refused by the gate before it is sent."""
+    from agentic_core.religious_domain.worship import hisn
+    egress, _facts = _gate(monkeypatch, tmp_path)
+    rows = json.loads(json.dumps(egress.operating_rows()))
+    ops = rows[hisn.PROVIDER]["operations"]
+    assert ops["hisn_topics"]["daily"] == 4 and ops["hisn_topic"]["fixed"] == {"limit": "50"}
+    assert sum(v["daily"] for v in ops.values()) <= rows[hisn.PROVIDER]["rate_limit"]["platform_daily"]
+    rows[hisn.PROVIDER]["rate_limit"]["platform_rps"] = 1000
+    monkeypatch.setattr(egress, "operating_rows", lambda: rows)
+    stand = _StandIn()
+    try:
+        monkeypatch.setattr(egress, "_TRANSPORT", stand.transport())
+        monkeypatch.setattr(egress, "learner_facing_process", lambda: False)
+        monkeypatch.setenv("SOURCE_FETCH", "true")
+        monkeypatch.setenv("SUNNAH_API_KEY", KEY)
+        who = {"username": "g66-owner"}
+        got = [egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": n}, principal=who) for n in (1, 2, 1, 2, 1)]
+        assert [g["ok"] for g in got] == [True, True, True, True, False]
+        assert got[4]["said"] == egress.OP_DAILY_CAP and len(stand.seen) == 4
+    finally:
+        stand.close()
+
+
+# ── the shapes ───────────────────────────────────────────────────────────────────────────────────────────────────────
+def test_g66_shapes_the_published_sources_topic_and_entry_shapes_are_taken_exactly_and_others_refused():
+    """A topic: {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith (whole
+    numbers)}; an entry: {hadithNumber (a string), hadith [{lang, body, ...}]}, the topic's answer one page (next null).
+    Each departure refuses the whole list, or the topic, rather than reading past it."""
+    sel = _mod("hisn_select")
+    books = [_book(*t) for t in TOPIC_INDEX]
+    assert len(sel.source_topics({"data": books})) == 132
+    for over in ({"bookNumber": 1}, {"numberOfHadith": None}, {"numberOfHadith": "5"}, {"hadithStartNumber": "1"},
+                 {"hadithEndNumber": True}, {"book": {"lang": "en", "name": "made-up"}}, {"book": [{"lang": "en"}]},
+                 {"book": []}, {"book": [{"lang": "ar", "name": "made-up"}]}, {"numberOfHadith": 0}):
+        bad = [_book(*TOPIC_INDEX[0], **over)] + books[1:]
+        assert sel.source_topics({"data": bad}) == [], over
+    good = {"data": [{"hadithNumber": "4", "hadith": [{"lang": "en", "body": "made-up", "grades": []},
+                                                      {"lang": "ar", "body": "xx"}]},
+                     {"hadithNumber": "2", "hadith": [{"lang": "ar", "body": "x"}]}], "total": 2, "next": None}
+    assert sel.entries_of(good, 1, 5) == [2, 4]
+    for bad in ({"data": [{"hadithNumber": 4, "hadith": [{"lang": "ar", "body": "x"}]}], "next": None},
+                {"data": [{"hadithNumber": "4", "hadith": {"lang": "ar", "body": "x"}}], "next": None},
+                {"data": [{"hadithNumber": "4", "hadith": [{"lang": "ar", "text": "x"}]}], "next": None},
+                {"data": [{"hadithNumber": "4"}], "next": None},
+                {"data": good["data"], "next": 2}, {"data": good["data"]}, {"data": None, "next": None}):
+        assert sel.entries_of(bad, 1, 5) is None, bad
+    src = (ROOT / "scripts/hisn_select.py").read_text(encoding="utf-8")
+    assert "got_entries is None" in src and "NO_TOPIC" in src
+
+
+# ── the Owner's admission command ────────────────────────────────────────────────────────────────────────────────────
+def _admission(monkeypatch, tmp_path, *, ai=False, tty=True, typed=PROVIDER):
+    from agentic_core import owners_terminal as ot
+    from agentic_core.ai import use_register
+    adm = _mod("source_admission")
+    p = tmp_path / "g66_registers" / "PERMITTED_USE.json"
+    p.parent.mkdir(exist_ok=True)
+    p.write_text((ROOT / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(use_register, "PERMITTED_USE", p)
+    monkeypatch.setattr(ot, "in_an_ai_session", lambda environ=None: ai)
+    monkeypatch.setattr(ot, "typed_at_a_terminal", lambda: tty)
+    asked = []
+
+    def answer(prompt=""):
+        asked.append(prompt)
+        if isinstance(typed, BaseException):
+            raise typed
+        return typed
+    monkeypatch.setattr("builtins.input", answer)
+    return adm, p, asked
+
+
+def _rows(p):
+    return {r["id"]: r for r in json.loads(p.read_text(encoding="utf-8"))["rows"]}
+
+
+def test_g66_admission_the_owners_terminal_command_writes_only_the_dated_admission_fields(monkeypatch, tmp_path, capsys):
+    """L1 refused in an AI agent's session before anything is read or asked, and when stdin is not a terminal; a name
+    typed again that is not the source's, or none, writes nothing. L2 typed back at a terminal: the one row's admission
+    true and admission_decision {by the Owner, on today} are written, nothing else in the file changes, the register
+    still reads whole, and the gate reads it as decided; no key is written (the key in the environment is not in the
+    file). L3 withdraw: admission false, dated; the gate reads it as not decided. L4 a row that is not a source of the
+    source-fetch lane (a model's row) is refused. L5 the tree's row is as shipped: admission false, no decision."""
+    from agentic_core.ai import use_register
+    from agentic_core.science import egress
+    monkeypatch.setenv("SUNNAH_API_KEY", KEY)
+    #  L1
+    for kw, said in (({"ai": True}, "AI agent's session"), ({"tty": False}, "typed again at a terminal"),
+                     ({"typed": "retrieval_sunnah"}, "not the source's"), ({"typed": EOFError()}, "not typed again")):
+        adm, p, asked = _admission(monkeypatch, tmp_path, **kw)
+        before = p.read_bytes()
+        assert adm.main(["admit", PROVIDER]) == 2, kw
+        assert said in capsys.readouterr().out, kw
+        assert p.read_bytes() == before, ("written", kw)
+        if "ai" in kw or "tty" in kw:
+            assert asked == [], ("asked before the refusal", kw)
+    #  L2
+    adm, p, asked = _admission(monkeypatch, tmp_path)
+    old = _rows(p)
+    assert adm.main(["admit", PROVIDER]) == 0 and len(asked) == 1 and PROVIDER in asked[0]
+    new = _rows(p)
+    today = datetime.date.today().isoformat()
+    assert new[PROVIDER]["admission"] is True and new[PROVIDER]["admission_decision"] == {"by": "the Owner", "on": today}
+    assert {k: v for k, v in new[PROVIDER].items() if k not in ("admission", "admission_decision")} == \
+        {k: v for k, v in old[PROVIDER].items() if k not in ("admission", "admission_decision")}
+    assert {k: v for k, v in new.items() if k != PROVIDER} == {k: v for k, v in old.items() if k != PROVIDER}
+    whole_old = json.loads((ROOT / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))
+    whole_new = json.loads(p.read_text(encoding="utf-8"))
+    assert {k: v for k, v in whole_new.items() if k != "rows"} == {k: v for k, v in whole_old.items() if k != "rows"}
+    assert KEY not in p.read_text(encoding="utf-8") and KEY not in capsys.readouterr().out
+    reg = use_register.registers()
+    assert reg["ok"] and egress.decided(reg["uses"]["rows"][PROVIDER])
+    assert not list(p.parent.glob("*.tmp")), "a temporary file was left"
+    #  L3
+    adm2, p2, _a = _admission(monkeypatch, tmp_path)
+    p2.write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
+    assert adm2.main(["withdraw", PROVIDER]) == 0
+    row = _rows(p2)[PROVIDER]
+    assert row["admission"] is False and row["admission_decision"] == {"by": "the Owner", "on": today}
+    reg = use_register.registers()
+    assert reg["ok"] and not egress.decided(reg["uses"]["rows"][PROVIDER])
+    #  L4
+    adm3, p3, _a = _admission(monkeypatch, tmp_path)
+    other = next(r["id"] for r in json.loads(p3.read_text(encoding="utf-8"))["rows"] if r["type"] != adm3.RETRIEVAL)
+    before = p3.read_bytes()
+    monkeypatch.setattr("builtins.input", lambda prompt="": other)
+    assert adm3.main(["admit", other]) == 2 and "not a source of the source-fetch lane" in capsys.readouterr().out
+    assert p3.read_bytes() == before
+    #  a retrieval row of the scholarly lane (not a source-fetch source) is refused too
+    monkeypatch.setattr("builtins.input", lambda prompt="": "retrieval_crossref")
+    assert adm3.main(["admit", "retrieval_crossref"]) == 2 and \
+        "not a source of the source-fetch lane" in capsys.readouterr().out
+    assert p3.read_bytes() == before
+    try:
+        adm3.record(PROVIDER, "yes", PROVIDER)
+        raise AssertionError("a decision that is not true or false was taken")
+    except adm3.Refused:
+        pass
+    #  L5
+    shipped = {r["id"]: r for r in whole_old["rows"]}[PROVIDER]
+    assert shipped["admission"] is False and "admission_decision" not in shipped
+
+
+def test_g66_admission_census_the_command_reads_no_key_sends_nothing_and_is_documented():
+    """The command sends nothing and reads no key (no network client, no fetch through the gate, no environment read of
+    its own); it takes the Owner's word through owners_terminal (the AI-session markers before the terminal) and writes
+    with store_lock and the whole-file replace writer; nothing calls it; DEPLOYMENT.md and the selector's own steps name
+    it; the FU rows carry the sitting."""
+    src = (ROOT / "scripts/source_admission.py").read_text(encoding="utf-8")
+    assert not re.search(r"import (httpx|requests|urllib|socket)|fetch_source\(|os\.environ|getenv", src)
+    assert src.index("ot.in_an_ai_session()") < src.index("ot.typed_at_a_terminal()") < src.index("input(")
+    assert "with store_lock(p):" in src and "atomic_write_json(p, doc, indent=1)" in src
+    assert "use_register.check_uses(doc)" in src
+    callers = [p for d in ("agentic_core", "scripts") for p in (ROOT / d).rglob("*.py")
+               if p.name != "source_admission.py" and re.search(
+                   r"import\s+source_admission|source_admission\s+import|source_admission\.(?:main|record)\(",
+                   p.read_text(encoding="utf-8", errors="replace"))]
+    assert callers == [], ("something calls the Owner's command", callers)
+    dep = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
+    assert "python scripts/source_admission.py admit retrieval_sunnah_hisn" in dep
+    assert "scripts/source_admission.py" in (ROOT / "scripts/hisn_select.py").read_text(encoding="utf-8")
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    assert rows["FU-2914"]["status"] == "done" and "2026-12-20" in rows["FU-2914"]["close_note"]
+    assert rows["FU-2884"]["status"] == "open" and "G66" in rows["FU-2884"]["note"] and \
+        "2026-12-20" in rows["FU-2884"]["note"]
