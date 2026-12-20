@@ -662,16 +662,13 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     perimeter first, public addresses only, no redirect). Rule whether it is turned on, and on which machine; the
     privacy facts then say what a page's host receives. Default if you say nothing: off; a person saves the page and
     attaches it.
-    FU-2914 (G55, W1923): no local transcriber is installed, so a recording's words and the AI CEO chat's voice say "not
-    installed". Install whisper.cpp and a licensed model on the worker and name it with WS_WHISPER_MODEL. Default if
-    you say nothing: no words are heard and none are written.
     FU-2916 (G55, W1923): no local vision engine is installed, so a video's pictures are never read. Name and install a
     licensed local vision model (a native pool slot). Default if you say nothing: the pictures stay said as not read.
     Ruled on 2026-12-04 under your standing instruction to go with the recommendation (recorded by G55): FU-2913 stays
-    off until public release, and a privacy-facts row is added before it is ever turned on; FU-2914 is your install at
-    the next laptop sitting (docs/OWNER_SITTINGS.md, Sitting 1, act 9): whisper.cpp with an MIT-licensed base or small
-    model, named in WS_WHISPER_MODEL; FU-2916's pictures stay "not read" for now, Florence-2 (MIT) a candidate later;
-    and a modelled check never counts toward the verdict (FU-2917, closed).
+    off until public release, and a privacy-facts row is added before it is ever turned on; the transcriber was your
+    install at the laptop sitting of 2026-12-20 (docs/OWNER_SITTINGS.md, Sitting 1, act 9; closed, recorded by G66):
+    whisper.cpp with the MIT base.en model, named in WS_WHISPER_MODEL; FU-2916's pictures stay "not read" for now,
+    Florence-2 (MIT) a candidate later; and a modelled check never counts toward the verdict (FU-2917, closed).
     FU-2932 (G51, W1914): the community's terms of use and privacy notice links say they are not yet published. Publish
     both and record your sign-off (a solicitor drafts and reviews them first). Default if you say nothing: the links
     keep saying so; nothing is released.
