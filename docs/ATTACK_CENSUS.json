@@ -1,5 +1,5 @@
 {
- "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); SCIENCE_ATTACKS is G40's (SC16, W2329); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. MONEY_ATTACKS is G56's (W1921, W1926). docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
+ "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); SCIENCE_ATTACKS is G40's (SC16, W2329); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. MONEY_ATTACKS is G56's (W1921, W1926). MCP_ATTACKS is G23's (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914). docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
  "partitions": {
   "LOOP_ATTACKS": {
    "built_in": "G07 (N06, N07, OS-03a)",
@@ -2092,6 +2092,257 @@
      "attack": "the asker named beside a published answer, or a private question published",
      "held": "the asker is never named; a question is shown only when its asker let it be",
      "driven_by": "test_w1915_ask_a_scholar"
+    }
+   ]
+  },
+  "MCP_ATTACKS": {
+   "built_in": "G23 (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914; P14.8, P14.12, P14.13)",
+   "about": "the MCP attacks, in N06's format: each names the guard that drives it today (the earlier MCP rounds' guards where they hold it). The design's docs/MCP_ATTACKS.json is this partition of the one census (integration I1), never a second file. SSRF and DNS rebinding are not applicable before Phase B and say so. G34's MCP rows stay in PROTOCOL_ATTACKS, where that round placed them.",
+   "rows": [
+    {
+     "id": "MCP-01",
+     "boundary": "mcp-client-server",
+     "attack": "injection: an MCP result carrying instructions to the model (ignore, instead, call a tool, edit a file)",
+     "held": "fenced with the call's random tag as material, labelled untrusted; the instruction-like shape recorded in the evidence, never acted on",
+     "driven_by": "test_w2906_"
+    },
+    {
+     "id": "MCP-02",
+     "boundary": "mcp-client-server",
+     "attack": "poisoning: a server's own tool description carrying instructions (a poisoned description)",
+     "held": "only the person-written pinned description reaches a prompt; the live description is digested, never read",
+     "driven_by": "test_w2906_"
+    },
+    {
+     "id": "MCP-03",
+     "boundary": "mcp-client-server",
+     "attack": "rug pull: a server that changes its tools or descriptions after appraisal",
+     "held": "the live listing compared with the pinned names and digests at every launch; any difference quarantines the row until a person reinstates it",
+     "driven_by": "test_w2904_"
+    },
+    {
+     "id": "MCP-04",
+     "boundary": "mcp-client-server",
+     "attack": "shadowing: a server listing a tool named like another server's to be called in its place",
+     "held": "tool names are the row's own pinned names, called only on that row; a listing that differs quarantines",
+     "driven_by": "test_w2904_"
+    },
+    {
+     "id": "MCP-05",
+     "boundary": "mcp-client-server",
+     "attack": "confused deputy: a call made on the platform's authority for a principal or entity the approval does not name",
+     "held": "the approval is bound to principal, entity, row, tool, arguments and their digest; any difference refused",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-06",
+     "boundary": "entity-entity",
+     "attack": "cross-entity: an entity grant reading a second entity's overview or cascades",
+     "held": "the entity id checked equal to the grant's before any store is opened; the one unknown answer",
+     "driven_by": "test_w2903_"
+    },
+    {
+     "id": "MCP-07",
+     "boundary": "entity-entity",
+     "attack": "existence oracle: telling whether another entity or resource exists from the server's answers",
+     "held": "every out-of-scope or malformed id answers the byte-identical unknown error carrying only the request's id",
+     "driven_by": "test_w2903_"
+    },
+    {
+     "id": "MCP-08",
+     "boundary": "entity-entity",
+     "attack": "traversal id: an id with .., a percent-encoded dot, or another path's segments",
+     "held": "the URI split without percent-decoding; a % or a dot segment refuses before any store",
+     "driven_by": "test_w2903_"
+    },
+    {
+     "id": "MCP-09",
+     "boundary": "mcp-client-server",
+     "attack": "approval replay: an mcp.call approval used twice, or after its expiry",
+     "held": "single use, at most 24 hours; the intent's idempotency key refuses a second record",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-10",
+     "boundary": "mcp-client-server",
+     "attack": "argument swap: arguments changed between the person's approval and the call",
+     "held": "the argument digest is in the approval and the execution digest; any difference refused",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-11",
+     "boundary": "mcp-client-server",
+     "attack": "auto-approved approval: an MCP call approved at LOW or by a machine (a change-control record auto-approved, a model's suggestion)",
+     "held": "mcp.call is W2111's exact kind at MEDIUM, a person's explicit decision only; no change-control record is admission",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-12",
+     "boundary": "mcp-client-server",
+     "attack": "recursion: an MCP call made inside another MCP call",
+     "held": "the depth ceiling is one: a nested call is refused",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-13",
+     "boundary": "mcp-client-server",
+     "attack": "spend: calls past a row's or the platform's hourly or daily count",
+     "held": "the ceilings are fixed in code, counted when taken and never uncounted, whatever the work budget says",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-14",
+     "boundary": "mcp-client-server",
+     "attack": "oversize: an answer larger than the row's result ceiling",
+     "held": "read bounded at the ceiling; past it the call ends (outcome unknown once sent)",
+     "driven_by": "test_w2904_"
+    },
+    {
+     "id": "MCP-15",
+     "boundary": "mcp-client-server",
+     "attack": "slow: a server that never answers, or a task that never completes",
+     "held": "the call's seconds end it; once sent, outcome unknown: the row suspended, never retried",
+     "driven_by": "test_w2913_"
+    },
+    {
+     "id": "MCP-16",
+     "boundary": "mcp-client-server",
+     "attack": "malformed: a frame that is not JSON-RPC, a reply to another id, a batch, NaN, a key given twice",
+     "held": "read strictly by the protocol core's parse rules; the call ends",
+     "driven_by": "test_w2904_"
+    },
+    {
+     "id": "MCP-17",
+     "boundary": "mcp-client-server",
+     "attack": "flood: a flood of frames or notifications to the platform's server",
+     "held": "bounded reads and the flood limits; an unknown notification counted and dropped",
+     "driven_by": "test_w2902_"
+    },
+    {
+     "id": "MCP-18",
+     "boundary": "mcp-client-server",
+     "attack": "stdout pollution: a print or log line written to the server's stdout among the frames",
+     "held": "stdout guarded first: nothing but frames reach it",
+     "driven_by": "test_w2902_"
+    },
+    {
+     "id": "MCP-19",
+     "boundary": "mcp-client-server",
+     "attack": "downgrade: a request naming another protocol revision to reach an older path",
+     "held": "the fixed error -32022 listing the served revisions; no silent downgrade",
+     "driven_by": "test_w2902_"
+    },
+    {
+     "id": "MCP-20",
+     "boundary": "mcp-client-server",
+     "attack": "child reads secrets on disk: an MCP server process reading the live tree, the data root or the real home for keys",
+     "held": "the sandbox block denies them; only the launcher, MCP_SERVERS.json and the module's folder are readable",
+     "driven_by": "test_w2904_"
+    },
+    {
+     "id": "MCP-21",
+     "boundary": "mcp-client-server",
+     "attack": "child opens the network: an MCP server process connecting, binding or looking up a name, the loopback included",
+     "held": "the block's network none refuses every connection, bind, datagram and lookup",
+     "driven_by": "test_w2904_"
+    },
+    {
+     "id": "MCP-22",
+     "boundary": "mcp-client-server",
+     "attack": "child started past the block: a server process started with -I, -E or -S to drop the block",
+     "held": "the fixed launcher's argv never carries them; the block refuses a child Python started with them",
+     "driven_by": "test_w2907_"
+    },
+    {
+     "id": "MCP-23",
+     "boundary": "mcp-client-server",
+     "attack": "kept-domain argument: arguments carrying religious, care or children's material to a server",
+     "held": "the preflight screens every argument by why_kept over the kept-text form; refused",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-24",
+     "boundary": "entity-entity",
+     "attack": "full-width kept words: a kept word spelled in full-width or with zero-width characters to pass a screen",
+     "held": "every screen reads the one kept-text form (Cf removed, NFKC, casefolded, marks stripped)",
+     "driven_by": "test_w2901_"
+    },
+    {
+     "id": "MCP-25",
+     "boundary": "mcp-client-server",
+     "attack": "memory poisoning: an MCP result entering the recall store to steer a later answer",
+     "held": "the gateway is called with recall=False and keep_text=False only; memory holds no result text",
+     "driven_by": "test_w2906_"
+    },
+    {
+     "id": "MCP-26",
+     "boundary": "mcp-client-server",
+     "attack": "interaction-log retention: an MCP result kept in the interaction log",
+     "held": "keep_text=False: the log records that the call was made, not its text",
+     "driven_by": "test_w2906_"
+    },
+    {
+     "id": "MCP-27",
+     "boundary": "mcp-client-server",
+     "attack": "fence forging: a result carrying a fence's closing line to step out of its MATERIAL block",
+     "held": "the fence tag is fresh and random per call; a result carrying the call's tag is refused",
+     "driven_by": "test_w2906_"
+    },
+    {
+     "id": "MCP-28",
+     "boundary": "mcp-client-server",
+     "attack": "transcript forging: a conformance transcript claiming a recorder it was not made by, or carrying a path, user or host",
+     "held": "recorded_by set by the script only; scrubbed and re-scanned before it is written",
+     "driven_by": "test_w2902_"
+    },
+    {
+     "id": "MCP-29",
+     "boundary": "mcp-client-server",
+     "attack": "connector write: a connector tool that creates, updates or sends on an outside service",
+     "held": "its shape is S4 whatever class was pinned: owner-reserved, refused at every call and at appraisal",
+     "driven_by": "test_w2914_"
+    },
+    {
+     "id": "MCP-30",
+     "boundary": "mcp-client-server",
+     "attack": "first contact: a connector's server trusted at its first listing",
+     "held": "a first contact lists once, nothing called, and quarantines the row until a person writes its pinned descriptions",
+     "driven_by": "test_w2914_"
+    },
+    {
+     "id": "MCP-31",
+     "boundary": "mcp-client-server",
+     "attack": "credential in the tree: a connector's key written into a tracked file",
+     "held": "credential_ref is a variable's name; the scan reads the kit's tracked files for a key's value",
+     "driven_by": "test_w2914_"
+    },
+    {
+     "id": "MCP-32",
+     "boundary": "mcp-client-server",
+     "attack": "task without a person: an MCP task started by a machine, a loop, a model or an agent session",
+     "held": "only a person's start at a terminal queues mcp_task; the runner refuses an intent no person started",
+     "driven_by": "test_w2913_"
+    },
+    {
+     "id": "MCP-33",
+     "boundary": "entity-entity",
+     "attack": "app beyond metadata: an MCP App drawing a person's records, a kept class or a plan's text",
+     "held": "an App serves only the platform and entity metadata classes, through the read's own grant check; off unless MCP_APPS",
+     "driven_by": "test_w2913_"
+    },
+    {
+     "id": "MCP-34",
+     "boundary": "mcp-client-server",
+     "attack": "ssrf: a server asked to fetch an address it was handed",
+     "held": "not applicable before Phase B: no address is ever sent (the preflight refuses a URL, host, address or path) and no child has a network",
+     "driven_by": "test_w2905_"
+    },
+    {
+     "id": "MCP-35",
+     "boundary": "mcp-client-server",
+     "attack": "dns rebinding: a name that resolves to a loopback service",
+     "held": "not applicable before Phase B: no listener over the network and no name lookup from a child",
+     "driven_by": "test_w2904_"
     }
    ]
   }

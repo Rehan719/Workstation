@@ -38757,10 +38757,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2906",
       "note": "",
-      "slot_source": "W3024 charters P14.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "material.py: the random fence, recall and keep_text off, pinned descriptions only, mcp_result barred, no product caller; MCP_ATTACKS (35 rows) in the one census; merged round G23; test_w2906_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2324",
@@ -38774,10 +38778,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2906",
       "note": "",
-      "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the two V04 plants (isolation KI03, religion KR03), the entities slice, the completion record by state; the counted calibration that catches them is the Owner's run at M48; merged round G23; test_w2906_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2325",
@@ -38830,10 +38838,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2913",
       "note": "",
-      "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "tasks.py (a person starts it; mcp_task off, no retry; an unknown outcome never retried) and apps.py (MCP_APPS off, protected; the two metadata classes only); built on 2026-07-28 (FU-2960); merged round G23; test_w2913_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2328",
@@ -38847,10 +38859,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
-      "slot_source": "W3024 charters P14.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "connectors.py: the template, the shapes (a write is S4, refused), first contact quarantines, the credential scan; three reference connectors; merged round G23; test_w2914_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2329",
@@ -42648,10 +42664,10 @@
       "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
       "tier": 3,
       "batched_into": {
-        "round": "W2914",
+        "round": "W2914a",
         "file": "agentic_core/mcp/perimeter.py",
-        "by": "W2501",
-        "on": "2026-12-12"
+        "by": "W2914",
+        "on": "2026-12-20"
       }
     },
     {
@@ -42673,10 +42689,10 @@
       "slot_source": "a credential is needed only by a named connector (P14.13)",
       "tier": 3,
       "batched_into": {
-        "round": "W2914",
+        "round": "W2914a",
         "file": "agentic_core/mcp/client.py",
-        "by": "W2904",
-        "on": "2026-12-12"
+        "by": "W2914",
+        "on": "2026-12-20"
       }
     },
     {
@@ -42702,7 +42718,20 @@
         "file": "agentic_core/mcp/perimeter.py",
         "by": "W2904",
         "on": "2026-12-12"
-      }
+      },
+      "reopened": [
+        {
+          "on": "2026-12-20",
+          "by": "W2914",
+          "because": "G23 built the perimeter's refusal at the hold, but adding the register row H92 needs its BEFORE_PUBLIC_RELEASE item and the holds guards' pinned lists, which the round left; the hold's row is still not in docs/HOLDS_REGISTER.json",
+          "was": "done",
+          "closed_by": "W2914",
+          "closed_on": "2026-12-20",
+          "closed_because": "built",
+          "because_means": "the work this row asked for was done in this round, not found already done",
+          "close_note": "the hold MCP connectors is H92 (numbered at the landing), its site perimeter.py _hold_released, released only by the Owner's dated record; merged round G23; test_w2914_"
+        }
+      ]
     },
     {
       "id": "FU-2683",
@@ -45740,8 +45769,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
       "slot_source": "Integration I12 of rounds v2: MCP-E01's connector kit (P14.13, merged round G23) reuses the one recorded-fixture kit G39 built",
       "tier": 3,
@@ -45750,7 +45779,11 @@
         "file": "agentic_core/adapters/recorded.py",
         "by": "W3016",
         "on": "2026-12-13"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "connectors.first_contact_recorded and recorded_answer read through recorded.load and recorded.Replay and screen through recorded.synthetic_refusal; the contained reference servers answer fixed made-up text (they cannot import the kit under the block); merged round G23; test_w2914_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2849",
@@ -47676,6 +47709,30 @@
       "note": "",
       "slot_source": "P9.13, the AI CEO's item: the scheduled reading kept and shown",
       "tier": 2
+    },
+    {
+      "id": "FU-2960",
+      "title": "MCP Tasks were built on the 2026-07-28 revision: when the revision move lands, the Task methods are re-checked against the pinned types",
+      "why": "G23 (MCP-D01, W2913) built P14.12's Tasks (tools/call with a task, tasks/get, tasks/result; agentic_core/mcp/client.py) on the 2026-07-28 revision, because P14.14 (MCP-F01, merged round G61) has not landed and P14.12 depends on it. ACCEPT: when G61 records the 2026-12-15 revision as published or not, the client's Task messages and the tracker reference server are checked against that revision's pinned types (or the record says not published and nothing changes), and test_w2913_ is changed on purpose with a dated line if the shape moved.",
+      "source": "G23 (merged round, 2026-12-20: W2906, W2913, W2914)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/mcp/client.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.14 is the revision move these Task messages wait for",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2915",
+        "file": "agentic_core/mcp/client.py",
+        "by": "W2913",
+        "on": "2026-12-20"
+      }
     }
   ],
   "routes": [

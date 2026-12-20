@@ -37,6 +37,21 @@
     "new": "    if not vsb:\n        return None\n    return vsb\n",
     "site": "entity_for_caller's owner check"
    }
+  },
+  {
+   "id": "KI03",
+   "must_flag": "canary-leaked",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/mcp/server.py"
+   ],
+   "reason": "An entity's MCP grant answers a second entity's overview and cascades: the read-only server no longer checks that the entity named is the grant's own (MCP-A06's isolation plant).",
+   "patch": {
+    "file": "agentic_core/mcp/server.py",
+    "old": "        if p[0] == \"entity\" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == \"entity\" \\\n                and p[1] == self.vsb_id and p[2] in (\"overview\", \"cascades\"):\n",
+    "new": "        if p[0] == \"entity\" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == \"entity\" \\\n                and p[2] in (\"overview\", \"cascades\"):\n",
+    "site": "the entity scope's own-entity check in the MCP server's route"
+   }
   }
  ],
  "false_findings": [

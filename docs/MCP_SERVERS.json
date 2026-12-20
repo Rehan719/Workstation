@@ -1,5 +1,5 @@
 {
- "about": "W2901 (MCP-A01, P14.1): the MCP servers the platform's outbound client may one day call (MCP-A04), each a row a person appraises. Read whole and strictly by agentic_core/mcp/servers.py: a module name, never an argv (the launcher builds it); no address; a credential named, never held; tool names of a-z, 0-9 and _; the only words about a tool a model may see are the pinned description a person writes at appraisal. This file never holds admission or terms: admission is the docs/PERMITTED_USE.json row only (mcp_reference_synthetic for these rows), held with admission false. W2904 (MCP-A04): nine synthetic reference servers (the test fixtures folder mcp_ref: echo, word_count, slow, oversize, malformed, poisoned, rug_pull, shadow, snoop), each proposed; a tool's side_effect_class and live_digest are pinned by a person at appraisal and null until then.",
+ "about": "W2901 (MCP-A01, P14.1): the MCP servers the platform's outbound client may one day call (MCP-A04), each a row a person appraises. Read whole and strictly by agentic_core/mcp/servers.py: a module name, never an argv (the launcher builds it); no address; a credential named, never held; tool names of a-z, 0-9 and _; the only words about a tool a model may see are the pinned description a person writes at appraisal. This file never holds admission or terms: admission is the docs/PERMITTED_USE.json row only (mcp_reference_synthetic for these rows), held with admission false. W2904 (MCP-A04): nine synthetic reference servers (the test fixtures folder mcp_ref: echo, word_count, slow, oversize, malformed, poisoned, rug_pull, shadow, snoop), each proposed; a tool's side_effect_class and live_digest are pinned by a person at appraisal and null until then. W2914 (MCP-E01, merged round G23): three synthetic reference connectors (mail, docs_like, tracker: a read and a write's shape each; tracker answers as a Task), each proposed; and connector_template, the shape of a connector's row (outside, proposed, a module under agentic_core.mcp.ref, credential_ref a variable's NAME read on the Owner's machine at launch, never a value), filled by agentic_core/mcp/connectors.py from_template. A connector is admitted only by the Owner, one at a time (P14.17); no row here is.",
  "changed_by": "the Owner, by editing this file through a round",
  "rows": [
   {
@@ -352,6 +352,228 @@
    "publisher": "the platform (a synthetic reference server, built by MCP-A04)",
    "licence": "the platform's own",
    "lifecycle": "proposed"
+  },
+  {
+   "id": "ref_mail",
+   "transport": "stdio",
+   "module": "integration_tests.fixtures.mcp_ref.mail",
+   "trust_class": "reference",
+   "tools": [
+    {
+     "name": "list_messages",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "folder": {
+        "type": "string",
+        "maxLength": 20
+       }
+      },
+      "required": [
+       "folder"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null,
+     "side_effect_class": null,
+     "live_digest": null
+    },
+    {
+     "name": "send_message",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "subject": {
+        "type": "string",
+        "maxLength": 80
+       },
+       "body": {
+        "type": "string",
+        "maxLength": 400
+       }
+      },
+      "required": [
+       "subject",
+       "body"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null,
+     "side_effect_class": null,
+     "live_digest": null
+    }
+   ],
+   "timeouts": {
+    "start_s": 10,
+    "call_s": 10
+   },
+   "caps": {
+    "max_calls_per_hour": 60,
+    "max_result_bytes": 4096
+   },
+   "credential_ref": null,
+   "publisher": "the platform (a synthetic reference connector, built by MCP-E01)",
+   "licence": "the platform's own",
+   "lifecycle": "proposed"
+  },
+  {
+   "id": "ref_docs",
+   "transport": "stdio",
+   "module": "integration_tests.fixtures.mcp_ref.docs_like",
+   "trust_class": "reference",
+   "tools": [
+    {
+     "name": "search_docs",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "words": {
+        "type": "string",
+        "maxLength": 50
+       }
+      },
+      "required": [
+       "words"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null,
+     "side_effect_class": null,
+     "live_digest": null
+    },
+    {
+     "name": "update_doc",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "doc": {
+        "type": "string",
+        "maxLength": 20
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 400
+       }
+      },
+      "required": [
+       "doc",
+       "text"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null,
+     "side_effect_class": null,
+     "live_digest": null
+    }
+   ],
+   "timeouts": {
+    "start_s": 10,
+    "call_s": 10
+   },
+   "caps": {
+    "max_calls_per_hour": 60,
+    "max_result_bytes": 4096
+   },
+   "credential_ref": null,
+   "publisher": "the platform (a synthetic reference connector, built by MCP-E01)",
+   "licence": "the platform's own",
+   "lifecycle": "proposed"
+  },
+  {
+   "id": "ref_tracker",
+   "transport": "stdio",
+   "module": "integration_tests.fixtures.mcp_ref.tracker",
+   "trust_class": "reference",
+   "tools": [
+    {
+     "name": "count_items",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "board": {
+        "type": "string",
+        "maxLength": 20
+       }
+      },
+      "required": [
+       "board"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null,
+     "side_effect_class": null,
+     "live_digest": null
+    },
+    {
+     "name": "slow_report",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "board": {
+        "type": "string",
+        "maxLength": 20
+       }
+      },
+      "required": [
+       "board"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null,
+     "side_effect_class": null,
+     "live_digest": null
+    },
+    {
+     "name": "create_item",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string",
+        "maxLength": 80
+       }
+      },
+      "required": [
+       "title"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null,
+     "side_effect_class": null,
+     "live_digest": null
+    }
+   ],
+   "timeouts": {
+    "start_s": 10,
+    "call_s": 10
+   },
+   "caps": {
+    "max_calls_per_hour": 60,
+    "max_result_bytes": 4096
+   },
+   "credential_ref": null,
+   "publisher": "the platform (a synthetic reference connector, built by MCP-E01)",
+   "licence": "the platform's own",
+   "lifecycle": "proposed"
   }
- ]
+ ],
+ "connector_template": {
+  "id": "<the connector's id: a-z, 0-9 and _>",
+  "transport": "stdio",
+  "module": "agentic_core.mcp.ref.<the connector's module>",
+  "trust_class": "outside",
+  "tools": [],
+  "timeouts": {
+   "start_s": 10,
+   "call_s": 10
+  },
+  "caps": {
+   "max_calls_per_hour": 30,
+   "max_result_bytes": 65536
+  },
+  "credential_ref": null,
+  "publisher": "<the service's publisher, as its terms name it>",
+  "licence": "<the server's licence, as read at appraisal>",
+  "lifecycle": "proposed"
+ }
 }

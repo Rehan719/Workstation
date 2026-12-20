@@ -1507,6 +1507,7 @@
     "test_w2600_",
     "test_w2805_",
     "test_w2822_",
+    "test_w2906_",
     "test_w2912_",
     "test_w2917_",
     "test_w3008_",
@@ -3203,19 +3204,26 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2906_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P14.9",
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2901_",
+    "test_w2906_",
+    "test_w2907_",
     "test_w2912_",
+    "test_w2913_",
+    "test_w2914_",
+    "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P14.10",
@@ -3240,11 +3248,12 @@
   {
    "id": "P14.12",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2913",
    "guards": [
+    "test_w2913_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.13",
@@ -3252,9 +3261,10 @@
    "done_by": null,
    "guards": [
     "test_w2008_",
+    "test_w2914_",
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 3
   },
   {
    "id": "P14.14",
@@ -3263,7 +3273,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P14.15",
@@ -3289,6 +3299,7 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2914_",
     "test_w3024_"
    ],
    "open_rows": 1
@@ -4903,8 +4914,8 @@
    "layer": 7,
    "library": 594,
    "mcp_projection": 11,
-   "mcp_server_row": 9,
-   "mcp_tool": 9,
+   "mcp_server_row": 12,
+   "mcp_tool": 16,
    "outside_service": 2,
    "page": 73,
    "protocol": 10,

@@ -117,7 +117,8 @@ def test_w2904_the_admission_order_refuses_at_each_step_and_no_row_is_admitted_i
     from agentic_core.api import resource_fabric as RF
     monkeypatch.setenv("MCP_CLIENT", "true")
     real = SV.read()
-    assert real["ok"] and len(real["rows"]) == 9, real
+    #  CHANGED ON PURPOSE (G23, W2914, 2026-12-20): three synthetic reference connectors join the nine (12), each proposed
+    assert real["ok"] and len(real["rows"]) == 12, real
     for rid in real["rows"]:
         adm = P.admission(rid)
         assert adm["admitted"] is False and adm["step"] == "owner_decision", (rid, adm)

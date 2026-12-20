@@ -922,6 +922,10 @@
   {
    "name": "COMMERCE_WEBHOOKS",
    "why": "whether a signed inbound Agentic Commerce webhook is received at all (off; inbound only, nothing is ever sent; W3326, merged round G35)"
+  },
+  {
+   "name": "MCP_APPS",
+   "why": "whether MCP Apps (interactive views of the two metadata classes only) are served on the read-only stdio surface (off; G23, W2913, P14.12; switched on only by the Owner)"
   }
  ]
 }
