@@ -628,3 +628,17 @@ def test_w2913_review1_a_task_re_pinned_above_s0_never_runs_without_approval_and
     with pytest.raises(OSError):
         X.first_contact("ref_mail")
     assert L.state("ref_mail")["state"] == "quarantined"
+
+
+def test_w2906_each_part_of_the_brief_left_undone_is_an_open_row_on_its_item():
+    """G23 review 2 (2026-12-20): the round left two parts of the A06 brief (MCP_CONFORMANCE.json's test-matrix section,
+    and a place for agentic_core/mcp/* in docs/AUDIT_SLICES.json) and listed them as remaining with no register row. Each
+    is now an open row on P14.9, so P14.9 cannot be marked done while either is undone."""
+    reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("status") == "open" and r.get("slot") == "P14.9"]
+
+    def held(path, word):
+        return [r["id"] for r in rows if path in (r.get("files") or []) and word in r.get("title", "")]
+
+    assert held("docs/MCP_CONFORMANCE.json", "test-matrix"), "no open P14.9 row for the conformance test matrix"
+    assert held("docs/AUDIT_SLICES.json", "agentic_core/mcp/"), "no open P14.9 row for the MCP modules' audit slice"

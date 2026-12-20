@@ -47733,6 +47733,50 @@
         "by": "W2913",
         "on": "2026-12-20"
       }
+    },
+    {
+      "id": "FU-2961",
+      "title": "MCP_CONFORMANCE.json's test-matrix section is not written: test_matrix is still null, so V09 has no MCP test matrix to read",
+      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the A06 brief asks for the conformance record's test-matrix section, read by V09. G23 left docs/MCP_CONFORMANCE.json's test_matrix null (scripts/mcp_conformance.py writes None) and listed it as remaining in its notes, with no row. ACCEPT: scripts/mcp_conformance.py writes a test_matrix that names each MCP guard (test_w2901_ to test_w2907_, test_w2912_ to test_w2914_, test_w2917_) against the protocol surface it drives, the render is checked, and a guard goes red when a row names a guard no test defines.",
+      "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
+      "found": "2026-12-20",
+      "files": [
+        "docs/MCP_CONFORMANCE.json",
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9 is the completion record this section belongs to (MCP-A06)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2962",
+      "title": "The audit's slices have no place for agentic_core/mcp/*: the MCP server's own-entity check is cited by file, not by a slice",
+      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the round row lists docs/AUDIT_SLICES.json, and the isolation plant KI03 is on agentic_core/mcp/server.py. Putting agentic_core.mcp.server in the entities slice failed W970 and W977 (a slice names route modules, and the census holds no MCP route), so G23 left AUDIT_SLICES.json unchanged and cited the file in the plant instead, listed as remaining with no row. ACCEPT: AUDIT_SLICES.json gains a place for the MCP modules that W970 and W977 read (changed on purpose with a dated line), and the isolation plant names that slice.",
+      "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
+      "found": "2026-12-20",
+      "files": [
+        "docs/AUDIT_SLICES.json",
+        "agentic_core/mcp/server.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9 puts MCP in the final audit's census, which these slices partition",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914a",
+        "file": "agentic_core/mcp/server.py",
+        "by": "W2906",
+        "on": "2026-12-20"
+      }
     }
   ],
   "routes": [
