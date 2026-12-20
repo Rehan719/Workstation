@@ -42747,11 +42747,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3411",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): NOT RUN in effect. The Owner ran E1 on the Windows laptop; agentic_core/lab/drives._contained_child runs on POSIX only, so nothing ran, yet both arms were scored fail (10 and 10). The record is kept as evidence (docs/owner_sitting1/act1_E1_on_windows_NOT_a_calibration_lab-E1-cf3fafbcfb.json) and docs/lab_runs/E1.json was NOT replaced. W3407 fixed the scoring: a trial whose child cannot run is kept \"not run\" with the reason, and E1's calibration is not computed from such arms (test_w2503_). The row stays open: E1 is run on a POSIX development worker (Linux, or WSL on the laptop).",
       "slot_source": "P12.4 clause 6: E1's record is the item's own calibration, and only the Owner runs the lab",
-      "tier": 2
+      "tier": 2,
+      "because": "performed_not_assessable",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "close_note": "The Owner's run, 2026-12-20, laptop (Ubuntu 24.04 under WSL), main d1166a76: run lab-E1-86335a9115, 20 trials, none not run; baseline (294a586a) 2 pass 8 fail, candidate W1761 (74413f44) 10 pass; CALIBRATED; data root unchanged. Record committed by the Owner's laptop (owner-e1-dec ea406d56) and landed by W3411; test_w2503_ holds it to the runner's calibration rule recomputed from its arms and trials. Learned: nothing new was learned",
+      "closed_on": "2026-12-20",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2684",
